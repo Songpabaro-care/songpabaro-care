@@ -538,6 +538,10 @@ body:has(.ckcopy) #toast{bottom:150px}
 .sxb{border:1px solid #d0d5dd;background:#fff;border-radius:99px;padding:1px 8px;font:inherit;font-size:12px;font-weight:700;color:#344054;cursor:pointer;margin-left:4px}.sxb.add{border-style:dashed;color:#98a2b3}
 .rxinfo{font-size:12.5px;border:1px solid #e4e7ec;border-radius:8px;padding:0 9px;background:#fcfcfd;color:#344054}.rxinfo>summary{cursor:pointer;padding:6px 0;font-weight:700;list-style:none}.rxinfo>summary b{color:#b42318}.rxinfo[open]{padding-bottom:6px;display:grid;gap:2px}
 .rxinfo .rxw{color:#b42318;font-weight:800;background:#fef3f2;border-radius:6px;padding:3px 6px}.rxinfo .rxc{color:#b42318;font-weight:700}.rxinfo .rxsrc{font-size:11px;color:#98a2b3;margin-top:2px}.rxinfo>summary::-webkit-details-marker{display:none}
+body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{content:"🎓 연습 방 · 실제 환축 아님";display:block;text-align:center;background:#7a5af8;color:#fff;font-weight:800;font-size:12.5px;padding:3px 0;margin:0 -12px 4px}
+.edusw{border:1.5px dashed #7a5af8;border-radius:12px;padding:10px 12px;margin-bottom:12px;background:#f9f7ff}
+.edub{border:1.5px solid #bdb4fe;background:#f9f7ff;border-radius:14px;padding:12px;display:grid;gap:6px;font-size:14px}.edub .btn{height:46px}
+.edur{display:grid;gap:5px;border-top:1px dashed #bdb4fe;padding-top:8px}.edur .ok{color:#067647;font-weight:700}.edur span.ok{text-decoration:underline}.edur .no{color:#b42318;font-weight:700}.edur .ex{color:#b54708}.edur .note{background:#fff;border-radius:10px;padding:8px 10px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -570,7 +574,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:50</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -952,7 +956,7 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
 ];
 const OTK={PE:"신체",Eye:"눈",Ear:"귀",Dent:"치과",Ortho:"정형","Abd/UG":"복부·비뇨",Neuro:"신경","Skin/LN":"피부·림프","XR Thorax":"흉부 X","XR Abd":"복부 X",US:"초음파",Lab:"혈액",Urinalysis:"소변"};
 const OCATS=OSC.map(c=>c.t);
-const S={room:"care",code:"songpa-baro-care",db:DB0,filter:"ALL",oCat:OCATS[0],drafts:{},deleted:{checkup:[],lab_fluid:[]},p:seed(),dis:[],cands:[]};
+const S={room:"care",code:(()=>{try{return localStorage.getItem("roomCode")||"songpa-baro-care"}catch(e){return "songpa-baro-care"}})(),db:DB0,filter:"ALL",oCat:OCATS[0],drafts:{},deleted:{checkup:[],lab_fluid:[]},p:seed(),dis:[],cands:[]};
 let toastT,poll;
 S.sel={care:null,checkup:null,lab_fluid:null};
 
@@ -1304,6 +1308,32 @@ function fxCfgCollect(){const g=(r,k)=>(r.querySelector(`[data-fc=${k}]`)||{}).v
 const RX_DEF=[{n:"세파졸린",d:22,c:100,f:"BID",r:"IV",i:0},{n:"파모티딘",d:1,c:10,f:"BID",r:"IV",i:0},{n:"트라마돌",d:2,c:50,f:"BID",r:"IV",i:0},{n:"아목시실린·클라불란산",d:20,c:0,f:"BID",r:"IV",i:0},{n:"세포탁심",d:30,c:100,f:"BID",r:"IV",i:0},{n:"메트로니다졸",d:15,c:5,f:"BID",r:"IV",i:60},{n:"메토클로프라마이드",d:2,c:5,f:"CRI",r:"IV",i:0},{n:"암피실린",d:22,c:100,f:"BID",r:"IV",i:0},{n:"멜록시캄",d:0.1,c:5,f:"SID",r:"SC",i:0},{n:"세레니아(마로피탄트)",d:1,c:10,f:"SID",r:"SC",i:0},{n:"온단세트론",d:0.5,c:2,f:"BID",r:"IV",i:0},{n:"엔로플록사신",d:5,c:50,f:"BID",r:"IV",i:0},{n:"부토르파놀",d:0.2,c:10,f:"BID",r:"IV",i:0},{n:"덱사메타손",d:0.1,c:5,f:"SID",r:"IV",i:0},{n:"PDS(프레드니솔론)",d:1,c:0,f:"SID",r:"IV",i:0},{n:"비타민 K1",d:2.5,c:10,f:"BID",r:"SC",i:0}];
 /* 참고 용량 범위 (강아지 기준 일반 범위 · 병원 기준은 ⚙ 약물 설정·수액 기본값에서 고침) */
 const RX_RG={"세파졸린":"20–30 mg/kg q8h (수술 예방 22mg/kg, 90분마다 재투여)","파모티딘":"0.5–1 mg/kg q12h · 천천히 IV","트라마돌":"2–5 mg/kg q8–12h · 고양이 1–2 q12h","아목시실린·클라불란산":"12.5–25 mg/kg q12h (IV 20mg/kg q8h)","세포탁심":"20–40 mg/kg q8h","메트로니다졸":"10–15 mg/kg q12h · 30–60분 주입 · 하루 60mg/kg 넘으면 신경독성","메토클로프라마이드":"1–2 mg/kg/일 CRI (볼러스 0.2–0.5 q8h)","암피실린":"20–30 mg/kg q6–8h","멜록시캄":"0.1 mg/kg q24h (첫날 0.2) · 고양이 0.3 1회 · 탈수·신부전 금기","세레니아(마로피탄트)":"1 mg/kg q24h · 최대 5일","온단세트론":"0.1–1 mg/kg q8–12h","엔로플록사신":"5–20 mg/kg q24h · 고양이 5 이하(망막 독성) · IV는 희석해 천천히","부토르파놀":"0.1–0.4 mg/kg q1–4h (진통 지속 짧음)","덱사메타손":"0.05–0.2 mg/kg (소염) · 면역억제는 더 높음","PDS(프레드니솔론)":"0.5–1 mg/kg q24h 소염 · 2 mg/kg/일 면역억제","비타민 K1":"2.5–5 mg/kg/일 q8–12h 나눠 SC · IV 금지(아나필락시스)","푸로세마이드":"0.1–1 mg/kg/h","도부타민":"2–20 mcg/kg/min (보통 5–10) · 고양이 1–5 (경련 주의)","도파민":"2–10 mcg/kg/min (10 넘으면 혈관수축)","니트로프루시드":"0.5–5 mcg/kg/min · 빛 차단 · 혈압 계속 확인"};
+/* 🎓 연습 방: 방 코드가 '-edu'로 끝나면 연습 모드 · 실제 환축과 데이터가 완전히 분리됨 */
+const isEdu=()=>/-edu$/.test(S.code||"");
+const EDU_CASES=[
+ {id:"edu-1",name:"[연습] 보리",species:"dog",breed:"말티즈",sx:"F",neu:true,bw:"3.4",chartNo:"9001",story:"12세 중성화 암컷. 최근 3개월 기침이 늘고 산책 때 쉽게 지쳐요. 물을 많이 마시고 소변도 많아졌어요.",
+  pe:{wt:"3.4",bcs:"4/9",ment:"BAR",mm:"pink",crt:"<1.5sec",mur:"Grade III/VI",lung:"Clear",hr:"150",rr:"32",vhs:"11.2",vlas:"2.8",crea:"2.2",sdma:"24",sg:"1.018"},
+  model:{a:["MMVD ACVIM stage B2","CKD IRIS Stage 2"],p:["Echocardiography","Start cardiac medication (pimobendan)","SDMA & Urinalysis","UPC","Blood pressure measurement","Recheck in 1 month"],note:"VHS>10.5·VLAS≥2.5와 Grade III 심잡음 → 심비대 기준 충족(B2), 피모벤단 시작 근거. CREA 2.2·SDMA 24 → IRIS 2단계지만 한 번 측정이라 수화 상태에서 재측정·UPC·혈압으로 하위 단계 확인. 심장약과 신장 관리의 균형(이뇨제 시작 시 신수치 주의)이 핵심."}},
+ {id:"edu-2",name:"[연습] 나비",species:"cat",breed:"코숏",sx:"M",neu:true,bw:"3.1",chartNo:"9002",story:"14세 중성화 수컷. 밥은 전보다 더 먹는데 살이 빠져요. 가끔 토하고 밤에 울어요.",
+  pe:{wt:"3.1",bcs:"3/9",mcs:"mild loss",ment:"BAR",hr:"240",thy:"palpable LT",mur:"Grade II/VI",t4:"7.8",crea:"1.3",bp:"175"},
+  model:{a:["Hyperthyroidism r/o (cat)","Underweight","Muscle loss (sarcopenia)","Systemic hypertension r/o"],p:["T4 / fT4","Blood pressure measurement","SDMA & Urinalysis","Echocardiography","Recheck in 1 month"],note:"다식+체중 감소+갑상선 촉지+T4 7.8 → 갑상선 항진증. 치료하면 GFR이 떨어져 숨은 CKD가 드러날 수 있으니 CREA 1.3이어도 SDMA·요비중 확인. 빈맥·심잡음은 갑상선성 심근병증 감별로 심장 초음파. 혈압 175는 재측정."}},
+ {id:"edu-3",name:"[연습] 콩이",species:"dog",breed:"포메라니안",sx:"M",neu:true,bw:"5.8",chartNo:"9003",story:"7세 중성화 수컷. 살이 많이 쪘고 흥분하면 거위 소리 기침을 해요. 가끔 뒷다리를 들고 걸어요. 입 냄새가 심해요.",
+  pe:{wt:"5.8",bcs:"8/9",calc:"2",ging:"2",hal:"severe",mpl_a:"G2",mpl_b:"G1",xtc:"Grade 2",nose:"cough on tracheal palpation",lung:"Clear"},
+  model:{a:["Obesity / Weight management indicated","Periodontal disease Grade 2","MPL Grade 2","Tracheal collapse Grade 2"],p:["Weight management plan","Transition to therapeutic diet","Recommend dental scaling / COHAT","Joint supplement","Recheck in 3 months"],note:"비만이 기관 허탈·슬개골 증상을 모두 악화시켜 체중 감량이 1순위 치료. 치주 2단계는 마취 스케일링 대상이지만 기관 허탈 환자는 마취·삽관 계획을 함께 세워야 함. MPL은 등급이 높은 쪽(Grade 2) 기준."}},
+ {id:"edu-4",name:"[연습] 몽이",species:"dog",breed:"비숑",sx:"F",neu:false,bw:"6.5",chartNo:"9004",story:"10세 중성화 안 한 암컷. 배를 만지다 젖에 콩알만 한 혹을 발견했어요. 한 달 전보다 커진 것 같아요.",
+  pe:{wt:"6.5",bcs:"5/9",mam:"nodule / mass",mam_m:"LM4, 1.2 x 1.0 cm, firm, mobile",lnin_a:"NRF",lnin_b:"NRF",lung:"Clear",xlp:"NRF"},
+  model:{a:["Mammary mass r/o","Ideal body condition (BCS 4-5/9)"],p:["FNA cytology","Thoracic radiographs","Mass removal / excisional biopsy","Spay / neuter"],note:"미중성화 노령 암컷의 커지는 유선 종괴는 악성 가능성을 전제로 접근. 수술 전 흉부 방사선(3방향)으로 전이 확인, 국소 림프절 확인. 확진은 절제 생검(FNA는 유선 종양 감별에 한계). 수술 때 중성화 함께 고려."}},
+ {id:"edu-5",name:"[연습] 두부",species:"dog",breed:"시츄",sx:"F",neu:true,bw:"7.2",chartNo:"9005",story:"9세 중성화 암컷. 물을 엄청 마시고 배가 볼록해졌어요. 털이 얇아지고 숨을 헐떡여요.",
+  pe:{wt:"7.2",bcs:"6/9",abd:"tense / guarding",alop:"symmetric",skin:"NRF",adrw_a:"7.5",adrw_b:"7.2",alp:"820",alt:"140",sg:"1.008",liver:"hepatomegaly"},
+  model:{a:["Hyperadrenocorticism r/o","Hepatopathy r/o (elevated liver enzymes)"],p:["ACTH stim / LDDST","UPC","Blood pressure measurement","Recheck in 1 month"],note:"다음다뇨·복부 팽만·대칭성 탈모·헐떡임 + ALP 크게 상승 + 양측 부신 6mm 초과 → 쿠싱 의심. 확진은 LDDST(또는 ACTH 자극). 동반 문제인 단백뇨·고혈압 확인. 간비대·ALP 상승은 스테로이드 간병증 가능."}}];
+async function eduSeed(){if(!isEdu()){toast("연습 방에서만 넣을 수 있어요");return}const R=`${base()}/rooms/${encodeURIComponent(S.code)}/checkup_patients`;
+ for(const c of EDU_CASES){const {model,story,...b}=c;const pe={...b.pe};const o={...b,pe,story,model,soap:{s:"",o:"",a:"",p:""},sub:false};try{await fetch(`${R}/${c.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)})}catch(e){}}toast("가상 증례 5개를 넣었어요 · 이미 있던 것은 처음 상태로")}
+function eduBox(p){if(!isEdu()||!p.model)return"";const sub=!!p.sub,a=soapList((p.soap||{}).a),pl=soapList((p.soap||{}).p),M=p.model,hit=M.a.filter(x=>a.includes(x)),miss=M.a.filter(x=>!a.includes(x)),extra=a.filter(x=>!M.a.includes(x)),ph=M.p.filter(x=>pl.includes(x));
+ return `<div class="edub"><b>📖 증례</b><div>${esc(p.story||"")}</div><div class="meta">O 소견은 미리 채워져 있어요 · S를 정리하고 A·P를 직접 고른 뒤 제출하세요</div>
+ ${sub?`<div class="edur"><b>✅ 제출함 · 평가 ${hit.length}/${M.a.length} · 계획 ${ph.length}/${M.p.length}</b>
+  ${hit.length?`<div class="ok">맞음: ${hit.map(esc).join(", ")}</div>`:""}${miss.length?`<div class="no">놓침: ${miss.map(esc).join(", ")}</div>`:""}${extra.length?`<div class="ex">추가로 고름: ${extra.map(esc).join(", ")} <span class="meta">(틀린 건 아닐 수 있어요 · 근거 토의)</span></div>`:""}
+  <div><b>모범 계획</b> ${M.p.map(x=>`<span class="${pl.includes(x)?"ok":""}">${esc(x)}</span>`).join(" · ")}</div><div class="note">💬 ${esc(M.note)}</div>
+  <button type="button" class="btn gh" data-act="eduredo" data-id="${p.id}">다시 풀기</button></div>`:`<button type="button" class="btn" data-act="edusub" data-id="${p.id}">✅ 제출하고 모범 답 보기</button>`}</div>`}
 /* 💊 약 정보: 분류 · 주의 · 고양이 · 이 환축 기준 경고(병용 금기·병명·종) · 출처 — 열린 약 패널 안에서만 보여 레이아웃은 그대로 */
 const RX_SRC="Plumb's Veterinary Drug Handbook · BSAVA Small Animal Formulary";
 const RX_INFO={
@@ -2152,7 +2182,7 @@ fcInit();
 /* ---- 이 기기 설정 ---- */
 const QSCR=[["auto","자동","넓은 화면이면 진료실, 폰이면 일반"],["clinic","① 진료실","왼쪽 케어 노트 + 오른쪽 차트 복사 보드 · 환축 화면에서 바로 오더"],["chat","② 채팅·오더 모니터","왼쪽 채팅 + 오른쪽 전체 오더 보드"],["lab","③ 검사실","혈액·요·분변·기타 오더만 · 서버 PC 옆에 띄우기"],["xray","④ 영상실","X-ray·초음파 오더만"],["mj","⑥ 문진 접수","왼쪽 채팅 + 오른쪽 사전 문진 목록 · 새 문진 오면 알림"],["tx","⑦ 처치 현황판","입원·호텔 처치표가 다 됐는지 한눈에 · 처치실·간호 스테이션 모니터용"],["tab","⑧ 처치 태블릿","가로 태블릿 · 왼쪽 입원·호텔 목록, 오른쪽 처치표 크게 · 처치대·입원실용"],["basic","⑤ 일반","케어 노트만"]];
 function qsRender(){const cur=qls("screen")||"auto",dk=document.documentElement.dataset.theme==="dark";
- $("#qsBody").innerHTML=`<div class="otitle" style="margin:0">이 기기의 기본 화면</div><div class="qopt">${QSCR.map(([v,t,d])=>`<button class="${cur===v?"sel":""}" data-act="qscr" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>
+ $("#qsBody").innerHTML=`<div class="edusw">${isEdu()?`<b>🎓 지금 연습 방이에요</b> · 실제 환축이 아니에요<div class="row" style="gap:6px;margin-top:6px"><button class="btn" data-act="eduseed">📚 가상 증례 5개 넣기 / 처음 상태로</button><button class="btn gh" data-act="edugo">🏥 병원 방으로 돌아가기</button></div>`:`<button class="btn gh" data-act="edugo">🎓 연습 방 열기</button> <span class="meta">인턴·신입 교육용 · 실제 데이터와 분리</span>`}</div><div class="otitle" style="margin:0">이 기기의 기본 화면</div><div class="qopt">${QSCR.map(([v,t,d])=>`<button class="${cur===v?"sel":""}" data-act="qscr" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>
  ${qWin()?`<div class="meta" style="margin-top:6px">이 창은 따로 띄운 창이라 <b>${(QSCR.find(x=>x[0]===qWin())||[])[1]||""}</b> 화면으로 고정돼 있어요.</div>`:""}
  <div class="otitle">이 PC에서 창 하나 더 띄우기 <span class="meta" style="font-weight:500">· 모니터 두 대에 따로 놓기</span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px">${[["chat","② 채팅·오더"],["lab","③ 검사실"],["xray","④ 영상실"],["tx","⑦ 처치 현황판"],["tab","⑧ 처치 태블릿"],["mj","⑥ 문진 접수"],["clinic","① 케어 노트"]].map(([v,t])=>`<button class="qtg" data-act="qwin" data-v="${v}">↗ ${t} 창</button>`).join("")}</div>
@@ -2319,7 +2349,7 @@ function ordView(){const f=S.ordF,dp=f==="all"?null:f,cnt=d=>qMine(d).length;
 function qScreenApply(){const sc=qScreen();document.body.classList.toggle("scrpin",["chat","lab","xray","mj","tx","tab"].includes(sc));
  if(["chat","lab","xray","mj","tx","tab"].includes(sc)){if(S.pc){S.pcAuto=true;pcClose()}scrOpen(sc,false)}
  else{if(Q.view&&!Q.temp)scrClose();if(sc==="clinic"&&innerWidth>=1000){if(!S.pc&&(qls("screen")==="clinic"||pcPref()!=="0"))pcOpen()}else if(sc==="basic"&&S.pc){S.pcAuto=true;pcClose()}}}
-function render(){if(Q.view==="tx"||Q.view==="tab")setTimeout(qRender,0);setTimeout(fxWarnTick,0);{const tk=$("#tk");if(tk&&tk.classList.contains("open")){if(tkTyping())S.tkDirty=true;else setTimeout(tkRender,0)}}{const an=$("#an");if(an&&an.classList.contains("open")&&!anTyping())setTimeout(anRender,0)}if(S.pendSel&&S.pendSel.r===S.room&&rowsOf(S.room).some(p=>p.id===S.pendSel.id)){S.sel[S.room]=S.pendSel.id;S.pendSel=null}
+function render(){document.body.classList.toggle("edu",isEdu());if(Q.view==="tx"||Q.view==="tab")setTimeout(qRender,0);setTimeout(fxWarnTick,0);{const tk=$("#tk");if(tk&&tk.classList.contains("open")){if(tkTyping())S.tkDirty=true;else setTimeout(tkRender,0)}}{const an=$("#an");if(an&&an.classList.contains("open")&&!anTyping())setTimeout(anRender,0)}if(S.pendSel&&S.pendSel.r===S.room&&rowsOf(S.room).some(p=>p.id===S.pendSel.id)){S.sel[S.room]=S.pendSel.id;S.pendSel=null}
  if(S.pc){const cs=S.sel[S.room];if(cs&&(S.room==="care"||S.room==="checkup"))S.pcSel=cs;setTimeout(pcRender,0)}
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.r===S.room));
  const all=rowsOf(S.room),id=S.sel[S.room],cur=id&&all.find(p=>p.id===id);if(id&&!cur)S.sel[S.room]=null;
@@ -2415,7 +2445,7 @@ function card(p){const r=S.room;let body="";
  if(r==="care"){body=careBody(p);
  }else if(r==="checkup"){
   const s=p.soap||{s:"",o:"",a:"",p:""};
-  body=soapNav(p)+ckLastHtml(p)+["S","O","A","P"].map(k=>{
+  body=soapNav(p)+eduBox(p)+ckLastHtml(p)+["S","O","A","P"].map(k=>{
    const lk=k.toLowerCase();
    if(k==="O")return oBlock(p,s);
    const sxA=sexOf(p),chip=o=>o[0]==="@"?stChip(p,o.slice(1)):(k==="A"&&((/\(cat\)|FORL/.test(o)&&p.species==="dog")||(/^Mammary/.test(o)&&sxA.sx==="M")))?"":`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`;
@@ -2855,7 +2885,7 @@ function aSug(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if
  if(has("xlp",/bronchial/))add("Chronic bronchitis r/o","기관지 패턴");
  if(has("abd",/pain/)&&has("panc",/hypo|hyperechoic surrounding/))add("Pancreatitis r/o","복통 · 췌장 초음파");
  const a=soapList((p.soap||{}).a);return out.filter(([v])=>v&&!a.includes(v))}
-function aSugHtml(p){const L=aSug(p);if(!L.length)return"";return `<div class="asug"><div class="ah">💡 소견으로 본 평가 제안 <span>눌러야 들어가요 · 최종 판단은 수의사</span></div><div class="chips">${L.map(([v,w])=>`<button class="chip sug" data-act="asug" data-id="${p.id}" data-v="${esc(v)}">＋ ${esc(v)}<small>${esc(w)}</small></button>`).join("")}</div></div>`}
+function aSugHtml(p){if(isEdu()&&p.model&&!p.sub)return"";const L=aSug(p);if(!L.length)return"";return `<div class="asug"><div class="ah">💡 소견으로 본 평가 제안 <span>눌러야 들어가요 · 최종 판단은 수의사</span></div><div class="chips">${L.map(([v,w])=>`<button class="chip sug" data-act="asug" data-id="${p.id}" data-v="${esc(v)}">＋ ${esc(v)}<small>${esc(w)}</small></button>`).join("")}</div></div>`}
 const EXAM_TABS=["PE","Eye","Ear","Dent","Ortho","Abd/UG","Neuro","Skin/LN"];
 const peRow=k=>{for(const c of OSC){const r=c.r.find(r=>r.k===k);if(r)return [c,r]}return []};
 function peSheet(){let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
@@ -3148,7 +3178,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  copylab:()=>{const p=find("lab_fluid",id),t=p&&p.lab&&p.lab[d.f];if(t)copy(t,"계산 결과를 복사했어요")},
  recoverItem:()=>recoverDeletedItem(d.room,d.recid),
  calc:()=>{const p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{};const bw=parseFloat($("#bw-"+id).value)||0,h=parseFloat($("#hc-"+id).value)||0;p.lab.bw=bw;p.lab.hco3=h;if(bw<=0||h<=0){toast("체중과 HCO3-를 입력해 주세요");return}p.lab.result=bicarb(p.name,bw,h);render();save("lab_fluid");toast("계산했어요")},
- applycode:()=>{const c=$("#roomCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"");if(!c){toast("방 코드를 입력해 주세요");return}S.code=c;$("#roomCode").value=c;toast(`방 코드 '${c}' 적용`);load(S.room);loadDis()},
+ applycode:()=>{const c=$("#roomCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"");if(!c){toast("방 코드를 입력해 주세요");return}try{localStorage.setItem("roomCode",c)}catch(e){}toast(`방 코드 '${c}' 적용 · 다시 불러와요`);setTimeout(()=>location.reload(),400)},
  mjopen:()=>{$("#mj").classList.add("open");mjLoad()},
  alopen:()=>alOpen(id),
  qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
@@ -3274,6 +3304,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   $("#wpS").innerHTML=`<div class="row"><b style="flex:1;font-size:17px">${esc(p.name)} 성별</b></div><div class="pml">${L.map(([v,l])=>`<button type="button" class="pmi one${cur===v?" on":""}" data-act="sxset" data-v="${v}"><span class="ck">${cur===v?"●":""}</span><span>${l}</span></button>`).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="sxset" data-v="">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div>`;m.classList.add("open")},
  sxset:()=>{const W=S.wp;if(!W||!W.sx)return;const p=find(W.room,W.id)||find("care",W.id);$("#wpM").classList.remove("open");S.wp=null;if(!p)return;p.sx=d.v?d.v[0]:"";p.neu=d.v.length===2;if(!d.v){delete p.sx;p.neu=false}render();save(isCareP(p.id)?"care":W.room)},
  scpick:(e,el)=>{const t=d.tag,P=t.split("|"),C=P[0]==="ch"?S.ch:(S.vt&&S.vt.cs[+P[1]]),g=P[P.length-1];if(!C)return;const v=C.c[g]===d.v?"":d.v;lwSet(t,v);document.querySelectorAll(`[data-act=scpick][data-tag="${t}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===v))},
+ edusub:()=>{const p=find("checkup",id);if(!p)return;p.sub=true;render();save("checkup");setTimeout(()=>{const e=document.querySelector(".edur");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},80)},
+ eduredo:()=>{const p=find("checkup",id);if(!p)return;p.sub=false;p.soap={s:"",o:"",a:"",p:""};render();save("checkup")},
+ eduseed:()=>eduSeed(),
+ edugo:()=>{const base0=S.code.replace(/-edu$/,""),to=isEdu()?base0:base0+"-edu";try{localStorage.setItem("roomCode",to)}catch(e){}toast(isEdu()?"병원 방으로 돌아가요":"🎓 연습 방으로 가요");setTimeout(()=>location.reload(),400)},
  guideok:()=>{qls("guide_"+d.k,"1");const g=document.querySelector(`[data-act=guideok][data-k="${d.k}"]`);if(g)g.closest(".guide").remove()},
  sjump:()=>{const e=document.getElementById(d.v);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},
  tkjump:()=>{const e=document.getElementById(d.v);if(!e)return;{const dt=e.closest("details");if(dt&&!dt.open){dt.open=true;(S.hOpen=S.hOpen||{})[dt.dataset.ho]=true}}if(d.v==="jCart"){S.cartOpen=true;tkRender();setTimeout(()=>{const c=$("#jCart");if(c)c.scrollIntoView({block:"end",behavior:"smooth"})},30);return}e.scrollIntoView({block:"start",behavior:"smooth"})},
@@ -3384,7 +3418,7 @@ async function startGate(){
  $("#gateBody").innerHTML=gateView(st);$("#gate").classList.add("open");
  if(st.dev&&st.dev.name)GPOLL=setInterval(()=>{if(!document.hidden)startGate()},5000)}
 function openApp(online){$("#gate").classList.remove("open");$("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
- render();load("care");loadDis();startPoll();mjPoll();{const w=(location.search.match(/[?&]w=(\w+)/)||[])[1];if(w&&["clinic","chat","lab","xray","mj","tx","tab","basic"].includes(w)){try{sessionStorage.setItem("sbw",w)}catch(e){}history.replaceState(null,"",location.pathname)}}
+ try{$("#roomCode").value=S.code}catch(e){}render();load("care");loadDis();if(isEdu())setTimeout(()=>{const t=document.querySelector("[data-r=checkup][data-act=room]");if(t)t.click()},0);startPoll();mjPoll();{const w=(location.search.match(/[?&]w=(\w+)/)||[])[1];if(w&&["clinic","chat","lab","xray","mj","tx","tab","basic"].includes(w)){try{sessionStorage.setItem("sbw",w)}catch(e){}history.replaceState(null,"",location.pathname)}}
  {const m=(location.search.match(/[?&]screen=(\w+)/)||[])[1];if(m&&["auto","clinic","chat","lab","xray","basic"].includes(m)){if(m==="auto")qls("screen",null);else qls("screen",m);history.replaceState(null,"",location.pathname)}}qStart();qScreenApply();clearInterval(MJI);MJI=setInterval(mjPoll,90000);setInterval(()=>{if((Q.view||qScreen())==="mj")mjPoll()},15000)}
 let RCK=0;async function recheck(){if(Date.now()-RCK<15000)return;RCK=Date.now();try{const st=await devState();if(!st.ok){OKD=false;startGate()}}catch(e){}}
 async function devLoad(){const box=$("#dvList");box.innerHTML='<div class="meta">불러오는 중...</div>';
