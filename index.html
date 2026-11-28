@@ -568,7 +568,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:05</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -2031,11 +2031,11 @@ function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((
  ${Q.edit?`<div class="row"><button class="btn" style="flex:2;background:#4655c9" data-act="qedsave">✏️ 수정 저장</button><button class="btn" style="flex:1;background:#fff;color:#c93a3a;border:1.5px solid #f0c4c4" data-act="qedcx">🗑 오더 취소</button></div>`:`<button class="btn" style="width:100%;background:#4655c9" data-act="qosend">검사 오더 보내기</button>`}`;
  const h3=$("#qom h3");if(h3)h3.textContent=Q.edit?"✏️ 검사 오더 수정":"🧪 검사 오더 보내기";
  const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}}}
-const qAuto=x=>{const a=qAnOf(x);return a?`<i class="qau" title="${ANZN[a]} 결과가 LIS로 자동 확인돼요">${ANZN[a]}</i>`:""};
+const qAuto=x=>"";/* 기계 이름 표시는 뺌 · 어느 기계인지는 앱이 알아서 인식(qAnOf) */
 function qTestsHtml(){const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
  const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
  const sg=a=>a.map(x=>`<button type="button" class="chip qmini${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}</button>`).join("");
- const chem=`<div class="qleg"><i class="qau">기계명</i> 표시 = 결과가 LIS로 자동 확인되는 항목 · 표시 없는 항목은 검사실에서 완료를 눌러요</div><div class="qgrp">혈청화학 <i class="qau">NX700</i> <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
+ const chem=`<div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
   <div class="qchem"><div class="qcr2"><span>묶음</span><div class="chips">${pn("묶음")}</div></div>${Object.entries(CHEM).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}</div>`;
  const uri=`<div class="qgrp">요·분변</div><div class="qchem">${Object.entries(URINE).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}
   <div class="qcr2"><span>채뇨 방법</span><div class="chips">${UCOL.map(x=>`<button type="button" class="chip qmini${Q.uc===x?" qsel":""}" data-act="quc" data-v="${x}">${x}</button>`).join("")}<span class="meta" style="align-self:center">선택 · 요배양할 때 필요</span></div></div></div>`;
