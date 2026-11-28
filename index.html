@@ -578,7 +578,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 11:35</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 11:40</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1333,7 +1333,7 @@ const EDU_CASES=[
   model:{a:["Hyperadrenocorticism r/o","Hepatopathy r/o (elevated liver enzymes)"],p:["ACTH stim / LDDST","UPC","Urine culture","Blood pressure measurement","Recheck in 1 month"],note:"다음다뇨·복부 팽만·대칭성 탈모·헐떡임 + ALP 크게 상승 + 양측 부신 6mm 초과 → 쿠싱 의심. 확진은 LDDST(또는 ACTH 자극). 동반 문제인 단백뇨·고혈압 확인. 간비대·ALP 상승은 스테로이드 간병증 가능. 요비중이 낮고 면역이 떨어져 증상 없는 방광염이 흔하니 요배양(방광천자). 양측 부신이 커진 모양은 뇌하수체성(PDH)을 시사. 아픈 상태에선 검사가 거짓 양성이 나올 수 있어 컨디션이 안정됐을 때 LDDST."}}];
 async function eduSeed(){if(!isEdu()){toast("연습 방에서만 넣을 수 있어요");return}const R=`${base()}/rooms/${encodeURIComponent(S.code)}/checkup_patients`;
  let ok=0,st=0;for(const c of EDU_CASES){const {model,story,...b}=c;const pe={...b.pe};const o={...b,pe,story,model,soap:{s:"",o:"",a:"",p:""},sub:false};try{const r=await fetch(`${R}/${c.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(r.ok)ok++;else st=r.status}catch(e){st=st||-1}}
- toast(ok===EDU_CASES.length?"가상 증례 5개를 넣었어요 · 이미 있던 것은 처음 상태로":st===401||st===403?"연습 방 저장 권한이 없어요 · Firebase 규칙에 연습 방을 추가해야 해요":`넣지 못했어요 (${ok}/${EDU_CASES.length}) · 연결을 확인해 주세요`)}
+ if(ok)setTimeout(()=>load("checkup"),300);toast(ok===EDU_CASES.length?"가상 증례 5개를 넣었어요 · 이미 있던 것은 처음 상태로":st===401||st===403?"연습 방 저장 권한이 없어요 · Firebase 규칙에 연습 방을 추가해야 해요":`넣지 못했어요 (${ok}/${EDU_CASES.length}) · 연결을 확인해 주세요`)}
 function eduBox(p){if(!isEdu()||!p.model)return"";const sub=!!p.sub,a=soapList((p.soap||{}).a),pl=soapList((p.soap||{}).p),M=p.model,hit=M.a.filter(x=>a.includes(x)),miss=M.a.filter(x=>!a.includes(x)),extra=a.filter(x=>!M.a.includes(x)),ph=M.p.filter(x=>pl.includes(x));
  return `<div class="edub"><b>📖 증례</b><div>${esc(p.story||"")}</div><div class="meta">O 소견은 미리 채워져 있어요 · S를 정리하고 A·P를 직접 고른 뒤 제출하세요</div>
  ${sub?`<div class="edur"><b>✅ 제출함 · 평가 ${hit.length}/${M.a.length} · 계획 ${ph.length}/${M.p.length}</b>
@@ -2212,7 +2212,7 @@ function qsRender(){const cur=qls("screen")||"auto",dk=document.documentElement.
  ${instHtml()}<div class="otitle">기타</div><div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg" data-act="tropen">🗑 최근 지운 항목</button><button class="qtg" id="themeBtn" data-act="theme">${dk?"☀️ 밝은 화면":"🌙 어두운 화면"}</button><button class="qtg" data-act="shareweb">🔗 링크 공유</button></div>
  <details class="admsec"${S.adm?" open":""}><summary><b>🔐 병원 관리</b><span>${S.adm?"관리자 기기 · 바꾸면 병원 전체에 적용":"관리자 기기에서만 바꿀 수 있어요 · 보기만"}</span></summary>
  <div class="admin-in">${S.adm?`<div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg" data-act="devopen">🔐 기기 승인 관리</button></div>`:""}
- ${isEdu()&&S.adm?`<div class="otitle">🎓 연습 증례</div><button class="btn" data-act="eduseed">📚 가상 증례 5개 넣기 / 처음 상태로</button>`:""}
+ ${isEdu()?`<div class="otitle">🎓 연습 증례</div><button class="btn" data-act="eduseed">📚 가상 증례 5개 넣기 / 처음 상태로</button>`:""}
  <div class="otitle">자동 등록 연동</div><div id="syncBox">${syncHtml()}</div>
  ${S.adm?`<div class="f" style="margin-top:8px"><label>직원 이름 (쉼표로) · 공용 기기 이름 고르기에 쓰여요</label><div class="row" style="gap:6px"><input class="in" id="staffIn" style="flex:1" value="${esc(staffList().join(", "))}" placeholder="예: 김원장, 이수의, 박테크"><button class="btn" data-act="staffsave">저장</button></div></div>`:""}</div></details>`}
 /* ---- 자동 등록 연동: 방식 스위치(인투링크+차트 읽기 / 차트 읽기만) · PC별 차트 읽기(LIS) 상태 · 멈춤 경고 ---- */
@@ -2380,7 +2380,7 @@ function render(){document.body.classList.toggle("edu",isEdu());if(Q.view==="tx"
  let list=all;
  if(S.room==="care"&&S.filter!=="ALL")list=list.filter(p=>{const c=cat(p),sp=p.species==="cat"?"cat":"dog";return S.filter==="CHK"?ocStale(p):S.filter===c||S.filter===sp});
  if(S.room==="care"){const rk={"외래":0,"입원":1,"호텔":2},rt=p=>+((String(p.id).match(/(\d{13})/)||[])[1]||0)||Date.parse(p.adm||"")||0;list=[...list].sort((a,b)=>(rk[cat(a)]??1)-(rk[cat(b)]??1)||rt(b)-rt(a))}
- L.innerHTML=list.length?list.map(tile).join(""):`<div class="card empty" style="padding:36px 16px;grid-column:1/-1"><div style="font-size:30px">🐾</div><b>해당하는 환축이 없습니다</b><div class="meta">오른쪽 아래 '환축 등록'으로 추가하세요.</div></div>`;
+ L.innerHTML=list.length?list.map(tile).join(""):isEdu()&&S.room==="checkup"?`<div class="card empty" style="padding:30px 16px;grid-column:1/-1"><div style="font-size:30px">🎓</div><b>연습 증례가 아직 없어요</b><div class="meta" style="margin:4px 0 10px">가상 증례 5개를 넣고 바로 연습할 수 있어요</div><button class="btn" data-act="eduseed">📚 가상 증례 5개 넣기</button></div>`:`<div class="card empty" style="padding:36px 16px;grid-column:1/-1"><div style="font-size:30px">🐾</div><b>해당하는 환축이 없습니다</b><div class="meta">오른쪽 아래 '환축 등록'으로 추가하세요.</div></div>`;
  renderDis();applyQ();
 }
 
