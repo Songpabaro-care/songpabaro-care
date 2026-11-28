@@ -522,7 +522,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 03:55</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 04:00</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1924,7 +1924,7 @@ async function qMerge(o){const same=x=>x&&qActive(x)&&(o.pid&&x.pid?x.pid===o.pi
  return {n:0,rest:o.tests}}
 /* ---- 떠 있는 채팅창: 끌어서 옮기고, 📌로 다른 프로그램 위에 항상 띄우기 (크롬·엣지) ---- */
 const FC={pip:null};
-const fcPref=()=>{const v=qls("fchat");return v===null?true:v==="1"};
+const fcPref=()=>{const v=qls("fchat");return v===null?innerWidth>=761:v==="1"};
 if(qls("fchat")===null&&qls("fcmin")===null&&innerWidth<761)qls("fcmin","1");
 function fcOn(){return fcPref()&&OKD&&Q.view!=="chat"&&Q.view!=="mj"}
 function fcShow(){const el=$("#fchat");if(!el)return;if(FC.pip){fcRender();return}el.style.display=fcOn()?"flex":"none";if(!fcOn())return;
