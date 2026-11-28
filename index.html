@@ -288,7 +288,13 @@ table.grid thead th.gh.gs{min-width:50px;max-width:60px;font-size:12.5px}
 .wv{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;font-weight:700;color:#98a2b3;cursor:pointer;font-variant-numeric:tabular-nums}.wv.on{color:#0f766e;font-size:26px;font-weight:900}
 .whband{position:absolute;left:4px;right:4px;top:80px;height:40px;border-top:2px solid #0f8a7e;border-bottom:2px solid #0f8a7e;border-radius:6px;pointer-events:none;background:rgba(15,138,126,.06)}
 .whw.sm,.whw.sm .whl{height:160px}.whw.sm .whl{padding:60px 0}.whw.sm .whband{top:60px}.whl.lw .wv{font-size:15px;justify-content:flex-start;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whl.lw .wv.on{font-size:16px}
+.whcols.an{grid-template-columns:repeat(4,1fr)}.whc.bad{background:#fff1f0;box-shadow:inset 0 0 0 2px #f04438}.whc.bad .wv.on{color:#b42318}
+.an-edit{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#fff4ed;border:1.5px solid #f79009;font-size:13px}
+tr.anrow{cursor:pointer}tr.anrow:hover td{background:#f8fafc}tr.anrow.on td{background:#fff4ed}
+.an-emg{border:1.5px solid #f04438;border-radius:12px;padding:6px 10px;background:#fff8f7}.an-emg summary{font-weight:900;color:#b42318;cursor:pointer;font-size:14px}
+.an-emgl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}.an-emgl button{display:grid;text-align:left;gap:1px;padding:8px 10px;border-radius:10px;border:1px solid #f4b4ae;background:#fff;font:inherit;cursor:pointer}.an-emgl b{font-size:13.5px}.an-emgl span{font-size:11px;color:#667085}.an-emgl em{font-style:normal;font-size:18px;font-weight:900;color:#b42318}
 .whcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}.whc{display:grid;gap:2px;justify-items:center;padding:6px 2px;border-radius:12px;background:var(--soft)}.whc>b{font-size:13.5px}.whc>small{font-size:11px;color:#98a2b3}.whc .whw{width:100%}
+.wbtn.sel{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;white-space:nowrap;overflow:hidden}.wbtn.sel i{font-style:normal;color:#98a2b3;font-size:12px;flex:none}
 .wbtn{text-align:left;font-size:17px;font-weight:800;cursor:pointer;color:var(--ink)}.wbtn.empty{color:#98a2b3;font-weight:500}.wbtn.out{border-color:#f04438;color:#b42318}
 .hch{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0;padding:2px 0 4px}.hch::-webkit-scrollbar{display:none}
 .hch button{flex:none;font-family:inherit;cursor:pointer;scroll-snap-align:start;white-space:nowrap}.hch button.on{background:#0f8a7e;color:#fff;border-color:#0f8a7e}
@@ -437,6 +443,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .an-asa{display:grid;gap:5px}.an-asa button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--soft);border-radius:11px;padding:6px 10px;color:var(--ink)}.an-asa button b{width:30px;flex:none;text-align:center;font-size:16px}.an-asa button span{font-weight:700;font-size:13.5px;display:grid}.an-asa button small{font-weight:500;font-size:11.5px;color:var(--mute)}.an-asa button.on{background:var(--brand);border-color:var(--brand);color:#fff}.an-asa button.on small{color:#e3f3f1}
 .an-dr{display:grid;grid-template-columns:46px 1fr;gap:4px;align-items:start}.an-dr>b{font-size:12px;color:var(--mute);padding-top:8px}.an-sec{font-size:12px;font-weight:800;color:var(--mute);margin:2px 0 -4px}.an-chips{display:flex;flex-wrap:wrap;gap:6px}.an-chips button{height:32px;border-radius:99px;border:1px solid var(--line);background:var(--soft);padding:0 11px;font-weight:700;font-size:13px;color:var(--ink)}.an-chips button.on{background:var(--brand);border-color:var(--brand);color:#fff}.an-chips button.dr{background:#eef0fd;border-color:#c9cff5;color:#3a46b0}
 .an-dp{border:1.5px solid #c9cff5;background:#f6f7ff;border-radius:12px;padding:10px;display:grid;gap:8px}.an-dp .row{gap:8px;flex-wrap:wrap;align-items:center}.an-dp input{width:84px!important;flex:none;height:34px;border-radius:9px;border:1px solid var(--line);padding:0 8px;font-weight:700;font-size:15px;background:var(--card);color:inherit}.an-dp .res{font-weight:800;font-size:16px;color:#3a46b0}
+#anBody{min-width:0}#anBody>*{min-width:0;max-width:100%}
 .an-tl{font-size:12.5px;border:1px solid var(--line);border-radius:12px;overflow:auto;max-height:260px}.an-tl table{width:100%;border-collapse:collapse}.an-tl th,.an-tl td{padding:4px 6px;border-bottom:1px solid var(--line);text-align:center;white-space:nowrap}.an-tl th{position:sticky;top:0;background:var(--card);font-size:11.5px;color:var(--mute)}.an-tl td.ev{text-align:left;color:#3a46b0;font-weight:700}.an-tl td.bad{color:#c93a3a;font-weight:800}
 .an-del{border:0;background:transparent;color:#c93a3a;font-weight:900;cursor:pointer;padding:2px 6px;border-radius:6px}.an-del:hover{background:#fde3e2}
 .an-past{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:8px 10px;font-size:13px}.an-past .sp{flex:1}
@@ -497,7 +504,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 01:38</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 01:45</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1389,9 +1396,9 @@ function vKinds(t){const n=t.name||"";return /바이탈|vital/i.test(n)?["hr","r
 const bpX=v=>[v.cuff?"#"+v.cuff:"",v.site,v.m].filter(Boolean).join("·");
 const vTxt=v=>VKEYS.filter(k=>v[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+v[k]).toFixed(1):v[k]}${k==="bp"&&bpX(v)?` (${bpX(v)})`:""}`).join(" ");
 /* ---- 🎡 숫자 휠: 위아래로 밀어서 값 고르기 (가운데 줄이 선택값) ---- */
-const WH={hr:[30,300,1],rr:[4,150,1],t:[32,43,.1],bt:[32,43,.1],bp:[40,300,1],bg:[10,700,5]},WIH=40;
-function whVals(k){const [a,b,st]=WH[k];const L=[];for(let x=a;x<=b+1e-9;x+=st)L.push(Math.round(x*10)/10);return L}
-const whFmt=(k,v)=>(k==="t"||k==="bt")?(+v).toFixed(1):String(Math.round(v));
+const WH={spo2:[60,100,1],etco2:[5,90,1],temp:[30,43,.1],iso:[0,5,.25],hr:[30,300,1],rr:[4,150,1],t:[32,43,.1],bt:[32,43,.1],bp:[40,300,1],bg:[10,700,5]},WIH=40;
+function whVals(k){const [a,b,st]=WH[k];const L=[];for(let i=0;a+i*st<=b+1e-9;i++)L.push(Math.round((a+i*st)*100)/100);return L}
+const whFmt=(k,v)=>(k==="t"||k==="bt"||k==="temp")?(+v).toFixed(1):k==="iso"?String(+(+v).toFixed(2)):String(Math.round(v));
 function whHtml(k,cur,tag){const L=whVals(k);let i=L.findIndex(x=>Math.abs(x-cur)<1e-6);if(i<0)i=L.reduce((bi,x,j)=>Math.abs(x-cur)<Math.abs(L[bi]-cur)?j:bi,0);
  return `<div class="whw"><div class="whl" data-wk="${k}" data-wt="${tag}" data-wi="${i}">${L.map((x,j)=>`<div class="wv${j===i?" on":""}" data-j="${j}">${whFmt(k,x)}</div>`).join("")}</div><div class="whband"></div></div>`}
 /* 순서가 있는 척도(변 점수·통증·탈수)는 글자 휠로 */
@@ -1401,16 +1408,21 @@ function lwHtml(opts,cur,tag){const id="wl"+(++WLn),L=[{v:"",t:"— 안 고름"}
 function whBind(root){(root||document).querySelectorAll(".whl:not([data-wb])").forEach(w=>{w.dataset.wb=1;const i=+w.dataset.wi;w.scrollTop=i*WIH;w._ready=false;[0,40,120].forEach(ms=>setTimeout(()=>{if(!w._ready&&w.offsetParent){w.scrollTop=+w.dataset.wi*WIH}},ms));setTimeout(()=>w._ready=true,160);let tm;
  w.addEventListener("scroll",()=>{if(!w._ready)return;clearTimeout(tm);tm=setTimeout(()=>{const j=Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollTop/WIH)));if(+w.dataset.wi===j)return;w.dataset.wi=j;w.querySelectorAll(".wv.on").forEach(e=>e.classList.remove("on"));w.children[j].classList.add("on");whSet(w.dataset.wt,w.dataset.wk,WL[w.dataset.wk]?j:whVals(w.dataset.wk)[j]);if(navigator.vibrate)try{navigator.vibrate(5)}catch(e){}},70)},{passive:true});
  w.addEventListener("click",e=>{const v=e.target.closest(".wv");if(v)w.scrollTo({top:+v.dataset.j*WIH,behavior:"smooth"})})})}
-function lwSet(tag,v){const P=tag.split("|");let C,g;if(P[0]==="ch"&&S.ch){C=S.ch;g=P[1]}else if(P[0]==="vc"&&S.vt){C=S.vt.cs[+P[1]];g=P[2]}if(!C)return;if(v)C.c[g]=v;else delete C.c[g];
+function lwSet(tag,v){const P=tag.split("|");if(P[0]==="cd"){if(S.wp){S.wp.v=v;const e=$("#wpVal");if(e)e.textContent=v||""}return}let C,g;if(P[0]==="ch"&&S.ch){C=S.ch;g=P[1]}else if(P[0]==="vc"&&S.vt){C=S.vt.cs[+P[1]];g=P[2]}if(!C)return;if(v)C.c[g]=v;else delete C.c[g];
  const el=document.getElementById("lwd-"+P.slice(0,-1).join("-")+"-"+SCALE_G.indexOf(g));if(el){const d=v?chDesc(g,v):"";el.textContent=v?`${v} · ${d}`:"";el.className="chd"+(g==="통증 점수"&&+v>=2?" warn":"");el.hidden=!v}}
-function whSet(tag,k,v){if(WL[k]){const x=WL[k][v];lwSet(tag,x?x.v:"");return}if(tag==="vt"&&S.vt){S.vt.v[k]=v;return}if(tag==="card"&&S.wp){S.wp.v=v;const e=$("#wpVal");if(e)e.textContent=whFmt(k,v)}}
+function whSet(tag,k,v){if(tag==="an"&&S.anVals){S.anVals[k]=v;const c=document.querySelector(`#anBody .whc[data-k="${k}"]`);if(c)c.classList.toggle("bad",!!(AN_BAD[k]&&AN_BAD[k](+v)));return}if(WL[k]){const x=WL[k][v];lwSet(tag,x?x.v:"");return}if(tag==="vt"&&S.vt){S.vt.v[k]=v;return}if(tag==="card"&&S.wp){S.wp.v=v;const e=$("#wpVal");if(e)e.textContent=whFmt(k,v)}}
 /* 환축 카드 숫자 칸: 누르면 휠 시트 */
 function wpOpen(id,k){const p=find("care",id);if(!p)return;const f=getDraft(id).f,ct=p.species==="cat",last=(p.logs||[]).length?null:null;
  const def={bt:38.5,hr:ct?180:110,rr:24,bp:p.bpLast||130}[k],cur=f[k]!==undefined&&f[k]!==""&&!isNaN(+f[k])?+f[k]:def;S.wp={id,k,v:cur};
  const L={bt:"체온 BT (°C)",hr:"심박수 HR (bpm)",rr:"호흡수 RR (회/분)",bp:"수축기혈압 BP (mmHg)"}[k];let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
  $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${L}</b><b id="wpVal" style="font-size:22px;color:#0f766e">${whFmt(k,cur)}</b></div>${whHtml(k,cur,"card")}
  <div class="row" style="gap:6px">${k==="hr"||k==="rr"?`<button class="btn gh" style="flex:1" data-act="wptap">👆 탭으로 세기</button>`:""}<button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div><div class="meta">위아래로 밀어서 맞추고, 숫자를 누르면 그 값으로 가요</div>`;m.classList.add("open");whBind($("#wpS"))}
-function wpApply(v){const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
+const LPK={urine:["배뇨","배뇨"],stool:["배변","배변"],appetite:["식욕","식욕"],pain:["통증","통증 (CSU 0~4 · 2점 이상 진통제 검토)"],dehyd:["탈수","탈수"],ment:["의식","의식 · 점막"]};
+function lpOpen(id,k){const f=getDraft(id).f,[src,title]=LPK[k];S.wp={id,k,list:true,v:f[k]||""};let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
+ $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(title)}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${esc(f[k]||"")}</b></div>${lwHtml(CARE_CHIPS[src],f[k]||"","cd|"+k)}
+ <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="lpok">확인</button></div><div class="meta">위아래로 밀어서 가운데 줄에 맞추거나, 항목을 눌러요</div>`;m.classList.add("open");whBind($("#wpS"))}
+function lpApply(v){const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v||"";const b=document.querySelector(`[data-act=lpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.innerHTML=`${esc(f[W.k]||"선택")}<i>▾</i>`;b.classList.toggle("empty",!f[W.k])}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
+function wpApply(v){if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
 function vitOpen(p,t){if(!vKinds(t).length)return false;return rowOpen(p,[t],t.due)}
 function rowOpen(p,tasks,x){const vt=tasks.filter(t=>vKinds(t).length).map(t=>({tid:t.id,ks:vKinds(t)})),ks=[...new Set(vt.flatMap(a=>a.ks))];
  const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:true}));
@@ -2202,16 +2214,14 @@ function cuffRow(id,f){return `<div class="f"><label>BP 커프 번호<small>지�
 function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  refs={bt:"37.5~39.5",hr:ct?"140~220":"60~140",rr:"<30",bp:"<150"},_c=(f.cuff===undefined&&p.cuff)?(f.cuff=p.cuff):0,
  vf=(k,l,u,ph)=>`<div class="f"><label>${l} (${u})<small>기준 ${refs[k]}</small></label><button type="button" class="in wbtn${f[k]?"":" empty"}${vitCls(k,f[k],p)}" data-act="wpopen" data-id="${id}" data-k="${k}" data-ph="${ph}">${esc(f[k]?f[k]:ph)}</button></div>`,
- sf=(k,l,list)=>`<div class="f"><label>${l}</label><div class="hch" id="drc-${k}-${id}">${list.map(o=>`<button type="button" class="${f[k]===o?"on":""}" data-act="drpick" data-id="${id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
+ sf=(k,l,list)=>`<div class="f"><label>${l}</label><button type="button" class="in wbtn sel${f[k]?"":" empty"}" data-act="lpopen" data-id="${id}" data-k="${k}">${esc(f[k]||"선택")}<i>▾</i></button></div>`;
  return taskStrip(p)+`<div class="f"><label>병명 (언제든 수정 가능)</label><input class="in" type="text" data-dx="${id}" value="${esc(p.dx||"")}" placeholder="예: 급성 췌장염, 수액 NPO"></div>
  <div class="g2">${vf("bt","체온 BT","°C","38.5")}${vf("hr","심박수 HR","bpm",ct?"180":"110")}</div>
  <div class="g2">${vf("rr","호흡수 RR","회/분","24")}${vf("bp","수축기혈압 BP","mmHg","120")}</div>
  ${cuffRow(id,f)}
- ${sf("urine","배뇨 (Urine)",CARE_CHIPS["배뇨"])}${sf("stool","배변 (Stool)",CARE_CHIPS["배변"])}
- ${sf("appetite","식욕 (Appetite)",CARE_CHIPS["식욕"])}
- ${sf("pain","통증 (CSU 0~4 · 2점↑ 진통제 검토)",CARE_CHIPS["통증"])}
- ${sf("dehyd","탈수",CARE_CHIPS["탈수"])}
- ${sf("ment","의식 · 점막",CARE_CHIPS["의식"])}
+ <div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div>
+ <div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>
+ <div class="g2">${sf("dehyd","탈수",CARE_CHIPS["탈수"])}${sf("ment","의식 · 점막",CARE_CHIPS["의식"])}</div>
  <div class="f"><label>구토/특이사항</label><input class="in" type="text" data-dr="vomit" data-id="${id}" value="${esc(f.vomit||"")}" placeholder="구토 없음 / 식욕 저하 등"></div>
  <div class="draft-box"><div class="draft-top"><span>기록될 내용 미리보기 ('추가'를 누르면 한 줄로 등록)</span><button class="btn-xs" data-act="clearDraft" data-id="${id}">비우기</button></div>
  <div class="pre" id="dpv-${id}" style="padding:8px 10px;font-size:12px">${esc(drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.")}</div></div>
@@ -2829,7 +2839,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const n=v.replace(/\D/g,"");if(n&&n.length!==4){toast("문진번호는 4자리 숫자예요");return}
   if(!n){delete p.mjNo;delete p.mjAt;save(r);render();toast("문진번호를 지웠어요");return}
   if(n===p.mjNo&&p.mjAt)return;p.mjNo=n;delete p.mjAt;save(r);render();mjAttach(p,r,true)},
- wpopen:()=>wpOpen(id,d.k),wpok:()=>wpApply(S.wp.v),wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
+ wpopen:()=>wpOpen(id,d.k),lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
  drpick:()=>{const f=getDraft(id).f;f[d.k]=f[d.k]===d.v?"":d.v;document.querySelectorAll(`#drc-${d.k}-${id} button`).forEach(b=>b.classList.toggle("on",b.dataset.v===f[d.k]));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  cuff:()=>{const f=getDraft(id).f;f.cuff=f.cuff===d.v?"":d.v;document.querySelectorAll(`#cuff-${id} .chip`).forEach(b=>b.classList.toggle("sel",b.dataset.v===f.cuff));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  devopen:()=>{$("#dv").classList.add("open");devLoad()},devclose:()=>$("#dv").classList.remove("open"),
@@ -2920,11 +2930,12 @@ async function devLoad(){const box=$("#dvList");box.innerHTML='<div class="meta"
  catch(e){box.innerHTML=e&&e.name==="AbortError"?'<div class="meta">응답이 늦어요. 이 앱이 열린 다른 탭을 닫고 새로고침을 눌러 주세요.</div>':'<div class="meta">불러오지 못했어요 (관리자 기기에서만 볼 수 있어요)</div>'}}
 
 /* ---- 💉 마취 기록 ---- */
-const AN_V=[["hr","HR","bpm",1,0,5],["spo2","SpO₂","%",1,0,5],["etco2","EtCO₂","mmHg",1,0,5],["bp","BP(수축기)","mmHg",1,0,5],["temp","체온","°C",.1,1,.5],["iso","Iso","%",.25,2,.5]];
+const AN_V=[["hr","HR","bpm",1,0,5],["rr","RR","회/분",1,0,2],["spo2","SpO₂","%",1,0,5],["etco2","EtCO₂","mmHg",1,0,5],["bp","BP(수축기)","mmHg",1,0,5],["temp","체온","°C",.1,1,.5],["iso","Iso","%",.25,2,.5]];
 const anSt=v=>String(v).replace(/^0\./,".");
-const AN_N=sp=>({hr:sp==="cat"?150:100,spo2:98,etco2:40,bp:110,temp:38,iso:2});
+const AN_N=sp=>({hr:sp==="cat"?150:100,rr:sp==="cat"?20:15,spo2:98,etco2:40,bp:110,temp:38,iso:2});
 const AN_BAD={spo2:v=>v<95,etco2:v=>v<30||v>50,bp:v=>v<90,temp:v=>v<36.5||v>39.5};
 const AN_D=[["항생","세파졸린",22,100,"IV"],["항생","세포탁심",30,100,"IV"],["진통","트라마돌",2,50,"IV"],["항콜린","아트로핀",.02,.5,"IV"],["항콜린","글라이코피로레이트",.01,.2,"IV"],["유도","프로포폴",8,10,"IV"],["유도","알팍산",2,10,"IV"],["유도","미다졸람",.2,5,"IV"],["유도","부토르파놀",.2,10,"IV"],["유도","케타민",2,50,"IV"]];
+const AN_EMG=[["에피네프린 (저용량)",.01,1,"IV"],["에피네프린 (고용량)",.1,1,"IV"],["아트로핀",.04,.5,"IV"],["글라이코피로레이트",.01,.2,"IV"],["리도카인",2,20,"IV"],["날록손",.04,.4,"IV"]];
 const AN_EV=["유도","삽관","이소 시작","절개","봉합 완료","이소 종료","발관","저혈압","서맥","저체온","구토"];
 const AN_ASA=[["I","건강한 정상 동물","예: 건강한 개체의 중성화"],["II","경미한 전신 질환","예: 비만, 노령, 보상된 심장병, 경증 피부병"],["III","중등도 전신 질환","예: 발열, 탈수, 빈혈, 증상 있는 심장병"],["IV","생명을 위협하는 중증 질환","예: 심부전, 쇼크, 심한 탈수, 패혈증"],["V","수술과 관계없이 24시간 내 사망 위험","예: 다발성 장기부전, 말기 위염전"]];
 const AN_PROC=["중성화","스케일링·발치","종양 제거","슬개골","이물 제거","봉합","CT·영상 진정"];
@@ -2942,17 +2953,21 @@ function anRender(){const p=find("care",S.anId);if(!p){$("#an").classList.remove
  const b=$("#anBody");if(!x){b.innerHTML=anStartHtml(p);return}
  if(!S.anVals||S.anVals._id!==x.id){const l=anLast(x)||{},nv=AN_N(p.species);S.anVals={_id:x.id};AN_V.forEach(([k])=>S.anVals[k]=l[k]!==undefined?l[k]:nv[k])}
  const due=anDue(x),late=Date.now()>due,left=Math.ceil((due-Date.now())/60000);
- const vh=AN_V.map(([k,l,u,st,dp,bg])=>{const v=S.anVals[k],bad=v!==""&&AN_BAD[k]&&AN_BAD[k](+v);return `<div class="an-v${bad?" bad":""}"><label>${l} <span style="font-weight:600">${u}</span></label><input data-an-in="${k}" inputmode="decimal" value="${anFmt(v,dp)}"><div class="anr"><button class="big" data-an="dec" data-b="1" data-k="${k}">−${anSt(bg)}</button><button data-an="dec" data-k="${k}">−${anSt(st)}</button><button data-an="inc" data-k="${k}">＋${anSt(st)}</button><button class="big" data-an="inc" data-b="1" data-k="${k}">＋${anSt(bg)}</button></div></div>`}).join("");
+ const vh=`<div class="whcols an">${AN_V.map(([k,l,u])=>{const v=S.anVals[k],bad=v!==""&&v!=null&&AN_BAD[k]&&AN_BAD[k](+v);return `<div class="whc${bad?" bad":""}" data-k="${k}"><b>${l}</b><small>${u}</small>${whHtml(k,v===""||v==null?AN_N(p.species)[k]:+v,"an")}</div>`}).join("")}</div>`;
+ const ed=S.anEdit&&S.anEdit.x===x.id?S.anEdit:null;
  const dr=["항생","진통","항콜린","유도"].map(g=>`<div class="an-dr"><b>${g}</b><div class="an-chips">${AN_D.filter(d=>d[0]===g).map(d=>`<button class="dr${S.anDrug===d[1]?" on":""}" data-an="drug" data-n="${d[1]}">${d[1]}</button>`).join("")}</div></div>`).join("")+`<div class="an-dr"><b>승압</b><div class="an-chips"><button class="dr${S.anDrug==="도부타민"?" on":""}" data-an="drug" data-n="도부타민">도부타민 CRI</button></div></div>`;
  b.innerHTML=`<div class="meta">${esc(x.proc||"시술")} · ${x.bw} kg · ASA ${esc(x.asa||"-")} · 유지 Isoflurane · 시작 ${hhmm(x.start)} · <b>${anMin(x.start)}분 경과</b></div>
  <div class="an-due${late?" late":""}">⏱ ${late?`기록할 시간이에요 (${-left+1}분 지남)`:`다음 기록까지 ${left}분`}<span style="flex:1"></span><span style="font-weight:600;font-size:12px">5분 간격</span></div>
- <div class="an-grid">${vh}</div>
- <div class="row" style="gap:8px"><button class="btn gh" style="flex:1" data-an="same">이전과 동일하게 기록</button><button class="btn" style="flex:1" data-an="rec">지금 값 기록</button></div>
+ ${ed?`<div class="an-edit">✏ <b>${hhmm(ed.t)} 기록 고치는 중</b> · 휠로 맞추고 저장<span style="flex:1"></span><button class="btn-xs" data-an="etime">시각</button></div>`:""}
+ ${vh}
+ ${ed?`<div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-an="ecancel">취소</button><button class="btn gh" style="flex:1;color:#b42318" data-an="edel">삭제</button><button class="btn" style="flex:2;height:48px" data-an="esave">✓ 고친 값 저장</button></div>`:`<div class="row" style="gap:8px"><button class="btn gh" style="flex:1;height:48px" data-an="same">＝ 이전과 동일</button><button class="btn" style="flex:1.4;height:48px" data-an="rec">✓ 지금 값 기록</button></div>`}
  <div class="an-sec">약물 (누르면 체중으로 용량 계산)</div>${dr}${S.anDrug?anDrugHtml(x):""}
+ <details class="an-emg"${S.anEmg?" open":""} ontoggle="S.anEmg=this.open"><summary>🆘 응급약 바로 보기 · ${x.bw}kg</summary><div class="an-emgl">${AN_EMG.map((e,i)=>{const mg=x.bw*e[1],ml=mg/e[2];return `<button data-an="emg" data-n="${i}"><b>${e[0]}</b><span>${e[1]} mg/kg · ${e[2]} mg/mL</span><em>${+ml.toFixed(2)} mL</em></button>`}).join("")}</div><div class="meta">누르면 지금 시각으로 투여 기록돼요 · 참고용이니 상황에 맞게 확인하세요</div></details>
  <div class="an-sec">이벤트</div><div class="an-chips">${AN_EV.map(e=>`<button data-an="ev" data-n="${e}">${e}</button>`).join("")}</div>
  <div class="row" style="gap:6px"><input class="in" id="anEvT" placeholder="기타 이벤트·메모 입력" style="flex:1"><button class="btn gh" data-an="evt">추가</button></div>
  ${anChart(x)}<div class="an-tl">${anTable(x)}</div>
- <div class="row" style="gap:8px"><button class="btn gh" style="flex:1" data-an="copy">📋 인투벳 복사</button><button class="btn" style="flex:1;background:#c93a3a;border-color:#c93a3a" data-an="end">마취 종료</button></div>`}
+ <div class="row" style="gap:8px"><button class="btn gh" style="flex:1" data-an="copy">📋 인투벳 복사</button><button class="btn" style="flex:1;background:#c93a3a;border-color:#c93a3a" data-an="end">마취 종료</button></div>`;whBind(b)}
+setInterval(()=>{const m=$("#an");if(!m||!m.classList.contains("open")||document.hidden)return;const p=find("care",S.anId),x=p&&anCur(p);if(!x)return;const due=anDue(x);if(Date.now()>due&&S.anBeep!==due){S.anBeep=due;try{qBeep("ord")}catch(e){}if(navigator.vibrate)try{navigator.vibrate([120,80,120])}catch(e){}anRender()}},15000);
 function anStartHtml(p){const past=(p.anes||[]).slice().reverse();const ck=S.anCk||[];
  return `<div class="f"><label>체중 (kg) *</label><input class="in" id="anBw" inputmode="decimal" placeholder="예: 5.2" value="${esc(S.anBw||"")}"></div>
  <div class="an-sec">ASA 마취 위험도</div><div class="an-asa">${AN_ASA.map(([a,t,e])=>`<button class="${S.anAsa===a?"on":""}" data-an="asa" data-n="${a}"><b>${a}</b><span>${t}<small>${e}</small></span></button>`).join("")}<button class="${S.anE?"on":""}" data-an="asaE"><b>E</b><span>응급 수술<small>등급 뒤에 붙임 (예: IIIE)</small></span></button></div>
@@ -2968,18 +2983,18 @@ function anItems(x){return [...(x.rows||[]).map((r,i)=>({t:r.t,r,a:"rows",i})),.
 function anDtxt(d){return d.cri?`${d.name} CRI ${d.cri==="off"?"중지":`${d.rate} mcg/kg/min = ${d.ml} mL/h`}`:`${d.name} ${d.mk} mg/kg = ${d.mg} mg (${d.ml} mL) ${d.rt}`}
 function anTable(x){const it=anItems(x);if(!it.length)return `<div class="meta" style="padding:8px">아직 기록이 없어요</div>`;
  const del=i=>`<td><button class="an-del" data-an="del" data-a="${i.a}" data-i="${i.i}" title="이 줄 삭제">✕</button></td>`;
- return `<table><tr><th>시간</th>${AN_V.map(v=>`<th>${v[1]}</th>`).join("")}<th></th></tr>${it.map(i=>i.r?`<tr><td>${hhmm(i.t)}</td>${AN_V.map(([k,, , ,dp])=>{const v=i.r[k];return `<td class="${v!==undefined&&v!==""&&AN_BAD[k]&&AN_BAD[k](+v)?"bad":""}">${anFmt(v,dp)}</td>`}).join("")}${del(i)}</tr>`:`<tr><td>${hhmm(i.t)}</td><td class="ev" colspan="${AN_V.length}">${i.d?"💊 "+esc(anDtxt(i.d)):"📍 "+esc(i.e.text)}</td>${del(i)}</tr>`).join("")}</table>`}
+ return `<table><tr><th>시간</th>${AN_V.map(v=>`<th>${v[1]}</th>`).join("")}<th></th></tr>${it.map(i=>i.r?`<tr class="anrow${S.anEdit&&S.anEdit.a==="rows"&&S.anEdit.i===i.i?" on":""}" data-an="edit" data-a="rows" data-i="${i.i}"><td>${hhmm(i.t)}</td>${AN_V.map(([k,, , ,dp])=>{const v=i.r[k];return `<td class="${v!==undefined&&v!==""&&AN_BAD[k]&&AN_BAD[k](+v)?"bad":""}">${anFmt(v,dp)}</td>`}).join("")}${del(i)}</tr>`:`<tr class="anrow" data-an="edit" data-a="${i.a}" data-i="${i.i}"><td>${hhmm(i.t)}</td><td class="ev" colspan="${AN_V.length}">${i.d?"💊 "+esc(anDtxt(i.d)):"📍 "+esc(i.e.text)}</td>${del(i)}</tr>`).join("")}</table>`}
 function anChart(x){const r=(x.rows||[]).filter(z=>z.hr||z.bp||z.spo2);if(r.length<2)return"";const W=640,H=120,t0=r[0].t,t1=r[r.length-1].t||t0+1,X=t=>8+(t-t0)/(t1-t0||1)*(W-16),Y=v=>H-8-(Math.min(220,Math.max(0,v))/220)*(H-16);
  const ln=(k,c)=>{const pts=r.filter(z=>z[k]!==undefined&&z[k]!=="").map(z=>`${X(z.t).toFixed(1)},${Y(+z[k]).toFixed(1)}`).join(" ");return pts?`<polyline fill="none" stroke="${c}" stroke-width="2.2" points="${pts}"/>`:""};
  return `<div style="border:1px solid var(--line);border-radius:12px;padding:6px 8px"><div class="meta" style="display:flex;gap:10px"><b style="color:#e5484d">— HR</b><b style="color:#4655c9">— BP</b><b style="color:#0f8a7e">— SpO₂</b><span>(0~220)</span></div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto">${[60,100,140,180].map(v=>`<line x1="0" x2="${W}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-dasharray="3 4"/><text x="2" y="${Y(v)-2}" font-size="9" fill="#999">${v}</text>`).join("")}${ln("hr","#e5484d")}${ln("bp","#4655c9")}${ln("spo2","#0f8a7e")}</svg></div>`}
 function anText(p,x){const it=anItems(x),dur=Math.round(((x.end||Date.now())-x.start)/60000);const L=[`[IntoVet 마취 기록 - ${p.name}${p.chartNo?" #"+p.chartNo:""}]`,`일자 ${new Date(x.start).toLocaleDateString("ko-KR")} · 시술 ${x.proc||"-"} · 체중 ${x.bw} kg · ASA ${x.asa||"-"}`,`마취 ${hhmm(x.start)} ~ ${x.end?hhmm(x.end):"진행 중"} (${dur}분) · 유지 Isoflurane`];
  if((x.ck||[]).length)L.push(`마취 전 체크: ${x.ck.join(", ")}`);
  const ds=it.filter(i=>i.d);if(ds.length){L.push("","[약물]");ds.forEach(i=>L.push(`- ${hhmm(i.t)} ${anDtxt(i.d)}`))}
- const rs=it.filter(i=>i.r);if(rs.length){L.push("","[모니터링] 시간 HR / SpO2 / EtCO2 / BP / T / Iso");rs.forEach(i=>L.push(`- ${hhmm(i.t)} ${AN_V.map(([k,, , ,dp])=>anFmt(i.r[k],dp)||"-").join(" / ")}`))}
+ const rs=it.filter(i=>i.r);if(rs.length){L.push("","[모니터링] 시간 HR / RR / SpO2 / EtCO2 / BP / T / Iso");rs.forEach(i=>L.push(`- ${hhmm(i.t)} ${AN_V.map(([k,, , ,dp])=>anFmt(i.r[k],dp)||"-").join(" / ")}`))}
  const es=it.filter(i=>i.e);if(es.length){L.push("","[이벤트]");es.forEach(i=>L.push(`- ${hhmm(i.t)} ${i.e.text}`))}
  return L.join("\n")}
 function anSumm(x){const rs=x.rows||[],mn=k=>{const v=rs.map(r=>+r[k]).filter(v=>v);return v.length?Math.min(...v):null};const a=[];const s=mn("spo2"),b=mn("bp"),t=mn("temp");if(s!==null)a.push(`최저 SpO2 ${s}`);if(b!==null)a.push(`최저 BP ${b}`);if(t!==null)a.push(`최저 체온 ${t.toFixed(1)}`);return a.join(", ")}
-function anRec(p,x,vals){(x.rows=x.rows||[]).push(Object.assign({t:Date.now(),by:S.devName||""},vals));save("care");anRender();render();toast(`${p.name} 마취 기록 ${hhmm(Date.now())}`)}
+function anRec(p,x,vals){S.anEdit=null;(x.rows=x.rows||[]).push(Object.assign({t:Date.now(),by:S.devName||""},vals));save("care");anRender();render();toast(`${p.name} 마취 기록 ${hhmm(Date.now())}`)}
 function anCalc(){const x=anCur(find("care",S.anId));const o=$("#anDres");if(!x||!o)return;if(S.anDrug==="도부타민"){const r=num($("#anDr").value),c=num($("#anDc").value)||1;o.textContent=`= ${(x.bw*r*60/1000/c).toFixed(2)} mL/h (${(x.bw*r*60/1000).toFixed(2)} mg/h)`}else{const mk=num($("#anMk").value),c=num($("#anC").value)||1,mg=x.bw*mk;o.textContent=`= ${+mg.toFixed(3)} mg · ${(mg/c).toFixed(2)} mL`}}
 $("#an").addEventListener("input",e=>{const k=e.target.dataset&&e.target.dataset.anIn;if(k&&S.anVals){S.anVals[k]=e.target.value;return}if(["anMk","anC","anDr","anDc"].includes(e.target.id))anCalc();if(e.target.id==="anBw")S.anBw=e.target.value;if(e.target.id==="anProc")S.anProc=e.target.value});
 $("#an").addEventListener("click",e=>{const b=e.target.closest("[data-an]");if(!b)return;const a=b.dataset.an,n=b.dataset.n,p=find("care",S.anId);if(a==="close"){$("#an").classList.remove("open");return}if(!p)return;const x=anCur(p);
@@ -2999,6 +3014,15 @@ $("#an").addEventListener("click",e=>{const b=e.target.closest("[data-an]");if(!
  else if(a==="rt"){setD({rt:n});anRender()}
  else if(a==="give"){const mk=num($("#anMk").value),c=num($("#anC").value)||1;if(!mk){toast("mg/kg를 입력해 주세요");return}const d=AN_D.find(z=>z[1]===S.anDrug),rt=(anDS()[S.anDrug]||{}).rt||d[4],mg=+(x.bw*mk).toFixed(3);setD({mk,c});(x.drugs=x.drugs||[]).push({t:Date.now(),name:S.anDrug,mk,mg,ml:+(mg/c).toFixed(2),c,rt});toast(`${S.anDrug} ${mg} mg 투여 기록`);S.anDrug=null;save("care");anRender()}
  else if(a==="crion"||a==="crioff"){const r=num($("#anDr").value),c=num($("#anDc").value)||1;setD({r,c});(x.drugs=x.drugs||[]).push(a==="crioff"?{t:Date.now(),name:"도부타민",cri:"off"}:{t:Date.now(),name:"도부타민",cri:"on",rate:r,c,ml:+(x.bw*r*60/1000/c).toFixed(2)});S.anDrug=null;save("care");anRender()}
+ else if(a==="edit"){if(e.target.closest(".an-del"))return;const A=b.dataset.a,i=+b.dataset.i,it=(x[A]||[])[i];if(!it)return;
+  if(A==="rows"){S.anEdit={x:x.id,a:A,i,t:it.t};S.anVals={_id:x.id};AN_V.forEach(([k])=>S.anVals[k]=it[k]!==undefined?it[k]:"");anRender();setTimeout(()=>{const g=$("#anBody .whcols");if(g)g.scrollIntoView({block:"center",behavior:"smooth"})},50);return}
+  if(A==="events"){const v=prompt(`${hhmm(it.t)} 이벤트 고치기 (비우면 그대로)`,it.text);if(v==null)return;const tm=prompt("시각 (HH:MM)",hhmm(it.t));if(v.trim())it.text=v.trim().slice(0,80);if(tm&&/^\d{1,2}:\d{2}$/.test(tm)){const [h,m]=tm.split(":").map(Number),d=new Date(it.t);d.setHours(h,m,0,0);it.t=d.getTime()}save("care");anRender();toast("고쳤어요");return}
+  if(A==="drugs"){const tm=prompt(`${anDtxt(it)}\n투여 시각 고치기 (HH:MM)`,hhmm(it.t));if(tm&&/^\d{1,2}:\d{2}$/.test(tm)){const [h,m]=tm.split(":").map(Number),d=new Date(it.t);d.setHours(h,m,0,0);it.t=d.getTime();save("care");anRender();toast("시각을 고쳤어요")}return}}
+ else if(a==="ecancel"){S.anEdit=null;S.anVals=null;anRender()}
+ else if(a==="etime"){const ed=S.anEdit;if(!ed)return;const tm=prompt("기록 시각 (HH:MM)",hhmm(ed.t));if(tm&&/^\d{1,2}:\d{2}$/.test(tm)){const [h,m]=tm.split(":").map(Number),d=new Date(ed.t);d.setHours(h,m,0,0);ed.t=d.getTime();anRender()}}
+ else if(a==="esave"){const ed=S.anEdit,it=ed&&(x.rows||[])[ed.i];if(!it)return;AN_V.forEach(([k])=>{const v=S.anVals[k];if(v!==""&&v!=null)it[k]=+v});it.t=ed.t;it.ed=S.devName||"";x.rows.sort((a,b)=>a.t-b.t);S.anEdit=null;S.anVals=null;save("care");anRender();toast("기록을 고쳤어요")}
+ else if(a==="edel"){const ed=S.anEdit;if(!ed||!confirm(`${hhmm(ed.t)} 기록을 삭제할까요?`))return;x.rows.splice(ed.i,1);S.anEdit=null;S.anVals=null;save("care");anRender();toast("삭제했어요")}
+ else if(a==="emg"){const e2=AN_EMG[+n];if(!e2)return;const mg=+(x.bw*e2[1]).toFixed(3),ml=+(mg/e2[2]).toFixed(2);if(!confirm(`${e2[0]} ${ml} mL (${mg} mg) 투여 기록할까요?`))return;(x.drugs=x.drugs||[]).push({t:Date.now(),name:e2[0],mk:e2[1],mg,ml,c:e2[2],rt:e2[3]});save("care");anRender();toast(`${e2[0]} ${ml} mL 기록`)}
  else if(a==="del"){const arr=x[b.dataset.a],i=+b.dataset.i,it=arr&&arr[i];if(!it)return;const lab=b.dataset.a==="rows"?`${hhmm(it.t)} 활력징후`:b.dataset.a==="drugs"?`${hhmm(it.t)} ${anDtxt(it)}`:`${hhmm(it.t)} ${it.text}`;if(!confirm(`이 줄을 삭제할까요?\n${lab}`))return;arr.splice(i,1);if(b.dataset.a==="rows")S.anVals=null;save("care");anRender();toast("삭제했어요")}
  else if(a==="ev"){(x.events=x.events||[]).push({t:Date.now(),text:n});save("care");anRender();toast(`${n} ${hhmm(Date.now())}`)}
  else if(a==="evt"){const t=($("#anEvT").value||"").trim();if(!t)return;(x.events=x.events||[]).push({t:Date.now(),text:t});save("care");anRender()}
