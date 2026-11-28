@@ -500,6 +500,8 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .csec{font-size:12.5px;font-weight:800;color:#475467;margin:2px 0 -4px;display:flex;align-items:center;gap:6px}.csec::after{content:"";flex:1;height:1px;background:var(--line,#e4e7ec)}
 .cfold,.hfold{border:1px solid var(--line,#e4e7ec);border-radius:12px;padding:0 10px;background:#fafbfc}.cfold>summary,.hfold>summary{cursor:pointer;font-weight:800;padding:11px 2px;list-style:none;display:flex;gap:6px;align-items:center}.cfold>summary::after,.hfold>summary::after{content:"▾";margin-left:auto;color:#98a2b3}.cfold[open]>summary::after,.hfold[open]>summary::after{content:"▴"}
 .cfold[open]{padding-bottom:10px;display:grid;gap:10px}.hfold[open]{padding-bottom:10px}.hfold>summary{scroll-margin-top:136px}.cfold>summary::-webkit-details-marker,.hfold>summary::-webkit-details-marker{display:none}
+.sgrp{display:grid;gap:8px}.sgr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px;align-items:start}.sgr>span{font-size:12px;font-weight:800;color:#475467;padding-top:7px}
+@media(max-width:420px){.sgr{grid-template-columns:1fr}.sgr>span{padding-top:0}}
 </style>
 </head>
 <body>
@@ -532,7 +534,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 05:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 05:30</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -632,13 +634,7 @@ const PATHS={care:"care_patients",checkup:"checkup_patients",lab_fluid:"lab_flui
 const CARE_CHIPS={"통증":["0 편안","1 살짝 불편","2 불편","3 뚜렷한 통증","4 심한 통증"],"탈수":["<5%","5–6%","7–8%","≥10%"],"의식":["BAR","QAR","둔함","점막 분홍","점막 창백","점막 충혈","CRT <2초","CRT >2초"],"배변":["변 1 딱딱","변 2 이상적","변 3 촉촉","변 4 무름","변 5 퍼짐","변 6 죽 같음","변 7 물설사","혈변","흑변","점액","배변 없음"],"배뇨":["정상 배뇨","소량","다량","진한 소변","혈뇨","배뇨 곤란","실금","배뇨 없음"],"식욕":["사료 완식","식욕 50%","금식","절식","강제급여","기력 양호","기력 저하"]};
 
 const SOAP={
-S:[
- "Annual wellness checkup","Good appetite","Decreased appetite (50%)","Anorexia","Fasting / NPO","Force-fed",
- "Bright, alert, responsive (BAR)","Quiet, alert, responsive (QAR)","Lethargy / Depressed",
- "Normal stool","Soft stool","Diarrhea","Hematochezia / Melena","Dyschezia",
- "Normal urination","Pollakiuria","Hematuria","Oliguria / Anuria","Stranguria",
- "Vomiting","Regurgitation","Coughing","Sneezing","PU / PD","Weight loss","Halitosis"
-],
+S:[],
 O:{
  "Vitals · Hydration · BCS":[
   "BCS 2/9","BCS 3/9","BCS 4/9","BCS 5/9","BCS 6/9","BCS 7/9","BCS 8/9",
@@ -699,7 +695,21 @@ P:[
  "Recheck in 3 months","Recheck in 6 months","CBC & Serum chemistry","SDMA & Urinalysis",
  "Thoracic radiographs","Abdominal ultrasound","Echocardiography","Blood pressure measurement"
 ]};
-const SOAPN={S:"Subjective (S)",O:"Objective (O)",A:"Assessment (A)",P:"Plan (P)"};
+/* S(보호자 진술)는 한글로: 보호자에게 묻는 순서대로 묶음 · 항목 안에 쉼표 쓰지 않기(차트 줄 나눔 기준) */
+const SGRP=[
+ ["방문 목적",["정기 건강검진","노령 검진","수술 전 검사","이전 이상 재검","특별한 증상 없음"]],
+ ["활력",["활력 평소와 같음","활력 저하","잠이 늘었음","산책 시 쉽게 지침"]],
+ ["식욕 · 음수",["식욕 좋음","식욕 저하","식욕 절폐","음수량 증가","음수량 감소"]],
+ ["체중",["체중 변화 없음","체중 증가","체중 감소"]],
+ ["소화기",["구토 없음","구토","역류 (먹고 바로 토함)","정상 변","무른 변","설사","혈변 · 흑변","변비 · 배변 곤란"]],
+ ["비뇨",["정상 배뇨","빈뇨","혈뇨","배뇨 곤란","소변량 증가","실금"]],
+ ["호흡 · 심장",["기침","재채기 · 콧물","호흡이 빠름","거위 소리 기침","코골이","실신 · 쓰러짐"]],
+ ["피부 · 귀 · 눈",["가려움","탈모","귀 긁음 · 머리 흔듦","눈곱 · 눈물","혹 발견"]],
+ ["구강",["입 냄새","한쪽으로 씹음","침 흘림"]],
+ ["관절 · 신경",["다리 절음","계단 · 점프 꺼림","경련 (발작)","비틀거림"]],
+ ["예방 · 관리",["예방접종 최신","심장사상충 예방 중","외부기생충 예방 중","복용 중인 약 있음","영양제 급여 중","최근 사료 변경"]]];
+SOAP.S=SGRP.flatMap(g=>g[1]);
+const SOAPN={S:"Subjective (S) · 보호자 진술",O:"Objective (O)",A:"Assessment (A)",P:"Plan (P)"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -2231,6 +2241,9 @@ function card(p){const r=S.room;let body="";
   body=["S","O","A","P"].map(k=>{
    const lk=k.toLowerCase();
    if(k==="O")return oBlock(p,s);
+   const chip=o=>`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`;
+   if(k==="S")return `<div class="grp"><div class="soapk">${SOAPN.S}</div><div class="sgrp">${SGRP.map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
+   <div class="row"><input class="in" id="soap-s-${p.id}" data-soap="s" data-id="${p.id}" value="${esc(s.s||"")}" placeholder="보호자 말 그대로 적기 (예: 3일 전부터 밥을 반만 먹어요)"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="s" aria-label="S 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="s">지우기</button></div></div>`;
    return `<div class="grp"><div class="soapk">${SOAPN[k]}</div><div class="chips">${SOAP[k].map(o=>`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
    <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder=""><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">지우기</button></div></div>`;
   }).join("")+
