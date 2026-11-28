@@ -568,7 +568,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 09:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 09:55</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -665,7 +665,7 @@ body:has(.ckcopy) #toast{bottom:150px}
 <script>
 const DB0="https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app";
 const PATHS={care:"care_patients",checkup:"checkup_patients",lab_fluid:"lab_fluid_patients"};
-const CARE_CHIPS={"통증":["0 편안","1 살짝 불편","2 불편","3 뚜렷한 통증","4 심한 통증"],"탈수":["<5%","5–6%","7–8%","≥10%"],"의식":["BAR","QAR","둔함","점막 분홍","점막 창백","점막 충혈","CRT <2초","CRT >2초"],"배변":["변 1 딱딱","변 2 이상적","변 3 촉촉","변 4 무름","변 5 퍼짐","변 6 죽 같음","변 7 물설사","혈변","흑변","점액","배변 없음"],"배뇨":["정상 배뇨","소량","다량","진한 소변","혈뇨","배뇨 곤란","실금","배뇨 없음"],"식욕":["사료 완식","식욕 50%","금식","절식","강제급여","기력 양호","기력 저하"]};
+const CARE_CHIPS={"통증":["0 편안","1 살짝 불편","2 불편","3 뚜렷한 통증","4 심한 통증"],"탈수":["<5%","5–6%","7–8%","≥10%"],"의식":["BAR","QAR","둔함","혼미"],"점막":["분홍","창백","충혈","황달","청색증"],"CRT":["<2초",">2초"],"배변":["변 1 딱딱","변 2 이상적","변 3 촉촉","변 4 무름","변 5 퍼짐","변 6 죽 같음","변 7 물설사","혈변","흑변","점액","배변 없음"],"배뇨":["정상 배뇨","소량","다량","진한 소변","혈뇨","배뇨 곤란","실금","배뇨 없음"],"식욕":["사료 완식","식욕 50%","금식","절식","강제급여","기력 양호","기력 저하"]};
 
 const SOAP={
 S:[],
@@ -1603,8 +1603,8 @@ const CARD_DESC={"배뇨":{"정상 배뇨":"양·색 모두 평소와 같음","�
  "식욕":{"사료 완식":"준 양을 다 먹음","식욕 50%":"절반 정도 먹음","금식":"지시로 안 줌 (NPO)","절식":"스스로 안 먹음","강제급여":"손·주사기로 먹임","기력 양호":"반응·움직임 좋음","기력 저하":"늘어지고 반응 느림"},
  "통증":{"0 편안":"잘 쉬고 상처를 만져도 신경 안 씀","1 살짝 불편":"대체로 편하나 가끔 뒤척임","2 불편":"낑낑대거나 상처를 지킴 → 진통제 검토","3 뚜렷한 통증":"울거나 신음 · 상처를 핥거나 물려 함","4 심한 통증":"계속 울부짖거나 반응 없음"},
  "탈수":{"<5%":"겉으로 티 안 남","5–6%":"피부 탄력 약간 감소 · 점막 끈적","7–8%":"피부 탄력 뚜렷이 감소 · 눈 약간 꺼짐","≥10%":"눈 꺼짐 · 쇼크 징후 가능"},
- "의식":{"BAR":"밝고 활발 · 반응 좋음","QAR":"조용하지만 반응 있음","둔함":"반응이 느림","점막 분홍":"정상","점막 창백":"빈혈·쇼크 의심","점막 충혈":"발열·패혈증 의심","CRT <2초":"정상 순환","CRT >2초":"순환 저하 의심"}};
-const LPK={urine:["배뇨","배뇨"],stool:["배변","배변"],appetite:["식욕","식욕"],pain:["통증","통증 (CSU 0~4 · 2점 이상 진통제 검토)"],dehyd:["탈수","탈수"],ment:["의식","의식 · 점막"]};
+ "의식":{"BAR":"밝고 활발 · 반응 좋음","QAR":"조용하지만 반응 있음","둔함":"반응이 느림","혼미":"강한 자극에만 반응"},"점막":{"분홍":"정상","창백":"빈혈·쇼크 의심","충혈":"발열·패혈증 의심","황달":"간·담도·용혈 의심","청색증":"산소 부족 · 바로 수의사"},"CRT":{"<2초":"정상 순환",">2초":"순환 저하 의심"}};
+const LPK={urine:["배뇨","배뇨"],stool:["배변","배변"],appetite:["식욕","식욕"],pain:["통증","통증 (CSU 0~4 · 2점 이상 진통제 검토)"],dehyd:["탈수","탈수"],ment:["의식","의식"],mm:["점막","점막 색"],crt:["CRT","CRT (모세혈관 재충전)"]};
 function lpOpen(id,k){const f=getDraft(id).f,[src,title]=LPK[k],cur=f[k]||"";S.wp={id,k,list:true,v:cur};let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
  const D=CARD_DESC[src]||{};$("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">${esc(title)}</b></div><div class="pml" id="pml">${CARE_CHIPS[src].map(o=>{const on=o===cur,d=D[o]||chDesc(src,o)||"";return `<button type="button" class="pmi one${on?" on":""}" data-act="lpsel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div>
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`;m.classList.add("open");const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
@@ -2476,7 +2476,7 @@ function clearDraft(id){S.drafts[id]={items:[],memo:"",f:{}};render()}
 
 function carePartsOf(f,memo){const o=[],L={bt:"BT",hr:"HR",rr:"RR",bp:"BP"},u={bt:"°C",hr:" bpm",rr:" /min",bp:" mmHg"};
  ["bt","hr","rr","bp"].forEach(k=>{const v=String(f[k]==null?"":f[k]).trim();if(v)o.push(`${L[k]} · ${v}${u[k]}${k==="bp"&&f.cuff?` (커프 #${f.cuff})`:""}`)});
- [["urine","배뇨"],["stool","배변"],["appetite","식욕"],["pain","통증"],["dehyd","탈수"],["ment","상태"]].forEach(([k,l])=>{if(f[k]&&f[k]!=="미확인")o.push(`${l} · ${f[k]}`)});
+ [["urine","배뇨"],["stool","배변"],["appetite","식욕"],["pain","통증"],["dehyd","탈수"],["ment","의식"],["mm","점막"],["crt","CRT"]].forEach(([k,l])=>{if(f[k]&&f[k]!=="미확인")o.push(`${l} · ${f[k]}`)});
  if(f.vomit&&f.vomit.trim())o.push(`구토/특이사항 · ${f.vomit.trim()}`);
  if(memo)o.push(`메모 · ${memo}`);return o}
 function drPv(id){const dr=getDraft(id),ni=$("#note-"+id);return carePartsOf(dr.f,(ni?ni.value:dr.memo||"").trim()).join(" / ")}
@@ -2504,12 +2504,12 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  ${f.bp||f.cuff||p.cuff?cuffRow(id,f):""}`,
  ob=`<div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div>
  <div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>`,
- st=`<div class="g2">${sf("dehyd","탈수",CARE_CHIPS["탈수"])}${sf("ment","의식 · 점막",CARE_CHIPS["의식"])}</div>`,
+ st=`<div class="g2">${sf("ment","의식",CARE_CHIPS["의식"])}${sf("dehyd","탈수",CARE_CHIPS["탈수"])}</div><div class="g2">${sf("mm","점막",CARE_CHIPS["점막"])}${sf("crt","CRT",CARE_CHIPS["CRT"])}</div>`,
  vm=`<div class="f"><label>✏ 특이사항</label><input class="in" type="text" data-dr="vomit" data-id="${id}" value="${esc(f.vomit||"")}" placeholder="예: 구토 1회 노란 거품, 보호자 면회, 산책 거부"></div>`,
  sec=t=>`<div class="csec">${t}</div>`;
  /* 바이탈·관찰은 처치표가 기준: 처치표에 걸려 있으면 카드에선 접고(최근 값만 보여 줌), 없으면 펼침 · 카드는 특이사항 위주 */
  const ts=tasksOf(p).filter(t=>!t.off),hasV=ts.some(t=>vKinds(t).length),hasO=ts.some(t=>/배변|배뇨|식이|통증|점막/.test(t.name||"")),
-  lv=(p.logs||[]).find(l=>/(BT|HR|RR|BP) ·/.test(l.text||"")),fv=f.bt||f.hr||f.rr||f.bp,fo=f.urine||f.stool||f.appetite||f.pain||f.dehyd||f.ment;
+  lv=(p.logs||[]).find(l=>/(BT|HR|RR|BP) ·/.test(l.text||"")),fv=f.bt||f.hr||f.rr||f.bp,fo=f.urine||f.stool||f.appetite||f.pain||f.dehyd||f.ment||f.mm||f.crt;
  return taskStrip(p)+dx+vm+(lv?`<button type="button" class="lastv" data-act="tkmon" data-id="${id}"><span>최근 바이탈 ${esc(lv.time||"")}</span>${esc(String(lv.text).split(" / ").filter(x=>/^(BT|HR|RR|BP) ·/.test(x)).join(" · "))}<i>처치표 ›</i></button>`:"")+
  `<details class="cfold"${!hasV||fv?" open":""}><summary>🌡 바이탈 직접 입력 <span class="meta">${hasV?"처치표에 걸려 있어요 · 필요할 때만":"처치표에 바이탈 처치 없음"}</span></summary>${vit}</details>
  <details class="cfold"${!hasO||fo?" open":""}><summary>🐾 ${H?"식욕·배변·배뇨":"관찰"} 직접 입력 <span class="meta">${hasO?"처치표에 걸려 있어요 · 특이할 때만":"처치표에 관찰 처치 없음"}</span></summary>${H?`<div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div><div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>`:ob}${st}</details>`+`
