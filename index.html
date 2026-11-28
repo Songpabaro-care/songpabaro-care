@@ -526,6 +526,8 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .labbox{border:1.5px solid #b2ddff;background:#f5faff;border-radius:12px;padding:9px 11px;margin:4px 0 8px}.labbox .lbl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12.5px}.labbox .lbl i{font-style:normal;font-size:10px;color:#175cd3;margin-right:3px}
 .rcbox{border:1px solid #d0d5dd;background:#fff;border-radius:12px;padding:0 12px;margin:0 0 10px}.rcbox>summary{cursor:pointer;padding:11px 0;font-weight:800;list-style:none}.rcbox>summary b{color:#4655c9}.rcbox>summary .meta{display:block;font-weight:500;font-size:11.5px}
 .rci{padding:7px 0;border-top:1px dashed #e4e7ec;font-size:14px}.rci.past b{color:#b42318}.otab.abn{border-color:#fda29b;color:#b42318;font-weight:800}.otab.abn.on{background:#b42318;color:#fff;border-color:#b42318}
+.mdet{display:block;width:100%;text-align:left;margin:-4px 0 4px 0;padding:7px 10px;border:1px solid #fecdca;background:#fff6f5;color:#912018;border-radius:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.mdet.need{border-style:dashed}.mdet b{float:right;color:#b42318}
+.mform{display:grid;grid-template-columns:56px 1fr;gap:8px 10px;align-items:center;margin:10px 0}.mform>label{font-size:13px;font-weight:800;color:#344054}.mform .sg{display:flex;gap:6px}.mform .sg button{flex:1;height:38px;border:1.5px solid #d0d5dd;border-radius:10px;background:#fff;font:inherit;font-weight:800;cursor:pointer}.mform .sg button.on{background:#b42318;border-color:#b42318;color:#fff}.mform .mun{flex:1}
 </style>
 </head>
 <body>
@@ -558,7 +560,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 08:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 08:15</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -2688,11 +2690,14 @@ const ALLO=Object.values(SOAP.O).flat();
 const OLBL={xtn:"Comment",xan:"Comment",usc:"Comment",bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm",crea:"mg/dL",sdma:"µg/dL",bun:"mg/dL",alt:"U/L",alp:"U/L",glu:"mg/dL",t4:"µg/dL"};
 function splitItems(txt,list){const L=[...list].sort((x,y)=>y.length-x.length);let t=String(txt||"");L.forEach((k,i)=>{t=t.split(k).join(`\u0001${i}\u0001`)});
  return t.split(/,\s*/).map(x=>x.replace(/\u0001(\d+)\u0001/g,(m,i)=>L[i]).trim()).filter(Boolean)}
+/* 종괴·결절 소견: 위치·크기를 붙여서 차트에 (안 적었으면 빈칸 서식으로 남겨 인투벳에서 채우기 쉽게) */
+const MASSRE=/mass|nodule|nodular|polyp|lump/i;
+const mDet=(pe,q,v)=>MASSRE.test(String(v||""))?` (${pe[q+"_m"]||"location: ___, size: ___ x ___ cm"})`:"";
 function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
- c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,u=OUNIT[r.k]?" "+OUNIT[r.k]:"";
+ c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,u=OUNIT[r.k]?" "+OUNIT[r.k]:"",dv=(q,v)=>r.o?v+mDet(pe,q,v):v;
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
-   const t=[a?`${sd[0]} ${a}`:"",b?`${sd[1]} ${b}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
-  else if(pe[r.k])ln.push(`- ${nmv}: ${pe[r.k]}${u}`)});
+   const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
+  else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}`)});
  if((extra||[]).length){ln.push("- Findings:");extra.forEach(x=>ln.push(`   · ${x}`))}
  return ln.length?`[${c.n}]\n${ln.join("\n")}`:""}
 function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=[];
@@ -2705,7 +2710,8 @@ function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
 const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
 function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>!nrfEq(x,z))}
-function oRow(p,r,c){if(rowHid(p,r))return"";return (r.hd?`<div class="phd">${esc(r.hd)}</div>`:"")+oRow0(p,r,c)}
+function oRow(p,r,c){if(rowHid(p,r))return"";return (r.hd?`<div class="phd">${esc(r.hd)}</div>`:"")+oRow0(p,r,c)+mRow(p,r,c)}
+function mRow(p,r,c){if(!r.o)return"";const pe=p.pe||{},sd=r.s||c.s||["",""];return (r.lr?[[r.k+"_a",sd[0]],[r.k+"_b",sd[1]]]:[[r.k,""]]).filter(([q])=>MASSRE.test(String(pe[q]||""))).map(([q,side])=>`<button type="button" class="mdet${pe[q+"_m"]?"":" need"}" data-act="mopen" data-id="${p.id}" data-q="${q}" data-k="${r.k}">🔹 ${side?esc(side)+" ":""}${pe[q+"_m"]?esc(pe[q+"_m"]):"종괴 위치·크기 적기"} <b>✎</b></button>`).join("")}
 function oRow0(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}`;
  const pick=(key,side)=>{const v=pe[key]||"";return `<button type="button" class="in wbtn sel${v?"":" empty"}${peAbnV(c,r,v)?" out":""}" data-act="peopen" data-id="${id}" data-q="${key}" data-k="${k}"><span>${esc(v||(side?side:r.m?"선택 (여러 개)":"선택"))}</span><i>▾</i></button>`};
  if(r.o&&!r.lr)return `<div class="prow"><label>${lab}</label>${pick(k,"")}</div>`;
@@ -2816,9 +2822,22 @@ function peOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)retu
  else{S.wp={pe:1,list:1,id,q,k,v:cur};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${r.o.map(String).map(o=>{const on=o===cur,d=r.d&&r.d[o]||(o===z?"정상":"");return `<button type="button" class="pmi one${on?" on":""}" data-act="pesel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`}
  m.classList.add("open");whBind($("#wpS"));const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
 function peMl(){const W=S.wp,[c,r]=peRow(W.k);return r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o];return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
-function peApply(v){const W=S.wp;if(!W)return;const p=find("checkup",W.id);$("#wpM").classList.remove("open");if(!p)return;p.pe=p.pe||{};
+function peApply(v){const W=S.wp;if(!W)return;const p=find("checkup",W.id);$("#wpM").classList.remove("open");if(!p)return;p.pe=p.pe||{};const askM=!W.num&&MASSRE.test(String(v||""))&&!MASSRE.test(String(p.pe[W.q]||""))&&!p.pe[W.q+"_m"];
  const val=W.num?(v===""?"":whFmt("pe_"+W.k,v)):String(v||"");if(val)p.pe[W.q]=val;else delete p.pe[W.q];
- if(W.q==="wt"){const c=wtChg(p);if(c)p.pe.wtc=wtcOf(c.pct)}S.wp=null;render();save("checkup")}
+ if(W.q==="wt"){const c=wtChg(p);if(c)p.pe.wtc=wtcOf(c.pct)}
+ if(!MASSRE.test(String(p.pe[W.q]||"")))delete p.pe[W.q+"_m"];S.wp=null;render();save("checkup");if(askM)setTimeout(()=>mOpen(p.id,W.q,W.k),120)}
+function mOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},o=S.mx={id,q,k,loc:"",l:"",w:"",un:"cm",con:"",mob:""};
+ {const t=pe[q+"_m"]||"",m=t.match(/^(.*?)(?:,\s*)?(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(cm|mm)/);if(m){o.loc=m[1].replace(/,\s*$/,"");o.l=m[2];o.w=m[3];o.un=m[4]}else o.loc=/firm|soft|cystic|mobile|fixed/.test(t.split(",")[0])?"":(t.split(",")[0]||"");o.con=(t.match(/firm|soft|cystic/)||[""])[0];o.mob=(t.match(/mobile|fixed/)||[""])[0]}
+ const m=peSheet(),side=q.endsWith("_a")?(r.s||c.s)[0]:q.endsWith("_b")?(r.s||c.s)[1]:"",ch=(g,v)=>`<button type="button" class="${o[g]===v?"on":""}" data-act="mset" data-g="${g}" data-v="${v}">${v}</button>`;
+ $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">🔹 종괴 정보 · ${esc(r.l)}${side?" "+esc(side):""}</b></div>
+ <div class="mform"><label>위치</label><input class="in" id="mLoc" value="${esc(o.loc)}" placeholder="예: L flank, LM4, caudal pole">
+ <label>크기</label><div class="row" style="gap:6px;align-items:center"><input class="in" id="mL" inputmode="decimal" style="width:76px" value="${esc(o.l)}" placeholder="가로"><span>×</span><input class="in" id="mW" inputmode="decimal" style="width:76px" value="${esc(o.w)}" placeholder="세로"><div class="sg mun">${ch("un","cm")}${ch("un","mm")}</div></div>
+ <label>촉감</label><div class="sg">${ch("con","firm")}${ch("con","soft")}${ch("con","cystic")}</div>
+ <label>움직임</label><div class="sg">${ch("mob","mobile")}${ch("mob","fixed")}</div></div>
+ <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="mlater">나중에</button><button class="btn" style="flex:2;height:46px" data-act="msave">저장</button></div><div class="meta">비워 두면 차트에 "location: ___, size: ___ x ___ cm" 빈칸 서식으로 들어가요</div>`;
+ m.classList.add("open")}
+function mSave(){const o=S.mx;if(!o)return;const p=find("checkup",o.id);$("#wpM").classList.remove("open");if(!p)return;const loc=($("#mLoc").value||"").trim(),l=($("#mL").value||"").trim(),w=($("#mW").value||"").trim();
+ const t=[loc,l?`${l}${w?" x "+w:""} ${o.un}`:"",o.con,o.mob].filter(Boolean).join(", ");p.pe=p.pe||{};if(t)p.pe[o.q+"_m"]=t;else delete p.pe[o.q+"_m"];S.mx=null;render();save("checkup")}
 function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
@@ -2828,7 +2847,7 @@ function labItems(p){const o=labvOf(p);if(!o)return [];const day=new Date();day.
 function labvFill(p){p.pe=p.pe||{};let c=0;labItems(p).forEach(({n,v})=>{const k=Object.keys(LABMAP).find(k=>LABMAP[k].test(n));const num=parseFloat(String(v).replace(/[<>]/g,""));if(k&&!p.pe[k]&&!isNaN(num)){p.pe[k]=String(num);c++}});return c}
 function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.length)return `<div class="meta" style="margin:4px 0">🧪 오늘 기계에서 도착한 수치 없음 (환축번호 ${esc(pno(p))})</div>`;
  return `<div class="labbox"><b>🧪 오늘 도착한 수치 ${L.length}개</b> <span class="meta">기계 원문 그대로 · 확인 후 넣기</span><div class="lbl">${L.map(x=>`<span><i>${esc(ANZN[x.uk]||x.uk)}</i>${esc(x.n)} <b>${esc(x.v)}</b></span>`).join("")}</div><button type="button" class="btn" style="height:40px;margin-top:6px" data-act="labput" data-id="${p.id}">↓ 아는 항목만 Lab 칸에 넣기 (빈칸만)</button></div>`}
-function abnView(p){const pe=p.pe||{},out=[];OSC.forEach(c=>{const rs=c.r.filter(r=>{if(rowHid(p,r))return false;const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];return ks.some(q=>{const v=pe[q];if(!v)return false;if(r.o&&(c.z||{})[r.k]!==undefined)return peAbnV(c,r,v);return !r.o&&r.n===undefined&&!r.ta&&!r.dl})});if(rs.length)out.push(`<div class="phd">${esc(c.n)}</div>`+rs.map(r=>oRow0(p,r,c)).join(""))});
+function abnView(p){const pe=p.pe||{},out=[];OSC.forEach(c=>{const rs=c.r.filter(r=>{if(rowHid(p,r))return false;const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];return ks.some(q=>{const v=pe[q];if(!v)return false;if(r.o&&(c.z||{})[r.k]!==undefined)return peAbnV(c,r,v);return !r.o&&r.n===undefined&&!r.ta&&!r.dl})});if(rs.length)out.push(`<div class="phd">${esc(c.n)}</div>`+rs.map(r=>oRow0(p,r,c)+mRow(p,r,c)).join(""))});
  return out.length?out.join(""):'<div class="meta" style="padding:10px 2px">이상 소견이 없어요 · NRF와 다른 값을 고른 항목만 여기 모여요</div>'}
 function oBlock(p,s){const cur=OSC.find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[],g=sexOf(p),wc=wtChg(p);
  const sxb=(v,l)=>`<button type="button" class="${(v==="neu"?g.neu:g.sx===v)?"on":""}" data-act="cksx" data-id="${id}" data-v="${v}">${l}</button>`;
@@ -3218,6 +3237,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(n===p.mjNo&&p.mjAt)return;p.mjNo=n;delete p.mjAt;save(r);render();mjAttach(p,r,true)},
  wpopen:()=>wpOpen(id,d.k),peopen:()=>peOpen(id,d.q,d.k),pewh:()=>peWh(id,d.q,d.k),
  pemt:()=>{const W=S.wp;if(!W||!W.multi)return;const v=d.v,i=W.sel.indexOf(v);if(i>=0)W.sel.splice(i,1);else{if(W.z!==undefined)W.sel=v===W.z?[]:W.sel.filter(x=>x!==W.z);W.sel.push(v)}$("#pml").innerHTML=peMl()},
+ mopen:()=>mOpen(id,d.q,d.k),msave:mSave,mlater:()=>{$("#wpM").classList.remove("open");S.mx=null},mset:()=>{const o=S.mx;if(!o)return;o[d.g]=o[d.g]===d.v&&d.g!=="un"?"":d.v;document.querySelectorAll(`#wpS [data-act=mset][data-g="${d.g}"]`).forEach(b=>b.classList.toggle("on",o[d.g]===b.dataset.v))},
  stopen:()=>stOpen(id,d.v),stsel:()=>stSel(d.v),pesel:()=>{if(S.wp&&S.wp.pe)peApply(d.v)},pecx:()=>{$("#wpM").classList.remove("open");S.wp=null},
  pemok:()=>{const W=S.wp;if(W&&W.multi)peApply(W.sel.join(", "))},lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
  drpick:()=>{const f=getDraft(id).f;f[d.k]=f[d.k]===d.v?"":d.v;document.querySelectorAll(`#drc-${d.k}-${id} button`).forEach(b=>b.classList.toggle("on",b.dataset.v===f[d.k]));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
