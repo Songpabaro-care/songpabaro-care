@@ -505,6 +505,15 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #wpS .pml{max-height:min(58vh,520px)}#wpS>.row:first-child b:first-child{font-size:17px!important}
 .pmi{font-size:15.5px;line-height:1.3;min-height:50px}.pmi small{font-size:12.5px;line-height:1.35}.pmi.one .ck{border-radius:50%;font-size:10px}
 .pta{height:auto;min-height:78px;padding:10px 12px;line-height:1.45;resize:vertical;font:inherit;font-size:14.5px}
+.soaph{display:flex;align-items:center;gap:10px;padding:4px 0 2px;scroll-margin-top:calc(var(--hdrH,64px) + 112px)}.soaph span{font-size:17px;font-weight:900;color:var(--ink)}.soaph small{font-size:12px;font-weight:600;color:#98a2b3;margin-left:6px}.soaph i{font-style:normal;margin-left:auto;background:#eef0ff;color:#4655c9;font-weight:800;font-size:12px;border-radius:99px;padding:2px 9px}
+.sl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#fff;font-weight:900;font-size:15px;flex:none}.sl.sS{background:#4655c9}.sl.sO{background:#0f766e}.sl.sA{background:#b54708}.sl.sP{background:#7a5af8}
+.soapnav{position:sticky;top:calc(var(--hdrH,64px) + 54px);z-index:14;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card,#fff);padding:6px 0;margin:-4px 0 0;border-bottom:1px solid var(--line,#e4e7ec)}
+.soapnav button{display:flex;align-items:center;justify-content:center;gap:5px;height:40px;border:1px solid var(--line,#e4e7ec);border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:800;color:#344054;cursor:pointer}.soapnav .sl{width:20px;height:20px;font-size:11.5px;border-radius:6px}.soapnav i{font-style:normal;font-size:11px;color:#4655c9}
+.ckcopy{position:sticky;bottom:10px;z-index:4;padding-top:6px}.ckcopy .btn{box-shadow:0 6px 18px rgba(16,24,40,.18);height:50px;font-size:15.5px}
+.phd{font-size:12.5px;font-weight:800;color:#0f766e;margin:10px 0 -2px;padding-top:8px;border-top:1px dashed #d0d5dd}.phd:first-child{border-top:0;margin-top:0;padding-top:0}
+.card[data-r="checkup"] .prow>label{font-size:13px;color:#344054}.card[data-r="checkup"] .sgr>span{font-size:12.5px;color:#344054}
+.card[data-r="checkup"] .chips .chip{font-size:13.5px}
+@media(max-width:420px){.card[data-r="checkup"] .prow{grid-template-columns:118px 1fr}}
 </style>
 </head>
 <body>
@@ -537,7 +546,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 06:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 06:30</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -727,12 +736,18 @@ const AGRP=[
 const PGRP=[
  ["재검",["Monitor & recheck","Recheck in 1 month","Recheck in 3 months","Recheck in 6 months","Annual wellness checkup"]],
  ["추가 검사",["CBC & Serum chemistry","SDMA & Urinalysis","UPC","Urine culture","T4 / fT4","ACTH stim / LDDST","Blood pressure measurement","Thoracic radiographs","Abdominal ultrasound","Echocardiography","FNA cytology"]],
+ ["원내 시술 · 입원",["Hospitalization & IV fluid therapy","Dental extraction under GA","Mass removal / excisional biopsy","Cystotomy (urolith removal)","Spay / neuter","MPL surgery consult","Sedated procedure (FNA / ear flush)","Blood glucose curve"]],
+ ["약 · 치료 시작",["Start cardiac medication (pimobendan)","Start insulin therapy","Allergy management (oclacitinib / lokivetmab)","Antiemetic & GI support","Phosphate binder & renal support","SC fluid at home","Antibiotics (culture-based)"]],
  ["치료 · 관리",["Recommend dental scaling / COHAT","Weight management plan","Transition to therapeutic diet","Joint supplement","Pain management (NSAID)","Ear cleaning & topical tx","Skin tx (shampoo / topical)"]],
  ["예방",["Vaccination update","Heartworm prevention","Flea & tick prevention"]],
- ["상담 · 의뢰",["Client education provided","Referral to specialist"]]];
+ ["상담 · 의뢰",["Client education provided","24h emergency visit if signs worsen","CT / MRI referral","Referral to specialist"]]];
 SOAP.A=AGRP.flatMap(g=>g[1]);SOAP.P=PGRP.flatMap(g=>g[1]);
 const SGRPS={S:SGRP,A:AGRP,P:PGRP};
 const SOAPN={S:"Subjective (S) · 보호자 진술",O:"Objective (O)",A:"Assessment (A) · 평가",P:"Plan (P) · 계획"};
+const SOAPK={S:["보호자 진술","Subjective"],O:["신체검사 · 검사 소견","Objective"],A:["평가","Assessment"],P:["계획","Plan"]};
+const soapCnt=(p,k)=>k==="O"?Object.values(p.pe||{}).filter(Boolean).length+soapList((p.soap||{}).o).length:soapList((p.soap||{})[k.toLowerCase()]).length;
+const soapH=(p,k)=>`<div class="soaph" id="sec-${k}-${p.id}"><b class="sl s${k}">${k}</b><span>${SOAPK[k][0]}<small>${SOAPK[k][1]}</small></span>${soapCnt(p,k)?`<i>${soapCnt(p,k)}</i>`:""}</div>`;
+const soapNav=p=>`<div class="soapnav">${["S","O","A","P"].map(k=>`<button type="button" data-act="sjump" data-v="sec-${k}-${p.id}"><b class="sl s${k}">${k}</b>${({S:"진술",O:"소견",A:"평가",P:"계획"})[k]}${soapCnt(p,k)?`<i>${soapCnt(p,k)}</i>`:""}</button>`).join("")}</div>`;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
@@ -803,13 +818,13 @@ const OX=k=>SOAP.O[k]||[],EARRE=/^(Ear|Left otitis|Right otitis|Bilateral otitis
 const op=(k,l,o,m)=>({k,l,o,m}),nm=(k,l,n)=>({k,l,n}),tx=(k,l,ph,dl)=>({k,l,ph,dl}),lr=(k,l,o,n,s)=>({k,l,lr:1,o,n,s});
 const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["0","1","2"];
 const OSC=[
-{t:"PE",n:"PE",r:[nm("wt","Body weight kg",""),{...op("wtc","Weight change (vs last visit)",["stable","gain >5%","loss >5%","loss >10%"]),d:{"stable":"지난 방문과 비슷","gain >5%":"5% 이상 증가","loss >5%":"5% 이상 감소 · 원인 확인","loss >10%":"10% 이상 감소 · 정밀검사 권장"}},
+{t:"PE",n:"PE",r:[{...nm("wt","Body weight","kg"),hd:"일반 · 체형"},{...op("wtc","Weight change (vs last visit)",["stable","gain >5%","loss >5%","loss >10%"]),d:{"stable":"지난 방문과 비슷","gain >5%":"5% 이상 증가","loss >5%":"5% 이상 감소 · 원인 확인","loss >10%":"10% 이상 감소 · 정밀검사 권장"}},
 {...op("mcs","MCS (muscle condition)",["normal","mild loss","moderate loss","severe loss"]),d:{"normal":"척추·견갑·두개·장골 근육 정상","mild loss":"경도 소실","moderate loss":"중등도 소실","severe loss":"심한 소실 · 근감소/악액질"}},
-op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),op("mm","Mucous membrane",["pink","pale","yellowish","hyperemic","dry / tacky","cyanotic"]),op("turg","Skin turgor",["normal","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),nm("bt","Body temp °C","37.5~39.5"),nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
+{...op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),hd:"의식 · 순환"},op("mm","Mucous membrane",["pink","pale","yellowish","hyperemic","dry / tacky","cyanotic"]),op("turg","Skin turgor",["normal","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),{...nm("bt","Body temp °C","37.5~39.5"),hd:"바이탈"},nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{hd:"심장 · 호흡",...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
 op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 {...op("pulse","Femoral pulse",["strong & synchronous","weak","bounding","pulse deficit"]),d:{"strong & synchronous":"강하고 심박과 일치","weak":"약함 · 저혈량·심박출 저하","bounding":"튀는 맥 · PDA·빈혈·발열","pulse deficit":"심박보다 맥이 적음 · 부정맥"}},
 {...op("lung","Lung sounds",["Clear","Harsh","Crackles","Wheezes","Decreased / muffled","Referred upper airway sound"],1),d:{"Clear":"정상 폐음","Harsh":"거칠고 커진 호흡음 · 기관지염·부종 의심","Crackles":"끊기는 '틱틱' 소리 · 폐부종·폐렴·섬유화","Wheezes":"높은 '쉭쉭' 소리 · 기도 협착·기관지 수축","Decreased / muffled":"소리 감소 · 흉수·기흉·종괴 의심","Referred upper airway sound":"상부기도 소리가 전달됨 · 청진 위치 확인"}},
-op("nose","Nose / pharynx",["NRF","nasal discharge","sneezing","stertor","stridor","cough on tracheal palpation"],1),
+{hd:"기타",...op("nose","Nose / pharynx",["NRF","nasal discharge","sneezing","stertor","stridor","cough on tracheal palpation"],1)},
 {...op("thy","Thyroid palpation (cat ≥7y)",["not palpable","palpable LT","palpable RT","palpable both"]),d:{"not palpable":"촉지 안 됨 (정상)","palpable LT":"좌측 촉지 · T4 확인","palpable RT":"우측 촉지 · T4 확인","palpable both":"양측 촉지 · T4 확인"}},
 {...op("pscore","Pain score (CSU 0~4)",["0","1","2","3","4"]),d:{"0":"통증 없음","1":"경미","2":"경도~중등도","3":"중등도~심함","4":"심함"}}],
  x:["Tachypnea","Panting / Open-mouth breathing","Abdominal distension / mass r/o"],
@@ -2289,19 +2304,19 @@ function card(p){const r=S.room;let body="";
  if(r==="care"){body=careBody(p);
  }else if(r==="checkup"){
   const s=p.soap||{s:"",o:"",a:"",p:""};
-  body=["S","O","A","P"].map(k=>{
+  body=soapNav(p)+["S","O","A","P"].map(k=>{
    const lk=k.toLowerCase();
    if(k==="O")return oBlock(p,s);
    const chip=o=>`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`;
-   if(k!=="S"&&SGRPS[k])return `<div class="grp"><div class="soapk">${SOAPN[k]}</div><div class="sgrp">${SGRPS[k].map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
+   if(k!=="S"&&SGRPS[k])return `<div class="grp">${soapH(p,k)}<div class="sgrp">${SGRPS[k].map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
    <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder="${k==="A"?"평가 직접 입력 (예: Mild azotemia r/o)":"계획 직접 입력 (예: Recheck SDMA in 1 month)"}"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">지우기</button></div></div>`;
-   if(k==="S")return `<div class="grp"><div class="soapk">${SOAPN.S}</div><div class="sgrp">${SGRP.map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
+   if(k==="S")return `<div class="grp">${soapH(p,"S")}<div class="sgrp">${SGRP.map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
    <div class="row"><input class="in" id="soap-s-${p.id}" data-soap="s" data-id="${p.id}" value="${esc(s.s||"")}" placeholder="보호자 말 그대로 적기 (예: 3일 전부터 밥을 반만 먹어요)"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="s" aria-label="S 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="s">지우기</button></div></div>`;
    return `<div class="grp"><div class="soapk">${SOAPN[k]}</div><div class="chips">${SOAP[k].map(o=>`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
    <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder=""><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">지우기</button></div></div>`;
   }).join("")+
   recoverSectionHtml("checkup",p.id)+
-  `<button class="btn ind w" data-act="copy" data-id="${p.id}">IntoVet SOAP 차트 전체 복사</button>`;
+  `<div class="ckcopy"><button class="btn ind w" data-act="copy" data-id="${p.id}">📋 IntoVet SOAP 차트 전체 복사</button></div>`;
  }else{
   body=labCard(p)+recoverSectionHtml("lab_fluid",p.id);
  }
@@ -2643,11 +2658,12 @@ function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
 const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
 function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>!nrfEq(x,z))}
-function oRow(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}`;
+function oRow(p,r,c){return (r.hd?`<div class="phd">${esc(r.hd)}</div>`:"")+oRow0(p,r,c)}
+function oRow0(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}`;
  const pick=(key,side)=>{const v=pe[key]||"";return `<button type="button" class="in wbtn sel${v?"":" empty"}${peAbnV(c,r,v)?" out":""}" data-act="peopen" data-id="${id}" data-q="${key}" data-k="${k}"><span>${esc(v||(side?side:r.m?"선택 (여러 개)":"선택"))}</span><i>▾</i></button>`};
  if(r.o&&!r.lr)return `<div class="prow"><label>${lab}</label>${pick(k,"")}</div>`;
  const numw=key=>PEW[k]&&!r.o&&r.n!==undefined;
- const ctl=(key,side)=>r.o?pick(key,side):numw(key)?`<button type="button" class="in wbtn${pe[key]?"":" empty"}${({adrw:6})[k]&&+pe[key]>({adrw:6})[k]?" out":""}" data-act="pewh" data-id="${id}" data-q="${key}" data-k="${k}">${esc(pe[key]||side||"눌러서 선택")}</button>`
+ const ctl=(key,side)=>r.o?pick(key,side):numw(key)?`<button type="button" class="in wbtn${pe[key]?"":" empty"}${({adrw:6})[k]&&+pe[key]>({adrw:6})[k]?" out":""}" data-act="pewh" data-id="${id}" data-q="${key}" data-k="${k}">${esc(pe[key]||side||"선택")}</button>`
   :r.ta?`<textarea class="in pta" rows="3" data-pe="${key}" data-id="${id}" placeholder="${esc(r.ph||"")}">${esc(pe[key]||"")}</textarea>`
   :`<input class="in" ${r.n!==undefined?'type="number" step="any" inputmode="decimal"':'type="text"'} ${r.dl?'list="dl-us"':""} data-pe="${key}" data-id="${id}" value="${esc(pe[key]||"")}" placeholder="${esc(side||r.ph||"")}">`;
  if(r.lr){const sd=r.s||c.s;return `<div class="prow"><label>${lab}<small>${sd[0]} / ${sd[1]}</small></label><div class="g2">${ctl(k+"_a",sd[0])}${ctl(k+"_b",sd[1])}</div></div>`}
@@ -2711,7 +2727,7 @@ function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
 function oBlock(p,s){const cur=OSC.find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[];
- return `<div class="grp"><div class="soapk">${SOAPN.O}</div>
+ return `<div class="grp">${soapH(p,"O")}
  <div class="osub"><div class="otabs">${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
  ${cur.t==="Dent"?dentChart(p):""}
@@ -3056,6 +3072,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  chcfgsave:async()=>{if(!S.adm)return;const C=S.ch,g=[...document.querySelectorAll("#chS [data-cg]")].map(r=>({n:r.querySelector("[data-k=n]").value.trim(),o:r.querySelector("[data-k=o]").value.split(/[,，]/).map(x=>x.trim()).filter(Boolean)})).filter(x=>x.n&&x.o.length);
   if(!g.length){toast("묶음을 하나 이상 넣어 주세요");return}const L=JSON.parse(JSON.stringify(chCfg())),i=L.findIndex(x=>x.m===C.e.m);if(i<0)return;L[i].g=g;
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/choices.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:L,by:qMe(),at:Date.now()})});if(!r.ok)throw 0;ST.choices={v:{list:L},got:true};C.e=L[i];C.edit=false;C.c={};chRender();toast("항목을 저장했어요 · 모든 기기에 반영")}catch(e){toast("저장하지 못했어요")}},
+ sjump:()=>{const e=document.getElementById(d.v);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},
  tkjump:()=>{const e=document.getElementById(d.v);if(!e)return;{const dt=e.closest("details");if(dt&&!dt.open){dt.open=true;(S.hOpen=S.hOpen||{})[dt.dataset.ho]=true}}if(d.v==="jCart"){S.cartOpen=true;tkRender();setTimeout(()=>{const c=$("#jCart");if(c)c.scrollIntoView({block:"end",behavior:"smooth"})},30);return}e.scrollIntoView({block:"start",behavior:"smooth"})},
  cartfold:()=>{S.cartOpen=!S.cartOpen;tkRender()},gall:()=>{S.gAll=!S.gAll;tkRender()},gall12:()=>{S.gAll=true;tkRender()},
  tksub:()=>{S.tkSub=d.v;tkRender()},
