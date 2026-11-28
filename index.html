@@ -568,7 +568,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 09:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 09:50</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1500,7 +1500,7 @@ function tkTyping(){const a=document.activeElement;return !!(a&&a.closest&&a.clo
 document.addEventListener("focusout",e=>{if(!S.tkDirty||!e.target.closest||!e.target.closest("#tk"))return;setTimeout(()=>{if(!tkTyping()&&S.tkDirty){S.tkDirty=false;tkRender()}},250)});
 /* 팝업(시트)이 열려 있으면 뒤 화면이 같이 스크롤되지 않게 몸통 고정 (아이폰 포함) */
 (function(){let y=0,on=false;const chk=()=>{const open=!!document.querySelector(".mask.open")&&!document.body.classList.contains("pcmode");if(open===on)return;on=open;const b=document.body;
- if(open){y=window.scrollY||0;b.style.top=`-${y}px`;b.classList.add("scrlock")}else{b.classList.remove("scrlock");b.style.top="";window.scrollTo(0,y)}};
+ if(open){y=window.scrollY||0;b.style.top=`-${y}px`;b.classList.add("scrlock")}else{S.unlockT=Date.now();b.classList.remove("scrlock");b.style.top="";window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs((window.scrollY||0)-y)>2)window.scrollTo(0,y)})}};
  new MutationObserver(()=>chk()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});})();
 function tkSubHtml(p){const ts=tasksOf(p),fx=ts.filter(isFx),nd=ts.filter(isDrug).length,nm=ts.filter(isMon).length+fx.length;if(!S.tkSub)S.tkSub=nd||!nm?"rx":"mon";const sub=S.tkSub,lt=F=>ts.filter(F).filter(t=>tStat(t).c==="late").length;
  const b=(v,l,n,L)=>`<button class="${sub===v?"on":""}" data-act="tksub" data-v="${v}">${l} ${n}${L?` <b class="lt">⚠${L}</b>`:""}</button>`;
@@ -1687,7 +1687,9 @@ function pcCard(t,sub,text,act,key,dis,fold){const top=`<b>${t}</b><span class="
  return fold?`<details class="pcc" data-k="${act.m}" ${S.pcExp[act.m]?"open":""}><summary class="hd2">${top}</summary><pre>${esc(text)}</pre></details>`:`<div class="pcc main"><div class="hd2">${top}</div><pre>${esc(text)}</pre></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("details.pcc>summary [data-act]"))e.preventDefault()},true);
 /* 폰: 아래로 스크롤하면 앱 머리의 방 탭을 접어 화면을 넓게 · 위로 올리면 다시 보임 */
-{let ly=0,tk=0,lock=0;addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=scrollY;if(innerWidth>=761){if(document.body.classList.contains("hdmin"))document.body.classList.remove("hdmin");ly=y;return}
+{let ly=0,tk=0,lock=0;addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=scrollY;
+ /* 팝업이 열려 몸통이 고정됐거나 막 닫힌 직후엔 머리 접기를 건드리지 않음 (닫을 때 화면이 튀지 않게) */
+ if(document.body.classList.contains("scrlock")||Date.now()-(S.unlockT||0)<500){ly=y;return}if(innerWidth>=761){if(document.body.classList.contains("hdmin"))document.body.classList.remove("hdmin");ly=y;return}
  if(Date.now()<lock){ly=y;return}const dy=y-ly;if(Math.abs(dy)<24&&y>60)return;const on=document.body.classList.contains("hdmin");let nx=on;if(!on&&dy>0&&y>220)nx=true;else if(on&&(dy<-24||y<60))nx=false;ly=y;
  if(nx!==on){document.body.classList.toggle("hdmin",nx);lock=Date.now()+450;const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hdrH",hd.offsetHeight+"px")}})},{passive:true})}
 document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.matches&&t.matches("details.pcc[data-k]"))S.pcExp[t.dataset.k]=t.open},true);
@@ -2340,7 +2342,7 @@ function stOpen(id,key){const p=find("checkup",id);if(!p)return;const [nm,L]=AST
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="stsel" data-v="">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요 · 다른 단계는 자동으로 빠져요</div>`;
  m.classList.add("open");const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
 function stSel(v){const W=S.wp;if(!W||!W.st)return;const p=find("checkup",W.id);{const m=$("#wpM");if(m)m.classList.remove("open")}S.wp=null;if(!p)return;p.soap=p.soap||{s:"",o:"",a:"",p:""};
- const L=ASTG[W.key][1].map(o=>o[0]),a=soapList(p.soap.a).filter(x=>!L.includes(x));if(v)a.push(v);p.soap.a=a.join(", ");render();save("checkup")}
+ const L=ASTG[W.key][1].map(o=>o[0]),a=soapList(p.soap.a).filter(x=>!L.includes(x));if(v)a.push(v);p.soap.a=a.join(", ");renderKeep(`[data-act=stopen][data-v="${W.key}"]`);save("checkup")}
 function isSoapSelected(p,k,val){
  const s=p.soap||{s:"",o:"",a:"",p:""};
  const lk=String(k||"").toLowerCase();
@@ -2362,7 +2364,7 @@ function toggleSoapChip(id,k,val){
   p.soap[lk]=items.join(", ");
   toast(`${k.toUpperCase()} 소견 선택됨`);
  }
- render();save("checkup");
+ renderKeep(`[data-act=soap][data-k="${k}"][data-v="${CSS.escape(val)}"]`);save("checkup");
 }
 
 function recoverSectionHtml(roomKey,patientId){
@@ -2833,10 +2835,13 @@ function peOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)retu
  else{S.wp={pe:1,list:1,id,q,k,v:cur};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${r.o.map(String).map(o=>{const on=o===cur,d=r.d&&r.d[o]||(o===z?"정상":"");return `<button type="button" class="pmi one${on?" on":""}" data-act="pesel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`}
  m.classList.add("open");whBind($("#wpS"));const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
 function peMl(){const W=S.wp,[c,r]=peRow(W.k);return r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o];return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
+/* 다시 그려도 보던 칸이 화면에서 제자리에 있게: 그리기 전 위치를 재고, 그린 뒤(팝업 닫힘 처리 후) 차이만큼 되돌림 */
+function renderKeep(sel){const el=sel&&document.querySelector(sel),t0=el?el.getBoundingClientRect().top:null;render();if(t0==null)return;
+ const fix=()=>{const e=document.querySelector(sel);if(!e)return;const d=e.getBoundingClientRect().top-t0;if(Math.abs(d)>2)window.scrollBy(0,d)};setTimeout(fix,30);setTimeout(fix,120)}
 function peApply(v){const W=S.wp;if(!W)return;const p=find("checkup",W.id);$("#wpM").classList.remove("open");if(!p)return;p.pe=p.pe||{};const askM=!W.num&&MASSRE.test(String(v||""))&&!MASSRE.test(String(p.pe[W.q]||""))&&!p.pe[W.q+"_m"];
  const val=W.num?(v===""?"":whFmt("pe_"+W.k,v)):String(v||"");if(val)p.pe[W.q]=val;else delete p.pe[W.q];
  if(W.q==="wt"){const c=wtChg(p);if(c)p.pe.wtc=wtcOf(c.pct)}
- if(!MASSRE.test(String(p.pe[W.q]||"")))delete p.pe[W.q+"_m"];S.wp=null;render();save("checkup");if(askM)setTimeout(()=>mOpen(p.id,W.q,W.k),120)}
+ if(!MASSRE.test(String(p.pe[W.q]||"")))delete p.pe[W.q+"_m"];S.wp=null;renderKeep(`[data-q="${W.q}"][data-id="${W.id}"]`);save("checkup");if(askM)setTimeout(()=>mOpen(p.id,W.q,W.k),120)}
 function mOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},o=S.mx={id,q,k,loc:"",l:"",w:"",un:"cm",con:"",mob:""};
  {const t=pe[q+"_m"]||"",m=t.match(/^(.*?)(?:,\s*)?(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*(cm|mm)/);if(m){o.loc=m[1].replace(/,\s*$/,"");o.l=m[2];o.w=m[3];o.un=m[4]}else o.loc=/firm|soft|cystic|mobile|fixed/.test(t.split(",")[0])?"":(t.split(",")[0]||"");o.con=(t.match(/firm|soft|cystic/)||[""])[0];o.mob=(t.match(/mobile|fixed/)||[""])[0]}
  const m=peSheet(),side=q.endsWith("_a")?(r.s||c.s)[0]:q.endsWith("_b")?(r.s||c.s)[1]:"",ch=(g,v)=>`<button type="button" class="${o[g]===v?"on":""}" data-act="mset" data-g="${g}" data-v="${v}">${v}</button>`;
@@ -2848,7 +2853,7 @@ function mOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)retur
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="mlater">나중에</button><button class="btn" style="flex:2;height:46px" data-act="msave">저장</button></div><div class="meta">비워 두면 차트에 "location: ___, size: ___ x ___ cm" 빈칸 서식으로 들어가요</div>`;
  m.classList.add("open")}
 function mSave(){const o=S.mx;if(!o)return;const p=find("checkup",o.id);$("#wpM").classList.remove("open");if(!p)return;const loc=($("#mLoc").value||"").trim(),l=($("#mL").value||"").trim(),w=($("#mW").value||"").trim();
- const t=[loc,l?`${l}${w?" x "+w:""} ${o.un}`:"",o.con,o.mob].filter(Boolean).join(", ");p.pe=p.pe||{};if(t)p.pe[o.q+"_m"]=t;else delete p.pe[o.q+"_m"];S.mx=null;render();save("checkup")}
+ const t=[loc,l?`${l}${w?" x "+w:""} ${o.un}`:"",o.con,o.mob].filter(Boolean).join(", ");p.pe=p.pe||{};if(t)p.pe[o.q+"_m"]=t;else delete p.pe[o.q+"_m"];S.mx=null;renderKeep(`[data-act=mopen][data-q="${o.q}"]`);save("checkup")}
 function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
