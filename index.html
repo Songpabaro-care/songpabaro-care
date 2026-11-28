@@ -485,6 +485,11 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #toast.act button{border:0;border-radius:99px;background:#ffd166;color:#14201f;font-weight:800;padding:6px 14px;cursor:pointer;white-space:nowrap}
 .trl{display:grid;gap:6px}.tri{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:11px;background:var(--soft)}
 .tri b{display:block;font-size:13.5px}.tri span{font-size:12px;color:var(--mute)}.tri small{display:inline-block;font-size:11px;font-weight:800;border-radius:6px;padding:0 6px;margin-right:4px;background:var(--card);border:1px solid var(--line);color:var(--mute)}
+.otab .oab{font-style:normal;display:inline-block;min-width:16px;height:16px;line-height:16px;border-radius:8px;background:var(--bad,#c0392b);color:#fff;font-size:10px;font-weight:800;margin-left:4px;padding:0 4px;vertical-align:1px}
+.qau{font-style:normal;display:inline-block;margin-left:5px;padding:0 5px;border-radius:6px;background:#e3f4f1;color:#0f7a6f;font-size:10px;font-weight:800;line-height:16px;vertical-align:1px}
+.qleg{font-size:12px;color:var(--mut,#667);margin:2px 0 6px}
+.lisun{border:1.5px solid #f0c48a;background:#fff8ec;border-radius:12px;padding:10px 12px;margin:0 0 12px}.lisun .lh{font-weight:800;margin-bottom:6px}.lisun .lh span{display:block;font-weight:500;font-size:12px;color:#8a6a3a}
+.lisun .lu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed #f0d6ae}.lisun .lu select{flex:1;min-width:160px;height:34px}
 </style>
 </head>
 <body>
@@ -517,7 +522,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 02:35</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 03:55</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -754,18 +759,40 @@ const OX=k=>SOAP.O[k]||[],EARRE=/^(Ear|Left otitis|Right otitis|Bilateral otitis
 const op=(k,l,o,m)=>({k,l,o,m}),nm=(k,l,n)=>({k,l,n}),tx=(k,l,ph,dl)=>({k,l,ph,dl}),lr=(k,l,o,n,s)=>({k,l,lr:1,o,n,s});
 const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["0","1","2"];
 const OSC=[
-{t:"PE",n:"PE",r:[op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),op("mm","Mucous membrane",["pink","pale","yellowish"]),op("turg","Skin turgor",["normal","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),nm("bt","Body temp °C","37.5~39.5"),nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
+{t:"PE",n:"PE",r:[nm("wt","Body weight kg",""),{...op("wtc","Weight change (vs last visit)",["stable","gain >5%","loss >5%","loss >10%"]),d:{"stable":"지난 방문과 비슷","gain >5%":"5% 이상 증가","loss >5%":"5% 이상 감소 · 원인 확인","loss >10%":"10% 이상 감소 · 정밀검사 권장"}},
+{...op("mcs","MCS (muscle condition)",["normal","mild loss","moderate loss","severe loss"]),d:{"normal":"척추·견갑·두개·장골 근육 정상","mild loss":"경도 소실","moderate loss":"중등도 소실","severe loss":"심한 소실 · 근감소/악액질"}},
+op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),op("mm","Mucous membrane",["pink","pale","yellowish"]),op("turg","Skin turgor",["normal","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),nm("bt","Body temp °C","37.5~39.5"),nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
 op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
-{...op("lung","Lung sounds",["Clear","Harsh","Crackles","Wheezes","Decreased / muffled","Referred upper airway sound"],1),d:{"Clear":"정상 폐음","Harsh":"거칠고 커진 호흡음 · 기관지염·부종 의심","Crackles":"끊기는 '틱틱' 소리 · 폐부종·폐렴·섬유화","Wheezes":"높은 '쉭쉭' 소리 · 기도 협착·기관지 수축","Decreased / muffled":"소리 감소 · 흉수·기흉·종괴 의심","Referred upper airway sound":"상부기도 소리가 전달됨 · 청진 위치 확인"}}],
+{...op("pulse","Femoral pulse",["strong & synchronous","weak","bounding","pulse deficit"]),d:{"strong & synchronous":"강하고 심박과 일치","weak":"약함 · 저혈량·심박출 저하","bounding":"튀는 맥 · PDA·빈혈·발열","pulse deficit":"심박보다 맥이 적음 · 부정맥"}},
+{...op("lung","Lung sounds",["Clear","Harsh","Crackles","Wheezes","Decreased / muffled","Referred upper airway sound"],1),d:{"Clear":"정상 폐음","Harsh":"거칠고 커진 호흡음 · 기관지염·부종 의심","Crackles":"끊기는 '틱틱' 소리 · 폐부종·폐렴·섬유화","Wheezes":"높은 '쉭쉭' 소리 · 기도 협착·기관지 수축","Decreased / muffled":"소리 감소 · 흉수·기흉·종괴 의심","Referred upper airway sound":"상부기도 소리가 전달됨 · 청진 위치 확인"}},
+op("nose","Nose / pharynx",["NRF","nasal discharge","sneezing","stertor","stridor","cough on tracheal palpation"],1),
+{...op("thy","Thyroid palpation (cat ≥7y)",["not palpable","palpable LT","palpable RT","palpable both"]),d:{"not palpable":"촉지 안 됨 (정상)","palpable LT":"좌측 촉지 · T4 확인","palpable RT":"우측 촉지 · T4 확인","palpable both":"양측 촉지 · T4 확인"}},
+{...op("pscore","Pain score (CSU 0~4)",["0","1","2","3","4"]),d:{"0":"통증 없음","1":"경미","2":"경도~중등도","3":"중등도~심함","4":"심함"}}],
  x:[...OX("Vitals · Hydration · BCS").filter(v=>!/^(BCS|Dehydration|CRT|MM (pink|pale|icteric))/.test(v)),...OX("Cardiopulmonary").filter(v=>!/^(Lung sounds clear|Harsh lung sounds|Wheezes|Crackles|No murmur|Systolic murmur Grade)/.test(v)),...OX("Skin · Musculoskeletal · Abd").filter(v=>/^Abdom/.test(v))],
- z:{ment:"BAR",mm:"pink",turg:"normal",crt:"<1.5sec"}},
+ z:{wtc:"stable",mcs:"normal",ment:"BAR",mm:"pink",turg:"normal",crt:"<1.5sec",mur:"No murmur",pulse:"strong & synchronous",lung:"Clear",nose:"NRF",pscore:"0"}},
 {t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["normal","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["normal","incipient","immature","mature","hypermature"])],
  x:OX("Ophthalmic · Otic").filter(v=>!EARRE.test(v)&&!/^(Conjunctival hyperemia|Incipient cataract|Cornea clear|Corneal opacity|PLR normal)/.test(v)),
  z:{menace:"+",plr:"+",pupil:"normal",dazzle:"+",palp:"+",fluo:"-",ulcer:"-",eros:"-",perf:"-",conj:"-",scl:"-",cat:"normal"}},
 {t:"Ear",n:"Ear",s:["LT","RT"],r:[["yw","Yellow earwax"],["br","Brown earwax"],["er","Erythema"],["ed","Edema"],["di","Ear discharge"],["bl","Bleeding"],["ma","Mass"]].map(([k,l])=>lr(k,l,PM)),
  x:OX("Ophthalmic · Otic").filter(v=>EARRE.test(v)&&!/^Pinna erythema/.test(v)),z:{yw:"-",br:"-",er:"-",ed:"-",di:"-",bl:"-",ma:"-"}},
-{t:"Dent",n:"Dent",r:[op("calc","Calculus grade",["1","2","3"]),op("ging","Gingival grade",["1","2","3"]),tx("omloc","Oral mass · near tooth #","차트에서 선택 또는 직접 입력"),tx("omass","Oral mass · size / note","size / description"),tx("tfx","Tooth fx · tooth #","차트에서 선택 또는 직접 입력")],x:OX("Oral · Dental").filter(v=>!/^(Calculus Grade|Gingivitis|Tooth fracture)/.test(v))},
-{t:"Ortho",n:"Ortho",s:["LT","RT"],r:[lr("mpl","Patellar luxation (MPL)",["-","G1","G2","G3","G4"]),lr("hipext","Hip extension test",["+","-"]),op("xl","Radiograph (limb)",["arthritis","MPL","hip luxation","hip subluxation"],1),tx("msk","Musculoskeletal","")]},
+{t:"Dent",n:"Dent",r:[op("calc","Calculus grade",["1","2","3"]),op("ging","Gingival grade",["1","2","3"]),tx("omloc","Oral mass · near tooth #","차트에서 선택 또는 직접 입력"),tx("omass","Oral mass · size / note","size / description"),tx("tfx","Tooth fx · tooth #","차트에서 선택 또는 직접 입력"),
+op("hal","Halitosis",["none","mild","severe"]),
+op("oral","Oral mucosa",["NRF","gingival recession","stomatitis","ulcer","pale"],1),
+tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth","e.g. 105, 205"),tx("forl","Tooth resorption (FORL) · tooth #","고양이 · e.g. 307, 407")],z:{hal:"none",oral:"NRF"},x:OX("Oral · Dental").filter(v=>!/^(Calculus Grade|Gingivitis|Tooth fracture)/.test(v))},
+{t:"Ortho",n:"Ortho",s:["LT","RT"],h:"lameness 0 none ~ 5 non-weight bearing",r:[op("lame","Lameness",["0/5","1/5","2/5","3/5","4/5","5/5"]),tx("lameloc","Lameness limb","e.g. RH, LF"),lr("mpl","Patellar luxation (MPL)",["-","G1","G2","G3","G4"]),lr("ccl","Cranial drawer / tibial thrust",["-","+"]),lr("hipext","Hip extension test (pain)",["-","+"]),lr("jnt","Joint pain / crepitus",["-","pain","crepitus","effusion","↓ROM"]),op("xl","Radiograph (limb)",["arthritis","MPL","hip luxation","hip subluxation"],1),tx("msk","Musculoskeletal","")],z:{lame:"0/5",mpl:"-",ccl:"-",hipext:"-",jnt:"-"}},
+{t:"Abd/UG",n:"Abdomen · Urogenital",h:"복부 촉진 · 비뇨생식 · 항문",r:[
+ {...op("abd","Abdominal palpation",["NRF","tense / guarding","pain · cranial","pain · mid","pain · caudal","organomegaly","mass","fluid wave"],1),d:{"NRF":"부드럽고 통증 없음","tense / guarding":"긴장·방어","organomegaly":"장기 비대 촉지","mass":"종괴 촉지 · 위치 기록","fluid wave":"파동 · 복수 의심"}},
+ tx("abdm","Abdominal mass · location / size",""),
+ op("ubp","Urinary bladder (palp)",["empty","small","moderate","large / turgid","painful"]),
+ op("kidp","Kidneys (palp, cat)",["NRF","small","enlarged","irregular","asymmetric"],1),
+ op("anal","Anal sacs",["NRF","full","impacted","abscess / ruptured","mass"],1),
+ op("peri","Perineum",["NRF","perineal hernia","perianal mass","dermatitis"],1),
+ op("mam","Mammary glands",["NRF","nodule / mass","discharge","inflammation"],1),
+ tx("mamloc","Mammary mass · gland / size","e.g. LM4 5mm"),
+ op("test","Testes",["NRF","neutered","cryptorchid LT","cryptorchid RT","asymmetry / mass"],1),
+ op("vulv","Vulva / prepuce",["NRF","discharge","recessed vulva","swelling"],1),
+ op("rect","Rectal / prostate",["not performed","NRF","prostatomegaly","painful","mass"],1)],
+ z:{abd:"NRF",kidp:"NRF",anal:"NRF",peri:"NRF",mam:"NRF",vulv:"NRF"}},
 {t:"Neuro",n:"Neuro",s:["LT","RT"],h:"0 normal · 1 delayed · 2 absent",r:[["knuck","Knuckling"],["wb","Wheelbarrow"],["hop","Hopping"],["plv","Placing (visual)"],["plt","Placing (tactile)"],["ept","Extensor postural thrust"],["hemi","Hemiwalking"]].map(([k,l])=>lr(k,l,G3)),
  z:{knuck:"0",wb:"0",hop:"0",plv:"0",plt:"0",ept:"0",hemi:"0"}},
 {t:"Skin/LN",n:"Skin/LN",s:["LT","RT"],r:[
@@ -937,18 +964,23 @@ function useCache(names){let any=false;S.live=S.live||{};S.cached=S.cached||{};
  if(any){const s=$("#sync");if(s){s.classList.add("off");$("#syncTxt").textContent="오프라인 · 마지막 동기화 "+hm(S.cachedAt)+" · 보기 전용"}render()}}
 function ingest(n,v,enrich){
  S.live=S.live||{};S.cached=S.cached||{};const fc=S.cached[n];S.cached[n]=false;S.live[n]=true;
- const incoming=toList(v).map(i=>clone(enrich?{...i,category:cat(i)}:i));
+ /* 서버 열쇠(key)와 카드 id가 다른 옛 데이터(배열 저장 등)도 지울 수 있게 열쇠를 기억 */
+ const ent=!v?[]:Array.isArray(v)?v.map((x,k)=>[String(k),x]):Object.entries(v),sk=SK[n]={};
+ const incoming=[],iseen=new Map();ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;const i=clone(enrich?{...x,category:cat(x)}:x);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
  const loc=new Map((fc?[]:getL(n)).map(p=>[p.id,p])),old=SO[n]||{},pd=PD[n]||(PD[n]=new Set()),out=[],seen=new Set();
  incoming.forEach(i=>{seen.add(i.id);if(pd.has(i.id))return;
   const l=loc.get(i.id),b=old[i.id];
   if(l&&b&&sj(l)!==sj(b)){const m=clone(i),d={};dfs(l,b,"",d);Object.entries(d).forEach(([k,v])=>applyPath(m,k,v));out.push(m)}
   else out.push(clone(i))});
- loc.forEach((l,id)=>{if(!seen.has(id)&&!old[id])out.push(l)});
+ const gone=GONE[n]||(GONE[n]=new Set());Object.keys(old).forEach(id=>{if(!seen.has(id))gone.add(id)});
+ loc.forEach((l,id)=>{if(!seen.has(id)&&!old[id]&&!gone.has(id))out.push(l)});
  pd.forEach(id=>{if(!seen.has(id))pd.delete(id)});
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;setL(n,out);cacheSave(n,incoming)}
+var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
 const save=r=>Promise.all((r==="lab_fluid"?[r,"care"]:[r]).map(sync));
 const saveDis=()=>sync("dis");
-function sync(n){if(S.cached&&S.cached[n]){toast("오프라인(보기 전용)이라 저장되지 않았어요");return Promise.resolve()}return WQ[n]=(WQ[n]||Promise.resolve()).then(()=>syncNow(n),()=>syncNow(n))}
+function sync(n){if(S.cached&&S.cached[n]){toast("오프라인(보기 전용)이라 저장되지 않았어요");return Promise.resolve()}
+ const g=GONE[n],o=SO[n]||{};if(g&&g.size)getL(n).forEach(p=>{if(!o[p.id])g.delete(p.id)});return WQ[n]=(WQ[n]||Promise.resolve()).then(()=>syncNow(n),()=>syncNow(n))}
 /* 같은 환축에 두 기기가 동시에 기록해도 사라지지 않게: 기록(logs)은 서버 최신본에 내 변경만 합쳐서 조건부로 저장 */
 const lgK=l=>l&&l.id?String(l.id):JSON.stringify(l),lgT=l=>{const m=/^l(\d+)/.exec(l&&l.id||"");return m?+m[1]:0};
 function lgMerge(srv,base,loc){srv=Array.isArray(srv)?srv.filter(Boolean):(srv&&typeof srv==="object"?Object.values(srv):[]);base=base||[];loc=loc||[];
@@ -982,12 +1014,13 @@ async function syncNow(n){
  if(!ops.length)return;
  QT[key]=Date.now()+60000;let fail=false;LGCH=false;
  await Promise.all(ops.map(async o=>{try{
-  if(o.lg){const m=await lgWrite(key,o.id,o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
+  const ks=skeys(n,o.id);
+  if(o.lg){const m=await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nl=lgMerge(m,o.lg.loc,lv.logs||[]);if(sj(nl)!==sj(lv.logs)){if(nl.length)lv.logs=nl;else delete lv.logs;LGCH=true}}}
   if(o.m!=="PATCH"||!o.lg||Object.keys(o.body).length){
-  const x=await fetch(url(key+"/"+encodeURIComponent(o.id)),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
-  if(!x.ok)throw new Error("HTTP "+x.status)}
-  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id)}else old[o.id]=o.sent}catch(e){fail=true}}));
+  for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k)),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
+  if(!x.ok)throw new Error("HTTP "+x.status)}}
+  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true}}));
  QT[key]=Date.now()+1200;if(LGCH)softRender();
  if(fail){DIRTY.add(n);badge(false);clearTimeout(RETRY);RETRY=setTimeout(retryAll,6000)}else{DIRTY.delete(n);if(!DIRTY.size)badge(true)}}
 const retryAll=()=>{[...DIRTY].forEach(sync)};
@@ -1559,7 +1592,7 @@ const QTESTS={
  "영상":[["흉부 방사선"],["흉복부 방사선","흉부+복부"],["복부 방사선"],["앞다리 방사선"],["뒷다리 방사선"],["치과 방사선"],["복부 초음파"],["심장 초음파"]],
  "혈액":[["CBC","혈구 검사"],["응고검사","PT · aPTT"],["CRP","vc-CRP (강아지)"],["혈액형"]],
  "전해질·혈액가스":[["전해질","Na · K · Cl"],["혈액가스","pH · pCO2 · HCO3 · BE"]],
- "호르몬":[["T4"],["TSH"],["코르티솔"],["ACTH 자극검사","코르티솔 0 · 1시간"],["LDDST","코르티솔 0 · 4 · 8시간"]],
+ "호르몬":[["T4"],["TSH"],["코르티솔"],["ACTH 자극검사","pre·post · 코르티솔 0 · 1시간 (2회)"],["ACTH post","post만 · 코르티솔 1시간 (1회)"],["LDDST","코르티솔 0 · 4 · 8시간 (3회)"]],
  "특수 검사":[["SDMA"],["proBNP"],["췌장염 키트","cPL · fPL"]],
  "전염병 키트 🐶":[["파보","CPV Ag"],["코로나","CCV Ag"],["파보·코로나","CPV/CCV 콤보"],["디스템퍼","CDV Ag"],["심장사상충","HW Ag"],["4Dx","HW · 라임 · 에를리키아 · 아나플라즈마"],["지아디아","Giardia Ag"],["인플루엔자","CIV Ag"]],
  "전염병 키트 🐱":[["FeLV/FIV","FeLV Ag · FIV Ab"],["범백","FPV Ag"],["FCoV","FCoV Ab"],["고양이 심장사상충","FHW Ag"]],
@@ -1695,7 +1728,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.
 function scrOpen(mode,temp){setTimeout(fcShow,0);Q.view=mode;tabDock(mode==="tab");Q.temp=!!temp;$("#scr").classList.add("open");document.body.classList.add("scron");if(mode==="chat")qls("chatSeen",String(Date.now()));qBadge();qRender()}
 function scrClose(){setTimeout(fcShow,0);if(Q.view==="tab")tabDock(false);Q.view=null;$("#scr").classList.remove("open");document.body.classList.remove("scron");qBadge()}
 const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo"};
-function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";return null}
+function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";return null}
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
@@ -1705,15 +1738,28 @@ function sbNote(id,title,body){if(!(innerWidth>=761&&window.Notification&&Notifi
  sbSW().then(r=>{if(r&&r.showNotification)return r.showNotification(title,{body,icon:"icon-192.png",silent:true,tag:"sb"+id,requireInteraction:true});throw 0}).catch(()=>sbNoteOld(id,title,body))}
 function sbNoteOld(id,title,body){
  try{const n=new Notification(title,{body,icon:"icon-192.png",silent:true,tag:"sb"+id,requireInteraction:true});Q.notes[id]=n;n.onclick=()=>{n._sys=true;n.close();delete Q.notes[id];lisAck(id)};n.onclose=()=>{if(n._sys)return;delete Q.notes[id];lisAck(id)}}catch(x){}}
-function lisOn(){{const ak=ST.lis&&ST.lis.v&&ST.lis.v.acks||{};Object.keys(Q.notes).forEach(t=>{if(ak[t]){const n=Q.notes[t];delete Q.notes[t];if(n&&n.close){n._sys=true;try{n.close()}catch(x){}}}});
+function lisOn(){{const sig=lisUnList().map(e=>e[0]).join();if(sig!==Q.unSig){Q.unSig=sig;if(Q.view==="lab")qRender()}}{const ak=ST.lis&&ST.lis.v&&ST.lis.v.acks||{};Object.keys(Q.notes).forEach(t=>{if(ak[t]){const n=Q.notes[t];delete Q.notes[t];if(n&&n.close){n._sys=true;try{n.close()}catch(x){}}}});
  if(Object.keys(ak).length)sbSW().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ns=>(ns||[]).forEach(n=>{const g=String(n.tag||"");if(g.startsWith("sb")&&ak[g.slice(2)])n.close()})).catch(()=>{})}
  const e=ST.lis&&ST.lis.v&&ST.lis.v.ev;if(Q.lisT===undefined){Q.lisT=e&&e.t||0;return}if(!e||!e.t||e.t<=Q.lisT)return;Q.lisT=e.t;
  if(Date.now()-e.t>120000)return;if(qSndPlay("ord")){qBeep(e.kind==="done"?"res":"ord");if(e.kind==="done")qSay((String(e.title||"").match(/·\s*([^#·]+?)\s*(#|$)/)||[])[1])}toast(`${e.title} · ${e.body}`.slice(0,90));
  if(innerWidth>=761&&window.Notification&&Notification.permission==="granted")sbNote(String(e.t),e.title,e.body)}
+document.addEventListener("change",e=>{const t=e.target;if(t&&t.id&&t.id.startsWith("lu-")){(Q.luSel=Q.luSel||{})[t.id.slice(3)]=t.value}});
 document.addEventListener("pointerdown",()=>{if(innerWidth>=761&&window.Notification&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}},{once:true});
-function qRcv(o){const an=o.an||[],rv=o.recv||{},ks=[...new Set([...an,...Object.keys(rv)])];if(!ks.length)return"";return `<div class="qrcv">${ks.map(a=>`<span class="${rv[a]?"ok":""}">${rv[a]?"📥":"⏳"} ${ANZN[a]||a}${rv[a]?" "+hhmm(rv[a]):""}</span>`).join("")}${o.man&&an.length?`<span class="mn">수기 항목 있음</span>`:""}</div>`}
+/* 오더를 못 찾은 LIS 결과: 한 번 눌러 진행 중 오더에 붙이기 (번호 오타·번호 없이 보낸 오더 구제) */
+const lisUnList=()=>{const u=ST.lis&&ST.lis.v&&ST.lis.v.un||{},cut=Date.now()-86400000;return Object.entries(u).filter(([,x])=>x&&(x.t||0)>cut).sort((a,b)=>(b[1].t||0)-(a[1].t||0))};
+function lisUnHtml(){const L=lisUnList();if(!L.length)return"";const ords=Object.entries(Q.ords).filter(([,o])=>o&&qActive(o,"lab"));
+ return `<div class="lisun"><div class="lh">📥 오더를 못 찾은 결과 <b>${L.length}건</b><span>기계에 넣은 번호와 맞는 진행 중 오더가 없어요 · 맞는 오더를 골라 붙이세요</span></div>${L.map(([k,x])=>`<div class="lu"><b>${ANZN[x.uk]||esc(x.uk||"")}</b> · #${esc(x.id||"")}${x.nm?" "+esc(x.nm):""} <span class="meta">${hhmm(x.t)}</span>
+  ${ords.length?`<select class="in" id="lu-${esc(k)}"><option value="">붙일 오더 고르기</option>${ords.map(([ok,o])=>{const nk=v=>String(v||"").replace(/\D/g,"").replace(/^0+/,""),hit=(nk(o.chart)&&nk(o.chart)===nk(x.id))||(x.nm&&!nk(o.chart)&&o.pname===x.nm),pk=(Q.luSel||{})[k];return `<option value="${esc(ok)}"${(pk!==undefined?pk===ok:hit)?" selected":""}>${esc(o.pname||"")}${o.chart?" #"+esc(o.chart):" (번호 없음)"} · ${esc((o.tests||[]).filter(t=>tDept(t)==="lab").slice(0,3).join(", "))}</option>`}).join("")}</select><button class="qsb" data-act="luatt" data-k="${esc(k)}">붙이기</button>`:""}<button class="qsb" data-act="ludel" data-k="${esc(k)}">지우기</button></div>`).join("")}</div>`}
+async function lisUnAttach(k){const x=(lisUnList().find(e=>e[0]===k)||[])[1],sel=$("#lu-"+k),ok=sel&&sel.value;if(!x||!ok){toast("붙일 오더를 골라 주세요");return}
+ try{await qOrdTx(ok,o=>{if(!o)return {gone:true};const n={...o,recv:{...(o.recv||{}),[x.uk]:x.t||Date.now()},rcnt:{...(o.rcnt||{}),[x.uk]:((o.rcnt||{})[x.uk]||0)+1}};if(!String(o.chart||"").replace(/\D/g,""))n.chart=String(x.id||"");
+   const nd=o.need||{},got=Object.keys(n.recv).filter(a=>!nd[a]||n.rcnt[a]>=nd[a]),an=o.an||[];if(an.length&&!o.man&&an.every(a=>got.includes(a))){const p=qParts(o);n.parts={...p,lab:{s:"done",by:"LIS 결과 연결 · "+qMe(),t:Date.now()}}}return {put:n}});
+  await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/un/${encodeURIComponent(k)}.json`,{method:"DELETE"});toast("결과를 오더에 붙였어요")}catch(e){toast("붙이지 못했어요")}}
+/* LDDST 0·8시간 먼저 보고 4시간 검체를 안 돌릴 때: 코르티솔 2/3에서 바로 완료 */
+function lddSkip(k,o){const n=(o.need||{}).AU10V||0,c=(o.rcnt||{}).AU10V||0,p=qParts(o);if(!(o.tests||[]).includes("LDDST")||n<3||c<2||c>=n||!p.lab||p.lab.s==="done")return"";
+ return `<button class="qsb" style="margin-top:6px;width:100%" data-act="lddskip" data-k="${esc(k)}">⏭ 4시간 생략하고 완료 (코르티솔 ${c}/${n})</button>`}
+function qRcv(o){const an=o.an||[],rv=o.recv||{},nd=o.need||{},rc=o.rcnt||{},ks=[...new Set([...an,...Object.keys(rv)])];if(!ks.length)return"";return `<div class="qrcv">${ks.map(a=>{const n=nd[a]||0,c=Math.min(n,rc[a]||(rv[a]?1:0)),ok=n?c>=n:!!rv[a];return `<span class="${ok?"ok":""}">${ok?"📥":"⏳"} ${ANZN[a]||a}${n?` 코르티솔 ${c}/${n}`:""}${rv[a]?" "+hhmm(rv[a]):""}</span>`}).join("")}${o.man&&an.length?`<span class="mn">수기 항목 있음</span>`:""}</div>`}
 /* ---- ⏱ 자극·억제 검사 채혈 시각: 검사실 '접수' = 주사 시각 → ACTH 1시간, LDDST 4·8시간 뒤 채혈, 5분 전 모든 기기 알림 ---- */
-const STIM={"ACTH 자극검사":{s:"ACTH",h:[1],lead:5},"LDDST":{s:"LDDST",h:[4,8],lead:5}};
+const STIM={"ACTH 자극검사":{s:"ACTH",h:[1],lead:5},"ACTH post":{s:"ACTH",h:[1],lead:5},"LDDST":{s:"LDDST",h:[4,8],lead:5}};
 const stimOf=o=>(o.tests||[]).filter(x=>STIM[x]);
 function stimPlan(o,t){return stimOf(o).flatMap(x=>STIM[x].h.map(h=>({kind:STIM[x].s,h,at:t+h*3600000,lead:STIM[x].lead})))}
 function stimHtml(k,o){const st=o.stim;if(!st||!st.t)return stimOf(o).length?`<div class="stim wait">⏱ ${stimOf(o).map(x=>STIM[x].s).join("·")} · 주사하고 <b>접수</b>를 누르면 채혈 시각을 알려 드려요</div>`:"";
@@ -1739,7 +1785,7 @@ function qCard(k,o,dp){const p=qParts(o),dps=dp?[dp]:Object.keys(p).sort(),st=dp
  const who=x=>x.s==="ing"?`${esc(x.by||"")} 접수 ${hhmm(x.t)}`:x.s==="done"?`✓ ${esc(x.by||"")} ${hhmm(x.t)}`:"";
  const bd=x=>`<span class="qbd ${x.s}">${x.s==="new"?"대기":x.s==="ing"?"진행 중":"완료"}</span>`;
  let body;
- if(dp)body=`<div class="qtests${dp==="img"?" img":""}">${tg(dp).map(tch).join("")||"<span>기타</span>"}</div>${dp==="lab"?stimHtml(k,o)+qRcv(o):""}${o.memo?`<div class="memo">${esc(o.memo)}</div>`:""}${st.s==="ing"?`<div class="top">${who(st)}</div>`:""}<div class="qact">${ctl(dp,st)}</div>`;
+ if(dp)body=`<div class="qtests${dp==="img"?" img":""}">${tg(dp).map(tch).join("")||"<span>기타</span>"}</div>${dp==="lab"?stimHtml(k,o)+qRcv(o)+lddSkip(k,o):""}${o.memo?`<div class="memo">${esc(o.memo)}</div>`:""}${st.s==="ing"?`<div class="top">${who(st)}</div>`:""}<div class="qact">${ctl(dp,st)}</div>`;
  else body=(o.memo?`<div class="memo">${esc(o.memo)}</div>`:"")+dps.map(d=>`<div class="qdp"><div class="dl">${QDN[d]} ${bd(p[d])}<span class="meta" style="font-weight:500">${who(p[d])}</span></div><div class="qtests${d==="img"?" img":""}">${tg(d).map(tch).join("")||"<span>기타</span>"}</div>${d==="lab"?stimHtml(k,o)+qRcv(o):""}${p[d].s!=="done"?`<div class="qact">${ctl(d,p[d])}</div>`:""}</div>`).join("");
  const el=Math.max(0,Math.floor((Date.now()-(o.t||Date.now()))/60000)),lim=o.urgent?[5,10]:[15,30],lv=el>=lim[1]?2:el>=lim[0]?1:0;
  return `<div class="qoc${o.urgent?" urg":""}${ing?" ing":""}${lv?" late"+lv:""}${Q.fresh.has(k)?" new-in":""}"><div class="top">${o.urgent?'<b style="color:#c93a3a">🚨 긴급</b>':""}${dp?bd(st):""}${o.addN?`<b class="qaddb">➕ 추가 ${typeof o.addT==='number'?hhmm(o.addT):''}</b>`:""}${o.edN?`<b class="qaddb" style="color:#8a5a00">✏️ 수정 ${typeof o.edT==='number'?hhmm(o.edT):''}</b>`:""}${Object.values(p).some(x=>x&&x.s==="new")?`<button class="qsb qedb" data-act="qedit" data-k="${k}" title="접수 전 항목 넣고 빼기">✏️</button>`:""}<span class="sp"></span><b class="qel l${lv}" title="오더 후 경과 시간">${el<1?"방금":el+"분"}</b><span class="qtm">${hhmm(o.t)}<i class="qby" style="font-style:normal"> · ${esc(o.by||"")}</i></span></div>
@@ -1747,7 +1793,7 @@ function qCard(k,o,dp){const p=qParts(o),dps=dp?[dp]:Object.keys(p).sort(),st=dp
 function qBoard(dp){const act=qMine(dp).sort((a,b)=>(b[1].urgent?1:0)-(a[1].urgent?1:0)||(a[1].t||0)-(b[1].t||0));
  const td=new Date();td.setHours(0,0,0,0);const lastT=o=>Math.max(...Object.values(qParts(o)).map(x=>x.t||0));
  const dn=Object.entries(Q.ords).filter(([,o])=>o&&(dp?(qParts(o)[dp]&&qParts(o)[dp].s==="done"&&(qParts(o)[dp].t||0)>=td.getTime()):(!qActive(o)&&lastT(o)>=td.getTime()))).sort((a,b)=>lastT(b[1])-lastT(a[1]));
- const html=`<div class="qboard"><div class="qbh"><h2>진행 중 오더 <b>${act.length}건</b></h2></div><div class="qgrid">${act.map(([k,o])=>qCard(k,o,dp)).join("")||'<div class="meta" style="padding:8px">진행 중인 오더가 없어요</div>'}</div>
+ const html=`<div class="qboard">${dp==="lab"?lisUnHtml():""}<div class="qbh"><h2>진행 중 오더 <b>${act.length}건</b></h2></div><div class="qgrid">${act.map(([k,o])=>qCard(k,o,dp)).join("")||'<div class="meta" style="padding:8px">진행 중인 오더가 없어요</div>'}</div>
   <details class="qdone"><summary>오늘 완료 (${dn.length})</summary>${dn.map(([k,o])=>`<div class="di">✓ <b>${esc(o.pname||"")}</b>${o.chart?" #"+esc(o.chart):""} · ${esc((o.tests||[]).filter(x=>!dp||tDept(x)===dp).join(", "))} <button class="qsb" style="height:24px;padding:0 8px" data-act="qundo" data-k="${k}" data-d="${dp||""}">되돌리기</button></div>`).join("")}</details></div>`;
  Q.fresh.clear();return html}
 /* ---- 📣 호출: 🩺 진료 봐 주세요 → 진료실 기기에 큰 알림, 누가 받았는지 모두에게 / 🪑 대기실 확인 → 채팅·오더 화면에 큰 알림, 40초 뒤 저절로 사라짐 ---- */
@@ -1815,7 +1861,9 @@ async function qOrdTx(k,fn){const u=`${QOR()}/${k}.json`;
   const w=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(res.put)});if(w.ok)return res;if(w.status!==412)throw new Error("write")}
  throw new Error("busy")}
 const qClean=o=>{Object.keys(o).forEach(k=>{if(o[k]===null||o[k]===undefined)delete o[k]});return o};
-const qAnMan=(tests,etc)=>{const lab=tests.filter(t=>tDept(t)==="lab"),an=[...new Set(lab.map(qAnOf).filter(Boolean))];return {an:an.length?an:null,man:an.length&&(lab.some(t=>!qAnOf(t))||(!!etc&&lab.length>0))?true:null}};
+/* 자극·억제 검사는 코르티솔 결과가 횟수만큼 와야 자동 완료: ACTH pre·post 2, post만 1, LDDST 3 (코르티솔·T4 같은 다른 AU10V 항목은 같은 검체에 함께 나옴) */
+const CORN={"ACTH 자극검사":2,"ACTH post":1,"LDDST":3},qNeed=tests=>{const n=Math.max(0,...(tests||[]).map(t=>CORN[t]||0));return n>1?{AU10V:n}:null};
+const qAnMan=(tests,etc)=>{const lab=tests.filter(t=>tDept(t)==="lab"),an=[...new Set(lab.map(qAnOf).filter(Boolean))];return {need:qNeed(tests),an:an.length?an:null,man:an.length&&(lab.some(t=>!qAnOf(t))||(!!etc&&lab.length>0))?true:null}};
 async function qEditSave(){const k=Q.edit;if(!k)return;const tests0=qCompress(Q.sel),etc=($("#qEtc").value||"").trim(),urg=$("#qUrg").checked,uc=Q.uc;let ask=null;
  try{const res=await qOrdTx(k,x=>{if(!x)return {gone:true};
    const p=qParts(x),lk=d=>p[d]&&p[d].s!=="new",keep=(x.tests||[]).filter(t=>lk(tDept(t))),late=tests0.filter(t=>lk(tDept(t))&&!keep.includes(t)),mine=tests0.filter(t=>!lk(tDept(t)));
@@ -1837,17 +1885,18 @@ async function qEditCancel(){const k=Q.edit;if(!k)return;const o=Q.ords[k];if(!c
   if(res.err){toast(res.err);return}Q.myDel=(Q.myDel||new Set()).add(k);$("#qom").classList.remove("open");Q.edit=null;toast(res.gone?"이미 지워진 오더예요":"오더를 취소했어요")}catch(e){toast("취소하지 못했어요")}}
 function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((S.p.checkup&&S.p.checkup.length?S.p.checkup:S.pcCk)||[]).map(p=>({p,g:"검진"}))],pr=Q.pre;
  $("#qomBody").innerHTML=`${pr?`<div class="tstrip" style="border-style:solid;color:var(--ink)"><b>${esc(pr.name)}</b>${pr.room?" · "+esc(pr.room):""}${pr.chart?" · #"+esc(pr.chart):""}<span>${Q.edit?"오더 수정 중":"이 환축으로 보냄"}</span></div>${Q.edit?qEditNote():""}`:`<div class="f"><label>환축</label><select class="in" id="qPt"><option value="">— 케어 노트 환축에서 고르기 (또는 아래 직접 입력) —</option>${pts.map(x=>`<option value="${esc(x.p.id)}">[${x.g}] ${x.p.species==="cat"?"🐱":"🐶"} ${esc(x.p.name)} · ${esc(x.p.room||"")}</option>`).join("")}</select></div>`}
- <div class="g2"><div class="f"><label>이름</label><input class="in" id="qName" value="${esc(pr?pr.name:"")}" placeholder="환축 이름"></div><div class="f"><label>환축번호 (인투벳)</label><input class="in" id="qNo" value="${esc(pr&&pr.chart||"")}" placeholder="선택 입력"></div></div>
+ <div class="g2"><div class="f"><label>이름</label><input class="in" id="qName" value="${esc(pr?pr.name:"")}" placeholder="환축 이름"></div><div class="f"><label>환축번호 (인투벳) <small style="color:#0f8a7e">LIS 자동 완료에 필요</small></label><input class="in" id="qNo" inputmode="numeric" value="${esc(pr&&pr.chart||"")}" placeholder="기계에 넣는 번호와 같게"></div></div>
  <div id="qTests">${qTestsHtml()}</div>
  <input class="in" id="qEtc" style="margin-top:8px" placeholder="기타 검사 · 메모 (예: 금식 12시간 확인)">
  <label style="display:flex;align-items:center;gap:8px;font-weight:800;color:#c93a3a;margin-top:8px"><input type="checkbox" id="qUrg"> 🚨 긴급</label>
  ${Q.edit?`<div class="row"><button class="btn" style="flex:2;background:#4655c9" data-act="qedsave">✏️ 수정 저장</button><button class="btn" style="flex:1;background:#fff;color:#c93a3a;border:1.5px solid #f0c4c4" data-act="qedcx">🗑 오더 취소</button></div>`:`<button class="btn" style="width:100%;background:#4655c9" data-act="qosend">검사 오더 보내기</button>`}`;
  const h3=$("#qom h3");if(h3)h3.textContent=Q.edit?"✏️ 검사 오더 수정":"🧪 검사 오더 보내기";
- const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}}}
-function qTestsHtml(){const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
+ const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}}}
+const qAuto=x=>{const a=qAnOf(x);return a?`<i class="qau" title="${ANZN[a]} 결과가 LIS로 자동 확인돼요">${ANZN[a]}</i>`:""};
+function qTestsHtml(){const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
  const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
  const sg=a=>a.map(x=>`<button type="button" class="chip qmini${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}</button>`).join("");
- const chem=`<div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
+ const chem=`<div class="qleg"><i class="qau">기계명</i> 표시 = 결과가 LIS로 자동 확인되는 항목 · 표시 없는 항목은 검사실에서 완료를 눌러요</div><div class="qgrp">혈청화학 <i class="qau">NX700</i> <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
   <div class="qchem"><div class="qcr2"><span>묶음</span><div class="chips">${pn("묶음")}</div></div>${Object.entries(CHEM).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}</div>`;
  const uri=`<div class="qgrp">요·분변</div><div class="qchem">${Object.entries(URINE).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}
   <div class="qcr2"><span>채뇨 방법</span><div class="chips">${UCOL.map(x=>`<button type="button" class="chip qmini${Q.uc===x?" qsel":""}" data-act="quc" data-v="${x}">${x}</button>`).join("")}<span class="meta" style="align-self:center">선택 · 요배양할 때 필요</span></div></div></div>`;
@@ -1856,9 +1905,9 @@ function qTestsHtml(){const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="
 async function qoSend(){const name=($("#qName").value||"").trim(),tests=qCompress(Q.sel),etc=($("#qEtc").value||"").trim();
  if(!name){toast("환축을 고르거나 이름을 입력해 주세요");return}if(!tests.length&&!etc){toast("검사 항목을 골라 주세요");return}
  const tl=tests.length?tests:["기타"],parts={};tl.forEach(x=>{parts[tDept(x)]={s:"new"}});const labT=tl.filter(x=>tDept(x)==="lab"),anL=[...new Set(labT.map(qAnOf).filter(Boolean))],man=labT.some(x=>!qAnOf(x))||(!!etc&&parts.lab);
- const o={pname:name.slice(0,30),chart:($("#qNo").value||"").trim().slice(0,20),tests:tl,memo:((Q.uc?`채뇨: ${Q.uc}`:"")+(Q.uc&&etc?" · ":"")+etc).slice(0,200),urgent:$("#qUrg").checked,parts,room:(Q.pre&&Q.pre.room)||Q.preRoom||"",pid:(Q.pre&&Q.pre.pid)||Q.prePid||""};if(anL.length){o.an=anL;if(man)o.man=true}
- try{const mg=await qMerge(o);if(mg.rest.length){const r={...o,tests:mg.rest,parts:{}};mg.rest.forEach(x=>{r.parts[tDept(x)]={s:"new"}});const rl=mg.rest.filter(x=>tDept(x)==="lab"),ra=[...new Set(rl.map(qAnOf).filter(Boolean))];delete r.an;delete r.man;if(ra.length){r.an=ra;if(rl.some(x=>!qAnOf(x))||(!!etc&&r.parts.lab))r.man=true}if(mg.n||mg.dup)r.memo="";await qPost(QOR(),r)}
-  $("#qom").classList.remove("open");Q.preRoom=Q.prePid="";toast(mg.dup&&!mg.rest.length?`${name} · 이미 접수 전 오더에 있는 항목이에요`:mg.n?(mg.rest.length?`${name} · 접수 전 오더에 ${mg.n}개 추가, 나머지는 새 오더로 보냈어요`:`${name} · 접수 전 오더에 ${mg.n}개 추가했어요`):`${name} 검사 오더를 보냈어요`)}catch(e){toast("보내지 못했어요")}}
+ const o={pname:name.slice(0,30),chart:($("#qNo").value||"").trim().slice(0,20),tests:tl,memo:((Q.uc?`채뇨: ${Q.uc}`:"")+(Q.uc&&etc?" · ":"")+etc).slice(0,200),urgent:$("#qUrg").checked,parts,room:(Q.pre&&Q.pre.room)||Q.preRoom||"",pid:(Q.pre&&Q.pre.pid)||Q.prePid||""};if(anL.length){o.an=anL;if(man)o.man=true};{const nd=qNeed(tl);if(nd)o.need=nd}
+ try{const mg=await qMerge(o);if(mg.rest.length){const r={...o,tests:mg.rest,parts:{}};mg.rest.forEach(x=>{r.parts[tDept(x)]={s:"new"}});const rl=mg.rest.filter(x=>tDept(x)==="lab"),ra=[...new Set(rl.map(qAnOf).filter(Boolean))];delete r.an;delete r.man;if(ra.length){r.an=ra;if(rl.some(x=>!qAnOf(x))||(!!etc&&r.parts.lab))r.man=true}{const nd=qNeed(r.tests);if(nd)r.need=nd;else delete r.need}if(mg.n||mg.dup)r.memo="";await qPost(QOR(),r)}
+  $("#qom").classList.remove("open");Q.preRoom=Q.prePid="";if(anL.length&&!o.chart.replace(/\D/g,"")){toast(`${name} 오더를 보냈어요 · 환축번호가 없어 결과가 오면 '못 찾은 결과'에서 붙여 주세요`);return}toast(mg.dup&&!mg.rest.length?`${name} · 이미 접수 전 오더에 있는 항목이에요`:mg.n?(mg.rest.length?`${name} · 접수 전 오더에 ${mg.n}개 추가, 나머지는 새 오더로 보냈어요`:`${name} · 접수 전 오더에 ${mg.n}개 추가했어요`):`${name} 검사 오더를 보냈어요`)}catch(e){toast("보내지 못했어요")}}
 /* 같은 환축의 접수 전(대기) 오더가 있으면 거기에 항목을 합침. 이미 접수·완료된 파트 항목은 새 오더로 */
 async function qMerge(o){const same=x=>x&&qActive(x)&&(o.pid&&x.pid?x.pid===o.pid:o.chart&&x.chart?String(x.chart).replace(/\D/g,"")===String(o.chart).replace(/\D/g,""):(!o.pid&&!o.chart&&!x.pid&&!x.chart&&x.pname===o.pname));
  const c=Object.entries(Q.ords).filter(([,x])=>same(x)).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
@@ -2525,10 +2574,15 @@ function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",mode=S.
  <div class="meta" style="margin:4px 0 2px">${mode==="tfx"?"골절된 치아를 누르세요 (빨강)":"종양 근처 치아를 누르세요 (주황)"} · 다시 누르면 해제</div>
  <svg class="dsvg" viewBox="0 0 ${W} 340" role="group" aria-label="치아 차트"><text class="dlb" x="${CX}" y="10" text-anchor="middle">위턱 · 우측(R) ◀ ▶ 좌측(L)</text><text class="dlb" x="${CX}" y="338" text-anchor="middle">아래턱</text><line class="dml" x1="${CX}" y1="${UY-6}" x2="${CX}" y2="${LY+6}"/>${g}</svg></div>`}
 
+/* 탭마다 이상 소견 개수 (NRF·정상값과 다른 선택, 종괴·병변 같은 글 입력) */
+function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
+ c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
+  if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>x!==z[r.k]))n++}
+  else if(!r.o&&r.n===undefined&&!r.dl&&c.t!=="US")n++})});return n}
 function oBlock(p,s){const cur=OSC.find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[];
  return `<div class="grp"><div class="soapk">${SOAPN.O}</div>
- <div class="osub"><div class="otabs">${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}</button>`).join("")}</div>
- <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">정상값 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
+ <div class="osub"><div class="otabs">${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
+ <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
  ${cur.t==="Dent"?dentChart(p):""}
  ${cur.r.map(r=>oRow(p,r,cur)).join("")}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
@@ -2746,8 +2800,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  tapnow:()=>{if(TP.ts.length<3){toast("최소 3번 이상 탭해 주세요");return}TP.val=tapRate(TP.ts);tapUI()},tapuse:tapUse,
  sel:()=>{S.y=window.scrollY;S.sel[S.room]=id;render();window.scrollTo(0,0)},
  back:()=>{S.sel[S.room]=null;render();window.scrollTo(0,S.y||0)},
- peopt:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=d.k,v=d.v;if(d.m){const a=soapList(p.pe[k]),i=a.indexOf(v);if(i>=0)a.splice(i,1);else a.push(v);p.pe[k]=a.join(", ")}else p.pe[k]=p.pe[k]===v?"":v;render();save("checkup")},
- penorm:()=>{const p=find("checkup",id),c=OSC.find(x=>x.t===d.c);if(!p||!c)return;p.pe=p.pe||{};c.r.forEach(r=>{const z=(c.z||{})[r.k];if(z===undefined)return;(r.lr?[r.k+"_a",r.k+"_b"]:[r.k]).forEach(q=>{if(!p.pe[q])p.pe[q]=z})});render();save("checkup");toast(`${c.t} 정상값을 빈칸에 채웠어요`)},
+ peopt:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=d.k,v=d.v;if(d.m){let a=soapList(p.pe[k]);const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{const c=OSC.find(c=>c.r.some(r=>r.k===k)),z=c&&c.z&&c.z[k];if(z!==undefined)a=v===z?[]:a.filter(x=>x!==z);a.push(v)}p.pe[k]=a.join(", ")}else p.pe[k]=p.pe[k]===v?"":v;render();save("checkup")},
+ penorm:()=>{const p=find("checkup",id),c=OSC.find(x=>x.t===d.c);if(!p||!c)return;p.pe=p.pe||{};c.r.forEach(r=>{const z=(c.z||{})[r.k];if(z===undefined)return;(r.lr?[r.k+"_a",r.k+"_b"]:[r.k]).forEach(q=>{if(!p.pe[q])p.pe[q]=z})});render();save("checkup");toast(`${c.t} 빈칸을 NRF(정상)로 채웠어요`)},
  peclr:()=>{const p=find("checkup",id),c=OSC.find(x=>x.t===d.c);if(!p||!c||!p.pe)return;if(!confirm(`${c.t} 입력값을 모두 비울까요?`))return;c.r.forEach(r=>{delete p.pe[r.k];delete p.pe[r.k+"_a"];delete p.pe[r.k+"_b"]});render();save("checkup");toast(`${c.t} 입력값을 비웠어요`)},
  lvcalc:()=>{const p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{};const bw=parseFloat($("#bw-"+id).value)||0,dd=parseFloat($("#lvd-"+id).value)||0;p.lab.bw=bw;p.lab.hco3=parseFloat($("#hc-"+id).value)||0;p.lab.lvd=dd;if(bw<=0||dd<=0){toast("체중과 LVIDd를 입력해 주세요");return}p.lab.lvres=lvd(p.name,bw,dd);render();save("lab_fluid");toast("LVIDDN을 계산했어요")},
  kcalc:()=>{const p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{};const bw=parseFloat($("#bw-"+id).value)||0,k=parseFloat($("#kk-"+id).value)||0;p.lab.bw=bw;p.lab.hco3=parseFloat($("#hc-"+id).value)||0;p.lab.k=k;if(bw<=0||k<=0){toast("체중과 K+를 입력해 주세요");return}p.lab.kres=kcl(p.name,bw,k);render();save("lab_fluid");toast("칼륨 교정량을 계산했어요")},
@@ -2821,6 +2875,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qfs:()=>{const n=(qFs()+1)%QFSN.length;qls("qfs",String(n));qRender();toast(`채팅 글씨 ${QFSN[n]} (이 기기만)`)},
  qsnd:()=>{const on=!qSnd(d.k);qls("snd_"+d.k,on?"1":"0");if(on)qBeep(d.k==="ord"?"ord":"chat");qsRender();qRender();toast(`${d.k==="chat"?"채팅":"오더"} 알림음 ${on?"켬":"끔"} (이 기기만)`)},
  qwin:()=>{const w=window.open(`${location.pathname}?w=${d.v}`,"sb_"+d.v,"popup,width=1280,height=820");if(!w)toast("팝업이 막혔어요. 주소창 오른쪽에서 팝업 허용을 눌러 주세요");$("#qs").classList.remove("open")},
+ lddskip:async()=>{try{await qOrdTx(d.k,o=>{if(!o)return {gone:true};const p=qParts(o);return {put:{...o,memo:[o.memo,"LDDST 4시간 생략"].filter(Boolean).join(" · ").slice(0,300),parts:{...p,lab:{s:"done",by:"4시간 생략 · "+qMe(),t:Date.now()}}}}});toast("4시간 생략하고 완료했어요")}catch(e){toast("완료하지 못했어요")}},
+ luatt:()=>lisUnAttach(d.k),ludel:()=>{fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/un/${encodeURIComponent(d.k)}.json`,{method:"DELETE"}).then(()=>toast("지웠어요")).catch(()=>toast("지우지 못했어요"))},
  listest:async()=>{try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/ev.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},kind:"done",title:"🔔 알림 테스트",body:`${qMe()}에서 보낸 시험 알림 · 이 PC에 보이면 정상이에요`})});toast("모든 PC에 시험 알림을 보냈어요")}catch(e){toast("보내지 못했어요")}},
  dockfix:()=>{const on=qls("dockfix")==="0";qls("dockfix",on?"1":"0");const fr=document.createElement("iframe");fr.style.display="none";fr.src="sbintovet://"+(on?"dockon":"dockoff");document.body.appendChild(fr);setTimeout(()=>fr.remove(),4000);qsRender();toast(on?"📌 채팅창이 오른쪽 아래에 붙어 있어요 (전화 오면 위로)":"고정을 껐어요 · 겹칠 때만 비켜 가요")},
  dockdiag:()=>{const fr=document.createElement("iframe");fr.style.display="none";fr.src="sbintovet://diag";document.body.appendChild(fr);setTimeout(()=>fr.remove(),4000);toast("진단 결과가 메모장으로 열려요 (설치한 PC에서만)")},

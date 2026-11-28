@@ -405,11 +405,12 @@ function Toast([string]$title, [string]$body) {
 function Ev([string]$kind, [string]$title, [string]$body) {
   try { Fb 'Put' "rooms/$ROOM/lis/ev" (@{ t = @{ '.sv' = 'timestamp' }; kind = $kind; title = $title; body = $body }) | Out-Null } catch { Log "알림 전송 실패: $($_.Exception.Message)" }
 }
+function NoKey([string]$v) { $d = ($v -replace '\D', '').TrimStart('0'); return $d }
 function PetName([string]$id) {
   foreach ($r in 'care_patients', 'checkup_patients') {
     try {
       $ps = Fb 'Get' "rooms/$ROOM/$r" $null
-      if ($ps) { foreach ($p in $ps.PSObject.Properties) { $v = $p.Value; if ($v -and ((("" + $v.chartNo) -replace '\D', '') -eq $id)) { return $v.name } } }
+      if ($ps) { foreach ($p in $ps.PSObject.Properties) { $v = $p.Value; if ($v -and (NoKey ("" + $v.chartNo)) -and (NoKey ("" + $v.chartNo)) -eq (NoKey $id)) { return $v.name } } }
     } catch {}
   }
   return $null
@@ -534,27 +535,41 @@ function Tail-Logs([switch]$init) {
   return $found
 }
 
-function Handle([string]$unit, [string]$id) {
+function Handle([string]$unit, [string]$id, [string]$tm = '') {
   $uk = UnitKey $unit
-  $rk = "$uk|$id"; if (-not $script:RECENT) { $script:RECENT = @{} }
+  # 같은 결과가 기록 파일·LIS 창 두 곳에서 잡혀도 한 번만 (AU10V 한 검체는 몇 분 걸려서 3분 안 같은 번호는 같은 결과)
+  $rk = "$uk|$(NoKey $id)"; if (-not $script:RECENT) { $script:RECENT = @{} }
   if ($script:RECENT.ContainsKey($rk) -and ((Get-Date) - $script:RECENT[$rk]).TotalSeconds -lt 180) { return }
   $script:RECENT[$rk] = Get-Date
   if (-not $uk) { Log "알 수 없는 기계 $unit · ID $id"; $nm0 = PetName $id; Ev "done" "✅ 검사 완료 · $(if ($nm0) { "$nm0 " })#$id" "$unit 결과 도착"; return }
   $ords = Fb 'Get' "rooms/$ROOM/orders" $null
   $hit = 0; $now = NowMs
   if (-not $ords) { $ords = [pscustomobject]@{} }
-  foreach ($p in $ords.PSObject.Properties) {
+  # 번호 비교: 숫자만 남기고 앞자리 0 무시 (기계에 0003420 / 3420 어느 쪽으로 넣어도 같은 환축)
+  $nid = NoKey $id
+  $open = @($ords.PSObject.Properties | Where-Object { $o = $_.Value; $o -and $o.parts.lab -and $o.parts.lab.s -ne 'done' -and -not ($o.t -and ($now - [int64]$o.t) -gt 86400000) })
+  $cand = @($open | Where-Object { $nid -and (NoKey ("" + $_.Value.chart)) -eq $nid })
+  # 번호 없이 보낸 오더: 그 번호의 환축 이름과 같은 이름의 오더가 딱 하나면 그 오더로 (번호도 채워 둠)
+  if (-not $cand.Count) {
+    $nm1 = PetName $id
+    if ($nm1) {
+      $byName = @($open | Where-Object { -not (NoKey ("" + $_.Value.chart)) -and ("" + $_.Value.pname).Trim() -eq $nm1.Trim() })
+      if ($byName.Count -eq 1) { $cand = $byName; try { Fb 'Put' "rooms/$ROOM/orders/$($byName[0].Name)/chart" ('"' + $id + '"') | Out-Null; Log "ℹ 번호 없던 오더 '$nm1'에 #$id 연결" } catch {} }
+    }
+  }
+  foreach ($p in $cand) {
     $k = $p.Name; $o = $p.Value
-    if (-not $o) { continue }
-    if ((("" + $o.chart) -replace '\D', '') -ne $id) { continue }
-    $lab = $o.parts.lab
-    if (-not $lab -or $lab.s -eq 'done') { continue }
-    if ($o.t -and ($now - [int64]$o.t) -gt 86400000) { continue }
     $hit++
     if (-not $o.pname) { $o | Add-Member -NotePropertyName pname -NotePropertyValue ((PetName $id) + "") -Force }
     Fb 'Put' "rooms/$ROOM/orders/$k/recv/$uk" '{".sv":"timestamp"}' | Out-Null
+    # 결과 횟수 세기 (ACTH pre·post 2회, LDDST 3회처럼 코르티솔이 여러 번 와야 끝나는 검사)
+    $cnt = 1; if ($o.rcnt -and $o.rcnt.$uk) { $cnt = [int]$o.rcnt.$uk + 1 }
+    Fb 'Put' "rooms/$ROOM/orders/$k/rcnt/$uk" "$cnt" | Out-Null
     $an = @($o.an | Where-Object { $_ })
     $got = @(); if ($o.recv) { $got = @($o.recv.PSObject.Properties.Name) }; $got += $uk
+    $need = @{}; if ($o.need) { foreach ($q in $o.need.PSObject.Properties) { $need[$q.Name] = [int]$q.Value } }
+    $cntOf = @{}; if ($o.rcnt) { foreach ($q in $o.rcnt.PSObject.Properties) { $cntOf[$q.Name] = [int]$q.Value } }; $cntOf[$uk] = $cnt
+    $got = @($got | Where-Object { -not $need.ContainsKey($_) -or $cntOf[$_] -ge $need[$_] })
     $left = @($an | Where-Object { $got -notcontains $_ })
     if ($an.Count -gt 0 -and -not $o.man -and $left.Count -eq 0) {
       Fb 'Put' "rooms/$ROOM/orders/$k/parts/lab" '{"s":"done","by":"LIS 자동","auto":true,"t":{".sv":"timestamp"}}' | Out-Null
@@ -562,7 +577,7 @@ function Handle([string]$unit, [string]$id) {
       $tests = (@($o.tests) | Where-Object { $_ -notmatch '방사선|초음파' }) -join ', '
       Ev "done" "✅ 검사 완료 · $($o.pname) #$id" "$tests ($($UN[$uk]) 결과 도착 · 자동 완료)"
     } else {
-      $why = if ($o.man) { '수기 항목 있음' } elseif ($left.Count) { "남은 기계: $($left -join ', ')" } else { '기계 정보 없는 오더' }
+      $why = if ($o.man) { '수기 항목 있음' } elseif ($need.ContainsKey($uk) -and $cnt -lt $need[$uk]) { "코르티솔 $cnt/$($need[$uk])회 도착" } elseif ($left.Count) { "남은 기계: $($left -join ', ')" } else { '기계 정보 없는 오더' }
       Log "📥 $($o.pname) #$id · $uk 결과 도착 표시 ($why)"
       Ev "recv" "📥 결과 도착 · $($o.pname) #$id" "$($UN[$uk]) 결과 도착 · $why"
     }
@@ -572,6 +587,8 @@ function Handle([string]$unit, [string]$id) {
     Log "$uk · ID $id ($nm) 결과 도착 · 맞는 진행 중 오더 없음"
     $who = if ($nm) { "$nm #$id" } else { "#$id" }
     Ev "done" "✅ 검사 완료 · $who" "$($UN[$uk]) 결과 도착 (케어 노트 오더 없음)"
+    # 오더를 못 찾은 결과는 케어 노트 검사실 화면에 모아 두고, 한 번 눌러 오더에 붙일 수 있게
+    try { Fb 'Post' "rooms/$ROOM/lis/un" (@{ t = @{ '.sv' = 'timestamp' }; uk = $uk; id = $id; nm = $(if ($nm) { $nm } else { '' }) }) | Out-Null } catch {}
   }
 }
 
@@ -800,7 +817,7 @@ while ($true) {
       $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
       if ($seen.ContainsKey($key)) { continue }
       $seen[$key] = 1
-      Handle $r.u $r.id
+      Handle $r.u $r.id $r.tm
     }
     if (((Get-Date) - $script:lastUia).TotalSeconds -ge 8) {
     $script:lastUia = Get-Date
@@ -817,7 +834,7 @@ while ($true) {
         if ($seen.ContainsKey($key)) { continue }
         $seen[$key] = 1
         if ($first) { continue }   # 시작 전에 이미 떠 있던 줄은 처리하지 않음
-        Handle $m.Groups['u'].Value $m.Groups['id'].Value
+        Handle $m.Groups['u'].Value $m.Groups['id'].Value $m.Groups['tm'].Value
       }
       # 상태줄에 번호가 안 나오는 경우: 목록에서 기계·시간·ID 줄을 찾아 처리
       if (-not ([regex]::IsMatch($txt, $RX)) -and ($chg -or $first -or ((Get-Date) - $script:lastScan).TotalSeconds -ge 15)) {
@@ -831,7 +848,7 @@ while ($true) {
           if ($seen.ContainsKey($key)) { continue }
           $seen[$key] = 1
           if ($first) { continue }
-          Handle $r.u $r.id
+          Handle $r.u $r.id $r.tm
         }
       }
       $first = $false
