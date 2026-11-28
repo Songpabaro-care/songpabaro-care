@@ -299,6 +299,8 @@ table.grid thead th.gh.gs{min-width:50px;max-width:60px;font-size:12.5px}
 .rb{display:inline-block;vertical-align:middle;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:99px;line-height:1.5;white-space:nowrap}
 .rb.sc{background:#ff7a00;color:#fff}.rb.im{background:#7a5af8;color:#fff}.rb.po{background:#2e90fa;color:#fff}
 table.grid th.gh .rb{display:block;width:max-content;margin:2px auto 0}table.grid th.ghsc{background:#fff1e6;box-shadow:inset 0 3px 0 #ff7a00}
+.chd{font-size:12.5px;color:#0f766e;background:#f3fbf9;border-radius:8px;padding:5px 8px}.chd.warn{color:#b54708;background:#fff4ed;font-weight:700}
+.chdl{display:grid;gap:3px;font-size:12px;color:#475467;background:#f8fafc;border-radius:8px;padding:6px 8px}.chdl b{display:inline-block;width:14px;color:#0f766e}
 .chop.on{background:#0f8a7e;color:#fff;border-color:#0f8a7e}
 .gtb{border:0;background:none;font:inherit;font-weight:800;color:inherit;cursor:pointer;padding:2px 0;display:flex;flex-direction:column;align-items:center;width:100%}.gtb small{font-size:9px;font-weight:700;color:#0f8a7e}th.gnow .gtb small{color:#d9f3ee}
 .vrow{display:grid;gap:4px;padding:8px 10px;border-radius:10px;background:var(--soft)}
@@ -968,7 +970,7 @@ function alRender(){const p=find("care",S.alId);if(!p)return;const a=p.alerts||[
  <div class="f"><label>심폐소생술 (CPR)</label><div class="chips">${["미정",...CPRS].map(x=>`<button type="button" class="chip ${(p.cpr||"미정")===x?"sel":""}" data-act="alcpr" data-v="${x}">${x}</button>`).join("")}</div></div>`}
 function alSave(p){save("care");alRender();render()}
 /* ---- 처치 스케줄: 시간이 지나도 완료 안 하면 빨갛게 표시 ---- */
-const TPRE_EV={"바이탈 측정":8,"심박수 측정":8,"호흡수 측정":8,"체온 측정":8,"혈압 측정":8,"약 투여":12,"수액 확인":4,"배변·배뇨 확인":4,"식이 급여":8,"통증 평가":8,"드레싱":24,"RJ 드레싱":24,"산책":8,"흉부 방사선":0,"복부 방사선":0,"다리 방사선":0},TPRE=Object.keys(TPRE_EV);
+const TPRE_EV={"바이탈 측정":8,"심박수 측정":8,"호흡수 측정":8,"체온 측정":8,"혈압 측정":8,"점막·CRT·의식":8,"혈당 측정":4,"약 투여":12,"수액 확인":4,"배변·배뇨 확인":4,"식이 급여":8,"통증 평가":8,"드레싱":24,"RJ 드레싱":24,"산책":8,"흉부 방사선":0,"복부 방사선":0,"다리 방사선":0},TPRE=Object.keys(TPRE_EV);
 const TTPL={"수술 후 기본":[["바이탈 측정",4],["통증 평가",4],["수액 확인",2]],"수액 입원 기본":[["수액 확인",2],["바이탈 측정",6],["배변·배뇨 확인",4]]};
 const hhmm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")},GRACE=60*60000;const tGr=t=>t&&t.every&&t.every<=2?30*60000:GRACE;
 const tasksOf=p=>(p.tasks||[]).filter(t=>t&&!t.off).sort((a,b)=>a.due-b.due);
@@ -1186,7 +1188,7 @@ function tPick(tgt,at){const now=Date.now(),d0=new Date();d0.setHours(0,0,0,0);c
  return `<div class="tpk"><div class="row" style="align-items:center;gap:6px;width:100%"><span class="meta">첫 시각</span><button type="button" class="tpnow${at?"":" on"}" data-act="tpat" data-tgt="${tgt}" data-v="0">지금</button><b class="tpsel2">${at?fxWhen(at):""}</b><span style="flex:1"></span>${det?`<input class="in tpmin" data-tgt="${tgt}" type="time" style="width:108px;height:32px" value="${hhmm(at||now)}">`:`<button type="button" class="lnk" data-act="tpdet" data-tgt="${tgt}">분 단위로</button>`}</div>
  <div class="tpw" data-tgt="${tgt}">${rows.join("")}</div><div class="meta" style="font-size:11px">위아래로 밀면 다른 시간 · 진한 칸이 오전 9시~오후 9시</div></div>`}
 function tpwScroll(){document.querySelectorAll(".tpw").forEach(w=>{if(w.dataset.sc===String(w.querySelector("[data-on]")?1:0)+"x")return;const el=w.querySelector("[data-on]")||w.querySelector("[data-def]");if(el){const r=el.closest(".tpr")||el;w.scrollTop=Math.max(0,r.offsetTop-w.offsetTop-26)}w.dataset.sc=String(w.querySelector("[data-on]")?1:0)+"x"})}
-const TGRP=[["바이탈",["바이탈 측정","심박수 측정","호흡수 측정","체온 측정","혈압 측정"]],["관찰·간호",["배변·배뇨 확인","식이 급여","통증 평가","산책"]],["처치",["드레싱","RJ 드레싱","약 투여","수액 확인"]],["영상",["흉부 방사선","복부 방사선","다리 방사선"]]];
+const TGRP=[["바이탈",["바이탈 측정","심박수 측정","호흡수 측정","체온 측정","혈압 측정","점막·CRT·의식","혈당 측정"]],["관찰·간호",["배변·배뇨 확인","식이 급여","통증 평가","산책"]],["처치",["드레싱","RJ 드레싱","약 투여","수액 확인"]],["영상",["흉부 방사선","복부 방사선","다리 방사선"]]];
 const EVS=[[0,"1회"],[1,"1시간"],[2,"2시간"],[4,"4시간"],[6,"6시간"],[8,"TID"],[12,"BID"],[24,"SID"]];
 function tpPanel(p){const T=S.tp,inC=cartOf(p).some(x=>x.key==="t:"+T.n);
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px">${T.custom?`<input class="in" id="tpName" style="flex:1;height:36px" maxlength="30" placeholder="처치 이름 (예: 귀 세정)" value="${esc(T.n)}">`:`<b style="flex:1;font-size:15px">${esc(T.n)}</b>`}<button type="button" class="btn-xs" data-act="tpclose">닫기</button></div>
@@ -1242,7 +1244,7 @@ function tOccur(t,d0){const d1=d0+864e5,set=new Set();const from=Math.max(d0,t.c
   else if(t.every){const st=t.every*3600000;let x=t.due;while(x-st>=from&&x-st>=d0)x-=st;while(x>=from&&x<d1){if(x>=d0)set.add(x);x+=st}}
   else if(t.due>=d0&&t.due<d1)set.add(t.due)}
  (t.h||[]).forEach(h=>{if(h.due>=d0&&h.due<d1)set.add(h.due)});return [...set].sort((a,b)=>a-b)}
-const GSHORT={"심박수 측정":"HR","호흡수 측정":"RR","체온 측정":"T","혈압 측정":"BP","배변·배뇨 확인":"변·뇨","식이 급여":"식이","통증 평가":"통증","수액 확인":"수액","RJ 드레싱":"RJ"};
+const GSHORT={"심박수 측정":"HR","호흡수 측정":"RR","체온 측정":"T","혈압 측정":"BP","점막·CRT·의식":"점막","혈당 측정":"BG","배변·배뇨 확인":"변·뇨","식이 급여":"식이","통증 평가":"통증","수액 확인":"수액","RJ 드레싱":"RJ"};
 function tkGrid(p,F){F=F||(t=>!isFx(t));const off=S.tkDay||0,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);const d0=d.getTime(),now=Date.now();
  const rows=(p.tasks||[]).filter(t=>t&&F(t)).map(t=>({t,oc:tOccur(t,d0)})).filter(r=>r.oc.length);
  const cols=[...new Set(rows.flatMap(r=>r.oc))].sort((a,b)=>a-b);
@@ -1335,13 +1337,20 @@ const isDrug=t=>!isFx(t)&&/mg\/kg|mcg\/kg|약 투여|경구|\bPO\b|\d\s*mL\s*\(|
 const isMon=t=>!isFx(t)&&!isDrug(t);
 /* ---- 🩺 바이탈 입력: 칸을 누르면 팝업 · 심박/호흡은 20~30번 탭하면 분당 수 계산 · 체온은 ±/슬라이더/휠 ---- */
 /* ---- 📝 선택 기록: 배변·배뇨, 식이, 통증, 드레싱 등 — 칸을 누르면 미리 정한 항목을 눌러서 기록 (병원 전체 설정) ---- */
-const CH_DEF=[{m:"배변|배뇨",g:[{n:"배변",o:["정상변","연변","설사","혈변","흑변","없음"]},{n:"배뇨",o:["정상","소량","다량","혈뇨","없음"]}]},
+const CH_DEF=[{m:"배변|배뇨",g:[{n:"변 점수",o:["1","2","3","4","5","6","7"]},{n:"변 특이",o:["혈변","흑변","점액","배변 없음"]},{n:"소변 양",o:["없음","소량","보통","다량"]},{n:"소변 색",o:["맑은 노랑","진한 노랑","적색","갈색"]},{n:"배뇨 특이",o:["배뇨 곤란","실금"]}]},
  {m:"식이|급여|사료",g:[{n:"먹은 양",o:["전량","3/4","1/2","1/4","조금","거부"]},{n:"방법",o:["자발","손급여","강제급여","튜브"]}]},
  {m:"통증",g:[{n:"통증 점수",o:["0","1","2","3","4"]}]},
+ {m:"점막|CRT|의식",g:[{n:"의식",o:["BAR","QAR","둔함","혼미"]},{n:"점막",o:["분홍","창백","충혈","황달","청색"]},{n:"CRT",o:["<2초","2초",">2초"]},{n:"탈수",o:["<5%","5–6%","7–8%","≥10%"]}]},
  {m:"드레싱",g:[{n:"상태",o:["깨끗","삼출 약간","삼출 많음","젖음·오염","교체함"]}]},
  {m:"산책",g:[{n:"산책",o:["배변함","배뇨함","둘 다","안 함"]}]},
- {m:"구토",g:[{n:"구토",o:["없음","1회","2회 이상"]}]}];
-const chCfg=()=>{const v=ST.choices&&ST.choices.v;return v&&Array.isArray(v.list)?v.list:CH_DEF};
+ {m:"구토",g:[{n:"구토",o:["없음","1회","2회","3회 이상"]},{n:"내용물",o:["음식","거품·위액","담즙","혈액","커피색"]}]}];
+/* 통증 점수: 콜로라도 주립대(CSU) 급성 통증 척도 0~4 기준 설명 · 2점 이상이면 진통제 검토 */
+const CH_DESC={"변 점수":{"1":"딱딱하고 마른 알갱이","2":"이상적 · 단단하고 마디 있음, 집어도 흔적 거의 없음","3":"촉촉한 통나무 모양, 집으면 약간 흔적","4":"아주 촉촉, 모양은 있으나 흔적이 남음","5":"무더기로 퍼지기 시작","6":"질감은 있으나 모양 없음","7":"물 같은 설사"},"통증 점수":{"0":"편안함 · 잘 쉬고, 상처를 만져도 신경 안 씀","1":"살짝 불편 · 대체로 편하지만 가끔 뒤척이거나 상처 쪽을 의식함","2":"불편 · 혼자 두면 낑낑대거나 뒤척임, 상처 부위를 지키려 함 → 진통제 검토","3":"뚜렷한 통증 · 울거나 신음, 상처를 핥거나 물려 함, 움직이기 싫어함","4":"심한 통증 · 계속 울부짖거나 오히려 반응이 없음, 달래도 안 됨"},
+ "의식":{"BAR":"밝고 활발, 반응 좋음","QAR":"조용하지만 반응은 있음","둔함":"반응이 느림","혼미":"강한 자극에만 반응"},
+ "CRT":{"<2초":"정상","2초":"경계","> 2초":"순환 저하 의심",">2초":"순환 저하 의심"},
+ "탈수":{"<5%":"겉으로 티 안 남","5–6%":"피부 탄력 약간 감소, 점막 끈적","7–8%":"피부 탄력 뚜렷이 감소, 눈 약간 꺼짐","≥10%":"눈 꺼짐, 쇼크 징후 가능"}};
+const chDesc=(g,v)=>(CH_DESC[g]||{})[v]||"";
+const chCfg=()=>{const v=ST.choices&&ST.choices.v;if(!(v&&Array.isArray(v.list)))return CH_DEF;const has=new Set(v.list.map(x=>x.m));const add=CH_DEF.filter(x=>!has.has(x.m));return add.length?[...v.list,...add]:v.list};
 function chFor(t){const n=t.name||"";return chCfg().find(e=>{try{return new RegExp(e.m).test(n)}catch(x){return false}})}
 const chTxt=c=>Object.entries(c).filter(([k,v])=>v).map(([k,v])=>`${k} ${v}`).join(", ");
 const chShort=c=>Object.values(c).filter(Boolean).join("/");
@@ -1354,19 +1363,19 @@ function chRender(){const C=S.ch,p=find("care",C.pid),t=p&&(p.tasks||[]).find(x=
   ${[...e.g,{n:"",o:[]}].map((g,i)=>`<div class="vrow" data-cg="${i}"><input class="in" data-k="n" style="height:34px;font-size:13px" placeholder="묶음 이름 (예: 배변)" value="${esc(g.n)}"${S.adm?"":" disabled"}><input class="in" data-k="o" style="height:34px;font-size:13px" placeholder="고를 것, 쉼표로" value="${esc(g.o.join(", "))}"${S.adm?"":" disabled"}></div>`).join("")}
   ${S.adm?`<button class="btn" data-act="chcfgsave">저장 · 모든 기기에 반영</button>`:""}`;return}
  $("#chS").innerHTML=`<div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:16px">📝 ${esc(p.name)} · ${esc(txShort(t.name))} <span class="meta">${hhmm(t.due)}</span></b><button class="btn-xs" data-act="chedit" data-v="1">⚙</button><button class="btn gh" data-act="chx">닫기</button></div>
- ${e.g.map(g=>`<div class="vrow"><b style="font-size:13.5px">${esc(g.n)}</b><div class="chips">${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="chpick" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
+ ${e.g.map(g=>`<div class="vrow"><b style="font-size:13.5px">${esc(g.n)}${g.n==="통증 점수"?` <span class="meta" style="font-weight:500">· CSU 0~4 · 2점 이상 진통제 검토</span>`:g.n==="변 점수"?` <span class="meta" style="font-weight:500">· 퓨리나 1~7 · 2가 이상적</span>`:""}</b><div class="chips">${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="chpick" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>${CH_DESC[g.n]?(C.c[g.n]?`<div class="chd${g.n==="통증 점수"&&+C.c[g.n]>=2?" warn":""}">${esc(C.c[g.n])} · ${esc(chDesc(g.n,C.c[g.n]))}</div>`:(g.n==="통증 점수"||g.n==="변 점수")?`<div class="chdl">${Object.entries(CH_DESC[g.n]).map(([k,v])=>`<div><b>${k}</b> ${esc(v)}</div>`).join("")}</div>`:""):""}</div>`).join("")}
  <input class="in" id="chMemo" style="height:38px" placeholder="메모 (선택)" value="${esc(C.memo)}">
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="chnorm">전부 첫 항목</button><button class="btn" style="flex:2;height:46px" data-act="chsave">✓ 기록하고 완료</button></div>`}
-const VKEYS=["hr","rr","t","bp"];
-const VK={bp:{n:"혈압",s:"BP",u:"mmHg",min:40,max:300,st:5},hr:{n:"심박수",s:"HR",u:"회/분",min:20,max:300,st:1},rr:{n:"호흡수",s:"RR",u:"회/분",min:4,max:150,st:1},t:{n:"체온",s:"T",u:"℃",min:32,max:43,st:.1}};
-function vKinds(t){const n=t.name||"";return /바이탈|vital/i.test(n)?["hr","rr","t"]:[/심박|HR/i.test(n)&&"hr",/호흡|RR/i.test(n)&&"rr",/체온|온도|BT/i.test(n)&&"t",/혈압|\bBP\b/i.test(n)&&"bp"].filter(Boolean)}
+const VKEYS=["hr","rr","t","bp","bg"];
+const VK={bg:{n:"혈당",s:"BG",u:"mg/dL",min:10,max:700,st:5},bp:{n:"혈압",s:"BP",u:"mmHg",min:40,max:300,st:5},hr:{n:"심박수",s:"HR",u:"회/분",min:20,max:300,st:1},rr:{n:"호흡수",s:"RR",u:"회/분",min:4,max:150,st:1},t:{n:"체온",s:"T",u:"℃",min:32,max:43,st:.1}};
+function vKinds(t){const n=t.name||"";return /바이탈|vital/i.test(n)?["hr","rr","t"]:[/심박|HR/i.test(n)&&"hr",/호흡|RR/i.test(n)&&"rr",/체온|온도|BT/i.test(n)&&"t",/혈압|\bBP\b/i.test(n)&&"bp",/혈당|\bBG\b|glucose/i.test(n)&&"bg"].filter(Boolean)}
 const bpX=v=>[v.cuff?"#"+v.cuff:"",v.site,v.m].filter(Boolean).join("·");
 const vTxt=v=>VKEYS.filter(k=>v[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+v[k]).toFixed(1):v[k]}${k==="bp"&&bpX(v)?` (${bpX(v)})`:""}`).join(" ");
 function vitOpen(p,t){if(!vKinds(t).length)return false;return rowOpen(p,[t],t.due)}
 function rowOpen(p,tasks,x){const vt=tasks.filter(t=>vKinds(t).length).map(t=>({tid:t.id,ks:vKinds(t)})),ks=[...new Set(vt.flatMap(a=>a.ks))];
  const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:true}));
  let last={};for(const x of (p.tasks||[]))for(const h of (x.h||[]))if(h.v&&(!last.at||h.t>last.at))last={...h.v,at:h.t};
- const cat=p.species==="cat",v={};ks.forEach(k=>v[k]=last[k]!=null?last[k]:k==="hr"?(cat?160:100):k==="rr"?(cat?28:24):k==="bp"?130:38.5);if(ks.includes("bp")){v.cuff=last.cuff||p.cuff||"";v.site=last.site||"";v.m=last.m||""}
+ const cat=p.species==="cat",v={};ks.forEach(k=>v[k]=last[k]!=null?last[k]:k==="hr"?(cat?160:100):k==="rr"?(cat?28:24):k==="bp"?130:k==="bg"?120:38.5);if(ks.includes("bp")){v.cuff=last.cuff||p.cuff||"";v.site=last.site||"";v.m=last.m||""}
  S.vt={pid:p.id,x,vt,ks,v,cs,pl,one:tasks.length===1?tasks[0].id:null,tap:tasks.length===1&&ks.length===1&&(ks[0]==="hr"||ks[0]==="rr")?{k:ks[0],ts:[]}:null};let m=$("#vt");if(!m){m=document.createElement("div");m.className="mask";m.id="vt";m.innerHTML='<div class="sheet" id="vtS" style="max-width:440px"></div>';m.addEventListener("click",e=>{if(e.target===m)vitClose()});
   m.addEventListener("wheel",e=>{const r=e.target.closest&&e.target.closest("[data-vw]");if(!r)return;e.preventDefault();vitStep(r.dataset.vw,e.deltaY<0?1:-1)},{passive:false});
   m.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#vtTap")){e.preventDefault();vitTap()}});
@@ -1382,8 +1391,8 @@ function vitRender(){const V=S.vt,p=find("care",V.pid);if(!p)return vitClose();c
   <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="vtapr">다시</button><button class="btn" style="flex:1" data-act="vtapok">이 값 쓰기</button></div><div class="meta">20~30번 치면 정확해요. 30번째에 자동으로 들어가요. 3초 넘게 쉬면 새로 셉니다.</div></div>`:"";
  $("#vtS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">🩺 ${esc(p.name)} · ${t1?esc(txShort(t1.name)):"줄 기록"} <span class="meta">${hhmm(V.x)}</span></b><button class="btn gh" data-act="vtx">닫기</button></div>
  ${V.ks.map(k=>{const c=VK[k];return `<div class="vrow" data-vw="${k}"><div class="row" style="align-items:center;gap:8px"><b style="width:56px">${c.n}</b><button type="button" class="vbtn" data-act="vstep" data-k="${k}" data-v="-1">−</button><b class="vval" id="vtv_${k}">${vFmt(k,V.v[k])}</b><span class="meta" style="width:34px">${c.u}</span><button type="button" class="vbtn" data-act="vstep" data-k="${k}" data-v="1">＋</button>${k==="hr"||k==="rr"?`<button type="button" class="btn-xs" style="height:36px;margin-left:auto" data-act="vtap" data-k="${k}">👆 탭</button>`:""}</div>
-  <input type="range" data-vr="${k}" min="${c.min}" max="${k==="t"?c.max:k==="hr"?260:k==="bp"?250:100}" step="${c.st}" value="${V.v[k]}" style="width:100%">${k==="bp"?`<div class="hch">${CUFFS.map(x=>`<button type="button" class="${V.v.cuff===x?"on":""}" data-act="vbx" data-k="cuff" data-v="${x}">커프 #${x}</button>`).join("")}</div><div class="hch">${["앞다리","뒷다리","꼬리"].map(x=>`<button type="button" class="${V.v.site===x?"on":""}" data-act="vbx" data-k="site" data-v="${x}">${x}</button>`).join("")}${["도플러","오실로"].map(x=>`<button type="button" class="${V.v.m===x?"on":""}" data-act="vbx" data-k="m" data-v="${x}">${x}</button>`).join("")}</div>`:""}</div>`}).join("")}
- ${tap}${V.cs.map((C,i)=>{const t=T(C.tid);return t?`<div class="vrow"><b style="font-size:13.5px">${esc(txShort(t.name))}</b>${C.e.g.map(g=>`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="meta" style="min-width:44px">${esc(g.n)}</span>${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="vcpick" data-i="${i}" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}</div>`:""}).join("")}
+  <input type="range" data-vr="${k}" min="${c.min}" max="${k==="t"?c.max:k==="hr"?260:k==="bp"?250:k==="bg"?600:100}" step="${c.st}" value="${V.v[k]}" style="width:100%">${k==="bp"?`<div class="hch">${CUFFS.map(x=>`<button type="button" class="${V.v.cuff===x?"on":""}" data-act="vbx" data-k="cuff" data-v="${x}">커프 #${x}</button>`).join("")}</div><div class="hch">${["앞다리","뒷다리","꼬리"].map(x=>`<button type="button" class="${V.v.site===x?"on":""}" data-act="vbx" data-k="site" data-v="${x}">${x}</button>`).join("")}${["도플러","오실로"].map(x=>`<button type="button" class="${V.v.m===x?"on":""}" data-act="vbx" data-k="m" data-v="${x}">${x}</button>`).join("")}</div>`:""}</div>`}).join("")}
+ ${tap}${V.cs.map((C,i)=>{const t=T(C.tid);return t?`<div class="vrow"><b style="font-size:13.5px">${esc(txShort(t.name))}</b>${C.e.g.map(g=>`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="meta" style="min-width:44px">${esc(g.n)}</span>${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="vcpick" data-i="${i}" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>${C.c[g.n]&&chDesc(g.n,C.c[g.n])?`<div class="chd${g.n==="통증 점수"&&+C.c[g.n]>=2?" warn":""}">${esc(chDesc(g.n,C.c[g.n]))}</div>`:""}`).join("")}</div>`:""}).join("")}
  ${V.pl.map((P,i)=>{const t=T(P.tid);return t?`<button type="button" class="tsr${P.on?" on":""}" data-act="vpl" data-i="${i}"><span class="tbx">${P.on?"✓":""}</span><b style="flex:1;text-align:left">${esc(txShort(t.name))}</b></button>`:""}).join("")}
  <button class="btn" style="height:46px" data-act="vtsave">✓ 기록하고 완료</button><div class="meta">값은 ＋/− 누르기, 막대 밀기, 마우스 휠로 바꿀 수 있어요. 처음 값은 이 아이의 마지막 측정값이에요.</div>`}
 function vitTap(){const T=S.vt&&S.vt.tap;if(!T)return;const now=performance.now();if(T.ts.length&&now-T.ts[T.ts.length-1]>3000)T.ts=[];T.ts.push(now);
