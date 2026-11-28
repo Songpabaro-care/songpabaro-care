@@ -517,7 +517,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 02:31</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 02:35</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1670,7 +1670,9 @@ upCheck();setInterval(()=>{if(!document.hidden)upCheck()},300000);document.addEv
 /* 연결 끊김 경고 */
 const NETB=document.createElement("div");NETB.id="netBan";NETB.innerHTML='<span>⚠ 실시간 연결이 끊겼어요 · 다시 연결하는 중… 새 채팅·오더가 안 보일 수 있어요</span><button type="button">새로고침</button>';document.body.appendChild(NETB);NETB.querySelector("button").onclick=()=>location.reload();
 setInterval(()=>{if(!OKD||document.hidden){NETB.classList.remove("on");return}const n=Date.now(),idle=n-(Q.lastEv||n);
- if(!navigator.onLine||(Q.down&&n-Q.down>15000)||idle>90000){NETB.classList.add("on");if(idle>90000||!RS||RS.readyState===2){Q.lastEv=n;try{RS&&RS.close()}catch(e){}RS=null;rsOpen()}}else NETB.classList.remove("on")},5000);
+ const showBan=(!navigator.onLine&&Q.down&&n-Q.down>30000)||(Q.down&&n-Q.down>45000)||idle>120000;NETB.classList.toggle("on",!!showBan);
+ /* 짧은 끊김은 브라우저가 알아서 다시 붙음 → 2분 넘게 아무 신호 없거나 완전히 닫혔을 때만 직접 다시 연결 (다시 연결할 때마다 방 전체를 받으므로 횟수를 줄임) */
+ if((idle>120000||(RS&&RS.readyState===2))&&navigator.onLine){Q.lastEv=n;try{RS&&RS.close()}catch(e){}RS=null;rsOpen()}},5000);
 function qNotify(t,b){if(!(qls("noti")==="1"&&window.Notification&&Notification.permission==="granted"&&document.hidden))return;try{new Notification(t,{body:b||"",icon:"icon-192.png"})}catch(e){}}
 function qBadge(){{const t=$("#ordTabN"),n=qMine(null).length;if(t)t.textContent=n?String(n):""}const seen=+(qls("chatSeen")||0),un=Object.values(Q.chat).filter(m=>m&&m.uid!==AU.uid&&(m.t||0)>Math.max(seen,qMid())).length,on=qMine(null).length,b=$("#qBtn");
  if(b)b.innerHTML="💬"+(un||on?`<span class="bdg">${un?un:on}</span>`:"");const bk=$("#scrBack");if(bk)bk.innerHTML=`🧪 오더 화면으로${on?` <i>${on}</i>`:""}`}
