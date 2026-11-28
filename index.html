@@ -278,6 +278,10 @@ table.grid thead th.gh.gs{min-width:50px;max-width:60px;font-size:12.5px}
 .tkb{height:32px;padding:0 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:9px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .tkb.has{background:#0f8a7e;color:#fff;border:0}.tkb.has b{font-weight:700;opacity:.9;margin-left:2px}.tkb.has.late{background:#f04438}
 .tkb.none{background:transparent;color:#667085;border:1.5px dashed #c0c6cf;font-weight:700}
+.hch{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.hch::-webkit-scrollbar{display:none}
+.hch button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid #d0d5dd;background:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;scroll-snap-align:start;white-space:nowrap}.hch button.on{background:#0f8a7e;color:#fff;border-color:#0f8a7e}
+.backbar{position:sticky;top:var(--hdrH,64px);z-index:15;display:flex;align-items:center;gap:10px;padding:8px 0;background:var(--bg);margin-bottom:-4px}.backbar b{font-size:15px}
+.backb{height:40px;padding:0 16px;border-radius:99px;border:0;background:#1d2939;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
 .backfab{position:fixed;left:12px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:40;height:44px;padding:0 16px;border-radius:99px;border:0;background:#1d2939;color:#fff;font:inherit;font-weight:800;font-size:14px;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer}
 .cart{position:sticky;bottom:0;z-index:6;display:grid;gap:8px;padding:10px 12px;border-radius:14px 14px 0 0;background:#fff;border:2px solid #0f8a7e;box-shadow:0 -6px 20px rgba(0,0,0,.12);margin:4px -4px 0}
 .cartl{display:grid;gap:4px;max-height:34vh;overflow:auto}.cartr{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:8px;background:#f3fbf9}
@@ -964,7 +968,7 @@ function alRender(){const p=find("care",S.alId);if(!p)return;const a=p.alerts||[
  <div class="f"><label>심폐소생술 (CPR)</label><div class="chips">${["미정",...CPRS].map(x=>`<button type="button" class="chip ${(p.cpr||"미정")===x?"sel":""}" data-act="alcpr" data-v="${x}">${x}</button>`).join("")}</div></div>`}
 function alSave(p){save("care");alRender();render()}
 /* ---- 처치 스케줄: 시간이 지나도 완료 안 하면 빨갛게 표시 ---- */
-const TPRE_EV={"바이탈 측정":8,"심박수 측정":8,"호흡수 측정":8,"체온 측정":8,"약 투여":12,"수액 확인":4,"배변·배뇨 확인":4,"식이 급여":8,"통증 평가":8,"드레싱":24,"RJ 드레싱":24,"산책":8,"흉부 방사선":0,"복부 방사선":0,"다리 방사선":0},TPRE=Object.keys(TPRE_EV);
+const TPRE_EV={"바이탈 측정":8,"심박수 측정":8,"호흡수 측정":8,"체온 측정":8,"혈압 측정":8,"약 투여":12,"수액 확인":4,"배변·배뇨 확인":4,"식이 급여":8,"통증 평가":8,"드레싱":24,"RJ 드레싱":24,"산책":8,"흉부 방사선":0,"복부 방사선":0,"다리 방사선":0},TPRE=Object.keys(TPRE_EV);
 const TTPL={"수술 후 기본":[["바이탈 측정",4],["통증 평가",4],["수액 확인",2]],"수액 입원 기본":[["수액 확인",2],["바이탈 측정",6],["배변·배뇨 확인",4]]};
 const hhmm=ts=>{const d=new Date(ts);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")},GRACE=60*60000;const tGr=t=>t&&t.every&&t.every<=2?30*60000:GRACE;
 const tasksOf=p=>(p.tasks||[]).filter(t=>t&&!t.off).sort((a,b)=>a.due-b.due);
@@ -1182,7 +1186,7 @@ function tPick(tgt,at){const now=Date.now(),d0=new Date();d0.setHours(0,0,0,0);c
  return `<div class="tpk"><div class="row" style="align-items:center;gap:6px;width:100%"><span class="meta">첫 시각</span><button type="button" class="tpnow${at?"":" on"}" data-act="tpat" data-tgt="${tgt}" data-v="0">지금</button><b class="tpsel2">${at?fxWhen(at):""}</b><span style="flex:1"></span>${det?`<input class="in tpmin" data-tgt="${tgt}" type="time" style="width:108px;height:32px" value="${hhmm(at||now)}">`:`<button type="button" class="lnk" data-act="tpdet" data-tgt="${tgt}">분 단위로</button>`}</div>
  <div class="tpw" data-tgt="${tgt}">${rows.join("")}</div><div class="meta" style="font-size:11px">위아래로 밀면 다른 시간 · 진한 칸이 오전 9시~오후 9시</div></div>`}
 function tpwScroll(){document.querySelectorAll(".tpw").forEach(w=>{if(w.dataset.sc===String(w.querySelector("[data-on]")?1:0)+"x")return;const el=w.querySelector("[data-on]")||w.querySelector("[data-def]");if(el){const r=el.closest(".tpr")||el;w.scrollTop=Math.max(0,r.offsetTop-w.offsetTop-26)}w.dataset.sc=String(w.querySelector("[data-on]")?1:0)+"x"})}
-const TGRP=[["바이탈",["바이탈 측정","심박수 측정","호흡수 측정","체온 측정"]],["관찰·간호",["배변·배뇨 확인","식이 급여","통증 평가","산책"]],["처치",["드레싱","RJ 드레싱","약 투여","수액 확인"]],["영상",["흉부 방사선","복부 방사선","다리 방사선"]]];
+const TGRP=[["바이탈",["바이탈 측정","심박수 측정","호흡수 측정","체온 측정","혈압 측정"]],["관찰·간호",["배변·배뇨 확인","식이 급여","통증 평가","산책"]],["처치",["드레싱","RJ 드레싱","약 투여","수액 확인"]],["영상",["흉부 방사선","복부 방사선","다리 방사선"]]];
 const EVS=[[0,"1회"],[1,"1시간"],[2,"2시간"],[4,"4시간"],[6,"6시간"],[8,"TID"],[12,"BID"],[24,"SID"]];
 function tpPanel(p){const T=S.tp,inC=cartOf(p).some(x=>x.key==="t:"+T.n);
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px">${T.custom?`<input class="in" id="tpName" style="flex:1;height:36px" maxlength="30" placeholder="처치 이름 (예: 귀 세정)" value="${esc(T.n)}">`:`<b style="flex:1;font-size:15px">${esc(T.n)}</b>`}<button type="button" class="btn-xs" data-act="tpclose">닫기</button></div>
@@ -1238,13 +1242,13 @@ function tOccur(t,d0){const d1=d0+864e5,set=new Set();const from=Math.max(d0,t.c
   else if(t.every){const st=t.every*3600000;let x=t.due;while(x-st>=from&&x-st>=d0)x-=st;while(x>=from&&x<d1){if(x>=d0)set.add(x);x+=st}}
   else if(t.due>=d0&&t.due<d1)set.add(t.due)}
  (t.h||[]).forEach(h=>{if(h.due>=d0&&h.due<d1)set.add(h.due)});return [...set].sort((a,b)=>a-b)}
-const GSHORT={"심박수 측정":"HR","호흡수 측정":"RR","체온 측정":"T","배변·배뇨 확인":"변·뇨","식이 급여":"식이","통증 평가":"통증","수액 확인":"수액","RJ 드레싱":"RJ"};
+const GSHORT={"심박수 측정":"HR","호흡수 측정":"RR","체온 측정":"T","혈압 측정":"BP","배변·배뇨 확인":"변·뇨","식이 급여":"식이","통증 평가":"통증","수액 확인":"수액","RJ 드레싱":"RJ"};
 function tkGrid(p,F){F=F||(t=>!isFx(t));const off=S.tkDay||0,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);const d0=d.getTime(),now=Date.now();
  const rows=(p.tasks||[]).filter(t=>t&&F(t)).map(t=>({t,oc:tOccur(t,d0)})).filter(r=>r.oc.length);
  const cols=[...new Set(rows.flatMap(r=>r.oc))].sort((a,b)=>a-b);
  const nav=`<div class="row" style="align-items:center;gap:6px"><button class="btn-xs" data-act="tkday" data-v="-1">‹</button><b style="font-size:13.5px">${off===0?"오늘":off===-1?"어제":off===1?"내일":""} ${d.getMonth()+1}/${d.getDate()}</b><button class="btn-xs" data-act="tkday" data-v="1">›</button><span class="meta" style="margin-left:auto">칸을 누르면 완료 · ✓를 누르면 취소</span></div>`;
  if(!rows.length)return nav+`<div class="meta" style="padding:10px 0">이날은 걸린 처치가 없어요.</div>`;
- const cell=(t,x)=>{const h=(t.h||[]).find(h=>h.due===x);if(h&&h.skip)return `<td><button class="gc skip" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="생략 ${esc(h.by)}">✕<small>생략</small></button></td>`;if(h&&h.c)return `<td><button class="gc ok vit" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)} · ${esc(chTxt(h.c))}"><small style="font-size:10.5px;color:#0f766e;white-space:normal;max-width:70px">${esc(chShort(h.c)||"✓")}</small></button></td>`;if(h&&h.v&&Object.keys(h.v).length===1){const k=Object.keys(h.v)[0];return `<td><button class="gc ok" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}"><span style="font-size:14px">${k==="t"?(+h.v[k]).toFixed(1):h.v[k]}</span></button></td>`}if(h&&h.v)return `<td><button class="gc ok vit" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}">${["hr","rr","t"].filter(k=>h.v[k]!=null).map(k=>`<small><i>${VK[k].s}</i>${k==="t"?(+h.v[k]).toFixed(1):h.v[k]}</small>`).join("")}</button></td>`;if(h)return `<td><button class="gc ok" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}">✓</button></td>`;
+ const cell=(t,x)=>{const h=(t.h||[]).find(h=>h.due===x);if(h&&h.skip)return `<td><button class="gc skip" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="생략 ${esc(h.by)}">✕<small>생략</small></button></td>`;if(h&&h.c)return `<td><button class="gc ok vit" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)} · ${esc(chTxt(h.c))}"><small style="font-size:10.5px;color:#0f766e;white-space:normal;max-width:70px">${esc(chShort(h.c)||"✓")}</small></button></td>`;if(h&&h.v&&VKEYS.filter(k=>h.v[k]!=null).length===1){const k=VKEYS.find(k=>h.v[k]!=null);return `<td><button class="gc ok" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}"><span style="font-size:14px">${k==="t"?(+h.v[k]).toFixed(1):h.v[k]}</span></button></td>`}if(h&&h.v)return `<td><button class="gc ok vit" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}">${VKEYS.filter(k=>h.v[k]!=null).map(k=>`<small><i>${VK[k].s}</i>${k==="t"?(+h.v[k]).toFixed(1):h.v[k]}</small>`).join("")}</button></td>`;if(h)return `<td><button class="gc ok" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}">✓</button></td>`;
   const cur=!t.off&&x===t.due,late=x<now-tGr(t),soon=x<now+30*60000;
   if(cur)return `<td><button class="gc ${late?"late":soon?"soon":"fut"}" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}">${late?"!":soon?"●":"○"}</button></td>`;
   return `<td><span class="gc ${x<now?"miss":"fut"}">${x<now?"–":"○"}</span></td>`};
@@ -1286,7 +1290,7 @@ function tkChartTxt(p,L){const H={};(p.tasks||[]).forEach(t=>(t.h||[]).forEach(h
    if(x.h&&x.h.c){lines.push(`- ${txShort(x.t.name)}: ${chTxt(x.h.c)}${who(x)}`);return}
    if(x.t){lines.push(`- ${x.t.name}${who(x)}`);return}
    lines.push(`- ${String(x.l.text).replace(/^✓\s*/,"").replace(/\s*·\s*처치:.*$/,"")}`)});
-  if(Object.keys(vit).length)lines.splice(items.filter(x=>x.t&&isDrug(x.t)).length,0,`- 바이탈: ${["hr","rr","t"].filter(k=>vit[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+vit[k]).toFixed(1):vit[k]}`).join(" · ")}${one?"":` (${[...new Set(items.filter(x=>x.h&&x.h.v).map(x=>x.h.by))].join(", ")})`}`);
+  if(Object.keys(vit).length)lines.splice(items.filter(x=>x.t&&isDrug(x.t)).length,0,`- 바이탈: ${VKEYS.filter(k=>vit[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+vit[k]).toFixed(1):vit[k]}${k==="bp"&&bpX(vit)?` (${bpX(vit)})`:""}`).join(" · ")}${one?"":` (${[...new Set(items.filter(x=>x.h&&x.h.v).map(x=>x.h.by))].join(", ")})`}`);
   const sk=skips.filter(l=>l.time===tm).map(l=>String(l.text).replace(/^✕\s*/,"").replace(/\s*생략.*$/,"")).map(n=>txShort(n));if(sk.length)lines.push(`- 안 함: ${sk.join(", ")}`);
   out.push("",`${tm}${one&&bys[0]?` · ${bys[0]}`:""}`,...lines)});
  return out.join("\n")}
@@ -1353,15 +1357,17 @@ function chRender(){const C=S.ch,p=find("care",C.pid),t=p&&(p.tasks||[]).find(x=
  ${e.g.map(g=>`<div class="vrow"><b style="font-size:13.5px">${esc(g.n)}</b><div class="chips">${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="chpick" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
  <input class="in" id="chMemo" style="height:38px" placeholder="메모 (선택)" value="${esc(C.memo)}">
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="chnorm">전부 첫 항목</button><button class="btn" style="flex:2;height:46px" data-act="chsave">✓ 기록하고 완료</button></div>`}
-const VK={hr:{n:"심박수",s:"HR",u:"회/분",min:20,max:300,st:1},rr:{n:"호흡수",s:"RR",u:"회/분",min:4,max:150,st:1},t:{n:"체온",s:"T",u:"℃",min:32,max:43,st:.1}};
-function vKinds(t){const n=t.name||"";return /바이탈|vital/i.test(n)?["hr","rr","t"]:[/심박|HR/i.test(n)&&"hr",/호흡|RR/i.test(n)&&"rr",/체온|온도|BT/i.test(n)&&"t"].filter(Boolean)}
-const vTxt=v=>["hr","rr","t"].filter(k=>v[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+v[k]).toFixed(1):v[k]}`).join(" ");
+const VKEYS=["hr","rr","t","bp"];
+const VK={bp:{n:"혈압",s:"BP",u:"mmHg",min:40,max:300,st:5},hr:{n:"심박수",s:"HR",u:"회/분",min:20,max:300,st:1},rr:{n:"호흡수",s:"RR",u:"회/분",min:4,max:150,st:1},t:{n:"체온",s:"T",u:"℃",min:32,max:43,st:.1}};
+function vKinds(t){const n=t.name||"";return /바이탈|vital/i.test(n)?["hr","rr","t"]:[/심박|HR/i.test(n)&&"hr",/호흡|RR/i.test(n)&&"rr",/체온|온도|BT/i.test(n)&&"t",/혈압|\bBP\b/i.test(n)&&"bp"].filter(Boolean)}
+const bpX=v=>[v.cuff?"#"+v.cuff:"",v.site,v.m].filter(Boolean).join("·");
+const vTxt=v=>VKEYS.filter(k=>v[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+v[k]).toFixed(1):v[k]}${k==="bp"&&bpX(v)?` (${bpX(v)})`:""}`).join(" ");
 function vitOpen(p,t){if(!vKinds(t).length)return false;return rowOpen(p,[t],t.due)}
 function rowOpen(p,tasks,x){const vt=tasks.filter(t=>vKinds(t).length).map(t=>({tid:t.id,ks:vKinds(t)})),ks=[...new Set(vt.flatMap(a=>a.ks))];
  const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:true}));
  let last={};for(const x of (p.tasks||[]))for(const h of (x.h||[]))if(h.v&&(!last.at||h.t>last.at))last={...h.v,at:h.t};
- const cat=p.species==="cat",v={};ks.forEach(k=>v[k]=last[k]!=null?last[k]:k==="hr"?(cat?160:100):k==="rr"?(cat?28:24):38.5);
- S.vt={pid:p.id,x,vt,ks,v,cs,pl,one:tasks.length===1?tasks[0].id:null,tap:tasks.length===1&&ks.length===1&&ks[0]!=="t"?{k:ks[0],ts:[]}:null};let m=$("#vt");if(!m){m=document.createElement("div");m.className="mask";m.id="vt";m.innerHTML='<div class="sheet" id="vtS" style="max-width:440px"></div>';m.addEventListener("click",e=>{if(e.target===m)vitClose()});
+ const cat=p.species==="cat",v={};ks.forEach(k=>v[k]=last[k]!=null?last[k]:k==="hr"?(cat?160:100):k==="rr"?(cat?28:24):k==="bp"?130:38.5);if(ks.includes("bp")){v.cuff=last.cuff||p.cuff||"";v.site=last.site||"";v.m=last.m||""}
+ S.vt={pid:p.id,x,vt,ks,v,cs,pl,one:tasks.length===1?tasks[0].id:null,tap:tasks.length===1&&ks.length===1&&(ks[0]==="hr"||ks[0]==="rr")?{k:ks[0],ts:[]}:null};let m=$("#vt");if(!m){m=document.createElement("div");m.className="mask";m.id="vt";m.innerHTML='<div class="sheet" id="vtS" style="max-width:440px"></div>';m.addEventListener("click",e=>{if(e.target===m)vitClose()});
   m.addEventListener("wheel",e=>{const r=e.target.closest&&e.target.closest("[data-vw]");if(!r)return;e.preventDefault();vitStep(r.dataset.vw,e.deltaY<0?1:-1)},{passive:false});
   m.addEventListener("pointerdown",e=>{if(e.target.closest&&e.target.closest("#vtTap")){e.preventDefault();vitTap()}});
   m.addEventListener("input",e=>{if(e.target.dataset&&e.target.dataset.vr){S.vt.v[e.target.dataset.vr]=+e.target.value;vitVal(e.target.dataset.vr)}});document.body.appendChild(m)}
@@ -1375,8 +1381,8 @@ function vitRender(){const V=S.vt,p=find("care",V.pid);if(!p)return vitClose();c
   <button type="button" id="vtTap">탭</button><div class="row" style="justify-content:center;gap:16px;align-items:baseline"><span class="meta"><b id="vtCnt">0</b>/30번</span><b id="vtBpm" style="font-size:30px;color:#0f766e">–</b><span class="meta">회/분</span></div>
   <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="vtapr">다시</button><button class="btn" style="flex:1" data-act="vtapok">이 값 쓰기</button></div><div class="meta">20~30번 치면 정확해요. 30번째에 자동으로 들어가요. 3초 넘게 쉬면 새로 셉니다.</div></div>`:"";
  $("#vtS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">🩺 ${esc(p.name)} · ${t1?esc(txShort(t1.name)):"줄 기록"} <span class="meta">${hhmm(V.x)}</span></b><button class="btn gh" data-act="vtx">닫기</button></div>
- ${V.ks.map(k=>{const c=VK[k];return `<div class="vrow" data-vw="${k}"><div class="row" style="align-items:center;gap:8px"><b style="width:56px">${c.n}</b><button type="button" class="vbtn" data-act="vstep" data-k="${k}" data-v="-1">−</button><b class="vval" id="vtv_${k}">${vFmt(k,V.v[k])}</b><span class="meta" style="width:34px">${c.u}</span><button type="button" class="vbtn" data-act="vstep" data-k="${k}" data-v="1">＋</button>${k!=="t"?`<button type="button" class="btn-xs" style="height:36px;margin-left:auto" data-act="vtap" data-k="${k}">👆 탭</button>`:""}</div>
-  <input type="range" data-vr="${k}" min="${c.min}" max="${k==="t"?c.max:k==="hr"?260:100}" step="${c.st}" value="${V.v[k]}" style="width:100%"></div>`}).join("")}
+ ${V.ks.map(k=>{const c=VK[k];return `<div class="vrow" data-vw="${k}"><div class="row" style="align-items:center;gap:8px"><b style="width:56px">${c.n}</b><button type="button" class="vbtn" data-act="vstep" data-k="${k}" data-v="-1">−</button><b class="vval" id="vtv_${k}">${vFmt(k,V.v[k])}</b><span class="meta" style="width:34px">${c.u}</span><button type="button" class="vbtn" data-act="vstep" data-k="${k}" data-v="1">＋</button>${k==="hr"||k==="rr"?`<button type="button" class="btn-xs" style="height:36px;margin-left:auto" data-act="vtap" data-k="${k}">👆 탭</button>`:""}</div>
+  <input type="range" data-vr="${k}" min="${c.min}" max="${k==="t"?c.max:k==="hr"?260:k==="bp"?250:100}" step="${c.st}" value="${V.v[k]}" style="width:100%">${k==="bp"?`<div class="hch">${CUFFS.map(x=>`<button type="button" class="${V.v.cuff===x?"on":""}" data-act="vbx" data-k="cuff" data-v="${x}">커프 #${x}</button>`).join("")}</div><div class="hch">${["앞다리","뒷다리","꼬리"].map(x=>`<button type="button" class="${V.v.site===x?"on":""}" data-act="vbx" data-k="site" data-v="${x}">${x}</button>`).join("")}${["도플러","오실로"].map(x=>`<button type="button" class="${V.v.m===x?"on":""}" data-act="vbx" data-k="m" data-v="${x}">${x}</button>`).join("")}</div>`:""}</div>`}).join("")}
  ${tap}${V.cs.map((C,i)=>{const t=T(C.tid);return t?`<div class="vrow"><b style="font-size:13.5px">${esc(txShort(t.name))}</b>${C.e.g.map(g=>`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="meta" style="min-width:44px">${esc(g.n)}</span>${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="vcpick" data-i="${i}" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`).join("")}</div>`:""}).join("")}
  ${V.pl.map((P,i)=>{const t=T(P.tid);return t?`<button type="button" class="tsr${P.on?" on":""}" data-act="vpl" data-i="${i}"><span class="tbx">${P.on?"✓":""}</span><b style="flex:1;text-align:left">${esc(txShort(t.name))}</b></button>`:""}).join("")}
  <button class="btn" style="height:46px" data-act="vtsave">✓ 기록하고 완료</button><div class="meta">값은 ＋/− 누르기, 막대 밀기, 마우스 휠로 바꿀 수 있어요. 처음 값은 이 아이의 마지막 측정값이에요.</div>`}
@@ -1967,7 +1973,7 @@ function render(){if(Q.view==="tx"||Q.view==="tab")setTimeout(qRender,0);setTime
  if(S.room==="calc"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=calcView();calcUpdate();return}
  if(S.room==="ord"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=ordView();return}
  if(cur){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";
-  L.innerHTML=`<div><button class="btn-s" data-act="back">← 목록으로</button></div><button class="backfab" data-act="back" aria-label="목록으로">← 목록</button>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
+  {const hd=document.querySelector("header");document.documentElement.style.setProperty("--hdrH",(hd?hd.offsetHeight:64)+"px")}L.innerHTML=`<div class="backbar"><button class="backb" data-act="back">← 목록으로</button><b>${esc(cur.name)}</b></div>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
  sb.style.display="";L.className="tiles";renderDash();
  let list=all;
  if(S.room==="care"&&S.filter!=="ALL")list=list.filter(p=>{const c=cat(p),sp=p.species==="cat"?"cat":"dog";return S.filter==="CHK"?ocStale(p):S.filter===c||S.filter===sp});
@@ -2136,6 +2142,7 @@ function commitDraft(id){const p=find("care",id);if(!p)return;
  if(!parts.length){toast("항목을 입력하거나 선택해 주세요");return}
  if(dr.f.cuff&&String(dr.f.bp==null?"":dr.f.bp).trim())p.cuff=dr.f.cuff;
  p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:parts.join(" / ")});
+ {const M={bt:"t",hr:"hr",rr:"rr",bp:"bp"},nowT=Date.now();let k2=0;Object.entries(M).forEach(([fk,vk])=>{const val=String(dr.f[fk]==null?"":dr.f[fk]).trim();if(!val||isNaN(+val))return;const t=tasksOf(p).find(t=>vKinds(t).length===1&&vKinds(t)[0]===vk&&t.due<=nowT+60*60000);if(!t)return;const v={[vk]:+val};if(vk==="bp"&&dr.f.cuff)v.cuff=dr.f.cuff;tDone(p,t.id,{v,quiet:true});k2++});if(k2)setTimeout(()=>toast(`처치표 바이탈 ${k2}칸도 같이 채웠어요`),900)}
  S.drafts[id]={items:[],memo:"",f:{}};
  render();save("care");toast(`${p.name} · 한 줄로 추가됨`)}
 
@@ -2146,12 +2153,12 @@ function cuffRow(id,f){return `<div class="f"><label>BP 커프 번호<small>지�
 function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  refs={bt:"37.5~39.5",hr:ct?"140~220":"60~140",rr:"<30",bp:"<150"},_c=(f.cuff===undefined&&p.cuff)?(f.cuff=p.cuff):0,
  vf=(k,l,u,ph)=>{const tb=k==="hr"||k==="rr";return `<div class="f"><label>${l} (${u})<small>기준 ${refs[k]}</small></label><div class="iw"><input class="in${vitCls(k,f[k],p)}${tb?" hasb":""}" type="number" step="any" inputmode="decimal" data-dr="${k}" data-id="${id}" value="${esc(f[k]==null?"":f[k])}" placeholder="${ph}">${tb?`<button type="button" class="btn-xs tapb" data-act="tapopen" data-id="${id}" data-k="${k}" aria-label="탭으로 측정">👆 탭</button>`:""}</div></div>`},
- sf=(k,l,list)=>`<div class="f"><label>${l}</label><select class="in" data-dr="${k}" data-id="${id}">${["미확인",...list].map(o=>`<option ${(f[k]||"미확인")===o?"selected":""}>${esc(o)}</option>`).join("")}</select></div>`;
+ sf=(k,l,list)=>`<div class="f"><label>${l}</label><div class="hch" id="drc-${k}-${id}">${list.map(o=>`<button type="button" class="${f[k]===o?"on":""}" data-act="drpick" data-id="${id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div></div>`;
  return taskStrip(p)+`<div class="f"><label>병명 (언제든 수정 가능)</label><input class="in" type="text" data-dx="${id}" value="${esc(p.dx||"")}" placeholder="예: 급성 췌장염, 수액 NPO"></div>
  <div class="g2">${vf("bt","체온 BT","°C","38.5")}${vf("hr","심박수 HR","bpm",ct?"180":"110")}</div>
  <div class="g2">${vf("rr","호흡수 RR","회/분","24")}${vf("bp","수축기혈압 BP","mmHg","120")}</div>
  ${cuffRow(id,f)}
- <div class="g2">${sf("urine","배뇨 (Urine)",CARE_CHIPS["배뇨"])}${sf("stool","배변 (Stool)",CARE_CHIPS["배변"])}</div>
+ ${sf("urine","배뇨 (Urine)",CARE_CHIPS["배뇨"])}${sf("stool","배변 (Stool)",CARE_CHIPS["배변"])}
  ${sf("appetite","식욕 (Appetite)",CARE_CHIPS["식욕"])}
  <div class="f"><label>구토/특이사항</label><input class="in" type="text" data-dr="vomit" data-id="${id}" value="${esc(f.vomit||"")}" placeholder="구토 없음 / 식욕 저하 등"></div>
  <div class="draft-box"><div class="draft-top"><span>기록될 내용 미리보기 ('추가'를 누르면 한 줄로 등록)</span><button class="btn-xs" data-act="clearDraft" data-id="${id}">비우기</button></div>
@@ -2744,10 +2751,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  tkjump:()=>{const e=document.getElementById(d.v);if(!e)return;if(d.v==="jCart"){S.cartOpen=true;tkRender();setTimeout(()=>{const c=$("#jCart");if(c)c.scrollIntoView({block:"end",behavior:"smooth"})},30);return}e.scrollIntoView({block:"start",behavior:"smooth"})},
  cartfold:()=>{S.cartOpen=!S.cartOpen;tkRender()},gall:()=>{S.gAll=!S.gAll;tkRender()},gall12:()=>{S.gAll=true;tkRender()},
  tksub:()=>{S.tkSub=d.v;tkRender()},
- vstep:()=>vitStep(d.k,+d.v),vtx:vitClose,vtap:()=>{S.vt.tap={k:d.k,ts:[]};vitRender()},vtapx:()=>{S.vt.tap=null;vitRender()},vtapr:()=>{S.vt.tap.ts=[];$("#vtCnt").textContent=0;$("#vtBpm").textContent="–"},
+ vstep:()=>vitStep(d.k,+d.v),vbx:()=>{const v=S.vt.v;v[d.k]=v[d.k]===d.v?"":d.v;vitRender()},vtx:vitClose,vtap:()=>{S.vt.tap={k:d.k,ts:[]};vitRender()},vtapx:()=>{S.vt.tap=null;vitRender()},vtapr:()=>{S.vt.tap.ts=[];$("#vtCnt").textContent=0;$("#vtBpm").textContent="–"},
  vtapok:()=>{const T=S.vt.tap,n=T.ts.length;if(n<5){toast("5번 이상 쳐 주세요");return}const b=Math.round((n-1)*60000/(T.ts[n-1]-T.ts[0]));S.vt.v[T.k]=b;S.vt.tap=null;vitRender()},
  vtsave:()=>{const V=S.vt,p=find("care",V.pid);if(!p)return;const R=k=>k==="t"?Math.round(V.v[k]*10)/10:Math.round(V.v[k]);let n=0;vitClose();
-  V.vt.forEach(a=>{const v={};a.ks.forEach(k=>v[k]=R(k));tDone(p,a.tid,{v,quiet:true});n++});
+  V.vt.forEach(a=>{const v={};a.ks.forEach(k=>v[k]=R(k));if(a.ks.includes("bp")){["cuff","site","m"].forEach(k=>{if(V.v[k])v[k]=V.v[k]});if(V.v.cuff)p.cuff=V.v.cuff}tDone(p,a.tid,{v,quiet:true});n++});
   V.cs.forEach(C=>{const c={};C.e.g.forEach(g=>{if(C.c[g.n])c[g.n]=C.c[g.n]});tDone(p,C.tid,Object.keys(c).length?{c,quiet:true}:{quiet:true});n++});
   V.pl.forEach(P=>{if(P.on){tDone(p,P.tid,{quiet:true});n++}});save("care");render();tkRender();toast(`${p.name} · ${hhmm(V.x)} ${n}개 기록`)},
  vcpick:()=>{const C=S.vt.cs[+d.i];C.c[d.g]=C.c[d.g]===d.v?undefined:d.v;if(C.c[d.g]===undefined)delete C.c[d.g];vitRender()},
@@ -2770,6 +2777,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const n=v.replace(/\D/g,"");if(n&&n.length!==4){toast("문진번호는 4자리 숫자예요");return}
   if(!n){delete p.mjNo;delete p.mjAt;save(r);render();toast("문진번호를 지웠어요");return}
   if(n===p.mjNo&&p.mjAt)return;p.mjNo=n;delete p.mjAt;save(r);render();mjAttach(p,r,true)},
+ drpick:()=>{const f=getDraft(id).f;f[d.k]=f[d.k]===d.v?"":d.v;document.querySelectorAll(`#drc-${d.k}-${id} button`).forEach(b=>b.classList.toggle("on",b.dataset.v===f[d.k]));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  cuff:()=>{const f=getDraft(id).f;f.cuff=f.cuff===d.v?"":d.v;document.querySelectorAll(`#cuff-${id} .chip`).forEach(b=>b.classList.toggle("sel",b.dataset.v===f.cuff));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  devopen:()=>{$("#dv").classList.add("open");devLoad()},devclose:()=>$("#dv").classList.remove("open"),
  devok:async()=>{{b.disabled=true;b.textContent=d.v==="1"?"승인 중…":"해제 중…"}try{const r=await fetch(`${DBH}/devices/${d.u}/ok.json`,{method:"PUT",body:d.v==="1"?"true":"false"});if(!r.ok)throw 0;toast(d.v==="1"?"승인했어요 · 그 기기에서 5초 안에 열려요":"승인을 해제했어요")}catch(x){toast("저장하지 못했어요. 다시 눌러 주세요")}devLoad()},
