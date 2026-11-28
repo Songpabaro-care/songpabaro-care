@@ -483,6 +483,61 @@ $IDRX = @(
   'OBR\|\d*\|(?<id>\d+)\|',                                             # HL7
   'PID\|\d*\|(?<id>\d+)\|'
 )
+# ---------- 🧪 혈액 수치 수집 (실험) ----------
+# 원문은 이 PC에만 날짜별로 남김(lab-raw, 14일 보관) · 케어 노트 설정이 '수집' 또는 '사용'일 때만 뽑은 수치를 올림(환축번호별 최신, 3일 뒤 삭제)
+$RAWD = Join-Path $DIR 'lab-raw'; New-Item -ItemType Directory -Force -Path $RAWD | Out-Null
+$script:LPEND = @{}; $script:LABM = $null; $script:LABMT = [datetime]::MinValue; $script:LPRUNE = [datetime]::MinValue
+function Lab-Mode {
+  if (((Get-Date) - $script:LABMT).TotalMinutes -lt 5 -and $null -ne $script:LABM) { return $script:LABM }
+  $script:LABMT = Get-Date
+  try { $c = Fb 'Get' "rooms/$ROOM/config/lab" $null; $script:LABM = $(if ($c -and $c.mode) { "" + $c.mode } else { 'off' }) } catch { if ($null -eq $script:LABM) { $script:LABM = 'off' } }
+  return $script:LABM
+}
+function Raw-Save([string]$u, [string]$asc) {
+  try {
+    $f = Join-Path $RAWD ((Get-Date -Format 'yyyy-MM-dd') + '.txt')
+    Add-Content -Path $f -Value ("$(Get-Date -Format 'HH:mm:ss') [$u] " + ($asc -replace '[\x00-\x1F]', '·')) -Encoding UTF8
+    if (((Get-Date) - $script:LPRUNE).TotalHours -ge 6) { $script:LPRUNE = Get-Date; Get-ChildItem $RAWD -Filter *.txt | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue; Lab-Prune }
+  } catch {}
+}
+function Parse-Vals([string]$asc) {
+  $h = [ordered]@{}
+  $pats = @(
+    'R\|\d+\|[\^]*(?<n>[A-Za-z0-9][^|\^]{0,14})[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',                 # ASTM R
+    'OBX\|\d+\|[A-Z]{1,3}\|(?<n>[^|\^]{1,15})[^|]*\|[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',           # HL7 OBX
+    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\.]{1,11})\s*,\s*(?<v>[<>]?-?\d+(?:\.\d+)?)\s*,\s*(?<u>[A-Za-z/%µ]{0,8}[A-Za-z/%µ0-9]{0,4})'  # 후지 CSV 추정
+  )
+  foreach ($rx in $pats) {
+    foreach ($m in [regex]::Matches($asc, $rx)) {
+      $n = ($m.Groups['n'].Value.Trim() -replace '[\.\#\$\[\]/]', '_'); if (-not $n -or $n -match '^\d+$') { continue }
+      if (-not $h.Contains($n) -and $h.Count -lt 40) { $h[$n] = ($m.Groups['v'].Value + ' ' + $m.Groups['u'].Value.Trim()).Trim() }
+    }
+  }
+  return $h
+}
+function Lab-Flush([string]$p) {
+  $x = $script:LPEND[$p]; $script:LPEND.Remove($p)
+  if (-not $x -or -not $x.id -or $x.items.Count -eq 0) { return }
+  $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
+  $uk = UnitKey $x.u; if (-not $uk) { $uk = 'ETC' }
+  try { Fb 'Put' "rooms/$ROOM/labv/$(NoKey $x.id)/$uk" (@{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items }) | Out-Null; Log "🧪 수치 $($x.items.Count)개 저장 · $uk #$($x.id)" } catch { Log "수치 저장 실패: $($_.Exception.Message)" }
+}
+function Lab-Prune {
+  try {
+    $v = Fb 'Get' "rooms/$ROOM/labv" $null; if (-not $v) { return }
+    $cut = (NowMs) - 3 * 86400000
+    foreach ($a in $v.PSObject.Properties) { $keep = $false; foreach ($b in $a.Value.PSObject.Properties) { if ($b.Value.t -and [int64]$b.Value.t -ge $cut) { $keep = $true } }; if (-not $keep) { Fb 'Delete' "rooms/$ROOM/labv/$($a.Name)" $null | Out-Null } }
+  } catch {}
+}
+function Lab-Feed([string]$p, [string]$u, [string]$asc, [string]$id) {
+  Raw-Save $u $asc
+  if ($id) { Lab-Flush $p; $script:LPEND[$p] = @{ id = $id; u = $u; items = [ordered]@{}; t = Get-Date } }
+  $x = $script:LPEND[$p]; if (-not $x) { return }
+  $vals = Parse-Vals $asc
+  foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 40) { $x.items[$k] = $vals[$k] } }
+  if ($asc -match '(^|[\r\n\x02])\d?L\|' -or $asc -match '\x04') { Lab-Flush $p }
+}
+function Lab-Tick { foreach ($p in @($script:LPEND.Keys)) { if (((Get-Date) - $script:LPEND[$p].t).TotalSeconds -ge 20) { Lab-Flush $p } } }
 function Parse-LogText([string]$p, [string]$txt) {
   $out = @()
   foreach ($line in ($txt -split "`r?`n")) {
@@ -492,7 +547,9 @@ function Parse-LogText([string]$p, [string]$txt) {
       $bytes = [byte[]]($m.Groups['h'].Value.Trim() -split '\s+' | ForEach-Object { [Convert]::ToByte($_, 16) })
       $asc = [Text.Encoding]::ASCII.GetString($bytes)
       if ($Diag) { Log "[진단] 풀어 쓴 원문 ($($script:LUNIT[$p])): $($asc -replace '[\x00-\x1F]', '·')" }
-      foreach ($rx in $IDRX) { $mm = [regex]::Match($asc, $rx); if ($mm.Success -and $script:LUNIT[$p]) { $out += [pscustomobject]@{ u = $script:LUNIT[$p]; d = ''; tm = ''; id = $mm.Groups['id'].Value.TrimStart('0') }; break } }
+      $fid = ''
+      foreach ($rx in $IDRX) { $mm = [regex]::Match($asc, $rx); if ($mm.Success -and $script:LUNIT[$p]) { $fid = $mm.Groups['id'].Value.TrimStart('0'); $out += [pscustomobject]@{ u = $script:LUNIT[$p]; d = ''; tm = ''; id = $fid }; break } }
+      try { Lab-Feed $p ("" + $script:LUNIT[$p]) $asc $fid } catch {}
       continue
     }
     $m2 = [regex]::Match($line, $LRX)
@@ -813,6 +870,7 @@ while ($true) {
   try {
     $script:STEP = $null
     # 1순위: LIS 기록 파일
+    try { Lab-Tick } catch {}
     foreach ($r in (Tail-Logs)) {
       $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
       if ($seen.ContainsKey($key)) { continue }
