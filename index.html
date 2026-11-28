@@ -528,7 +528,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .rci{padding:7px 0;border-top:1px dashed #e4e7ec;font-size:14px}.rci.past b{color:#b42318}.otab.abn{border-color:#fda29b;color:#b42318;font-weight:800}.otab.abn.on{background:#b42318;color:#fff;border-color:#b42318}
 .mdet{display:block;width:100%;text-align:left;margin:-4px 0 4px 0;padding:7px 10px;border:1px solid #fecdca;background:#fff6f5;color:#912018;border-radius:10px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.mdet.need{border-style:dashed}.mdet b{float:right;color:#b42318}
 .mform{display:grid;grid-template-columns:56px 1fr;gap:8px 10px;align-items:center;margin:10px 0}.mform>label{font-size:13px;font-weight:800;color:#344054}.mform .sg{display:flex;gap:6px}.mform .sg button{flex:1;height:38px;border:1.5px solid #d0d5dd;border-radius:10px;background:#fff;font:inherit;font-weight:800;cursor:pointer}.mform .sg button.on{background:#b42318;border-color:#b42318;color:#fff}.mform .mun{flex:1}
-body.hdmin header .tabs,body.hdmin header .roombar{display:none}body.hdmin header .hd{padding-top:4px;padding-bottom:4px}
+header{transition:top .18s ease}body.hdmin header{top:calc(-1 * var(--hdTop,0px))}
 .otab small.otk{display:block;font-size:10px;font-weight:600;color:#98a2b3;line-height:1}.otab.on small.otk{color:inherit;opacity:.8}
 .lastv{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid #b2ddff;background:#f5faff;border-radius:12px;padding:9px 12px;font:inherit;font-size:13.5px;font-weight:700;color:#1d2939;cursor:pointer}.lastv span{font-size:11.5px;color:#175cd3;font-weight:800;white-space:nowrap}.lastv i{font-style:normal;margin-left:auto;font-size:12px;color:#175cd3;white-space:nowrap}
 .btn-s.delb{background:#fff;color:#b42318;border:1px solid #fecdca;font-size:12px;padding:0 10px}
@@ -546,6 +546,12 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .admsec{margin-top:16px;border:2px solid #344054;border-radius:14px;overflow:hidden;background:#f9fafb}.admsec>summary{list-style:none;cursor:pointer;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;background:#344054;padding:10px 12px}.admsec>summary b{color:#fff;font-size:16px}.admsec>summary span{color:#d0d5dd}.admsec>summary::-webkit-details-marker{display:none}.admsec>summary::after{content:"▾";margin-left:auto;color:#d0d5dd}.admsec[open]>summary::after{content:"▴"}
 .admin-in{padding:10px 12px;display:grid;gap:6px}.admsec:not([open]){opacity:.85}
 .inst{margin:6px 0 2px 18px;padding:0;display:grid;gap:6px}.inst li span{display:block;margin-top:2px}.inst-h{background:#f9fafb;border-radius:10px;padding:8px 10px;line-height:1.6}
+/* 버튼 줄맞춤: 그림(이모지)과 글씨를 가운데 한 줄로 */
+.hb,.qtg,.btn-xs,.btn-s,.btn,.ib{display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1.2;vertical-align:middle}
+.btn.w,.btn[style*="width:100%"]{display:flex}
+.hbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.hbar .hb{width:100%;padding:0 6px}
+.fhint{display:block;font-size:11.5px;color:#0f8a7e;margin-top:3px}
+.lastv{display:grid!important;gap:2px}.lastv span{display:flex;align-items:center;gap:6px}.lastv span i{font-style:normal;margin-left:auto;font-size:12px;color:#175cd3}.lastv b{font-size:14px;font-weight:700;color:#1d2939}
 </style>
 </head>
 <body>
@@ -578,7 +584,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 11:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 12:00</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1404,7 +1410,7 @@ function rxHtml(p,noPo){const cf=rxCfg(),L=cf.list,bw=rxBwOf(p),s=S.rx,F=rxFreq(
  const fav=L.map((x,k)=>({x,k})).filter(o=>F[o.x.n]).sort((a,b)=>F[b.x.n]-F[a.x.n]).slice(0,6);
  const groups=[...(fav.length?[["자주 쓴 약",fav]]:[]),...[...RX_GRP.map(g=>g[0]),"기타"].map(g=>[g,L.map((x,k)=>({x,k})).filter(o=>rxGrp(o.x)===g)]).filter(g=>g[1].length)];
  const grid=(g,items)=>{let h="";items.forEach(o=>{h+=rxCard(o.x,o.k,bw,g,p);if(s.k===o.k&&s.g===g)h+=rxPanel(p,bw)});return h};
- return `<div class="tadd" style="border-color:#c7e5df;background:#f3fbf9;gap:8px"><div class="row" style="align-items:center;gap:6px"><div class="otitle" id="jRx" style="margin:0;flex:1">💉 주사 처방 <span class="meta" style="font-weight:500">· 약 누르고 담기</span></div><span class="meta">체중</span><input class="in" id="rxBw" inputmode="decimal" style="width:64px;height:34px" value="${bw||""}" placeholder="kg"><span class="meta">kg</span><button type="button" class="btn-xs" data-act="rxcfg">⚙</button></div>
+ return `<div class="tadd" style="border-color:#c7e5df;background:#f3fbf9;gap:8px"><div class="row" style="align-items:center;gap:6px"><div class="otitle" id="jRx" style="margin:0;flex:1;min-width:0">💉 주사 처방<span class="meta" style="font-weight:500;display:block">약 누르고 담기</span></div><span class="meta">체중</span><input class="in" id="rxBw" inputmode="decimal" style="width:64px;height:34px" value="${bw||""}" placeholder="kg"><span class="meta">kg</span><button type="button" class="btn-xs" data-act="rxcfg">⚙</button></div>
  ${cf.ok?"":`<div class="meta" style="color:#8a5200">⚠ 기본 용량·농도 확인 전이에요 (⚙에서 확인)</div>`}
  ${s.g==="edit"&&s.edit?`<div class="rxh">✏ 걸려 있는 처치 고치기</div><div class="rxg">${rxPanel(p,bw)}</div>`:""}
  ${groups.map(([g,items])=>`<div class="rxh">${esc(g)}</div><div class="rxg">${grid(g,items)}</div>`).join("")}
@@ -1473,7 +1479,7 @@ function tkAddHtml(p){const C=cartOf(p),T=S.tp,inC=n=>C.some(x=>x.key==="t:"+n),
  const TG=H?["관찰·간호","처치","바이탈","영상"].map(n=>TGRP.find(g=>g[0]===n)):TGRP;
  const known=new Set(TGRP.flatMap(g=>g[1])),etc=TPRE.filter(x=>!known.has(x)),groups=[...TG,...(etc.length?[["기타",etc]]:[])];
  const card=(n,g)=>{const e=TPRE_EV[n]??4,on=T&&!T.custom&&T.n===n&&T.g===g,c=C.find(x=>x.key==="t:"+n);return `<button type="button" class="rxc${on?" on":""}${c?" inc":""}" data-act="tpsel" data-v="${esc(n)}" data-g="${esc(g)}"><span class="rxn">${esc(n)}</span><span class="rxd">${c?`<b style="color:#b54708">🧺 담음 · ${evTxt(c.every)}${c.at?` · ${hhmm(c.at)}부터`:""}</b>`:evTxt(e)}</span></button>`+(on?tpPanel(p):"")};
- return `<div class="tadd" style="border-color:#d9d6fe;background:#f8f7ff;gap:8px"><div class="row" style="align-items:center;gap:6px"><div class="otitle" id="jAdd" style="margin:0;flex:1">${H?"🐾 기본 케어 · 처치":"＋ 다른 처치"} <span class="meta" style="font-weight:500">· 누르고 담기</span></div><button type="button" class="btn-xs" data-act="tbedit">📦 묶음 고치기</button></div>
+ return `<div class="tadd" style="border-color:#d9d6fe;background:#f8f7ff;gap:8px"><div class="row" style="align-items:center;gap:6px"><div class="otitle" id="jAdd" style="margin:0;flex:1;min-width:0">${H?"🐾 기본 케어 · 처치":"＋ 다른 처치"}<span class="meta" style="font-weight:500;display:block">누르고 담기</span></div><button type="button" class="btn-xs" data-act="tbedit">📦 묶음 고치기</button></div>
  <div class="rxh">📦 묶음 · 누르면 한 번에 담기</div><div class="rxg">${tbCfg().map((b,i)=>`<button type="button" class="rxc" data-act="tbput" data-id="${p.id}" data-i="${i}"><span class="rxn">📦 ${esc(b.n)}</span><span class="rxd">${b.items.map(x=>x[0]).slice(0,3).map(esc).join(", ")}${b.items.length>3?` 외 ${b.items.length-3}`:""}</span></button>`).join("")}</div>
  ${groups.map(([g,L])=>`<div class="rxh">${esc(g)}</div><div class="rxg">${L.map(n=>card(n,g)).join("")}</div>`).join("")}
  <div class="rxg"><button type="button" class="rxc${T&&T.custom?" on":""}" data-act="tpcustom" style="grid-column:1/-1"><span class="rxn">✏ 직접 입력</span><span class="rxd">목록에 없는 처치</span></button>${T&&T.custom?tpPanel(p):""}</div></div>`}
@@ -1577,13 +1583,13 @@ function tkSubHtml(p){const ts=tasksOf(p),fx=ts.filter(isFx),nd=ts.filter(isDrug
  const b=(v,l,n,L)=>`<button class="${sub===v?"on":""}" data-act="tksub" data-v="${v}">${l} ${n}${L?` <b class="lt">⚠${L}</b>`:""}</button>`;
  return `<div class="seg2 sm">${b("rx","💊 약물",nd,lt(isDrug))}${b("mon","🩺 바이탈·관찰",nm,lt(t=>isMon(t)||isFx(t)))}</div>`}
 function selTop(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},40)}
-function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${(isHotel(p)?[["jPo","💊 경구"],["jAdd","🐾 케어"],["jRx","💉 주사"],["fxBox","💧 수액"],["jList",`📋 걸린 처치 ${n}`]]:[["jRx","💉 주사"],["jPo","💊 경구"],["fxBox","💧 수액"],["jAdd","＋ 처치"],["jList",`📋 걸린 처치 ${n}`]]).map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
+function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${(isHotel(p)?[["jPo","💊 경구"],["jAdd","🐾 케어"],["jRx","💉 주사"],["fxBox","💧 수액"],["jList",`📋 걸린 ${n}`]]:[["jRx","💉 주사"],["jPo","💊 경구"],["fxBox","💧 수액"],["jAdd","＋ 처치"],["jList",`📋 걸린 ${n}`]]).map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
 function tkRender(){const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;
  if(!S.tkTab)S.tkTab=tasksOf(p).length?"do":"plan";const tab=S.tkTab;const ow=$("#tkBody .gwrap"),okey=S.gKey,osc=ow?[ow.scrollTop,ow.scrollLeft]:null;
- $("#tkBody").innerHTML=guideHtml("tk")+`<div class="tkhd"><div class="row" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}${p.bw?" · "+esc(p.bw)+"kg":""}</small></b>${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
+ $("#tkBody").innerHTML=`<div class="tkhd"><div class="row" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}${p.bw?" · "+esc(p.bw)+"kg":""}</small></b>${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
  <div class="seg2"><button class="${tab==="do"?"on":""}" data-act="tktab" data-v="do">✅ 처치하기${tasksOf(p).length?` ${tasksOf(p).length}`:""}</button><button class="${tab==="plan"?"on":""}" data-act="tktab" data-v="plan">📋 처치표 만들기</button></div>
  ${tab==="do"?tkSubHtml(p):tkJumpHtml(p)}</div>
- <div style="display:grid;gap:8px">${tab==="do"?tkDoHtml(p):tkPlanHtml(p)}</div>`;
+ <div style="display:grid;gap:8px">${guideHtml("tk")}${tab==="do"?tkDoHtml(p):tkPlanHtml(p)}</div>`;
  setTimeout(tpwScroll,0);const w=$("#tkBody .gwrap");S.gKey=[S.tkId,tab,S.tkSub,S.tkDay||0].join("|");if(w){if(osc&&okey===S.gKey){w.scrollTop=osc[0];w.scrollLeft=osc[1]}else{const r=w.querySelector("tr.gnowr");if(r)w.scrollTop=Math.max(0,r.offsetTop-(w.querySelector("thead")||{offsetHeight:0}).offsetHeight-30)}}}
 /* BID(12시간마다)는 병원 고정 시각 09:30·20:30에 맞춤 */
 const BID_FIX=["09:30","20:30"];
@@ -1762,7 +1768,9 @@ document.addEventListener("click",e=>{if(e.target.closest("details.pcc>summary [
  /* 팝업이 열려 몸통이 고정됐거나 막 닫힌 직후엔 머리 접기를 건드리지 않음 (닫을 때 화면이 튀지 않게) */
  if(document.body.classList.contains("scrlock")||Date.now()-(S.unlockT||0)<500){ly=y;return}if(innerWidth>=761){if(document.body.classList.contains("hdmin"))document.body.classList.remove("hdmin");ly=y;return}
  if(Date.now()<lock){ly=y;return}const dy=y-ly;if(Math.abs(dy)<24&&y>60)return;const on=document.body.classList.contains("hdmin");let nx=on;if(!on&&dy>0&&y>220)nx=true;else if(on&&(dy<-24||y<60))nx=false;ly=y;
- if(nx!==on){document.body.classList.toggle("hdmin",nx);lock=Date.now()+450;const hd=document.querySelector("header");if(hd)document.documentElement.style.setProperty("--hdrH",hd.offsetHeight+"px")}})},{passive:true})}
+ if(nx!==on){/* 머리 높이는 그대로 두고 위쪽(로고 줄)만 화면 밖으로 밀어 올림 → 내용이 밀리지 않아 튀지 않음 */
+  const hd=document.querySelector("header"),tb=document.getElementById("tabs"),cut=tb?Math.max(0,tb.offsetTop-4):0;document.documentElement.style.setProperty("--hdTop",cut+"px");
+  document.body.classList.toggle("hdmin",nx);lock=Date.now()+450;if(hd)document.documentElement.style.setProperty("--hdrH",(hd.offsetHeight-(nx?cut:0))+"px")}})},{passive:true})}
 document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.matches&&t.matches("details.pcc[data-k]"))S.pcExp[t.dataset.k]=t.open},true);
 function pcRender(){const el=$("#pcb");if(!el||!S.pc)return;const its=pcItems();
  if(!its.some(x=>x.p.id===S.pcSel))S.pcSel=(its.find(x=>x.r==="care"&&pcNew(x.p))||its[0]||{p:{}}).p.id||null;
@@ -2095,7 +2103,7 @@ async function qEditCancel(){const k=Q.edit;if(!k)return;const o=Q.ords[k];if(!c
   if(res.err){toast(res.err);return}Q.myDel=(Q.myDel||new Set()).add(k);$("#qom").classList.remove("open");Q.edit=null;toast(res.gone?"이미 지워진 오더예요":"오더를 취소했어요")}catch(e){toast("취소하지 못했어요")}}
 function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((S.p.checkup&&S.p.checkup.length?S.p.checkup:S.pcCk)||[]).map(p=>({p,g:"검진"}))],pr=Q.pre;
  $("#qomBody").innerHTML=`${pr?`<div class="tstrip" style="border-style:solid;color:var(--ink)"><b>${esc(pr.name)}</b>${pr.room?" · "+esc(pr.room):""}${pr.chart?" · #"+esc(pr.chart):""}<span>${Q.edit?"오더 수정 중":"이 환축으로 보냄"}</span></div>${Q.edit?qEditNote():""}`:`<div class="f"><label>환축</label><select class="in" id="qPt"><option value="">— 케어 노트 환축에서 고르기 (또는 아래 직접 입력) —</option>${pts.map(x=>`<option value="${esc(x.p.id)}">[${x.g}] ${x.p.species==="cat"?"🐱":"🐶"} ${esc(x.p.name)} · ${esc(x.p.room||"")}</option>`).join("")}</select></div>`}
- <div class="g2"><div class="f"><label>이름</label><input class="in" id="qName" value="${esc(pr?pr.name:"")}" placeholder="환축 이름"></div><div class="f"><label>환축번호 (인투벳) <small style="color:#0f8a7e">LIS 자동 완료에 필요</small></label><input class="in" id="qNo" inputmode="numeric" value="${esc(pr&&pr.chart||"")}" placeholder="기계에 넣는 번호와 같게"></div></div>
+ <div class="g2"><div class="f"><label>이름</label><input class="in" id="qName" value="${esc(pr?pr.name:"")}" placeholder="환축 이름"></div><div class="f"><label>환축번호 (인투벳)</label><input class="in" id="qNo" inputmode="numeric" value="${esc(pr&&pr.chart||"")}" placeholder="기계에 넣는 번호와 같게"><small class="fhint">결과 자동 완료에 필요해요</small></div></div>
  <div id="qTests">${qTestsHtml()}</div>
  <input class="in" id="qEtc" style="margin-top:8px" placeholder="기타 검사 · 메모 (예: 금식 12시간 확인)">
  <label style="display:flex;align-items:center;gap:8px;font-weight:800;color:#c93a3a;margin-top:8px"><input type="checkbox" id="qUrg"> 🚨 긴급</label>
@@ -2592,7 +2600,7 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  /* 바이탈·관찰은 처치표가 기준: 처치표에 걸려 있으면 카드에선 접고(최근 값만 보여 줌), 없으면 펼침 · 카드는 특이사항 위주 */
  const ts=tasksOf(p).filter(t=>!t.off),hasV=ts.some(t=>vKinds(t).length),hasO=ts.some(t=>/배변|배뇨|식이|통증|점막/.test(t.name||"")),
   lv=(p.logs||[]).find(l=>/(BT|HR|RR|BP) ·/.test(l.text||"")),fv=f.bt||f.hr||f.rr||f.bp,fo=f.urine||f.stool||f.appetite||f.pain||f.dehyd||f.ment||f.mm||f.crt;
- return taskStrip(p)+dx+vm+(lv?`<button type="button" class="lastv" data-act="tkmon" data-id="${id}"><span>최근 바이탈 ${esc(lv.time||"")}</span>${esc(String(lv.text).split(" / ").filter(x=>/^(BT|HR|RR|BP) ·/.test(x)).join(" · "))}<i>처치표 ›</i></button>`:"")+
+ return taskStrip(p)+dx+vm+(lv?`<button type="button" class="lastv" data-act="tkmon" data-id="${id}"><span>최근 바이탈 ${esc(lv.time||"")}<i>처치표 ›</i></span><b>${esc(String(lv.text).split(" / ").filter(x=>/^(BT|HR|RR|BP) ·/.test(x)).join(" · "))}</b></button>`:"")+
  `<details class="cfold"${!hasV||fv?" open":""}><summary>🌡 바이탈 직접 입력 <span class="meta">${hasV?"처치표에 걸려 있어요 · 필요할 때만":"처치표에 바이탈 처치 없음"}</span></summary>${vit}</details>
  <details class="cfold"${!hasO||fo?" open":""}><summary>🐾 ${H?"식욕·배변·배뇨":"관찰"} 직접 입력 <span class="meta">${hasO?"처치표에 걸려 있어요 · 특이할 때만":"처치표에 관찰 처치 없음"}</span></summary>${H?`<div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div><div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>`:ob}${st}</details>`+`
  <div class="draft-box"><div class="draft-top"><span>기록될 내용 미리보기 ('추가'를 누르면 한 줄로 등록)</span><button class="btn-xs" data-act="clearDraft" data-id="${id}">비우기</button></div>
