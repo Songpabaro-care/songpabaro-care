@@ -524,6 +524,8 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .ckx{display:flex;gap:6px}.ckx button{flex:1;height:40px;border:1.5px solid var(--line,#d0d5dd);border-radius:10px;background:#fff;font:inherit;font-size:14px;font-weight:800;color:#344054;cursor:pointer}.ckx button.on{background:#4655c9;border-color:#4655c9;color:#fff}
 .soapnav button{white-space:nowrap;padding:0 4px}.soapnav i{font-size:10.5px}
 .labbox{border:1.5px solid #b2ddff;background:#f5faff;border-radius:12px;padding:9px 11px;margin:4px 0 8px}.labbox .lbl{display:flex;flex-wrap:wrap;gap:4px 10px;margin-top:6px;font-size:12.5px}.labbox .lbl i{font-style:normal;font-size:10px;color:#175cd3;margin-right:3px}
+.rcbox{border:1px solid #d0d5dd;background:#fff;border-radius:12px;padding:0 12px;margin:0 0 10px}.rcbox>summary{cursor:pointer;padding:11px 0;font-weight:800;list-style:none}.rcbox>summary b{color:#4655c9}.rcbox>summary .meta{display:block;font-weight:500;font-size:11.5px}
+.rci{padding:7px 0;border-top:1px dashed #e4e7ec;font-size:14px}.rci.past b{color:#b42318}.otab.abn{border-color:#fda29b;color:#b42318;font-weight:800}.otab.abn.on{background:#b42318;color:#fff;border-color:#b42318}
 </style>
 </head>
 <body>
@@ -556,7 +558,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 07:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 08:00</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1014,7 +1016,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
 function rsRoute(seg,path,data,patch){
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -1866,7 +1868,7 @@ function lisOn(){{const sig=lisUnList().map(e=>e[0]).join();if(sig!==Q.unSig){Q.
  const e=ST.lis&&ST.lis.v&&ST.lis.v.ev;if(Q.lisT===undefined){Q.lisT=e&&e.t||0;return}if(!e||!e.t||e.t<=Q.lisT)return;Q.lisT=e.t;
  if(Date.now()-e.t>120000)return;if(qSndPlay("ord")){qBeep(e.kind==="done"?"res":"ord");if(e.kind==="done")qSay((String(e.title||"").match(/·\s*([^#·]+?)\s*(#|$)/)||[])[1])}toast(`${e.title} · ${e.body}`.slice(0,90));
  if(innerWidth>=761&&window.Notification&&Notification.permission==="granted")sbNote(String(e.t),e.title,e.body)}
-document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.ho)(S.hOpen=S.hOpen||{})[t.dataset.ho]=t.open},true);
+document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("rcbox"))S.rcOpen=t.open;if(t&&t.dataset&&t.dataset.ho)(S.hOpen=S.hOpen||{})[t.dataset.ho]=t.open},true);
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id&&t.id.startsWith("lu-")){(Q.luSel=Q.luSel||{})[t.id.slice(3)]=t.value}});
 document.addEventListener("pointerdown",()=>{if(innerWidth>=761&&window.Notification&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}},{once:true});
 /* 오더를 못 찾은 LIS 결과: 한 번 눌러 진행 중 오더에 붙이기 (번호 오타·번호 없이 보낸 오더 구제) */
@@ -2277,8 +2279,12 @@ function render(){if(Q.view==="tx"||Q.view==="tab")setTimeout(qRender,0);setTime
  renderDis();applyQ();
 }
 
+/* 검진 재검 예정: 검진 복사 때 P의 "Recheck in N months"로 날짜가 남음 · 지난 날짜~다음 30일 */
+function rcHtml(){const v=ST.ckh&&ST.ckh.v||{},now=new Date(),d0=new Date(now.getTime()-30*864e5).toISOString().slice(0,10),d1=new Date(now.getTime()+30*864e5).toISOString().slice(0,10),td=todayStr();
+ const L=Object.entries(v).filter(([,x])=>x&&x.rc&&x.rc>=d0&&x.rc<=d1).sort((a,b)=>a[1].rc<b[1].rc?-1:1);if(!L.length)return"";
+ return `<details class="rcbox"${S.rcOpen?" open":""}><summary>📅 재검 예정 <b>${L.length}</b> <span class="meta">지난 30일 ~ 다음 30일 · 검진 복사할 때 P의 재검 기간으로 계산</span></summary>${L.map(([k,x])=>`<div class="rci${x.rc<td?" past":""}"><b>${esc(x.rc.slice(5).replace("-","/"))}</b> ${esc(x.nm||"")} <span class="meta">#${esc(k)} · 지난 검진 ${esc(x.d||"")}${x.rc<td?" · 날짜 지남":""}</span></div>`).join("")}</details>`}
 function renderDash(){
- const el=$("#dash");if(S.room!=="care"){el.innerHTML="";return}
+ const el=$("#dash");if(S.room==="checkup"){el.innerHTML=rcHtml();return}if(S.room!=="care"){el.innerHTML="";return}
  const a=S.p.care||[],n=f=>a.filter(f).length;
  const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["dog","🐶 강아지",n(p=>p.species!=="cat")],["cat","🐱 고양이",n(p=>p.species==="cat")]];
  el.innerHTML=`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
@@ -2755,7 +2761,8 @@ function rowHid(p,r){const g=sexOf(p);if(r.sp&&p.species&&p.species!==r.sp)retur
 const ckKey=p=>String(p.chartNo||"").replace(/\D/g,"").replace(/^0+/,"");
 const ckLast=p=>{const k=ckKey(p),h=ST.ckh&&ST.ckh.v&&k?ST.ckh.v[k]:null;return h&&h.d!==todayStr()?h:(h&&h.prev)||null};
 function ckSave(p){const k=ckKey(p);if(!k)return;const pe=p.pe||{},s=p.soap||{},cur=ST.ckh&&ST.ckh.v&&ST.ckh.v[k],prev=cur&&cur.d!==todayStr()?{d:cur.d,wt:cur.wt||"",a:cur.a||"",p:cur.p||""}:(cur&&cur.prev)||null;
- const o={d:todayStr(),t:Date.now(),wt:pe.wt||"",a:String(s.a||"").slice(0,300),p:String(s.p||"").slice(0,300)};if(prev)o.prev=prev;
+ const o={d:todayStr(),t:Date.now(),nm:String(p.name||"").slice(0,20),wt:pe.wt||"",a:String(s.a||"").slice(0,300),p:String(s.p||"").slice(0,300)};if(prev)o.prev=prev;
+ {const m=String(s.p||"").match(/Recheck in (\d+) months?|Annual wellness checkup/);if(m){const dt=new Date();dt.setMonth(dt.getMonth()+(m[1]?+m[1]:12));o.rc=dt.toISOString().slice(0,10)}}
  fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/ckh/${k}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(()=>{})}
 function wtChg(p){const L=ckLast(p),w=+(p.pe||{}).wt;if(!L||!+L.wt||!w)return null;return {last:+L.wt,d:L.d,pct:(w-+L.wt)/+L.wt*100}}
 const wtcOf=pc=>pc<=-10?"loss >10%":pc<=-5?"loss >5%":pc>=5?"gain >5%":"stable";
@@ -2778,7 +2785,7 @@ function aSug(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if
  if(/incipient|immature|mature/.test(both("cat")))add("Cataract","수정체 소견");
  if(/hypo|hyper|cyst|mineral|small|renomegaly|CMD/.test(both("kid"))||has("kidp",/small|irregular/))add("Early CKD r/o (IRIS Stage 1)","신장 영상·촉진");
  const cr=num("crea"),sd=num("sdma");if(cr!=null||sd!=null){const st=(cr!=null&&cr>5)||(sd!=null&&sd>54)?4:(cr!=null&&cr>=2.9)||(sd!=null&&sd>=36)?3:(cr!=null&&cr>=(cat?1.6:1.4))||(sd!=null&&sd>=18)?2:(sd!=null&&sd>=14)?1:0;
-  if(st)add(st===1?"Early CKD r/o (IRIS Stage 1)":"CKD IRIS Stage "+st,`CREA ${cr??"-"} · SDMA ${sd??"-"}`)}
+  if(st)add(st===1?"Early CKD r/o (IRIS Stage 1)":"CKD IRIS Stage "+st,`CREA ${cr??"-"} · SDMA ${sd??"-"} · 1회 측정 · 수화 후 재측정 필요`)}
  if((num("alt")||0)>(cat?130:100)*2||(num("alp")||0)>(cat?111:212)*2)add("Hepatopathy r/o (elevated liver enzymes)",`ALT ${pe.alt||"-"} · ALP ${pe.alp||"-"}`);
  if((num("glu")||0)>=(cat?300:250))add("Diabetes mellitus r/o",`GLU ${pe.glu}`);
  const t4=num("t4");if(t4!=null){if(cat&&t4>4)add("Hyperthyroidism r/o (cat)",`T4 ${t4}`);if(!cat&&t4<1)add("Hypothyroidism r/o",`T4 ${t4}`)}
@@ -2821,17 +2828,21 @@ function labItems(p){const o=labvOf(p);if(!o)return [];const day=new Date();day.
 function labvFill(p){p.pe=p.pe||{};let c=0;labItems(p).forEach(({n,v})=>{const k=Object.keys(LABMAP).find(k=>LABMAP[k].test(n));const num=parseFloat(String(v).replace(/[<>]/g,""));if(k&&!p.pe[k]&&!isNaN(num)){p.pe[k]=String(num);c++}});return c}
 function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.length)return `<div class="meta" style="margin:4px 0">🧪 오늘 기계에서 도착한 수치 없음 (환축번호 ${esc(pno(p))})</div>`;
  return `<div class="labbox"><b>🧪 오늘 도착한 수치 ${L.length}개</b> <span class="meta">기계 원문 그대로 · 확인 후 넣기</span><div class="lbl">${L.map(x=>`<span><i>${esc(ANZN[x.uk]||x.uk)}</i>${esc(x.n)} <b>${esc(x.v)}</b></span>`).join("")}</div><button type="button" class="btn" style="height:40px;margin-top:6px" data-act="labput" data-id="${p.id}">↓ 아는 항목만 Lab 칸에 넣기 (빈칸만)</button></div>`}
+function abnView(p){const pe=p.pe||{},out=[];OSC.forEach(c=>{const rs=c.r.filter(r=>{if(rowHid(p,r))return false;const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];return ks.some(q=>{const v=pe[q];if(!v)return false;if(r.o&&(c.z||{})[r.k]!==undefined)return peAbnV(c,r,v);return !r.o&&r.n===undefined&&!r.ta&&!r.dl})});if(rs.length)out.push(`<div class="phd">${esc(c.n)}</div>`+rs.map(r=>oRow0(p,r,c)).join(""))});
+ return out.length?out.join(""):'<div class="meta" style="padding:10px 2px">이상 소견이 없어요 · NRF와 다른 값을 고른 항목만 여기 모여요</div>'}
 function oBlock(p,s){const cur=OSC.find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[],g=sexOf(p),wc=wtChg(p);
  const sxb=(v,l)=>`<button type="button" class="${(v==="neu"?g.neu:g.sx===v)?"on":""}" data-act="cksx" data-id="${id}" data-v="${v}">${l}</button>`;
  return `<div class="grp">${soapH(p,"O")}
  <div class="ckbar"><div class="sg ckx">${sxb("M","수컷")}${sxb("F","암컷")}${sxb("neu","중성화")}</div><button type="button" class="btn ckall" data-act="peall" data-id="${id}">✓ 신체검사 전체 NRF</button></div>
  ${wc?`<div class="meta ckw">체중 지난 ${wc.last}kg (${esc(wc.d)}) → 지금 ${esc(p.pe.wt)}kg · <b style="color:${Math.abs(wc.pct)>=5?"#b42318":"#0f766e"}">${wc.pct>=0?"+":""}${wc.pct.toFixed(1)}%</b></div>`:""}
- <div class="osub"><div class="otabs">${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
+ <div class="osub"><div class="otabs"><button class="otab abn${S.oCat==="__abn"?" on":""}" data-act="osub" data-id="${id}" data-c="__abn">⚠ 이상만${(()=>{const n=OSC.reduce((a,c)=>a+peAbn(c,p),0);return n?`<i class="oab">${n}</i>`:""})()}</button>${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
+ ${S.oCat==="__abn"?`<div class="otitle">⚠ 이상 소견 모아 보기 · NRF와 다른 값만 · 여기서 바로 고칠 수 있어요</div>${abnView(p)}</div>`:`
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
  ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}
  ${cur.r.map(r=>oRow(p,r,cur)).join("")}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
+ `}
  <div class="otitle">차트에 들어갈 O 미리보기</div><div class="pre" id="pv-${id}" style="font-size:12px">${esc(oText(p)||"입력한 검진 소견이 여기에 정리됩니다")}</div>
  <div class="row"><input class="in" id="soap-o-${id}" data-soap="o" data-id="${id}" value="${esc(s.o||"")}" placeholder="O 기타 소견 (직접 입력·음성)"><button class="btn gh" data-act="soapvoice" data-id="${id}" data-k="o" aria-label="O 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${id}" data-k="o">지우기</button></div></div>`}
 
