@@ -493,6 +493,10 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .pull{border:1.5px solid var(--line,#e3e6ee);border-radius:12px;padding:10px;margin-bottom:10px}.pull .ph span{display:block;font-size:12px;color:var(--mut,#667);margin:2px 0 6px}
 .pull .pl{max-height:240px;overflow:auto;margin-top:6px;display:grid;gap:4px}.pull .pi{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line,#e3e6ee);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
 .pull .pi span{flex:1;min-width:0}.pull .pi small{color:var(--mut,#667)}.pull .pi i{font-style:normal;font-size:12px;font-weight:800;color:var(--brand,#4655c9)}.pull .pi.dup{opacity:.5}
+.pml{max-height:52vh;overflow:auto;display:grid;gap:6px;margin:8px 0}.pmi{display:flex;align-items:flex-start;gap:10px;text-align:left;border:1.5px solid var(--line,#e3e6ee);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;font-weight:700;cursor:pointer}
+.pmi small{display:block;font-weight:500;font-size:12px;color:var(--mut,#667);margin-top:2px}.pmi .ck{flex:none;width:22px;height:22px;border-radius:6px;border:1.5px solid #c7ccd6;display:grid;place-items:center;color:#fff;font-size:14px}
+.pmi.on{border-color:#0f766e;background:#effaf8}.pmi.on .ck{background:#0f766e;border-color:#0f766e}
+.prow .wbtn.sel span{overflow:hidden;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -525,7 +529,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 04:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 04:40</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -765,24 +769,24 @@ const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["0","1","2"];
 const OSC=[
 {t:"PE",n:"PE",r:[nm("wt","Body weight kg",""),{...op("wtc","Weight change (vs last visit)",["stable","gain >5%","loss >5%","loss >10%"]),d:{"stable":"지난 방문과 비슷","gain >5%":"5% 이상 증가","loss >5%":"5% 이상 감소 · 원인 확인","loss >10%":"10% 이상 감소 · 정밀검사 권장"}},
 {...op("mcs","MCS (muscle condition)",["normal","mild loss","moderate loss","severe loss"]),d:{"normal":"척추·견갑·두개·장골 근육 정상","mild loss":"경도 소실","moderate loss":"중등도 소실","severe loss":"심한 소실 · 근감소/악액질"}},
-op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),op("mm","Mucous membrane",["pink","pale","yellowish"]),op("turg","Skin turgor",["normal","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),nm("bt","Body temp °C","37.5~39.5"),nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
+op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),op("mm","Mucous membrane",["pink","pale","yellowish","hyperemic","dry / tacky","cyanotic"]),op("turg","Skin turgor",["normal","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),nm("bt","Body temp °C","37.5~39.5"),nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
 op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 {...op("pulse","Femoral pulse",["strong & synchronous","weak","bounding","pulse deficit"]),d:{"strong & synchronous":"강하고 심박과 일치","weak":"약함 · 저혈량·심박출 저하","bounding":"튀는 맥 · PDA·빈혈·발열","pulse deficit":"심박보다 맥이 적음 · 부정맥"}},
 {...op("lung","Lung sounds",["Clear","Harsh","Crackles","Wheezes","Decreased / muffled","Referred upper airway sound"],1),d:{"Clear":"정상 폐음","Harsh":"거칠고 커진 호흡음 · 기관지염·부종 의심","Crackles":"끊기는 '틱틱' 소리 · 폐부종·폐렴·섬유화","Wheezes":"높은 '쉭쉭' 소리 · 기도 협착·기관지 수축","Decreased / muffled":"소리 감소 · 흉수·기흉·종괴 의심","Referred upper airway sound":"상부기도 소리가 전달됨 · 청진 위치 확인"}},
 op("nose","Nose / pharynx",["NRF","nasal discharge","sneezing","stertor","stridor","cough on tracheal palpation"],1),
 {...op("thy","Thyroid palpation (cat ≥7y)",["not palpable","palpable LT","palpable RT","palpable both"]),d:{"not palpable":"촉지 안 됨 (정상)","palpable LT":"좌측 촉지 · T4 확인","palpable RT":"우측 촉지 · T4 확인","palpable both":"양측 촉지 · T4 확인"}},
 {...op("pscore","Pain score (CSU 0~4)",["0","1","2","3","4"]),d:{"0":"통증 없음","1":"경미","2":"경도~중등도","3":"중등도~심함","4":"심함"}}],
- x:[...OX("Vitals · Hydration · BCS").filter(v=>!/^(BCS|Dehydration|CRT|MM (pink|pale|icteric))/.test(v)),...OX("Cardiopulmonary").filter(v=>!/^(Lung sounds clear|Harsh lung sounds|Wheezes|Crackles|No murmur|Systolic murmur Grade)/.test(v)),...OX("Skin · Musculoskeletal · Abd").filter(v=>/^Abdom/.test(v))],
+ x:["Tachypnea","Panting / Open-mouth breathing","Abdominal distension / mass r/o"],
  z:{wtc:"stable",mcs:"normal",ment:"BAR",mm:"pink",turg:"normal",crt:"<1.5sec",mur:"No murmur",pulse:"strong & synchronous",lung:"Clear",nose:"NRF",pscore:"0"}},
 {t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["normal","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["normal","incipient","immature","mature","hypermature"])],
- x:OX("Ophthalmic · Otic").filter(v=>!EARRE.test(v)&&!/^(Conjunctival hyperemia|Incipient cataract|Cornea clear|Corneal opacity|PLR normal)/.test(v)),
+ x:["Chemosis","Epiphora","Nuclear sclerosis"],
  z:{menace:"+",plr:"+",pupil:"normal",dazzle:"+",palp:"+",fluo:"-",ulcer:"-",eros:"-",perf:"-",conj:"-",scl:"-",cat:"normal"}},
 {t:"Ear",n:"Ear",s:["LT","RT"],r:[["yw","Yellow earwax"],["br","Brown earwax"],["er","Erythema"],["ed","Edema"],["di","Ear discharge"],["bl","Bleeding"],["ma","Mass"]].map(([k,l])=>lr(k,l,PM)),
- x:OX("Ophthalmic · Otic").filter(v=>EARRE.test(v)&&!/^Pinna erythema/.test(v)),z:{yw:"-",br:"-",er:"-",ed:"-",di:"-",bl:"-",ma:"-"}},
+ z:{yw:"-",br:"-",er:"-",ed:"-",di:"-",bl:"-",ma:"-"}},
 {t:"Dent",n:"Dent",r:[op("calc","Calculus grade",["1","2","3"]),op("ging","Gingival grade",["1","2","3"]),tx("omloc","Oral mass · near tooth #","차트에서 선택 또는 직접 입력"),tx("omass","Oral mass · size / note","size / description"),tx("tfx","Tooth fx · tooth #","차트에서 선택 또는 직접 입력"),
 op("hal","Halitosis",["none","mild","severe"]),
 op("oral","Oral mucosa",["NRF","gingival recession","stomatitis","ulcer","pale"],1),
-tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth","e.g. 105, 205"),tx("forl","Tooth resorption (FORL) · tooth #","고양이 · e.g. 307, 407")],z:{hal:"none",oral:"NRF"},x:OX("Oral · Dental").filter(v=>!/^(Calculus Grade|Gingivitis|Tooth fracture)/.test(v))},
+tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth","e.g. 105, 205"),tx("forl","Tooth resorption (FORL) · tooth #","고양이 · e.g. 307, 407")],z:{hal:"none",oral:"NRF"},x:["Tooth discoloration","Tooth mobility / Periodontal pocket"]},
 {t:"Ortho",n:"Ortho",s:["LT","RT"],h:"lameness 0 none ~ 5 non-weight bearing",r:[op("lame","Lameness",["0/5","1/5","2/5","3/5","4/5","5/5"]),tx("lameloc","Lameness limb","e.g. RH, LF"),lr("mpl","Patellar luxation (MPL)",["-","G1","G2","G3","G4"]),lr("ccl","Cranial drawer / tibial thrust",["-","+"]),lr("hipext","Hip extension test (pain)",["-","+"]),lr("jnt","Joint pain / crepitus",["-","pain","crepitus","effusion","↓ROM"]),op("xl","Radiograph (limb)",["arthritis","MPL","hip luxation","hip subluxation"],1),tx("msk","Musculoskeletal","")],z:{lame:"0/5",mpl:"-",ccl:"-",hipext:"-",jnt:"-"}},
 {t:"Abd/UG",n:"Abdomen · Urogenital",h:"복부 촉진 · 비뇨생식 · 항문",r:[
  {...op("abd","Abdominal palpation",["NRF","tense / guarding","pain · cranial","pain · mid","pain · caudal","organomegaly","mass","fluid wave"],1),d:{"NRF":"부드럽고 통증 없음","tense / guarding":"긴장·방어","organomegaly":"장기 비대 촉지","mass":"종괴 촉지 · 위치 기록","fluid wave":"파동 · 복수 의심"}},
@@ -826,7 +830,7 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  tx("xam","Abdominal mass","location / size")],
  z:{xliv:"normal",xsp:"normal",xki:"normal",xgi:"normal",xub:"normal",xa:"normal"}},
 {t:"US",n:"US",r:[{...tx("liver","Liver"),dl:1},{...tx("gb","GB"),dl:1},{...lr("kid","Kidney"),dl:1,s:["RT","LT"]},{...tx("stom","Stomach"),dl:1},{...tx("panc","Pancreas"),dl:1},{...tx("ut","Uterus"),dl:1},{...tx("ub","Urinary bladder"),dl:1},{...tx("usln","LN"),dl:1},{...lr("adr","Adrenal gland"),dl:1,s:["RT","LT"]}],
- x:OX("Ultrasound"),z:{liver:"NRF",gb:"NRF",kid:"NRF",stom:"NRF",panc:"NRF",ub:"NRF",usln:"NRF",adr:"NRF"}},
+ x:OX("Ultrasound").filter(v=>!/normal|NRF/.test(v)),z:{liver:"NRF",gb:"NRF",kid:"NRF",stom:"NRF",panc:"NRF",ub:"NRF",usln:"NRF",adr:"NRF"}},
 {t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}}
 ];
 const OCATS=OSC.map(c=>c.t);
@@ -926,7 +930,8 @@ async function rsOpen(){if(RS&&RS.readyState!==2&&RS._c===S.code)return;const g=
 function rsClose(){RSG++;RSgot=false;if(RS){try{RS.close()}catch(e){}RS=null}}
 function watch(key,fn){SUB[key]=fn;const g=EGEN;rsOpen();
  return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,4000);
-  const go=()=>{if(g===EGEN&&SUB[key]===fn&&ST[key]&&ST[key].got)flush(key,fn);fin()};
+  /* 이미 연결된 상태에서 방을 바꿨는데 서버에 그 칸이 아예 없으면(목록이 비어 있음) = 빈 목록으로 받은 것. 예전엔 이걸 '오프라인'으로 착각해 보기 전용이 됨 */
+  const go=()=>{if(g===EGEN&&SUB[key]===fn){if(RSgot&&!(ST[key]&&ST[key].got))ST[key]={v:null,got:true};if(ST[key]&&ST[key].got)flush(key,fn)}fin()};
   if(RSgot)go();else RSW.push(go)})}
 function stopAll(){EGEN++;Object.keys(SUB).forEach(k=>delete SUB[k])}
 async function load(r){const _l=await load0(r);useCache(r==="care"?["care","dis"]:[r]);return _l}
@@ -1449,8 +1454,11 @@ const bpX=v=>[v.cuff?"#"+v.cuff:"",v.site,v.m].filter(Boolean).join("·");
 const vTxt=v=>VKEYS.filter(k=>v[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+v[k]).toFixed(1):v[k]}${k==="bp"&&bpX(v)?` (${bpX(v)})`:""}`).join(" ");
 /* ---- 🎡 숫자 휠: 위아래로 밀어서 값 고르기 (가운데 줄이 선택값) ---- */
 const WH={spo2:[60,100,1],etco2:[5,90,1],temp:[30,43,.1],iso:[0,5,.25],hr:[30,300,1],rr:[4,150,1],t:[32,43,.1],bt:[32,43,.1],bp:[40,300,1],bg:[10,700,5]},WIH=40;
-function whVals(k){const [a,b,st]=WH[k];const L=[];for(let i=0;a+i*st<=b+1e-9;i++)L.push(Math.round((a+i*st)*100)/100);return L}
-const whFmt=(k,v)=>(k==="t"||k==="bt"||k==="temp")?(+v).toFixed(1):k==="iso"?String(+(+v).toFixed(2)):String(Math.round(v));
+/* 건강검진 숫자 칸 휠: [최소, 최대, 간격, 소수 자리] */
+const PEW={wt:[.5,60,.1,1],bt:[32,43,.1,1],bp:[40,300,1,0],hr:[30,300,1,0],rr:[4,150,1,0],iop:[0,70,1,0],schir:[0,35,1,0],vhs:[6,14,.1,1],vlas:[1,4,.1,1],sg:[1,1.08,.001,3]};
+Object.entries(PEW).forEach(([k,v])=>{WH["pe_"+k]=v.slice(0,3)});
+function whVals(k){const [a,b,st]=WH[k];const L=[];for(let i=0;a+i*st<=b+1e-9;i++)L.push(Math.round((a+i*st)*10000)/10000);return L}
+const whFmt=(k,v)=>String(k).startsWith("pe_")?(+v).toFixed(PEW[k.slice(3)][3]):(k==="t"||k==="bt"||k==="temp")?(+v).toFixed(1):k==="iso"?String(+(+v).toFixed(2)):String(Math.round(v));
 function whHtml(k,cur,tag){const L=whVals(k);let i=L.findIndex(x=>Math.abs(x-cur)<1e-6);if(i<0)i=L.reduce((bi,x,j)=>Math.abs(x-cur)<Math.abs(L[bi]-cur)?j:bi,0);
  return `<div class="whw"><div class="whl" data-wk="${k}" data-wt="${tag}" data-wi="${i}">${L.map((x,j)=>`<div class="wv${j===i?" on":""}" data-j="${j}">${whFmt(k,x)}</div>`).join("")}</div><div class="whband"></div></div>`}
 /* 순서가 있는 척도(변 점수·통증·탈수)는 글자 휠로 */
@@ -1479,8 +1487,8 @@ const LPK={urine:["배뇨","배뇨"],stool:["배변","배변"],appetite:["식욕
 function lpOpen(id,k){const f=getDraft(id).f,[src,title]=LPK[k];S.wp={id,k,list:true,v:f[k]||""};let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
  $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(title)}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${esc(f[k]||"")}</b></div>${lwHtml(CARE_CHIPS[src],f[k]||"","cd|"+k,CARD_DESC[src])}
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="lpok">확인</button></div><div class="meta">위아래로 밀어서 가운데 줄에 맞추거나, 항목을 눌러요</div>`;m.classList.add("open");whBind($("#wpS"))}
-function lpApply(v){const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v||"";const b=document.querySelector(`[data-act=lpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.innerHTML=`${esc(f[W.k]||"선택")}<i>▾</i>`;b.classList.toggle("empty",!f[W.k])}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
-function wpApply(v){if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
+function lpApply(v){if(S.wp&&S.wp.pe)return peApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v||"";const b=document.querySelector(`[data-act=lpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.innerHTML=`${esc(f[W.k]||"선택")}<i>▾</i>`;b.classList.toggle("empty",!f[W.k])}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
+function wpApply(v){if(S.wp&&S.wp.pe)return peApply(v);if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
 function vitOpen(p,t){if(!vKinds(t).length)return false;return rowOpen(p,[t],t.due)}
 function rowOpen(p,tasks,x){const vt=tasks.filter(t=>vKinds(t).length).map(t=>({tid:t.id,ks:vKinds(t)})),ks=[...new Set(vt.flatMap(a=>a.ks))];
  const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:true}));
@@ -2549,9 +2557,13 @@ function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=
 function soapChart(p){const s=p.soap||{},sec=(h,a)=>`${h}\n${a.length?a.map(x=>`- ${x}`).join("\n"):"-"}`;
  return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)})]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${sec("A)",splitItems(s.a,SOAP.A))}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
 function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다"}
+/* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
+function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>x!==z)}
 function oRow(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}`;
- if(r.o&&!r.lr)return `<div class="grp"><label>${lab}</label><div class="chips">${r.o.map(o=>{const on=r.m?soapList(pe[k]).includes(o):pe[k]===o;return `<button class="chip ${on?"sel":""}${r.d?" gd":""}" data-act="peopt" data-id="${id}" data-k="${k}" data-v="${esc(o)}" ${r.m?'data-m="1"':""}>${esc(o)}${r.d&&r.d[o]?`<small class="cd">${esc(r.d[o])}</small>`:""}</button>`}).join("")}</div></div>`;
- const ctl=(key,side)=>r.o?`<select class="in" data-pe="${key}" data-id="${id}"><option value="">${side}</option>${r.o.map(o=>`<option ${pe[key]===o?"selected":""}>${esc(o)}</option>`).join("")}</select>`
+ const pick=(key,side)=>{const v=pe[key]||"";return `<button type="button" class="in wbtn sel${v?"":" empty"}${peAbnV(c,r,v)?" out":""}" data-act="peopen" data-id="${id}" data-q="${key}" data-k="${k}"><span>${esc(v||(side?side:r.m?"선택 (여러 개)":"선택"))}</span><i>▾</i></button>`};
+ if(r.o&&!r.lr)return `<div class="prow"><label>${lab}</label>${pick(k,"")}</div>`;
+ const numw=key=>PEW[k]&&!r.o&&r.n!==undefined;
+ const ctl=(key,side)=>r.o?pick(key,side):numw(key)?`<button type="button" class="in wbtn${pe[key]?"":" empty"}" data-act="pewh" data-id="${id}" data-q="${key}" data-k="${k}">${esc(pe[key]||side||"눌러서 선택")}</button>`
   :`<input class="in" ${r.n!==undefined?'type="number" step="any" inputmode="decimal"':'type="text"'} ${r.dl?'list="dl-us"':""} data-pe="${key}" data-id="${id}" value="${esc(pe[key]||"")}" placeholder="${esc(side||r.ph||"")}">`;
  if(r.lr){const sd=r.s||c.s;return `<div class="prow"><label>${lab}<small>${sd[0]} / ${sd[1]}</small></label><div class="g2">${ctl(k+"_a",sd[0])}${ctl(k+"_b",sd[1])}</div></div>`}
  return `<div class="prow"><label>${lab}</label>${ctl(k,"")}</div>`}
@@ -2594,6 +2606,21 @@ function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",mode=S.
  <svg class="dsvg" viewBox="0 0 ${W} 340" role="group" aria-label="치아 차트"><text class="dlb" x="${CX}" y="10" text-anchor="middle">위턱 · 우측(R) ◀ ▶ 좌측(L)</text><text class="dlb" x="${CX}" y="338" text-anchor="middle">아래턱</text><line class="dml" x1="${CX}" y1="${UY-6}" x2="${CX}" y2="${LY+6}"/>${g}</svg></div>`}
 
 /* 탭마다 이상 소견 개수 (NRF·정상값과 다른 선택, 종괴·병변 같은 글 입력) */
+const peRow=k=>{for(const c of OSC){const r=c.r.find(r=>r.k===k);if(r)return [c,r]}return []};
+function peSheet(){let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
+const peDef=(p,k)=>({wt:+p.bw||5,bt:38.5,bp:130,hr:p.species==="cat"?180:110,rr:24,iop:18,schir:18,vhs:p.species==="cat"?8:9.7,vlas:1.8,sg:1.03})[k];
+function peWh(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},cur=pe[q]!==undefined&&pe[q]!==""&&!isNaN(+pe[q])?+pe[q]:peDef(p,k);
+ S.wp={pe:1,num:1,id,q,k,v:cur};const m=peSheet(),ref=typeof r.n==="function"?r.n(p):r.n;
+ $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${q.endsWith("_a")||q.endsWith("_b")?` · ${esc((r.s||c.s||["",""])[q.endsWith("_a")?0:1])}`:""}${ref?`<small class="meta" style="display:block;font-weight:500">기준 ${esc(ref)}</small>`:""}</b><b id="wpVal" style="font-size:22px;color:#0f766e">${whFmt("pe_"+k,cur)}</b></div>${whHtml("pe_"+k,cur,"card")}
+ <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div><div class="meta">위아래로 밀어서 맞추고, 숫자를 누르면 그 값으로 가요</div>`;m.classList.add("open");whBind($("#wpS"))}
+function peOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},cur=pe[q]||"",side=q.endsWith("_a")?(r.s||c.s)[0]:q.endsWith("_b")?(r.s||c.s)[1]:"";const m=peSheet(),z=(c.z||{})[k];
+ const head=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${side?" · "+esc(side):""}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${r.m?"":esc(cur)}</b></div>`;
+ if(r.m){S.wp={pe:1,multi:1,id,q,k,sel:soapList(cur),z};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${peMl()}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="pemok">확인</button></div><div class="meta">여러 개 고를 수 있어요${z!==undefined?` · ${esc(z)}를 고르면 나머지는 빠져요`:""}</div>`}
+ else{S.wp={pe:1,list:1,id,q,k,v:cur};const dm={};r.o.forEach(o=>{dm[o]=r.d&&r.d[o]||(o===z?"정상":"")});$("#wpS").innerHTML=head+lwHtml(r.o.map(String),cur,"cd|pe",dm)+`<div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="lpok">확인</button></div><div class="meta">위아래로 밀어서 가운데 줄에 맞추거나, 항목을 눌러요</div>`}
+ m.classList.add("open");whBind($("#wpS"))}
+function peMl(){const W=S.wp,[c,r]=peRow(W.k);return r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o];return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
+function peApply(v){const W=S.wp;if(!W)return;const p=find("checkup",W.id);$("#wpM").classList.remove("open");if(!p)return;p.pe=p.pe||{};
+ const val=W.num?(v===""?"":whFmt("pe_"+W.k,v)):String(v||"");if(val)p.pe[W.q]=val;else delete p.pe[W.q];S.wp=null;render();save("checkup")}
 function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>x!==z[r.k]))n++}
@@ -2973,7 +3000,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const n=v.replace(/\D/g,"");if(n&&n.length!==4){toast("문진번호는 4자리 숫자예요");return}
   if(!n){delete p.mjNo;delete p.mjAt;save(r);render();toast("문진번호를 지웠어요");return}
   if(n===p.mjNo&&p.mjAt)return;p.mjNo=n;delete p.mjAt;save(r);render();mjAttach(p,r,true)},
- wpopen:()=>wpOpen(id,d.k),lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
+ wpopen:()=>wpOpen(id,d.k),peopen:()=>peOpen(id,d.q,d.k),pewh:()=>peWh(id,d.q,d.k),
+ pemt:()=>{const W=S.wp;if(!W||!W.multi)return;const v=d.v,i=W.sel.indexOf(v);if(i>=0)W.sel.splice(i,1);else{if(W.z!==undefined)W.sel=v===W.z?[]:W.sel.filter(x=>x!==W.z);W.sel.push(v)}$("#pml").innerHTML=peMl()},
+ pemok:()=>{const W=S.wp;if(W&&W.multi)peApply(W.sel.join(", "))},lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
  drpick:()=>{const f=getDraft(id).f;f[d.k]=f[d.k]===d.v?"":d.v;document.querySelectorAll(`#drc-${d.k}-${id} button`).forEach(b=>b.classList.toggle("on",b.dataset.v===f[d.k]));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  cuff:()=>{const f=getDraft(id).f;f.cuff=f.cuff===d.v?"":d.v;document.querySelectorAll(`#cuff-${id} .chip`).forEach(b=>b.classList.toggle("sel",b.dataset.v===f.cuff));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  devopen:()=>{$("#dv").classList.add("open");devLoad()},devclose:()=>$("#dv").classList.remove("open"),
