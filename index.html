@@ -586,7 +586,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 12:15</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 12:30</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -2779,8 +2779,9 @@ function kcl(n,bw,k){
  if(k>=6.5)return h+`• 고칼륨혈증(중증): KCl·칼륨 함유 수액 즉시 중단\n• 심전도(ECG) 즉시 확인\n• 10% 글루콘산칼슘 0.5~1.5 mL/kg (${(bw*.5).toFixed(1)}~${(bw*1.5).toFixed(1)} mL)을 ECG 보며 10~20분 천천히 IV\n• 레귤러 인슐린 0.25~0.5 U/kg (${(bw*.25).toFixed(1)}~${(bw*.5).toFixed(1)} U) IV + 덱스트로스 2 g/U 병용, 혈당 모니터링\n• 요도 폐쇄·핍뇨·부신피질기능저하 등 원인 확인\n• 1~2시간 후 K+ 재측정`;
  if(k>5.5)return h+`• 경도~중등도 고칼륨혈증: KCl 보충 금지\n• 칼륨 없는 0.9% NaCl로 수액 진행, 원인 교정\n• ECG 확인, 2~4시간 후 K+ 재측정`;
  if(k>5)return h+`• 정상 상한: KCl 추가 불필요, 기존 수액 유지\n• 변동 시 재측정`;
- const c=k<2?80:k<2.5?60:k<3?40:k<3.5?28:20,mx=.5*bw;
- return h+`• 저칼륨혈증 단계별 첨가 농도: ${c} mEq/L\n• 수액 1 L당 KCl ${c} mEq (2 mEq/mL KCl ${(c/2).toFixed(1)} mL)\n• 수액 500 mL당 KCl ${(c/2).toFixed(0)} mEq (${(c/4).toFixed(2)} mL)\n• 최대 칼륨 투여 속도: 0.5 mEq/kg/h = ${mx.toFixed(1)} mEq/h\n• 이 농도에서 수액 최대 속도: ${(mx/c*1000).toFixed(0)} mL/h 이하\n• 기존 수액(LRS 등)의 칼륨(약 4~5 mEq/L)도 총량에 포함해 계산\n• KCl은 반드시 희석해 투여, 볼루스 금지\n• 저마그네슘혈증이 있으면 교정이 안 되므로 Mg 확인\n• 신부전·요폐색·핍뇨 환자는 주의\n• 4~6시간 후 K+ 재측정`}
+ const c=k<2?80:k<2.5?60:k<3?40:k<3.5?28:20,mx=.5*bw,mt=bw*60/24,rmax=mx/c*1000,rate=Math.min(mt,rmax),bag=bw<5?250:500;
+ const go=`👉 실전: 0.9% 생리식염수 ${bag} mL 백에 KCl(2 mEq/mL) ${(c*bag/1000/2).toFixed(1)} mL 넣고 섞어서 → 시간당 ${rate.toFixed(1)} mL${rate<mt?" (칼륨 최대 속도 때문에 유지 속도보다 느리게)":" (유지 속도)"}\n   · 이 속도면 칼륨이 시간당 ${(rate*c/1000).toFixed(2)} mEq 들어가요 (이 체중 최대 ${mx.toFixed(1)} mEq/h)\n   · 백에 "KCl ${c} mEq/L" 라벨 붙이기 · 흔들어 섞기 (KCl은 가라앉음)\n`;
+ return h+go+`• 저칼륨혈증 단계별 첨가 농도: ${c} mEq/L\n• 수액 1 L당 KCl ${c} mEq (2 mEq/mL KCl ${(c/2).toFixed(1)} mL)\n• 수액 500 mL당 KCl ${(c/2).toFixed(0)} mEq (${(c/4).toFixed(2)} mL)\n• 최대 칼륨 투여 속도: 0.5 mEq/kg/h = ${mx.toFixed(1)} mEq/h\n• 이 농도에서 수액 최대 속도: ${(mx/c*1000).toFixed(0)} mL/h 이하\n• 기존 수액(LRS 등)의 칼륨(약 4~5 mEq/L)도 총량에 포함해 계산\n• KCl은 반드시 희석해 투여, 볼루스 금지\n• 저마그네슘혈증이 있으면 교정이 안 되므로 Mg 확인\n• 신부전·요폐색·핍뇨 환자는 주의\n• 4~6시간 후 K+ 재측정`}
 
 function lvd(n,bw,d){const v=d/Math.pow(bw,.294),lim=1.7*Math.pow(bw,.294);
  return `[LVIDDN 계산]\n• 환자: ${n} (${bw} kg)\n• LVIDd ${d} cm\n• LVIDDN = LVIDd ÷ BW^0.294 = ${v.toFixed(2)}\n• 기준 1.7: ${v>1.7?"> 1.7 (좌심실 확장, 기준 초과)":"< 1.7 (정상)"}\n• 이 체중에서 LVIDDN 1.7에 해당하는 LVIDd: ${lim.toFixed(2)} cm`}
@@ -3078,8 +3079,14 @@ const CALCS=[
  form:()=>`<div class="meta">고나트륨: 자유수 결핍 = 0.6 × 체중 × (측정 Na ÷ 목표 Na − 1) · 저·고나트륨 모두 시간당 0.5 mEq/L (하루 10~12) 넘게 바꾸지 않기</div><div class="g2">${cin("na_m","측정 Na","","mEq/L")}${cin("na_t","목표 Na",csp()==="cat"?155:145,"mEq/L")}</div>`,
  res:()=>{const bw=cbw();if(!bw)return NB;const m=cn("na_m"),t=cn("na_t",csp()==="cat"?155:145);if(m<=0||t<=0)return null;const d=Math.abs(m-t),h=d/0.5,L=[];
   L.push(["바꿀 양",fm(d,1),"mEq/L",1],["최소 교정 시간",fm(h,0),"시간 (0.5 mEq/L/h)",1],["하루 최대 변화","10~12","mEq/L"]);
-  if(m>t){const fwd=0.6*bw*(m/t-1);L.push(["자유수 결핍",fm(fwd*1000,0),"mL",1],["그만큼을 나눠 줄 속도",fm(fwd*1000/Math.max(h,1),1),"mL/h (유지·손실량과 별도)"]);L.push("## 주의","4시간마다 Na 재측정 · 너무 빨리 내리면 뇌부종","탈수·쇼크가 먼저면 등장액으로 순환부터 회복")}
-  else if(m<t){L.push("## 주의","만성 저나트륨은 천천히 · 너무 빨리 올리면 삼투성 탈수초","4시간마다 Na 재측정")}
+  /* 실전 수액: 수액 1 L가 혈청 Na를 바꾸는 양 = (수액 Na − 혈청 Na) ÷ (체수분 + 1), 체수분 = 0.6 × 체중 → 시간당 0.5씩 바뀌는 속도 */
+  const tbw=0.6*bw,rt=na=>{const dl=(na-m)/(tbw+1);return dl===0?null:0.5/Math.abs(dl)*1000},mt=bw*60/24,row=(nm,na,bag)=>{const r=rt(na);if(!r)return;const dl=Math.abs((na-m)/(tbw+1)),atM=dl*mt/1000;
+   L.push([`${nm} ${bag} mL 백`,fm(Math.min(r,mt),1),r>=mt?`mL/h (유지 속도) → Na 시간당 약 ${fm(atM,2)} ${na<m?"↓":"↑"} · 안전 범위`:`mL/h 이하로 → 이 속도면 시간당 0.5 ${na<m?"↓":"↑"} (더 빠르면 위험)`,r<mt])};
+  if(m>t){const fwd=0.6*bw*(m/t-1);L.push(["자유수 결핍",fm(fwd*1000,0),"mL",1]);
+   L.push("## 👉 실전: 아래 중 한 가지 수액을 이 속도로 · 지속 손실(구토·설사·다뇨)은 따로 더하기");row("5% 포도당(D5W)",0,bw<5?250:500);row("0.45% 식염수",77,bw<5?250:500);row("LRS",130,500);
+   L.push("D5W는 순수 물처럼 작용 · 혈당 올라가면 0.45% 식염수로","탈수·쇼크가 있으면 먼저 0.9% 식염수나 LRS로 순환부터 회복 (Na가 환자보다 낮아 천천히 내려감)","## 주의","4시간마다 Na 재측정 · 너무 빨리 내리면 뇌부종")}
+  else if(m<t){L.push("## 👉 실전: 아래 중 한 가지 수액을 이 속도로");row("0.9% 생리식염수",154,500);row("LRS",130,500);
+   L.push("경련 같은 신경 증상이 있는 급성 저나트륨만 3% 식염수 고려 (수의사 판단)","## 주의","만성 저나트륨은 천천히 · 너무 빨리 올리면 삼투성 탈수초","4시간마다 Na 재측정")}
   return L}},
 {k:"emg",t:"🆘 응급약",title:"응급약 용량",
  form:()=>`<div class="meta">체중을 넣으면 바로 계산돼요 · 마취 기록지 응급약 표와 같은 값</div>`,
