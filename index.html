@@ -536,6 +536,8 @@ body:has(.ckcopy) #toast{bottom:150px}
 .guide{border:1.5px solid #b2ddff;background:#f5faff;border-radius:14px;padding:11px 14px;margin:0 0 10px;font-size:13.5px}.guide ol{margin:6px 0 8px 18px;padding:0;display:grid;gap:3px}.guide button{border:0;background:#175cd3;color:#fff;border-radius:10px;height:36px;padding:0 14px;font:inherit;font-weight:800;cursor:pointer}
 .scb{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0}.scb button{min-width:40px;height:40px;padding:0 10px;border:1.5px solid #d0d5dd;border-radius:10px;background:#fff;font:inherit;font-size:15px;font-weight:800;cursor:pointer}.scb button.on{background:#0f766e;border-color:#0f766e;color:#fff}
 .sxb{border:1px solid #d0d5dd;background:#fff;border-radius:99px;padding:1px 8px;font:inherit;font-size:12px;font-weight:700;color:#344054;cursor:pointer;margin-left:4px}.sxb.add{border-style:dashed;color:#98a2b3}
+.rxinfo{font-size:12.5px;border:1px solid #e4e7ec;border-radius:8px;padding:0 9px;background:#fcfcfd;color:#344054}.rxinfo>summary{cursor:pointer;padding:6px 0;font-weight:700;list-style:none}.rxinfo>summary b{color:#b42318}.rxinfo[open]{padding-bottom:6px;display:grid;gap:2px}
+.rxinfo .rxw{color:#b42318;font-weight:800;background:#fef3f2;border-radius:6px;padding:3px 6px}.rxinfo .rxc{color:#b42318;font-weight:700}.rxinfo .rxsrc{font-size:11px;color:#98a2b3;margin-top:2px}.rxinfo>summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -568,7 +570,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:30</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -750,7 +752,7 @@ const ASTG={
  ckd:["CKD (IRIS)",[["Early CKD r/o (IRIS Stage 1)","CREA 정상 범위 · SDMA <18 · 요농축 저하·단백뇨 등"],["CKD IRIS Stage 2","CREA 개 1.4~2.8 · 고양이 1.6~2.8 · SDMA 18~35"],["CKD IRIS Stage 3","CREA 2.9~5.0 · SDMA 36~54 · 전신 증상 가능"],["CKD IRIS Stage 4","CREA >5.0 · SDMA >54 · 요독증 위험"]]],
  mpl:["슬개골 탈구 (MPL)",[["MPL Grade 1","손으로 밀면 빠지고 놓으면 제자리"],["MPL Grade 2","굽히면 저절로 빠지고 펴면 돌아옴"],["MPL Grade 3","늘 빠져 있음 · 손으로 넣을 수 있음"],["MPL Grade 4","늘 빠져 있고 손으로도 안 들어감"]]],
  tc:["기관 허탈",[["Tracheal collapse Grade 1","내강 약 25% 감소"],["Tracheal collapse Grade 2","내강 약 50% 감소"],["Tracheal collapse Grade 3","내강 약 75% 감소"],["Tracheal collapse Grade 4","내강 90% 이상 감소 · 막이 연골에 닿음"]]],
- ob:["체형 (BCS)",[["Underweight","BCS 1~3/9 · 갈비뼈·척추 쉽게 보임"],["Overweight","BCS 6~7/9 · 갈비뼈 만지기 어려움"],["Obesity / Weight management indicated","BCS 8~9/9 · 체중 관리 필요"]]]};
+ ob:["체형 (BCS)",[["Ideal body condition (BCS 4-5/9)","정상 · 갈비뼈 쉽게 만져지고 허리 보임"],["Underweight","BCS 1~3/9 · 갈비뼈·척추 쉽게 보임"],["Overweight","BCS 6~7/9 · 갈비뼈 만지기 어려움"],["Obesity / Weight management indicated","BCS 8~9/9 · 체중 관리 필요"]]]};
 const stOf=v=>Object.keys(ASTG).find(k=>ASTG[k][1].some(o=>o[0]===v));
 /* A·P: 차트는 영어 그대로, 묶음 이름만 한글 · 계통별(A) / 할 일 종류별(P) */
 /* 순서: 검진 흐름(체형 → 머리 → 가슴 → 배 → 관절) · 묶음 안은 단계 칩 먼저, 흔한 것 → 드문 것 */
@@ -852,7 +854,7 @@ const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["0","1","2"];
 const OSC=[
 {t:"PE",n:"PE",r:[{...nm("wt","Body weight","kg"),hd:"일반 · 체형"},{...op("wtc","Weight change (vs last visit)",["stable","gain >5%","loss >5%","loss >10%"]),d:{"stable":"지난 방문과 비슷","gain >5%":"5% 이상 증가","loss >5%":"5% 이상 감소 · 원인 확인","loss >10%":"10% 이상 감소 · 정밀검사 권장"}},
 {...op("mcs","MCS (muscle condition)",["NRF","mild loss","moderate loss","severe loss"]),d:{"NRF":"척추·견갑·두개·장골 근육 정상","mild loss":"경도 소실","moderate loss":"중등도 소실","severe loss":"심한 소실 · 근감소/악액질"}},
-{...op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),hd:"의식 · 순환"},op("mm","Mucous membrane",["pink","pale","yellowish","hyperemic","dry / tacky","cyanotic"]),op("turg","Skin turgor",["NRF","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),{...nm("bt","Body temp °C","37.5~39.5"),hd:"바이탈"},nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{hd:"심장 · 호흡",...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
+{...op("ment","Mentation",["BAR","QAR","aggressive","depressed","anxious/fearful"]),hd:"의식 · 순환"},op("mm","Mucous membrane",["pink","pale","yellowish","hyperemic","dry / tacky","cyanotic"]),op("turg","Skin turgor",["NRF","<5%",">5%",">10%"]),op("crt","CRT",["<1.5sec",">1.5sec"]),{...op("bcs","BCS",[1,2,3,4,5,6,7,8,9].map(i=>i+"/9")),d:{"1/9":"매우 마름","2/9":"마름","3/9":"약간 마름","4/9":"이상적 (정상)","5/9":"이상적 (정상)","6/9":"약간 과체중","7/9":"과체중","8/9":"비만","9/9":"고도 비만"}},{...nm("bt","Body temp °C","37.5~39.5"),hd:"바이탈"},nm("bp","Blood pressure sys","<150"),nm("hr","Heart rate",""),nm("rr","Respiratory rate","<30"),{hd:"심장 · 호흡",...op("mur","Heart murmur (grade)",["No murmur","Grade I/VI","Grade II/VI","Grade III/VI","Grade IV/VI","Grade V/VI","Grade VI/VI"]),d:{"No murmur":"심잡음 없음","Grade I/VI":"아주 약함 · 조용한 곳에서 한참 집중해야 들림","Grade II/VI":"약하지만 청진기를 대면 바로 들림","Grade III/VI":"중간 크기 · 바로 뚜렷하게 들림 · thrill 없음","Grade IV/VI":"크게 들림 · 넓게 방사 · thrill 없음","Grade V/VI":"매우 큼 · 촉진되는 thrill · 청진기 필요","Grade VI/VI":"청진기를 떼도 들림 · thrill 있음"}},
 op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 {...op("pulse","Femoral pulse",["strong & synchronous","weak","bounding","pulse deficit"]),d:{"strong & synchronous":"강하고 심박과 일치","weak":"약함 · 저혈량·심박출 저하","bounding":"튀는 맥 · PDA·빈혈·발열","pulse deficit":"심박보다 맥이 적음 · 부정맥"}},
 {...op("lung","Lung sounds",["Clear","Harsh","Crackles","Wheezes","Decreased / muffled","Referred upper airway sound"],1),d:{"Clear":"정상 폐음","Harsh":"거칠고 커진 호흡음 · 기관지염·부종 의심","Crackles":"끊기는 '틱틱' 소리 · 폐부종·폐렴·섬유화","Wheezes":"높은 '쉭쉭' 소리 · 기도 협착·기관지 수축","Decreased / muffled":"소리 감소 · 흉수·기흉·종괴 의심","Referred upper airway sound":"상부기도 소리가 전달됨 · 청진 위치 확인"}},
@@ -1302,6 +1304,39 @@ function fxCfgCollect(){const g=(r,k)=>(r.querySelector(`[data-fc=${k}]`)||{}).v
 const RX_DEF=[{n:"세파졸린",d:22,c:100,f:"BID",r:"IV",i:0},{n:"파모티딘",d:1,c:10,f:"BID",r:"IV",i:0},{n:"트라마돌",d:2,c:50,f:"BID",r:"IV",i:0},{n:"아목시실린·클라불란산",d:20,c:0,f:"BID",r:"IV",i:0},{n:"세포탁심",d:30,c:100,f:"BID",r:"IV",i:0},{n:"메트로니다졸",d:15,c:5,f:"BID",r:"IV",i:60},{n:"메토클로프라마이드",d:2,c:5,f:"CRI",r:"IV",i:0},{n:"암피실린",d:22,c:100,f:"BID",r:"IV",i:0},{n:"멜록시캄",d:0.1,c:5,f:"SID",r:"SC",i:0},{n:"세레니아(마로피탄트)",d:1,c:10,f:"SID",r:"SC",i:0},{n:"온단세트론",d:0.5,c:2,f:"BID",r:"IV",i:0},{n:"엔로플록사신",d:5,c:50,f:"BID",r:"IV",i:0},{n:"부토르파놀",d:0.2,c:10,f:"BID",r:"IV",i:0},{n:"덱사메타손",d:0.1,c:5,f:"SID",r:"IV",i:0},{n:"PDS(프레드니솔론)",d:1,c:0,f:"SID",r:"IV",i:0},{n:"비타민 K1",d:2.5,c:10,f:"BID",r:"SC",i:0}];
 /* 참고 용량 범위 (강아지 기준 일반 범위 · 병원 기준은 ⚙ 약물 설정·수액 기본값에서 고침) */
 const RX_RG={"세파졸린":"20–30 mg/kg q8h (수술 예방 22mg/kg, 90분마다 재투여)","파모티딘":"0.5–1 mg/kg q12h · 천천히 IV","트라마돌":"2–5 mg/kg q8–12h · 고양이 1–2 q12h","아목시실린·클라불란산":"12.5–25 mg/kg q12h (IV 20mg/kg q8h)","세포탁심":"20–40 mg/kg q8h","메트로니다졸":"10–15 mg/kg q12h · 30–60분 주입 · 하루 60mg/kg 넘으면 신경독성","메토클로프라마이드":"1–2 mg/kg/일 CRI (볼러스 0.2–0.5 q8h)","암피실린":"20–30 mg/kg q6–8h","멜록시캄":"0.1 mg/kg q24h (첫날 0.2) · 고양이 0.3 1회 · 탈수·신부전 금기","세레니아(마로피탄트)":"1 mg/kg q24h · 최대 5일","온단세트론":"0.1–1 mg/kg q8–12h","엔로플록사신":"5–20 mg/kg q24h · 고양이 5 이하(망막 독성) · IV는 희석해 천천히","부토르파놀":"0.1–0.4 mg/kg q1–4h (진통 지속 짧음)","덱사메타손":"0.05–0.2 mg/kg (소염) · 면역억제는 더 높음","PDS(프레드니솔론)":"0.5–1 mg/kg q24h 소염 · 2 mg/kg/일 면역억제","비타민 K1":"2.5–5 mg/kg/일 q8–12h 나눠 SC · IV 금지(아나필락시스)","푸로세마이드":"0.1–1 mg/kg/h","도부타민":"2–20 mcg/kg/min (보통 5–10) · 고양이 1–5 (경련 주의)","도파민":"2–10 mcg/kg/min (10 넘으면 혈관수축)","니트로프루시드":"0.5–5 mcg/kg/min · 빛 차단 · 혈압 계속 확인"};
+/* 💊 약 정보: 분류 · 주의 · 고양이 · 이 환축 기준 경고(병용 금기·병명·종) · 출처 — 열린 약 패널 안에서만 보여 레이아웃은 그대로 */
+const RX_SRC="Plumb's Veterinary Drug Handbook · BSAVA Small Animal Formulary";
+const RX_INFO={
+ "세파졸린":{c:"1세대 세팔로스포린",k:["천천히 IV (빠르면 구토·저혈압)","신부전이면 간격 늘리기"]},
+ "파모티딘":{c:"H2 차단제 (위산 억제)",k:["천천히 IV · 빠르면 부정맥 보고","신부전이면 감량"],cat:"고양이 빠른 IV 시 용혈 보고"},
+ "트라마돌":{c:"오피오이드성 진통제",k:["세로토닌 약(SSRI·삼환계 등)과 병용 시 세로토닌 증후군 주의","간·신부전이면 감량"],cat:"고양이는 효과 좋지만 동공 확대·흥분 가능"},
+ "아목시실린·클라불란산":{c:"페니실린 + β-락탐 분해효소 억제제",k:["페니실린 알레르기 금기","설사·구토 흔함"]},
+ "세포탁심":{c:"3세대 세팔로스포린",k:["신부전이면 간격 늘리기"]},
+ "메트로니다졸":{c:"니트로이미다졸 (혐기균·원충)",k:["신경독성(운동실조·안진·경련): 고용량·장기·간질환","간질환이면 감량"],cat:"고양이 장기 사용 시 신경 증상 주의"},
+ "메토클로프라마이드":{c:"도파민 차단 · 위장 운동 촉진",k:["장폐색·천공 의심이면 금기","경련 질환 주의"],dx:/폐색|이물|천공|FB/i,dxw:"병명에 폐색·이물 → 장운동 촉진제 금기"},
+ "암피실린":{c:"아미노페니실린",k:["페니실린 알레르기 금기"]},
+ "멜록시캄":{c:"NSAID (COX-2 선택)",k:["스테로이드·다른 NSAID와 병용 금기 (바꿀 땐 휴약)","탈수·저혈압·신부전·위장 출혈이면 금기","먹지 않을 땐 주의"],cat:"고양이: 1회 0.2~0.3 후 장기는 0.05 이하로 신중",nsaid:1,dx:/신부전|CKD|AKI|탈수|궤양|출혈|저혈압|쇼크/i,dxw:"병명에 신장·탈수·출혈 관련 → NSAID 금기 확인"},
+ "세레니아(마로피탄트)":{c:"NK1 차단 제토제",k:["SC 주사 시 통증 (냉장 보관하면 덜함)","장폐색이면 구토를 가릴 수 있어 원인 먼저 확인"]},
+ "온단세트론":{c:"5-HT3 차단 제토제",k:["QT 연장 약과 병용 주의","트라마돌 진통 효과를 줄일 수 있음"]},
+ "엔로플록사신":{c:"플루오로퀴놀론",k:["성장기 어린 개 연골 손상","경련 질환 주의","IV는 희석해 천천히"],cat:"고양이 5 mg/kg/일 초과 시 망막 변성(실명)",catMax:5},
+ "부토르파놀":{c:"부분 작용 오피오이드",k:["진통 지속 짧음 (1~2시간)","순수 오피오이드(메타돈 등) 효과를 줄일 수 있음"]},
+ "덱사메타손":{c:"글루코코르티코이드",k:["NSAID와 병용 금기 (위장 궤양·천공)","당뇨·감염 악화 가능","프레드니솔론보다 약 7~8배 강함"],ster:1},
+ "PDS(프레드니솔론)":{c:"글루코코르티코이드",k:["NSAID와 병용 금기","오래 썼으면 갑자기 끊지 말고 줄여 가기"],cat:"고양이는 프레드니솔론으로 (프레드니손은 흡수 낮음)",ster:1},
+ "비타민 K1":{c:"비타민 K (응고인자 합성)",k:["IV 금지 (아나필락시스)","SC는 여러 곳에 나눠, PO는 지방 있는 음식과"]},
+ "푸로세마이드":{c:"루프 이뇨제",k:["칼륨·탈수·신수치 확인","탈수 상태면 주의"]},
+ "도부타민":{c:"β1 작용 강심제",k:["빈맥·부정맥이면 감량"],cat:"고양이 고용량에서 경련"},
+ "도파민":{c:"카테콜아민 (용량별 작용)",k:["고용량은 혈관수축","혈관 밖으로 새면 조직 괴사"]},
+ "니트로프루시드":{c:"혈관 확장제",k:["빛 차단","고용량·장시간이면 시안화물 독성","혈압 계속 확인"]}};
+const isNsaid=n=>/멜록시캄|카프로펜|로베나콕스|피로콕시브|피로콕시|NSAID/i.test(n||""),isSter=n=>/덱사|프레드니|PDS|스테로이드|메틸프레드/i.test(n||"");
+function rxInfoHtml(p,cur,dose,fq){const day=(+dose||0)*({SID:1,BID:2,TID:3,QID:4}[fq]||1);const I=RX_INFO[cur.n];if(!I&&!cur.n)return"";const cat=p&&p.species==="cat",ts=p?tasksOf(p).filter(t=>!t.off).map(t=>t.name||""):[],dx=String((p&&p.dx)||"")+" "+((p&&p.alerts)||[]).join(" "),W=[];
+ if(I){if((I.nsaid||isNsaid(cur.n))&&ts.some(isSter))W.push("지금 처치표에 스테로이드가 있어요 → NSAID 병용 금기");
+  if((I.ster||isSter(cur.n))&&ts.some(isNsaid))W.push("지금 처치표에 NSAID가 있어요 → 스테로이드 병용 금기");
+  if(I.nsaid&&ts.some(n=>isNsaid(n)&&!n.includes(cur.n)))W.push("다른 NSAID가 이미 걸려 있어요 → 중복 금기");
+  if(I.dx&&I.dx.test(dx))W.push(I.dxw);
+  if(cat&&I.catMax&&day>I.catMax)W.push(`고양이 하루 최대 ${I.catMax} mg/kg · 지금 하루 ${+day.toFixed(2)} mg/kg`)}
+ if(!I&&!W.length)return"";
+ return `<details class="rxinfo"${W.length?" open":""}><summary>ℹ 약 정보${I?` · ${esc(I.c)}`:""}${W.length?` <b>⚠ 이 환축 ${W.length}</b>`:""}</summary>
+ ${W.map(w=>`<div class="rxw">⚠ ${esc(w)}</div>`).join("")}${I?I.k.map(k=>`<div>• ${esc(k)}</div>`).join(""):""}${I&&I.cat?`<div class="${cat?"rxc":""}">🐱 ${esc(I.cat)}</div>`:""}<div class="rxsrc">출처: ${RX_SRC} · 병원 프로토콜이 우선</div></details>`}
 const rgOf=x=>x&&(x.rg!=null&&x.rg!==""?x.rg:RX_RG[x.n]||"");
 function rgOut(rg,v){const m=String(rg||"").match(/([\d.]+)\s*[–-]\s*([\d.]+)/);if(!m||!(num(v)>0))return false;const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo;return num(v)<lo*0.999||num(v)>hi*1.001}
 const RX_FQ={SID:24,BID:12,TID:8,"1회":0,CRI:24};
@@ -1323,7 +1358,7 @@ function rxCard(x,k,bw,g,p){const r=rxCalc(x,bw),on=S.rx.k===k&&S.rx.g===g,got=p
 function rxPanel(p,bw){const L=rxCfg().list,s=S.rx,cur={...(s.k!=null?L[s.k]:s.ex),d:s.d,c:s.c,f:s.f,i:s.i},cr=rxCalc(cur,bw),rate=cr&&num(s.i)&&s.f!=="CRI"?Math.round(cr.ml/(num(s.i)/60)*10)/10:null;
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:15px">${esc(cur.n)} ${cur.r==="SC"||cur.r==="IM"||cur.r==="PO"?rtBadge(" "+cur.r+" "):`<span class="meta">${esc(cur.r||"IV")}</span>`}</b><button type="button" class="btn-xs" data-act="rxcancel">닫기</button></div>
   <div class="rxbig" id="rxRes">${cr?(s.f==="CRI"?`${cr.mlh} <small>mL/h · 하루 ${cr.ml}mL</small>`:`${cr.ml} <small>mL</small>${rate?`<i class="tinf" style="text-align:left">⏱ ${rate}mL/h로 ${s.i}분</i>`:""}`):`<small>${bw?"농도를 넣어 주세요":"체중을 넣어 주세요"}</small>`}</div>
-  ${rgOf(cur)?`<div class="rgbox${rgOut(rgOf(cur),s.d)?" out":""}">📏 참고 범위 <b>${esc(rgOf(cur))}</b>${rgOut(rgOf(cur),s.d)?` · ⚠ 지금 ${esc(s.d)} 은(는) 범위 밖`:""}</div>`:""}
+  ${rgOf(cur)?`<div class="rgbox${rgOut(rgOf(cur),s.d)?" out":""}">📏 참고 범위 <b>${esc(rgOf(cur))}</b>${rgOut(rgOf(cur),s.d)?` · ⚠ 지금 ${esc(s.d)} 은(는) 범위 밖`:""}</div>`:""}${rxInfoHtml(p,cur,s.d,s.f)}
   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="meta">용량</span><input class="in rxi" id="rxD" inputmode="decimal" style="width:64px;height:34px" value="${esc(s.d)}"><span class="meta">mg/kg${s.f==="CRI"?"/일":""}</span><span class="meta" style="margin-left:6px">농도</span><input class="in rxi" id="rxC" inputmode="decimal" style="width:64px;height:34px" value="${esc(s.c)}"><span class="meta">mg/mL</span></div>
   <div class="sg">${Object.keys(RX_FQ).map(f=>`<button type="button" class="${s.f===f?"on":""}" data-act="rxfq" data-v="${f}">${f}</button>`).join("")}</div>
   ${s.f==="CRI"?"":`<div class="sg">${[0,30,60].map(m=>`<button type="button" class="${num(s.i)===m?"on":""}" data-act="rxinf" data-v="${m}">${m?m+"분 주입":"바로 주사"}</button>`).join("")}</div>`}
@@ -2797,7 +2832,7 @@ function aSug(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if
  const g=Math.max(+pe.calc||0,+pe.ging||0);if(g)add("Periodontal disease Grade "+g,`치석 ${pe.calc||"-"} · 치은 ${pe.ging||"-"}`);
  if(pe.forl)add("Tooth resorption (FORL)","FORL 기록");if(pe.tfx)add("Fractured tooth","치아 파절 기록");if(pe.rdec)add("Retained deciduous teeth","유치 잔존 기록");
  const ml=Math.max(...[pe.mpl_a,pe.mpl_b].map(v=>+(String(v||"").match(/G(\d)/)||[])[1]||0));if(ml)add("MPL Grade "+ml,"슬개골 검사");
- const b=+(String(pe.bcs||"").match(/^(\d)/)||[])[1]||0;if(b&&b<=3)add("Underweight",`BCS ${b}/9`);else if(b>=8)add("Obesity / Weight management indicated",`BCS ${b}/9`);else if(b>=6)add("Overweight",`BCS ${b}/9`);
+ const b=+(String(pe.bcs||"").match(/^(\d)/)||[])[1]||0;if(b===4||b===5)add("Ideal body condition (BCS 4-5/9)",`BCS ${b}/9`);else if(b&&b<=3)add("Underweight",`BCS ${b}/9`);else if(b>=8)add("Obesity / Weight management indicated",`BCS ${b}/9`);else if(b>=6)add("Overweight",`BCS ${b}/9`);
  if(has("mcs",/loss/))add("Muscle loss (sarcopenia)",pe.mcs);
  if(/\+/.test(both("er")+both("di")+both("ed")))add("Otitis externa r/o","귀 발적·분비물");
  if(has("skin",/erythema|papule|pustule|crust|excoriation/)||/moderate|severe/.test(pe.prur||""))add("Dermatitis / Pyoderma r/o","피부 소견");
