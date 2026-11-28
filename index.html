@@ -565,7 +565,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 08:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 08:55</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1089,7 +1089,7 @@ function ingest(n,v,enrich){
  S.live=S.live||{};S.cached=S.cached||{};const fc=S.cached[n];S.cached[n]=false;S.live[n]=true;
  /* 서버 열쇠(key)와 카드 id가 다른 옛 데이터(배열 저장 등)도 지울 수 있게 열쇠를 기억 */
  const ent=!v?[]:Array.isArray(v)?v.map((x,k)=>[String(k),x]):Object.entries(v),sk=SK[n]={};
- const incoming=[],iseen=new Map();ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;const i=clone(enrich?{...x,category:cat(x)}:x);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
+ const incoming=[],iseen=new Map(),ghost=[];ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;if((n==="checkup"||n==="care")&&!x.name&&!x.chartNo){ghost.push(x.id||k);return}const i=clone(enrich?{...x,category:cat(x)}:x);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
  const loc=new Map((fc?[]:getL(n)).map(p=>[p.id,p])),old=SO[n]||{},pd=PD[n]||(PD[n]=new Set()),out=[],seen=new Set();
  incoming.forEach(i=>{seen.add(i.id);if(pd.has(i.id))return;
   const l=loc.get(i.id),b=old[i.id];
@@ -1098,6 +1098,8 @@ function ingest(n,v,enrich){
  const gone=GONE[n]||(GONE[n]=new Set());Object.keys(old).forEach(id=>{if(!seen.has(id))gone.add(id)});
  loc.forEach((l,id)=>{if(!seen.has(id)&&!old[id]&&!gone.has(id))out.push(l)});
  pd.forEach(id=>{if(!seen.has(id))pd.delete(id)});
+ /* 지운 카드에 다른 기기가 늦게 고친 내용이 붙어 생긴 '이름 없는 조각'은 서버에서도 정리 */
+ if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;setL(n,out);cacheSave(n,incoming)}
 var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
 const save=r=>Promise.all((r==="lab_fluid"?[r,"care"]:[r]).map(sync));
@@ -1126,18 +1128,28 @@ async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
    const cur=await v.json(),ck=new Set((Array.isArray(cur)?cur:Object.values(cur||{})).filter(Boolean).map(lgK)),bk=new Set((base||[]).map(lgK)),lk=new Set((loc||[]).map(lgK));
    if([...lk].every(k=>bk.has(k)||ck.has(k))&&[...bk].every(k=>lk.has(k)||!ck.has(k)))return m}}
  throw new Error("logs conflict")}
+/* 검진 S·O·A·P 칩 글: 서버 최신값 + 내가 넣고 뺀 것만, ETag 조건부 저장(동시에 고치면 다시 읽어 합침) */
+async function soapWrite(key,id,x){const u=url(key+"/"+encodeURIComponent(id)+"/"+x.k),B=soapList(x.base),L=soapList(x.loc),add=L.filter(v=>!B.includes(v)),rm=B.filter(v=>!L.includes(v));
+ for(let i=0;i<6;i++){let g;if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}if(LGNOET)g=await fetch(u,{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);
+  const et=LGNOET?null:g.headers.get("ETag"),cur=soapList(String((await g.json())||"")),m=[...cur.filter(v=>!rm.includes(v)),...add.filter(v=>!cur.includes(v))].join(", "),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
+  const w=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(m)});if(w.ok)return m;if(w.status!==412)throw new Error("HTTP "+w.status);await new Promise(r=>setTimeout(r,80+Math.random()*200))}
+ throw new Error("soap conflict")}
 async function syncNow(n){
  const key=PK[n],cur=getL(n),old=SO[n]||(SO[n]={}),pd=PD[n]||(PD[n]=new Set()),ops=[],ids=new Set(cur.map(p=>p.id));
  pd.forEach(id=>{if(ids.has(id))pd.delete(id)});
  cur.forEach(p=>{const b=old[p.id],sent=clone(p);
   if(!b)ops.push({id:p.id,m:"PUT",body:sent,sent});
-  else if(sj(p)!==sj(b)){const body={};dfs(p,b,"",body);let lg=null;if("logs" in body){delete body.logs;lg={base:clone(b.logs)||[],loc:clone(p.logs)||[]}}ops.push({id:p.id,m:"PATCH",body,sent,lg})}});
+  else if(sj(p)!==sj(b)){if(GONE[n]&&GONE[n].has(p.id))return;const body={};dfs(p,b,"",body);let lg=null;if("logs" in body){delete body.logs;lg={base:clone(b.logs)||[],loc:clone(p.logs)||[]}}
+   /* 검진 S·O·A·P 글(칩 목록)은 두 사람이 같은 칸을 동시에 고쳐도 안 사라지게: 서버 최신값에 내가 넣고 뺀 것만 반영 */
+   const sm=Object.keys(body).filter(k=>/^soap\/[soap]$/.test(k)).map(k=>({k,base:String((b.soap||{})[k.slice(5)]||""),loc:String((p.soap||{})[k.slice(5)]||"")}));
+   ops.push({id:p.id,m:"PATCH",body,sent,lg,sm})}});
  Object.keys(old).forEach(id=>{if(!ids.has(id))pd.add(id)});
  pd.forEach(id=>ops.push({id,m:"DELETE"}));
  if(!ops.length)return;
  QT[key]=Date.now()+60000;let fail=false;LGCH=false;
  await Promise.all(ops.map(async o=>{try{
   const ks=skeys(n,o.id);
+  if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
   if(o.lg){const m=await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nl=lgMerge(m,o.lg.loc,lv.logs||[]);if(sj(nl)!==sj(lv.logs)){if(nl.length)lv.logs=nl;else delete lv.logs;LGCH=true}}}
   if(o.m!=="PATCH"||!o.lg||Object.keys(o.body).length){
