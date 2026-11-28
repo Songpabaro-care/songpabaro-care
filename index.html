@@ -253,7 +253,7 @@ button.gc{cursor:pointer}.gc small{font-size:9.5px;font-weight:700;margin-top:1p
 .stim .soon{color:#b42318;font-weight:800}.stim .late{color:#b42318;font-weight:900}.stim .ok{color:#0f766e;opacity:.8}
 .stimbig{font-size:18px;padding:10px 12px;border-radius:10px;background:#fff4ed;border:1.5px solid #f79009}.stimbig b{font-size:24px;color:#b42318}
 .tpk{display:grid;gap:4px}
-.tpw{height:196px;overflow-y:auto;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.tpw{height:148px;overflow-y:auto;border:1px solid #d0d5dd;border-radius:10px;background:#fff;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .tpd{position:sticky;top:0;z-index:1;background:#475467;color:#fff;font-size:11.5px;font-weight:800;padding:3px 10px}
 .tpr{display:grid;grid-template-columns:68px 1fr 1fr;gap:4px;align-items:center;padding:2px 6px;border-bottom:1px solid #f2f4f7}.tpr span{font-size:12px;color:#98a2b3;font-weight:700}
 .tpr.band{background:#f3fbf9}.tpr.band span{color:#0f766e}.tpr.past button{opacity:.45}
@@ -267,7 +267,7 @@ button.gc{cursor:pointer}.gc small{font-size:9.5px;font-weight:700;margin-top:1p
 .seg2{display:flex;gap:4px;padding:3px;border-radius:12px;background:#eef1f4}.seg2 button{flex:1;height:38px;border:0;border-radius:9px;background:none;font:inherit;font-weight:800;font-size:13.5px;color:#475467;cursor:pointer}.seg2 button.on{background:#fff;color:#0f766e;box-shadow:0 1px 4px rgba(0,0,0,.12)}
 .seg2.sm button{height:32px;font-size:12.5px}.seg2 .lt{color:#b42318}
 .tkjump{display:flex;gap:5px;overflow-x:auto;scrollbar-width:none}.tkjump::-webkit-scrollbar{display:none}.tkjump button{flex:none;height:30px;padding:0 10px;border-radius:99px;border:1px solid #d0d5dd;background:#fff;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.tkjump .cj{background:#fff4ed;border-color:#f79009;color:#b54708}
-#jRx,#jPo,#jAdd,#fxBox,#jList{scroll-margin-top:130px}
+#jRx,#jPo,#jAdd,#fxBox,#jList,.rxc{scroll-margin-top:136px}
 body.tkdock .tkhd{top:-14px;margin-top:-14px}
 .cartl[hidden]{display:none}
 .rgl{display:block;font-style:normal;font-size:10.5px;color:#98a2b3;font-weight:600;margin-top:1px}
@@ -287,6 +287,7 @@ table.grid thead th.gh.gs{min-width:50px;max-width:60px;font-size:12.5px}
 .whw{position:relative;height:200px}.whl{height:200px;overflow-y:auto;scroll-snap-type:y mandatory;padding:80px 0;box-sizing:border-box;scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}.whl::-webkit-scrollbar{display:none}
 .wv{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:center;font-size:19px;font-weight:700;color:#98a2b3;cursor:pointer;font-variant-numeric:tabular-nums}.wv.on{color:#0f766e;font-size:26px;font-weight:900}
 .whband{position:absolute;left:4px;right:4px;top:80px;height:40px;border-top:2px solid #0f8a7e;border-bottom:2px solid #0f8a7e;border-radius:6px;pointer-events:none;background:rgba(15,138,126,.06)}
+.whw.lg,.whw.lg .whl{height:270px}.whw.lg .whl{padding:108px 0}.whw.lg .whband{top:108px;height:54px}.whl.two .wv{height:54px;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px}.whl.two .wv small{font-size:11.5px;font-weight:500;color:#98a2b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.whl.two .wv.on small{color:#0f766e;font-size:12px}.whl.two .wv span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .whw.sm,.whw.sm .whl{height:160px}.whw.sm .whl{padding:60px 0}.whw.sm .whband{top:60px}.whl.lw .wv{font-size:15px;justify-content:flex-start;padding:0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.whl.lw .wv.on{font-size:16px}
 .whcols.an{grid-template-columns:repeat(4,1fr)}.whc.bad{background:#fff1f0;box-shadow:inset 0 0 0 2px #f04438}.whc.bad .wv.on{color:#b42318}
 .an-edit{display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:10px;background:#fff4ed;border:1.5px solid #f79009;font-size:13px}
@@ -316,9 +317,9 @@ tr.anrow{cursor:pointer}tr.anrow:hover td{background:#f8fafc}tr.anrow.on td{back
 .rxc .rxn{font-weight:800;font-size:13.5px;line-height:1.25;min-width:0}.rxc .rxm{font-weight:900;font-size:16px;color:#0f766e;white-space:nowrap}.rxc .rxm small{font-size:11px;font-weight:700;margin-left:1px}
 .rxc .rxd{grid-column:1/-1;font-size:11.5px;color:#667085;font-weight:600}.rxc .rxd b{color:#0f766e}
 .rxc.on{border-color:#0f8a7e;box-shadow:0 0 0 2px #0f8a7e inset;background:#f3fbf9}.rxc.got{background:#f6f7f9}.rxc.na .rxm{color:#98a2b3}
-.rxp{grid-column:1/-1;display:grid;gap:8px;padding:10px 12px;border-radius:12px;background:#fff;border:2px solid #0f8a7e}
+.rxp{grid-column:1/-1;display:grid;gap:6px;padding:8px 10px;border-radius:12px;background:#fff;border:2px solid #0f8a7e}
 .rxp .sg{display:flex;gap:4px;flex-wrap:wrap}.rxp .sg button{flex:1;min-width:52px;height:36px;border-radius:9px;border:1px solid #d0d5dd;background:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}.rxp .sg button.on{background:#0f8a7e;color:#fff;border-color:#0f8a7e}
-.rxbig{font-size:30px;font-weight:900;color:#0f766e;line-height:1.1}.rxbig small{font-size:13px;font-weight:700}
+.rxbig{font-size:26px;font-weight:900;color:#0f766e;line-height:1.1}.rxbig small{font-size:13px;font-weight:700}
 .rb{display:inline-block;vertical-align:middle;font-size:10.5px;font-weight:900;padding:1px 6px;border-radius:99px;line-height:1.5;white-space:nowrap}
 .rb.sc{background:#ff7a00;color:#fff}.rb.im{background:#7a5af8;color:#fff}.rb.po{background:#2e90fa;color:#fff}
 table.grid th.gh .rb{display:block;width:max-content;margin:2px auto 0}table.grid th.ghsc{background:#fff1e6;box-shadow:inset 0 3px 0 #ff7a00}
@@ -504,7 +505,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 01:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 01:57</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1210,7 +1211,7 @@ function tPick(tgt,at){const now=Date.now(),d0=new Date();d0.setHours(0,0,0,0);c
  for(const day of [0,1]){rows.push(`<div class="tpd">${day?"내일":"오늘"}</div>`);for(let h=0;h<24;h++){const a=T0+day*864e5+h*3600000,b=a+1800000,band=h>=9&&h<21,past=b<now-3600000;
   rows.push(`<div class="tpr${band?" band":""}${past?" past":""}"${day===defDay&&h===9?' data-def="1"':""}><span>${h<12?"오전":"오후"} ${h%12||12}시</span>${[a,b].map(x=>`<button type="button" class="${at===x?"on":""}"${at===x?' data-on="1"':""} data-act="tpat" data-tgt="${tgt}" data-v="${x}">${hhmm(x)}</button>`).join("")}</div>`)}}
  return `<div class="tpk"><div class="row" style="align-items:center;gap:6px;width:100%"><span class="meta">첫 시각</span><button type="button" class="tpnow${at?"":" on"}" data-act="tpat" data-tgt="${tgt}" data-v="0">지금</button><b class="tpsel2">${at?fxWhen(at):""}</b><span style="flex:1"></span>${det?`<input class="in tpmin" data-tgt="${tgt}" type="time" style="width:108px;height:32px" value="${hhmm(at||now)}">`:`<button type="button" class="lnk" data-act="tpdet" data-tgt="${tgt}">분 단위로</button>`}</div>
- <div class="tpw" data-tgt="${tgt}">${rows.join("")}</div><div class="meta" style="font-size:11px">위아래로 밀면 다른 시간 · 진한 칸이 오전 9시~오후 9시</div></div>`}
+ <div class="tpw" data-tgt="${tgt}">${rows.join("")}</div></div>`}
 function tpwScroll(){document.querySelectorAll(".tpw").forEach(w=>{if(w.dataset.sc===String(w.querySelector("[data-on]")?1:0)+"x")return;const el=w.querySelector("[data-on]")||w.querySelector("[data-def]");if(el){const r=el.closest(".tpr")||el;w.scrollTop=Math.max(0,r.offsetTop-w.offsetTop-26)}w.dataset.sc=String(w.querySelector("[data-on]")?1:0)+"x"})}
 const TGRP=[["바이탈",["바이탈 측정","심박수 측정","호흡수 측정","체온 측정","혈압 측정","점막·CRT·의식","혈당 측정"]],["관찰·간호",["배변·배뇨 확인","식이 급여","통증 평가","산책"]],["처치",["드레싱","RJ 드레싱","약 투여","수액 확인"]],["영상",["흉부 방사선","복부 방사선","다리 방사선"]]];
 const EVS=[[0,"1회"],[1,"1시간"],[2,"2시간"],[4,"4시간"],[6,"6시간"],[8,"TID"],[12,"BID"],[24,"SID"]];
@@ -1329,6 +1330,7 @@ document.addEventListener("focusout",e=>{if(!S.tkDirty||!e.target.closest||!e.ta
 function tkSubHtml(p){const ts=tasksOf(p),fx=ts.filter(isFx),nd=ts.filter(isDrug).length,nm=ts.filter(isMon).length+fx.length;if(!S.tkSub)S.tkSub=nd||!nm?"rx":"mon";const sub=S.tkSub,lt=F=>ts.filter(F).filter(t=>tStat(t).c==="late").length;
  const b=(v,l,n,L)=>`<button class="${sub===v?"on":""}" data-act="tksub" data-v="${v}">${l} ${n}${L?` <b class="lt">⚠${L}</b>`:""}</button>`;
  return `<div class="seg2 sm">${b("rx","💊 약물",nd,lt(isDrug))}${b("mon","🩺 바이탈·관찰",nm,lt(t=>isMon(t)||isFx(t)))}</div>`}
+function selTop(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},40)}
 function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${[["jRx","💉 주사"],["jPo","💊 경구"],["jAdd","＋ 처치"],["fxBox","💧 수액"],["jList",`📋 걸린 처치 ${n}`]].map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
 function tkRender(){const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;
  if(!S.tkTab)S.tkTab=tasksOf(p).length?"do":"plan";const tab=S.tkTab;const ow=$("#tkBody .gwrap"),okey=S.gKey,osc=ow?[ow.scrollTop,ow.scrollLeft]:null;
@@ -1403,11 +1405,11 @@ function whHtml(k,cur,tag){const L=whVals(k);let i=L.findIndex(x=>Math.abs(x-cur
  return `<div class="whw"><div class="whl" data-wk="${k}" data-wt="${tag}" data-wi="${i}">${L.map((x,j)=>`<div class="wv${j===i?" on":""}" data-j="${j}">${whFmt(k,x)}</div>`).join("")}</div><div class="whband"></div></div>`}
 /* 순서가 있는 척도(변 점수·통증·탈수)는 글자 휠로 */
 const SCALE_G=["변 점수","통증 점수","탈수"],WL={};let WLn=0;
-function lwHtml(opts,cur,tag){const id="wl"+(++WLn),L=[{v:"",t:"— 안 고름"},...opts.map(o=>({v:o,t:chDesc(tag.split("|").pop(),o)?`${o} · ${chDesc(tag.split("|").pop(),o).split(/ · |→/)[0]}`:o}))];WL[id]=L;const i=Math.max(0,L.findIndex(x=>x.v===(cur||"")));
- return `<div class="whw sm"><div class="whl lw" data-wk="${id}" data-wt="${esc(tag)}" data-wi="${i}">${L.map((x,j)=>`<div class="wv${j===i?" on":""}" data-j="${j}">${esc(x.t)}</div>`).join("")}</div><div class="whband"></div></div>`}
-function whBind(root){(root||document).querySelectorAll(".whl:not([data-wb])").forEach(w=>{w.dataset.wb=1;const i=+w.dataset.wi;w.scrollTop=i*WIH;w._ready=false;[0,40,120].forEach(ms=>setTimeout(()=>{if(!w._ready&&w.offsetParent){w.scrollTop=+w.dataset.wi*WIH}},ms));setTimeout(()=>w._ready=true,160);let tm;
- w.addEventListener("scroll",()=>{if(!w._ready)return;clearTimeout(tm);tm=setTimeout(()=>{const j=Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollTop/WIH)));if(+w.dataset.wi===j)return;w.dataset.wi=j;w.querySelectorAll(".wv.on").forEach(e=>e.classList.remove("on"));w.children[j].classList.add("on");whSet(w.dataset.wt,w.dataset.wk,WL[w.dataset.wk]?j:whVals(w.dataset.wk)[j]);if(navigator.vibrate)try{navigator.vibrate(5)}catch(e){}},70)},{passive:true});
- w.addEventListener("click",e=>{const v=e.target.closest(".wv");if(v)w.scrollTo({top:+v.dataset.j*WIH,behavior:"smooth"})})})}
+function lwHtml(opts,cur,tag,dm){const id="wl"+(++WLn),L=[{v:"",t:"— 안 고름"},...opts.map(o=>({v:o,t:dm?o:chDesc(tag.split("|").pop(),o)?`${o} · ${chDesc(tag.split("|").pop(),o).split(/ · |→/)[0]}`:o,d:dm?dm[o]||"":""}))];WL[id]=L;const i=Math.max(0,L.findIndex(x=>x.v===(cur||"")));
+ return `<div class="whw ${dm?"lg":"sm"}"><div class="whl lw${dm?" two":""}" data-wk="${id}" data-wt="${esc(tag)}" data-wi="${i}"${dm?' data-ih="54"':""}>${L.map((x,j)=>`<div class="wv${j===i?" on":""}" data-j="${j}"><span>${esc(x.t)}</span>${x.d?`<small>${esc(x.d)}</small>`:""}</div>`).join("")}</div><div class="whband"></div></div>`}
+function whBind(root){(root||document).querySelectorAll(".whl:not([data-wb])").forEach(w=>{w.dataset.wb=1;const IH=+w.dataset.ih||WIH,i=+w.dataset.wi;w.scrollTop=i*IH;w._ready=false;[0,40,120].forEach(ms=>setTimeout(()=>{if(!w._ready&&w.offsetParent){w.scrollTop=+w.dataset.wi*IH}},ms));setTimeout(()=>w._ready=true,160);let tm;
+ w.addEventListener("scroll",()=>{if(!w._ready)return;clearTimeout(tm);tm=setTimeout(()=>{const j=Math.max(0,Math.min(w.children.length-1,Math.round(w.scrollTop/IH)));if(+w.dataset.wi===j)return;w.dataset.wi=j;w.querySelectorAll(".wv.on").forEach(e=>e.classList.remove("on"));w.children[j].classList.add("on");whSet(w.dataset.wt,w.dataset.wk,WL[w.dataset.wk]?j:whVals(w.dataset.wk)[j]);if(navigator.vibrate)try{navigator.vibrate(5)}catch(e){}},70)},{passive:true});
+ w.addEventListener("click",e=>{const v=e.target.closest(".wv");if(v)w.scrollTo({top:+v.dataset.j*IH,behavior:"smooth"})})})}
 function lwSet(tag,v){const P=tag.split("|");if(P[0]==="cd"){if(S.wp){S.wp.v=v;const e=$("#wpVal");if(e)e.textContent=v||""}return}let C,g;if(P[0]==="ch"&&S.ch){C=S.ch;g=P[1]}else if(P[0]==="vc"&&S.vt){C=S.vt.cs[+P[1]];g=P[2]}if(!C)return;if(v)C.c[g]=v;else delete C.c[g];
  const el=document.getElementById("lwd-"+P.slice(0,-1).join("-")+"-"+SCALE_G.indexOf(g));if(el){const d=v?chDesc(g,v):"";el.textContent=v?`${v} · ${d}`:"";el.className="chd"+(g==="통증 점수"&&+v>=2?" warn":"");el.hidden=!v}}
 function whSet(tag,k,v){if(tag==="an"&&S.anVals){S.anVals[k]=v;const c=document.querySelector(`#anBody .whc[data-k="${k}"]`);if(c)c.classList.toggle("bad",!!(AN_BAD[k]&&AN_BAD[k](+v)));return}if(WL[k]){const x=WL[k][v];lwSet(tag,x?x.v:"");return}if(tag==="vt"&&S.vt){S.vt.v[k]=v;return}if(tag==="card"&&S.wp){S.wp.v=v;const e=$("#wpVal");if(e)e.textContent=whFmt(k,v)}}
@@ -1417,9 +1419,15 @@ function wpOpen(id,k){const p=find("care",id);if(!p)return;const f=getDraft(id).
  const L={bt:"체온 BT (°C)",hr:"심박수 HR (bpm)",rr:"호흡수 RR (회/분)",bp:"수축기혈압 BP (mmHg)"}[k];let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
  $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${L}</b><b id="wpVal" style="font-size:22px;color:#0f766e">${whFmt(k,cur)}</b></div>${whHtml(k,cur,"card")}
  <div class="row" style="gap:6px">${k==="hr"||k==="rr"?`<button class="btn gh" style="flex:1" data-act="wptap">👆 탭으로 세기</button>`:""}<button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div><div class="meta">위아래로 밀어서 맞추고, 숫자를 누르면 그 값으로 가요</div>`;m.classList.add("open");whBind($("#wpS"))}
+const CARD_DESC={"배뇨":{"정상 배뇨":"양·색 모두 평소와 같음","소량":"평소보다 적음 · 수액 중이면 소변량 확인","다량":"평소보다 많음 · 수액·이뇨제 영향 확인","진한 소변":"짙은 노랑 · 탈수·농축 의심","혈뇨":"붉은색 · 방광염·결석·외상 등","배뇨 곤란":"힘주는데 잘 안 나옴 · 요도 폐색 주의","실금":"의도치 않게 샘","배뇨 없음":"12시간 넘게 없으면 수의사에게"},
+ "배변":{"변 1 딱딱":"딱딱하고 마른 알갱이","변 2 이상적":"단단하고 마디 있음 · 집어도 흔적 거의 없음","변 3 촉촉":"촉촉한 통나무 모양 · 집으면 약간 흔적","변 4 무름":"아주 촉촉 · 모양은 있으나 흔적 남음","변 5 퍼짐":"무더기로 퍼지기 시작","변 6 죽 같음":"질감은 있으나 모양 없음","변 7 물설사":"물 같은 설사","혈변":"선홍색 피 · 대장·항문 쪽 출혈","흑변":"검은 타르 변 · 위·소장 출혈 의심","점액":"점액 섞임 · 대장염 의심","배변 없음":"24시간 넘게 없으면 수의사에게"},
+ "식욕":{"사료 완식":"준 양을 다 먹음","식욕 50%":"절반 정도 먹음","금식":"지시로 안 줌 (NPO)","절식":"스스로 안 먹음","강제급여":"손·주사기로 먹임","기력 양호":"반응·움직임 좋음","기력 저하":"늘어지고 반응 느림"},
+ "통증":{"0 편안":"잘 쉬고 상처를 만져도 신경 안 씀","1 살짝 불편":"대체로 편하나 가끔 뒤척임","2 불편":"낑낑대거나 상처를 지킴 → 진통제 검토","3 뚜렷한 통증":"울거나 신음 · 상처를 핥거나 물려 함","4 심한 통증":"계속 울부짖거나 반응 없음"},
+ "탈수":{"<5%":"겉으로 티 안 남","5–6%":"피부 탄력 약간 감소 · 점막 끈적","7–8%":"피부 탄력 뚜렷이 감소 · 눈 약간 꺼짐","≥10%":"눈 꺼짐 · 쇼크 징후 가능"},
+ "의식":{"BAR":"밝고 활발 · 반응 좋음","QAR":"조용하지만 반응 있음","둔함":"반응이 느림","점막 분홍":"정상","점막 창백":"빈혈·쇼크 의심","점막 충혈":"발열·패혈증 의심","CRT <2초":"정상 순환","CRT >2초":"순환 저하 의심"}};
 const LPK={urine:["배뇨","배뇨"],stool:["배변","배변"],appetite:["식욕","식욕"],pain:["통증","통증 (CSU 0~4 · 2점 이상 진통제 검토)"],dehyd:["탈수","탈수"],ment:["의식","의식 · 점막"]};
 function lpOpen(id,k){const f=getDraft(id).f,[src,title]=LPK[k];S.wp={id,k,list:true,v:f[k]||""};let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
- $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(title)}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${esc(f[k]||"")}</b></div>${lwHtml(CARE_CHIPS[src],f[k]||"","cd|"+k)}
+ $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(title)}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${esc(f[k]||"")}</b></div>${lwHtml(CARE_CHIPS[src],f[k]||"","cd|"+k,CARD_DESC[src])}
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="lpok">확인</button></div><div class="meta">위아래로 밀어서 가운데 줄에 맞추거나, 항목을 눌러요</div>`;m.classList.add("open");whBind($("#wpS"))}
 function lpApply(v){const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v||"";const b=document.querySelector(`[data-act=lpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.innerHTML=`${esc(f[W.k]||"선택")}<i>▾</i>`;b.classList.toggle("empty",!f[W.k])}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
 function wpApply(v){if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
@@ -2719,18 +2727,18 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  fxcfgsave:async()=>{if(!S.adm)return;const v=fxCfgCollect();if(!v.types.length||!v.bags.length){toast("수액 종류와 백 용량을 하나 이상 넣어 주세요");return}
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/fluids.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...v,ok:true,by:qMe(),at:Date.now()})});if(!r.ok)throw 0;ST.fluids={v:{...v,ok:true,by:qMe()},got:true};$("#fxM").classList.remove("open");fxRefresh();toast("수액·CRI 기본값을 저장했어요")}catch(e){toast("저장하지 못했어요")}},
  rxadd:()=>{const p=find("care",S.tkId),x=rxCfg().list[+d.k];if(p&&x)rxAdd(p,x)},
- rxsel:()=>{const x=rxCfg().list[+d.k];if(!x)return;if(S.rx.k===+d.k&&S.rx.g===d.g){S.rx.k=null;rxRefresh();return}S.rx={k:+d.k,g:d.g,d:String(x.d),c:String(x.c||""),f:x.f,i:num(x.i)};rxRefresh()},
+ rxsel:()=>{const x=rxCfg().list[+d.k];if(!x)return;if(S.rx.k===+d.k&&S.rx.g===d.g){S.rx.k=null;rxRefresh();return}S.rx={k:+d.k,g:d.g,d:String(x.d),c:String(x.c||""),f:x.f,i:num(x.i)};rxRefresh();selTop("#rxBox .rxc.on")},
  rxfq:()=>{S.rx.f=d.v;rxRefresh()},rxinf:()=>{S.rx.i=+d.v;rxRefresh()},rxcancel:()=>{const ed=S.rx.g==="edit";S.rx={k:null,d:"",c:"",f:"",i:""};ed?tkRender():rxRefresh()},
  rxaddc:()=>{const p=find("care",S.tkId),b=rxCfg().list[S.rx.k];if(!p||!b)return;cartRx(p,{...b,d:num(S.rx.d),c:num(S.rx.c),f:S.rx.f,i:num(S.rx.i)})},
  rxedit:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(t)rxEditOpen(p,t)},
  rxeditsave:()=>{const p=find("care",S.tkId),s=S.rx,t=p&&(p.tasks||[]).find(x=>x.id===s.edit);if(!t)return;const L=rxCfg().list,base=s.k!=null?L[s.k]:s.ex,x={...base,d:num(s.d),c:num(s.c),f:s.f,i:num(s.i)},bw=rxBwOf(p),r=rxCalc(x,bw);
   if(!r){toast("체중·용량·농도를 확인해 주세요");return}const old=t.name,nm=rxName(x,r),ev=RX_FQ[x.f]??12;t.name=nm;t.rx={n:x.n,d:x.d,c:x.c,f:x.f,i:x.i,r:x.r||"IV"};if(t.every!==ev){t.every=ev;if(ev===12)t.due=bidSnap(t.due)}
   const now=Date.now();p.logs=p.logs||[];p.logs.unshift({id:`l${now}`,time:hhmm(now),d:todayStr(),text:`처치표 수정: ${old} → ${nm} · ${S.devName||"이름 없는 기기"}`});S.rx={k:null,d:"",c:"",f:"",i:""};save("care");render();tkRender();toast(`${txShort(nm)} 수정했어요`)},
- posel:()=>{if(S.po){S.po=null;rxRefresh();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.kind==="po");S.po=c?{...c.P}:{fq:"BID",at:0};rxRefresh()},
+ posel:()=>{if(S.po){S.po=null;rxRefresh();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.kind==="po");S.po=c?{...c.P}:{fq:"BID",at:0};rxRefresh();selTop("#rxBox [data-act=posel]")},
  poclose:()=>{S.po=null;rxRefresh()},
  poset:()=>{const P=S.po;P.n=($("#poN")||{}).value||P.n||"";P[d.k]=(d.k!=="fq"&&P[d.k]===d.v)?"":d.v;rxRefresh()},
  poput:()=>{const p=find("care",id),P=S.po;if(!p||!P)return;P.n=(($("#poN")||{}).value||"").trim();const C=cartOf(p),it={key:"po:"+poName(P),kind:"po",P:{...P},name:poName(P),every:RX_FQ[P.fq]??12,at:P.at||0};C.push(it);S.po=null;tkRender();toast("경구약을 담았어요")},
- tpsel:()=>{if(S.tp&&!S.tp.custom&&S.tp.n===d.v&&S.tp.g===d.g){S.tp=null;tkRender();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.key==="t:"+d.v);S.tp={n:d.v,g:d.g,e:c?c.every:(TPRE_EV[d.v]??4),at:c?c.at:0};tkRender()},
+ tpsel:()=>{if(S.tp&&!S.tp.custom&&S.tp.n===d.v&&S.tp.g===d.g){S.tp=null;tkRender();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.key==="t:"+d.v);S.tp={n:d.v,g:d.g,e:c?c.every:(TPRE_EV[d.v]??4),at:c?c.at:0};tkRender();selTop("#tkBody .rxc.on")},
  tpcustom:()=>{S.tp=S.tp&&S.tp.custom?null:{n:"",custom:true,e:4,at:0};tkRender()},tpclose:()=>{S.tp=null;tkRender()},
  tpev:()=>{S.tp.e=+d.v;tkRender()},
  tpat:()=>{const v=+d.v;if(d.tgt==="rx"){S.rx.atMs=v;rxRefresh()}else if(d.tgt==="po"){S.po.at=v;rxRefresh()}else{S.tp.at=v;tkRender()}},
