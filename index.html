@@ -552,6 +552,8 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .hbar{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px}.hbar .hb{width:100%;padding:0 6px}
 .fhint{display:block;font-size:11.5px;color:#0f8a7e;margin-top:3px}
 .lastv{display:grid!important;gap:2px}.lastv span{display:flex;align-items:center;gap:6px}.lastv span i{font-style:normal;margin-left:auto;font-size:12px;color:#175cd3}.lastv b{font-size:14px;font-weight:700;color:#1d2939}
+.cgrp{display:grid;gap:6px;margin:2px 0 10px}.cgr{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px;align-items:start}.cgr>span{font-size:12.5px;font-weight:800;color:#344054;padding-top:8px}.cgr .chips{margin:0!important}
+@media(max-width:420px){.cgr{grid-template-columns:1fr}.cgr>span{padding-top:0}}.cempty{text-align:center;padding:14px;background:#f9fafb;border-radius:10px;font-weight:700}
 </style>
 </head>
 <body>
@@ -584,7 +586,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 12:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 12:15</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -3063,15 +3065,25 @@ const cpName=()=>{const p=(S.p.care||[]).find(x=>x.id===S.cw.pid);return p?p.nam
 const txtL=t=>String(t||"").split("\n").slice(1).filter(x=>x.trim()!=="");
 const ocrBtn=`<label class="btn sky" style="display:grid;place-items:center;cursor:pointer;height:40px;font-size:12.5px;margin-bottom:8px">📷 검사지 촬영해서 수치 읽기<input type="file" accept="image/*" capture="environment" hidden id="cOcr"></label>`;
 const CALCS=[
-{k:"bic",t:"🧪 중탄산 교정",title:"중탄산(HCO3-) 교정",
+{k:"bic",t:"중탄산 교정",title:"중탄산(HCO3-) 교정",
  form:()=>ocrBtn+cin("bc_h","측정 HCO3-","","mEq/L")+`<div class="meta">공식: 체중 × 0.3 × (25 − HCO3-) · 5배 희석 · 6시간 CRI (우리병원 방법)</div>`,
  res:()=>{const bw=cbw();if(!bw)return NB;const h=cn("bc_h");if(h<=0)return null;return txtL(bicarb(cpName(),bw,h))}},
-{k:"kcl",t:"🧪 칼륨 교정",title:"칼륨(KCl) 수액 교정",
+{k:"kcl",t:"칼륨 교정",title:"칼륨(KCl) 수액 교정",
  form:()=>ocrBtn+cin("kc_k","측정 K+","","mEq/L"),
  res:()=>{const bw=cbw();if(!bw)return NB;const k=cn("kc_k");if(k<=0)return null;return txtL(kcl(cpName(),bw,k))}},
-{k:"tx",t:"🩸 수혈",title:"수혈량 계산",
+{k:"tx",t:"수혈 · 간단",title:"수혈량 계산",
  form:()=>`<div class="g2">${cin("tx_cu","현재 PCV","","%")}${cin("tx_tg","목표 PCV","","%")}</div>${cin("tx_pr","공혈(제제) PCV","","%")}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const cu=cn("tx_cu"),tg=cn("tx_tg"),pr=cn("tx_pr");if(cu<=0||tg<=0||pr<=0)return null;return txtL(txf(cpName(),csp()==="cat"?"cat":"dog",bw,cu,tg,pr))}},
+{k:"na",t:"나트륨 교정",title:"나트륨(Na) 교정 속도",
+ form:()=>`<div class="meta">고나트륨: 자유수 결핍 = 0.6 × 체중 × (측정 Na ÷ 목표 Na − 1) · 저·고나트륨 모두 시간당 0.5 mEq/L (하루 10~12) 넘게 바꾸지 않기</div><div class="g2">${cin("na_m","측정 Na","","mEq/L")}${cin("na_t","목표 Na",csp()==="cat"?155:145,"mEq/L")}</div>`,
+ res:()=>{const bw=cbw();if(!bw)return NB;const m=cn("na_m"),t=cn("na_t",csp()==="cat"?155:145);if(m<=0||t<=0)return null;const d=Math.abs(m-t),h=d/0.5,L=[];
+  L.push(["바꿀 양",fm(d,1),"mEq/L",1],["최소 교정 시간",fm(h,0),"시간 (0.5 mEq/L/h)",1],["하루 최대 변화","10~12","mEq/L"]);
+  if(m>t){const fwd=0.6*bw*(m/t-1);L.push(["자유수 결핍",fm(fwd*1000,0),"mL",1],["그만큼을 나눠 줄 속도",fm(fwd*1000/Math.max(h,1),1),"mL/h (유지·손실량과 별도)"]);L.push("## 주의","4시간마다 Na 재측정 · 너무 빨리 내리면 뇌부종","탈수·쇼크가 먼저면 등장액으로 순환부터 회복")}
+  else if(m<t){L.push("## 주의","만성 저나트륨은 천천히 · 너무 빨리 올리면 삼투성 탈수초","4시간마다 Na 재측정")}
+  return L}},
+{k:"emg",t:"🆘 응급약",title:"응급약 용량",
+ form:()=>`<div class="meta">체중을 넣으면 바로 계산돼요 · 마취 기록지 응급약 표와 같은 값</div>`,
+ res:()=>{const bw=cbw();if(!bw)return NB;return AN_EMG.map(e=>[`${e[0]} (${e[1]} mg/kg, ${e[2]} mg/mL)`,fm(bw*e[1]/e[2]),"mL "+e[3],1])}},
 {k:"cri",t:"단일 CRI",title:"CRI 계산",
  form:()=>{const d=CRIS.find(x=>x.id===cvv("cr_id","dob"))||CRIS[0];return ccard(CRIS.map(x=>[x.id,x.n.replace(/ \d+%| 10%/,"")]),"ccri",d.id)+`<div class="meta">${d.n} (${d.c} ${d.cu}) · 권장 ${d.r}</div>${cin("cr_dose","용량","",d.u)}${d.nb?"":`<div class="g2">${cin("cr_bag","수액 총량","100","ml")}${cin("cr_rate","CRI 속도","","ml/hr")}</div>`}`},
  res:()=>{const bw=cbw();if(!bw)return NB;const d=CRIS.find(x=>x.id===cvv("cr_id","dob"))||CRIS[0],dose=cn("cr_dose");if(dose<=0)return null;
@@ -3093,7 +3105,7 @@ const CALCS=[
  res:()=>{const bw=cbw();if(!bw)return NB;const m=bw*60/24,h=cn("fl_h",4)||4,L=[],row=(n,r)=>L.push([n,fm(r),"ml/hr",n==="유지"]);
   row("유지",m);[2,3,4].forEach(x=>row("유지 ×"+x,m*x));
   const def=p=>(bw*1000*p/100)/h+m;[5,10].forEach(p=>row("탈수 "+p+"% ("+h+"hr 교정 포함)",def(p)));const cp=cn("fl_p");if(cp>0)row("탈수 "+cp+"% ("+h+"hr 교정 포함)",def(cp));return L}},
-{k:"trans",t:"수혈 (엑셀식)",title:"수혈 계산 (엑셀식)",
+{k:"trans",t:"수혈 · 계수·생리식염수",title:"수혈 계산 (엑셀식)",
  form:()=>`<div class="meta">필요 혈액량 = 계수 × 체중 × (목표−현재) ÷ 공혈 PCV</div><div class="g2">${cin("tr_d","공혈 PCV","","%")}${cin("tr_c","현재 PCV","","%")}</div><div class="g2">${cin("tr_t","목표 PCV","","%")}${cin("tr_f","혈액량 계수",csp()==="cat"?60:80,csp()==="cat"?"고양이":"엑셀 기준 80")}</div>${cin("tr_ns","생리식염수 혼합량 (선택)","","ml")}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const d=cn("tr_d"),c=cn("tr_c"),t=cn("tr_t"),f=cn("tr_f",csp()==="cat"?60:80);if(d<=0||c<=0||t<=0)return null;if(t<=c)return["목표 PCV가 현재 PCV보다 커야 합니다"];
   const v=f*bw*(t-c)/d,ns=cn("tr_ns"),tot=v+ns,L=[["필요 혈액량",fm(v),"ml ("+fm(v/bw,1)+" ml/kg)",1]];
@@ -3117,15 +3129,17 @@ const CALCS=[
 <div class="cnote"><b>입원·회복기 환자</b> · 보통 RER ×1.0~1.5 (질병 계수) · 급여량을 천천히 올리며 확인</div>
 <div class="cnote">위 값은 일반 권장 범위이며 개체 상태에 맞게 조정하세요.</div></details>`,
  res:()=>{const bw=cbw();if(!bw)return NB;const rer=bw*30+70,k=cn("nu_k"),f=cn("nu_f"),L=[["RER",fm(rer),"kcal/day",1]];if(k>0)L.push(["RER 급여량",fm(rer*1000/k),"g/day"]);if(f>0){const d=rer*f;L.push(["DER",fm(d),"kcal/day",1]);if(k>0)L.push(["DER 급여량",fm(d*1000/k),"g/day"])}return L}},];
+/* 계산기 묶음: 쓰는 상황별로 */
+const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix"]],["🩸 수혈",["tx","trans"]]];
 function calcView(){const cw=S.cw,cs=(S.p.care||[]).concat((S.p.lab_fluid||[]).filter(p=>!isCareP(p.id))),cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];
  return `<div class="card ccard"><div class="soapk" style="color:var(--lab)">공통 입력 · 모든 계산기가 같이 씁니다</div>
  <div class="f"><label>환축 선택 (선택사항)</label><select class="in" data-cw="pid"><option value="">직접 입력</option>${cs.map(p=>`<option value="${p.id}" ${cw.pid===p.id?"selected":""}>${esc(p.name)} · ${esc(pno(p))}</option>`).join("")}</select></div>
  <div class="g2"><div class="f"><label>체중 (kg)</label><input class="in bwbig" type="number" step="0.01" inputmode="decimal" data-cw="bw" value="${esc(cw.bw)}"></div>
  <div class="f"><label>종</label><div class="row" style="gap:6px"><button type="button" class="chip ${cw.sp==="dog"?"sel":""}" data-act="cspec" data-s="dog">🐶 개</button><button type="button" class="chip ${cw.sp==="cat"?"sel":""}" data-act="cspec" data-s="cat">🐱 고양이</button></div></div></div></div>
- ${ccard(CALCS.map(c=>[c.k,c.t]),"cchip",cur.k)}
+ <div class="cgrp">${CGRP.map(([g,ks])=>`<div class="cgr"><span>${g}</span>${ccard(ks.map(k=>CALCS.find(c=>c.k===k)).filter(Boolean).map(c=>[c.k,c.t]),"cchip",cur.k)}</div>`).join("")}</div>
  <div class="card ccard"><div class="soapk">${cur.t}</div>${cur.form()}<div id="cres" class="cres"></div></div>`}
 function calcUpdate(){const el=$("#cres");if(!el)return;const cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];let L=null;try{L=cur.res()}catch(e){L=["계산 중 오류: "+e.message]}
- S.ctext=L?resText(cur.title,L):"";if(!L){el.innerHTML=`<div class="cnote">값을 입력하면 결과가 바로 나옵니다</div>`;return}
+ S.ctext=L?resText(cur.title,L):"";if(!L||L===NB){el.innerHTML=`<div class="cnote cempty">${L===NB?"⬆ 위에서 체중을 먼저 넣어 주세요":"값을 넣으면 결과가 바로 나와요"}</div>`;return}
  const canLog=S.cw.pid&&isCareP(S.cw.pid);el.innerHTML=resHtml(L)+`<div class="chd" style="margin-top:10px">복사될 내용</div><pre class="cprev">${esc(S.ctext)}</pre><div class="row" style="margin-top:8px"><button class="btn dk" style="flex:1" data-act="ccopy">결과 복사</button>${canLog?`<button class="btn" style="flex:1" data-act="clog">케어 기록에 추가</button>`:""}</div>`}
 function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=p.lab&&num(p.lab.bw);if(w>0)S.cw.bw=String(w)}render()}
 
