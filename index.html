@@ -278,7 +278,8 @@ table.grid thead th.gh.gs{min-width:50px;max-width:60px;font-size:12.5px}
 .tkb{height:32px;padding:0 9px;max-width:100%;overflow:hidden;text-overflow:ellipsis;border-radius:9px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
 .tkb.has{background:#0f8a7e;color:#fff;border:0}.tkb.has b{font-weight:700;opacity:.9;margin-left:2px}.tkb.has.late{background:#f04438}
 .tkb.none{background:transparent;color:#667085;border:1.5px dashed #c0c6cf;font-weight:700}
-.hch{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.hch::-webkit-scrollbar{display:none}
+.f{min-width:0}.card,.card>div{min-width:0}
+.hch{display:flex;gap:6px;overflow-x:auto;max-width:100%;min-width:0;padding:2px 1px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}.hch::-webkit-scrollbar{display:none}
 .hch button{flex:none;height:36px;padding:0 14px;border-radius:99px;border:1px solid #d0d5dd;background:#fff;font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;scroll-snap-align:start;white-space:nowrap}.hch button.on{background:#0f8a7e;color:#fff;border-color:#0f8a7e}
 .backbar{position:sticky;top:var(--hdrH,64px);z-index:15;display:flex;align-items:center;gap:10px;padding:8px 0;background:var(--bg);margin-bottom:-4px}.backbar b{font-size:15px}
 .backb{height:40px;padding:0 16px;border-radius:99px;border:0;background:#1d2939;color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
@@ -480,7 +481,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트</footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 01:20</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
