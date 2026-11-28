@@ -549,7 +549,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 06:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 06:55</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -734,25 +734,27 @@ const ASTG={
  ob:["체형 (BCS)",[["Underweight","BCS 1~3/9 · 갈비뼈·척추 쉽게 보임"],["Overweight","BCS 6~7/9 · 갈비뼈 만지기 어려움"],["Obesity / Weight management indicated","BCS 8~9/9 · 체중 관리 필요"]]]};
 const stOf=v=>Object.keys(ASTG).find(k=>ASTG[k][1].some(o=>o[0]===v));
 /* A·P: 차트는 영어 그대로, 묶음 이름만 한글 · 계통별(A) / 할 일 종류별(P) */
+/* 순서: 검진 흐름(체형 → 머리 → 가슴 → 배 → 관절) · 묶음 안은 단계 칩 먼저, 흔한 것 → 드문 것 */
 const AGRP=[
  ["종합",["No significant abnormality detected","Age-related changes only"]],
- ["치과",["@pd","Tooth resorption (FORL)","Fractured tooth","Retained deciduous teeth"]],
- ["심장 · 혈압",["@mmvd","Right-sided heart failure r/o","Pulmonary hypertension r/o","HCM r/o (cat)","Arrhythmia r/o","Systemic hypertension r/o"]],
- ["신장 · 비뇨",["@ckd","Proteinuria","Urolithiasis","UTI r/o","Crystalluria"]],
- ["내분비",["Hyperadrenocorticism r/o","Hypothyroidism r/o","Hyperthyroidism r/o (cat)","Diabetes mellitus r/o"]],
- ["간 · 소화기",["Hepatopathy r/o (elevated liver enzymes)","Gallbladder sludge","Gallbladder mucocele r/o","Chronic enteropathy r/o","Pancreatitis r/o"]],
  ["체형",["@ob","Muscle loss (sarcopenia)"]],
- ["피부 · 귀 · 눈",["Dermatitis / Pyoderma r/o","Atopic dermatitis r/o","Otitis externa r/o","Cataract","KCS r/o","Nuclear sclerosis"]],
- ["관절 · 호흡 · 신경",["@mpl","Osteoarthritis","IVDD r/o","@tc","Chronic bronchitis r/o"]],
+ ["치과",["@pd","Retained deciduous teeth","Fractured tooth","Tooth resorption (FORL)"]],
+ ["피부 · 귀 · 눈",["Otitis externa r/o","Dermatitis / Pyoderma r/o","Atopic dermatitis r/o","Nuclear sclerosis","Cataract","KCS r/o"]],
+ ["심장 · 혈압",["@mmvd","Arrhythmia r/o","Systemic hypertension r/o","Pulmonary hypertension r/o","Right-sided heart failure r/o","HCM r/o (cat)"]],
+ ["호흡",["@tc","Chronic bronchitis r/o"]],
+ ["간 · 소화기",["Hepatopathy r/o (elevated liver enzymes)","Gallbladder sludge","Gallbladder mucocele r/o","Pancreatitis r/o","Chronic enteropathy r/o"]],
+ ["신장 · 비뇨",["@ckd","Proteinuria","Crystalluria","Urolithiasis","UTI r/o"]],
+ ["내분비",["Hyperadrenocorticism r/o","Hypothyroidism r/o","Diabetes mellitus r/o","Hyperthyroidism r/o (cat)"]],
+ ["관절 · 신경",["@mpl","Osteoarthritis","IVDD r/o"]],
  ["종괴",["Cutaneous / SC mass (FNA indicated)","Mammary mass r/o","Splenic mass r/o","Pulmonary nodule r/o"]]];
 const PGRP=[
- ["재검",["Monitor & recheck","Recheck in 1 month","Recheck in 3 months","Recheck in 6 months","Annual wellness checkup"]],
- ["추가 검사",["CBC & Serum chemistry","SDMA & Urinalysis","UPC","Urine culture","T4 / fT4","ACTH stim / LDDST","Blood pressure measurement","Thoracic radiographs","Abdominal ultrasound","Echocardiography","FNA cytology"]],
- ["원내 시술 · 입원",["Hospitalization & IV fluid therapy","Dental extraction under GA","Mass removal / excisional biopsy","Cystotomy (urolith removal)","Spay / neuter","MPL surgery consult","Sedated procedure (FNA / ear flush)","Blood glucose curve"]],
- ["약 · 치료 시작",["Start cardiac medication (pimobendan)","Start insulin therapy","Allergy management (oclacitinib / lokivetmab)","Antiemetic & GI support","Phosphate binder & renal support","SC fluid at home","Antibiotics (culture-based)"]],
- ["치료 · 관리",["Recommend dental scaling / COHAT","Weight management plan","Transition to therapeutic diet","Joint supplement","Pain management (NSAID)","Ear cleaning & topical tx","Skin tx (shampoo / topical)"]],
- ["예방",["Vaccination update","Heartworm prevention","Flea & tick prevention"]],
- ["상담 · 의뢰",["Client education provided","24h emergency visit if signs worsen","CT / MRI referral","Referral to specialist"]]];
+ ["재검",["Monitor & recheck", "Recheck in 1 month", "Recheck in 3 months", "Recheck in 6 months", "Annual wellness checkup"]],
+ ["추가 검사",["CBC & Serum chemistry", "SDMA & Urinalysis", "UPC", "Urine culture", "T4 / fT4", "ACTH stim / LDDST", "Blood pressure measurement", "Thoracic radiographs", "Abdominal ultrasound", "Echocardiography", "FNA cytology"]],
+ ["치료 · 관리",["Weight management plan", "Transition to therapeutic diet", "Recommend dental scaling / COHAT", "Joint supplement", "Ear cleaning & topical tx", "Skin tx (shampoo / topical)", "Pain management (NSAID)"]],
+ ["약 · 치료 시작",["Start cardiac medication (pimobendan)", "Start insulin therapy", "Allergy management (oclacitinib / lokivetmab)", "Antiemetic & GI support", "Phosphate binder & renal support", "SC fluid at home", "Antibiotics (culture-based)"]],
+ ["원내 시술 · 입원",["Hospitalization & IV fluid therapy", "Dental extraction under GA", "Mass removal / excisional biopsy", "Cystotomy (urolith removal)", "Spay / neuter", "MPL surgery consult", "Sedated procedure (FNA / ear flush)", "Blood glucose curve"]],
+ ["예방",["Vaccination update", "Heartworm prevention", "Flea & tick prevention"]],
+ ["상담 · 의뢰",["Client education provided", "24h emergency visit if signs worsen", "CT / MRI referral", "Referral to specialist"]]];
 SOAP.A=AGRP.flatMap(g=>g[1]).flatMap(x=>x[0]==="@"?ASTG[x.slice(1)][1].map(o=>o[0]):[x]).concat(["MPL","Tracheal collapse"]);SOAP.P=PGRP.flatMap(g=>g[1]);
 const SGRPS={S:SGRP,A:AGRP,P:PGRP};
 const SOAPN={S:"Subjective (S) · 보호자 진술",O:"Objective (O)",A:"Assessment (A) · 평가",P:"Plan (P) · 계획"};
