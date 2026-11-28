@@ -490,6 +490,9 @@ body.scrpin:not(.scron) #scrBack{display:block}
 .qleg{font-size:12px;color:var(--mut,#667);margin:2px 0 6px}
 .lisun{border:1.5px solid #f0c48a;background:#fff8ec;border-radius:12px;padding:10px 12px;margin:0 0 12px}.lisun .lh{font-weight:800;margin-bottom:6px}.lisun .lh span{display:block;font-weight:500;font-size:12px;color:#8a6a3a}
 .lisun .lu{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 0;border-top:1px dashed #f0d6ae}.lisun .lu select{flex:1;min-width:160px;height:34px}
+.pull{border:1.5px solid var(--line,#e3e6ee);border-radius:12px;padding:10px;margin-bottom:10px}.pull .ph span{display:block;font-size:12px;color:var(--mut,#667);margin:2px 0 6px}
+.pull .pl{max-height:240px;overflow:auto;margin-top:6px;display:grid;gap:4px}.pull .pi{display:flex;align-items:center;gap:8px;text-align:left;border:1px solid var(--line,#e3e6ee);background:#fff;border-radius:10px;padding:8px 10px;font:inherit;cursor:pointer}
+.pull .pi span{flex:1;min-width:0}.pull .pi small{color:var(--mut,#667)}.pull .pi i{font-style:normal;font-size:12px;font-weight:800;color:var(--brand,#4655c9)}.pull .pi.dup{opacity:.5}
 </style>
 </head>
 <body>
@@ -522,7 +525,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 04:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 04:10</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -541,6 +544,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
     <img id="ocrPrev" alt="">
     <div id="ocrPanel" style="display:none;gap:6px"></div>
   </div>
+  <div id="pullBox" style="display:none"></div>
   <div class="g2">
     <div class="f"><label>등록 룸</label><select class="in" id="fRoom"><option value="care">환축 케어</option><option value="checkup">건강검진 SOAP</option><option value="lab_fluid">검사·수액</option></select></div>
     <div class="f" id="fCatW"><label>입원/호텔/외래</label><select class="in" id="fCat"><option>입원</option><option>호텔</option><option>외래</option></select></div>
@@ -2467,7 +2471,22 @@ function bulk(){const n=S.cands.filter(c=>c.on&&String(c.name).trim()&&!dup(c));
  const sk=S.cands.length-n.length;closeP();setRoom("care");save("care");toast(`${n.length}마리 등록${sk?` · ${sk}건 제외`:""}`)}
 
 /* ---- Modals ---- */
-const catW=()=>{const c=$("#fRoom").value==="care";$("#fCatW").style.display=c?"block":"none";$("#fOwL").textContent=c?"병명":"보호자명";$("#fOw").placeholder=c?"예: 급성 췌장염":"예: 최유진"};
+/* 건강검진·검사수액에서 외래·입원(케어) 환축 불러오기: 이름·번호·종·품종·체중 등을 그대로 가져와 새 카드로 */
+function pullHtml(){const r=$("#fRoom").value;if(r==="care")return"";const have=new Set((S.p[r]||[]).map(p=>String(p.chartNo||"").replace(/\D/g,"")).filter(Boolean)),q=nz(S.pullQ||"");
+ const L=(S.p.care||[]).filter(p=>!q||nz(p.name+(p.chartNo||"")+(p.owner||"")+(p.room||"")).includes(q));
+ const ord={"외래":0,"입원":1,"호텔":2};L.sort((a,b)=>(ord[cat(a)]??3)-(ord[cat(b)]??3));
+ return `<div class="pull"><div class="ph"><b>🔁 외래·입원 환축 불러오기</b><span>누르면 ${r==="checkup"?"건강검진":"검사·수액"} 카드로 바로 만들어요</span></div>
+ <input class="in" id="pullQ" value="${esc(S.pullQ||"")}" placeholder="이름·번호로 찾기">
+ <div class="pl">${L.map(p=>{const dup=have.has(String(p.chartNo||"").replace(/\D/g,""));return `<button type="button" class="pi${dup?" dup":""}" data-act="pull" data-id="${p.id}" ${dup?"disabled":""}><span>${p.species==="cat"?"🐱":"🐶"} <b>${esc(p.name)}</b> <small>${esc(cat(p))}${p.room?" · "+esc(p.room):""}${p.chartNo?" · #"+esc(p.chartNo):""}</small></span><i>${dup?"이미 있음":"불러오기"}</i></button>`}).join("")||'<div class="meta" style="padding:6px">외래·입원 환축이 없어요</div>'}</div>
+ <div class="meta" style="margin:6px 0 2px">또는 아래에 새로 입력</div></div>`}
+function pullRender(){const b=$("#pullBox");if(!b)return;const h=pullHtml();b.style.display=h?"block":"none";b.innerHTML=h;const i=$("#pullQ");if(i)i.oninput=()=>{S.pullQ=i.value;const pos=i.selectionStart;pullRender();const j=$("#pullQ");j.focus();try{j.setSelectionRange(pos,pos)}catch(e){}}}
+function pullDo(id){const r=$("#fRoom").value,x=find("care",id);if(!x||r==="care")return;const cno=String(x.chartNo||"");
+ if(cno&&(S.p[r]||[]).some(e=>String(e.chartNo||"").replace(/\D/g,"")===cno.replace(/\D/g,""))){toast("이미 등록된 환축이에요");return}
+ const p={id:`p-${r}-${Date.now()}`,name:x.name,room:"",chartNo:cno,species:x.species||"dog",breed:x.breed||"",owner:x.owner||"",dx:"",from:x.id};
+ ["bw","sex","birth"].forEach(k=>{if(x[k])p[k]=x[k]});if(r==="checkup")p.soap={s:"",o:"",a:"",p:""};else p.lab={bw:+x.bw||0,hco3:0,ocrText:"",result:""};
+ if(x.bw&&r==="checkup")p.pe={wt:String(x.bw)};
+ (S.p[r]=S.p[r]||[]).unshift(p);S.pullQ="";closeP();setRoom(r);save(r);toast(`${x.name} 불러왔어요`)}
+const catW=()=>{pullRender();const c=$("#fRoom").value==="care";$("#fCatW").style.display=c?"block":"none";$("#fOwL").textContent=c?"병명":"보호자명";$("#fOw").placeholder=c?"예: 급성 췌장염":"예: 최유진"};
 function openP(room,cam){S.mjPending=null;S.cands=[];["fName","fRm","fBr","fOw","fMj"].forEach(i=>$("#"+i).value="");S.fRoomTxt="";$("#fRoom").value=room||S.room;$("#fCat").value="입원";$("#fSp").value="dog";catW();
  $("#ocrBox").style.display=$("#fRoom").value==="care"?"grid":"none";$("#ocrMsg").style.display="none";$("#ocrPrev").style.display="none";$("#ocrPanel").style.display="none";$("#pm").classList.add("open");if(cam)setTimeout(()=>$("#ocrFile").click(),150)}
 const closeP=()=>{S.mjPending=null;$("#pm").classList.remove("open")};
@@ -2781,7 +2800,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  room:()=>setRoom(d.r),theme:toggleTheme,
  shareweb:async()=>{const u=location.href;if(!u||u.startsWith("file:")||u.startsWith("blob:")||u.startsWith("about:")){copy(document.documentElement.outerHTML,"웹 호스팅용 HTML 소스를 복사했어요 · 정적 호스트에 올려 바로 열 수 있어요")}else if(navigator.share){try{await navigator.share({title:document.title,url:u})}catch(err){copy(u,"웹 링크를 복사했어요")}}else{copy(u,"웹 링크를 복사했어요")}},
  filter:()=>{S.filter=S.filter===d.k&&d.k!=="ALL"?"ALL":d.k;render()},
- photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
+ pull:()=>pullDo(id),photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
  note:()=>commitDraft(id),
  discharge:()=>discharge(id),restore:()=>restore(id),
