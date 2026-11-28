@@ -537,7 +537,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 06:05</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 06:10</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -885,7 +885,7 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  op("spl","Spleen",["NRF","splenomegaly","nodule(s)","mass","heterogeneous"],1),
  {...lr("kid","Kidney",["NRF","CMD decreased","hyperechoic cortex","pyelectasia","cyst","mineralization / nephrolith","small","renomegaly","mass"]),m:1,s:["RT","LT"]},
  {...lr("adr","Adrenal gland",["NRF","enlarged","small","nodule / mass","irregular shape"]),m:1,s:["RT","LT"]},
- lr("adrw","Adrenal width (caudal pole)","","dog <7.4",["RT","LT"]),
+ lr("adrw","Adrenal width (caudal pole)","","소형견 <6.0 mm",["RT","LT"]),
  op("stom","Stomach",["NRF","wall thickening","loss of layering","foreign body r/o","fluid-filled","gas distension"],1),
  op("int","Intestine",["NRF","wall thickening","loss of layering","corrugation","plication / FB r/o","hypomotility"],1),
  op("panc","Pancreas",["NRF","hypoechoic","hyperechoic surrounding fat","enlarged","cyst / pseudocyst"],1),
@@ -2647,7 +2647,7 @@ function oRow(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"
  const pick=(key,side)=>{const v=pe[key]||"";return `<button type="button" class="in wbtn sel${v?"":" empty"}${peAbnV(c,r,v)?" out":""}" data-act="peopen" data-id="${id}" data-q="${key}" data-k="${k}"><span>${esc(v||(side?side:r.m?"선택 (여러 개)":"선택"))}</span><i>▾</i></button>`};
  if(r.o&&!r.lr)return `<div class="prow"><label>${lab}</label>${pick(k,"")}</div>`;
  const numw=key=>PEW[k]&&!r.o&&r.n!==undefined;
- const ctl=(key,side)=>r.o?pick(key,side):numw(key)?`<button type="button" class="in wbtn${pe[key]?"":" empty"}" data-act="pewh" data-id="${id}" data-q="${key}" data-k="${k}">${esc(pe[key]||side||"눌러서 선택")}</button>`
+ const ctl=(key,side)=>r.o?pick(key,side):numw(key)?`<button type="button" class="in wbtn${pe[key]?"":" empty"}${({adrw:6})[k]&&+pe[key]>({adrw:6})[k]?" out":""}" data-act="pewh" data-id="${id}" data-q="${key}" data-k="${k}">${esc(pe[key]||side||"눌러서 선택")}</button>`
   :r.ta?`<textarea class="in pta" rows="3" data-pe="${key}" data-id="${id}" placeholder="${esc(r.ph||"")}">${esc(pe[key]||"")}</textarea>`
   :`<input class="in" ${r.n!==undefined?'type="number" step="any" inputmode="decimal"':'type="text"'} ${r.dl?'list="dl-us"':""} data-pe="${key}" data-id="${id}" value="${esc(pe[key]||"")}" placeholder="${esc(side||r.ph||"")}">`;
  if(r.lr){const sd=r.s||c.s;return `<div class="prow"><label>${lab}<small>${sd[0]} / ${sd[1]}</small></label><div class="g2">${ctl(k+"_a",sd[0])}${ctl(k+"_b",sd[1])}</div></div>`}
