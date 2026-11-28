@@ -504,6 +504,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
 @media(max-width:420px){.sgr{grid-template-columns:1fr}.sgr>span{padding-top:0}}
 #wpS .pml{max-height:min(58vh,520px)}#wpS>.row:first-child b:first-child{font-size:17px!important}
 .pmi{font-size:15.5px;line-height:1.3;min-height:50px}.pmi small{font-size:12.5px;line-height:1.35}.pmi.one .ck{border-radius:50%;font-size:10px}
+.pta{height:auto;min-height:78px;padding:10px 12px;line-height:1.45;resize:vertical;font:inherit;font-size:14.5px}
 </style>
 </head>
 <body>
@@ -536,7 +537,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 05:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 05:55</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -827,23 +828,37 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  tx("smass","Skin mass / lump","location / size"),
  lr("lnmd","LN · Mandibular",["normal","enlarged"]),lr("lnps","LN · Prescapular",["normal","enlarged"]),lr("lnax","LN · Axillary",["normal","enlarged"]),lr("lnin","LN · Inguinal",["normal","enlarged"]),lr("lnpo","LN · Popliteal",["normal","enlarged"])],
  z:{skin:"normal",alop:"none",coat:"normal",prur:"none",lnmd:"normal",lnps:"normal",lnax:"normal",lnin:"normal",lnpo:"normal"}},
-{t:"XR Thorax",n:"X-ray · Thorax",r:[nm("vhs","VHS",p=>p.species==="cat"?"cat 7.5~8.5":"dog 8.5~10.5"),nm("vlas","VLAS","<2.3"),
- op("xcs","Cardiac silhouette",["normal","LA enlargement","LV enlargement","RA/RV enlargement","generalized cardiomegaly"],1),
- op("xtr","Trachea",["normal","dorsal elevation"],1),
+{t:"XR Thorax",n:"X-ray · Thorax",h:"촬영 확인 → 심장 → 기도 → 폐 → 흉막·종격 → 뼈 순서",r:[
+ op("xtv","Views",["RL","LL","VD","DV"],1),
+ {...op("xtq","Study quality",["adequate","rotated","expiratory phase","under/over-exposed"],1),d:{"adequate":"자세·노출 적절","rotated":"회전됨 · 심장·폐 판독 주의","expiratory phase":"호기 촬영 · 폐 음영 증가처럼 보임","under/over-exposed":"노출 부적절"}},
+ nm("vhs","VHS",p=>p.species==="cat"?"cat 7.5~8.5":"dog 8.5~10.5"),nm("vlas","VLAS","<2.3"),
+ op("xcs","Cardiac silhouette",["NRF","LA enlargement","LV enlargement","RA/RV enlargement","generalized cardiomegaly","microcardia"],1),
+ op("xpv","Pulmonary vessels",["NRF","enlarged arteries","enlarged veins","both enlarged","small (hypovolemia)"],1),
+ op("xtr","Trachea",["NRF","dorsal elevation","deviation","narrowing / hypoplasia"],1),
  {...op("xtc","Tracheal collapse grade",["None","Grade 1","Grade 2","Grade 3","Grade 4"]),d:{"None":"허탈 없음","Grade 1":"기관 내강 약 25% 감소 · 연골 거의 정상, 배측 막이 약간 늘어짐","Grade 2":"내강 약 50% 감소 · 연골 약간 납작, 배측 막 늘어짐","Grade 3":"내강 약 75% 감소 · 연골 거의 납작, 배측 막 크게 늘어짐","Grade 4":"내강 90% 이상 감소 · 연골 완전히 납작/함입, 배측 막이 복측 연골에 닿음"}},
- op("xlp","Lung pattern",["normal","bronchial","interstitial","alveolar","vascular","pulmonary edema"],1),
- op("xt","Pleural space",["normal","pleural effusion","pneumothorax"],1),
- tx("xtm","Thoracic mass / nodule","location / size")],
- z:{xcs:"normal",xtr:"normal",xtc:"None",xlp:"normal",xt:"normal"}},
-{t:"XR Abd",n:"X-ray · Abdomen",r:[
- op("xliv","Liver",["normal","hepatomegaly","microhepatia"],1),
- op("xsp","Spleen",["normal","splenomegaly"],1),
- op("xki","Kidney",["normal","enlarged","small","renal calculi"],1),
- op("xgi","Stomach / GI",["normal","gas distension","fluid-filled","foreign body susp","obstructive pattern susp"],1),
- op("xub","Urinary bladder",["normal","distended","urinary bladder calculi"],1),
- op("xa","Peritoneal cavity",["normal","loss of serosal detail (ascites susp)","mass effect"],1),
- tx("xam","Abdominal mass","location / size")],
- z:{xliv:"normal",xsp:"normal",xki:"normal",xgi:"normal",xub:"normal",xa:"normal"}},
+ {...op("xlp","Lung pattern",["NRF","bronchial","interstitial","bronchointerstitial","alveolar","nodular","vascular","pulmonary edema"],1),d:{"bronchial":"도넛·기찻길 · 기관지염·천식","interstitial":"뿌연 음영 · 노령 변화·초기 부종","alveolar":"공기기관지조영 · 폐렴·부종·출혈","nodular":"결절 · 전이 종양·진균 r/o","pulmonary edema":"심인성이면 폐문 주위(개)·불규칙(고양이)"}},
+ tx("xlpl","Lung pattern location","e.g. caudodorsal, R middle lobe"),
+ op("xt","Pleural space",["NRF","pleural effusion","pneumothorax","pleural fissure lines"],1),
+ op("xmed","Mediastinum / esophagus",["NRF","widened","cranial mediastinal mass","megaesophagus","pneumomediastinum"],1),
+ op("xdia","Diaphragm / thoracic wall",["NRF","diaphragmatic hernia r/o","rib fracture","subcutaneous emphysema"],1),
+ op("xsk","Spine / bones",["NRF","spondylosis deformans","narrowed disc space (IVDD r/o)","hemivertebrae","bone lysis / mass"],1),
+ tx("xtm","Thoracic mass / nodule","location / size"),
+ {...tx("xtn","추가 의견 · Comment","판독 의견, 비교 영상, 권장 검사 (예: 1개월 뒤 재촬영)"),ta:1}],
+ z:{xtq:"adequate",xcs:"NRF",xpv:"NRF",xtr:"NRF",xtc:"None",xlp:"NRF",xt:"NRF",xmed:"NRF",xdia:"NRF",xsk:"NRF"}},
+{t:"XR Abd",n:"X-ray · Abdomen",h:"촬영 확인 → 간·비장 → 위장관 → 신장·방광 → 생식기 → 복강·뼈",r:[
+ op("xav","Views",["RL","LL","VD"],1),
+ op("xliv","Liver",["NRF","hepatomegaly","microhepatia","mineralization"],1),
+ op("xsp","Spleen",["NRF","splenomegaly","mass effect"],1),
+ {...op("xgi","Stomach / GI",["NRF","gas distension","fluid-filled","foreign body r/o","obstructive pattern r/o","plication / gravel sign","GDV r/o","fecal retention / constipation"],1),d:{"obstructive pattern r/o":"소장 직경 > L5 몸통 높이 1.6배(개) · 두 집단 장","plication / gravel sign":"선형 이물 · 이물 앞 자갈 음영","GDV r/o":"위 확장·염전 · 응급"}},
+ op("xki","Kidney",["NRF","enlarged","small","irregular","nephrolith"],1),
+ op("xub","Urinary bladder",["NRF","distended","cystolith","urethral calculi","not visualized"],1),
+ op("xrep","Prostate / uterus",["NRF","prostatomegaly","prostatic mineralization","uterine enlargement (pyometra r/o)","fetal skeletons"],1),
+ tx("xfet","Fetal count / size","e.g. 4, skull mineralized"),
+ op("xa","Peritoneal cavity",["NRF","loss of serosal detail (ascites r/o)","mass effect","free gas (pneumoperitoneum)"],1),
+ op("xask","Spine / pelvis",["NRF","spondylosis deformans","narrowed disc space (IVDD r/o)","pelvic fracture","bone lysis / mass"],1),
+ tx("xam","Abdominal mass","location / size"),
+ {...tx("xan","추가 의견 · Comment","판독 의견, 비교 영상, 권장 검사 (예: 복부 초음파 권장)"),ta:1}],
+ z:{xliv:"NRF",xsp:"NRF",xgi:"NRF",xki:"NRF",xub:"NRF",xrep:"NRF",xa:"NRF",xask:"NRF"}},
 {t:"US",n:"US",h:"장기별로 눌러서 고르기 · 여러 개 가능",r:[
  op("liver","Liver",["NRF","hepatomegaly","microhepatia","diffuse hyperechoic","diffuse hypoechoic","heterogeneous","nodule(s)","mass","vascular anomaly r/o"],1),
  op("gb","GB",["NRF","sludge (mobile)","sludge (immobile)","mucocele r/o","wall thickening","cholelith","distended"],1),
@@ -857,7 +872,8 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  op("ub","Urinary bladder",["NRF","sediment","urolith","wall thickening","mass / polyp"],1),
  op("ut","Uterus / prostate",["not visualized (spayed)","NRF","enlarged","fluid-filled (pyometra r/o)","cyst"],1),
  op("usln","LN",["NRF","medial iliac enlarged","jejunal enlarged","hepatic enlarged"],1),
- op("pfl","Peritoneal fluid",["none","small","moderate","large"])],
+ op("pfl","Peritoneal fluid",["none","small","moderate","large"]),
+ {...tx("usc","추가 의견 · Comment","판독 의견, 비교, 권장 검사 (예: FNA 권장)"),ta:1}],
  z:{liver:"NRF",gb:"NRF",spl:"NRF",kid:"NRF",adr:"NRF",stom:"NRF",int:"NRF",panc:"NRF",ub:"NRF",usln:"NRF",pfl:"none"}},
 {t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}}
 ];
@@ -2585,7 +2601,7 @@ function labExtra(p){const l=p.lab||{},id=p.id,cat=p.species==="cat",
 
 /* ---- 건강검진 O: 차트 서식형 입력 ---- */
 const ALLO=Object.values(SOAP.O).flat();
-const OLBL={bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm"};
+const OLBL={xtn:"Comment",xan:"Comment",usc:"Comment",bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm"};
 function splitItems(txt,list){const L=[...list].sort((x,y)=>y.length-x.length);let t=String(txt||"");L.forEach((k,i)=>{t=t.split(k).join(`\u0001${i}\u0001`)});
  return t.split(/,\s*/).map(x=>x.replace(/\u0001(\d+)\u0001/g,(m,i)=>L[i]).trim()).filter(Boolean)}
 function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
@@ -2603,12 +2619,14 @@ function soapChart(p){const s=p.soap||{},sec=(h,a)=>`${h}\n${a.length?a.map(x=>`
  return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)})]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${sec("A)",splitItems(s.a,SOAP.A))}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
 function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다"}
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
-function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>x!==z)}
+const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
+function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>!nrfEq(x,z))}
 function oRow(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}`;
  const pick=(key,side)=>{const v=pe[key]||"";return `<button type="button" class="in wbtn sel${v?"":" empty"}${peAbnV(c,r,v)?" out":""}" data-act="peopen" data-id="${id}" data-q="${key}" data-k="${k}"><span>${esc(v||(side?side:r.m?"선택 (여러 개)":"선택"))}</span><i>▾</i></button>`};
  if(r.o&&!r.lr)return `<div class="prow"><label>${lab}</label>${pick(k,"")}</div>`;
  const numw=key=>PEW[k]&&!r.o&&r.n!==undefined;
  const ctl=(key,side)=>r.o?pick(key,side):numw(key)?`<button type="button" class="in wbtn${pe[key]?"":" empty"}" data-act="pewh" data-id="${id}" data-q="${key}" data-k="${k}">${esc(pe[key]||side||"눌러서 선택")}</button>`
+  :r.ta?`<textarea class="in pta" rows="3" data-pe="${key}" data-id="${id}" placeholder="${esc(r.ph||"")}">${esc(pe[key]||"")}</textarea>`
   :`<input class="in" ${r.n!==undefined?'type="number" step="any" inputmode="decimal"':'type="text"'} ${r.dl?'list="dl-us"':""} data-pe="${key}" data-id="${id}" value="${esc(pe[key]||"")}" placeholder="${esc(side||r.ph||"")}">`;
  if(r.lr){const sd=r.s||c.s;return `<div class="prow"><label>${lab}<small>${sd[0]} / ${sd[1]}</small></label><div class="g2">${ctl(k+"_a",sd[0])}${ctl(k+"_b",sd[1])}</div></div>`}
  return `<div class="prow"><label>${lab}</label>${ctl(k,"")}</div>`}
@@ -2668,8 +2686,8 @@ function peApply(v){const W=S.wp;if(!W)return;const p=find("checkup",W.id);$("#w
  const val=W.num?(v===""?"":whFmt("pe_"+W.k,v)):String(v||"");if(val)p.pe[W.q]=val;else delete p.pe[W.q];S.wp=null;render();save("checkup")}
 function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
-  if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>x!==z[r.k]))n++}
-  else if(!r.o&&r.n===undefined&&!r.dl&&c.t!=="US")n++})});return n}
+  if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
+  else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
 function oBlock(p,s){const cur=OSC.find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[];
  return `<div class="grp"><div class="soapk">${SOAPN.O}</div>
  <div class="osub"><div class="otabs">${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
