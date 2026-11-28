@@ -568,7 +568,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 09:55</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:00</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -3067,6 +3067,16 @@ function labLive(t){const p=find("lab_fluid",t.dataset.id);if(!p)return;p.lab=p.
 document.addEventListener("click",e=>{const b=e.target.closest('[data-act="remove"]');if(!b)return;const p=find(S.room,b.dataset.id);
  if(!confirm(`${p?p.name:"이 환축"} 카드를 삭제할까요?`)){e.stopPropagation();e.preventDefault()}},true);
 
+/* 📱 폰 뒤로가기: 앱을 바로 나가지 않고 팝업 → 카드 → 임시 화면 순서로 닫고, 목록에서는 '한 번 더 누르면 나가요' */
+(function(){if(!history.pushState)return;let armed=0;const guard=()=>{try{history.pushState({sb:1},"")}catch(e){}};
+ try{history.replaceState({sb:0},"");guard()}catch(e){return}
+ addEventListener("popstate",()=>{const ms=[...document.querySelectorAll(".mask.open")].filter(x=>!(x.id==="tk"&&document.body.classList.contains("tkdock"))),m=ms[ms.length-1];
+  if(m){const c=m.querySelector('[data-act$="close"],[data-an="close"],[data-act="pecx"],[data-act="mlater"]');if(c)c.click();else m.classList.remove("open");if(S.wp&&!document.querySelector("#wpM.open"))S.wp=null;guard();return}
+  if(document.getElementById("tk")&&$("#tk").classList.contains("open")&&!document.body.classList.contains("tkdock")){const c=$("#tk [data-act=tkclose]");if(c)c.click();else $("#tk").classList.remove("open");guard();return}
+  if(Q.view&&Q.temp){scrClose();guard();return}
+  if(S.sel&&S.sel[S.room]){S.sel[S.room]=null;render();window.scrollTo(0,S.y||0);guard();return}
+  if(Date.now()-armed<2500){history.back();return}
+  armed=Date.now();toast("뒤로 한 번 더 누르면 나가요");guard()})})();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id,d=b.dataset;
  const A={
  room:()=>setRoom(d.r),theme:toggleTheme,
