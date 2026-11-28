@@ -568,7 +568,7 @@ body:has(.ckcopy) #toast{bottom:150px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:05</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 10:10</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -3067,16 +3067,19 @@ function labLive(t){const p=find("lab_fluid",t.dataset.id);if(!p)return;p.lab=p.
 document.addEventListener("click",e=>{const b=e.target.closest('[data-act="remove"]');if(!b)return;const p=find(S.room,b.dataset.id);
  if(!confirm(`${p?p.name:"이 환축"} 카드를 삭제할까요?`)){e.stopPropagation();e.preventDefault()}},true);
 
-/* 📱 폰 뒤로가기: 앱을 바로 나가지 않고 팝업 → 카드 → 임시 화면 순서로 닫고, 목록에서는 '한 번 더 누르면 나가요' */
-(function(){if(!history.pushState)return;let armed=0;const guard=()=>{try{history.pushState({sb:1},"")}catch(e){}};
- try{history.replaceState({sb:0},"");guard()}catch(e){return}
- addEventListener("popstate",()=>{const ms=[...document.querySelectorAll(".mask.open")].filter(x=>!(x.id==="tk"&&document.body.classList.contains("tkdock"))),m=ms[ms.length-1];
-  if(m){const c=m.querySelector('[data-act$="close"],[data-an="close"],[data-act="pecx"],[data-act="mlater"]');if(c)c.click();else m.classList.remove("open");if(S.wp&&!document.querySelector("#wpM.open"))S.wp=null;guard();return}
-  if(document.getElementById("tk")&&$("#tk").classList.contains("open")&&!document.body.classList.contains("tkdock")){const c=$("#tk [data-act=tkclose]");if(c)c.click();else $("#tk").classList.remove("open");guard();return}
-  if(Q.view&&Q.temp){scrClose();guard();return}
-  if(S.sel&&S.sel[S.room]){S.sel[S.room]=null;render();window.scrollTo(0,S.y||0);guard();return}
-  if(Date.now()-armed<2500){history.back();return}
-  armed=Date.now();toast("뒤로 한 번 더 누르면 나가요");guard()})})();
+/* 📱 폰 뒤로가기: 앱을 바로 나가지 않고 팝업 → 처치표 → 임시 화면 → 카드 순서로 닫고, 목록에서는 '한 번 더 누르면 나가요'
+   (크롬은 사용자가 누르지 않고 만든 기록은 뒤로가기에서 건너뜀 → 화면을 누를 때마다 열린 단계 수만큼 기록을 맞춰 둠) */
+(function(){if(!history.pushState)return;let own=0,ign=0;
+ const tkFixed=()=>document.body.classList.contains("tkdock"),masks=()=>[...document.querySelectorAll(".mask.open")].filter(x=>!(x.id==="tk"&&tkFixed()));
+ const layers=()=>masks().length+(Q.view&&Q.temp?1:0)+(S.sel&&S.sel[S.room]?1:0);
+ const sync=()=>{const need=layers()+1;while(own<need){try{history.pushState({sb:1},"")}catch(e){return}own++}};
+ document.addEventListener("click",()=>setTimeout(sync,0),true);document.addEventListener("touchend",()=>setTimeout(sync,0),true);
+ addEventListener("popstate",()=>{if(ign){ign--;return}own=Math.max(0,own-1);const ms=masks(),m=ms[ms.length-1];
+  if(m){const c=m.querySelector('[data-act$="close"],[data-an="close"],[data-act="pecx"],[data-act="mlater"]');if(c)c.click();else m.classList.remove("open");if(S.wp&&!document.querySelector("#wpM.open"))S.wp=null;return}
+  if(Q.view&&Q.temp){scrClose();return}
+  if(S.sel&&S.sel[S.room]){S.sel[S.room]=null;render();window.scrollTo(0,S.y||0);return}
+  if(own>0){ign=1;history.go(-own);own=0}
+  toast("뒤로 한 번 더 누르면 나가요")})})();
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id,d=b.dataset;
  const A={
  room:()=>setRoom(d.r),theme:toggleTheme,
