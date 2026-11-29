@@ -571,6 +571,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .gcdose em{display:block;font-style:normal;font-size:12.5px;color:#b54708;margin-top:3px;font-weight:700}.gcdose small{font-size:13px!important}
 .gclow{background:#d92d20;color:#fff;border-radius:12px;padding:10px 12px;font-size:15px;margin:8px 0}.gcnear{background:#fffaeb;border:1px solid #fedf89;border-radius:12px;padding:8px 10px;margin:8px 0;display:flex;gap:8px;align-items:center;justify-content:space-between;font-size:14px}
 .gcnx{font-size:14px;margin-top:4px}.gcnx b{color:#3538cd}.gcsl .next{background:#3538cd;border-color:#3538cd;color:#fff}
+.gcq{margin-bottom:10px}.gcqc{display:grid;gap:3px;width:100%;font-size:15px!important;text-align:left;border:1.5px solid #c7d7fe;background:#f5f8ff;border-radius:12px;padding:9px 11px;margin-bottom:6px;font:inherit;font-size:14px;cursor:pointer;color:#1d2939}.gcqc small{color:#667085}.gcqn b{color:#3538cd}.gcql{font-size:13.5px;color:#475467}.gcql.bad{color:#b42318;font-weight:800}.gcqc.due{background:#3538cd;border-color:#3538cd;color:#fff}.gcqn b{font-size:18px}.gcqc.due b,.gcqc.due small,.gcqc.due .gcql{color:#fff}
 </style>
 </head>
 <body>
@@ -603,7 +604,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 14:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 14:30</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -2021,7 +2022,12 @@ function stimTick(){const now=Date.now(),L=[];Object.entries(Q.ords||{}).forEach
  if(fresh){try{qBeep("urg")}catch(e){}try{if(window.Notification&&Notification.permission==="granted")new Notification("🩸 채혈 시각",{body:show.map(z=>`${z.o.pname||""} ${z.x.kind} ${z.x.h}시간 ${hhmm(z.x.at)}`).join(", "),icon:"icon-192.png",tag:"stim"+key})}catch(e){}}}
 setInterval(stimTick,20000);setTimeout(stimTick,4000);
 /* 📈 혈당 곡선 측정 알람: 측정 시각이 되면(5분 전부터) 모든 기기에 띠 + 소리 · 그 시각 근처에 측정값이 들어오면 저절로 사라짐 */
-function gcTick(){const now=Date.now(),L=[];gcAll().forEach(([id,x])=>{gcSlots(x).forEach(t=>{if(now>=t-5*60000&&now<t+60*60000&&!gcNear(x,t))L.push({id,x,t})})});
+/* 채팅·오더 판 위 "📈 혈당 곡선 진행 중" 카드: 측정 시작한 곡선만, 다음 측정 시각·남은 시간·최근 값 */
+function gcQHtml(){const L=gcAll().filter(([,x])=>x.plan&&x.plan.st&&gcNext(x));if(!L.length)return '<div id="gcQ"></div>';const now=Date.now();
+ return `<div id="gcQ" class="gcq"><div class="qbh"><h2>📈 혈당 곡선 <b>${L.length}건</b></h2></div><div class="qgrid">${L.map(([id,x])=>{const nx=gcNext(x),m=Math.round((nx-now)/60000),P=gcPts(x),l=P[P.length-1],due=m<=5;
+  return `<button type="button" class="gcqc${due?" due":""}" data-act="gcopen" data-k="${esc(id)}"><span><b>${esc(x.name)}</b>${x.chart?" #"+esc(x.chart):""} <small>${x.plan.ev||2}시간마다</small></span><span class="gcqn">${due?"⏰ 지금 재요 ":""}다음 <b>${hhmm(nx)}</b>${due?"":` · ${m>=60?Math.floor(m/60)+"시간 "+(m%60)+"분":m+"분"} 남음`}</span>${l?`<span class="gcql${+l.g<60?" bad":""}">최근 ${l.g} (${hhmm(l.t)})</span>`:""}</button>`}).join("")}</div></div>`}
+function gcQUpd(){const e=$("#gcQ");if(e)e.outerHTML=gcQHtml()}
+function gcTick(){gcQUpd();const now=Date.now(),L=[];gcAll().forEach(([id,x])=>{gcSlots(x).forEach(t=>{if(now>=t-5*60000&&now<t+60*60000&&!gcNear(x,t))L.push({id,x,t})})});
  const hid=(qls("gcAck")||"").split(","),show=L.filter(z=>!hid.includes(z.id+":"+z.t));let b=$("#gcW");if(!show.length){if(b)b.remove();return}
  if(!b){b=document.createElement("div");b.id="gcW";b.style.cssText="position:fixed;left:8px;right:8px;top:110px;z-index:9001;background:#3538cd;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;gap:6px;font-size:14px;max-width:560px;margin:0 auto";document.body.appendChild(b)}
  const key=show.map(z=>z.id+z.t).join(","),fresh=b.dataset.k!==key;b.dataset.k=key;
@@ -2043,7 +2049,7 @@ function qCard(k,o,dp){const p=qParts(o),dps=dp?[dp]:Object.keys(p).sort(),st=dp
 function qBoard(dp){const act=qMine(dp).sort((a,b)=>(b[1].urgent?1:0)-(a[1].urgent?1:0)||(a[1].t||0)-(b[1].t||0));
  const td=new Date();td.setHours(0,0,0,0);const lastT=o=>Math.max(...Object.values(qParts(o)).map(x=>x.t||0));
  const dn=Object.entries(Q.ords).filter(([,o])=>o&&(dp?(qParts(o)[dp]&&qParts(o)[dp].s==="done"&&(qParts(o)[dp].t||0)>=td.getTime()):(!qActive(o)&&lastT(o)>=td.getTime()))).sort((a,b)=>lastT(b[1])-lastT(a[1]));
- const html=`<div class="qboard">${dp==="lab"?lisUnHtml():""}<div class="qbh"><h2>진행 중 오더 <b>${act.length}건</b></h2></div><div class="qgrid">${act.map(([k,o])=>qCard(k,o,dp)).join("")||'<div class="meta" style="padding:8px">진행 중인 오더가 없어요</div>'}</div>
+ const html=`<div class="qboard">${gcQHtml()}${dp==="lab"?lisUnHtml():""}<div class="qbh"><h2>진행 중 오더 <b>${act.length}건</b></h2></div><div class="qgrid">${act.map(([k,o])=>qCard(k,o,dp)).join("")||'<div class="meta" style="padding:8px">진행 중인 오더가 없어요</div>'}</div>
   <details class="qdone"><summary>오늘 완료 (${dn.length})</summary>${dn.map(([k,o])=>`<div class="di">✓ <b>${esc(o.pname||"")}</b>${o.chart?" #"+esc(o.chart):""} · ${esc((o.tests||[]).filter(x=>!dp||tDept(x)===dp).join(", "))} <button class="qsb" style="height:24px;padding:0 8px" data-act="qundo" data-k="${k}" data-d="${dp||""}">되돌리기</button></div>`).join("")}</details></div>`;
  Q.fresh.clear();return html}
 /* ---- 📣 호출: 🩺 진료 봐 주세요 → 진료실 기기에 큰 알림, 누가 받았는지 모두에게 / 🪑 대기실 확인 → 채팅·오더 화면에 큰 알림, 40초 뒤 저절로 사라짐 ---- */
