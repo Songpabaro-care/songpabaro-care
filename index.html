@@ -2344,7 +2344,7 @@ function qqRender(){const b=$("#qqS");if(!b)return;const p=qqPat(),L=qqAll(),ed=
  <div style="display:grid;gap:6px">${L.length?L.map(row).join(""):'<div class="meta">아직 등록된 문구가 없어요. 아래에서 추가해 주세요.</div>'}</div>
  <div class="otitle" style="margin-top:4px">${ed?"✏️ 문구 고치기":"＋ 새 문구 추가"}</div>
  <textarea id="qqT" rows="2" class="in" style="width:100%;min-height:60px" placeholder="예: 다음 약 해서 가면 돼요 / {이름} 보호자분 면회 오셨어요">${esc(cur)}</textarea>
- <div class="meta">{이름} 자리에 환축 이름이 들어가요. {이름}이 없으면 문구 맨 앞에 이름이 붙어요.</div>
+ <div class="row" style="gap:6px;align-items:center"><button class="qtg" data-act="qqins">＋ {이름}</button><span class="meta" style="flex:1">누르면 커서 자리에 {이름}이 들어가요. 저장하면 그 자리에 환축 이름이 써져요. ({이름}이 없으면 문구 맨 앞에 이름이 붙어요)</span></div>
  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="qtg${sc==="me"?" on":""}" data-act="qqsc" data-v="me"${ed?" disabled":""}>💻 이 기기에서만</button><button class="qtg${sc==="all"?" on":""}" data-act="qqsc" data-v="all"${ed?" disabled":""}>🏥 모든 기기에서</button><span style="flex:1"></span>${ed?`<button class="btn gh" data-act="qqcancel">취소</button>`:""}<button class="btn" data-act="qqsave">${ed?"고치기 저장":"추가"}</button></div>
  <div class="meta">접수실에서만 쓰는 말은 '이 기기에서만', 병원 전체가 같이 쓰는 말은 '모든 기기에서'로 저장하세요.</div>`}
 async function qqSave(){const t=($("#qqT")||{}).value||"",v=t.trim().slice(0,300);if(!v){toast("문구를 입력해 주세요");return}const ed=QQ.edit,sc=ed?ed.sc:QQ.sc;
@@ -3419,6 +3419,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  ilmode:async()=>{if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/sync.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({ilApply:d.v==="1"})});if(!r.ok)throw 0;toast(d.v==="1"?"이제 맞추기를 누르면 바로 반영돼요":"맞추기는 미리보기 후 반영해요")}catch(e){toast("저장하지 못했어요")}},
  qqopen:()=>qqOpen(id),qqclose:()=>{const m=$("#qqM");if(m)m.classList.remove("open")},qqsc:()=>{QQ.sc=d.v==="all"?"all":"me";qqRender()},qqsave:qqSave,qqcancel:()=>{QQ.edit=null;qqRender()},
  qqed:()=>{QQ.edit={id:d.k,sc:d.sc};qqRender();setTimeout(()=>{const t=$("#qqT");if(t)t.focus()},30)},qqdel:()=>qqDel(d.k,d.sc),
+ qqins:()=>{const t=$("#qqT");if(!t)return;const v=t.value,a=t.selectionStart??v.length,z=t.selectionEnd??v.length,w="{이름}";t.value=v.slice(0,a)+w+v.slice(z);try{t.focus();t.setSelectionRange(a+w.length,a+w.length)}catch(e){}},
  qquse:()=>{const x=qqAll().find(y=>y.id===d.k&&y.sc===d.sc);if(x)qqFill(qqApply(x.text,qqPat()))},
  xstrip:()=>{if(XS.w){qls("xstrip","0");try{XS.w.close()}catch(e){}return}xsOpen()},
  rcpcmd:async()=>{if(!S.adm){toast("관리자 기기에서만 할 수 있어요");return}const c=d.v==="restart"?"restart":"show";
