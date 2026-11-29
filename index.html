@@ -606,6 +606,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 
 
 .tile.t2{gap:7px;overflow:hidden}.tile.t2>*{min-width:0;max-width:100%}.t2nx{width:100%;box-sizing:border-box;min-width:0}.t2nx small{min-width:0;display:block}.t2h .catb{max-width:48%;overflow:hidden;white-space:nowrap}.t2h{display:flex;align-items:center;gap:8px;min-width:0}.t2h .tn{flex:1;min-width:0;font-size:17px}.t2h .catb{flex:none;font-size:12px}
+.t2po{justify-self:start;font-size:11.5px;font-weight:800;color:#175cd3;background:#eff4ff;border:1px solid #c7d7fe;border-radius:99px;padding:1px 8px;white-space:nowrap}:root[data-theme=dark] .t2po{color:#9ab8ff;background:#1b2540;border-color:#2c3d6b}
 .t2dx{font-size:14px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t2nx{display:grid;text-align:left;border:0;border-radius:10px;padding:7px 10px;background:var(--brand-s,#e6f4f1);color:var(--brand-d,#0f766e);font:inherit;font-weight:900;font-size:15px;cursor:pointer;line-height:1.25}
 .t2nx small{font-size:11.5px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1778,7 +1779,7 @@ function rxHtml(p,noPo){const cf=rxCfg(),L=cf.list,bw=rxBwOf(p),s=S.rx,F=rxFreq(
  ${noPo?"":poBlk(p)}</div></div>`}
 function poBlk(p){return `<div class="rxh" id="jPo">💊 경구제</div><div class="rxg">${(()=>{const c=cartOf(p).find(x=>x.kind==="po"),got=tasksOf(p).filter(t=>/^경구약 PO/.test(t.name||"")).length;return `<button type="button" class="rxc${S.po?" on":""}${c?" inc":""}" data-act="posel" style="grid-column:1/-1"><span class="rxn">경구약 투여 ${rtBadge(" PO ")}</span><span class="rxm"><small>${c?"🧺 담음":got?`✓ ${got}개 걸림`:"처치만 걸기"}</small></span><span class="rxd">약 이름·양은 적어도 되고 안 적어도 돼요</span></button>${S.po?poPanel(p):""}`})()}`}
 /* 호텔: 경구약을 맨 위 칸으로 */
-const poBox=p=>`<div class="tadd" style="border-color:#c7e5df;background:#f3fbf9;gap:8px">${poBlk(p)}</div>`;
+const poBox=p=>`<div class="tadd" id="poBox" style="border-color:#c7e5df;background:#f3fbf9;gap:8px">${poBlk(p)}</div>`;
 function poName(P){const amt=P.q?`${P.q}${({가루약:"포",알약:"정",캡슐:"캡슐",시럽:"mL"})[P.f]||""}`:"",det=[P.n,[P.f,amt].filter(Boolean).join(" "),P.m].filter(Boolean).join(" · ");return `경구약 PO${det?" · "+det:""} (${P.fq})`}
 function poPanel(p){const P=S.po,ch=(k,arr)=>arr.map(v=>`<button type="button" class="${P[k]===v?"on":""}" data-act="poset" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:15px">경구약 투여 ${rtBadge(" PO ")}</b><button type="button" class="btn-xs" data-act="poclose">닫기</button></div>
@@ -1791,7 +1792,7 @@ function poPanel(p){const P=S.po,ch=(k,arr)=>arr.map(v=>`<button type="button" c
  ${tPick("po",P.at)}${P.fq==="BID"?`<div class="meta">BID는 09:30·20:30 칸에 맞춰져요</div>`:""}
  <div class="meta" style="font-weight:700;color:var(--ink)">→ ${esc(poName(P))}</div>
  <button type="button" class="btn" style="height:46px" data-act="poput" data-id="${p.id}">＋ 담기</button></div>`}
-function rxRefresh(){const p=find("care",S.tkId);const b=$("#rxBox");if(!p||!b)return;setTimeout(tpwScroll,0);const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;boxPatch(b,rxHtml(p));if(id){const n=$("#"+id);if(n&&n!==document.activeElement){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
+function rxRefresh(){const p=find("care",S.tkId);const b=$("#rxBox");if(!p||!b)return;setTimeout(tpwScroll,0);const a=document.activeElement,id=a&&a.id,pos=a&&a.selectionStart;const H=isHotel(p);boxPatch(b,rxHtml(p,H));if(H){const pb=$("#poBox");if(pb)boxPatch(pb,poBlk(p))}if(id){const n=$("#"+id);if(n&&n!==document.activeElement){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
 function rxAdd(p,x){const bw=rxBwOf(p),r=rxCalc(x,bw);if(!r){toast(num(x.c)?"체중을 먼저 넣어 주세요":`${x.n} 농도를 💊 약물 설정에서 넣어 주세요`);return}
  const nm=rxName(x,r);if(!rxCfg().ok&&!confirm(`아직 확인 전인 기본값이에요. 맞나요?\n\n${nm}\n체중 ${bw}kg × ${x.d}mg/kg${x.f==="CRI"?"/일":""} ÷ ${x.c}mg/mL`))return;
  const at=($("#rxAt")||{}).value||($("#tAt")||{}).value||hhmm(Date.now()),[h,m]=at.split(":").map(Number),dd=new Date();dd.setHours(h,m,0,0);
@@ -2107,7 +2108,7 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
   :nx?`<button type="button" class="t2nx${tStat(nx).c==="soon"?" soon":""}" data-act="tkopen" data-id="${p.id}">⏰ 다음 ${hhmm(nx.due)}<small>${esc(txShort(nx.name))}${ts.length>1?` 외 ${ts.length-1}`:""}</small></button>`
   :cat(p)==="외래"?"":`<button type="button" class="t2nx none" data-act="tkopen" data-id="${p.id}">＋ 처치표 만들기</button>`;
  return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" tlate":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
- <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div>${bd}</div>
+ <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div>${bd}</div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`})()}
  ${cr&&p.dx?`<div class="t2dx">${esc(p.dx)}</div>`:""}${cr?alertRow(p):""}${nxt}
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
 /* ---- PC 차트 보드: 넓은 화면에서 환축을 고르고 인투벳에 붙여넣을 글을 바로 복사 ---- */
@@ -3732,7 +3733,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  rxeditsave:()=>{const p=find("care",S.tkId),s=S.rx,t=p&&(p.tasks||[]).find(x=>x.id===s.edit);if(!t)return;const L=rxCfg().list,base=s.k!=null?L[s.k]:s.ex,x={...base,d:num(s.d),c:num(s.c),f:s.f,i:num(s.i)},bw=rxBwOf(p),r=rxCalc(x,bw);
   if(!r){toast("체중·용량·농도를 확인해 주세요");return}const old=t.name,nm=rxName(x,r),ev=RX_FQ[x.f]??12;t.name=nm;t.rx={n:x.n,d:x.d,c:x.c,f:x.f,i:x.i,r:x.r||"IV"};if(t.every!==ev){t.every=ev;if(ev===12)t.due=bidSnap(t.due)}
   const now=Date.now();p.logs=p.logs||[];p.logs.unshift({id:`l${now}`,time:hhmm(now),d:todayStr(),text:`처치표 수정: ${old} → ${nm} · ${whoBy()}`});S.rx={k:null,d:"",c:"",f:"",i:""};save("care");render();tkRender();toast(`${txShort(nm)} 수정했어요`)},
- posel:()=>{if(S.po){S.po=null;rxRefresh();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.kind==="po");S.po=c?{...c.P}:{fq:"BID",at:0};rxRefresh();selTop("#rxBox .rxp")},
+ posel:()=>{if(S.po){S.po=null;rxRefresh();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.kind==="po");S.po=c?{...c.P}:{fq:"BID",at:0};rxRefresh();selTop(isHotel(p)?"#poBox .rxp":"#rxBox .rxp")},
  poclose:()=>{S.po=null;rxRefresh()},
  poset:()=>{const P=S.po;P.n=($("#poN")||{}).value||P.n||"";P[d.k]=(d.k!=="fq"&&P[d.k]===d.v)?"":d.v;rxRefresh()},
  poput:()=>{const p=find("care",id),P=S.po;if(!p||!P)return;P.n=(($("#poN")||{}).value||"").trim();const C=cartOf(p),it={key:"po:"+poName(P),kind:"po",P:{...P},name:poName(P),every:RX_FQ[P.fq]??12,at:P.at||0};C.push(it);S.po=null;tkRender();toast("경구약을 담았어요")},
