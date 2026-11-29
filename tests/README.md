@@ -11,6 +11,7 @@
 | reg_t.py | 환축 번호 등록·중복 검사 |
 | mj_t.py | 문진 접수 화면, 새 문진 알림 |
 | up_t.py | 새 버전 알림 배너 |
+| tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
 올리기 전에 모두 `errors []`로 끝나는지 확인합니다.
