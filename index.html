@@ -564,6 +564,10 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .gcadd{display:grid;grid-template-columns:92px 1fr;gap:6px;align-items:center;margin:8px 0}.gcadd .gcg{font-size:20px;font-weight:800;height:48px}.gcadd .gck{font-size:13.5px;font-weight:700;display:flex;gap:5px;align-items:center}.gcadd .btn{grid-column:1/-1;height:48px;font-size:16px}
 .gcl{display:grid;gap:3px;max-height:28vh;overflow:auto;margin-bottom:8px}.gcl>div{display:flex;gap:8px;align-items:center;font-size:14px;padding:4px 2px;border-bottom:1px dashed #eaecf0}.gcl b{width:46px}.gcl span{font-weight:800}.gcl .bad{color:#b42318}.gcl .warn{color:#b54708}.gcl small{color:#98a2b3;font-size:11px}.gcl .btn-xs{margin-left:auto}
 .gcnew{display:flex;gap:6px;margin-bottom:10px}.gcnew select{flex:1;min-width:0}.gccard{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid var(--line,#e4e7ec);background:#fff;border-radius:12px;padding:8px 10px;margin-bottom:6px;font:inherit;cursor:pointer}.gccard>span:first-child{flex:1;min-width:0}.gcmini{width:110px}.gccard i{font-style:normal;font-weight:800;font-size:12.5px}.gccard i.ok{color:#067647}.gccard i.warn{color:#b54708}.gccard i.bad{color:#b42318}
+.gcins{grid-template-columns:1fr 1fr!important}.gcsg{display:flex;gap:4px}.gcsg button{flex:1;height:36px;border:1.5px solid #d0d5dd;border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.gcsg button.on{background:#4655c9;border-color:#4655c9;color:#fff}
+.gcdose{grid-column:1/-1;background:#eef4ff;border-radius:10px;padding:8px 10px;font-size:14.5px}.gcdose b{color:#3538cd}.gcdose small{display:block;font-size:11.5px;color:#475467;margin-top:2px}.gcdose.bad{color:#b42318;background:#fef3f2}
+.gcplan{border:1px solid #c7d7fe;background:#f5f8ff;border-radius:12px;padding:8px 10px;margin:8px 0}.gcsl{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.gcsl button{height:34px;padding:0 9px;border:1.5px solid #d0d5dd;border-radius:9px;background:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.gcsl .ok{background:#ecfdf3;border-color:#75e0a7;color:#067647}.gcsl .late{border-color:#fda29b;color:#b42318}.gcsl .on{outline:3px solid #4655c9}
+.gctime{grid-column:1/-1;font-size:14px}.gcadd{grid-template-columns:1fr 1fr!important}.gcadd .gcg{grid-column:1/-1}.gcdelall{width:100%;margin-top:6px;color:#b42318;border-color:#fecdca}
 </style>
 </head>
 <body>
@@ -596,7 +600,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 13:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 13:50</span></footer>
 
 <button class="fab" data-act="addopen"><span style="font-size:20px">＋</span>환축 등록</button>
 
@@ -1055,7 +1059,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
 function rsRoute(seg,path,data,patch){
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -1672,7 +1676,7 @@ const WH={spo2:[60,100,1],etco2:[5,90,1],temp:[30,43,.1],iso:[0,5,.25],hr:[30,30
 const PEW={crea:[.1,15,.1,1],sdma:[0,100,1,0],bun:[1,200,1,0],alt:[5,2000,5,0],alp:[5,3000,5,0],glu:[20,700,5,0],t4:[0,15,.1,1],adrw:[1,20,.1,1],wt:[.5,60,.1,1],bt:[32,43,.1,1],bp:[40,300,1,0],hr:[30,300,1,0],rr:[4,150,1,0],iop:[0,70,1,0],schir:[0,35,1,0],vhs:[6,14,.1,1],vlas:[1,4,.1,1],sg:[1,1.08,.001,3]};
 Object.entries(PEW).forEach(([k,v])=>{WH["pe_"+k]=v.slice(0,3)});
 function whVals(k){const [a,b,st]=WH[k];const L=[];for(let i=0;a+i*st<=b+1e-9;i++)L.push(Math.round((a+i*st)*10000)/10000);return L}
-const whFmt=(k,v)=>String(k).startsWith("pe_")?(+v).toFixed(PEW[k.slice(3)][3]):(k==="t"||k==="bt"||k==="temp")?(+v).toFixed(1):k==="iso"?String(+(+v).toFixed(2)):String(Math.round(v));
+const whFmt=(k,v)=>k==="gc_u"?String(+(+v).toFixed(3)):String(k).startsWith("pe_")?(+v).toFixed(PEW[k.slice(3)][3]):(k==="t"||k==="bt"||k==="temp")?(+v).toFixed(1):k==="iso"?String(+(+v).toFixed(2)):String(Math.round(v));
 function whHtml(k,cur,tag){const L=whVals(k);let i=L.findIndex(x=>Math.abs(x-cur)<1e-6);if(i<0)i=L.reduce((bi,x,j)=>Math.abs(x-cur)<Math.abs(L[bi]-cur)?j:bi,0);
  return `<div class="whw"><div class="whl" data-wk="${k}" data-wt="${tag}" data-wi="${i}">${L.map((x,j)=>`<div class="wv${j===i?" on":""}" data-j="${j}">${whFmt(k,x)}</div>`).join("")}</div><div class="whband"></div></div>`}
 /* 순서가 있는 척도(변 점수·통증·탈수)는 글자 휠로 */
@@ -1702,7 +1706,7 @@ function lpOpen(id,k){const f=getDraft(id).f,[src,title]=LPK[k],cur=f[k]||"";S.w
  const D=CARD_DESC[src]||{};$("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">${esc(title)}</b></div><div class="pml" id="pml">${CARE_CHIPS[src].map(o=>{const on=o===cur,d=D[o]||chDesc(src,o)||"";return `<button type="button" class="pmi one${on?" on":""}" data-act="lpsel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div>
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`;m.classList.add("open");const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
 function lpApply(v){if(S.wp&&S.wp.pe)return peApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v||"";const b=document.querySelector(`[data-act=lpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.innerHTML=`${esc(f[W.k]||"선택")}<i>▾</i>`;b.classList.toggle("empty",!f[W.k])}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
-function wpApply(v){if(S.wp&&S.wp.pe)return peApply(v);if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
+function wpApply(v){if(S.wp&&S.wp.gc){const id=S.wp.gc;$("#wpM").classList.remove("open");S.wp=null;gcIns({u:v===""?"":gcFmtU(v)},id);return}if(S.wp&&S.wp.pe)return peApply(v);if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
 function vitOpen(p,t){if(!vKinds(t).length)return false;return rowOpen(p,[t],t.due)}
 function rowOpen(p,tasks,x){const vt=tasks.filter(t=>vKinds(t).length).map(t=>({tid:t.id,ks:vKinds(t)})),ks=[...new Set(vt.flatMap(a=>a.ks))];
  const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:true}));
@@ -2013,6 +2017,14 @@ function stimTick(){const now=Date.now(),L=[];Object.entries(Q.ords||{}).forEach
  b.innerHTML=show.map(z=>`<div class="row" style="align-items:center;gap:6px"><span style="flex:1">🩸 <b>${esc(z.o.pname||"")}</b> ${z.x.kind} ${z.x.h}시간 채혈 <b style="font-size:17px">${hhmm(z.x.at)}</b>${now>z.x.at?" · 시간 됐어요":` · ${Math.ceil((z.x.at-now)/60000)}분 남음`}</span><button class="btn-xs" style="height:30px;background:#fff;color:#7a2e0e;border-color:#fff" data-act="stimok" data-k="${esc(z.k)}" data-i="${z.i}">채혈함</button><button class="btn-xs" style="height:30px" data-act="stimhide" data-v="${esc(z.k+":"+z.i)}">닫기</button></div>`).join("");
  if(fresh){try{qBeep("urg")}catch(e){}try{if(window.Notification&&Notification.permission==="granted")new Notification("🩸 채혈 시각",{body:show.map(z=>`${z.o.pname||""} ${z.x.kind} ${z.x.h}시간 ${hhmm(z.x.at)}`).join(", "),icon:"icon-192.png",tag:"stim"+key})}catch(e){}}}
 setInterval(stimTick,20000);setTimeout(stimTick,4000);
+/* 📈 혈당 곡선 측정 알람: 측정 시각이 되면(5분 전부터) 모든 기기에 띠 + 소리 · 그 시각 근처에 측정값이 들어오면 저절로 사라짐 */
+function gcTick(){const now=Date.now(),L=[];gcAll().forEach(([id,x])=>{gcSlots(x).forEach(t=>{if(now>=t-5*60000&&now<t+60*60000&&!gcNear(x,t))L.push({id,x,t})})});
+ const hid=(qls("gcAck")||"").split(","),show=L.filter(z=>!hid.includes(z.id+":"+z.t));let b=$("#gcW");if(!show.length){if(b)b.remove();return}
+ if(!b){b=document.createElement("div");b.id="gcW";b.style.cssText="position:fixed;left:8px;right:8px;top:110px;z-index:9001;background:#3538cd;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;gap:6px;font-size:14px;max-width:560px;margin:0 auto";document.body.appendChild(b)}
+ const key=show.map(z=>z.id+z.t).join(","),fresh=b.dataset.k!==key;b.dataset.k=key;
+ b.innerHTML=show.map(z=>`<div class="row" style="align-items:center;gap:6px"><span style="flex:1">📈 <b>${esc(z.x.name)}</b> 혈당 측정 <b style="font-size:17px">${hhmm(z.t)}</b>${now>z.t?" · 시간 됐어요":` · ${Math.ceil((z.t-now)/60000)}분 남음`}</span><button class="btn-xs" style="height:30px;background:#fff;color:#3538cd;border-color:#fff" data-act="gcopen" data-k="${esc(z.id)}">열기</button><button class="btn-xs" style="height:30px;background:transparent;color:#fff;border-color:#fff" data-act="gcack" data-k="${esc(z.id+":"+z.t)}">닫기</button></div>`).join("");
+ if(fresh){try{qBeep("ord")}catch(e){}try{if(window.Notification&&Notification.permission==="granted")new Notification("📈 혈당 측정 시간",{body:show.map(z=>`${z.x.name} ${hhmm(z.t)}`).join(", "),icon:"icon-192.png",tag:"gc"+key})}catch(e){}}}
+setInterval(gcTick,20000);setTimeout(gcTick,5000);
 function qCard(k,o,dp){const p=qParts(o),dps=dp?[dp]:Object.keys(p).sort(),st=dp?p[dp]:null,ing=dp?st&&st.s==="ing":dps.some(d=>p[d].s==="ing");
  const tg=d=>(o.tests||[]).filter(x=>tDept(x)===d);
  const tch=x=>`<span${QSUB[x]&&PANELS.some(p=>p[0]===x)?` title="${esc(QSUB[x])}"`:""}${(o.added||[]).includes(x)?' class="qadd"':""}>${(o.added||[]).includes(x)?"＋":""}${esc(x)}${PANELS.some(p=>p[0]===x)?`<small style="display:block;font-weight:500;font-size:10.5px;opacity:.8">${esc(QSUB[x])}</small>`:""}</span>`;
@@ -2390,6 +2402,12 @@ S.ordF="all";
 const GCU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/gc`,gcAll=()=>Object.entries(ST.gc&&ST.gc.v||{}).filter(([,x])=>x&&x.name).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
 const gcPts=x=>Object.entries(x&&x.pts||{}).filter(([,v])=>v&&v.t).map(([k,v])=>({k,...v})).sort((a,b)=>a.t-b.t);
 const GCINS=["카닌슐린 (Vetsulin)","란투스 (glargine)","휴물린 N (NPH)","프로진크 (PZI)","레베미르 (detemir)","기타"];
+const GCCONC={"카닌슐린 (Vetsulin)":40,"프로진크 (PZI)":40,"란투스 (glargine)":100,"휴물린 N (NPH)":100,"레베미르 (detemir)":100,"기타":100};
+WH.gc_u=[0,20,.125];
+/* 인슐린 양: 총 U 또는 U/kg × 체중 → mL (농도·희석 반영) → 0.3 mL 인슐린 주사기 칸 수 (1칸 = 0.01 mL) */
+function gcDose(x){const I=x.ins||{},u=+I.u||0,bw=+(I.bw||x.bw)||0;if(!u)return null;const tot=I.m==="kg"?u*bw:u;if(I.m==="kg"&&!bw)return {err:"체중을 넣어 주세요"};
+ const c=(GCCONC[I.n]||100)/(+I.dil||1),ml=tot/c;return {tot,c,ml,kan:ml*100,u40:(GCCONC[I.n]||100)===40}}
+const gcFmtU=v=>String(+(+v).toFixed(3));
 const gcGoal=sp=>sp==="cat"?{lo:80,hi:150,max:300}:{lo:80,hi:150,max:250};
 function gcStat(x){const P=gcPts(x).filter(p=>+p.g>0);if(!P.length)return null;const lo=P.reduce((a,b)=>+b.g<+a.g?b:a),hi=P.reduce((a,b)=>+b.g>+a.g?b:a),G=gcGoal(x.sp),ins=P.find(p=>p.ins)||(x.ins&&x.ins.at?{t:x.ins.at}:null);
  const flags=[];if(+lo.g<G.lo)flags.push(["bad",`최저 ${lo.g} · ${G.lo} 미만 → 저혈당 위험, 감량 검토`]);else if(+lo.g>G.hi)flags.push(["warn",`최저 ${lo.g} · ${G.hi} 초과 → 효과 부족 가능 (증량·인슐린 종류 검토)`]);else flags.push(["ok",`최저 ${lo.g} · 목표 범위 (${G.lo}~${G.hi})`]);
@@ -2405,22 +2423,34 @@ function gcSvg(x,W,H,big){const P=gcPts(x).filter(p=>+p.g>0),G=gcGoal(x.sp),pad=
  P.forEach(p=>{const c=+p.g<G.lo?"#d92d20":+p.g>G.max?"#dc6803":"#4655c9";o+=`<circle cx="${X(p.t)}" cy="${Y(+p.g)}" r="${big?5:4}" fill="${c}"/><text x="${X(p.t)}" y="${Y(+p.g)-8}" font-size="${fs}" text-anchor="middle" fill="#1d2939" font-weight="700">${p.g}</text>${p.ins?`<text x="${X(p.t)}" y="${pad.t+h-6}" font-size="${fs+2}" text-anchor="middle">💉</text>`:""}${p.food?`<text x="${X(p.t)+(p.ins?16:0)}" y="${pad.t+h-6}" font-size="${fs+2}" text-anchor="middle">🍽</text>`:""}`});
  if(!P.length)o+=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="#98a2b3" font-size="${fs+2}">아래에서 혈당을 넣으면 그래프가 그려져요</text>`;
  return `<svg viewBox="0 0 ${W} ${H}" width="100%" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,-apple-system,'Malgun Gothic',sans-serif">${o}</svg>`}
+const gcSlots=x=>{const P=x.plan;if(!P||!P.st)return[];const L=[];for(let i=0;i<=(P.n||12);i++)L.push(P.st+i*(P.ev||2)*36e5);return L};
+const gcNear=(x,t)=>gcPts(x).some(p=>Math.abs(p.t-t)<=40*60000);
+function gcIns(o,id){id=id||S.gcId;if(!id)return;const x=ST.gc&&ST.gc.v&&ST.gc.v[id];if(x){x.ins=Object.assign({},x.ins||{},o);gcRender()}fetch(`${GCU()}/${id}/ins.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(()=>{})}
 async function gcNew(o){try{const r=await fetch(`${GCU()}.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({...o,t:Date.now(),d:todayStr(),by:qMe()})});if(!r.ok)throw 0;const j=await r.json();return j&&j.name}catch(e){toast("만들지 못했어요");return null}}
 async function gcOpenFor(k){const o=Q.ords[k];if(!o)return;let id=(gcAll().find(([,x])=>x.ok===k)||[])[0];if(!id){const p=o.pid&&find("care",o.pid);id=await gcNew({name:o.pname||"",chart:o.chart||"",pid:o.pid||"",sp:p&&p.species||"dog",ok:k})}if(id)gcOpen(id)}
 function gcOpen(id){S.gcId=id;let m=$("#gcM");if(!m){m=document.createElement("div");m.className="mask";m.id="gcM";m.innerHTML='<div class="sheet" id="gcS" style="max-width:560px"></div>';m.addEventListener("click",e=>{if(e.target===m)gcClose()});document.body.appendChild(m)}gcRender();m.classList.add("open")}
 function gcClose(){const m=$("#gcM");if(m)m.classList.remove("open");S.gcId=null}
 function gcRender(){const x=ST.gc&&ST.gc.v&&ST.gc.v[S.gcId];const b=$("#gcS");if(!b)return;if(!x){b.innerHTML='<div class="meta">불러오는 중…</div>';return}
- const P=gcPts(x),st=gcStat(x),I=x.ins||{},keep=$("#gcG")&&$("#gcG").value,kt=$("#gcT")&&$("#gcT").value;
+ const P=gcPts(x),st=gcStat(x),I=x.ins||{},keep=$("#gcG")&&$("#gcG").value;
  b.innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">📈 혈당 곡선 · ${esc(x.name)} <small class="meta">${x.sp==="cat"?"🐱":"🐶"} ${x.chart?"#"+esc(x.chart):""} · ${esc(x.d||"")}</small></b><button class="ib" data-act="gcclose" aria-label="닫기">✕</button></div>
- <div class="gcins"><select class="in" data-gci="n">${["",...GCINS].map(n=>`<option ${I.n===n?"selected":""} value="${esc(n)}">${n||"인슐린 종류"}</option>`).join("")}</select><input class="in" data-gci="u" inputmode="decimal" placeholder="용량 U" value="${esc(I.u||"")}"><span class="meta">${x.sp==="cat"?"고양이":"개"} 목표 최저 ${gcGoal(x.sp).lo}~${gcGoal(x.sp).hi}</span></div>
+ <div class="gcins"><select class="in" data-gci="n">${["",...GCINS].map(n=>`<option ${I.n===n?"selected":""} value="${esc(n)}">${n||"인슐린 종류"}</option>`).join("")}</select>
+  <button type="button" class="in wbtn${I.u?"":" empty"}" data-act="gcu">${I.u?esc(I.u)+(I.m==="kg"?" U/kg":" U"):"용량 (0.125 단위)"}</button>
+  <div class="sg gcsg">${[["U","총 U"],["kg","U/kg"]].map(([v,l])=>`<button type="button" class="${(I.m||"U")===v?"on":""}" data-act="gcm" data-v="${v}">${l}</button>`).join("")}</div>
+  <div class="sg gcsg">${[["1","희석 없음"],["10","10배 희석"]].map(([v,l])=>`<button type="button" class="${String(I.dil||1)===v?"on":""}" data-act="gcdil" data-v="${v}">${l}</button>`).join("")}</div>
+  ${I.m==="kg"?`<label class="meta" style="display:flex;gap:6px;align-items:center">체중 <input class="in" data-gci="bw" inputmode="decimal" style="width:80px;height:34px" value="${esc(I.bw||x.bw||"")}"> kg</label>`:""}
+  ${(()=>{const D=gcDose(x);if(!D)return `<div class="meta">${x.sp==="cat"?"고양이":"개"} 목표 최저 ${gcGoal(x.sp).lo}~${gcGoal(x.sp).hi}</div>`;if(D.err)return `<div class="gcdose bad">${D.err}</div>`;
+   return `<div class="gcdose">💉 총 <b>${fm(D.tot,3)} U</b> = <b>${fm(D.ml,3)} mL</b> → 0.3 mL 인슐린 주사기 <b>${fm(D.kan,1)}칸</b><small>${D.c} U/mL${+I.dil>1?" (10배 희석)":""}${D.u40?" · U-40 인슐린: 칸 수는 0.01 mL 눈금 기준 (U-100 주사기 단위 눈금과 다름)":""}${D.kan<1?" · 1칸 미만이면 희석 권장":""}${D.kan>30?" · ⚠ 30칸(0.3 mL) 넘음: 희석 없이 쓰거나 큰 주사기":""}</small></div>`})()}</div>
  <div class="gcchart">${gcSvg(x,520,260,false)}</div>
  ${st?`<div class="gcst">${st.flags.map(([c,t])=>`<div class="${c}">${esc(t)}</div>`).join("")}${st.nadirH!=null?`<div class="meta">인슐린 뒤 최저까지 약 ${st.nadirH.toFixed(1)}시간 · 측정 ${st.n}번 · 판단은 수의사</div>`:`<div class="meta">측정 ${st.n}번 · 인슐린 준 시각에 💉를 표시하면 최저 시점이 계산돼요</div>`}</div>`:""}
- <div class="gcadd"><input class="in" id="gcT" type="time" value="${kt||hhmm(Date.now())}"><input class="in gcg" id="gcG" inputmode="numeric" placeholder="혈당 mg/dL" value="${keep||""}"><label class="gck"><input type="checkbox" id="gcI"> 💉 인슐린</label><label class="gck"><input type="checkbox" id="gcF"> 🍽 식사</label><button class="btn" data-act="gcadd">＋ 추가</button></div>
+ ${x.plan&&x.plan.st?`<div class="gcplan"><div class="row" style="align-items:center"><b style="flex:1">⏱ ${x.plan.ev||2}시간마다 측정 · 알람 켜짐</b><button class="btn-xs" data-act="gcstop">측정 중지</button></div><div class="gcsl">${gcSlots(x).map(t=>{const done=gcNear(x,t),cur=S.gcT===t;return `<button type="button" class="${done?"ok":t<Date.now()?"late":""}${cur?" on":""}" data-act="gcslot" data-v="${t}">${hhmm(t)}${done?" ✓":""}</button>`}).join("")}</div></div>`
+  :`<div class="gcplan"><b>⏱ 측정 시작</b> <span class="meta">시작하면 정한 간격마다 모든 기기에 알람</span><div class="row" style="gap:6px;margin-top:6px">${[1,2,3,4].map(h=>`<button type="button" class="btn gh" style="flex:1" data-act="gcstart" data-v="${h}">${h}시간마다</button>`).join("")}</div></div>`}
+ <div class="gcadd"><div class="gctime">${S.gcT?`<b>${hhmm(S.gcT)}</b> 측정으로 기록 <button class="btn-xs" data-act="gcslot" data-v="">지금으로</button>`:`<b>지금 ${hhmm(Date.now())}</b> 기록 <span class="meta">· 늦게 적을 땐 위 시간 칸을 눌러요</span>`}</div><input class="in gcg" id="gcG" inputmode="numeric" placeholder="혈당 mg/dL" value="${keep||""}"><label class="gck"><input type="checkbox" id="gcI"> 💉 인슐린</label><label class="gck"><input type="checkbox" id="gcF"> 🍽 식사</label><button class="btn" data-act="gcadd">＋ 추가</button></div>
  ${P.length?`<div class="gcl">${[...P].reverse().map(p=>`<div><b>${hhmm(p.t)}</b><span class="${+p.g<gcGoal(x.sp).lo?"bad":+p.g>gcGoal(x.sp).max?"warn":""}">${p.g} mg/dL</span>${p.ins?"💉":""}${p.food?"🍽":""}${p.by?`<small>${esc(p.by)}</small>`:""}<button class="btn-xs" data-act="gcdel" data-k="${p.k}" aria-label="지우기">✕</button></div>`).join("")}</div>`:""}
  <div class="row" style="gap:6px"><button class="btn" style="flex:2;background:#4655c9" data-act="gcpng">🖼 이미지로 저장 (차트 올리기용)</button><button class="btn gh" style="flex:1" data-act="gcclose">닫기</button></div>
+ <button type="button" class="btn gh gcdelall" data-act="gcrm">🗑 이 혈당 곡선 삭제 (잘못 시작했을 때)</button>
  <div class="meta">이미지는 폰 사진첩·PC 다운로드 폴더에 저장돼요 → 네이버 MYBOX에 올려 인투벳 차트에 첨부</div>`}
 async function gcAdd(){const x=ST.gc&&ST.gc.v&&ST.gc.v[S.gcId];if(!x)return;const g=parseInt(($("#gcG").value||"").replace(/\D/g,""));if(!g||g<10||g>900){toast("혈당 숫자를 넣어 주세요");return}
- const tm=($("#gcT").value||hhmm(Date.now())).split(":"),P=gcPts(x),base=new Date();base.setHours(+tm[0],+tm[1],0,0);let t=base.getTime();if(P.length&&t<P[0].t-12*36e5)t+=864e5;
+ const t=S.gcT||Date.now();S.gcT=null;
  const o={t,g,by:qMe()};if($("#gcI").checked)o.ins=true;if($("#gcF").checked)o.food=true;
  try{const r=await fetch(`${GCU()}/${S.gcId}/pts.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(!r.ok)throw 0;$("#gcG").value="";$("#gcI").checked=false;$("#gcF").checked=false;toast(`${hhmm(t)} 혈당 ${g} 넣었어요`)}catch(e){toast("넣지 못했어요")}}
 function gcPng(){const x=ST.gc&&ST.gc.v&&ST.gc.v[S.gcId];if(!x)return;const P=gcPts(x),st=gcStat(x),I=x.ins||{},W=900,H=640;
@@ -3421,6 +3451,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  eduseed:()=>eduSeed(),
  edugo:()=>{const base0=S.code.replace(/-edu$/,""),to=isEdu()?base0:base0+"-edu";try{localStorage.setItem("roomCode",to)}catch(e){}toast(isEdu()?"병원 방으로 돌아가요":"🎓 연습 방으로 가요");setTimeout(()=>location.reload(),400)},
  pcrole:()=>{qls("pcrole",qls("pcrole")===d.v?null:d.v);qsRender()},
+ gcu:()=>{const x=ST.gc.v[S.gcId];if(!x)return;S.wp={gc:S.gcId,num:1,k:"gc_u",v:+((x.ins||{}).u)||1};const m=peSheet();$("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">인슐린 용량 (${(x.ins||{}).m==="kg"?"U/kg":"총 U"})</b><b id="wpVal" style="font-size:22px;color:#0f766e">${gcFmtU(S.wp.v)}</b></div>${whHtml("gc_u",S.wp.v,"card")}<div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div><div class="meta">0.125 U 단위 · 위아래로 밀어서 맞추기</div>`;m.classList.add("open");whBind($("#wpS"))},
+ gcm:()=>gcIns({m:d.v}),gcdil:()=>gcIns({dil:+d.v}),
+ gcstart:()=>{const x=ST.gc.v[S.gcId];if(!x)return;x.plan={st:Date.now(),ev:+d.v,n:Math.round(12/ +d.v)};gcRender();gcTick();fetch(`${GCU()}/${S.gcId}/plan.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(x.plan)}).then(r=>{if(!r.ok)throw 0;toast(`측정 시작 · ${d.v}시간마다 알람`)}).catch(()=>toast("시작하지 못했어요"))},
+ gcstop:()=>{if(!confirm("측정 알람을 멈출까요? (기록은 남아요)"))return;const x=ST.gc.v[S.gcId];if(x){delete x.plan;gcRender();gcTick()}fetch(`${GCU()}/${S.gcId}/plan.json`,{method:"DELETE"}).catch(()=>{})},
+ gcslot:()=>{S.gcT=d.v?+d.v:null;gcRender()},
+ gcrm:()=>{const x=ST.gc.v[S.gcId];if(!x||!confirm(`${x.name} 혈당 곡선을 통째로 지울까요?\n측정값 ${gcPts(x).length}개도 함께 지워져요.`))return;const id=S.gcId;gcClose();fetch(`${GCU()}/${id}.json`,{method:"DELETE"}).then(()=>toast("혈당 곡선을 지웠어요")).catch(()=>toast("지우지 못했어요"))},
+ gcack:()=>{qls("gcAck",[...(qls("gcAck")||"").split(",").filter(Boolean).slice(-40),d.k].join(","));gcTick()},
  gcopen:()=>gcOpen(d.k),gcord:()=>gcOpenFor(d.k),gcclose:gcClose,gcadd:gcAdd,gcpng:gcPng,
  gcdel:()=>{if(!S.gcId||!confirm("이 측정값을 지울까요?"))return;fetch(`${GCU()}/${S.gcId}/pts/${d.k}.json`,{method:"DELETE"}).catch(()=>{})},
  gcmk:async()=>{const pid=($("#gcPt")||{}).value,p=pid&&find("care",pid);if(!p){toast("환축을 먼저 골라 주세요");return}const id=await gcNew({name:p.name,chart:p.chartNo||"",pid:p.id,sp:p.species||"dog"});if(id)gcOpen(id)},
