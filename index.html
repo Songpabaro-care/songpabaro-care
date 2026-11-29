@@ -3290,7 +3290,7 @@ function calcView(){const cw=S.cw,cs=(S.p.care||[]).concat((S.p.lab_fluid||[]).f
 function calcUpdate(){const el=$("#cres");if(!el)return;const cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];let L=null;try{L=cur.res()}catch(e){L=["계산 중 오류: "+e.message]}
  S.ctext=L?resText(cur.title,L):"";if(!L||L===NB){el.innerHTML=`<div class="cnote cempty">${L===NB?"⬆ 위에서 체중을 먼저 넣어 주세요":"값을 넣으면 결과가 바로 나와요"}</div>`;return}
  const canLog=S.cw.pid&&isCareP(S.cw.pid);el.innerHTML=resHtml(L)+`<div class="chd" style="margin-top:10px">복사될 내용</div><pre class="cprev">${esc(S.ctext)}</pre><div class="row" style="margin-top:8px"><button class="btn dk" style="flex:1" data-act="ccopy">결과 복사</button>${canLog?`<button class="btn" style="flex:1" data-act="clog">케어 기록에 추가</button>`:""}</div>`}
-function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=p.lab&&num(p.lab.bw);if(w>0)S.cw.bw=String(w)}render()}
+function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=num(p.bw)||(p.lab?num(p.lab.bw):0);if(w>0){S.cw.bw=String(w);toast(`⚖️ ${p.name||""} 체중 ${w}kg 자동 입력`)}else{S.cw.bw="";toast("등록된 체중이 없어요 · 체중을 직접 넣어 주세요")}}render()}
 
 /* ---- 검사·수액 카드: 체중 상단 고정 + 입력하면 결과가 바로 나옴 ---- */
 function labCard(p){const l=p.lab||{},id=p.id,cat=p.species==="cat";
