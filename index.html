@@ -338,7 +338,10 @@ table.grid th.gh .rb{display:block;width:max-content;margin:2px auto 0}table.gri
 .vbtn{width:44px;height:40px;border-radius:10px;border:1px solid #d0d5dd;background:#fff;font-size:22px;font-weight:800;cursor:pointer}
 .vval{font-size:28px;min-width:70px;text-align:center;font-variant-numeric:tabular-nums}
 .vtap{display:grid;gap:8px;padding:10px;border-radius:12px;border:1.5px solid #0f8a7e;background:#f3fbf9}
-#vtTap{height:150px;border-radius:20px;border:0;background:#0f8a7e;color:#fff;font-size:30px;font-weight:900;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
+.vtpad{width:100%;display:grid;gap:4px;justify-items:stretch}.vtpad #vtBpm{text-align:center;font-size:24px;color:#0f766e;font-variant-numeric:tabular-nums}.vtpb{display:flex;gap:3px;justify-content:center}.vtpb .btn-xs{flex:1;height:30px;padding:0}
+#vtTap small{display:block;font-size:12px;font-weight:700;opacity:.85}#vtTap small b{font-size:14px}
+.vtsv{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));margin:0 -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:8px 18px calc(10px + env(safe-area-inset-bottom,0px));background:var(--card);box-shadow:0 -6px 10px -8px rgba(0,0,0,.18);z-index:5}
+#vtTap{height:118px;border-radius:20px;border:0;background:#0f8a7e;color:#fff;font-size:30px;font-weight:900;touch-action:manipulation;user-select:none;-webkit-user-select:none;cursor:pointer}
 #vtTap.hit{animation:vhit .15s}@keyframes vhit{from{transform:scale(.96);background:#0b6b62}}
 .gc.skip{background:#f2f4f7;color:#98a2b3}
 table.grid th.gn em{display:block;font-style:normal;color:#0f766e;font-weight:900;font-size:12.5px}
@@ -1176,6 +1179,29 @@ async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
    const cur=await v.json(),ck=new Set((Array.isArray(cur)?cur:Object.values(cur||{})).filter(Boolean).map(lgK)),bk=new Set((base||[]).map(lgK)),lk=new Set((loc||[]).map(lgK));
    if([...lk].every(k=>bk.has(k)||ck.has(k))&&[...bk].every(k=>lk.has(k)||!ck.has(k)))return m}}
  throw new Error("logs conflict")}
+/* 처치(tasks)도 동시에 고쳐도 안 사라지게: 서버 최신본에 '내가 추가·수정·삭제한 처치'만 id로 합쳐 조건부 저장 */
+const tkArr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==="object"?Object.values(v).filter(Boolean):[]);
+function tkMerge(srv,base,loc){srv=tkArr(srv);base=tkArr(base);loc=tkArr(loc);
+ const bm=new Map(base.map(t=>[t.id,t])),lm=new Map(loc.map(t=>[t.id,t])),rm=new Set([...bm.keys()].filter(k=>!lm.has(k)));
+ const out=srv.filter(t=>!rm.has(t.id)).map(t=>{const x=lm.get(t.id),b=bm.get(t.id);if(!x||!b||sj(x)===sj(b))return t;
+  if(sj(t)===sj(b))return clone(x);/* 양쪽이 같은 처치를 동시에 고침: 내 것 기준 + 완료 기록(h)은 합치고 다음 시각은 더 늦은 쪽 */
+  const m=clone(x),hk=h=>h&&(h.lid||String(h.t)),hs=new Map();[...(t.h||[]),...(x.h||[])].forEach(h=>{if(h)hs.set(hk(h),h)});
+  if(hs.size){m.h=[...hs.values()].sort((a,c)=>(a.t||0)-(c.t||0)).slice(-60);const lv=m.h.filter(h=>!h.skip).slice(-1)[0];if(lv)m.last={t:lv.t,by:lv.by};m.n=Math.max(t.n||0,x.n||0)}
+  m.due=Math.max(+t.due||0,+x.due||0);return m}),have=new Set(out.map(t=>t.id));
+ loc.forEach(t=>{if(!bm.has(t.id)&&!have.has(t.id)){out.push(clone(t));have.add(t.id)}});return out}
+async function tkWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(id)+"/tasks");
+ for(let i=0;i<5;i++){let g;
+  if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}
+  if(LGNOET)g=await fetch(u,{cache:"no-store"});
+  if(!g.ok)throw new Error("HTTP "+g.status);
+  const et=LGNOET?null:g.headers.get("ETag"),m=tkMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
+  let x;try{x=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
+  if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status);
+  if(x.ok){if(et)return m;
+   await new Promise(r=>setTimeout(r,250+Math.random()*350));const v=await fetch(u,{cache:"no-store"});if(!v.ok)return m;
+   const ck=new Set(tkArr(await v.json()).map(t=>t.id)),bk=new Set(tkArr(base).map(t=>t.id)),lk=new Set(tkArr(loc).map(t=>t.id));
+   if([...lk].every(k=>bk.has(k)||ck.has(k))&&[...bk].every(k=>lk.has(k)||!ck.has(k)))return m}}
+ throw new Error("tasks conflict")}
 /* 검진 S·O·A·P 칩 글: 서버 최신값 + 내가 넣고 뺀 것만, ETag 조건부 저장(동시에 고치면 다시 읽어 합침) */
 async function soapWrite(key,id,x){const u=url(key+"/"+encodeURIComponent(id)+"/"+x.k),B=soapList(x.base),L=soapList(x.loc),add=L.filter(v=>!B.includes(v)),rm=B.filter(v=>!L.includes(v));
  for(let i=0;i<6;i++){let g;if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}if(LGNOET)g=await fetch(u,{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);
@@ -1187,10 +1213,10 @@ async function syncNow(n){
  pd.forEach(id=>{if(ids.has(id))pd.delete(id)});
  cur.forEach(p=>{const b=old[p.id],sent=clone(p);
   if(!b)ops.push({id:p.id,m:"PUT",body:sent,sent});
-  else if(sj(p)!==sj(b)){if(GONE[n]&&GONE[n].has(p.id))return;const body={};dfs(p,b,"",body);let lg=null;if("logs" in body){delete body.logs;lg={base:clone(b.logs)||[],loc:clone(p.logs)||[]}}
+  else if(sj(p)!==sj(b)){if(GONE[n]&&GONE[n].has(p.id))return;const body={};dfs(p,b,"",body);let lg=null;if("logs" in body){delete body.logs;lg={base:clone(b.logs)||[],loc:clone(p.logs)||[]}}let tk=null;if(n==="care"&&"tasks" in body){delete body.tasks;tk={base:clone(b.tasks)||[],loc:clone(p.tasks)||[]}}
    /* 검진 S·O·A·P 글(칩 목록)은 두 사람이 같은 칸을 동시에 고쳐도 안 사라지게: 서버 최신값에 내가 넣고 뺀 것만 반영 */
    const sm=Object.keys(body).filter(k=>/^soap\/[soap]$/.test(k)).map(k=>({k,base:String((b.soap||{})[k.slice(5)]||""),loc:String((p.soap||{})[k.slice(5)]||"")}));
-   ops.push({id:p.id,m:"PATCH",body,sent,lg,sm})}});
+   ops.push({id:p.id,m:"PATCH",body,sent,lg,sm,tk})}});
  Object.keys(old).forEach(id=>{if(!ids.has(id))pd.add(id)});
  pd.forEach(id=>ops.push({id,m:"DELETE"}));
  if(!ops.length)return;
@@ -1200,7 +1226,9 @@ async function syncNow(n){
   if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
   if(o.lg){const m=await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nl=lgMerge(m,o.lg.loc,lv.logs||[]);if(sj(nl)!==sj(lv.logs)){if(nl.length)lv.logs=nl;else delete lv.logs;LGCH=true}}}
-  if(o.m!=="PATCH"||!o.lg||Object.keys(o.body).length){
+  if(o.tk){const m=await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
+   const lv=getL(n).find(x=>x.id===o.id);if(lv){const nt=tkMerge(m,o.tk.loc,lv.tasks||[]);if(sj(nt)!==sj(lv.tasks||[])){if(nt.length)lv.tasks=nt;else delete lv.tasks;LGCH=true}}}
+  if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
   for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k)),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
   if(!x.ok)throw new Error("HTTP "+x.status)}}
   if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true}}));
@@ -1735,15 +1763,13 @@ const vFmt=(k,x)=>k==="t"?(+x).toFixed(1):String(Math.round(x));
 function vitVal(k){const e=$(`#vtv_${k}`);if(e)e.textContent=vFmt(k,S.vt.v[k]);const r=document.querySelector(`[data-vr="${k}"]`);if(r&&+r.value!==S.vt.v[k])r.value=S.vt.v[k]}
 function vitStep(k,dir){const c=VK[k];let x=Math.round((S.vt.v[k]+dir*c.st)*10)/10;x=Math.max(c.min,Math.min(c.max,x));S.vt.v[k]=x;vitVal(k)}
 function vitRender(){const V=S.vt,p=find("care",V.pid);if(!p)return vitClose();const T=id=>(p.tasks||[]).find(x=>x.id===id),t1=V.one&&T(V.one);
- const tap=V.tap?`<div class="vtap"><div class="row" style="align-items:center"><b style="flex:1">👆 ${VK[V.tap.k].n} 세기 · 한 번 뛸 때(쉴 때)마다 탭</b><button class="btn-xs" data-act="vtapx">닫기</button></div>
-  <button type="button" id="vtTap">탭</button><div class="row" style="justify-content:center;gap:16px;align-items:baseline"><span class="meta"><b id="vtCnt">0</b>/30번</span><b id="vtBpm" style="font-size:30px;color:#0f766e">–</b><span class="meta">회/분</span></div>
-  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="vtapr">다시</button><button class="btn" style="flex:1" data-act="vtapok">이 값 쓰기</button></div><div class="meta">20~30번 치면 정확해요. 30번째에 자동으로 들어가요. 3초 넘게 쉬면 새로 셉니다.</div></div>`:"";
+ const tapPad=k=>`<div class="vtpad"><button type="button" id="vtTap">탭<small><b id="vtCnt">0</b>/30</small></button><b id="vtBpm">–</b><div class="vtpb"><button type="button" class="btn-xs" data-act="vtapr" title="다시 세기">↺</button><button type="button" class="btn-xs" data-act="vtapok" title="이 값 쓰기">✓</button><button type="button" class="btn-xs" data-act="vtapx" title="휠로 돌아가기">✕</button></div></div>`;
  $("#vtS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">🩺 ${esc(p.name)} · ${t1?esc(txShort(t1.name)):"줄 기록"} <span class="meta">${hhmm(V.x)}</span></b><button class="btn gh" data-act="vtx">닫기</button></div>
- ${V.ks.length?`<div class="whcols">${V.ks.map(k=>{const c=VK[k];return `<div class="whc${vAbn(k,V.v[k],p)?" bad":""}" data-k="${k}"><b>${c.n}</b><small>${c.u}</small>${whHtml(k,V.v[k],"vt")}${k==="hr"||k==="rr"?`<button type="button" class="btn-xs" style="height:32px" data-act="vtap" data-k="${k}">👆 탭</button>`:""}</div>`}).join("")}</div>`:""}
+ ${V.ks.length?`<div class="whcols">${V.ks.map(k=>{const c=VK[k];return `<div class="whc${vAbn(k,V.v[k],p)?" bad":""}" data-k="${k}"><b>${c.n}</b><small>${c.u}</small>${V.tap&&V.tap.k===k?tapPad(k):whHtml(k,V.v[k],"vt")}${(k==="hr"||k==="rr")&&!(V.tap&&V.tap.k===k)?`<button type="button" class="btn-xs" style="height:32px" data-act="vtap" data-k="${k}">👆 탭으로 세기</button>`:""}</div>`}).join("")}</div>${V.tap?`<div class="meta" style="text-align:center">👆 ${VK[V.tap.k].n}: 한 번 뛸 때(쉴 때)마다 탭 · 30번이면 자동으로 들어가요 · 5번 이상 치고 ✓ 눌러도 돼요</div>`:""}`:""}
  ${V.ks.includes("bp")?`<div class="vrow"><div class="hch">${CUFFS.map(x=>`<button type="button" class="${V.v.cuff===x?"on":""}" data-act="vbx" data-k="cuff" data-v="${x}">커프 #${x}</button>`).join("")}</div><div class="hch">${["앞다리","뒷다리","꼬리"].map(x=>`<button type="button" class="${V.v.site===x?"on":""}" data-act="vbx" data-k="site" data-v="${x}">${x}</button>`).join("")}${["도플러","오실로"].map(x=>`<button type="button" class="${V.v.m===x?"on":""}" data-act="vbx" data-k="m" data-v="${x}">${x}</button>`).join("")}</div></div>`:""}
- ${tap}${V.cs.map((C,i)=>{const t=T(C.tid);return t?`<div class="vrow"><b style="font-size:13.5px">${esc(txShort(t.name))}</b>${C.e.g.map(g=>SCALE_G.includes(g.n)?`<div style="display:grid;gap:3px"><span class="meta">${esc(g.n)}</span>${`<div class="scb">${g.o.map(o=>`<button type="button" class="${C.c[g.n]===o?"on":""}" data-act="scpick" data-tag="vc|${i}|${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}<div id="lwd-vc-${i}-${SCALE_G.indexOf(g.n)}" class="chd${g.n==="통증 점수"&&+C.c[g.n]>=2?" warn":""}"${C.c[g.n]?"":" hidden"}>${C.c[g.n]?esc(C.c[g.n]+" · "+chDesc(g.n,C.c[g.n])):""}</div></div>`:`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="meta" style="min-width:44px">${esc(g.n)}</span>${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="vcpick" data-i="${i}" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>${C.c[g.n]&&chDesc(g.n,C.c[g.n])?`<div class="chd${g.n==="통증 점수"&&+C.c[g.n]>=2?" warn":""}">${esc(chDesc(g.n,C.c[g.n]))}</div>`:""}`).join("")}</div>`:""}).join("")}
+ ${V.cs.map((C,i)=>{const t=T(C.tid);return t?`<div class="vrow"><b style="font-size:13.5px">${esc(txShort(t.name))}</b>${C.e.g.map(g=>SCALE_G.includes(g.n)?`<div style="display:grid;gap:3px"><span class="meta">${esc(g.n)}</span>${`<div class="scb">${g.o.map(o=>`<button type="button" class="${C.c[g.n]===o?"on":""}" data-act="scpick" data-tag="vc|${i}|${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`}<div id="lwd-vc-${i}-${SCALE_G.indexOf(g.n)}" class="chd${g.n==="통증 점수"&&+C.c[g.n]>=2?" warn":""}"${C.c[g.n]?"":" hidden"}>${C.c[g.n]?esc(C.c[g.n]+" · "+chDesc(g.n,C.c[g.n])):""}</div></div>`:`<div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><span class="meta" style="min-width:44px">${esc(g.n)}</span>${g.o.map(o=>`<button type="button" class="chip chop${C.c[g.n]===o?" on":""}" data-act="vcpick" data-i="${i}" data-g="${esc(g.n)}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>${C.c[g.n]&&chDesc(g.n,C.c[g.n])?`<div class="chd${g.n==="통증 점수"&&+C.c[g.n]>=2?" warn":""}">${esc(chDesc(g.n,C.c[g.n]))}</div>`:""}`).join("")}</div>`:""}).join("")}
  ${V.pl.map((P,i)=>{const t=T(P.tid);return t?`<button type="button" class="tsr${P.on?" on":""}" data-act="vpl" data-i="${i}"><span class="tbx">${P.on?"✓":""}</span><b style="flex:1;text-align:left">${esc(txShort(t.name))}</b></button>`:""}).join("")}
- <button class="btn" style="height:46px" data-act="vtsave">✓ 기록하고 완료</button><div class="meta">숫자는 위아래로 밀어서 맞춰요. 처음 값은 이 아이의 마지막 측정값이에요.</div>`;whBind($("#vtS"))}
+ <div class="meta">숫자는 위아래로 밀어서 맞춰요. 처음 값은 이 아이의 마지막 측정값이에요.</div><div class="vtsv"><button class="btn" style="height:48px;width:100%" data-act="vtsave">✓ 기록하고 완료</button></div>`;whBind($("#vtS"))}
 function vitTap(){const T=S.vt&&S.vt.tap;if(!T)return;const now=performance.now();if(T.ts.length&&now-T.ts[T.ts.length-1]>3000)T.ts=[];T.ts.push(now);
  const n=T.ts.length,b=n>=3?Math.round((n-1)*60000/(T.ts[n-1]-T.ts[0])):null;$("#vtCnt").textContent=n;$("#vtBpm").textContent=b||"–";
  const el=$("#vtTap");if(el){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
