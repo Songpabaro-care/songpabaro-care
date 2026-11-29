@@ -260,18 +260,24 @@ function ErrTxt($er) {
 }
 function JsonStr([string]$s) { ($s | ConvertTo-Json -Compress) }
 
-# 하루 한 번 케어 노트 전체 백업 (서버 PC · 읽기만 함 · 30일 보관)
+# 1시간마다 케어 노트 전체 백업 (서버 PC · 읽기만 함) · 최근 7일은 1시간 단위, 그 전은 하루 1개씩 30일 보관
 $script:lastBk = [datetime]::MinValue
 function Try-Backup {
   try {
     $bd = Join-Path $DIR 'backup'; New-Item -ItemType Directory -Force -Path $bd | Out-Null
-    $f = Join-Path $bd ('care-' + (Get-Date -Format 'yyyy-MM-dd') + '.json')
+    $f = Join-Path $bd ('care-' + (Get-Date -Format 'yyyy-MM-dd_HH') + '.json')
     if (Test-Path $f) { return }
     $tmp = "$f.part"
     Invoke-WebRequest -UseBasicParsing -Uri "$DB/rooms/$ROOM.json?auth=$(Get-Tok)" -OutFile $tmp
     if ((Get-Item $tmp).Length -lt 100) { Remove-Item $tmp -Force; return }
     Move-Item $tmp $f -Force
-    Get-ChildItem $bd -Filter 'care-*.json' | Sort-Object Name -Descending | Select-Object -Skip 30 | Remove-Item -Force
+    $d7 = (Get-Date).Date.AddDays(-7); $d30 = (Get-Date).Date.AddDays(-30); $keep = @{}
+    Get-ChildItem $bd -Filter 'care-*.json' | Sort-Object Name -Descending | ForEach-Object {
+      if ($_.Name -notmatch '^care-(\d{4}-\d{2}-\d{2})') { return }
+      $day = [datetime]::ParseExact($Matches[1], 'yyyy-MM-dd', $null)
+      if ($day -lt $d30) { Remove-Item $_.FullName -Force; return }
+      if ($day -lt $d7) { if ($keep.ContainsKey($Matches[1])) { Remove-Item $_.FullName -Force } else { $keep[$Matches[1]] = 1 } }
+    }
     Log "💾 케어 노트 백업 저장 · $f ($([Math]::Round((Get-Item $f).Length / 1KB)) KB)"
   } catch { Log "백업 실패: $($_.Exception.Message)" }
 }
@@ -913,7 +919,7 @@ while ($true) {
     }
     }
     if (((Get-Date) - $lastUp).TotalMinutes -ge 60) { $lastUp = Get-Date; Try-Update }
-    if (((Get-Date) - $script:lastBk).TotalMinutes -ge 30) { $script:lastBk = Get-Date; Try-Backup }
+    if (((Get-Date) - $script:lastBk).TotalMinutes -ge 5) { $script:lastBk = Get-Date; Try-Backup }
     if (((Get-Date) - $lastHb).TotalSeconds -ge 60) {
       Fb 'Patch' "rooms/$ROOM/lis" (@{ hb = @{ '.sv' = 'timestamp' }; st = $st; dev = $code }) | Out-Null
       $lastHb = Get-Date
