@@ -83,6 +83,12 @@ async def main():
                 for nm2 in ['세파졸린','트라마돌','파모티딘']:
                     await tapx(pg,f'#tk .rxc:has-text("{nm2}")');await tapx(pg,'#tk [data-act=rxaddc]')
                 await tapx(pg,'#tk [data-act=cartfold]')
+                await pg.evaluate("()=>{THEME_SET('dark')}")
+                await tapx(pg,'#tk [data-act=tksdon]');await tapx(pg,'#tk [data-act=tksel]',0);await pg.wait_for_timeout(700)
+                bb=await pg.locator('#tk [data-act=tkdelsel]').bounding_box();vh=await pg.evaluate("innerHeight")
+                ok('지우기 버튼 보임',bb and bb['y']+bb['height']<=vh and await pg.locator('#jCart').count()==0,bb)
+                await pg.screenshot(path='/tmp/tab_sd.png')
+                await tapx(pg,'#tk [data-act=tksdoff]');await pg.evaluate("()=>{THEME_SET('light')}")
                 await pg.screenshot(path='/tmp/tab_cart.png')
                 await pg.evaluate("()=>{scrClose();scrOpen('tx')}");await pg.wait_for_timeout(800)
                 await tapx(pg,'[data-act=scrz][data-k=tx][data-v="1"]')

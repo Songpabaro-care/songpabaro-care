@@ -626,7 +626,9 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 
 .tile.t2{gap:7px;overflow:hidden}.tile.t2>*{min-width:0;max-width:100%}.t2nx{width:100%;box-sizing:border-box;min-width:0}.t2nx small{min-width:0;display:block}.t2h .catb{max-width:48%;overflow:hidden;white-space:nowrap}.t2h{display:flex;align-items:center;gap:8px;min-width:0}.t2h .tn{flex:1;min-width:0;font-size:17px}.t2h .catb{flex:none;font-size:12px}
 .t2po{justify-self:start;font-size:11.5px;font-weight:800;color:#175cd3;background:#eff4ff;border:1px solid #c7d7fe;border-radius:99px;padding:1px 8px;white-space:nowrap}:root[data-theme=dark] .t2po{color:#9ab8ff;background:#1b2540;border-color:#2c3d6b}
-.tpx{grid-column:1/-1;display:grid}.tpx>.rxp{margin:0}
+.tpx{grid-column:1/-1;display:grid}
+/* 골라서 지우기 중엔 고른 처치 창을 숨기고 지우기 버튼 줄을 아래에 고정 (가리지 않게) */
+.tksdbar{position:sticky;bottom:0;z-index:6;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 10px -8px rgba(0,0,0,.2)}.tpx>.rxp{margin:0}
 .tplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .tpc{display:flex;align-items:center;gap:4px;padding:7px 8px 7px 9px;border:1px solid var(--line);border-left:4px solid #98a2b3;border-radius:10px;background:var(--card);min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.tpc.sdm{border-left-color:var(--line);background:var(--card)}.tpc.seld{border-color:#d92d20;border-left-color:#d92d20;background:#fef3f2;box-shadow:0 0 0 1px #d92d20 inset}.tpc.sdm .tpe{font-size:18px;opacity:.9;color:#b42318}:root[data-theme=dark] .tpc.seld{background:#3d1d1d}
 .tpc .tpe{font-style:normal;font-size:12px;opacity:.55;flex:none}
@@ -640,6 +642,8 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .t2nx.soon{background:#fff4e5;color:#b54708}.t2nx.late{background:#fee4e2;color:#b42318}.t2nx.none{background:transparent;border:1.5px dashed var(--line);color:var(--mute);font-weight:700;font-size:13px;text-align:center}
 :root[data-theme=dark] .t2nx.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .t2nx.late{background:#3d1d1d;color:#ff8f86}
 .t2f{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:6px}.t2s{flex:1;min-width:0;font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.t2f .tcopy{flex:none}
+
+
 
 
 
@@ -907,21 +911,21 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 :root[data-theme=dark] .t2nx.soon{background:#323a37;color:#e3b9a1}
 :root[data-theme=dark] .t2nx.late{background:#323836;color:#e2aba7}
 :root[data-theme=dark] [style*="background:#fff"]{background:#323c3a!important}
+:root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
 :root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
 :root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
 :root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
-:root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
-:root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
-:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
 :root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
-:root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
-:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
-:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
-:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
-:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
-:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
-:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
 :root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
+:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
+:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
+:root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
+:root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
+:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
+:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
+:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
+:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
+:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
 /* ==== 야간 모드 자동 보정 끝 ==== */
 </style>
 </head>
@@ -1969,8 +1973,8 @@ function tkPlanHtml(p){const ts=tasksOf(p),E=S.tkEd;
  return `${H?`${poBox(p)}${tkAddHtml(p)}<details class="hfold" data-ho="rx"${fo("rx")||(S.rx&&S.rx.k!=null?" open":"")}><summary id="jRx">💉 주사 처방 <span class="meta">필요할 때</span></summary><div id="rxBox">${rxHtml(p,true)}</div></details><details class="hfold" data-ho="fx"${fo("fx")}><summary>💧 수액 <span class="meta">필요할 때</span></summary><div id="fxBox">${fxHtml(p)}</div></details>`
   :`<div id="rxBox">${rxHtml(p)}</div><div id="fxBox">${fxHtml(p)}</div>${tkAddHtml(p)}`}
  <div class="row" style="align-items:center;margin:4px 0 0"><div class="otitle" id="jList" style="margin:0;flex:1">지금 처치표 ${ts.length}개 <span class="meta" style="font-weight:500">· ${S.tkSD?"지울 처치를 고르세요":"누르면 고치기"}</span></div>${ts.length?(S.tkSD?`<button class="btn-xs" data-act="tksdoff">취소</button>`:`<button class="btn-xs" style="color:#b42318" data-act="tksdon">🗑 골라서 지우기</button>`):""}</div>
- ${ts.length?`<div class="tplg">${ts.map(row).join("")}</div>${S.tkSD?`<div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="tksdall">전부 고르기</button><button class="btn" style="flex:2;height:44px;background:#d92d20" data-act="tkdelsel" data-id="${p.id}" ${S.tkSD.size?"":"disabled"}>🗑 ${S.tkSD.size}개 지우기</button></div><div class="meta">지운 처치는 휴지통에 7일 보관돼요 · 바로 되돌리기도 돼요</div>`:""}`:`<div class="meta">아직 없어요. 위에서 고르고 담은 뒤 확정하세요.</div>`}
- ${cartHtml(p)}`}
+ ${ts.length?`<div class="tplg">${ts.map(row).join("")}</div>${S.tkSD?`<div class="row tksdbar" style="gap:6px"><button class="btn gh" style="flex:1" data-act="tksdall">전부 고르기</button><button class="btn" style="flex:2;height:44px;background:#d92d20" data-act="tkdelsel" data-id="${p.id}" ${S.tkSD.size?"":"disabled"}>🗑 ${S.tkSD.size}개 지우기</button></div><div class="meta">지운 처치는 휴지통에 7일 보관돼요 · 바로 되돌리기도 돼요</div>`:""}`:`<div class="meta">아직 없어요. 위에서 고르고 담은 뒤 확정하세요.</div>`}
+ ${S.tkSD?"":cartHtml(p)}`}
 /* 처치 창에서 숫자 입력 중이면 다른 기기 변경으로 화면을 다시 그리지 않음 (키보드 튕김 방지) → 입력칸을 벗어나면 그때 반영 */
 /* ---- 차트 복사: 같은 시각 줄끼리 묶어서 보기 좋게 ---- */
 function tkChartTxt(p,L){const H={};(p.tasks||[]).forEach(t=>(t.h||[]).forEach(h=>{if(h.lid)H[h.lid]={t,h}}));
@@ -3747,7 +3751,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
  note:()=>commitDraft(id),
  discharge:()=>discharge(id),pmore:()=>pMore(id),scrz:()=>{const k=d.k==="tx"?"tx":"tab",z=Math.round(Math.max(.8,Math.min(1.6,scrZ(k)+(+d.v)*.1))*10)/10;qls(k+"z",String(z));tabZApply();qRender()},tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
- tksdon:()=>{S.tkSD=new Set();tkRender()},tksdoff:()=>{S.tkSD=null;tkRender()},
+ tksdon:()=>{S.tkSD=new Set();tkRender();setTimeout(()=>{const e=$("#jList");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},60)},tksdoff:()=>{S.tkSD=null;tkRender()},
  tksel:()=>{const sd=S.tkSD;if(!sd)return;sd.has(d.t)?sd.delete(d.t):sd.add(d.t);tkRender()},
  tksdall:()=>{const p=find("care",S.tkId);if(!p||!S.tkSD)return;tasksOf(p).forEach(t=>S.tkSD.add(t.id));tkRender()},
  tkdelsel:async()=>{const p=find("care",id),sd=S.tkSD;if(!p||!sd||!sd.size)return;const L=(p.tasks||[]).filter(t=>sd.has(t.id));if(!L.length)return;
