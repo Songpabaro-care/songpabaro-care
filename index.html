@@ -193,7 +193,7 @@ details.pcc[open]>summary{margin-bottom:8px}
 #pcb .col{padding-bottom:340px!important}
 .fabt{font-style:normal}
 /* 폰에서 내리면 둥근 ＋ 버튼으로 작아져 카드 버튼을 덜 가림 */
-@media (max-width:700px){.fab.mini{width:52px;padding:0;justify-content:center}.fab.mini .fabt{display:none}}
+@media (max-width:700px){.fab.fabmini{width:52px;padding:0;justify-content:center}.fab.fabmini .fabt{display:none}}
 /* 폰: 떠 있는 '환축 등록' 버튼에 마지막 카드 버튼이 가리지 않게 */
 #list{padding-bottom:calc(88px + env(safe-area-inset-bottom,0px))}
 #pcb .col+.col{border-left:1px solid var(--line)}
@@ -603,6 +603,8 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 
 
 
+
+
 /* ==== 야간 모드 자동 보정 (생성됨) ==== */
 :root[data-theme=dark] .logo{background:#323c3a}
 :root[data-theme=dark] .cprev{border:1px solid var(--line,#4b575b)}
@@ -848,20 +850,20 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 :root[data-theme=dark] .gcl i{color:#b9bec5}
 :root[data-theme=dark] [style*="background:#fff"]{background:#323c3a!important}
 :root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
-:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
 :root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
 :root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
-:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
-:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
-:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
+:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
+:root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
 :root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
-:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
+:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
+:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
 :root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
 :root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
-:root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
-:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
 :root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
-:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
+:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
+:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
+:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
+:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
 /* ==== 야간 모드 자동 보정 끝 ==== */
 </style>
 </head>
@@ -3929,7 +3931,7 @@ function themeApply(){const m=themeMode(),h=new Date().getHours(),dk=m==="dark"|
 function THEME_SET(m){try{localStorage.setItem("themeMode",m)}catch(e){}themeApply()}
 function toggleTheme(){const o=["light","dark","auto"],m=themeMode();THEME_SET(o[(o.indexOf(m)+1)%3]);toast("화면: "+THEME_L[themeMode()])}
 themeApply();setInterval(themeApply,60000);
-addEventListener("scroll",()=>{const f=document.querySelector(".fab");if(f)f.classList.toggle("mini",scrollY>60)},{passive:true});
+addEventListener("scroll",()=>{const f=document.querySelector(".fab");if(f)f.classList.toggle("fabmini",scrollY>60)},{passive:true});
 
 /* ---- 기기 승인 화면 ---- */
 let OKD=false,GPOLL,MJI;
