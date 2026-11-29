@@ -1270,7 +1270,7 @@ function txBoard(){const td0=new Date();td0.setHours(0,0,0,0);
 setInterval(()=>{if((Q.view==="tx"||Q.view==="tab")&&!document.hidden)qRender()},60000);
 /* ---- 💧 수액 처방: 수액 종류·백 용량·속도 + 백에 섞는 약(비타민 B·C, 타우린, KCl) + 시린지 CRI(푸로세마이드·도부타민·도파민·니트로프루시드·도부+니트로 합제)
    기본값은 병원 전체 '설정'(관리자)에서 바꿈 · 원장님 확인 전에는 걸 때 계산식을 한 번 더 보여 주고 물어봄 ---- */
-const FX_DEF={types:["하트만(LRS)","0.9% 생리식염수","5% 포도당","0.45% NS+2.5% 포도당","플라스마솔루션"],bags:[100,250,500,1000],rate:2.5,
+const FX_DEF={types:["하트만(LRS)","0.9% 생리식염수","5% 포도당","0.45% NS+2.5% 포도당","플라스마솔루션"],bags:[500,100],rate:2.5,
  add:[{n:"비타민 B",per:2,u:"mL/L",c:0},{n:"비타민 C",per:500,u:"mg/L",c:100},{n:"타우린",per:0,u:"mg/L",c:0},{n:"KCl",per:20,u:"mEq/L",c:2}],
  cri:[{n:"푸로세마이드",r:.5,u:"mg/kg/h",s:10,dil:10},{n:"도부타민",r:5,u:"mcg/kg/min",s:12.5,dil:.5},{n:"도파민",r:5,u:"mcg/kg/min",s:40,dil:.5},{n:"니트로프루시드",r:1,u:"mcg/kg/min",s:25,dil:.1,note:"빛 차단"}],
  mix:{V:50,Q:2,ra:5,rb:1},shift:"09:00",lead:60,after:2};
@@ -2914,12 +2914,12 @@ function saveP(){const r=$("#fRoom").value,name=$("#fName").value.trim(),cno=$("
 /* ---- 검사·수액: 칼륨 교정 / 수혈 계산 ---- */
 /* 병원에서 자주 쓰는 수액: 플라즈마라이트 · 0.9% 생리식염수 · 하트만 (K·Na mEq/L) */
 const KFL=[["ns","0.9% 생리식염수",0,154],["pl","플라즈마라이트",5,140],["hm","하트만",4,131]];
-function kcl(n,bw,k){
+function kcl(n,bw,k,bg){
  const h=`[칼륨(KCl) 수액 교정]\n• 환자: ${n} (${bw} kg) · 측정 K+ ${k} mEq/L\n`;
  if(k>=6.5)return h+`• 고칼륨혈증(중증): KCl·칼륨 함유 수액 즉시 중단\n• 심전도(ECG) 즉시 확인\n• 10% 글루콘산칼슘 0.5~1.5 mL/kg (${(bw*.5).toFixed(1)}~${(bw*1.5).toFixed(1)} mL)을 ECG 보며 10~20분 천천히 IV\n• 레귤러 인슐린 0.25~0.5 U/kg (${(bw*.25).toFixed(1)}~${(bw*.5).toFixed(1)} U) IV + 덱스트로스 2 g/U 병용, 혈당 모니터링\n• 요도 폐쇄·핍뇨·부신피질기능저하 등 원인 확인\n• 1~2시간 후 K+ 재측정`;
  if(k>5.5)return h+`• 경도~중등도 고칼륨혈증: KCl 보충 금지\n• 칼륨 없는 0.9% NaCl로 수액 진행, 원인 교정\n• ECG 확인, 2~4시간 후 K+ 재측정`;
  if(k>5)return h+`• 정상 상한: KCl 추가 불필요, 기존 수액 유지\n• 변동 시 재측정`;
- const c=k<2?80:k<2.5?60:k<3?40:k<3.5?28:20,mx=.5*bw,mt=bw*60/24,rmax=mx/c*1000,rate=Math.min(mt,rmax),bag=bw<5?250:500;
+ const c=k<2?80:k<2.5?60:k<3?40:k<3.5?28:20,mx=.5*bw,mt=bw*60/24,rmax=mx/c*1000,rate=Math.min(mt,rmax),bag=+bg||500;
  const F=KFL.find(x=>x[0]===cvv("kc_fl","ns"))||KFL[0],add=Math.max(0,c-F[2]);
  const go=`👉 실전: ${F[1]} ${bag} mL 백에 KCl(2 mEq/mL) ${(add*bag/1000/2).toFixed(1)} mL 넣고 섞어서 → 시간당 ${rate.toFixed(1)} mL${rate<mt?" (칼륨 최대 속도 때문에 유지 속도보다 느리게)":" (유지 속도)"}${F[2]?`\n   · ${F[1]}에 원래 칼륨 ${F[2]} mEq/L가 들어 있어 그만큼 빼고 넣었어요 (목표 ${c} mEq/L)`:""}\n   · 이 속도면 칼륨이 시간당 ${(rate*c/1000).toFixed(2)} mEq 들어가요 (이 체중 최대 ${mx.toFixed(1)} mEq/h)\n   · 백에 "KCl ${c} mEq/L" 라벨 붙이기 · 흔들어 섞기 (KCl은 가라앉음)\n`;
  return h+go+`• 저칼륨혈증 단계별 첨가 농도: ${c} mEq/L\n• 수액 1 L당 KCl ${c} mEq (2 mEq/mL KCl ${(c/2).toFixed(1)} mL)\n• 수액 500 mL당 KCl ${(c/2).toFixed(0)} mEq (${(c/4).toFixed(2)} mL)\n• 최대 칼륨 투여 속도: 0.5 mEq/kg/h = ${mx.toFixed(1)} mEq/h\n• 이 농도에서 수액 최대 속도: ${(mx/c*1000).toFixed(0)} mL/h 이하\n• 기존 수액(LRS 등)의 칼륨(약 4~5 mEq/L)도 총량에 포함해 계산\n• KCl은 반드시 희석해 투여, 볼루스 금지\n• 저마그네슘혈증이 있으면 교정이 안 되므로 Mg 확인\n• 신부전·요폐색·핍뇨 환자는 주의\n• 4~6시간 후 K+ 재측정`}
@@ -3211,23 +3211,23 @@ const CALCS=[
  form:()=>cin("bc_h","측정 HCO3-","","mEq/L")+`<div class="meta">공식: 체중 × 0.3 × (25 − HCO3-) · 5배 희석 · 6시간 CRI (우리병원 방법)</div>`,
  res:()=>{const bw=cbw();if(!bw)return NB;const h=cn("bc_h");if(h<=0)return null;return txtL(bicarb(cpName(),bw,h))}},
 {k:"kcl",t:"칼륨 교정",title:"칼륨(KCl) 수액 교정",
- form:()=>cin("kc_k","측정 K+","","mEq/L")+`<div class="f"><label>섞을 수액</label><div class="chips">${KFL.map(([k,n])=>`<button type="button" class="chip${cvv("kc_fl","ns")===k?" sel":""}" data-act="cset" data-k="kc_fl" data-v="${k}">${n}</button>`).join("")}</div></div>`,
- res:()=>{const bw=cbw();if(!bw)return NB;const k=cn("kc_k");if(k<=0)return null;return txtL(kcl(cpName(),bw,k))}},
+ form:()=>cin("kc_k","측정 K+","","mEq/L")+cbagSel()+`<div class="f"><label>섞을 수액</label><div class="chips">${KFL.map(([k,n])=>`<button type="button" class="chip${cvv("kc_fl","ns")===k?" sel":""}" data-act="cset" data-k="kc_fl" data-v="${k}">${n}</button>`).join("")}</div></div>`,
+ res:()=>{const bw=cbw();if(!bw)return NB;const k=cn("kc_k");if(k<=0)return null;return txtL(kcl(cpName(),bw,k,cbag()))}},
 {k:"tx",t:"수혈 · 간단",title:"수혈량 계산",
  form:()=>`<div class="g2">${cin("tx_cu","현재 PCV","","%")}${cin("tx_tg","목표 PCV","","%")}</div>${cin("tx_pr","공혈(제제) PCV","","%")}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const cu=cn("tx_cu"),tg=cn("tx_tg"),pr=cn("tx_pr");if(cu<=0||tg<=0||pr<=0)return null;return txtL(txf(cpName(),csp()==="cat"?"cat":"dog",bw,cu,tg,pr))}},
 {k:"na",t:"나트륨 교정",title:"나트륨(Na) 교정 속도",
- form:()=>`<div class="meta">고나트륨: 자유수 결핍 = 0.6 × 체중 × (측정 Na ÷ 목표 Na − 1) · 저·고나트륨 모두 시간당 0.5 mEq/L (하루 10~12) 넘게 바꾸지 않기</div><div class="g2">${cin("na_m","측정 Na","","mEq/L")}${cin("na_t","목표 Na",csp()==="cat"?155:145,"mEq/L")}</div>`,
+ form:()=>`<div class="meta">고나트륨: 자유수 결핍 = 0.6 × 체중 × (측정 Na ÷ 목표 Na − 1) · 저·고나트륨 모두 시간당 0.5 mEq/L (하루 10~12) 넘게 바꾸지 않기</div><div class="g2">${cin("na_m","측정 Na","","mEq/L")}${cin("na_t","목표 Na",csp()==="cat"?155:145,"mEq/L")}</div>${cbagSel()}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const m=cn("na_m"),t=cn("na_t",csp()==="cat"?155:145);if(m<=0||t<=0)return null;const d=Math.abs(m-t),h=d/0.5,L=[];
   L.push(["바꿀 양",fm(d,1),"mEq/L",1],["최소 교정 시간",fm(h,0),"시간 (0.5 mEq/L/h)",1],["하루 최대 변화","10~12","mEq/L"]);
   /* 실전 수액: 수액 1 L가 혈청 Na를 바꾸는 양 = (수액 Na − 혈청 Na) ÷ (체수분 + 1), 체수분 = 0.6 × 체중 → 시간당 0.5씩 바뀌는 속도 */
   const tbw=0.6*bw,rt=na=>{const dl=(na-m)/(tbw+1);return dl===0?null:0.5/Math.abs(dl)*1000},mt=bw*60/24,row=(nm,na,bag)=>{const r=rt(na);if(!r)return;const dl=Math.abs((na-m)/(tbw+1)),atM=dl*mt/1000;
    L.push([`${nm} ${bag} mL 백`,fm(Math.min(r,mt),1),r>=mt?`mL/h (유지 속도) → Na 시간당 약 ${fm(atM,2)} ${na<m?"↓":"↑"} · 안전 범위`:`mL/h 이하로 → 이 속도면 시간당 0.5 ${na<m?"↓":"↑"} (더 빠르면 위험)`,r<mt])};
   if(m>t){const fwd=0.6*bw*(m/t-1);L.push(["자유수 결핍",fm(fwd*1000,0),"mL",1]);
-   L.push("## 👉 실전: 아래 중 한 가지 수액을 이 속도로 · 지속 손실(구토·설사·다뇨)은 따로 더하기");row("하트만",131,500);row("플라즈마라이트",140,500);
-   L.push("## 병원에 있으면 더 빠르게 내릴 수 있는 수액");row("5% 포도당(D5W)",0,bw<5?250:500);row("0.45% 식염수",77,bw<5?250:500);
+   L.push("## 👉 실전: 아래 중 한 가지 수액을 이 속도로 · 지속 손실(구토·설사·다뇨)은 따로 더하기");row("하트만",131,cbag());row("플라즈마라이트",140,cbag());
+   L.push("## 병원에 있으면 더 빠르게 내릴 수 있는 수액");row("5% 포도당(D5W)",0,cbag());row("0.45% 식염수",77,cbag());
    L.push("D5W는 순수 물처럼 작용 · 혈당 올라가면 0.45% 식염수로","탈수·쇼크가 있으면 먼저 플라즈마라이트·하트만으로 순환부터 회복 (Na가 환자보다 낮아 천천히 내려감)","## 주의","4시간마다 Na 재측정 · 너무 빨리 내리면 뇌부종")}
-  else if(m<t){L.push("## 👉 실전: 아래 중 한 가지 수액을 이 속도로");row("0.9% 생리식염수",154,500);row("플라즈마라이트",140,500);row("하트만",131,500);
+  else if(m<t){L.push("## 👉 실전: 아래 중 한 가지 수액을 이 속도로");row("0.9% 생리식염수",154,cbag());row("플라즈마라이트",140,cbag());row("하트만",131,cbag());
    L.push("경련 같은 신경 증상이 있는 급성 저나트륨만 3% 식염수 고려 (수의사 판단)","## 주의","만성 저나트륨은 천천히 · 너무 빨리 올리면 삼투성 탈수초","4시간마다 Na 재측정")}
   return L}},
 {k:"emg",t:"🆘 응급약",title:"응급약 용량",
@@ -3250,10 +3250,10 @@ const CALCS=[
   L.push("## 로딩 용량 (환자 체중 기준)");m.ld.forEach(x=>L.push([x[0],fm(x[1](bw),3),"ml"]));
   L.push("## 용량 범위");m.rg.forEach(x=>L.push(x));return L}},
 {k:"fluid",t:"수액 속도",title:"수액 속도",
- form:()=>`<div class="meta">유지 60 mL/kg/day 기준 · 속도는 ml/hr로 표시합니다.</div><div class="g2">${cin("fl_h","탈수 교정 시간","4","hr")}${cin("fl_p","직접 입력 탈수율","","%")}</div>`,
+ form:()=>`<div class="meta">유지 60 mL/kg/day 기준 · 속도는 ml/hr로 표시합니다.</div><div class="g2">${cin("fl_h","탈수 교정 시간","4","hr")}${cin("fl_p","직접 입력 탈수율","","%")}</div>${cbagSel()}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const m=bw*60/24,h=cn("fl_h",4)||4,L=[],row=(n,r)=>L.push([n,fm(r),"ml/hr",n==="유지"]);
   row("유지",m);[2,3,4].forEach(x=>row("유지 ×"+x,m*x));
-  const def=p=>(bw*1000*p/100)/h+m;[5,10].forEach(p=>row("탈수 "+p+"% ("+h+"hr 교정 포함)",def(p)));const cp=cn("fl_p");if(cp>0)row("탈수 "+cp+"% ("+h+"hr 교정 포함)",def(cp));return L}},
+  const def=p=>(bw*1000*p/100)/h+m;[5,10].forEach(p=>row("탈수 "+p+"% ("+h+"hr 교정 포함)",def(p)));const cp=cn("fl_p");if(cp>0)row("탈수 "+cp+"% ("+h+"hr 교정 포함)",def(cp));const bg=cbag();L.push("## "+bg+" mL 백 하나가 다 들어가는 시간",["유지 속도로",fm(bg/m,1),"시간"],["유지 ×2로",fm(bg/m/2,1),"시간"]);return L}},
 {k:"trans",t:"수혈 · 계수·생리식염수",title:"수혈 계산 (엑셀식)",
  form:()=>`<div class="meta">필요 혈액량 = 계수 × 체중 × (목표−현재) ÷ 공혈 PCV</div><div class="g2">${cin("tr_d","공혈 PCV","","%")}${cin("tr_c","현재 PCV","","%")}</div><div class="g2">${cin("tr_t","목표 PCV","","%")}${cin("tr_f","혈액량 계수",csp()==="cat"?60:80,csp()==="cat"?"고양이":"엑셀 기준 80")}</div>${cin("tr_ns","생리식염수 혼합량 (선택)","","ml")}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const d=cn("tr_d"),c=cn("tr_c"),t=cn("tr_t"),f=cn("tr_f",csp()==="cat"?60:80);if(d<=0||c<=0||t<=0)return null;if(t<=c)return["목표 PCV가 현재 PCV보다 커야 합니다"];
@@ -3278,6 +3278,8 @@ const CALCS=[
 <div class="cnote"><b>입원·회복기 환자</b> · 보통 RER ×1.0~1.5 (질병 계수) · 급여량을 천천히 올리며 확인</div>
 <div class="cnote">위 값은 일반 권장 범위이며 개체 상태에 맞게 조정하세요.</div></details>`,
  res:()=>{const bw=cbw();if(!bw)return NB;const rer=bw*30+70,k=cn("nu_k"),f=cn("nu_f"),L=[["RER",fm(rer),"kcal/day",1]];if(k>0)L.push(["RER 급여량",fm(rer*1000/k),"g/day"]);if(f>0){const d=rer*f;L.push(["DER",fm(d),"kcal/day",1]);if(k>0)L.push(["DER 급여량",fm(d*1000/k),"g/day"])}return L}},];
+/* 수액 백: 실전은 주로 500 mL, 가끔 100 mL */
+const cbag=()=>cn("bag",500)||500,cbagSel=()=>`<div class="f"><label>수액 백</label><div class="chips">${[500,100].map(v=>`<button type="button" class="chip${cbag()===v?" sel":""}" data-act="cset" data-k="bag" data-v="${v}">${v} mL</button>`).join("")}</div></div>`;
 /* 계산기 묶음: 쓰는 상황별로 */
 const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix"]],["🩸 수혈",["tx","trans"]]];
 function calcView(){const cw=S.cw,cs=(S.p.care||[]).concat((S.p.lab_fluid||[]).filter(p=>!isCareP(p.id))),cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];
