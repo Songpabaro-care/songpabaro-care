@@ -77,7 +77,8 @@ async def main():
         r3=await pg.evaluate("()=>tDone(find('care','h1'),'tF',{quiet:true})");ok('5시간 뒤 처치 미리 완료 막힘',r3 is False)
         await pg.evaluate("()=>{save('care');tkRender()}");await pg.wait_for_timeout(600)
         n0=await pg.locator('[data-act=tkundolog]').count();ok('오늘 한 처치에 지우기 버튼',n0>=1,n0)
-        await tapx(pg,'[data-act=tkundolog]')
+        for _ in range(hs):
+            await tapx(pg,'[data-act=tkundolog]')  # 시간대에 따라 두 번째 완료가 허용될 수 있어 모두 지움
         hs2=await pg.evaluate("(find('care','h1').tasks.find(t=>t.id==='tA').h||[]).length");ok('지우면 완료 취소',hs2==0,hs2)
         due2=await pg.evaluate("find('care','h1').tasks.find(t=>t.id==='tA').due");ok('예정 시각 원래대로',due2<now+3600000,(due2-now)/60000)
         await pg.screenshot(path='/tmp/undo.png')
