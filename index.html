@@ -414,6 +414,8 @@ body.tkdock .qbody.tabl .tabls{grid-template-columns:repeat(auto-fill,minmax(230
 body.tkdock #tk{left:calc(var(--tabw,300px) + 10px)!important}
 body.tkdock #tk .sheet{zoom:var(--tabz,1)}
 #scr[data-v=tx] .qbody{zoom:var(--txz,1)}
+.qsw{display:inline-flex;gap:0;border:1.5px solid #0f8a7e;border-radius:10px;overflow:hidden}.qsw .qtg{border:0;border-radius:0;height:38px;font-size:14px;font-weight:800;padding:0 14px}.qsw .qtg.on{background:#0f8a7e;color:#fff}
+#tk.rnd .sheet{max-width:min(1180px,98vw)}#tk.rnd table.grid{font-size:14px}#tk.rnd table.grid th,#tk.rnd table.grid td{height:46px;min-width:54px}#tk.rnd table.grid thead th{height:auto}#tk.rnd table.grid thead th.gh{min-width:96px;max-width:150px;font-size:14px;padding:7px 5px;color:#1d2939}#tk.rnd table.grid th.gh em{font-size:14.5px}#tk.rnd table.grid th.gh small{font-size:12px;color:#667085}#tk.rnd table.grid th.gt,#tk.rnd table.grid th.gc0{font-size:14.5px;min-width:62px;width:62px}#tk.rnd .gc{width:46px;height:38px;font-size:19px}#tk.rnd .gc.vit small{font-size:12.5px}#tk.rnd .gc.ok span{font-size:16px!important}.rndt{font-size:16px!important;margin-top:10px!important;padding-bottom:4px;border-bottom:2px solid var(--line)}
 .qzg{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 3px 2px 10px;font-size:12px;font-weight:700;color:var(--mute)}.qzg b{min-width:38px;text-align:center;color:var(--ink);font-size:12.5px}.qzg .qtg{height:30px;min-width:34px;padding:0 8px}
 #tabsplit{display:none;position:fixed;top:var(--tabTop,56px);bottom:0;left:var(--tabw,300px);width:10px;z-index:38;cursor:col-resize;touch-action:none}
 #tabsplit::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--line)}
@@ -662,6 +664,8 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 
 
 
+
+
 /* ==== 야간 모드 자동 보정 (생성됨) ==== */
 :root[data-theme=dark] .logo{background:#323c3a}
 :root[data-theme=dark] .cprev{border:1px solid var(--line,#4b575b)}
@@ -785,6 +789,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 :root[data-theme=dark] .tabi.c-h{background:#323b38}
 :root[data-theme=dark] .tabi.c-h .tbc{background:#323933;color:#d6b3a3}
 :root[data-theme=dark] .tabi.c-o .tbc{background:#2e393a}
+:root[data-theme=dark] #tk.rnd table.grid thead th.gh{color:#a9aeb4}
 :root[data-theme=dark] .tabi.on{background:#313b39}
 :root[data-theme=dark] .tabct i{color:#b9bec5}
 :root[data-theme=dark] .tabct i.s{color:#e3b9a1}
@@ -922,21 +927,21 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 :root[data-theme=dark] .t2nx.soon{background:#323a37;color:#e3b9a1}
 :root[data-theme=dark] .t2nx.late{background:#323836;color:#e2aba7}
 :root[data-theme=dark] [style*="background:#fff"]{background:#323c3a!important}
+:root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
+:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
 :root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
 :root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
-:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
-:root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
-:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
-:root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
 :root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
-:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
-:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
-:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
 :root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
+:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
+:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
+:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
+:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
+:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
+:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
+:root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
 :root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
 :root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
-:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
-:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
 /* ==== 야간 모드 자동 보정 끝 ==== */
 </style>
 </head>
@@ -1933,13 +1938,13 @@ document.addEventListener("change",e=>{const t=e.target;if(t.classList&&(t.class
 function vSplitOld(p){let ch=false;(p.tasks||[]).slice().forEach(t=>{if(!t||!/바이탈/.test(t.name||""))return;ch=true;const i=p.tasks.indexOf(t),ks=["hr","rr","t"];
   const nt=VSPLIT.map((n,j)=>({...t,id:t.id+ks[j],name:n,h:(t.h||[]).map(h=>h.v?(h.v[ks[j]]!=null?{...h,v:{[ks[j]]:h.v[ks[j]]}}:{...h,v:undefined}):h).map(h=>{if(!h.v)delete h.v;return h}),pk:undefined}));
   nt.forEach(x=>{if(!x.pk)delete x.pk});p.tasks.splice(i,1,...nt)});if(ch)save("care");return ch}
-const p0x=(id,sub)=>{const p=find("care",id);if(!p)return false;const F=sub==="rx"?isDrug:(t=>isMon(t)||isFx(t));return !tasksOf(p).some(F)};
+const p0x=(id,sub)=>{const p=find("care",id);if(!p)return false;const F=sub==="rx"?isRx:(t=>isMon(t)||isFx(t));return !tasksOf(p).some(F)};
 function tileTk(p){const ts=tasksOf(p),c=cat(p);if(!ts.length&&c==="외래")return "";
  const b=(v,ic,lab,F,show)=>{if(!show)return "";const L=ts.filter(F),late=L.filter(t=>tStat(t).c==="late").length;
   return L.length?`<button type="button" class="tkb has${late?" late":""}" data-act="tkopen" data-id="${p.id}" data-v="${v}" title="${lab} 처치표">${ic}<b>${late?`⚠ ${late}`:hhmm(L[0].due)}</b></button>`:`<button type="button" class="tkb none" data-act="tkopen" data-id="${p.id}" data-v="${v}" title="${lab} 처치표 만들기">＋${ic}</button>`};
  const mon=t=>isMon(t)||isFx(t);
  return `<div class="tkbs">${b("rx","💊","약물",isDrug,true)}${b("mon","🩺","바이탈",mon,c==="입원"||ts.some(mon))}</div>`}
-function tkOpen(id,sub){{const p0=find("care",id);if(p0)vSplitOld(p0)}S.tkId=id;S.tAdd=id;S.tkTab=null;S.tkDay=0;S.tkSub=sub||null;if(sub&&p0x(id,sub))S.tkTab="plan";tkRender();$("#tk").classList.add("open")}
+function tkOpen(id,sub){{const p0=find("care",id);if(p0)vSplitOld(p0)}S.tkId=id;S.tAdd=id;S.tkTab=null;S.tkDay=0;S.tkSub=sub||(Q.view==="tx"&&$("#scr").classList.contains("open")?"all":null);if(sub&&p0x(id,sub))S.tkTab="plan";tkRender();$("#tk").classList.add("open")}
 /* ⏰ 처치 창: [✅ 처치하기] 걸린 처치를 하고 완료 체크 → 오늘 한 처치를 차트로 복사 / [📋 처치표] 주사·수액·처치를 만들고 언제든 고치기 */
 S.tkTab=null;
 const tkToday=p=>(p.logs||[]).filter(l=>l&&l.d===todayStr()&&/^✓ /.test(l.text||"")).sort((a,b)=>String(a.time).localeCompare(String(b.time)));
@@ -1950,11 +1955,11 @@ function tOccur(t,d0){const d1=d0+864e5,set=new Set();const from=Math.max(d0,t.c
   else if(t.due>=d0&&t.due<d1)set.add(t.due)}
  (t.h||[]).forEach(h=>{if(h.due>=d0&&h.due<d1)set.add(h.due)});return [...set].sort((a,b)=>a-b)}
 const GSHORT={"심박수 측정":"HR","호흡수 측정":"RR","체온 측정":"T","혈압 측정":"BP","점막·CRT·의식":"점막","혈당 측정":"BG","배변·배뇨 확인":"변·뇨","식이 급여":"식이","통증 평가":"통증","수액 확인":"수액","RJ 드레싱":"RJ"};
-function tkGrid(p,F){F=F||(t=>!isFx(t));const off=S.tkDay||0,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);const d0=d.getTime(),now=Date.now();
+function tkGrid(p,F,o){o=o||{};F=F||(t=>!isFx(t));const off=S.tkDay||0,d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()+off);const d0=d.getTime(),now=Date.now();
  const rows=(p.tasks||[]).filter(t=>t&&F(t)).map(t=>({t,oc:tOccur(t,d0)})).filter(r=>r.oc.length);
  const cols=[...new Set(rows.flatMap(r=>r.oc))].sort((a,b)=>a-b);
  const nav=`<div class="row" style="align-items:center;gap:6px"><button class="btn-xs" data-act="tkday" data-v="-1">‹</button><b style="font-size:13.5px">${off===0?"오늘":off===-1?"어제":off===1?"내일":""} ${d.getMonth()+1}/${d.getDate()}</b><button class="btn-xs" data-act="tkday" data-v="1">›</button><span class="meta" style="margin-left:auto">칸을 누르면 완료 · ✓를 누르면 취소</span></div>`;
- if(!rows.length)return nav+`<div class="meta" style="padding:10px 0">이날은 걸린 처치가 없어요.</div>`;
+ if(!rows.length)return (o.noNav?"":nav)+`<div class="meta" style="padding:10px 0">이날은 걸린 처치가 없어요.</div>`;
  const cell=(t,x)=>{const h=(t.h||[]).find(h=>h.due===x);if(h&&h.skip)return `<td><button class="gc skip" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="생략 ${esc(h.by)}">✕<small>생략</small></button></td>`;if(h&&h.c)return `<td><button class="gc ok vit" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)} · ${esc(chTxt(h.c))}"><small style="font-size:10.5px;color:#0f766e;white-space:normal;max-width:70px">${esc(chShort(h.c)||"✓")}</small></button></td>`;if(h&&h.v&&VKEYS.filter(k=>h.v[k]!=null).length===1){const k=VKEYS.find(k=>h.v[k]!=null);return `<td><button class="gc ok${vAbn(k,h.v[k],p)?" abn":""}" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}"><span style="font-size:14px">${k==="t"?(+h.v[k]).toFixed(1):h.v[k]}</span></button></td>`}if(h&&h.v)return `<td><button class="gc ok vit" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}">${VKEYS.filter(k=>h.v[k]!=null).map(k=>`<small${vAbn(k,h.v[k],p)?' class="abn"':""}><i>${VK[k].s}</i>${k==="t"?(+h.v[k]).toFixed(1):h.v[k]}</small>`).join("")}</button></td>`;if(h)return `<td><button class="gc ok" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}" title="${hhmm(h.t)} ${esc(h.by)}">✓</button></td>`;
   const cur=!t.off&&x===t.due,late=x<now-tGr(t),soon=x<now+30*60000;
   if(cur)return `<td><button class="gc ${late?"late":soon?"soon":"fut"}" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}">${late?"!":soon?"●":"○"}</button></td>`;
@@ -1964,16 +1969,17 @@ function tkGrid(p,F){F=F||(t=>!isFx(t));const off=S.tkDay||0,d=new Date();d.setH
  const dock=document.body.classList.contains("tkdock"),shN=String(fxCfg().shift||"09:00").split(/[,，\s]+/).some(x=>{const m=x.match(/^(\d{1,2}):(\d{2})$/);if(!m)return false;const q=new Date();q.setHours(+m[1],+m[2],0,0);return Math.abs(q.getTime()-now)<=2*3600000}),win=!dock&&!S.gAll&&off===0&&cols.length>10,lo=now-(shN?12:3)*3600000,hi=now+9*3600000,shown=win?cols.filter(x=>x>=lo&&x<=hi):cols,nb=cols.filter(x=>x<lo).length,na=cols.filter(x=>x>hi).length;
  const w12=now-12*3600000;let rec=0,miss=0;if(off===0)rows.forEach(r=>{(r.t.h||[]).forEach(h=>{if(h.due>=w12&&h.due<=now&&!h.skip)rec++});r.oc.forEach(x=>{if(x>=w12&&x<now-tGr(r.t)&&!(r.t.h||[]).some(h=>h.due===x))miss++})});
  const sum=off===0&&(rec||miss)?`<button class="gsum${miss?" bad":""}" data-act="gall12">지난 12시간 · 기록 ${rec}${miss?` · <b>놓침 ${miss}</b>`:""}${win&&nb?" · 펼쳐 보기":""}</button>`:"";
- return nav+sum+`<div class="gwrap"><table class="grid"><thead><tr><th class="gc0">시각</th>${rows.map(r=>{const ds=txDose(r.t.name);const sh=!dock&&GSHORT[r.t.name];return `<th class="gh${sh?" gs":""}${rtOf(r.t.name)==="SC"?" ghsc":""}"${sh?` title="${esc(r.t.name)}"`:""}>${esc(sh||noRt(txShort(r.t.name)))}${rtBadge(r.t.name)}${ds.ml?`<em>${esc(ds.ml)}</em>`:""}${ds.inf?`<i class="tinf">⏱ ${esc(ds.inf)}</i>`:""}<small>${[ds.dose,fq(r.t)].filter(Boolean).map(esc).join(" · ")}</small></th>`}).join("")}</tr></thead><tbody>${win&&nb?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▲ 앞 시간 ${nb}줄 더 보기</button></td></tr>`:""}${shown.map(x=>`<tr${off===0&&x===nowRow?' class="gnowr"':""}><th class="gt${off===0&&x===nowRow?" gnow":""}">${rows.some(r=>!r.t.off&&r.t.due===x)?`<button class="gtb" data-act="grow" data-id="${p.id}" data-x="${x}">${hhmm(x)}<small>줄 기록</small></button>`:hhmm(x)}</th>${rows.map(r=>r.oc.includes(x)?cell(r.t,x):"<td></td>").join("")}</tr>`).join("")}${win&&na?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▼ 뒤 시간 ${na}줄 더 보기</button></td></tr>`:""}${!dock&&S.gAll&&cols.length>10?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">지금 앞뒤만 보기</button></td></tr>`:""}</tbody></table></div>`}
+ return (o.noNav?"":nav)+sum+`<div class="gwrap"><table class="grid"><thead><tr><th class="gc0">시각</th>${rows.map(r=>{const ds=txDose(r.t.name);const sh=!dock&&!o.full&&GSHORT[r.t.name];return `<th class="gh${sh?" gs":""}${rtOf(r.t.name)==="SC"?" ghsc":""}"${sh?` title="${esc(r.t.name)}"`:""}>${esc(sh||noRt(txShort(r.t.name)))}${rtBadge(r.t.name)}${ds.ml?`<em>${esc(ds.ml)}</em>`:""}${ds.inf?`<i class="tinf">⏱ ${esc(ds.inf)}</i>`:""}<small>${[ds.dose,fq(r.t)].filter(Boolean).map(esc).join(" · ")}</small></th>`}).join("")}</tr></thead><tbody>${win&&nb?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▲ 앞 시간 ${nb}줄 더 보기</button></td></tr>`:""}${shown.map(x=>`<tr${off===0&&x===nowRow?' class="gnowr"':""}><th class="gt${off===0&&x===nowRow?" gnow":""}">${rows.some(r=>!r.t.off&&r.t.due===x)?`<button class="gtb" data-act="grow" data-id="${p.id}" data-x="${x}" data-f="${o.f||""}">${hhmm(x)}<small>줄 기록</small></button>`:hhmm(x)}</th>${rows.map(r=>r.oc.includes(x)?cell(r.t,x):"<td></td>").join("")}</tr>`).join("")}${win&&na?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▼ 뒤 시간 ${na}줄 더 보기</button></td></tr>`:""}${!dock&&S.gAll&&cols.length>10?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">지금 앞뒤만 보기</button></td></tr>`:""}</tbody></table></div>`}
 function tUndo(p,t,x,hh){const h=hh||(t.h||[]).find(h=>h.due===x);if(!h)return;x=h.due;if(!confirm(`${hhmm(x)} ${txShort(t.name)}\n${hhmm(h.t)} ${h.by} ${h.skip?"생략":"완료"} 기록을 취소할까요?`))return;
  const latest=t.h[t.h.length-1]===h;t.h=t.h.filter(y=>y!==h);p.logs=(p.logs||[]).filter(l=>l.id!==h.lid);t.n=Math.max(0,(t.n||1)-1);
- const pv=t.h.filter(y=>!y.skip).slice(-1)[0];t.last=pv?{t:pv.t,by:pv.by}:null;if(h.skip)t.n=(t.n||0)+1;if(latest){t.due=x;t.off=false}
+ const pv=t.h.filter(y=>!y.skip).slice(-1)[0];t.last=pv?{t:pv.t,by:pv.by}:null;if(h.skip)t.n=(t.n||0)+1;if(latest){const g=t.ug;if(g&&!t.h.some(y=>y.due>=g)){t.due=Math.min(x,g);delete t.ug}else t.due=x;t.off=false}else t.ug=Math.min(t.ug||x,x)/* 이전 기록을 먼저 지운 경우: 마지막 기록까지 지우면 가장 이른 시각으로 돌아감 */
  if(p.tkCopied===todayStr()&&p.tkCopiedN)p.tkCopiedN=Math.min(p.tkCopiedN,tkToday(p).length);
  save("care");render();tkRender();toast(`${txShort(t.name)} ${hhmm(x)} 완료를 취소했어요`)}
 function tkDoHtml(p){const ts=tasksOf(p),dn=tkToday(p),cp=p.tkCopied===todayStr()?p.tkCopiedN||0:0;
- const fx=ts.filter(isFx),nd=ts.filter(isDrug).length,nm=ts.filter(isMon).length+fx.length;if(!S.tkSub)S.tkSub=nd||!nm?"rx":"mon";const sub=S.tkSub;
+ const fx=ts.filter(isFx),nd=ts.filter(isRx).length,nm=ts.filter(isMon).length+fx.length;if(!S.tkSub)S.tkSub=nd||!nm?"rx":"mon";const sub=S.tkSub;
  const lt=F=>ts.filter(F).filter(t=>tStat(t).c==="late").length,sb=(v,l,n,L)=>`<button class="qtg${sub===v?" on":""}" style="flex:1;height:34px;font-size:13px" data-act="tksub" data-v="${v}">${l} ${n}${L?` <b style="color:#b42318">· ⚠${L}</b>`:""}</button>`;
- return `${sub==="rx"?`${tSets(p).map(g=>tSetHtml(p,g)).join("")}<div class="otitle" style="margin:4px 0 0">약물 처치표</div>${tkGrid(p,isDrug)}`:`<div class="otitle" style="margin:4px 0 0">모니터링표 <span class="meta" style="font-weight:500">· 칸을 누르면 수치·항목 입력</span></div>${tkGrid(p,isMon)}${fx.length?`<div class="otitle" style="margin:4px 0 0">💧 수액·CRI</div>`:""}${fx.map(t=>{const st=tStat(t);return `<div class="trow ${st.c}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(txShort(t.name))}</b><span class="meta">${esc(t.name.replace(/^[💧🧪]\s*(수액|CRI) 확인\s*·\s*/u,""))} · ${st.c==="late"?`<b style="color:#b42318">${hhmm(t.due)} 확인 ${lateTxt(st.m)} 지남</b>`:`다음 확인 ${hhmm(t.due)}`}</span>${t.fl?`<span class="meta" style="display:block;color:${(fxLeft(t)||{}).empty-Date.now()<2*3.6e6?"#b42318":"var(--ink)"};font-weight:700">💧 ${fxLeftTxt(fxLeft(t))}</span><span class="row" style="gap:4px;margin-top:3px;flex-wrap:wrap"><button class="btn-xs" data-act="fxbag" data-id="${p.id}" data-t="${t.id}">🔁 새 백 걸음</button><button class="btn-xs" data-act="fxfix" data-id="${p.id}" data-t="${t.id}">✏ 남은 양·속도</button></span>`:""}</div><button class="btn-xs tdone" data-act="tdone" data-id="${p.id}" data-t="${t.id}">✓ 확인</button></div>`}).join("")}`}${ts.length?"":`<div class="meta">걸린 처치가 없어요. 📋 처치표에서 만들어 주세요.</div>`}
+ const all=sub==="all",RD={full:all,f:"rx"};
+ return `${all?`<div class="otitle rndt">💊 약물 및 처치</div>${tkGrid(p,isRx,RD)}`:""}${sub==="rx"?`${tSets(p).map(g=>tSetHtml(p,g)).join("")}<div class="otitle" style="margin:4px 0 0">약물·처치표</div>${tkGrid(p,isRx)}`:`<div class="otitle${all?" rndt":""}" style="margin:4px 0 0">${all?"🩺 바이탈·관찰":"모니터링표"} <span class="meta" style="font-weight:500">· 칸을 누르면 수치·항목 입력${all?" · 약·처치·영상은 위 표에":""}</span></div>${tkGrid(p,all?t=>isMon(t)&&!isRx(t):isMon,all?{full:1,noNav:1}:null)}${fx.length?`<div class="otitle" style="margin:4px 0 0">💧 수액·CRI</div>`:""}${fx.map(t=>{const st=tStat(t);return `<div class="trow ${st.c}" style="grid-template-columns:minmax(0,1fr) auto"><div><b>${esc(txShort(t.name))}</b><span class="meta">${esc(t.name.replace(/^[💧🧪]\s*(수액|CRI) 확인\s*·\s*/u,""))} · ${st.c==="late"?`<b style="color:#b42318">${hhmm(t.due)} 확인 ${lateTxt(st.m)} 지남</b>`:`다음 확인 ${hhmm(t.due)}`}</span>${t.fl?`<span class="meta" style="display:block;color:${(fxLeft(t)||{}).empty-Date.now()<2*3.6e6?"#b42318":"var(--ink)"};font-weight:700">💧 ${fxLeftTxt(fxLeft(t))}</span><span class="row" style="gap:4px;margin-top:3px;flex-wrap:wrap"><button class="btn-xs" data-act="fxbag" data-id="${p.id}" data-t="${t.id}">🔁 새 백 걸음</button><button class="btn-xs" data-act="fxfix" data-id="${p.id}" data-t="${t.id}">✏ 남은 양·속도</button></span>`:""}</div><button class="btn-xs tdone" data-act="tdone" data-id="${p.id}" data-t="${t.id}">✓ 확인</button></div>`}).join("")}`}${ts.length?"":`<div class="meta">걸린 처치가 없어요. 📋 처치표에서 만들어 주세요.</div>`}
  <div class="otitle" style="margin-top:6px">오늘 한 처치 ${dn.length}건${cp?` <span class="meta" style="font-weight:500">· ${cp}건까지 복사함</span>`:""}</div>
  ${dn.length?`<div style="display:grid;gap:3px">${dn.map((l,i)=>`<div class="row tdl" style="gap:6px;align-items:center${i<cp?";opacity:.55":""}"><span class="meta" style="flex:1;color:var(--ink);font-size:12.5px">${esc(l.time)} ${esc(l.text)}</span><button class="btn-xs" data-act="tkundolog" data-id="${p.id}" data-lid="${esc(l.id)}" title="잘못 누른 기록 지우기 (완료 취소)">✕</button></div>`).join("")}</div>
  <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="tkcopy" data-id="${p.id}" data-v="new">📋 새로 한 처치 복사${dn.length-cp>0?` (${dn.length-cp})`:""}</button><button class="btn gh" data-act="tkcopy" data-id="${p.id}" data-v="all">오늘 전체 복사</button></div>
@@ -2010,12 +2016,12 @@ document.addEventListener("focusout",e=>{if(!S.tkDirty||!e.target.closest||!e.ta
 (function(){let y=0,on=false;const chk=()=>{const open=!!document.querySelector(".mask.open")&&!document.body.classList.contains("pcmode");if(open===on)return;on=open;const b=document.body;
  if(open){y=window.scrollY||0;b.style.top=`-${y}px`;b.classList.add("scrlock")}else{S.unlockT=Date.now();b.classList.remove("scrlock");b.style.top="";window.scrollTo(0,y);requestAnimationFrame(()=>{if(Math.abs((window.scrollY||0)-y)>2)window.scrollTo(0,y)})}};
  new MutationObserver(()=>chk()).observe(document.documentElement,{subtree:true,attributes:true,attributeFilter:["class"],childList:true});})();
-function tkSubHtml(p){const ts=tasksOf(p),fx=ts.filter(isFx),nd=ts.filter(isDrug).length,nm=ts.filter(isMon).length+fx.length;if(!S.tkSub)S.tkSub=nd||!nm?"rx":"mon";const sub=S.tkSub,lt=F=>ts.filter(F).filter(t=>tStat(t).c==="late").length;
+function tkSubHtml(p){const ts=tasksOf(p),fx=ts.filter(isFx),nd=ts.filter(isRx).length,nm=ts.filter(isMon).length+fx.length;if(!S.tkSub)S.tkSub=nd||!nm?"rx":"mon";const sub=S.tkSub,lt=F=>ts.filter(F).filter(t=>tStat(t).c==="late").length;
  const b=(v,l,n,L)=>`<button class="${sub===v?"on":""}" data-act="tksub" data-v="${v}">${l} ${n}${L?` <b class="lt">⚠${L}</b>`:""}</button>`;
- return `<div class="seg2 sm">${b("rx","💊 약물",nd,lt(isDrug))}${b("mon","🩺 바이탈·관찰",nm,lt(t=>isMon(t)||isFx(t)))}</div>`}
+ return `<div class="seg2 sm">${b("all","👀 라운딩",ts.length,"")}${b("rx","💊 약물 및 처치",nd,lt(isRx))}${b("mon","🩺 바이탈·관찰",nm,lt(t=>isMon(t)||isFx(t)))}</div>`}
 function selTop(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},40)}
 function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${(isHotel(p)?[["jPo","💊 경구"],["jAdd","🐾 케어"],["jRx","💉 주사"],["fxBox","💧 수액"],["jList",`📋 걸린 ${n}`]]:[["jRx","💉 주사"],["jPo","💊 경구"],["fxBox","💧 수액"],["jAdd","＋ 처치"],["jList",`📋 걸린 ${n}`]]).map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
-function tkRender(){const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;
+function tkRender(){const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;$("#tk").classList.toggle("rnd",(S.tkTab||"do")==="do"&&S.tkSub==="all"&&tasksOf(p).length>0);
  if(!S.tkTab)S.tkTab=tasksOf(p).length?"do":"plan";const tab=S.tkTab;const ow=$("#tkBody .gwrap"),okey=S.gKey,osc=ow?[ow.scrollTop,ow.scrollLeft]:null;
  $("#tkBody").innerHTML=`<div class="tkhd"><div class="row" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}${p.bw?" · "+esc(p.bw)+"kg":""}</small></b>${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
  <div class="seg2"><button class="${tab==="do"?"on":""}" data-act="tktab" data-v="do">✅ 처치하기${tasksOf(p).length?` ${tasksOf(p).length}`:""}</button><button class="${tab==="plan"?"on":""}" data-act="tktab" data-v="plan">📋 처치표 만들기</button></div>
@@ -2048,6 +2054,9 @@ const isDrug=t=>!isFx(t)&&/mg\/kg|mcg\/kg|약 투여|경구|\bPO\b|\d\s*mL\s*\(|
 /* 경구약은 테크니션이 바이탈 돌 때 같이 주는 경우가 많아 모니터링 표에도 같이 보임 (같은 처치라 어느 쪽에서 완료해도 함께 체크) */
 const isPO=t=>/경구|\bPO\b/.test((t&&t.name)||"")&&!isFx(t);
 const isMon=t=>!isFx(t)&&(!isDrug(t)||isPO(t));
+/* 처치·영상(드레싱·방사선·수액 확인·직접 입력한 처치 등)은 '약물 및 처치'(수의사)와 '바이탈·관찰'(테크니션) 양쪽에 같이 보임 · 같은 처치라 한쪽에서 완료하면 양쪽 다 완료 */
+const isProc=t=>!!t&&!isFx(t)&&!isDrug(t)&&!vKinds(t).length&&!/배변|배뇨|식이|급여|사료|통증|산책|점막|CRT|의식|관찰/.test(t.name||"");
+const isRx=t=>isDrug(t)||isProc(t);
 /* ---- 🩺 바이탈 입력: 칸을 누르면 팝업 · 심박/호흡은 20~30번 탭하면 분당 수 계산 · 체온은 ±/슬라이더/휠 ---- */
 /* ---- 📝 선택 기록: 배변·배뇨, 식이, 통증, 드레싱 등 — 칸을 누르면 미리 정한 항목을 눌러서 기록 (병원 전체 설정) ---- */
 const CH_DEF=[{m:"배변|배뇨",g:[{n:"변 점수",o:["1","2","3","4","5","6","7"]},{n:"변 특이",o:["혈변","흑변","점액","배변 없음"]},{n:"소변 양",o:["없음","소량","보통","다량"]},{n:"소변 색",o:["맑은 노랑","진한 노랑","적색","갈색"]},{n:"배뇨 특이",o:["배뇨 곤란","실금"]}]},
@@ -2124,7 +2133,7 @@ function lpApply(v){if(S.wp&&S.wp.pe)return peApply(v);const W=S.wp;if(!W)return
 function wpApply(v){if(S.wp&&S.wp.gc){const id=S.wp.gc;$("#wpM").classList.remove("open");S.wp=null;gcIns({u:v===""?"":gcFmtU(v)},id);return}if(S.wp&&S.wp.pe)return peApply(v);if(S.wp&&S.wp.list)return lpApply(v);const W=S.wp;if(!W)return;const f=getDraft(W.id).f;f[W.k]=v===""?"":whFmt(W.k,v);const b=document.querySelector(`[data-act=wpopen][data-id="${W.id}"][data-k="${W.k}"]`);if(b){b.textContent=f[W.k]||b.dataset.ph;b.classList.toggle("empty",!f[W.k]);b.className=b.className.replace(/\bout\b/g,"")+vitCls(W.k,f[W.k],find("care",W.id))}const pv=$("#dpv-"+W.id);if(pv)pv.textContent=drPv(W.id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.";$("#wpM").classList.remove("open")}
 function vitOpen(p,t){if(!vKinds(t).length)return false;return rowOpen(p,[t],t.due)}
 function rowOpen(p,tasks,x){const vt=tasks.filter(t=>vKinds(t).length).map(t=>({tid:t.id,ks:vKinds(t)})),ks=[...new Set(vt.flatMap(a=>a.ks))];
- const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:true}));
+ const cs=tasks.filter(t=>!vKinds(t).length&&chFor(t)).map(t=>({tid:t.id,e:chFor(t),c:{}})),pl=tasks.filter(t=>!vKinds(t).length&&!chFor(t)).map(t=>({tid:t.id,on:!isProc(t)}));
  let last={};for(const x of (p.tasks||[]))for(const h of (x.h||[]))if(h.v&&(!last.at||h.t>last.at))last={...h.v,at:h.t};
  const cat=p.species==="cat",v={};ks.forEach(k=>v[k]=last[k]!=null?last[k]:k==="hr"?(cat?160:100):k==="rr"?(cat?28:24):k==="bp"?130:k==="bg"?120:38.5);if(ks.includes("bp")){v.cuff=last.cuff||p.cuff||"";v.site=last.site||"";v.m=last.m||""}
  S.vt={pid:p.id,x,vt,ks,v,cs,pl,one:tasks.length===1?tasks[0].id:null,tap:tasks.length===1&&ks.length===1&&(ks[0]==="hr"||ks[0]==="rr")?{k:ks[0],ts:[]}:null};let m=$("#vt");if(!m){m=document.createElement("div");m.className="mask";m.id="vt";m.innerHTML='<div class="sheet" id="vtS" style="max-width:440px"></div>';m.addEventListener("click",e=>{if(e.target===m)vitClose()});
@@ -2148,13 +2157,13 @@ function vitTap(){const T=S.vt&&S.vt.tap;if(!T)return;const now=performance.now(
  const n=T.ts.length,b=n>=3?Math.round((n-1)*60000/(T.ts[n-1]-T.ts[0])):null;$("#vtCnt").textContent=n;$("#vtBpm").textContent=b||"–";
  const el=$("#vtTap");if(el){el.classList.remove("hit");void el.offsetWidth;el.classList.add("hit")}if(navigator.vibrate)try{navigator.vibrate(15)}catch(e){}
  if(n>=30&&b){S.vt.v[T.k]=b;S.vt.tap=null;vitRender();toast(`${VK[T.k].n} ${b}회/분`)}}
-function tSets(p){const now=Date.now(),L=tasksOf(p).filter(isDrug),G={};L.forEach(t=>{(G[t.due]=G[t.due]||[]).push(t)});
+function tSets(p){const now=Date.now(),L=tasksOf(p).filter(isRx),G={};L.forEach(t=>{(G[t.due]=G[t.due]||[]).push(t)});
  const ks=Object.keys(G).map(Number).sort((a,b)=>a-b),cur=ks.filter(x=>x<=now+60*60000);return (cur.length?cur:ks.slice(0,1)).map(x=>({x,ts:G[x],next:!cur.length}))}
 function tSetHtml(p,g){const n=g.ts.length,k=g.ts.filter(t=>t.pk&&t.pk.x===g.x).length,late=g.x<Date.now()-GRACE;
  return `<div class="tset${late?" late":g.next?" next":""}"><div class="row" style="align-items:center;gap:6px"><b style="font-size:15px">${g.next?"다음 ":""}${fxWhen(g.x)} 세트</b><span class="meta">${late?`<b style="color:#b42318">${lateTxt(Math.round((Date.now()-g.x)/60000))} 지남</b> · `:""}${k}/${n} 체크</span></div>
  ${g.ts.map(t=>{const on=t.pk&&t.pk.x===g.x,ds=txDose(t.name);return `<button type="button" class="tsr${on?" on":""}" data-act="tick" data-id="${p.id}" data-t="${t.id}"><span class="tbx">${on?"✓":""}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(noRt(txShort(t.name)))} ${rtBadge(t.name)}</b>${ds.dose?`<small>${esc(ds.dose)}</small>`:""}</span>${ds.ml?`<span class="tml">${esc(ds.ml)}${ds.inf?`<i class="tinf">⏱ ${esc(ds.inf)}</i>`:""}</span>`:""}${on?`<small class="tby">${hhmm(t.pk.t)} ${esc(t.pk.by)}</small>`:""}</button>`}).join("")}
- ${k?`<button class="btn" style="height:42px" data-act="setdone" data-id="${p.id}" data-x="${g.x}">✓ 체크한 ${k}개만 완료 · 나머지 ${n-k}개는 이번엔 안 함</button>`:`<div class="meta" style="text-align:center">약을 누를 때마다 체크돼요 · 다 체크하면 자동으로 완료</div><button class="btn gh" style="height:34px;font-size:12.5px" data-act="setdone" data-id="${p.id}" data-x="${g.x}">이번 시간 처치 전부 안 함</button>`}</div>`}
-function tSetFinish(p,x,force){const ts=tasksOf(p).filter(t=>isDrug(t)&&t.due===x);/* 약물 세트만 (같은 시각 바이탈·관찰은 따로) */if(!ts.length)return;const on=ts.filter(t=>t.pk&&t.pk.x===x),off=ts.filter(t=>!(t.pk&&t.pk.x===x));
+ ${k?`<button class="btn" style="height:42px" data-act="setdone" data-id="${p.id}" data-x="${g.x}">✓ 체크한 ${k}개만 완료 · 나머지 ${n-k}개는 이번엔 안 함</button>`:`<div class="meta" style="text-align:center">누를 때마다 체크돼요 · 다 체크하면 자동으로 완료</div><button class="btn gh" style="height:34px;font-size:12.5px" data-act="setdone" data-id="${p.id}" data-x="${g.x}">이번 시간 처치 전부 안 함</button>`}</div>`}
+function tSetFinish(p,x,force){const ts=tasksOf(p).filter(t=>isRx(t)&&t.due===x);/* 약물·처치 세트만 (같은 시각 바이탈·관찰은 따로) */if(!ts.length)return;const on=ts.filter(t=>t.pk&&t.pk.x===x),off=ts.filter(t=>!(t.pk&&t.pk.x===x));
  if(!on.length&&!force){toast("먼저 한 처치를 체크해 주세요");return}
  if(off.length&&!confirm(`${on.length?`${on.length}개는 완료, `:""}아래 ${off.length}개는 이번 시간에 안 한 걸로 기록할까요?\n\n${off.map(t=>"· "+txShort(t.name)).join("\n")}`))return;
  on.forEach(t=>tDone(p,t.id,{at:t.pk.t,by:t.pk.by,quiet:true}));off.forEach(t=>tDone(p,t.id,{skip:true,quiet:true}));
@@ -2527,7 +2536,7 @@ function qChatHtml(){const mid=qMid(),arr=Object.entries(Q.chat).filter(([,m])=>
  return `<div class="qchat"><div class="qmsgs" id="qmsgs">${h||'<div class="meta">아직 메시지가 없어요</div>'}</div><button class="qnew" id="qNew" hidden>↓ 새 메시지</button><div class="qcomp"><textarea id="qtxt" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력"></textarea><button class="btn" data-act="qsend">보내기</button></div></div>`}
 function qRender(){if(!Q.view)return;if(Q.drag){Q.pend=true;return}const el=$("#scr"),v=Q.view,on=qMine(null).length;el.classList.remove("fs1","fs2","fs3","fs4","cfs");el.classList.toggle("vchat",v==="chat");el.dataset.v=v;if(qFs())el.classList.add("fs"+qFs(),"cfs");
  const keep=$("#qtxt")?$("#qtxt").value:"",foc=document.activeElement&&document.activeElement.id==="qtxt",ms=$("#qmsgs"),stick=!ms||ms.scrollHeight-ms.scrollTop-ms.clientHeight<80,oldTop=ms?ms.scrollTop:0;
- const head=`<div class="qh"><div class="t"><b>${QTITLE[v]}</b><span>${esc(qMe())}${Q.temp?"":" · 이 기기의 기본 화면"}${v!=="xray"?lisBadge():""}</span></div>
+ const head=`<div class="qh"><div class="t"><b>${QTITLE[v]}</b><span>${esc(qMe())}${Q.temp?"":" · 이 기기의 기본 화면"}${v!=="xray"?lisBadge():""}</span></div>${v==="tx"||v==="tab"?`<span class="qsw"><button class="qtg${v==="tx"?" on":""}" data-act="scrsw" data-v="tx">⏰ 처치 현황판</button><button class="qtg${v==="tab"?" on":""}" data-act="scrsw" data-v="tab">📋 처치 태블릿</button></span>`:""}
   ${v==="chat"||v==="mj"?`<button class="qtg qci cl" data-act="callgo" data-v="clinic" title="진료 봐 주세요 (진료실 기기에 큰 알림)">🩺</button><button class="qtg qci wt" data-act="callgo" data-v="wait" title="대기실 확인해 주세요">🪑</button>`:""}
   <button class="qtg${qSnd("chat")?" on":""}" data-act="qsnd" data-k="chat">🔔 채팅 소리</button><button class="qtg${qSnd("ord")?" on":""}" data-act="qsnd" data-k="ord">🧪 오더 소리</button>
   ${v==="chat"?`<button class="qtg" data-act="qfs">가 채팅 글씨 ${QFSN[qFs()]}</button>`:""}${v==="tab"||v==="tx"?`<span class="qzg"><span>${v==="tab"?"처치 태블릿":"현황판"} 글씨</span><button class="qtg" data-act="scrz" data-k="${v}" data-v="-1" title="글씨 작게">가−</button><b>${Math.round(scrZ(v)*100)}%</b><button class="qtg" data-act="scrz" data-k="${v}" data-v="1" title="글씨 크게">가＋</button></span>`:`<button class="qtg" data-act="qofs">가 오더 글씨 ${QOFN[qOfs()]}</button>`}${v==="xray"?`<button class="qtg${XS&&XS.w?" on":""}" data-act="xstrip" title="BLADE 같은 다른 프로그램 위에 항상 떠 있는 작은 알림 띠">📌 BLADE 위 알림 띠 ${XS&&XS.w?"켜짐":"띄우기"}</button>`:""}<button class="qtg pri" data-act="qord">＋ 검사 오더</button><button class="qtg" data-act="${Q.temp?"scrclose":"scrhide"}">${Q.temp?"닫기":"케어 노트 보기"}</button><button class="qtg" data-act="qset">⚙</button></div>`;
@@ -3772,7 +3781,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  txdo:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;S.txArm=null;if(tooEarly(t)){toast(`${fxWhen(t.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return}
   if(vKinds(t).length){vitOpen(p,t);return}if(chFor(t)){chOpen(p,t);return}
   if(S.txArmP===t.id&&Date.now()-S.txArmT<4000){S.txArmP=null;if(t.due>Date.now()+60*60000&&!confirm(`${hhmm(t.due)} 처치를 미리 완료로 할까요?`)){qRender();return}tDone(p,t.id);qRender();return}
-  S.txArm=S.txArmP=t.id;S.txArmT=Date.now();qRender();clearTimeout(S.txArmTo);S.txArmTo=setTimeout(()=>{S.txArm=S.txArmP=null;qRender()},4000)},scrz:()=>{const k=d.k==="tx"?"tx":"tab",z=Math.round(Math.max(.8,Math.min(1.6,scrZ(k)+(+d.v)*.1))*10)/10;qls(k+"z",String(z));tabZApply();qRender()},tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
+  S.txArm=S.txArmP=t.id;S.txArmT=Date.now();qRender();clearTimeout(S.txArmTo);S.txArmTo=setTimeout(()=>{S.txArm=S.txArmP=null;qRender()},4000)},scrsw:()=>{if(Q.view===d.v)return;Q.view=d.v;S.txArm=null;if(d.v==="tx")$("#tk").classList.remove("open");tabDock(d.v==="tab");qRender()},scrz:()=>{const k=d.k==="tx"?"tx":"tab",z=Math.round(Math.max(.8,Math.min(1.6,scrZ(k)+(+d.v)*.1))*10)/10;qls(k+"z",String(z));tabZApply();qRender()},tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
  tksdon:()=>{S.tkSD=new Set();tkRender();setTimeout(()=>{const e=$("#jList");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},60)},tksdoff:()=>{S.tkSD=null;tkRender()},
  tksel:()=>{const sd=S.tkSD;if(!sd)return;sd.has(d.t)?sd.delete(d.t):sd.add(d.t);tkRender()},
  tksdall:()=>{const p=find("care",S.tkId);if(!p||!S.tkSD)return;tasksOf(p).forEach(t=>S.tkSD.add(t.id));tkRender()},
@@ -3912,9 +3921,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const [h,m]=(at||hhmm(Date.now())).split(":").map(Number),dd=new Date();dd.setHours(h,m,0,0);tAddOne(p,n,ev,dd.getTime());const due0=p.tasks[p.tasks.length-1].due;save("care");render();tkRender();toast(`${n} 처치를 걸었어요 · ${fxWhen(due0)}`)},
  ttpl:()=>{const p=find("care",id);if(!p)return;const now=Date.now();(TTPL[d.v]||[]).forEach(([n,ev])=>tAddOne(p,n,ev,now));save("care");render();toast(`'${d.v}' 처치 ${TTPL[d.v].length}개를 걸었어요`)},
  tdone:()=>{const p=find("care",id);if(p)tDone(p,d.t)},
- tick:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;if(tooEarly(t)){toast(`${fxWhen(t.due)} 세트예요 · 예정 3시간 전부터 체크할 수 있어요`);return}
+ tick:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;if(tooEarly(t)){toast(`${fxWhen(t.due)} 세트예요 · 예정 3시간 전부터 체크할 수 있어요`);return}if(!t.pk&&chFor(t)){chOpen(p,t);return}/* 드레싱처럼 상태를 적는 처치는 입력 창으로 */
   if(t.pk&&t.pk.x===t.due)delete t.pk;else t.pk={x:t.due,t:Date.now(),by:whoBy()};
-  const g=tasksOf(p).filter(y=>isDrug(y)&&y.due===t.due);if(g.every(y=>y.pk&&y.pk.x===y.due)){tSetFinish(p,t.due);return}save("care");render();tkRender()},
+  const g=tasksOf(p).filter(y=>isRx(y)&&y.due===t.due);if(g.every(y=>y.pk&&y.pk.x===y.due)){tSetFinish(p,t.due);return}save("care");render();tkRender()},
  setdone:()=>{const p=find("care",id);if(p)tSetFinish(p,+d.x,true)},
  chx:chClose,chedit:()=>{S.ch.memo=($("#chMemo")||{}).value||S.ch.memo;S.ch.edit=d.v==="1";chRender()},
  chpick:()=>{const C=S.ch;C.memo=($("#chMemo")||{}).value||"";C.c[d.g]=C.c[d.g]===d.v?undefined:d.v;if(C.c[d.g]===undefined)delete C.c[d.g];chRender()},
@@ -3965,7 +3974,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   V.pl.forEach(P=>{if(P.on){tDone(p,P.tid,{quiet:true});n++}});save("care");render();tkRender();toast(`${p.name} · ${hhmm(V.x)} ${n}개 기록`)},
  vcpick:()=>{const C=S.vt.cs[+d.i];C.c[d.g]=C.c[d.g]===d.v?undefined:d.v;if(C.c[d.g]===undefined)delete C.c[d.g];vitRender()},
  vpl:()=>{const P=S.vt.pl[+d.i];P.on=!P.on;vitRender()},
- grow:()=>{const p=find("care",id);if(!p)return;const x=+d.x,F=S.tkSub==="rx"?isDrug:isMon,L=tasksOf(p).filter(t=>F(t)&&t.due===x);if(!L.length)return;rowOpen(p,L,x)},
+ grow:()=>{const p=find("care",id);if(!p)return;const x=+d.x,F=d.f==="rx"||S.tkSub==="rx"?isRx:S.tkSub==="all"?t=>isMon(t)&&!isRx(t):isMon,L=tasksOf(p).filter(t=>F(t)&&t.due===x);if(!L.length)return;rowOpen(p,L,x)},
  tkday:()=>{S.tkDay=Math.max(-7,Math.min(1,(S.tkDay||0)+ +d.v));tkRender()},
  gcell:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;const x=+d.x;if((t.h||[]).some(h=>h.due===x)){tUndo(p,t,x);return}
   if(x!==t.due)return;if(vKinds(t).length){vitOpen(p,t);return}if(chFor(t)){chOpen(p,t);return}if(x>Date.now()+60*60000&&!confirm(`${hhmm(x)} 처치를 미리 완료로 할까요?`))return;tDone(p,t.id);tkRender()},
