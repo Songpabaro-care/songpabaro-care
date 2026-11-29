@@ -64,15 +64,20 @@ async def main():
         await pg.select_option('#gcPt','h1');await pg.click('[data-act=gcmk]');await pg.wait_for_timeout(2500)
         print('open',await pg.evaluate("!!document.querySelector('#gcM.open')"),list((R.get('gc') or {}).keys()))
         import time
+        await pg.fill('[data-gcf=kcal]','3500');await pg.press('[data-gcf=kcal]','Tab');await pg.fill('.gcfdb [data-gci=bw]','5');await pg.press('.gcfdb [data-gci=bw]','Tab');await pg.wait_for_timeout(800)
+        print('food',await pg.evaluate("document.querySelector('.gcfd summary').innerText"))
         await pg.click('[data-act=gcstart][data-v="2"]');await pg.wait_for_timeout(1500)
         print('plan',list(R['gc'].values())[0].get('plan'))
         print('slots',await pg.evaluate("[...document.querySelectorAll('.gcsl button')].map(b=>b.innerText).join(' ')"))
         for i,(g,ins) in enumerate([('320',False),('210',False),('120',False)]):
             if i: await pg.click(f'.gcsl button >> nth={i}')
             await pg.fill('#gcG',g)
-            if ins: await pg.check('#gcI')
+            if i==1:
+                await pg.click('[data-act=gctg][data-v=fd]');await pg.click('[data-act=gcfr][data-v=".5"]')
+            if i==2:
+                await pg.click('[data-act=gctg][data-v=fd]');await pg.fill('#gcFg','30')
             await pg.click('[data-act=gcadd]');await pg.wait_for_timeout(1500)
-        print('pts',len(list(R['gc'].values())[0].get('pts',{})))
+        print('ptsd',[(v.get('g'),v.get('ins'),v.get('u'),v.get('fg'),v.get('fr')) for v in list(R['gc'].values())[0].get('pts',{}).values()]);print('pts',len(list(R['gc'].values())[0].get('pts',{})))
         print('stat',await pg.evaluate("document.querySelector('.gcst')&&document.querySelector('.gcst').innerText"))
         await pg.select_option('[data-gci=n]','카닌슐린 (Vetsulin)');await pg.wait_for_timeout(1200)
         await pg.click('[data-act=gcu]');await pg.wait_for_timeout(300)
