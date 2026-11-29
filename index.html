@@ -1144,7 +1144,11 @@ function ingest(n,v,enrich){
  const loc=new Map((fc?[]:getL(n)).map(p=>[p.id,p])),old=SO[n]||{},pd=PD[n]||(PD[n]=new Set()),out=[],seen=new Set();
  incoming.forEach(i=>{seen.add(i.id);if(pd.has(i.id))return;
   const l=loc.get(i.id),b=old[i.id];
-  if(l&&b&&sj(l)!==sj(b)){const m=clone(i),d={};dfs(l,b,"",d);Object.entries(d).forEach(([k,v])=>applyPath(m,k,v));out.push(m)}
+  if(l&&b&&sj(l)!==sj(b)){const m=clone(i),d={};dfs(l,b,"",d);
+   /* 아직 못 올린 내 변경이 있을 때: 기록·처치는 통째로 덮지 말고 서버 최신본에 내 변경만 합침 (다른 기기가 넣은 것 지키기) */
+   if("logs" in d){delete d.logs;const x=lgMerge(i.logs,b.logs,l.logs);if(x.length)m.logs=x;else delete m.logs}
+   if("tasks" in d){delete d.tasks;const x=tkMerge(i.tasks,b.tasks,l.tasks);if(x.length)m.tasks=x;else delete m.tasks}
+   Object.entries(d).forEach(([k,v])=>applyPath(m,k,v));out.push(m)}
   else out.push(clone(i))});
  const gone=GONE[n]||(GONE[n]=new Set());Object.keys(old).forEach(id=>{if(!seen.has(id))gone.add(id)});
  loc.forEach((l,id)=>{if(!seen.has(id)&&!old[id]&&!gone.has(id))out.push(l)});
