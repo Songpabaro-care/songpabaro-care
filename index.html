@@ -409,6 +409,8 @@ body.tkdock .qbody.tabl{width:300px}
 :root[data-theme=dark] .tabi .tbn.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .tabi .tbn.late{background:#3d1d1d;color:#ff8f86}
 /* 처치 태블릿: 칸막이로 목록 폭 조절 · 글씨 크기 */
 body.tkdock .qbody.tabl{width:calc(var(--tabw,300px) / var(--tabz,1))!important;zoom:var(--tabz,1)}
+/* 칸막이를 넓히면 목록 카드가 2줄·3줄로 */
+body.tkdock .qbody.tabl .tabls{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));align-items:start}
 body.tkdock #tk{left:calc(var(--tabw,300px) + 10px)!important}
 body.tkdock #tk .sheet{zoom:var(--tabz,1)}
 #scr[data-v=tx] .qbody{zoom:var(--txz,1)}
