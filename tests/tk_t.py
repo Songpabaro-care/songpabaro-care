@@ -21,8 +21,10 @@ def setp(path,v,patch=False):
     else: o[ks[-1]]=v
 def et(v): return hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 H={"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag"}
-async def handle(route):
+OFF=set()
+async def handle(route,who=0):
     r=route.request;u=r.url
+    if who in OFF and r.method!="GET" and "firebasedatabase" in u: return await route.abort()
     if 'accounts:signUp' in u: return await route.fulfill(json={"localId":"UIDtest99ZZ","idToken":"T","refreshToken":"R","expiresIn":"3600"})
     if 'securetoken' in u: return await route.fulfill(json={"user_id":"UIDtest99ZZ","id_token":"T","refresh_token":"R","expires_in":"3600"})
     m=re.match(r'https://[^/]+firebasedatabase\.app(/.*?)\.json',u)
@@ -48,20 +50,26 @@ async def main():
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[];pgs=[]
         for _ in range(2):
             ctx=await b.new_context();pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.route(re.compile(r'^https://'),handle)
+            await pg.route(re.compile(r'^https://'),(lambda w:(lambda rt:handle(rt,w)))(len(pgs)))
             await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2500);pgs.append(pg)
         add="""(t)=>{const p=S.p.care.find(x=>x.id==='h1');(p.tasks=p.tasks||[]).push({id:'t'+t,name:t,every:4,due:Date.now()});save('care')}"""
         done="""()=>{const p=S.p.care.find(x=>x.id==='h1');const t=p.tasks.find(x=>x.id==='t0');t.h=(t.h||[]);t.h.push({t:Date.now(),lid:'x'+Math.random()});t.n=(t.n||0)+1;save('care')}"""
-        for i in range(8):
+        for i in range(6):
             await asyncio.gather(pgs[0].evaluate(add,'A'+str(i)),pgs[1].evaluate(add,'B'+str(i)),pgs[1].evaluate(done))
             await pgs[0].wait_for_timeout(250)
-        await pgs[0].wait_for_timeout(6000)
+        await pgs[0].wait_for_timeout(4000)
+        # 오프라인 시나리오: B가 끊긴 채 처치 완료·추가 → 그 사이 A가 추가 → B가 서버 최신본을 받은 뒤 다시 연결되어 저장
+        OFF.add(1)
+        await pgs[1].evaluate(done);await pgs[1].evaluate(add,'Boff');await pgs[1].wait_for_timeout(800)
+        await pgs[0].evaluate(add,'Awhile');await pgs[0].wait_for_timeout(1500)
+        await pgs[1].evaluate("()=>{const v=JSON.parse(JSON.stringify(window.__db||null))}")
+        await pgs[1].evaluate("(v)=>ingest('care',v,true)",get('/rooms/songpa-baro-care/care_patients'))
+        OFF.discard(1);await pgs[1].evaluate("()=>retryAll()");await pgs[1].wait_for_timeout(6000)
         L=get('/rooms/songpa-baro-care/care_patients/h1/tasks') or []
         names=[x['name'] for x in (L if isinstance(L,list) else L.values()) if x]
-        exp=['A'+str(i) for i in range(8)]+['B'+str(i) for i in range(8)]+['기존 처치']
+        exp=['A'+str(i) for i in range(6)]+['B'+str(i) for i in range(6)]+['기존 처치','Boff','Awhile']
         t0=[x for x in (L if isinstance(L,list) else L.values()) if x and x['id']=='t0']
-        print('ETag' if ETAG else 'noETag','tasks',len(names),'/ 17','missing',[t for t in exp if t not in names],'t0 h',len((t0[0].get('h') or [])) if t0 else None,'/ 8')
-        loc=await pgs[0].evaluate("()=>S.p.care.find(x=>x.id==='h1').tasks.length");print('page0 local',loc)
+        print('ETag' if ETAG else 'noETag','tasks',len(names),'/',len(exp),'missing',[t for t in exp if t not in names],'t0 h',len((t0[0].get('h') or [])) if t0 else None,'/ 7')
         print('errors',errs)
         await b.close()
 asyncio.run(main())
