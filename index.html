@@ -397,7 +397,26 @@ table.grid th.gn em{display:block;font-style:normal;color:#0f766e;font-weight:90
 #scr.open{display:grid}
 .qbody.tabl{display:block;overflow:auto;padding:8px}
 body.tkdock .qbody.tabl{width:300px}
-.tabls{display:grid;gap:6px}.tabi{display:flex;align-items:center;gap:8px;width:100%;min-height:58px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer}
+.tabls{display:grid;gap:6px}
+.tabi .tbh{display:flex;align-items:center;gap:7px;min-width:0}.tabi .tbh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.tabi .tbc{font-style:normal;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;flex:none}
+.tabi .tbdx{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabi .tbs{font-size:11px;color:var(--mute)}.tabi .t2po{justify-self:start}
+.tabi .tbn{display:grid;border-radius:9px;padding:5px 9px;background:var(--brand-s,#e6f4f1);color:var(--brand-d,#0f766e);font-weight:900;font-size:14px;line-height:1.25}.tabi .tbn small{font-size:11px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabi .tbn.soon{background:#fff4e5;color:#b54708}.tabi .tbn.late{background:#fee4e2;color:#b42318}.tabi .tbn.none{background:transparent;border:1.5px dashed var(--line);color:var(--mute);font-weight:700;font-size:12.5px;text-align:center}
+.tabi.c-i{border-left-color:#0f8a7e!important}.tabi.c-i .tbc{background:#ddf3ee;color:#0f766e}
+.tabi.c-h{border-left-color:#f79009!important;background:#fffaf2}.tabi.c-h .tbc{background:#fdebc8;color:#93370d}
+.tabi.c-o{border-left-color:#6172f3!important}.tabi.c-o .tbc{background:#e0e7ff;color:#3538cd}
+:root[data-theme=dark] .tabi.c-h{background:#241d12}:root[data-theme=dark] .tabi.c-i .tbc{background:#14393a;color:#7fd6c9}:root[data-theme=dark] .tabi.c-h .tbc{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .tabi.c-o .tbc{background:#232a55;color:#a5b4fc}
+:root[data-theme=dark] .tabi .tbn.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .tabi .tbn.late{background:#3d1d1d;color:#ff8f86}
+/* 처치 태블릿: 칸막이로 목록 폭 조절 · 글씨 크기 */
+body.tkdock .qbody.tabl{width:calc(var(--tabw,300px) / var(--tabz,1))!important;zoom:var(--tabz,1)}
+body.tkdock #tk{left:calc(var(--tabw,300px) + 10px)!important}
+body.tkdock #tk .sheet{zoom:var(--tabz,1)}
+#scr[data-v=tx] .qbody{zoom:var(--txz,1)}
+.qzg{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 3px 2px 10px;font-size:12px;font-weight:700;color:var(--mute)}.qzg b{min-width:38px;text-align:center;color:var(--ink);font-size:12.5px}.qzg .qtg{height:30px;min-width:34px;padding:0 8px}
+#tabsplit{display:none;position:fixed;top:var(--tabTop,56px);bottom:0;left:var(--tabw,300px);width:10px;z-index:38;cursor:col-resize;touch-action:none}
+#tabsplit::after{content:"";position:absolute;left:3px;top:50%;width:4px;height:56px;margin-top:-28px;border-radius:4px;background:var(--line)}
+#tabsplit.on::after,#tabsplit:hover::after{background:var(--brand)}
+body.tkdock #tabsplit{display:block}.tabi{display:grid!important;gap:5px;text-align:left;align-items:stretch!important;border-left-width:5px!important;width:100%;min-height:58px;padding:8px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:inherit;cursor:pointer}
 .tabi .av{font-size:22px}.tabi b{display:block;font-size:15.5px}.tabi small{display:block;font-size:12px;color:#667085}.tabi.on{border-color:#0f8a7e;box-shadow:inset 0 0 0 2px #0f8a7e;background:#f3fbf9}
 .tabi.late{border-color:#f04438}.tabct{display:grid;gap:2px;justify-items:end}.tabct i{font-style:normal;font-size:12.5px;font-weight:800;color:#475467}.tabct i.l{color:#fff;background:#f04438;border-radius:99px;padding:1px 8px}.tabct i.s{color:#b54708}.tabct i.e{color:#98a2b3;font-weight:600}
 body.tkdock #tk{z-index:37;left:310px;right:0!important;width:auto!important;top:var(--tabTop,56px);background:none;align-items:stretch;justify-content:stretch}
@@ -623,6 +642,12 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .t2f{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:6px}.t2s{flex:1;min-width:0;font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.t2f .tcopy{flex:none}
 
 
+
+
+
+
+
+
 /* ==== 야간 모드 자동 보정 (생성됨) ==== */
 :root[data-theme=dark] .logo{background:#323c3a}
 :root[data-theme=dark] .cprev{border:1px solid var(--line,#4b575b)}
@@ -740,6 +765,12 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 :root[data-theme=dark] .fx .wn{color:#e2aba7}
 :root[data-theme=dark] .hb.on{border-color:#4f5255;background:#1d4c48;color:#e2aba7}
 :root[data-theme=dark] .hb.bad{color:#e2aba7;border-color:#4f5255}
+:root[data-theme=dark] .tabi .tbn.soon{background:#323a37;color:#e3b9a1}
+:root[data-theme=dark] .tabi .tbn.late{background:#323836;color:#e2aba7}
+:root[data-theme=dark] .tabi.c-i .tbc{background:#2e3a38;color:#a4cbc8}
+:root[data-theme=dark] .tabi.c-h{background:#323b38}
+:root[data-theme=dark] .tabi.c-h .tbc{background:#323933;color:#d6b3a3}
+:root[data-theme=dark] .tabi.c-o .tbc{background:#2e393a}
 :root[data-theme=dark] .tabi.on{background:#313b39}
 :root[data-theme=dark] .tabct i{color:#b9bec5}
 :root[data-theme=dark] .tabct i.s{color:#e3b9a1}
@@ -866,24 +897,31 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 :root[data-theme=dark] .gcfd{border:1px solid #4d5a5e}
 :root[data-theme=dark] .gcfd summary b{color:#a0cbb9}
 :root[data-theme=dark] .gcl i{color:#b9bec5}
+:root[data-theme=dark] .t2po{background:#303a3a;border:1px solid #465661}
+:root[data-theme=dark] .tpc.seld{background:#323a38}
+:root[data-theme=dark] .tpc.sdm .tpe{color:#e2aba7}
+:root[data-theme=dark] .tpc.rx{background:#313b3a}
+:root[data-theme=dark] .tpc.po{background:#313a3a}
+:root[data-theme=dark] .tpc.mon{background:#303b39}
+:root[data-theme=dark] .tpc.fx{background:#303b3a}
 :root[data-theme=dark] .t2nx.soon{background:#323a37;color:#e3b9a1}
 :root[data-theme=dark] .t2nx.late{background:#323836;color:#e2aba7}
 :root[data-theme=dark] [style*="background:#fff"]{background:#323c3a!important}
-:root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
 :root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
-:root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
 :root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
-:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
-:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
+:root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
+:root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
 :root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
-:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
-:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
-:root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
-:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
-:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
 :root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
 :root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
 :root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
+:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
+:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
+:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
+:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
+:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
+:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
+:root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
 /* ==== 야간 모드 자동 보정 끝 ==== */
 </style>
 </head>
@@ -2320,7 +2358,20 @@ const QTITLE={tab:"📋 처치 태블릿",tx:"⏰ 처치 현황판",mj:"📋 문
 /* ---- ⑧ 처치 태블릿: 왼쪽 입원·호텔 목록, 오른쪽에 처치 창을 붙여서 크게 ---- */
 function tabPts(){return (S.p.care||[]).filter(p=>cat(p)!=="외래"||tasksOf(p).length).map(p=>{const ts=tasksOf(p);return {p,ts,late:ts.filter(t=>tStat(t).c==="late").length,soon:ts.filter(t=>tStat(t).c==="soon").length}}).sort((a,b)=>b.late-a.late||b.soon-a.soon||(cat(a.p)==="입원"?0:1)-(cat(b.p)==="입원"?0:1)||String(a.p.name).localeCompare(String(b.p.name)))}
 function tabList(){const L=tabPts(),cur=$("#tk").classList.contains("open")?S.tkId:null;
- return `<div class="tabls">${L.map(x=>{const p=x.p;return `<button class="tabi${cur===p.id?" on":""}${x.late?" late":x.soon?" soon":""}" data-act="tabsel" data-id="${p.id}"><span class="av">${p.species==="cat"?"🐱":"🐶"}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(p.name)}</b><small>${esc(cat(p))}${p.room?" · "+esc(p.room):""}${p.bw?" · "+esc(p.bw)+"kg":""}</small></span><span class="tabct">${x.late?`<i class="l">⚠${x.late}</i>`:""}${x.soon?`<i class="s">곧 ${x.soon}</i>`:""}${!x.late&&!x.soon?(x.ts.length?`<i>${hhmm(x.ts[0].due)}</i>`:`<i class="e">처치표 없음</i>`):""}</span></button>`}).join("")||'<div class="meta" style="padding:12px">입원·호텔 환축이 없어요</div>'}</div>`}
+ return `<div class="tabls">${L.map(x=>{const p=x.p,c=cat(p),po=x.ts.filter(isPO),fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·"),nx=x.ts[0],g=sexOf(p),sx=g.sx?(g.sx==="M"?"♂":"♀")+(g.neu?"중성":""):"";
+  const band=x.late?`<span class="tbn late">⚠ 처치 ${x.late}건 지남<small>${esc(txShort(x.ts.find(t=>tStat(t).c==="late").name))}</small></span>`:nx?`<span class="tbn${x.soon?" soon":""}">⏰ 다음 ${hhmm(nx.due)}<small>${esc(txShort(nx.name))}${x.ts.length>1?` 외 ${x.ts.length-1}`:""}</small></span>`:`<span class="tbn none">처치표 없음</span>`;
+  return `<button class="tabi c-${c==="호텔"?"h":c==="외래"?"o":"i"}${cur===p.id?" on":""}${x.late?" late":x.soon?" soon":""}" data-act="tabsel" data-id="${p.id}"><span class="tbh"><span class="av">${p.species==="cat"?"🐱":"🐶"}</span><b>${esc(p.name)}</b><i class="tbc">${esc(c)}${c==="외래"?"":dayN(p)}</i></span>${p.dx?`<span class="tbdx">${esc(p.dx)}</span>`:""}${po.length?`<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`:""}${band}<small class="tbs">${[esc(pno(p)),sx,p.bw?esc(p.bw)+"kg":""].filter(Boolean).join(" · ")}</small></button>`}).join("")||'<div class="meta" style="padding:12px">입원·호텔 환축이 없어요</div>'}</div>`}
+/* 처치 태블릿 글씨 크기: 직접 정한 값이 있으면 그 값, 없으면 화면 폭으로 자동 (큰 모니터는 조금 크게) */
+function scrZ(k){const v=+(qls(k+"z")||0);if(v)return v;const w=innerWidth;return w>=2400?1.25:w>=1800?1.12:1}
+const tabZ=()=>scrZ("tab");
+function tabZApply(){document.documentElement.style.setProperty("--tabz",scrZ("tab"));document.documentElement.style.setProperty("--txz",scrZ("tx"))}
+function tabWApply(){const v=+(qls("tabw")||0);if(v)document.documentElement.style.setProperty("--tabw",Math.max(220,Math.min(v,innerWidth*.6))+"px");else document.documentElement.style.removeProperty("--tabw")}
+setTimeout(function(){const h=document.createElement("div");h.id="tabsplit";h.title="끌어서 목록 폭 조절 · 두 번 누르면 원래대로";document.body.appendChild(h);
+ h.addEventListener("pointerdown",e=>{e.preventDefault();h.setPointerCapture(e.pointerId);h.classList.add("on");
+  const mv=ev=>{const v=Math.max(220,Math.min(ev.clientX,innerWidth*.6));document.documentElement.style.setProperty("--tabw",v+"px");qls("tabw",String(Math.round(v)))};
+  const up=()=>{h.classList.remove("on");h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)});
+ h.addEventListener("dblclick",()=>{qls("tabw","");tabWApply()});tabWApply();tabZApply()},0);
+addEventListener("resize",()=>{tabZApply();tabWApply()});
 function tabDock(on){document.body.classList.toggle("tkdock",!!on);if(on){setTimeout(()=>{const h=$("#scr .qh");document.documentElement.style.setProperty("--tabTop",(h?h.offsetHeight:56)+"px");if(!$("#tk").classList.contains("open")){const f=tabPts()[0];if(f){tkOpen(f.p.id);qRender()}}},50);tabWake(true)}else{tabWake(false)}}
 async function tabWake(on){try{if(on){if(navigator.wakeLock&&!S.wl)S.wl=await navigator.wakeLock.request("screen")}else if(S.wl){await S.wl.release();S.wl=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("tkdock")){S.wl=null;tabWake(true)}});
@@ -2454,12 +2505,12 @@ setInterval(()=>{if(ST.calls)callsOn()},15000);
 function qChatHtml(){const mid=qMid(),arr=Object.entries(Q.chat).filter(([,m])=>m&&(m.t||0)>=mid).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);let prev="",h="";
  arr.forEach(([k,m])=>{const d=new Date(m.t),ds=`${d.getMonth()+1}월 ${d.getDate()}일`;if(ds!==prev){h+=`<div class="qday">${ds}</div>`;prev=ds}const me=m.uid===AU.uid;h+=`<div class="ql${me?" me":""}"><span class="qw">${esc(me?"나":m.by||"직원")} ${hhmm(m.t)}</span> ${esc(m.text)}</div>`});
  return `<div class="qchat"><div class="qmsgs" id="qmsgs">${h||'<div class="meta">아직 메시지가 없어요</div>'}</div><button class="qnew" id="qNew" hidden>↓ 새 메시지</button><div class="qcomp"><textarea id="qtxt" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력"></textarea><button class="btn" data-act="qsend">보내기</button></div></div>`}
-function qRender(){if(!Q.view)return;if(Q.drag){Q.pend=true;return}const el=$("#scr"),v=Q.view,on=qMine(null).length;el.classList.remove("fs1","fs2","fs3","fs4","cfs");el.classList.toggle("vchat",v==="chat");if(qFs())el.classList.add("fs"+qFs(),"cfs");
+function qRender(){if(!Q.view)return;if(Q.drag){Q.pend=true;return}const el=$("#scr"),v=Q.view,on=qMine(null).length;el.classList.remove("fs1","fs2","fs3","fs4","cfs");el.classList.toggle("vchat",v==="chat");el.dataset.v=v;if(qFs())el.classList.add("fs"+qFs(),"cfs");
  const keep=$("#qtxt")?$("#qtxt").value:"",foc=document.activeElement&&document.activeElement.id==="qtxt",ms=$("#qmsgs"),stick=!ms||ms.scrollHeight-ms.scrollTop-ms.clientHeight<80,oldTop=ms?ms.scrollTop:0;
  const head=`<div class="qh"><div class="t"><b>${QTITLE[v]}</b><span>${esc(qMe())}${Q.temp?"":" · 이 기기의 기본 화면"}${v!=="xray"?lisBadge():""}</span></div>
   ${v==="chat"||v==="mj"?`<button class="qtg qci cl" data-act="callgo" data-v="clinic" title="진료 봐 주세요 (진료실 기기에 큰 알림)">🩺</button><button class="qtg qci wt" data-act="callgo" data-v="wait" title="대기실 확인해 주세요">🪑</button>`:""}
   <button class="qtg${qSnd("chat")?" on":""}" data-act="qsnd" data-k="chat">🔔 채팅 소리</button><button class="qtg${qSnd("ord")?" on":""}" data-act="qsnd" data-k="ord">🧪 오더 소리</button>
-  ${v==="chat"?`<button class="qtg" data-act="qfs">가 채팅 글씨 ${QFSN[qFs()]}</button>`:""}<button class="qtg" data-act="qofs">가 오더 글씨 ${QOFN[qOfs()]}</button>${v==="xray"?`<button class="qtg${XS&&XS.w?" on":""}" data-act="xstrip" title="BLADE 같은 다른 프로그램 위에 항상 떠 있는 작은 알림 띠">📌 BLADE 위 알림 띠 ${XS&&XS.w?"켜짐":"띄우기"}</button>`:""}<button class="qtg pri" data-act="qord">＋ 검사 오더</button><button class="qtg" data-act="${Q.temp?"scrclose":"scrhide"}">${Q.temp?"닫기":"케어 노트 보기"}</button><button class="qtg" data-act="qset">⚙</button></div>`;
+  ${v==="chat"?`<button class="qtg" data-act="qfs">가 채팅 글씨 ${QFSN[qFs()]}</button>`:""}${v==="tab"||v==="tx"?`<span class="qzg"><span>${v==="tab"?"처치 태블릿":"현황판"} 글씨</span><button class="qtg" data-act="scrz" data-k="${v}" data-v="-1" title="글씨 작게">가−</button><b>${Math.round(scrZ(v)*100)}%</b><button class="qtg" data-act="scrz" data-k="${v}" data-v="1" title="글씨 크게">가＋</button></span>`:`<button class="qtg" data-act="qofs">가 오더 글씨 ${QOFN[qOfs()]}</button>`}${v==="xray"?`<button class="qtg${XS&&XS.w?" on":""}" data-act="xstrip" title="BLADE 같은 다른 프로그램 위에 항상 떠 있는 작은 알림 띠">📌 BLADE 위 알림 띠 ${XS&&XS.w?"켜짐":"띄우기"}</button>`:""}<button class="qtg pri" data-act="qord">＋ 검사 오더</button><button class="qtg" data-act="${Q.temp?"scrclose":"scrhide"}">${Q.temp?"닫기":"케어 노트 보기"}</button><button class="qtg" data-act="qset">⚙</button></div>`;
  let body;if(v==="mj")body=`<div class="qbody two"${innerWidth>760?` style="grid-template-columns:minmax(260px,${qSplit()}%) 9px minmax(0,1fr)"`:""}>${qChatHtml()}<div class="qsplit" title="끌어서 폭 조절"></div><div class="qboard"><div class="qbh"><h2>📋 사전 문진</h2><span class="sp" style="flex:1"></span><button class="qtg" data-act="mjscr">새로고침</button><button class="qtg" data-act="mjlink">문진 링크 복사</button></div><div id="mjScrSlot"></div></div></div>`;else if(v==="chat")body=`<div class="qbody two ${Q.tab==="ord"?"tab-ord":""}"${innerWidth>760?` style="grid-template-columns:minmax(260px,${qSplit()}%) 9px minmax(0,1fr)"`:""}>${qChatHtml()}<div class="qsplit" title="끌어서 채팅·오더 폭 조절 (두 번 누르면 기본값)"></div>${qBoard(null)}</div>${innerWidth<=760?`<div style="position:fixed;left:0;right:0;bottom:0"></div>`:""}`;
  else if(v==="tx")body=`<div class="qbody">${txBoard()}</div>`;
  else if(v==="tab")body=`<div class="qbody tabl">${tabList()}</div>`;
@@ -3695,7 +3746,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  pull:()=>pullDo(id),photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
  note:()=>commitDraft(id),
- discharge:()=>discharge(id),pmore:()=>pMore(id),tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
+ discharge:()=>discharge(id),pmore:()=>pMore(id),scrz:()=>{const k=d.k==="tx"?"tx":"tab",z=Math.round(Math.max(.8,Math.min(1.6,scrZ(k)+(+d.v)*.1))*10)/10;qls(k+"z",String(z));tabZApply();qRender()},tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
  tksdon:()=>{S.tkSD=new Set();tkRender()},tksdoff:()=>{S.tkSD=null;tkRender()},
  tksel:()=>{const sd=S.tkSD;if(!sd)return;sd.has(d.t)?sd.delete(d.t):sd.add(d.t);tkRender()},
  tksdall:()=>{const p=find("care",S.tkId);if(!p||!S.tkSD)return;tasksOf(p).forEach(t=>S.tkSD.add(t.id));tkRender()},
