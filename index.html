@@ -607,6 +607,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 
 .tile.t2{gap:7px;overflow:hidden}.tile.t2>*{min-width:0;max-width:100%}.t2nx{width:100%;box-sizing:border-box;min-width:0}.t2nx small{min-width:0;display:block}.t2h .catb{max-width:48%;overflow:hidden;white-space:nowrap}.t2h{display:flex;align-items:center;gap:8px;min-width:0}.t2h .tn{flex:1;min-width:0;font-size:17px}.t2h .catb{flex:none;font-size:12px}
 .t2po{justify-self:start;font-size:11.5px;font-weight:800;color:#175cd3;background:#eff4ff;border:1px solid #c7d7fe;border-radius:99px;padding:1px 8px;white-space:nowrap}:root[data-theme=dark] .t2po{color:#9ab8ff;background:#1b2540;border-color:#2c3d6b}
+.t2m{display:flex;align-items:center;gap:6px;min-width:0}.t2m .catb{flex:none;font-size:12px}.t2m .t2dx{flex:1;min-width:0}
 .t2dx{font-size:14px;font-weight:700;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t2nx{display:grid;text-align:left;border:0;border-radius:10px;padding:7px 10px;background:var(--brand-s,#e6f4f1);color:var(--brand-d,#0f766e);font:inherit;font-weight:900;font-size:15px;cursor:pointer;line-height:1.25}
 .t2nx small{font-size:11.5px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -2108,8 +2109,8 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
   :nx?`<button type="button" class="t2nx${tStat(nx).c==="soon"?" soon":""}" data-act="tkopen" data-id="${p.id}">⏰ 다음 ${hhmm(nx.due)}<small>${esc(txShort(nx.name))}${ts.length>1?` 외 ${ts.length-1}`:""}</small></button>`
   :cat(p)==="외래"?"":`<button type="button" class="t2nx none" data-act="tkopen" data-id="${p.id}">＋ 처치표 만들기</button>`;
  return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" tlate":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
- <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div>${bd}</div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`})()}
- ${cr&&p.dx?`<div class="t2dx">${esc(p.dx)}</div>`:""}${cr?alertRow(p):""}${nxt}
+ <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div></div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`})()}
+ ${bd||(cr&&p.dx)?`<div class="t2m">${bd}${cr&&p.dx?`<span class="t2dx">${esc(p.dx)}</span>`:""}</div>`:""}${cr?alertRow(p):""}${nxt}
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
 /* ---- PC 차트 보드: 넓은 화면에서 환축을 고르고 인투벳에 붙여넣을 글을 바로 복사 ---- */
 S.pc=false;S.pcSel=null;S.pcCk=[];let PCT;
