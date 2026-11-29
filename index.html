@@ -1862,6 +1862,8 @@ function cartHtml(p){const C=cartOf(p);if(!C.length)return "";
  const sum=C.length<=3?C.map(it=>esc(noRt(txShort(it.name)))+(txDose(it.name).ml?` <b>${esc(txDose(it.name).ml)}</b>`:"")).join(" · "):C.map(it=>esc(shortN(it.name))).join(" ");
  return `<div class="cart${S.cartOpen?" open":""}" id="jCart"><div class="cfold"><button type="button" class="cinfo" data-act="cartfold"><span class="cbadge">${C.length}</span><span class="ctx"><b>고른 처치 ${S.cartOpen?"<i>접기 ▾</i>":"<i>보기 ▴</i>"}</b><small>${sum}</small></span></button>${S.cartOpen?"":`<button class="btn cgo" data-act="cartgo" data-id="${p.id}">확정</button>`}</div><div class="cartl"${S.cartOpen?"":" hidden"}>${C.map((it,i)=>{const ds=txDose(it.name);return `<div class="cartr"><span style="flex:1;min-width:0"><b>${esc(noRt(txShort(it.name)))}</b> ${rtBadge(it.name)}<small>${[ds.ml,ds.dose,ds.inf,evTxt(it.every),(it.every===12?fxWhen(bidSnap(it.at||Date.now())):it.at?fxWhen(it.at):"지금")+"부터"].filter(Boolean).map(esc).join(" · ")}</small></span><button class="btn-xs" data-act="cartdel" data-id="${p.id}" data-i="${i}" aria-label="빼기">✕</button></div>`}).join("")}</div>
  ${S.cartOpen?`<div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="cartclr" data-id="${p.id}">비우기</button><button class="btn" style="flex:2;height:44px" data-act="cartgo" data-id="${p.id}">✓ ${C.length}개 처치표에 확정</button></div>`:""}</div>`}
+/* 약·처치를 고르러 가면 펼친 '고른 처치' 창을 접어서 담기 버튼을 가리지 않게 */
+function cartFold(){if(!S.cartOpen)return;S.cartOpen=false;const c=$("#jCart"),p=find("care",S.tkId);if(c&&p){const t=document.createElement("div");t.innerHTML=cartHtml(p);if(t.firstElementChild)c.replaceWith(t.firstElementChild);else c.remove()}}
 function cartGo(p){const C=cartOf(p);if(!C.length)return;if(!S.cartOpen&&C.some(i=>i.kind==="rx"||i.kind==="po")){S.cartOpen=true;tkRender();setTimeout(()=>{const c=$("#jCart");if(c)c.scrollIntoView({block:"end"})},30);toast("약 내용(mL·간격)을 확인하고 한 번 더 눌러 주세요");return}const rx=C.filter(i=>i.kind==="rx");
  if(rx.length&&!rxCfg().ok&&!confirm(`아직 원장님 확인 전인 약 기본값이에요. 맞나요?\n\n${rx.map(i=>i.name).join("\n")}`))return;
  const now=Date.now();
@@ -3800,18 +3802,18 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  fxcfgsave:async()=>{if(!S.adm)return;const v=fxCfgCollect();if(!v.types.length||!v.bags.length){toast("수액 종류와 백 용량을 하나 이상 넣어 주세요");return}
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/fluids.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({...v,ok:true,by:qMe(),at:Date.now()})});if(!r.ok)throw 0;ST.fluids={v:{...v,ok:true,by:qMe()},got:true};$("#fxM").classList.remove("open");fxRefresh();toast("수액·CRI 기본값을 저장했어요")}catch(e){toast("저장하지 못했어요")}},
  rxadd:()=>{const p=find("care",S.tkId),x=rxCfg().list[+d.k];if(p&&x)rxAdd(p,x)},
- rxsel:()=>{const x=rxCfg().list[+d.k];if(!x)return;if(S.rx.k===+d.k&&S.rx.g===d.g){S.rx.k=null;rxRefresh();return}S.rx={k:+d.k,g:d.g,d:String(x.d),c:String(x.c||""),f:x.f,i:num(x.i)};rxRefresh();selTop("#rxBox .rxp")},
+ rxsel:()=>{const x=rxCfg().list[+d.k];if(!x)return;if(S.rx.k===+d.k&&S.rx.g===d.g){S.rx.k=null;rxRefresh();return}cartFold();S.rx={k:+d.k,g:d.g,d:String(x.d),c:String(x.c||""),f:x.f,i:num(x.i)};rxRefresh();selTop("#rxBox .rxp")},
  rxfq:()=>{S.rx.f=d.v;rxRefresh()},rxinf:()=>{S.rx.i=+d.v;rxRefresh()},rxcancel:()=>{const ed=S.rx.g==="edit";S.rx={k:null,d:"",c:"",f:"",i:""};ed?tkRender():rxRefresh()},
  rxaddc:()=>{const p=find("care",S.tkId),b=rxCfg().list[S.rx.k];if(!p||!b)return;cartRx(p,{...b,d:num(S.rx.d),c:num(S.rx.c),f:S.rx.f,i:num(S.rx.i)})},
  rxedit:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(t)rxEditOpen(p,t)},
  rxeditsave:()=>{const p=find("care",S.tkId),s=S.rx,t=p&&(p.tasks||[]).find(x=>x.id===s.edit);if(!t)return;const L=rxCfg().list,base=s.k!=null?L[s.k]:s.ex,x={...base,d:num(s.d),c:num(s.c),f:s.f,i:num(s.i)},bw=rxBwOf(p),r=rxCalc(x,bw);
   if(!r){toast("체중·용량·농도를 확인해 주세요");return}const old=t.name,nm=rxName(x,r),ev=RX_FQ[x.f]??12;t.name=nm;t.rx={n:x.n,d:x.d,c:x.c,f:x.f,i:x.i,r:x.r||"IV"};if(t.every!==ev){t.every=ev;if(ev===12)t.due=bidSnap(t.due)}
   const now=Date.now();p.logs=p.logs||[];p.logs.unshift({id:`l${now}`,time:hhmm(now),d:todayStr(),text:`처치표 수정: ${old} → ${nm} · ${whoBy()}`});S.rx={k:null,d:"",c:"",f:"",i:""};save("care");render();tkRender();toast(`${txShort(nm)} 수정했어요`)},
- posel:()=>{if(S.po){S.po=null;rxRefresh();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.kind==="po");S.po=c?{...c.P}:{fq:"BID",at:0};rxRefresh();selTop(isHotel(p)?"#poBox .rxp":"#rxBox .rxp")},
+ posel:()=>{if(S.po){S.po=null;rxRefresh();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.kind==="po");cartFold();S.po=c?{...c.P}:{fq:"BID",at:0};rxRefresh();selTop(isHotel(p)?"#poBox .rxp":"#rxBox .rxp")},
  poclose:()=>{S.po=null;rxRefresh()},
  poset:()=>{const P=S.po;P.n=($("#poN")||{}).value||P.n||"";P[d.k]=(d.k!=="fq"&&P[d.k]===d.v)?"":d.v;rxRefresh()},
  poput:()=>{const p=find("care",id),P=S.po;if(!p||!P)return;P.n=(($("#poN")||{}).value||"").trim();const C=cartOf(p),it={key:"po:"+poName(P),kind:"po",P:{...P},name:poName(P),every:RX_FQ[P.fq]??12,at:P.at||0};C.push(it);S.po=null;tkRender();toast("경구약을 담았어요")},
- tpsel:()=>{if(S.tp&&!S.tp.custom&&S.tp.n===d.v&&S.tp.g===d.g){S.tp=null;tkRender();return}const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.key==="t:"+d.v);S.tp={n:d.v,g:d.g,e:c?c.every:(TPRE_EV[d.v]??4),at:c?c.at:0};tkRender();selTop("#tkBody .tadd .rxp")},
+ tpsel:()=>{if(S.tp&&!S.tp.custom&&S.tp.n===d.v&&S.tp.g===d.g){S.tp=null;tkRender();return}cartFold();const p=find("care",S.tkId),c=p&&cartOf(p).find(x=>x.key==="t:"+d.v);S.tp={n:d.v,g:d.g,e:c?c.every:(TPRE_EV[d.v]??4),at:c?c.at:0};tkRender();selTop("#tkBody .tadd .rxp")},
  tpcustom:()=>{S.tp=S.tp&&S.tp.custom?null:{n:"",custom:true,e:4,at:0};tkRender()},tpclose:()=>{S.tp=null;tkRender()},
  tpev:()=>{S.tp.e=+d.v;tkRender()},
  tpat:()=>{const v=+d.v;if(d.tgt==="rx"){S.rx.atMs=v;rxRefresh()}else if(d.tgt==="po"){S.po.at=v;rxRefresh()}else{S.tp.at=v;tkRender()}},
