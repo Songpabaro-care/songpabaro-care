@@ -67,7 +67,7 @@ async def main():
         await pg.click('[data-act=gcstart][data-v="2"]');await pg.wait_for_timeout(1500)
         print('plan',list(R['gc'].values())[0].get('plan'))
         print('slots',await pg.evaluate("[...document.querySelectorAll('.gcsl button')].map(b=>b.innerText).join(' ')"))
-        for i,(g,ins) in enumerate([('320',True),('210',False),('120',False)]):
+        for i,(g,ins) in enumerate([('320',False),('210',False),('120',False)]):
             if i: await pg.click(f'.gcsl button >> nth={i}')
             await pg.fill('#gcG',g)
             if ins: await pg.check('#gcI')
