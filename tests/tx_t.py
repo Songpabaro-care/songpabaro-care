@@ -84,7 +84,7 @@ async def main():
         await pg.screenshot(path='/tmp/tx_ch.png')
         await pg.evaluate("chClose()")
         await tapx(pg,'.txr:has-text("수건 교체")');await tapx(pg,'.txr:has-text("수건 교체")')
-        ok('먼 예정은 미리 완료 확인',any('미리' in m for m in dl),dl)
+        ok('3시간 넘게 남은 처치는 완료 막힘',await pg.evaluate("!(find('care','h1').tasks.find(t=>t.id==='t4').h||[]).length") and '3시간' in await pg.evaluate("document.getElementById('toast').textContent"))
         await pg.wait_for_timeout(400)
         await pg.screenshot(path='/tmp/tx_after.png')
         print('\n'.join(LOG));print('errors',errs);await b.close()
