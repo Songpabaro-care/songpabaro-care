@@ -631,6 +631,12 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .tpx{grid-column:1/-1;display:grid}
 /* 골라서 지우기 중엔 고른 처치 창을 숨기고 지우기 버튼 줄을 아래에 고정 (가리지 않게) */
 .tksdbar{position:sticky;bottom:0;z-index:6;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 10px -8px rgba(0,0,0,.2)}.tpx>.rxp{margin:0}
+/* 처치 현황판·처치 태블릿 화면에서는 입력 창이 화면 한가운데 (PC 반쪽 화면 기준 대신) */
+body.scron .mask{right:0!important;width:auto!important;left:0!important}
+.txr{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;border:1.5px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:38px}
+.txr:active{transform:scale(.99)}.txr .txi{font-style:normal;flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid #98a2b3;display:flex;align-items:center;justify-content:center;font-weight:900;color:#667085;font-size:14px}
+.txr.arm{background:#0f8a7e!important;color:#fff;border-color:#0b6b62}.txr.arm .txi{background:#fff;color:#0f8a7e;border-color:#fff}.txr.arm .meta,.txr.arm b{color:#fff!important}
+:root[data-theme=dark] .txr[style*="#fde3e2"]{background:#3d1d1d!important}:root[data-theme=dark] .txr[style*="#fff1dc"]{background:#3b2d12!important}
 .tplg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .tpc{display:flex;align-items:center;gap:4px;padding:7px 8px 7px 9px;border:1px solid var(--line);border-left:4px solid #98a2b3;border-radius:10px;background:var(--card);min-width:0;text-align:left;font:inherit;color:inherit;cursor:pointer}.tpc.sdm{border-left-color:var(--line);background:var(--card)}.tpc.seld{border-color:#d92d20;border-left-color:#d92d20;background:#fef3f2;box-shadow:0 0 0 1px #d92d20 inset}.tpc.sdm .tpe{font-size:18px;opacity:.9;color:#b42318}:root[data-theme=dark] .tpc.seld{background:#3d1d1d}
 .tpc .tpe{font-style:normal;font-size:12px;opacity:.55;flex:none}
@@ -644,6 +650,8 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .t2nx.soon{background:#fff4e5;color:#b54708}.t2nx.late{background:#fee4e2;color:#b42318}.t2nx.none{background:transparent;border:1.5px dashed var(--line);color:var(--mute);font-weight:700;font-size:13px;text-align:center}
 :root[data-theme=dark] .t2nx.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .t2nx.late{background:#3d1d1d;color:#ff8f86}
 .t2f{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:6px}.t2s{flex:1;min-width:0;font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.t2f .tcopy{flex:none}
+
+
 
 
 
@@ -904,6 +912,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 :root[data-theme=dark] .gcfd summary b{color:#a0cbb9}
 :root[data-theme=dark] .gcl i{color:#b9bec5}
 :root[data-theme=dark] .t2po{background:#303a3a;border:1px solid #465661}
+:root[data-theme=dark] .txr.arm .txi{background:#323c3a;color:#a4d3ce;border-color:#515e61}
 :root[data-theme=dark] .tpc.seld{background:#323a38}
 :root[data-theme=dark] .tpc.sdm .tpe{color:#e2aba7}
 :root[data-theme=dark] .tpc.rx{background:#313b3a}
@@ -914,20 +923,20 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 :root[data-theme=dark] .t2nx.late{background:#323836;color:#e2aba7}
 :root[data-theme=dark] [style*="background:#fff"]{background:#323c3a!important}
 :root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
-:root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
-:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
 :root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
-:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
-:root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
-:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
+:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
+:root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
 :root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
-:root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
 :root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
-:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
 :root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
-:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
-:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
+:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
 :root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
+:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
+:root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
+:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
+:root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
+:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
+:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
 /* ==== 야간 모드 자동 보정 끝 ==== */
 </style>
 </head>
@@ -1642,7 +1651,8 @@ function txBoard(){const td0=new Date();td0.setHours(0,0,0,0);
  const nl=L.reduce((s,x)=>s+x.late.length,0),ns=L.reduce((s,x)=>s+x.soon.length,0),nd=L.reduce((s,x)=>s+tkToday(x.p).length,0);
  const pill=(t,bg,fg)=>`<span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:99px;background:${bg};color:${fg};font-weight:800;font-size:12.5px">${t}</span>`;
  const row=(p,t)=>{const s2=tStat(t),done=t.last&&t.last.t>=td0.getTime(),stx=s2.c==="late"?`<b style="color:#b42318">⚠ 안 함 · ${lateTxt(s2.m)} 지남</b>`:s2.c==="soon"?`<b style="color:#8a5200">곧</b>`:done?`<b style="color:#0f766e">✓ 완료 ${hhmm(t.last.t)}</b>`:`<span class="meta">예정</span>`;
-  return `<div class="row" style="align-items:center;gap:8px;padding:5px 8px;border-radius:8px;background:${s2.c==="late"?"#fde3e2":s2.c==="soon"?"#fff1dc":"var(--soft)"}"><b style="font-size:13px;min-width:44px">${hhmm(t.due)}</b><span style="flex:1;font-size:13px;font-weight:700">${esc(noRt(txShort(t.name)))} ${rtBadge(t.name)}${(r=>r?` <span style="font-size:11.5px;font-weight:700;color:${r.empty-Date.now()<2*3.6e6?"#b42318":"#667"}">· ${r.left<=0?"비었을 수 있음":fxWhen(r.empty)+" 빔"}</span>`:"")(fxLeft(t))}</span><span style="font-size:12px">${stx}</span>${s2.c!=="ok"?`<button class="btn-xs tdone" style="height:28px" data-act="tdone" data-id="${p.id}" data-t="${t.id}">✓</button>`:""}</div>`};
+  const arm=S.txArm===t.id&&Date.now()-S.txArmT<4000,inp=vKinds(t).length||chFor(t);
+  return `<button type="button" class="txr${arm?" arm":""}" data-act="txdo" data-id="${p.id}" data-t="${t.id}" style="background:${arm?"":s2.c==="late"?"#fde3e2":s2.c==="soon"?"#fff1dc":"var(--soft)"}"><b style="font-size:13px;min-width:44px">${hhmm(t.due)}</b><span style="flex:1;font-size:13px;font-weight:700">${esc(noRt(txShort(t.name)))} ${rtBadge(t.name)}${(r=>r?` <span style="font-size:11.5px;font-weight:700;color:${r.empty-Date.now()<2*3.6e6?"#b42318":"#667"}">· ${r.left<=0?"비었을 수 있음":fxWhen(r.empty)+" 빔"}</span>`:"")(fxLeft(t))}</span><span style="font-size:12px">${arm?`<b>한 번 더 누르면 완료</b>`:stx}</span><i class="txi">${arm?"✓":inp?"✎":"○"}</i></button>`};
  return `<div style="display:grid;gap:10px;padding:4px 2px;align-content:start;align-self:start;overflow:auto;max-height:100%"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${pill(`⚠ 안 한 처치 ${nl}`,nl?"#f04438":"#e9edf1",nl?"#fff":"#667")}${pill(`곧 할 처치 ${ns}`,ns?"#fff1dc":"#e9edf1",ns?"#8a5200":"#667")}${pill(`✓ 오늘 완료 ${nd}`,"#e6f6f3","#0f766e")}<span class="meta" style="margin-left:auto">${hhmm(Date.now())} 기준 · 1분마다 새로</span></div>
  ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;align-content:start">${L.map(x=>{const p=x.p,c=x.late.length?"#f04438":x.soon.length?"#e8a33d":"#0f8a7e";
   return `<div class="card" style="padding:9px 10px;display:grid;gap:5px;align-content:start;border:1.5px solid ${c}"><div class="row" style="align-items:center;gap:6px"><b style="font-size:15px">${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span class="meta">${cat(p)}${p.room?" · "+esc(p.room):""}</span><button class="btn-xs" style="margin-left:auto;height:26px" data-act="tkopen" data-id="${p.id}">열기</button></div>
@@ -2302,7 +2312,7 @@ function whoOpen(after){let m=$("#whoM");if(!m){m=document.createElement("div");
  <div class="whog">${L.map(n=>`<button type="button" class="${S.who&&S.who.n===n?"on":""}" data-act="whopick" data-v="${esc(n)}">${esc(n)}</button>`).join("")||'<div class="meta">⚙에서 직원 이름을 등록하면 여기 버튼으로 떠요</div>'}</div>
  <div class="row" style="gap:6px"><input class="in" id="whoIn" style="flex:1;height:42px" maxlength="12" placeholder="직접 입력 (예: 김테크)"><button class="btn" data-act="whopick" data-v="">확인</button></div>`;m.classList.add("open")}
 function whoSet(n){n=String(n||"").trim().slice(0,12);if(!n){toast("이름을 골라 주세요");return}S.who={n,t:Date.now()};const r=(qls("whoRecent")||"").split("|").filter(x=>x&&x!==n);r.unshift(n);qls("whoRecent",r.slice(0,12).join("|"));$("#whoM").classList.remove("open");const f=S.whoAfter;S.whoAfter=null;toast(`👤 ${n} 님으로 기록해요`);document.querySelectorAll(".whochip").forEach(e=>e.innerHTML=`👤 ${esc(n)} ▾`);if(f)setTimeout(f,60)}
-const WHO_ACTS=new Set(["tdone","tick","gcell","vtsave","chsave","setdone","cartgo","rxeditsave","fxbag","note","grow"]),WHO_AN=new Set(["rec","same","give","esave","emg","crion","crioff","ev","evt"]);
+const WHO_ACTS=new Set(["txdo","tdone","tick","gcell","vtsave","chsave","setdone","cartgo","rxeditsave","fxbag","note","grow"]),WHO_AN=new Set(["rec","same","give","esave","emg","crion","crioff","ev","evt"]);
 document.addEventListener("click",e=>{if(!isShared()||whoOk())return;const b=e.target.closest("[data-act],[data-an]");if(!b)return;const a=b.dataset.act,an=b.dataset.an;if(!(WHO_ACTS.has(a)||WHO_AN.has(an)))return;
  if(a==="gcell"){const p=find("care",b.dataset.id),t=p&&(p.tasks||[]).find(x=>x.id===b.dataset.t);if(t&&(t.h||[]).some(h=>h.due===+b.dataset.x))return}
  e.preventDefault();e.stopImmediatePropagation();const sel=Object.entries(b.dataset).map(([k,v])=>`[data-${k.replace(/[A-Z]/g,m=>"-"+m.toLowerCase())}="${String(v).replace(/"/g,'\\"')}"]`).join("");whoOpen(()=>{const t=b.isConnected?b:document.querySelector(sel);if(t)t.click()})},true);
@@ -2380,7 +2390,7 @@ setTimeout(function(){const h=document.createElement("div");h.id="tabsplit";h.ti
   const up=()=>{h.classList.remove("on");h.removeEventListener("pointermove",mv);h.removeEventListener("pointerup",up)};h.addEventListener("pointermove",mv);h.addEventListener("pointerup",up)});
  h.addEventListener("dblclick",()=>{qls("tabw","");tabWApply()});tabWApply();tabZApply()},0);
 addEventListener("resize",()=>{tabZApply();tabWApply()});
-function tabDock(on){document.body.classList.toggle("tkdock",!!on);if(on){setTimeout(()=>{const h=$("#scr .qh");document.documentElement.style.setProperty("--tabTop",(h?h.offsetHeight:56)+"px");if(!$("#tk").classList.contains("open")){const f=tabPts()[0];if(f){tkOpen(f.p.id);qRender()}}},50);tabWake(true)}else{tabWake(false)}}
+function tabDock(on){document.body.classList.toggle("tkdock",!!on);if(on){setTimeout(()=>{const h=$("#scr .qh");document.documentElement.style.setProperty("--tabTop",(h?h.offsetHeight:56)+"px");if(!$("#tk").classList.contains("open")){const f=tabPts()[0];if(f){tkOpen(f.p.id);qRender()}}},50);tabWake(true)}else{tabWake(false);const k=$("#tk");if(k)k.classList.remove("open")}}
 async function tabWake(on){try{if(on){if(navigator.wakeLock&&!S.wl)S.wl=await navigator.wakeLock.request("screen")}else if(S.wl){await S.wl.release();S.wl=null}}catch(e){}}
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("tkdock")){S.wl=null;tabWake(true)}});
 function scrOpen(mode,temp){setTimeout(fcShow,0);Q.view=mode;tabDock(mode==="tab");Q.temp=!!temp;$("#scr").classList.add("open");document.body.classList.add("scron");if(mode==="chat")qls("chatSeen",String(Date.now()));qBadge();qRender()}
@@ -3754,7 +3764,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  pull:()=>pullDo(id),photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
  note:()=>commitDraft(id),
- discharge:()=>discharge(id),pmore:()=>pMore(id),scrz:()=>{const k=d.k==="tx"?"tx":"tab",z=Math.round(Math.max(.8,Math.min(1.6,scrZ(k)+(+d.v)*.1))*10)/10;qls(k+"z",String(z));tabZApply();qRender()},tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
+ discharge:()=>discharge(id),pmore:()=>pMore(id),
+ txdo:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;S.txArm=null;
+  if(vKinds(t).length){vitOpen(p,t);return}if(chFor(t)){chOpen(p,t);return}
+  if(S.txArmP===t.id&&Date.now()-S.txArmT<4000){S.txArmP=null;if(t.due>Date.now()+60*60000&&!confirm(`${hhmm(t.due)} 처치를 미리 완료로 할까요?`)){qRender();return}tDone(p,t.id);qRender();return}
+  S.txArm=S.txArmP=t.id;S.txArmT=Date.now();qRender();clearTimeout(S.txArmTo);S.txArmTo=setTimeout(()=>{S.txArm=S.txArmP=null;qRender()},4000)},scrz:()=>{const k=d.k==="tx"?"tx":"tab",z=Math.round(Math.max(.8,Math.min(1.6,scrZ(k)+(+d.v)*.1))*10)/10;qls(k+"z",String(z));tabZApply();qRender()},tkedc:()=>{if(S.tkOpenE)delete S.tkOpenE[d.t];delete S.tkEd[d.t];tkRender()},tkedo:()=>{S.tkOpenE=S.tkOpenE||{};S.tkOpenE[d.t]=!S.tkOpenE[d.t];tkRender();if(S.tkOpenE[d.t])setTimeout(()=>{const e=document.querySelector(`[data-tke="${d.t}"]`);if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)},
  tksdon:()=>{S.tkSD=new Set();tkRender();setTimeout(()=>{const e=$("#jList");if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},60)},tksdoff:()=>{S.tkSD=null;tkRender()},
  tksel:()=>{const sd=S.tkSD;if(!sd)return;sd.has(d.t)?sd.delete(d.t):sd.add(d.t);tkRender()},
  tksdall:()=>{const p=find("care",S.tkId);if(!p||!S.tkSD)return;tasksOf(p).forEach(t=>S.tkSD.add(t.id));tkRender()},
