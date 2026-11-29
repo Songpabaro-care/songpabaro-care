@@ -48,10 +48,12 @@ def ok(name,cond,info=''):
     LOG.append(('OK ' if cond else 'FAIL ')+name+(' · '+str(info) if info else ''))
 async def tapx(pg,sel,i=0):
     l=pg.locator(sel).nth(i)
-    try:
-        await l.scroll_into_view_if_needed(timeout=4000);await l.tap(timeout=4000)
-    except Exception as e:
-        LOG.append('FAIL tap '+sel+' · '+str(e).split(chr(10))[0][:90])
+    for k in range(3):
+        try:
+            await l.scroll_into_view_if_needed(timeout=4000);await l.tap(timeout=4000);break
+        except Exception as e:
+            if k==2:LOG.append('FAIL tap '+sel+' · '+str(e).split(chr(10))[0][:90])
+            await pg.wait_for_timeout(400)
     await pg.wait_for_timeout(450)
 async def main():
     now=int(time.time()*1000)
