@@ -1313,7 +1313,7 @@ const nowDT=()=>{const d=new Date();return d.toISOString().slice(0,10)+" "+now()
 const pno=p=>p.chartNo||p.room||"";
 const cat=p=>p.category==="입원"||p.category==="호텔"||p.category==="외래"?p.category:(String(p.room||"").includes("호텔")?"호텔":"입원");
 const nz=s=>String(s||"").trim().toLowerCase().replace(/\s+/g,"");
-function dup(c){return(S.p.care||[]).some(e=>nz(e.name)===nz(c.name)&&((nz(c.room)&&nz(e.room)===nz(c.room))||(nz(c.owner)&&nz(e.owner)===nz(c.owner))||(!nz(c.room)&&!nz(e.room))))}
+function dup(c){const cn=nz(c.chartNo);if(cn)return(S.p.care||[]).some(e=>nz(e.chartNo)===cn);return(S.p.care||[]).some(e=>nz(e.name)===nz(c.name)&&((nz(c.room)&&nz(e.room)===nz(c.room))||(nz(c.owner)&&nz(e.owner)===nz(c.owner))||(!nz(c.room)&&!nz(e.room))))}
 
 /* ---- 기기 인증: Firebase 익명 로그인 + 관리자 승인 ---- */
 const FBK="AIzaSyB7SmDVueDq1ghmIbNTjcHGxMM2vpHSvWw";
@@ -1432,7 +1432,7 @@ const PK={care:PATHS.care,checkup:PATHS.checkup,lab_fluid:PATHS.lab_fluid,dis:"d
 const getL=n=>n==="dis"?S.dis:(S.p[n]||[]),setL=(n,a)=>{if(n==="dis")S.dis=a;else S.p[n]=a};
 /* 서버에서 받은 목록을 반영하되, 아직 저장되지 않은 내 수정은 항목 단위로 유지합니다 */
 const CK=n=>"cc:"+S.code+":"+n;
-function cacheSave(n,list){try{localStorage.setItem(CK(n),JSON.stringify({t:Date.now(),d:list}))}catch(e){}}
+function cacheSave(n,list){try{localStorage.setItem(CK(n),JSON.stringify({t:Date.now(),d:(list||[]).map(x=>{if(!x||!x.owner)return x;const y={...x};delete y.owner;return y})}))}catch(e){}}
 function cacheLoad(n){try{const x=JSON.parse(localStorage.getItem(CK(n))||"null");return x&&Array.isArray(x.d)?x:null}catch(e){return null}}
 const hm=t=>new Date(t).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
 function useCache(names){let any=false;S.live=S.live||{};S.cached=S.cached||{};
@@ -1457,11 +1457,13 @@ function ingest(n,v,enrich){
  pd.forEach(id=>{if(!seen.has(id))pd.delete(id)});
  /* 지운 카드에 다른 기기가 늦게 고친 내용이 붙어 생긴 '이름 없는 조각'은 서버에서도 정리 */
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
- const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;setL(n,out);cacheSave(n,incoming)}
+ const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
 var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
 const save=r=>Promise.all((r==="lab_fluid"?[r,"care"]:[r]).map(sync));
 const saveDis=()=>sync("dis");
-function sync(n){if(S.cached&&S.cached[n]){toast("오프라인(보기 전용)이라 저장되지 않았어요");return Promise.resolve()}
+/* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
+const noOwner=a=>(a||[]).forEach(p=>{if(p&&"owner" in p)delete p.owner});
+function sync(n){noOwner(getL(n));if(S.cached&&S.cached[n]){toast("오프라인(보기 전용)이라 저장되지 않았어요");return Promise.resolve()}
  const g=GONE[n],o=SO[n]||{};if(g&&g.size)getL(n).forEach(p=>{if(!o[p.id])g.delete(p.id)});return WQ[n]=(WQ[n]||Promise.resolve()).then(()=>syncNow(n),()=>syncNow(n))}
 /* 같은 환축에 두 기기가 동시에 기록해도 사라지지 않게: 기록(logs)은 서버 최신본에 내 변경만 합쳐서 조건부로 저장 */
 const lgK=l=>l&&l.id?String(l.id):JSON.stringify(l),lgT=l=>{const m=/^l(\d+)/.exec(l&&l.id||"");return m?+m[1]:0};
