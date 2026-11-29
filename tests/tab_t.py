@@ -74,6 +74,12 @@ async def main():
             if nm=='pc':
                 sp=await pg.locator('#tabsplit').bounding_box();ok('칸막이 보임',sp is not None,sp)
                 await pg.mouse.move(sp['x']+5,sp['y']+300);await pg.mouse.down();await pg.mouse.move(520,sp['y']+300,steps=8);await pg.mouse.up();await pg.wait_for_timeout(500)
+                for W in (760,1000):
+                    await pg.mouse.move(await pg.evaluate("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tabw'))||300")+5,sp['y']+300);await pg.mouse.down();await pg.mouse.move(W,sp['y']+300,steps=8);await pg.mouse.up();await pg.wait_for_timeout(500)
+                    cols=await pg.evaluate("getComputedStyle(document.querySelector('.tabls')).gridTemplateColumns.split(' ').length")
+                    ok(f'폭 {W}px 목록 줄 수',cols>=2,cols)
+                    await pg.screenshot(path=f'/tmp/tab_w{W}.png')
+                await pg.mouse.move(1005,sp['y']+300);await pg.mouse.down();await pg.mouse.move(520,sp['y']+300,steps=8);await pg.mouse.up();await pg.wait_for_timeout(500)
                 ok('칸막이로 폭 조절',abs(await pg.evaluate("parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--tabw'))")-520)<5)
                 await tapx(pg,'[data-act=scrz][data-k=tab][data-v="1"]');await tapx(pg,'[data-act=scrz][data-k=tab][data-v="1"]')
                 ok('태블릿 화면에 오더 글씨 버튼 없음',await pg.locator('[data-act=qofs]').count()==0)
