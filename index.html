@@ -1068,8 +1068,8 @@ function softRender(){clearTimeout(RT);RT=setTimeout(()=>{if(typing()){softRende
 function flush(key,fn){const w=(QT[key]||0)-Date.now();if(w>0){clearTimeout(FT[key]);FT[key]=setTimeout(()=>flush(key,fn),w+60);return}if(!ST[key]||!ST[key].got)return;fn(ST[key].v)}
 function onRoom(r){return v=>{ingest(r,v,r==="care");if(S.room===r)softRender()}}
 const onDis=v=>{ingest("dis",v,false);pruneDis();if(S.room==="care")softRender()};
-const DAY=864e5;
-function pruneDis(){const n=Date.now();let ch=false;S.dis=S.dis.filter(d=>{if(!d.dischargedTs){d.dischargedTs=n;ch=true;return true}if(n-d.dischargedTs>DAY){ch=true;return false}return true});if(ch)saveDis()}
+const DAY=864e5,DIS_KEEP=2*DAY;/* 퇴원 명단 보관 48시간 */
+function pruneDis(){const n=Date.now();let ch=false;S.dis=S.dis.filter(d=>{if(!d.dischargedTs){d.dischargedTs=n;ch=true;return true}if(n-d.dischargedTs>DIS_KEEP){ch=true;return false}return true});if(ch)saveDis()}
 setInterval(()=>{if(S.room==="care"&&!document.hidden&&S.live&&S.live.dis)pruneDis()},600000);
 let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
@@ -2659,8 +2659,8 @@ function card(p){const r=S.room;let body="";
  return `<article class="card" data-r="${r}">${head(p,r)}<div style="display:grid;gap:12px;border-top:1px solid var(--line);padding-top:12px">${body}</div></article>`}
 
 function renderDis(){const el=$("#dis");if(S.room!=="care"){el.innerHTML="";return}
- el.innerHTML=`<div class="sec">퇴원 명단 ${S.dis.length}마리 · 24시간 뒤 자동 삭제 · 잘못 퇴원했다면 그&nbsp;안에 복원하세요</div>`+
- (S.dis.length?S.dis.map(d=>`<div class="dis"><div class="sp"><b>${esc(d.name)}</b> <span class="meta">${d.species==="cat"?"🐱":"🐶"} ${esc(pno(d))}${d.dx?" · "+esc(d.dx):""}<br>퇴원 ${esc(d.dischargedAt||"-")}${d.dischargedTs?" · 약 "+Math.max(1,Math.ceil((DAY-(Date.now()-d.dischargedTs))/36e5))+"시간 뒤 삭제":""}</span></div><button class="btn-s" style="background:var(--brand);color:#fff" data-act="restore" data-id="${d.id}">복원</button></div>`).join(""):`<div class="meta" style="padding:0 4px">퇴원 처리된 환축이 없습니다.</div>`)}
+ el.innerHTML=`<div class="sec">퇴원 명단 ${S.dis.length}마리 · 48시간 뒤 자동 삭제 · 잘못 퇴원했다면 그&nbsp;안에 복원하세요</div>`+
+ (S.dis.length?S.dis.map(d=>`<div class="dis"><div class="sp"><b>${esc(d.name)}</b> <span class="meta">${d.species==="cat"?"🐱":"🐶"} ${esc(pno(d))}${d.dx?" · "+esc(d.dx):""}<br>퇴원 ${esc(d.dischargedAt||"-")}${d.dischargedTs?" · 약 "+Math.max(1,Math.ceil((DIS_KEEP-(Date.now()-d.dischargedTs))/36e5))+"시간 뒤 삭제":""}</span></div><button class="btn-s" style="background:var(--brand);color:#fff" data-act="restore" data-id="${d.id}">복원</button></div>`).join(""):`<div class="meta" style="padding:0 4px">퇴원 처리된 환축이 없습니다.</div>`)}
 
 /* ---- Actions & Handlers ---- */
 const isCareP=id=>(S.p.care||[]).some(p=>p.id===id);
@@ -2816,7 +2816,9 @@ function copyOsub(id,catName){const p=find("checkup",id),c=OSC.find(x=>x.t===cat
  const ex=splitItems((p.soap||{}).o,ALLO).filter(v=>(c.x||[]).includes(v));
  copy(`[${p.name}]\n`+(catBlock(c,p,ex)||"-"),`${catName} 소견을 복사했어요`)}
 
-function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;const[x]=l.splice(i,1);S.dis.unshift({...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
+/* 퇴원 전 확인: 오늘 기록 중 아직 차트로 복사 안 한 게 있으면 알려 줌 */
+function disUncopied(p){const td=todayStr(),cp=+p.cpAt||0;return (p.logs||[]).filter(l=>l&&logDate(l)===td&&(logTs(l)||0)>cp).length}
+function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]);if(n&&!confirm(`${l[i].name} · 오늘 기록 ${n}건을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);S.dis.unshift({...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
 function restore(id){const i=S.dis.findIndex(p=>p.id===id);if(i<0)return;const[x]=S.dis.splice(i,1);delete x.dischargedAt;delete x.dischargedTs;if(dup(x)){x.adm=x.adm||admOf(x);x.id="p-care-"+Date.now()}S.p.care.unshift({...x,category:cat(x)});render();save("care");saveDis();toast(`${x.name} 케어 룸으로 복원했어요`)}
 function setRoom(r){S.room=r;S.filter="ALL";S.sel[r]=null;render();load(r);if(r==="care")loadDis()}
 
