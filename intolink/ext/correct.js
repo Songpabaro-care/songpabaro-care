@@ -50,15 +50,17 @@ async function ilRun(req) {
     await bgRule(true); await ensureOff();
     d = await chrome.runtime.sendMessage({ t: 'collectWait', to: 'off', q: { pets, learn: (await rsGet('ilLearn')) || {} } });
     if (!d || (d.err && d.err.length)) { res.err = ((d && d.err) || ['응답 없음']).join(' / '); return put(); }
-    // 번호를 못 찾은 입원·호텔 줄: 인투링크 환축 목록을 입원일까지 거슬러 읽어(미리보기 화면과 같은 방식) 다시 찾기
-    if ((d.unknown || []).some(u => u.kind !== '외래')) {
+    // 번호를 못 찾은 줄: 인투링크 환축 목록에서 고객명+동물명으로 다시 찾기 (미리보기 화면과 같은 방식)
+    // 입원·호텔이 있으면 입원일까지 거슬러, 외래만이면 오늘 내원 페이지만 읽음
+    if ((d.unknown || []).length) {
       try {
-        const deep = await chrome.runtime.sendMessage({ t: 'collect', to: 'off', opt: { deep: true, diag: false } });
-        const di = (deep && deep.items || []).filter(x => x.kind !== '외래' && x.psno);
+        const needDeep = d.unknown.some(u => u.kind !== '외래');
+        const deep = await chrome.runtime.sendMessage({ t: 'collect', to: 'off', opt: { deep: needDeep, diag: false } });
+        const di = (deep && deep.items || []).filter(x => x.psno);
         const nk = x => String(x || '').replace(/\s+/g, '');
         const keep = [];
         for (const u of d.unknown) {
-          const c = u.kind === '외래' ? [] : di.filter(x => x.kind === u.kind && nk(x.pet) === nk(u.pet));
+          const c = di.filter(x => x.kind === u.kind && nk(x.pet) === nk(u.pet));
           const ps = [...new Set(c.map(x => x.psno))];
           if (ps.length === 1) d.items.push({ ...u, psno: ps[0], how: '환축 목록' }); else keep.push(u);
         }
