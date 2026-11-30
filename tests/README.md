@@ -20,6 +20,7 @@
 | bw2_t.py | 처치표 카드·처치 태블릿 머리에서 체중 고치기 |
 | txlayout_t.py | 처치 현황판 카드: 긴 용량 글씨가 카드 밖으로 안 넘침 (글씨 140%) |
 | bw3_t.py | 처치 태블릿 체중 확인 띠, 체중 바꾸면 걸린 약 mL 다시 계산(체크 해제 시 그대로) |
+| who_t.py | 공용 기기: 환축의 같은 시간 처치가 다 끝나면 한 번 이름 묻기 (현황판·세트 체크) |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
