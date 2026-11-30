@@ -414,7 +414,7 @@ body.tkdock .qbody.tabl .tabls{grid-template-columns:repeat(auto-fill,minmax(230
 body.tkdock #tk{left:calc(var(--tabw,300px) + 10px)!important}
 body.tkdock #tk .sheet{zoom:var(--tabz,1)}
 #scr[data-v=tx] .qbody{zoom:var(--txz,1)}
-@media (min-width:761px){#tk .tkcprow{max-width:min(560px,62%);margin-right:auto}#tk .tkcprow .btn{min-height:44px;font-size:15px}}
+@media (min-width:761px){#tk .tkcprow{max-width:min(560px,62%);margin-right:auto}#tk .tkcprow .btn{min-height:44px;font-size:15px}#tk .cfold .cgo,#tk .cart .row [data-act=cartgo]{order:-1}}
 .qsw{display:inline-flex;gap:0;border:1.5px solid #0f8a7e;border-radius:10px;overflow:hidden}.qsw .qtg{border:0;border-radius:0;height:38px;font-size:14px;font-weight:800;padding:0 14px}.qsw .qtg.on{background:#0f8a7e;color:#fff}
 #tk.rnd .sheet{max-width:min(1180px,98vw)}#tk.rnd table.grid{font-size:14px}#tk.rnd table.grid th,#tk.rnd table.grid td{height:46px;min-width:54px}#tk.rnd table.grid thead th{height:auto}#tk.rnd table.grid thead th.gh{min-width:96px;max-width:150px;font-size:14px;padding:7px 5px;color:#1d2939}#tk.rnd table.grid th.gh em{font-size:14.5px}#tk.rnd table.grid th.gh small{font-size:12px;color:#667085}#tk.rnd table.grid th.gt,#tk.rnd table.grid th.gc0{font-size:14.5px;min-width:62px;width:62px}#tk.rnd .gc{width:46px;height:38px;font-size:19px}#tk.rnd .gc.vit small{font-size:12.5px}#tk.rnd .gc.ok span{font-size:16px!important}.rndt{font-size:16px!important;margin-top:10px!important;padding-bottom:4px;border-bottom:2px solid var(--line)}
 .qzg{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:99px;padding:2px 3px 2px 10px;font-size:12px;font-weight:700;color:var(--mute)}.qzg b{min-width:38px;text-align:center;color:var(--ink);font-size:12.5px}.qzg .qtg{height:30px;min-width:34px;padding:0 8px}
@@ -653,6 +653,8 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .t2nx.soon{background:#fff4e5;color:#b54708}.t2nx.late{background:#fee4e2;color:#b42318}.t2nx.none{background:transparent;border:1.5px dashed var(--line);color:var(--mute);font-weight:700;font-size:13px;text-align:center}
 :root[data-theme=dark] .t2nx.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .t2nx.late{background:#3d1d1d;color:#ff8f86}
 .t2f{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:6px}.t2s{flex:1;min-width:0;font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.t2f .tcopy{flex:none}
+
+
 
 
 
@@ -935,20 +937,20 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 :root[data-theme=dark] .t2nx.late{background:#323836;color:#e2aba7}
 :root[data-theme=dark] [style*="background:#fff"]{background:#323c3a!important}
 :root[data-theme=dark] [style*="background:#fff8e6"]{background:#323b37!important}
-:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
 :root[data-theme=dark] [style*="background:#f3fbf9"]{background:#313b39!important}
 :root[data-theme=dark] [style*="background:#fff4f3"]{background:#323a38!important}
-:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
-:root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
-:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
-:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
-:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
-:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
-:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
-:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
-:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
+:root[data-theme=dark] [style*="background:#f8f7ff"]{background:#313b3a!important}
 :root[data-theme=dark] [style*=";color:#7a2e0e"],:root[data-theme=dark] [style*="\"color:#7a2e0e"],:root[data-theme=dark] [style^="color:#7a2e0e"]{color:#ccb0a3!important}
+:root[data-theme=dark] [style*=";color:#0f766e"],:root[data-theme=dark] [style*="\"color:#0f766e"],:root[data-theme=dark] [style^="color:#0f766e"]{color:#a4cbc8!important}
+:root[data-theme=dark] [style*=";color:#8a5a00"],:root[data-theme=dark] [style*="\"color:#8a5a00"],:root[data-theme=dark] [style^="color:#8a5a00"]{color:#d3c09e!important}
+:root[data-theme=dark] [style*=";color:#1f6fb2"],:root[data-theme=dark] [style*="\"color:#1f6fb2"],:root[data-theme=dark] [style^="color:#1f6fb2"]{color:#aac8e2!important}
+:root[data-theme=dark] [style*=";color:#8a5200"],:root[data-theme=dark] [style*="\"color:#8a5200"],:root[data-theme=dark] [style^="color:#8a5200"]{color:#d3bd9e!important}
+:root[data-theme=dark] [style*=";color:#b7791f"],:root[data-theme=dark] [style*="\"color:#b7791f"],:root[data-theme=dark] [style^="color:#b7791f"]{color:#e4ccaa!important}
+:root[data-theme=dark] [style*=";color:#0f8a7e"],:root[data-theme=dark] [style*="\"color:#0f8a7e"],:root[data-theme=dark] [style^="color:#0f8a7e"]{color:#a4d3ce!important}
+:root[data-theme=dark] [style*=";color:#b54708"],:root[data-theme=dark] [style*="\"color:#b54708"],:root[data-theme=dark] [style^="color:#b54708"]{color:#e3b9a1!important}
 :root[data-theme=dark] [style*=";color:#b26a00"],:root[data-theme=dark] [style*="\"color:#b26a00"],:root[data-theme=dark] [style^="color:#b26a00"]{color:#e2c69e!important}
+:root[data-theme=dark] [style*=";color:#b42318"],:root[data-theme=dark] [style*="\"color:#b42318"],:root[data-theme=dark] [style^="color:#b42318"]{color:#e2aba7!important}
+:root[data-theme=dark] [style*=";color:#1a8f4a"],:root[data-theme=dark] [style*="\"color:#1a8f4a"],:root[data-theme=dark] [style^="color:#1a8f4a"]{color:#a8d4ba!important}
 /* ==== 야간 모드 자동 보정 끝 ==== */
 </style>
 </head>
