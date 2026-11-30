@@ -253,6 +253,7 @@ button.gc{cursor:pointer}.gc small{font-size:9.5px;font-weight:700;margin-top:1p
 .gc.ok{background:#e6f6f3;color:#0f766e}.gc.late{background:#f04438;color:#fff;animation:gpulse 1.4s infinite}.gc.soon{background:#fefbe8;color:#854a0e;box-shadow:inset 0 0 0 1.5px #eaaa08}
 .gc.vit{width:auto;min-width:44px;height:auto;padding:3px 4px;gap:0}.gc.vit small{font-size:10px;margin:0;white-space:nowrap}.gc.vit i{font-style:normal;color:#98a2b3;margin-right:2px}
 .tinf{display:block;font-style:normal;font-size:11.5px;font-weight:900;color:#b54708;text-align:right;white-space:nowrap}th.gh .tinf{text-align:center;font-size:10.5px}
+.tmeal{display:inline-block;font-style:normal;font-size:11px;font-weight:900;line-height:1;padding:3px 6px;border-radius:99px;background:#fff1dc;color:#8a5200;white-space:nowrap;vertical-align:middle}.tmeal.pre{background:#e0f2fe;color:#075985}th.gh .tmeal{display:block;width:max-content;margin:3px auto 0}
 .qcall{display:flex;gap:6px;padding:6px 6px 4px}.qcb{flex:1;height:42px;border-radius:10px;border:0;font:inherit;font-weight:900;font-size:14px;cursor:pointer;color:#fff}.qcb.cl{background:#1f6fb2}.qcb.wt{background:#b54708}
 #callS{position:fixed;left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));z-index:9400;max-width:620px;margin:0 auto;background:#1f6fb2;color:#fff;border-radius:12px;padding:8px 10px 8px 14px;font-size:15px;display:flex;gap:6px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.3)}
 .callm{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:20px;animation:callIn .2s}.callm.cl{background:rgba(31,111,178,.94)}.callm.wt{background:rgba(181,71,8,.94)}
@@ -698,7 +699,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 :root[data-theme=dark] table.grid thead th.gn{background:#313a39}
 :root[data-theme=dark] .gc.ok{background:#2f3b38;color:#a4cbc8}
 :root[data-theme=dark] .gc.soon{background:#323b37;color:#d1baa3}
-:root[data-theme=dark] .tinf{color:#e3b9a1}
+:root[data-theme=dark] .tinf{color:#e3b9a1}:root[data-theme=dark] .tmeal{background:#4a3712;color:#f5d48f}:root[data-theme=dark] .tmeal.pre{background:#0c3550;color:#9fd6f5}
 :root[data-theme=dark] .callm .btn{background:#323c3a;color:#a5a5a5}
 :root[data-theme=dark] .stim{background:#323a38}
 :root[data-theme=dark] .stim.wait{background:#323b38;color:#d3bd9e}
@@ -984,7 +985,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/29 15:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/30 17:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1653,6 +1654,11 @@ function fxWarnTick(){const {sh,L}=fxWarnList();let b=$("#fxWarn");const key=sh+
  b.innerHTML=`<div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:14px">💧 교대(${hhmm(sh)}) 전에 수액 확인</b><button class="btn-xs" style="height:28px;background:#fff;color:#b42318;border-color:#fff" data-act="fxack">확인함</button></div>${L.map(x=>`<div class="row" style="align-items:center;gap:6px"><span style="flex:1"><b>${esc(x.p.name)}</b> · ${esc(txShort(x.t.name))} · ${x.r.left<=0?"<b>지금 비었을 수 있음</b>":`${fxWhen(x.r.empty)}에 빔 (남은 약 ${x.r.left}mL)`}</span><button class="btn-xs" style="height:28px" data-act="tkopen" data-id="${x.p.id}">열기</button></div>`).join("")}`;
  if(fresh){try{qBeep("ord")}catch(e){}qNotify("💧 교대 전에 수액 확인",L.map(x=>`${x.p.name} ${fxWhen(x.r.empty)} 빔`).join(", "))}}
 setInterval(()=>{if(!document.hidden)fxWarnTick()},60000);setTimeout(fxWarnTick,3000);
+/* 경구약 식전·식후: 처치표·현황판에서 따로 눈에 띄게 (이름 안의 글자는 그대로 두고 표시만 뺌) */
+const PO_MEAL=/\s*·\s*(식전|식후|사료에 섞어)(?=\s*(?:·|\(|$))/;
+function poMeal(n){n=String(n||"");if(!/^경구약 PO/.test(n))return"";const m=n.match(PO_MEAL);return m?m[1]:""}
+function mealBadge(n){const m=poMeal(n);return m?` <i class="tmeal${m==="식전"?" pre":""}">🍽 ${m}</i>`:""}
+function txLbl(n){const t=txShort(n);return poMeal(n)?t.replace(PO_MEAL,""):t}
 function txShort(n){n=String(n||"");let m;
  if((m=n.match(/^💧\s*수액 확인\s*·\s*(.+?)\s+\d+\s*mL/u)))return "💧 수액 · "+m[1].trim();
  if(/^💧/u.test(n))return "💧 수액";
@@ -1667,7 +1673,7 @@ function txBoard(){const td0=new Date();td0.setHours(0,0,0,0);
  const pill=(t,bg,fg)=>`<span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:99px;background:${bg};color:${fg};font-weight:800;font-size:12.5px">${t}</span>`;
  const row=(p,t)=>{const s2=tStat(t),done=t.last&&t.last.t>=td0.getTime(),stx=s2.c==="late"?`<b style="color:#b42318">⚠ 안 함 · ${lateTxt(s2.m)} 지남</b>`:s2.c==="soon"?`<b style="color:#8a5200">곧</b>`:done?`<b style="color:#0f766e">✓ 완료 ${hhmm(t.last.t)}</b>`:`<span class="meta">예정</span>`;
   const arm=S.txArm===t.id&&Date.now()-S.txArmT<4000,inp=vKinds(t).length||chFor(t);
-  return `<button type="button" class="txr${arm?" arm":""}" data-act="txdo" data-id="${p.id}" data-t="${t.id}" style="background:${arm?"":s2.c==="late"?"#fde3e2":s2.c==="soon"?"#fff1dc":"var(--soft)"}"><b style="font-size:13px;min-width:44px">${hhmm(t.due)}</b><span style="flex:1;font-size:13px;font-weight:700">${esc(noRt(txShort(t.name)))} ${rtBadge(t.name)}${(r=>r?` <span style="font-size:11.5px;font-weight:700;color:${r.empty-Date.now()<2*3.6e6?"#b42318":"#667"}">· ${r.left<=0?"비었을 수 있음":fxWhen(r.empty)+" 빔"}</span>`:"")(fxLeft(t))}</span><span style="font-size:12px">${arm?`<b>한 번 더 누르면 완료</b>`:stx}</span><i class="txi">${arm?"✓":inp?"✎":"○"}</i></button>`};
+  return `<button type="button" class="txr${arm?" arm":""}" data-act="txdo" data-id="${p.id}" data-t="${t.id}" style="background:${arm?"":s2.c==="late"?"#fde3e2":s2.c==="soon"?"#fff1dc":"var(--soft)"}"><b style="font-size:13px;min-width:44px">${hhmm(t.due)}</b><span style="flex:1;font-size:13px;font-weight:700">${esc(noRt(txLbl(t.name)))} ${rtBadge(t.name)}${mealBadge(t.name)}${(r=>r?` <span style="font-size:11.5px;font-weight:700;color:${r.empty-Date.now()<2*3.6e6?"#b42318":"#667"}">· ${r.left<=0?"비었을 수 있음":fxWhen(r.empty)+" 빔"}</span>`:"")(fxLeft(t))}</span><span style="font-size:12px">${arm?`<b>한 번 더 누르면 완료</b>`:stx}</span><i class="txi">${arm?"✓":inp?"✎":"○"}</i></button>`};
  return `<div style="display:grid;gap:10px;padding:4px 2px;align-content:start;align-self:start;overflow:auto;max-height:100%"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${pill(`⚠ 안 한 처치 ${nl}`,nl?"#f04438":"#e9edf1",nl?"#fff":"#667")}${pill(`곧 할 처치 ${ns}`,ns?"#fff1dc":"#e9edf1",ns?"#8a5200":"#667")}${pill(`✓ 오늘 완료 ${nd}`,"#e6f6f3","#0f766e")}<span class="meta" style="margin-left:auto">${hhmm(Date.now())} 기준 · 1분마다 새로</span></div>
  ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;align-content:start">${L.map(x=>{const p=x.p,c=x.late.length?"#f04438":x.soon.length?"#e8a33d":"#0f8a7e";
   return `<div class="card" style="padding:9px 10px;display:grid;gap:5px;align-content:start;border:1.5px solid ${c}"><div class="row" style="align-items:center;gap:6px"><b style="font-size:15px">${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span class="meta">${cat(p)}${p.room?" · "+esc(p.room):""}</span><button class="btn-xs" style="margin-left:auto;height:26px" data-act="tkopen" data-id="${p.id}">열기</button></div>
@@ -1749,7 +1755,7 @@ function fxCfgCollect(){const g=(r,k)=>(r.querySelector(`[data-fc=${k}]`)||{}).v
   mix:(r=>({ra:num(g(r,"ra")),rb:num(g(r,"rb")),V:num(g(r,"V")),Q:num(g(r,"Q"))}))(S0.querySelector("[data-fmx]")),
   shift:g(S0,"shift").split(/[,，\s]+/).filter(x=>/^\d{1,2}:\d{2}$/.test(x)).join(", ")||"09:00",lead:num(g(S0,"lead"))||60,after:num(g(S0,"after"))||0}}
 /* ---- 💉 주사 처방 → 처치 계획: 약 이름을 누르면 체중·용량·농도로 mL를 계산해 BID·TID 처치로 걸어 줌
-   기본 용량·농도는 병원 전체 '💊 약물 설정'(관리자)에서 바꿈 · 원장님이 한 번 확인하기 전에는 누를 때마다 확인을 물어봄 ---- */
+   기본 용량·농도는 병원 전체 '💊 약물 설정'(관리자·수의사 기기)에서 바꿈 · 원장님이 한 번 확인하기 전에는 누를 때마다 확인을 물어봄 ---- */
 const RX_DEF=[{n:"세파졸린",d:22,c:100,f:"BID",r:"IV",i:0},{n:"파모티딘",d:1,c:10,f:"BID",r:"IV",i:0},{n:"트라마돌",d:2,c:50,f:"BID",r:"IV",i:0},{n:"아목시실린·클라불란산",d:20,c:0,f:"BID",r:"IV",i:0},{n:"세포탁심",d:30,c:100,f:"BID",r:"IV",i:0},{n:"메트로니다졸",d:15,c:5,f:"BID",r:"IV",i:60},{n:"메토클로프라마이드",d:2,c:5,f:"CRI",r:"IV",i:0},{n:"암피실린",d:22,c:100,f:"BID",r:"IV",i:0},{n:"멜록시캄",d:0.1,c:5,f:"SID",r:"SC",i:0},{n:"세레니아(마로피탄트)",d:1,c:10,f:"SID",r:"SC",i:0},{n:"온단세트론",d:0.5,c:2,f:"BID",r:"IV",i:0},{n:"엔로플록사신",d:5,c:50,f:"BID",r:"IV",i:0},{n:"부토르파놀",d:0.2,c:10,f:"BID",r:"IV",i:0},{n:"덱사메타손",d:0.1,c:5,f:"SID",r:"IV",i:0},{n:"PDS(프레드니솔론)",d:1,c:0,f:"SID",r:"IV",i:0},{n:"비타민 K1",d:2.5,c:10,f:"BID",r:"SC",i:0}];
 /* 참고 용량 범위 (강아지 기준 일반 범위 · 병원 기준은 ⚙ 약물 설정·수액 기본값에서 고침) */
 const RX_RG={"세파졸린":"20–30 mg/kg q8h (수술 예방 22mg/kg, 90분마다 재투여)","파모티딘":"0.5–1 mg/kg q12h · 천천히 IV","트라마돌":"2–5 mg/kg q8–12h · 고양이 1–2 q12h","아목시실린·클라불란산":"12.5–25 mg/kg q12h (IV 20mg/kg q8h)","세포탁심":"20–40 mg/kg q8h","메트로니다졸":"10–15 mg/kg q12h · 30–60분 주입 · 하루 60mg/kg 넘으면 신경독성","메토클로프라마이드":"1–2 mg/kg/일 CRI (볼러스 0.2–0.5 q8h)","암피실린":"20–30 mg/kg q6–8h","멜록시캄":"0.1 mg/kg q24h (첫날 0.2) · 고양이 0.3 1회 · 탈수·신부전 금기","세레니아(마로피탄트)":"1 mg/kg q24h · 최대 5일","온단세트론":"0.1–1 mg/kg q8–12h","엔로플록사신":"5–20 mg/kg q24h · 고양이 5 이하(망막 독성) · IV는 희석해 천천히","부토르파놀":"0.1–0.4 mg/kg q1–4h (진통 지속 짧음)","덱사메타손":"0.05–0.2 mg/kg (소염) · 면역억제는 더 높음","PDS(프레드니솔론)":"0.5–1 mg/kg q24h 소염 · 2 mg/kg/일 면역억제","비타민 K1":"2.5–5 mg/kg/일 q8–12h 나눠 SC · IV 금지(아나필락시스)","푸로세마이드":"0.1–1 mg/kg/h","도부타민":"2–20 mcg/kg/min (보통 5–10) · 고양이 1–5 (경련 주의)","도파민":"2–10 mcg/kg/min (10 넘으면 혈관수축)","니트로프루시드":"0.5–5 mcg/kg/min · 빛 차단 · 혈압 계속 확인"};
@@ -1863,11 +1869,12 @@ function poName(P){const amt=P.q?`${P.q}${({가루약:"포",알약:"정",캡슐:
 function poPanel(p){const P=S.po,ch=(k,arr)=>arr.map(v=>`<button type="button" class="${P[k]===v?"on":""}" data-act="poset" data-k="${k}" data-v="${esc(v)}">${esc(v)}</button>`).join("");
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:15px">경구약 투여 ${rtBadge(" PO ")}</b><button type="button" class="btn-xs" data-act="poclose">닫기</button></div>
  <div class="sg">${["SID","BID","TID"].map(f=>`<button type="button" class="${P.fq===f?"on":""}" data-act="poset" data-k="fq" data-v="${f}">${f}</button>`).join("")}</div>
- <details${P.n||P.f||P.q||P.m?" open":""}><summary class="meta" style="cursor:pointer">＋ 약 이름·형태·양 적기 (선택)</summary><div style="display:grid;gap:6px;margin-top:6px">
+ <div class="meta" style="margin-top:2px">🍽 먹이는 때</div><div class="sg">${ch("m",["식전","식후","사료에 섞어"])}</div>
+ <details${P.n||P.f||P.q?" open":""}><summary class="meta" style="cursor:pointer">＋ 약 이름·형태·양 적기 (선택)</summary><div style="display:grid;gap:6px;margin-top:6px">
   <input class="in" id="poN" style="height:36px" maxlength="40" placeholder="약 이름 (예: 처방약, 메트로·파모)" value="${esc(P.n||"")}">
   <div class="sg">${ch("f",["가루약","알약","캡슐","시럽"])}</div>
   <div class="sg">${ch("q",["½","1","1½","2"])}</div>
-  <div class="sg">${ch("m",["식전","식후","사료에 섞어"])}</div></div></details>
+</div></details>
  ${tPick("po",P.at)}${P.fq==="BID"?`<div class="meta">BID는 09:30·20:30 칸에 맞춰져요</div>`:""}
  <div class="meta" style="font-weight:700;color:var(--ink)">→ ${esc(poName(P))}</div>
  <button type="button" class="btn" style="height:46px" data-act="poput" data-id="${p.id}">＋ 담기</button></div>`}
@@ -1932,15 +1939,20 @@ function rxEditOpen(p,t){const L=rxCfg().list,n=String(t.name||""),R=t.rx||{};co
  const d=R.d??num((n.match(/\(([\d.]+)\s*mg\/kg/)||[])[1]),f=R.f||((n.match(/\b(SID|BID|TID|CRI)\b/)||[])[1])||evTxt(t.every),i=R.i??num((n.match(/(\d+)분 주입/)||[])[1]),c=R.c||base.c||"";
  S.rx={k:k>=0?k:null,g:"edit",edit:t.id,d:String(d||""),c:String(c||""),f:RX_FQ[f]!=null?f:"BID",i,ex:{...base,r:R.r||rtOf(n)||base.r||"IV"}};S.tkTab="plan";if(S.tkOpenE)delete S.tkOpenE[t.id];tkRender();setTimeout(()=>{const e=$("#rxEditBox");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)}
 function rxCfgOpen(){let m=$("#rxM");if(!m){m=document.createElement("div");m.className="mask";m.id="rxM";m.innerHTML='<div class="sheet" id="rxS"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
- const cf=rxCfg(),L=JSON.parse(JSON.stringify(cf.list)),ro=!S.adm;S.rxEdit=L;
+ const cf=rxCfg(),L=JSON.parse(JSON.stringify(cf.list)),ro=!canRx();S.rxEdit=L;
  $("#rxS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">💊 약물 설정 · 병원 전체</b><button class="btn gh" data-act="rxcfgclose">닫기</button></div>
- <div class="meta">기본 용량·농도·간격이에요. 처방할 때 ✏️로 이번만 바꿀 수 있어요. ${ro?"관리자 기기에서만 고칠 수 있어요.":"고친 뒤 '확인하고 저장'을 누르면 모든 기기에 반영돼요."}${cf.ok?` · 마지막 확인 ${esc(cf.by||"")}`:""}</div>
+ <div class="meta">기본 용량·농도·간격이에요. 처방할 때 ✏️로 이번만 바꿀 수 있어요. ${ro?"관리자 기기와 🩺 수의사 기기에서만 고칠 수 있어요.":"고친 뒤 '확인하고 저장'을 누르면 모든 기기에 반영돼요. 누가 무엇을 바꿨는지 기록이 남아요."}${cf.ok?` · 마지막 확인 ${esc(cf.by||"")}${cf.at?" ("+new Date(cf.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})+")":""}`:""}</div>
  <div id="rxRows" style="display:grid;gap:8px">${L.map((x,k)=>rxRow(x,k,ro)).join("")}</div>
  ${ro?"":`<div class="row savebar" style="gap:6px;justify-content:space-between"><button class="btn gh" data-act="rxrowadd">＋ 약 추가</button><button class="btn" data-act="rxcfgsave">확인하고 저장</button></div>`}
- <div class="meta">CRI는 용량을 mg/kg/일로 넣으면 하루 mL와 시간당 mL로 계산돼요. 농도는 실제 쓰는 바이알·희석 기준으로 넣어 주세요.</div>`;m.classList.add("open")}
+ <div class="meta">CRI는 용량을 mg/kg/일로 넣으면 하루 mL와 시간당 mL로 계산돼요. 농도는 실제 쓰는 바이알·희석 기준으로 넣어 주세요.</div>${rxLogHtml(cf)}`;m.classList.add("open")}
+function rxLogHtml(cf){const L=(cf&&Array.isArray(cf.log)?cf.log:[]).slice(-10).reverse();if(!L.length)return"";return `<details class="card" style="padding:8px 10px"><summary><b>📝 최근 변경 기록</b> <span class="meta">${L.length}건</span></summary>${L.map(x=>`<div class="meta" style="margin-top:6px"><b style="color:var(--ink)">${esc(x.by||"")}</b> · ${new Date(x.at).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}<br>${(x.chg||[]).map(esc).join("<br>")}</div>`).join("")}</details>`}
 function rxRow(x,k,ro){const dis=ro?" disabled":"";return `<div class="card" style="padding:8px 10px;display:grid;gap:6px" data-rxr="${k}"><div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><input class="in" data-rxf="n" style="flex:1;min-width:120px;height:34px" value="${esc(x.n)}"${dis}>${ro?"":`<button class="btn-xs" data-act="rxrowdel" data-k="${k}">🗑</button>`}</div>
  <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><input class="in" data-rxf="d" inputmode="decimal" style="width:64px;height:34px" value="${x.d}"${dis}><span class="meta">mg/kg</span><input class="in" data-rxf="c" inputmode="decimal" style="width:64px;height:34px" value="${x.c||""}" placeholder="?"${dis}><span class="meta">mg/mL</span>
  <select class="in" data-rxf="f" style="width:80px;height:34px"${dis}>${Object.keys(RX_FQ).map(f=>`<option ${x.f===f?"selected":""}>${f}</option>`).join("")}</select><select class="in" data-rxf="r" style="width:70px;height:34px"${dis}>${["IV","SC","IM","PO"].map(r=>`<option ${x.r===r?"selected":""}>${r}</option>`).join("")}</select><select class="in" data-rxf="i" style="width:96px;height:34px"${dis}>${[0,15,30,60].map(m=>`<option value="${m}" ${num(x.i)===m?"selected":""}>${m?m+"분 주입":"주입 시간 없음"}</option>`).join("")}</select></div><input class="in" data-rxf="rg" style="height:32px;font-size:12.5px" placeholder="참고 범위 (예: 20–30 mg/kg q8–12h)" value="${esc(rgOf(x))}"${dis}></div>`}
+/* 약물 설정 변경 내역 (누가·무엇을) : "세파졸린 용량 22→25" 같은 한 줄씩 */
+function rxDiff(A,B){const F={d:"용량",c:"농도",f:"간격",r:"경로",i:"주입",rg:"참고 범위"},a={},b={},out=[];(A||[]).forEach(x=>a[x.n]=x);(B||[]).forEach(x=>b[x.n]=x);
+ Object.keys(b).forEach(n=>{if(!a[n]){out.push(`＋ ${n} 추가`);return}Object.keys(F).forEach(k=>{const o=k==="rg"?rgOf(a[n]):a[n][k],v=k==="rg"?rgOf(b[n]):b[n][k];if(String(o??"")!==String(v??""))out.push(`${n} ${F[k]} ${o===""||o==null?"-":o}→${v===""||v==null?"-":v}`)})});
+ Object.keys(a).forEach(n=>{if(!b[n])out.push(`－ ${n} 삭제`)});return out}
 function rxCollect(){return [...document.querySelectorAll("#rxRows [data-rxr]")].map(r=>{const g=f=>(r.querySelector(`[data-rxf=${f}]`)||{}).value||"";return {n:g("n").trim().slice(0,30),d:num(g("d")),c:num(g("c")),f:g("f")||"BID",r:g("r")||"IV",i:num(g("i")),rg:g("rg").trim().slice(0,60)}}).filter(x=>x.n)}
 document.addEventListener("input",e=>{const t=e.target;if(t.id==="rxBw"){const p=find("care",S.tkId);if(p){S.rxBw[p.id]=t.value;rxRefresh()}}else if(t.id==="rxD"||t.id==="rxC"){S.rx[t.id==="rxD"?"d":"c"]=t.value;rxRefresh()}else if(t.id==="rxAt")S.rx.at=t.value;else if(t.id==="tName")S.tAddV.n=t.value;else if(t.id==="tpName"&&S.tp)S.tp.n=t.value;else if(t.id==="poN"&&S.po)S.po.n=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.classList&&(t.classList.contains("tpsel")||t.classList.contains("tpmin"))){let v;if(t.classList.contains("tpsel")){if(!t.value)return;v=+t.value}else{const [h,m]=t.value.split(":").map(Number);const dd=new Date();dd.setHours(h,m,0,0);if(dd.getTime()<Date.now()-6*3600000)dd.setDate(dd.getDate()+1);v=dd.getTime()}if(t.dataset.tgt==="rx"){S.rx.atMs=v;rxRefresh()}else if(t.dataset.tgt==="po"&&S.po){S.po.at=v;rxRefresh()}else if(S.tp){S.tp.at=v;tkRender()}return}
@@ -1979,7 +1991,7 @@ function tkGrid(p,F,o){o=o||{};F=F||(t=>!isFx(t));const off=S.tkDay||0,d=new Dat
  const dock=document.body.classList.contains("tkdock"),shN=String(fxCfg().shift||"09:00").split(/[,，\s]+/).some(x=>{const m=x.match(/^(\d{1,2}):(\d{2})$/);if(!m)return false;const q=new Date();q.setHours(+m[1],+m[2],0,0);return Math.abs(q.getTime()-now)<=2*3600000}),win=!dock&&!S.gAll&&off===0&&cols.length>10,lo=now-(shN?12:3)*3600000,hi=now+9*3600000,shown=win?cols.filter(x=>x>=lo&&x<=hi):cols,nb=cols.filter(x=>x<lo).length,na=cols.filter(x=>x>hi).length;
  const w12=now-12*3600000;let rec=0,miss=0;if(off===0)rows.forEach(r=>{(r.t.h||[]).forEach(h=>{if(h.due>=w12&&h.due<=now&&!h.skip)rec++});r.oc.forEach(x=>{if(x>=w12&&x<now-tGr(r.t)&&!(r.t.h||[]).some(h=>h.due===x))miss++})});
  const sum=off===0&&(rec||miss)?`<button class="gsum${miss?" bad":""}" data-act="gall12">지난 12시간 · 기록 ${rec}${miss?` · <b>놓침 ${miss}</b>`:""}${win&&nb?" · 펼쳐 보기":""}</button>`:"";
- return (o.noNav?"":nav)+sum+`<div class="gwrap"><table class="grid"><thead><tr><th class="gc0">시각</th>${rows.map(r=>{const ds=txDose(r.t.name);const sh=!dock&&!o.full&&GSHORT[r.t.name];return `<th class="gh${sh?" gs":""}${rtOf(r.t.name)==="SC"?" ghsc":""}"${sh?` title="${esc(r.t.name)}"`:""}>${esc(sh||noRt(txShort(r.t.name)))}${rtBadge(r.t.name)}${ds.ml?`<em>${esc(ds.ml)}</em>`:""}${ds.inf?`<i class="tinf">⏱ ${esc(ds.inf)}</i>`:""}<small>${[ds.dose,fq(r.t)].filter(Boolean).map(esc).join(" · ")}</small></th>`}).join("")}</tr></thead><tbody>${win&&nb?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▲ 앞 시간 ${nb}줄 더 보기</button></td></tr>`:""}${shown.map(x=>`<tr${off===0&&x===nowRow?' class="gnowr"':""}><th class="gt${off===0&&x===nowRow?" gnow":""}">${rows.some(r=>!r.t.off&&r.t.due===x)?`<button class="gtb" data-act="grow" data-id="${p.id}" data-x="${x}" data-f="${o.f||""}">${hhmm(x)}<small>줄 기록</small></button>`:hhmm(x)}</th>${rows.map(r=>r.oc.includes(x)?cell(r.t,x):"<td></td>").join("")}</tr>`).join("")}${win&&na?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▼ 뒤 시간 ${na}줄 더 보기</button></td></tr>`:""}${!dock&&S.gAll&&cols.length>10?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">지금 앞뒤만 보기</button></td></tr>`:""}</tbody></table></div>`}
+ return (o.noNav?"":nav)+sum+`<div class="gwrap"><table class="grid"><thead><tr><th class="gc0">시각</th>${rows.map(r=>{const ds=txDose(r.t.name);const sh=!dock&&!o.full&&GSHORT[r.t.name];return `<th class="gh${sh?" gs":""}${rtOf(r.t.name)==="SC"?" ghsc":""}"${sh?` title="${esc(r.t.name)}"`:""}>${esc(sh||noRt(txLbl(r.t.name)))}${rtBadge(r.t.name)}${mealBadge(r.t.name)}${ds.ml?`<em>${esc(ds.ml)}</em>`:""}${ds.inf?`<i class="tinf">⏱ ${esc(ds.inf)}</i>`:""}<small>${[ds.dose,fq(r.t)].filter(Boolean).map(esc).join(" · ")}</small></th>`}).join("")}</tr></thead><tbody>${win&&nb?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▲ 앞 시간 ${nb}줄 더 보기</button></td></tr>`:""}${shown.map(x=>`<tr${off===0&&x===nowRow?' class="gnowr"':""}><th class="gt${off===0&&x===nowRow?" gnow":""}">${rows.some(r=>!r.t.off&&r.t.due===x)?`<button class="gtb" data-act="grow" data-id="${p.id}" data-x="${x}" data-f="${o.f||""}">${hhmm(x)}<small>줄 기록</small></button>`:hhmm(x)}</th>${rows.map(r=>r.oc.includes(x)?cell(r.t,x):"<td></td>").join("")}</tr>`).join("")}${win&&na?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">▼ 뒤 시간 ${na}줄 더 보기</button></td></tr>`:""}${!dock&&S.gAll&&cols.length>10?`<tr><td colspan="${rows.length+1}" class="gmore"><button class="lnk" data-act="gall">지금 앞뒤만 보기</button></td></tr>`:""}</tbody></table></div>`}
 function tUndo(p,t,x,hh){const h=hh||(t.h||[]).find(h=>h.due===x);if(!h)return;x=h.due;if(!confirm(`${hhmm(x)} ${txShort(t.name)}\n${hhmm(h.t)} ${h.by} ${h.skip?"생략":"완료"} 기록을 취소할까요?`))return;
  const latest=t.h[t.h.length-1]===h;t.h=t.h.filter(y=>y!==h);p.logs=(p.logs||[]).filter(l=>l.id!==h.lid);t.n=Math.max(0,(t.n||1)-1);
  const pv=t.h.filter(y=>!y.skip).slice(-1)[0];t.last=pv?{t:pv.t,by:pv.by}:null;if(h.skip)t.n=(t.n||0)+1;if(latest){const g=t.ug;if(g&&!t.h.some(y=>y.due>=g)){t.due=Math.min(x,g);delete t.ug}else t.due=x;t.off=false}else t.ug=Math.min(t.ug||x,x)/* 이전 기록을 먼저 지운 경우: 마지막 기록까지 지우면 가장 이른 시각으로 돌아감 */
@@ -2196,7 +2208,7 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
   :nx?`<button type="button" class="t2nx${tStat(nx).c==="soon"?" soon":""}" data-act="tkopen" data-id="${p.id}">⏰ 다음 ${hhmm(nx.due)}<small>${esc(txShort(nx.name))}${ts.length>1?` 외 ${ts.length-1}`:""}</small></button>`
   :cat(p)==="외래"?"":`<button type="button" class="t2nx none" data-act="tkopen" data-id="${p.id}">＋ 처치표 만들기</button>`;
  return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" tlate":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
- <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div></div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`})()}
+ <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div></div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");const ml=[...new Set(po.map(t=>poMeal(t.name)).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}${ml?" · 🍽 "+ml:""}</span>`})()}
  ${bd||(cr&&p.dx)?`<div class="t2m">${bd}${cr&&p.dx?`<span class="t2dx">${esc(p.dx)}</span>`:""}</div>`:""}${cr?alertRow(p):""}${nxt}
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
 /* ---- PC 차트 보드: 넓은 화면에서 환축을 고르고 인투벳에 붙여넣을 글을 바로 복사 ---- */
@@ -2322,6 +2334,8 @@ function qBeep(kind){try{QAC=QAC||new(window.AudioContext||window.webkitAudioCon
 document.addEventListener("pointerdown",()=>{if(!QAC&&(qSnd("chat")||qSnd("ord")))try{QAC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}},{once:true});
 const QCH=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/chat`,QOR=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/orders`;
 const qMe=()=>S.devName||"이름 없는 기기";
+/* 💊 약물 설정은 관리자 기기 + 관리자가 🩺 수의사로 지정한 기기에서 고칠 수 있음 */
+const canRx=()=>!!(S.adm||S.vet);
 /* ---- 👤 공용 기기: 기록할 때 누가 했는지 이름 고르기 (20분 동안 기억) ---- */
 const isShared=()=>qls("shared")==="1",WHO_TTL=20*60000;
 const whoOk=()=>!isShared()||(S.who&&Date.now()-S.who.t<WHO_TTL);
@@ -3904,8 +3918,12 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  rxcfg:rxCfgOpen,rxcfgclose:()=>{const m=$("#rxM");if(m)m.classList.remove("open")},
  rxrowadd:()=>{const L=rxCollect();L.push({n:"새 약",d:1,c:0,f:"BID",r:"IV",i:0});$("#rxRows").innerHTML=L.map((x,k)=>rxRow(x,k,false)).join("")},
  rxrowdel:()=>{const L=rxCollect();L.splice(+d.k,1);$("#rxRows").innerHTML=L.map((x,k)=>rxRow(x,k,false)).join("")},
- rxcfgsave:async()=>{if(!S.adm)return;const L=rxCollect();if(!L.length){toast("약이 하나 이상 있어야 해요");return}
-  try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/drugs.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:L,ok:true,by:qMe(),at:Date.now(),seen:RX_DEF.map(x=>x.n)})});if(!r.ok)throw 0;ST.drugs={v:{list:L,ok:true,by:qMe(),seen:RX_DEF.map(x=>x.n)},got:true};$("#rxM").classList.remove("open");rxRefresh();toast("약물 설정을 저장했어요 · 모든 기기에 반영돼요")}catch(e){toast("저장하지 못했어요")}},
+ rxcfgsave:async()=>{if(!canRx()){toast("관리자·수의사 기기에서만 고칠 수 있어요");return}const L=rxCollect();if(!L.length){toast("약이 하나 이상 있어야 해요");return}
+  const who=qMe()+(S.adm?"":" (수의사)"),at=Date.now(),chg=rxDiff(rxCfg().list,L),old=(ST.drugs&&ST.drugs.v&&Array.isArray(ST.drugs.v.log))?ST.drugs.v.log:[];
+  /* 변경 기록은 약물 설정 안에 최근 30건만 같이 저장 (새 경로를 만들지 않음 · 실시간 트래픽 거의 그대로) */
+  const log=chg.length?[...old,{by:who,adm:!!S.adm,at,chg:chg.slice(0,30)}].slice(-30):old,v={list:L,ok:true,by:who,at,seen:RX_DEF.map(x=>x.n),log};
+  try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/drugs.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});if(!r.ok)throw 0;ST.drugs={v,got:true};
+   $("#rxM").classList.remove("open");rxRefresh();toast("약물 설정을 저장했어요 · 모든 기기에 반영돼요")}catch(e){toast("저장하지 못했어요")}},
  ocx:()=>ocAct(id,d.v),ilreq:()=>{IL.auto=true;ilReq(false)},ilapply:()=>{if(!IL.statusOK){toast("접수실 인투링크 확장을 5.1로 업데이트해야 반영할 수 있어요");return}const m=$("#ilM");if(m)m.classList.remove("open");IL.at=0;IL.fin=true;ilReq(true,IL.last)},ilundo:()=>ilUndo(),ilclose:()=>{const m=$("#ilM");if(m)m.classList.remove("open")},
  labmode:async()=>{if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/lab.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:d.v,by:qMe(),at:{".sv":"timestamp"}})});if(!r.ok)throw 0;toast(d.v==="off"?"혈액 수치 연결을 껐어요":d.v==="collect"?"수집만 켰어요 · 서버 PC는 5분 안에 반영돼요":"사용으로 켰어요")}catch(e){toast("바꾸지 못했어요")}},
  labput:()=>{const p=find("checkup",id);if(!p)return;const n=labvFill(p);render();save("checkup");toast(n?`Lab 칸 ${n}개를 채웠어요`:"넣을 수 있는 빈칸이 없어요")},
@@ -4047,6 +4065,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  devopen:()=>{$("#dv").classList.add("open");devLoad()},devclose:()=>$("#dv").classList.remove("open"),
  devok:async()=>{{b.disabled=true;b.textContent=d.v==="1"?"승인 중…":"해제 중…"}try{const r=await fetch(`${DBH}/devices/${d.u}/ok.json`,{method:"PUT",body:d.v==="1"?"true":"false"});if(!r.ok)throw 0;toast(d.v==="1"?"승인했어요 · 그 기기에서 5초 안에 열려요":"승인을 해제했어요")}catch(x){toast("저장하지 못했어요. 다시 눌러 주세요")}devLoad()},
  devadm:async()=>{if(d.v==="1"&&!confirm("이 기기를 관리자로 지정할까요? 관리자는 다른 기기를 승인·해제할 수 있어요."))return;if(d.v!=="1"&&d.u===AU.uid){toast("내 기기의 관리자 권한은 여기서 해제할 수 없어요");return}await fetch(`${DBH}/admins/${d.u}.json`,{method:d.v==="1"?"PUT":"DELETE",body:d.v==="1"?"true":undefined});devLoad()},
+ devvet:async()=>{if(!S.adm)return;const on=d.v==="1";try{const r=await fetch(`${DBH}/devices/${d.u}/vet.json`,{method:on?"PUT":"DELETE",body:on?"true":undefined});if(!r.ok)throw 0;toast(on?"수의사 기기로 지정했어요 · 그 기기에서 앱을 다시 열면 💊 약물 설정을 고칠 수 있어요":"수의사 지정을 해제했어요")}catch(x){toast("저장하지 못했어요. 다시 눌러 주세요")}devLoad()},
  devdel:async()=>{if(d.u===AU.uid){toast("지금 쓰는 기기는 삭제할 수 없어요");return}if(!confirm("이 기기를 목록에서 삭제할까요? 다시 쓰려면 새로 승인받아야 해요."))return;await fetch(`${DBH}/admins/${d.u}.json`,{method:"DELETE"});await fetch(`${DBH}/devices/${d.u}.json`,{method:"DELETE"});devLoad()},
  gatereq:async()=>{const n=$("#gName").value.trim();if(!n){toast("기기 이름을 입력해 주세요");return}try{const r=await devPatch({name:n.slice(0,30),t:Date.now()});if(!r.ok)throw 0;toast("승인 요청을 보냈어요");startGate()}catch(e){toast("요청하지 못했어요. 인터넷을 확인해 주세요")}},
  gateadm:async()=>{const n=$("#gName").value.trim()||"관리자 기기";if(!confirm("이 기기를 병원 관리자 기기로 등록할까요? (처음 한 번만 가능)"))return;try{let r=await fetch(`${DBH}/admins/${AU.uid}.json`,{method:"PUT",body:"true"});if(!r.ok)throw 0;r=await devPatch({name:n.slice(0,30),t:Date.now(),ok:true});if(!r.ok)throw 0;startGate()}catch(e){toast("등록하지 못했어요")}},
@@ -4122,7 +4141,7 @@ async function startGate(){
  try{st=await devState()}catch(e){
   if(localStorage.getItem("sbok")==="1"){openApp(false);return}
   $("#gateBody").innerHTML=`<div style="font-size:44px">📡</div><h2 style="margin:0">연결할 수 없어요</h2><div class="meta">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
- if(st.ok){S.adm=st.adm;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});openApp(true);return}
+ if(st.ok){S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});openApp(true);return}
  OKD=false;stopAll();clearCache();try{localStorage.removeItem("sbok")}catch(e){}
  $("#gateBody").innerHTML=gateView(st);$("#gate").classList.add("open");
  if(st.dev&&st.dev.name)GPOLL=setInterval(()=>{if(!document.hidden)startGate()},5000)}
@@ -4138,10 +4157,10 @@ async function devLoad(){const box=$("#dvList");box.innerHTML='<div class="meta"
   /* 분류: 승인 대기 → 사람(개인 폰) → 병원 기기(접어 둠) → 자동 연동 프로그램(접어 둠) */
   const kind=([u,v])=>{const n=String(v.name||"");if(!v.ok)return"wait";if(/차트 읽기|LIS|연동|인투링크|자동/i.test(n))return"bot";if(/폰|phone|아이폰|갤럭시/i.test(n)&&!/공용|처치/.test(n))return"me";if(/PC|진료실|접수|서버|검사|영상|X-?ray|모니터|태블릿|처치|컴퓨터|DESKTOP|노트북|공용|채팅|데스크/i.test(n))return"hos";return"me"};
   const G={wait:[],me:[],hos:[],bot:[]};arr.forEach(e=>G[kind(e)].push(e));const row=([u,v])=>{const seen=v.t?new Date(v.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"-",me=u===AU.uid,adm=as[u]===true;
-   return `<div class="dvrow"><div><b>${esc(v.name||"(이름 없음)")}</b>${me?" <span class='meta'>· 지금 이 기기</span>":""}${adm?" <span class='meta'>· 관리자</span>":""}</div>
+   return `<div class="dvrow"><div><b>${esc(v.name||"(이름 없음)")}</b>${me?" <span class='meta'>· 지금 이 기기</span>":""}${adm?" <span class='meta'>· 관리자</span>":""}${v.vet===true?" <span class='meta'>· 🩺 수의사</span>":""}</div>
    <div class="meta">코드 <b>${devCode(u)}</b> · 마지막 접속 ${seen} · <span class="st ${v.ok?"ok":"no"}">${v.ok?"승인됨":"승인 대기"}</span></div>
    <div class="row" style="gap:6px;flex-wrap:wrap">${v.ok?(me?"":`<button class="btn gh" data-act="devok" data-u="${esc(u)}" data-v="0">승인 해제</button>`):`<button class="btn" data-act="devok" data-u="${esc(u)}" data-v="1">승인</button>`}
-   <button class="btn gh" data-act="devren" data-u="${esc(u)}" data-n="${esc(v.name||"")}">이름 바꾸기</button>${me?"":`<button class="btn gh" data-act="devadm" data-u="${esc(u)}" data-v="${adm?0:1}">${adm?"관리자 해제":"관리자로 지정"}</button><button class="btn gh" data-act="devdel" data-u="${esc(u)}">삭제</button>`}</div></div>`};
+   <button class="btn gh" data-act="devren" data-u="${esc(u)}" data-n="${esc(v.name||"")}">이름 바꾸기</button>${v.ok&&!adm?`<button class="btn gh" data-act="devvet" data-u="${esc(u)}" data-v="${v.vet===true?0:1}">${v.vet===true?"🩺 수의사 해제":"🩺 수의사로 지정"}</button>`:""}${me?"":`<button class="btn gh" data-act="devadm" data-u="${esc(u)}" data-v="${adm?0:1}">${adm?"관리자 해제":"관리자로 지정"}</button><button class="btn gh" data-act="devdel" data-u="${esc(u)}">삭제</button>`}</div></div>`};
   const grp=(k,t,open)=>G[k].length?`<details class="dvg"${open||S.dvOpen&&S.dvOpen[k]?" open":""} data-dvg="${k}"><summary>${t} <b>${G[k].length}</b></summary>${G[k].map(row).join("")}</details>`:"";
   box.innerHTML=grp("wait","⏳ 승인 대기",true)+grp("me","👤 사람 · 개인 폰",true)+grp("hos","🏥 병원 기기 (PC·태블릿·모니터)",false)+grp("bot","🔌 자동 연동 프로그램 (차트 읽기·LIS)",false)}
  catch(e){box.innerHTML=e&&e.name==="AbortError"?'<div class="meta">응답이 늦어요. 이 앱이 열린 다른 탭을 닫고 새로고침을 눌러 주세요.</div>':'<div class="meta">불러오지 못했어요 (관리자 기기에서만 볼 수 있어요)</div>'}}
