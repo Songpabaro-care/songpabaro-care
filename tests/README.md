@@ -11,6 +11,8 @@
 | reg_t.py | 환축 번호 등록·중복 검사 |
 | mj_t.py | 문진 접수 화면, 새 문진 알림 |
 | up_t.py | 새 버전 알림 배너 |
+| vet_t.py | 💊 약물 설정: 수의사 기기 저장·변경 기록, 일반 기기 보기만, 기기 관리 수의사 지정 |
+| meal_t.py | 경구약 식전·식후 배지 (처치표·현황판) |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
