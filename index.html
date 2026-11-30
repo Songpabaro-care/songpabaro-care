@@ -2858,18 +2858,22 @@ async function ilReq(apply,from){if(Date.now()-IL.at<20000){toast("방금 요청
  try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/ilreq.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({id,t:Date.now(),by:qMe(),apply:!!apply,...(from?{from}:{})})});if(!r.ok)throw 0;
   toast(apply?"반영을 요청했어요 · 30초 안에 결과가 떠요":"접수실 PC에 맞추기를 요청했어요 · 30초 안에 결과가 떠요");clearTimeout(IL.tm);IL.tm=setTimeout(()=>{if(IL.mine===id)toast("응답이 없어요 · 접수실 PC 크롬과 인투링크 연동 확장(5.0 이상)이 켜져 있는지 확인해 주세요")},90000)}catch(e){IL.at=0;toast("요청하지 못했어요")}}
 function ilOn(){const r=ST.ilres&&ST.ilres.v;try{renderDash()}catch(e){}if(!r||!r.t||r.t<=IL.seen)return;const first=!IL.seen;IL.seen=r.t;if(first&&Date.now()-r.t>60000)return;
- if(r.id&&r.id===IL.mine){IL.mine=null;clearTimeout(IL.tm);ilShow(r)}else if(r.apply&&r.nAct)toast(`🔄 인투링크로 맞춤 · ${r.nAct}건 반영 (${r.by||""})`)}
+ if(r.id&&r.id===IL.mine){IL.mine=null;clearTimeout(IL.tm);if(IL.auto&&!r.apply&&!r.err){IL.auto=false;const L=r.lines||[],act=L.filter(x=>!/^(✋|ℹ|⚠)/.test(x)),out=act.filter(x=>/^(🗑|📤)/.test(x)).length,nc=(S.p.care||[]).length;
+  if(!act.length){toast("✅ 인투링크 명단과 같아요 · 바꿀 게 없어요");return}
+  if(out>Math.max(4,Math.ceil(nc*0.4))){r.warn=`정리할 카드가 ${out}개로 평소보다 많아요 · 읽기 오류일 수 있어 바로 바꾸지 않았어요. 아래 내용을 확인하고 맞으면 반영해 주세요.`;ilShow(r);return}
+  IL.last=r.id;IL.at=0;IL.fin=true;ilReq(true,r.id);return}
+  IL.auto=false;if(IL.fin&&r.apply&&!r.err){IL.fin=false;const n=(r.lines||[]).filter(x=>!/^(✋|ℹ|⚠)/.test(x)).length;IL.lastR=r;toast(`🔄 인투링크로 맞춤 · ${n}건 정리했어요`,{label:"자세히",fn:()=>ilShow(IL.lastR)});return}IL.fin=false;ilShow(r)}else if(r.apply&&r.nAct)toast(`🔄 인투링크로 맞춤 · ${r.nAct}건 반영 (${r.by||""})`)}
 function ilShow(r){if(!r.apply&&!r.err)IL.last=r.id;let m=$("#ilM");if(!m){m=document.createElement("div");m.className="mask";m.id="ilM";m.innerHTML='<div class="sheet" id="ilS"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
  const L=r.lines||[],U=r.unknown||[],act=L.filter(x=>!/^(✋|ℹ|⚠)/.test(x));
  $("#ilS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">🔄 인투링크로 맞추기 ${r.err?"· 못 했어요":r.apply?"· 반영했어요":"· 미리보기"}</b><button class="btn gh" data-act="ilclose">닫기</button></div>
- ${r.err?`<div class="card" style="border:1.5px solid #f5c2bf;background:#fff4f3;color:#b42318;padding:10px 12px">${esc(r.err)}</div>`:`<div class="meta">인투링크 외래 ${r.n&&r.n.opd||0} · 입원·호텔 ${r.n&&r.n.inp||0} · ${r.apply?`바뀐 것 ${act.length}건`:`바꿀 것 ${act.length}건`}${U.length?` · 번호 못 찾음 ${U.length}`:""}</div>
+ ${r.warn?`<div class="card" style="border:1.5px solid #f0c36d;background:#fff8e6;color:#8a5200;padding:10px 12px">⚠ ${esc(r.warn)}</div>`:""}${r.err?`<div class="card" style="border:1.5px solid #f5c2bf;background:#fff4f3;color:#b42318;padding:10px 12px">${/로그인/.test(r.err)?"🔑 <b>인투링크 로그인이 풀린 것 같아요.</b><br>접수실 크롬에서 인투링크에 다시 로그인한 뒤 맞추기를 다시 눌러 주세요.<br><small>":""}${esc(r.err)}${/로그인/.test(r.err)?"</small>":""}</div>`:`<div class="meta">인투링크 외래 ${r.n&&r.n.opd||0} · 입원·호텔 ${r.n&&r.n.inp||0} · ${r.apply?`바뀐 것 ${act.length}건`:`바꿀 것 ${act.length}건`}${U.length?` · 번호 못 찾음 ${U.length}`:""}</div>
  <div style="display:grid;gap:4px">${L.length?L.map(x=>`<div class="meta" style="color:var(--ink);font-size:13.5px">${esc(x)}</div>`).join(""):'<div class="meta">✅ 케어 노트가 인투링크 명단과 같아요. 바꿀 게 없어요.</div>'}</div>
  ${U.length?`<div class="otitle" style="margin-top:4px">❓ 번호를 못 찾아 건드리지 않은 줄</div><div class="meta">${U.map(esc).join(" · ")}</div><div class="meta">이 아이들은 인투벳에서 차트를 한 번 열면 차트 읽기(LIS)가 번호로 등록해요.</div>`:""}
  ${!r.apply&&act.length?`<div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="ilapply">이대로 반영하기</button></div><div class="meta">10분 안에 누르면 인투링크를 다시 읽지 않고 이 미리보기대로 바꿔요 (바로 전에 케어 노트는 다시 확인). 지운 카드는 ⚙ → 최근 지운 항목에서 되돌릴 수 있어요.</div>`:""}`}`
  m.classList.add("open")}
 /* 맞추기 알림: 오전 9시·오후 1시·오후 7시 (PC·관리자 기기, 기기마다 한 번) */
 setInterval(()=>{if(!OKD||document.hidden||!(innerWidth>=761||S.adm))return;const d=new Date(),h=d.getHours(),slot=[9,13,19].find(x=>h===x&&d.getMinutes()<30);if(slot==null)return;
- const k=`ilrem:${ocDay()}:${slot}`;if(qls(k))return;qls(k,"1");toast("🧹 인투링크로 맞추기 할 시간이에요",{label:"지금 맞추기",fn:()=>ilReq(false)})},60000);
+ const k=`ilrem:${ocDay()}:${slot}`;if(qls(k))return;qls(k,"1");toast("🧹 인투링크로 맞추기 할 시간이에요",{label:"지금 맞추기",fn:()=>{IL.auto=true;ilReq(false)}})},60000);
 S.ordF="all";
 /* ======== 📈 혈당 곡선: 검사 의뢰에서 열고, 시간별 혈당을 넣으면 그래프 · 이미지로 저장해 차트(네이버 클라우드)에 올리기 ======== */
 const GCU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/gc`,gcAll=()=>Object.entries(ST.gc&&ST.gc.v||{}).filter(([,x])=>x&&x.name).sort((a,b)=>(b[1].t||0)-(a[1].t||0));
@@ -3882,7 +3886,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  rxrowdel:()=>{const L=rxCollect();L.splice(+d.k,1);$("#rxRows").innerHTML=L.map((x,k)=>rxRow(x,k,false)).join("")},
  rxcfgsave:async()=>{if(!S.adm)return;const L=rxCollect();if(!L.length){toast("약이 하나 이상 있어야 해요");return}
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/drugs.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:L,ok:true,by:qMe(),at:Date.now(),seen:RX_DEF.map(x=>x.n)})});if(!r.ok)throw 0;ST.drugs={v:{list:L,ok:true,by:qMe(),seen:RX_DEF.map(x=>x.n)},got:true};$("#rxM").classList.remove("open");rxRefresh();toast("약물 설정을 저장했어요 · 모든 기기에 반영돼요")}catch(e){toast("저장하지 못했어요")}},
- ocx:()=>ocAct(id,d.v),ilreq:()=>ilReq(false),ilapply:()=>{const m=$("#ilM");if(m)m.classList.remove("open");IL.at=0;ilReq(true,IL.last)},ilclose:()=>{const m=$("#ilM");if(m)m.classList.remove("open")},
+ ocx:()=>ocAct(id,d.v),ilreq:()=>{IL.auto=true;ilReq(false)},ilapply:()=>{const m=$("#ilM");if(m)m.classList.remove("open");IL.at=0;ilReq(true,IL.last)},ilclose:()=>{const m=$("#ilM");if(m)m.classList.remove("open")},
  labmode:async()=>{if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/lab.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:d.v,by:qMe(),at:{".sv":"timestamp"}})});if(!r.ok)throw 0;toast(d.v==="off"?"혈액 수치 연결을 껐어요":d.v==="collect"?"수집만 켰어요 · 서버 PC는 5분 안에 반영돼요":"사용으로 켰어요")}catch(e){toast("바꾸지 못했어요")}},
  labput:()=>{const p=find("checkup",id);if(!p)return;const n=labvFill(p);render();save("checkup");toast(n?`Lab 칸 ${n}개를 채웠어요`:"넣을 수 있는 빈칸이 없어요")},
  ilmode:async()=>{if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/sync.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({ilApply:d.v==="1"})});if(!r.ok)throw 0;toast(d.v==="1"?"이제 맞추기를 누르면 바로 반영돼요":"맞추기는 미리보기 후 반영해요")}catch(e){toast("저장하지 못했어요")}},
