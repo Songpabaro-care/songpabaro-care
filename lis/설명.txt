@@ -27,4 +27,6 @@
 - 다른 기기와 똑같이 원장님 승인을 받은 기기로만 케어 노트 데이터에 접근합니다.
 - 로그인 정보와 기록은 이 PC의 %APPDATA%\songpabaro-lis 폴더에만 저장됩니다.
 - 자동 업데이트는 병원 저장소(songpabaro-care.github.io)에서만 받습니다.
-- 끄기: 작업표시줄 "SongpaBaro LIS" 창 닫기 / 자동 실행 해제: Win+R → shell:startup → "SongpaBaro LIS" 바로가기 삭제
+- 작업표시줄에 창이 보이지 않고 뒤에서 조용히 돌아요. 켜져 있는지는 케어 노트 위쪽 'LIS 연동 ● 정상'으로 확인해요.
+- 프로그램이 멈추면 10분 안에 자동으로 다시 켜져요 (작업 스케줄러 "SongpaBaro LIS watch").
+- 완전히 끄기: C:\songpabaro-lis\stop.bat 더블클릭 (다시 켜기: install.bat 다시 실행)
