@@ -4084,7 +4084,12 @@ addEventListener("scroll",()=>{const f=document.querySelector(".fab");if(f)f.cla
 function fabAvoid(){const f=document.querySelector(".fab"),c=document.getElementById("fchat");if(!f)return;f.style.bottom="";
  if(!c||getComputedStyle(c).display==="none")return;const a=f.getBoundingClientRect(),b=c.getBoundingClientRect();
  if(a.right>b.left&&a.left<b.right&&a.bottom>b.top&&a.top<b.bottom)f.style.bottom=Math.max(18,innerHeight-b.top+12)+"px"}
-setInterval(fabAvoid,1000);addEventListener("resize",fabAvoid);
+/* 떠 있는 채팅창이 처치 창·현황판 아래쪽(복사 버튼 등)을 가리지 않게: 겹치면 그만큼 아래 여백을 줘서 스크롤로 올라오게 */
+function fcAvoid(){const c=document.getElementById("fchat"),vis=c&&getComputedStyle(c).display!=="none"&&c.offsetHeight>0;let b=vis?c.getBoundingClientRect():null;
+ /* 📌 다른 프로그램 위에 떠 있는 채팅창(따로 뜬 창)은 화면 좌표로 위치 계산 */
+ try{const w=FC.pip;if(!b&&w&&!w.closed){const bx=Math.max(0,(outerWidth-innerWidth)/2),by=Math.max(0,outerHeight-innerHeight-bx),l=w.screenX-screenX-bx,t=w.screenY-screenY-by;b={left:l,top:t,right:l+w.outerWidth,bottom:t+w.outerHeight};if(b.bottom<=0||b.top>=innerHeight||b.right<=0||b.left>=innerWidth)b=null}}catch(e){}
+ document.querySelectorAll("#tk .sheet,#scr[data-v=tx] .qbody,#scr[data-v=tab] .qbody").forEach(el=>{let pb="";if(b){const r=el.getBoundingClientRect();if(r.width&&b.left<r.right&&b.right>r.left&&b.top<r.bottom)pb=Math.round(Math.min(r.bottom,innerHeight)-b.top+16)+"px"}if(el.style.paddingBottom!==pb)el.style.paddingBottom=pb})}
+setInterval(()=>{fabAvoid();fcAvoid()},1000);addEventListener("resize",()=>{fabAvoid();fcAvoid()});
 
 /* ---- 기기 승인 화면 ---- */
 let OKD=false,GPOLL,MJI;
