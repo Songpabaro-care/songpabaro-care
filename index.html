@@ -406,7 +406,13 @@ body.tkdock .qbody.tabl{width:300px}
 .tabi.c-i{border-left-color:#0f8a7e!important}.tabi.c-i .tbc{background:#ddf3ee;color:#0f766e}
 .tabi.c-h{border-left-color:#f79009!important;background:#fffaf2}.tabi.c-h .tbc{background:#fdebc8;color:#93370d}
 .tabi.c-o{border-left-color:#6172f3!important}
-.txc.k-i{background:#e4f5f0}.txc.k-h{background:#ffefd6}.txc.k-o{background:#f1f3ff}.txc .txs{font-size:12px;color:#667;font-weight:600;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txc.k-i{background:#e4f5f0}.txc.k-h{background:#ffefd6}.txc.k-o{background:#f1f3ff}
+.txwrap{display:grid;gap:8px;padding:4px 2px;align-content:start;align-self:start;overflow:auto;max-height:100%}.txwrap.split{display:flex;flex-direction:column;height:100%;align-self:stretch;overflow:hidden}.txwrap.split .txsec{overflow:auto;min-height:60px;padding-right:2px}.txwrap.split #txH{flex:1 1 0}
+.txsplit{flex:0 0 9px;cursor:row-resize;background:var(--line);border-radius:5px;position:relative;touch-action:none}.txsplit:hover,.txsplit:active{background:var(--brand)}.txsplit::after{content:"⋯";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:#fff;font-weight:900;font-size:14px;line-height:1}
+.txsh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:4px 8px;margin-bottom:6px;border-radius:8px}.txsh.k-i{background:#ddf3ee;color:#0f766e}.txsh.k-h{background:#fdebc8;color:#93370d}.txsl{color:#b42318;font-size:12px}
+.txc.fin{opacity:.55}.txc.fin:hover{opacity:1}.txfin{font-size:11px;font-weight:800;color:#0f766e;white-space:nowrap;flex:none}
+:root[data-theme=dark] .txsh.k-i{background:#14393a;color:#7fd6c9}:root[data-theme=dark] .txsh.k-h{background:#3b2d12;color:#f5b74f}
+.txc .txs{font-size:12px;color:#667;font-weight:600;min-width:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 :root[data-theme=dark] .txc.k-i{background:#15302c}:root[data-theme=dark] .txc.k-h{background:#33270f}:root[data-theme=dark] .txc.k-o{background:#1f2547}:root[data-theme=dark] .txc .txs{color:#a9b4bd}.tabi.c-o .tbc{background:#e0e7ff;color:#3538cd}
 :root[data-theme=dark] .tabi.c-h{background:#241d12}:root[data-theme=dark] .tabi.c-i .tbc{background:#14393a;color:#7fd6c9}:root[data-theme=dark] .tabi.c-h .tbc{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .tabi.c-o .tbc{background:#232a55;color:#a5b4fc}
 :root[data-theme=dark] .tabi .tbn.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .tabi .tbn.late{background:#3d1d1d;color:#ff8f86}
@@ -987,7 +993,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/30 19:32</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/30 19:49</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1669,18 +1675,32 @@ function txShort(n){n=String(n||"");let m;
  if((m=n.match(/^(.+?)\s+[\d.]+\s*mL/)))return m[1].trim();
  return n.replace(/\s*[\d(].*$/,"").trim()||n.slice(0,20)}
 function txBoard(){const td0=new Date();td0.setHours(0,0,0,0);
- const L=(S.p.care||[]).filter(p=>tasksOf(p).length).map(p=>{const ts=tasksOf(p);return {p,ts,late:ts.filter(t=>tStat(t).c==="late"),soon:ts.filter(t=>tStat(t).c==="soon")}})
-  .sort((a,b)=>b.late.length-a.late.length||b.soon.length-a.soon.length||((a.ts[0]||{}).due||9e15)-((b.ts[0]||{}).due||9e15));
+ const tmr=td0.getTime()+864e5,nxt=x=>Math.min(9e15,...x.ts.filter(t=>!t.off&&t.due).map(t=>t.due));
+ /* 늦은 환축이 왼쪽(앞)부터 · 오늘 남은 처치가 없는 환축은 오른쪽(뒤)으로 */
+ const L=(S.p.care||[]).filter(p=>tasksOf(p).length).map(p=>{const ts=tasksOf(p),late=ts.filter(t=>tStat(t).c==="late"),soon=ts.filter(t=>tStat(t).c==="soon");return {p,ts,late,soon,fin:!late.length&&!soon.length&&ts.every(t=>t.off||!t.due||t.due>=tmr)}})
+  .sort((a,b)=>a.fin-b.fin||b.late.length-a.late.length||b.soon.length-a.soon.length||nxt(a)-nxt(b));
  const nl=L.reduce((s,x)=>s+x.late.length,0),ns=L.reduce((s,x)=>s+x.soon.length,0),nd=L.reduce((s,x)=>s+tkToday(x.p).length,0);
  const pill=(t,bg,fg)=>`<span style="display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:99px;background:${bg};color:${fg};font-weight:800;font-size:12.5px">${t}</span>`;
  const row=(p,t)=>{const s2=tStat(t),done=t.last&&t.last.t>=td0.getTime(),stx=s2.c==="late"?`<b style="color:#b42318">⚠ 안 함 · ${lateTxt(s2.m)} 지남</b>`:s2.c==="soon"?`<b style="color:#8a5200">곧</b>`:done?`<b style="color:#0f766e">✓ 완료 ${hhmm(t.last.t)}</b>`:`<span class="meta">예정</span>`;
   const arm=S.txArm===t.id&&Date.now()-S.txArmT<4000,inp=vKinds(t).length||chFor(t);
   return `<button type="button" class="txr${arm?" arm":""}" data-act="txdo" data-id="${p.id}" data-t="${t.id}" style="background:${arm?"":s2.c==="late"?"#fde3e2":s2.c==="soon"?"#fff1dc":"var(--soft)"}"><b style="font-size:13px;min-width:44px">${hhmm(t.due)}</b><span style="flex:1;min-width:0;font-size:13px;font-weight:700">${esc(noRt(txLbl(t.name)))} ${rtBadge(t.name)}${mealBadge(t.name)}${(ds=>{const L=[ds.ml,ds.dose,ds.inf&&"⏱ "+ds.inf].filter(Boolean);return L.length?` <small style="font-size:11px;font-weight:600;color:#667;white-space:nowrap">${L.map(esc).join(" · ")}</small>`:""})(txDose(t.name))}${(r=>r?` <span style="font-size:11.5px;font-weight:700;color:${r.empty-Date.now()<2*3.6e6?"#b42318":"#667"}">· ${r.left<=0?"비었을 수 있음":fxWhen(r.empty)+" 빔"}</span>`:"")(fxLeft(t))}</span><span style="font-size:12px">${arm?`<b>한 번 더 누르면 완료</b>`:stx}</span><i class="txi">${arm?"✓":inp?"✎":"○"}</i></button>`};
- return `<div style="display:grid;gap:10px;padding:4px 2px;align-content:start;align-self:start;overflow:auto;max-height:100%"><div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${pill(`⚠ 안 한 처치 ${nl}`,nl?"#f04438":"#e9edf1",nl?"#fff":"#667")}${pill(`곧 할 처치 ${ns}`,ns?"#fff1dc":"#e9edf1",ns?"#8a5200":"#667")}${pill(`✓ 오늘 완료 ${nd}`,"#e6f6f3","#0f766e")}${(()=>{const n=k=>L.filter(x=>cat(x.p)===k).length,ni=n("입원"),nh=n("호텔"),no=n("외래");return pill(`🏥 입원 ${ni}`,"#ddf3ee","#0f766e")+pill(`🏨 호텔 ${nh}`,"#fdebc8","#93370d")+(no?pill(`외래 ${no}`,"#e0e7ff","#3538cd"):"")})()}<span class="meta" style="margin-left:auto">${hhmm(Date.now())} 기준 · 1분마다 새로</span></div>
- ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;align-content:start">${L.map(x=>{const p=x.p,c=x.late.length?"#f04438":x.soon.length?"#e8a33d":"#0f8a7e";
+ const card=x=>{const p=x.p,c=x.late.length?"#f04438":x.soon.length?"#e8a33d":"#0f8a7e";
   const k=cat(p),g=sexOf(p),sx=g.sx?(g.neu?(g.sx==="M"?"CM":"SF"):g.sx):"",br=p.breed?String(p.breed).replace(/\s*\(.*?\)\s*/g," ").trim():"",info=[p.bw?p.bw+"kg":"",sx,br,k==="외래"?"외래":"",p.room||""].filter(Boolean).join(" · ");
-  return `<div class="card txc k-${k==="호텔"?"h":k==="외래"?"o":"i"}" style="padding:9px 10px;display:grid;gap:5px;align-content:start;border:1.5px solid ${c}"><div class="row" style="align-items:center;gap:6px;flex-wrap:nowrap"><b style="font-size:15px;white-space:nowrap">${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span class="txs" title="${esc(info)}">${esc(info)}</span><button class="btn-xs" style="margin-left:auto;height:26px;flex:none" data-act="tkopen" data-id="${p.id}">열기</button></div>
-   ${x.ts.map(t=>row(p,t)).join("")}</div>`}).join("")}</div>`:`<div class="meta">걸려 있는 처치가 없어요.</div>`}</div>`}
+  return `<div class="card txc k-${k==="호텔"?"h":k==="외래"?"o":"i"}${x.fin?" fin":""}" style="padding:9px 10px;display:grid;gap:5px;align-content:start;border:1.5px solid ${c}"><div class="row" style="align-items:center;gap:6px;flex-wrap:nowrap"><b style="font-size:15px;white-space:nowrap">${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span class="txs" title="${esc(info)}">${esc(info)}</span>${x.fin?`<span class="txfin">✓ 오늘 끝</span>`:""}<button class="btn-xs" style="margin-left:auto;height:26px;flex:none" data-act="tkopen" data-id="${p.id}">열기</button></div>
+   ${x.ts.map(t=>row(p,t)).join("")}</div>`};
+ const grid=A=>`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;align-items:start;align-content:start">${A.map(card).join("")}</div>`;
+ const I=L.filter(x=>cat(x.p)!=="호텔"),H=L.filter(x=>cat(x.p)==="호텔"),two=I.length&&H.length,wide=innerWidth>760;
+ const sec=(t,A,k)=>{const nl=A.filter(x=>x.late.length).length;return `<div class="txsh k-${k}">${t} <b>${A.length}</b>${nl?` <span class="txsl">⚠ 늦음 ${nl}</span>`:""}</div>${grid(A)}`};
+ const top=`<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center">${pill(`⚠ 안 한 처치 ${nl}`,nl?"#f04438":"#e9edf1",nl?"#fff":"#667")}${pill(`곧 할 처치 ${ns}`,ns?"#fff1dc":"#e9edf1",ns?"#8a5200":"#667")}${pill(`✓ 오늘 완료 ${nd}`,"#e6f6f3","#0f766e")}${(()=>{const n=k=>L.filter(x=>cat(x.p)===k).length,ni=n("입원"),nh=n("호텔"),no=n("외래");return pill(`🏥 입원 ${ni}`,"#ddf3ee","#0f766e")+pill(`🏨 호텔 ${nh}`,"#fdebc8","#93370d")+(no?pill(`외래 ${no}`,"#e0e7ff","#3538cd"):"")})()}<span class="meta" style="margin-left:auto">${hhmm(Date.now())} 기준 · 1분마다 새로</span></div>`;
+ if(!L.length)return `<div class="txwrap">${top}<div class="meta">걸려 있는 처치가 없어요.</div></div>`;
+ if(!two)return `<div class="txwrap">${top}${sec(H.length?"🏨 호텔":"🏥 입원",H.length?H:I,H.length?"h":"i")}</div>`;
+ /* 입원(위)·호텔(아래) 구역 · 가운데 칸막이를 끌어 높이 조절 (이 기기에 기억 · 두 번 누르면 환축 수 비율로) */
+ const pc=txSplit(I.length,H.length);
+ return `<div class="txwrap${wide?" split":""}">${top}<div class="txsec" id="txI"${wide?` style="flex:0 0 ${pc}%"`:""}>${sec("🏥 입원",I,"i")}</div>${wide?`<div class="txsplit" title="끌어서 입원·호텔 높이 조절 · 두 번 누르면 원래대로"></div>`:""}<div class="txsec" id="txH">${sec("🏨 호텔",H,"h")}</div></div>`}
+const txSplit=(ni,nh)=>{const v=qls("txsplit");return v!==null&&v!==""&&!isNaN(+v)?Math.min(85,Math.max(15,+v)):Math.min(75,Math.max(30,Math.round(ni/(ni+nh)*100)))};
+function txSplitBind(){const h=$("#scr .txsplit");if(!h)return;h.ondblclick=()=>{qls("txsplit",null);qRender()};h.onpointerdown=e=>{e.preventDefault();h.setPointerCapture(e.pointerId);Q.drag=true;document.body.style.cursor="row-resize";
+ h.onpointermove=ev=>{const w=$("#scr .txwrap"),a=$("#txI");if(!w||!a)return;const r=w.getBoundingClientRect(),pc=Math.min(85,Math.max(15,(ev.clientY-r.top)/r.height*100));Q.txV=pc;a.style.flex=`0 0 ${pc}%`};
+ h.onpointerup=h.onpointercancel=()=>{h.onpointermove=null;Q.drag=false;document.body.style.cursor="";if(Q.txV)qls("txsplit",String(Math.round(Q.txV)));Q.txV=null;if(Q.pend){Q.pend=false;qRender()}}}}
 setInterval(()=>{if((Q.view==="tx"||Q.view==="tab")&&!document.hidden)qRender()},60000);
 /* ---- 💧 수액 처방: 수액 종류·백 용량·속도 + 백에 섞는 약(비타민 B·C, 타우린, KCl) + 시린지 CRI(푸로세마이드·도부타민·도파민·니트로프루시드·도부+니트로 합제)
    기본값은 병원 전체 '설정'(관리자)에서 바꿈 · 원장님 확인 전에는 걸 때 계산식을 한 번 더 보여 주고 물어봄 ---- */
@@ -2573,6 +2593,7 @@ function qRender(){if(!Q.view)return;if(Q.drag){Q.pend=true;return}const el=$("#
  else body=`<div class="qbody">${qBoard(v==="lab"?"lab":"img")}</div>`;
  const mjKeep=v==="mj"?$("#mjScr"):null;el.innerHTML=head+(v==="chat"&&innerWidth<=760?`<div class="qh" style="padding:6px 10px"><button class="qtg${Q.tab!=="ord"?" on":""}" style="flex:1" data-act="qtab" data-v="chat">💬 채팅</button><button class="qtg${Q.tab==="ord"?" on":""}" style="flex:1" data-act="qtab" data-v="ord">🧪 오더 (${on})</button></div>`:"")+body;
  {const bd=$("#scr .qboard");if(bd)bd.style.zoom=QOFZ[qOfs()]}if(v==="mj"){const sl=$("#mjScrSlot");if(sl){if(mjKeep)sl.replaceWith(mjKeep);else{const d=document.createElement("div");d.id="mjScr";d.innerHTML='<div class="meta">불러오는 중...</div>';sl.replaceWith(d);setTimeout(mjLoad,0)}}}
+ if(v==="tx")txSplitBind();
  if(v==="chat"||v==="mj"){qSplitBind();el.style.gridTemplateRows=innerWidth<=760?"auto auto minmax(0,1fr)":"auto minmax(0,1fr)";const t=$("#qtxt");if(t){t.value=keep;if(foc)t.focus();t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();qSendChat()}}}const m=$("#qmsgs"),nb=$("#qNew"),cn=Object.keys(Q.chat).length,jump=Date.now()-(Q.jump||0)<6000;if(m){if(stick||jump||!ms){m.scrollTop=m.scrollHeight;Q.nbB=0}else{m.scrollTop=oldTop;if(Q.lastB!=null&&cn>Q.lastB)Q.nbB=(Q.nbB||0)+cn-Q.lastB}Q.lastB=cn;const sh=()=>{nb.hidden=!Q.nbB;nb.textContent=`↓ 새 메시지 ${Q.nbB}개`};sh();nb.onclick=()=>{m.scrollTop=m.scrollHeight;Q.nbB=0;sh()};m.onscroll=()=>{if(m.scrollHeight-m.scrollTop-m.clientHeight<80&&Q.nbB){Q.nbB=0;sh()}}}qls("chatSeen",String(Date.now()));qBadge()}else el.style.gridTemplateRows="auto minmax(0,1fr)"}
 /* ---- 개선점 건의 게시판 (방 안 ideas 경로 · 최근 50개) ---- */
 let IDEAS=null;const IDU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/ideas`;
