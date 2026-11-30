@@ -14,6 +14,7 @@
 | vet_t.py | 💊 약물 설정: 수의사 기기 저장·변경 기록, 일반 기기 보기만, 기기 관리 수의사 지정 |
 | meal_t.py | 경구약 식전·식후 배지 (처치표·현황판) |
 | sid_t.py | SID·TID 반복 처치가 다음날·지난 날짜에도 처치표에 들어감, 현황판 용량 표시 |
+| board_t.py | 처치 현황판: 체중·성별(F/M/SF/CM)·품종, 입원·호텔 배경색, 입원·호텔 수 |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
