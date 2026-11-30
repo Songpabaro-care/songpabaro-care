@@ -95,15 +95,34 @@ async function ilRun(req) {
       if (x) A.push([`↩ 퇴원 목록에서 되돌림 · ${it.kind} · ${nm(x)}`, back(x, it.kind)]);
       else A.push([`✅ 새로 등록 · ${it.kind} · ${it.pet} #${k}`, add(it, it.kind)]);
       newN++; continue; }
-    if (it.kind === '외래') continue;
+    if (it.kind === '외래') { if (it.hold && (c.category || '외래') === '외래' && c.auto) A.push([`⏸ 보류(${it.hold}) → 퇴원 목록 · ${nm(c)}`, toDis(c, `보류(${it.hold})`)]); continue; }
     if ((c.category || '외래') !== it.kind) {
       if (c.catBy === 'manual') res.lines.push(`✋ 그대로 둠 · ${nm(c)} · 직접 '${c.category || '외래'}'로 바꾼 카드 (인투링크는 ${it.kind})`);
       else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: it.kind, catBy: 'intolink', catAt: Date.now() })]);
     }
   }
+  // 인투링크 목록 = 현황. 단, 그 구역(외래 / 입원·호텔)의 인투링크 줄을 '전부' 번호로 찾았을 때만 목록에 없는 카드를 정리
+  // (한 줄이라도 번호를 못 찾으면 그게 그 카드일 수 있어서 그 구역은 아무것도 빼지 않음)
   const seenK = new Set(d.items.map(it => it.psno));
-  cards.forEach(c => { const k = digits(c.chartNo); if (k && !seenK.has(k)) notIn++; });
-  if (notIn) res.lines.push(`ℹ 인투링크에서 번호를 못 찾은 카드 ${notIn}개는 그대로 뒀어요 (지우지 않음)`);
+  const unkOpd = (d.unknown || []).filter(u => u.kind === '외래').length, unkInp = (d.unknown || []).length - unkOpd;
+  const inpCards = cards.filter(c => (c.category || '외래') !== '외래').length;
+  const inpOK = !unkInp && !(!d.nInp && inpCards >= 2), opdOK = !unkOpd;
+  if (!inpOK) res.lines.push(`⚠ 인투링크 입원·호텔 중 번호를 못 찾은 줄이 있어서 입원·호텔 카드는 빼지 않았어요`);
+  if (!opdOK) res.lines.push(`⚠ 인투링크 외래 중 번호를 못 찾은 줄이 있어서 외래 카드는 빼지 않았어요`);
+  for (const c of cards) {
+    const k = digits(c.chartNo); if (!k || seenK.has(k)) continue;
+    const cat = c.category || '외래';
+    if (cat === '외래') {
+      if (!opdOK) { notIn++; continue; }
+      if (!c.auto) { res.lines.push(`✋ 그대로 둠 · 직접 등록한 외래 · ${nm(c)}`); continue; }
+      if (!hasRec(c) && !hasOrd(c)) A.push([`🗑 정리 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 없음 · 최근 지운 항목에 보관)`, trashDel(c, '인투링크 대기에 없음')]);
+      else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 있음)`, toDis(c, '인투링크 대기에 없음')]);
+    } else {
+      if (!inpOK) { notIn++; continue; }
+      A.push([`📤 퇴원 처리 · ${cat} · ${nm(c)} (인투링크 ${cat} 목록에 없음)`, toDis(c, `인투링크 ${cat} 목록에 없음`)]);
+    }
+  }
+  if (notIn) res.lines.push(`ℹ 번호를 다 못 찾은 구역이라 그대로 둔 카드 ${notIn}개`);
   const noNo = cards.filter(c => !digits(c.chartNo)).length;
   if (noNo) res.lines.push(`ℹ 동물번호가 없는 카드 ${noNo}개는 비교하지 못했어요`);
   if (res.apply) { const done = []; for (const [t, f] of A) { try { await f(); done.push(t); } catch (e) { done.push('⚠ 실패 · ' + t + ' · ' + e.message); } } res.lines = [...done, ...res.lines]; }
