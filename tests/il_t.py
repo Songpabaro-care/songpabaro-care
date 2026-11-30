@@ -67,7 +67,7 @@ async def main():
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         T="Date.now()+1000"
         # 1) normal preview -> auto apply request
-        await pg.evaluate("()=>{IL.auto=true;IL.mine='a1';IL.seen=1;ST.ilres={v:{t:Date.now()+5,id:'a1',apply:false,lines:['🗑 정리 · 외래 · 멍1 #101','✋ 그대로 둠 · x'],n:{}}};ilOn()}");await pg.wait_for_timeout(800)
+        await pg.evaluate("()=>{IL.auto=true;IL.mine='a1';IL.seen=1;ST.ilres={v:{t:Date.now()+5,id:'a1',apply:false,lines:['🏥 멍1 #101 · 외래 → 입원','✋ 그대로 둠 · x'],n:{},mode:'status'}};ilOn()}");await pg.wait_for_timeout(800)
         rq=DB['rooms']['songpa-baro-care'].get('ilreq') or {}
         ok('미리보기 뒤 자동 반영 요청',rq.get('apply') is True and rq.get('from')=='a1',rq)
         ok('미리보기 창 안 뜸',await pg.locator('#ilM.open').count()==0)
@@ -76,8 +76,8 @@ async def main():
         await pg.evaluate("(m)=>{ST.ilres={v:{t:Date.now()+50,id:m,apply:true,lines:['🗑 정리 · 외래 · 멍1 #101'],n:{}}};ilOn()}",mid);await pg.wait_for_timeout(500)
         ok('반영 결과는 알림만',await pg.locator('#ilM.open').count()==0)
         # 2) suspicious: many removals -> preview with warn
-        await pg.evaluate("()=>{IL.auto=true;IL.mine='a2';ST.ilres={v:{t:Date.now()+100,id:'a2',apply:false,lines:Array.from({length:6},(_,i)=>'🗑 정리 · 외래 · 멍'+i),n:{}}};ilOn()}");await pg.wait_for_timeout(500)
-        ok('많이 지우면 확인 창',await pg.locator('#ilM.open:has-text("평소보다 많아요")').count()==1)
+        await pg.evaluate("()=>{IL.auto=true;IL.mine='a2';ST.ilres={v:{t:Date.now()+100,id:'a2',apply:false,lines:['🏥 멍1 #101 · 외래 → 입원'],n:{}}};ilOn()}");await pg.wait_for_timeout(500)
+        ok('옛 확장이면 미리보기만',await pg.locator('#ilM.open:has-text("옛 버전")').count()==1 and await pg.locator('#ilM [data-act=ilapply]').count()==0)
         await pg.evaluate("$('#ilM').classList.remove('open')")
         # 3) login error
         await pg.evaluate("()=>{IL.auto=true;IL.mine='a3';ST.ilres={v:{t:Date.now()+200,id:'a3',apply:false,err:'인투링크 로그인이 풀렸어요',lines:[],n:{}}};ilOn()}");await pg.wait_for_timeout(500)
