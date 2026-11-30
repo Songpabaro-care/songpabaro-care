@@ -993,7 +993,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/30 19:49</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/30 20:42</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2068,7 +2068,7 @@ function selTop(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e)e.
 function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${(isHotel(p)?[["jPo","💊 경구"],["jAdd","🐾 케어"],["jRx","💉 주사"],["fxBox","💧 수액"],["jList",`📋 걸린 ${n}`]]:[["jRx","💉 주사"],["jPo","💊 경구"],["fxBox","💧 수액"],["jAdd","＋ 처치"],["jList",`📋 걸린 ${n}`]]).map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
 function tkRender(){const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;$("#tk").classList.toggle("rnd",(S.tkTab||"do")==="do"&&S.tkSub==="all"&&tasksOf(p).length>0);
  if(!S.tkTab)S.tkTab=tasksOf(p).length?"do":"plan";const tab=S.tkTab;const ow=$("#tkBody .gwrap"),okey=S.gKey,osc=ow?[ow.scrollTop,ow.scrollLeft]:null;
- $("#tkBody").innerHTML=`<div class="tkhd"><div class="row" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}${p.bw?" · "+esc(p.bw)+"kg":""}</small></b>${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
+ $("#tkBody").innerHTML=`<div class="tkhd"><div class="row" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}</small> <button type="button" class="sxb${p.bw?"":" add"}" style="vertical-align:middle" data-act="bwpick" data-id="${p.id}" title="체중 고치기">${p.bw?esc(p.bw)+"kg":"+ 체중"}</button></b>${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
  <div class="seg2"><button class="${tab==="do"?"on":""}" data-act="tktab" data-v="do">✅ 처치하기${tasksOf(p).length?` ${tasksOf(p).length}`:""}</button><button class="${tab==="plan"?"on":""}" data-act="tktab" data-v="plan">📋 처치표 만들기</button></div>
  ${tab==="do"?tkSubHtml(p):tkJumpHtml(p)}</div>
  <div style="display:grid;gap:8px">${guideHtml("tk")}${tab==="do"?tkDoHtml(p):tkPlanHtml(p)}</div>`;
@@ -3058,7 +3058,8 @@ function renderDash(){
 function qOrdBtn(p){const n=Object.values(Q.ords).filter(o=>o&&o.pid===p.id&&qActive(o)).length;return `<button class="hb${n?" on":""}" style="${n?"border-color:#c7cdf6;background:#eef0fd;color:#4655c9":""}" data-act="qord" data-id="${p.id}">🧪 오더${n?`<i>${n}</i>`:""}</button>`}
 function sexKo(x){x=String(x||"");if(!x)return"";const f=/female|암|♀|\bF\b|\bFS\b|\bSF\b/i.test(x),m=!f&&/male|수컷|♂|\bM\b|\bMN\b|\bMC\b|\bCM\b/i.test(x),n=/spay|neut|castr|중성|\b(FS|MN|MC|SF|CM)\b/i.test(x);return (f?"암컷":m?"수컷":esc(x))+(n?"(중성화)":(f||m)?"(미중성화)":"")}
 function sxw(p){const g=sexOf(p),sk=g.sx?(g.sx==="M"?"♂ 수컷":"♀ 암컷")+(g.neu?" · 중성화":""):"",a=[p.bw?esc(p.bw)+"kg":""].filter(Boolean);
- return ` <button type="button" class="sxb${sk?"":" add"}" data-act="sxpick" data-id="${p.id}">${sk||"+ 성별"}</button>`+(a.length?" · "+a.join(" · "):"")}
+ /* 체중: 자동 등록 때 빠지는 경우가 있어 카드에서 바로 넣고 고칠 수 있게 */
+ return ` <button type="button" class="sxb${sk?"":" add"}" data-act="sxpick" data-id="${p.id}">${sk||"+ 성별"}</button> <button type="button" class="sxb${p.bw?"":" add"}" data-act="bwpick" data-id="${p.id}" title="체중 고치기">${p.bw?esc(p.bw)+"kg":"+ 체중"}</button>`}
 function head(p,r){
  const lc=r!=="care"&&isCareP(p.id),b=(r==="care"||lc)?`<button type="button" class="badge catb ${cat(p)==="호텔"?"h":cat(p)==="외래"?"o":""}" data-act="catpick" data-id="${p.id}" title="외래·입원·호텔 바꾸기">${cat(p)}${cat(p)==="외래"?"":dayN(p)} ▾</button>`:"";
  const ln=r==="care"?lateN(p):0,an=(p.alerts||[]).length+(p.cpr?1:0),tn=r==="care"?tasksOf(p).length:0;
@@ -4026,6 +4027,13 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  tkmon:()=>tkOpen(id,"mon"),lpsel:()=>lpApply(d.v),
  sxpick:()=>{const p=find(S.room,id)||find("care",id);if(!p)return;const g=sexOf(p),cur=g.sx?(g.sx+(g.neu?"N":"")):"",L=[["M","♂ 수컷"],["MN","♂ 수컷 · 중성화"],["F","♀ 암컷"],["FN","♀ 암컷 · 중성화"]];const m=peSheet();S.wp={sx:1,id,room:S.room};
   $("#wpS").innerHTML=`<div class="row"><b style="flex:1;font-size:17px">${esc(p.name)} 성별</b></div><div class="pml">${L.map(([v,l])=>`<button type="button" class="pmi one${cur===v?" on":""}" data-act="sxset" data-v="${v}"><span class="ck">${cur===v?"●":""}</span><span>${l}</span></button>`).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="sxset" data-v="">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div>`;m.classList.add("open")},
+ bwpick:()=>{const p=find(S.room,id)||find("care",id);if(!p)return;const m=peSheet();S.wp={bw:1,id,room:S.room};
+  $("#wpS").innerHTML=`<div class="row"><b style="flex:1;font-size:17px">${esc(p.name)} 체중</b></div><div class="row" style="gap:6px;align-items:center"><input class="in" id="bwIn" inputmode="decimal" style="flex:1;height:44px;font-size:18px" placeholder="예: 4.2" value="${esc(p.bw||"")}"><b>kg</b></div><div class="meta">바꾸면 다음 약·수액 계산부터 새 체중으로 해요. 이미 걸린 처치 용량은 그대로예요.</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="pecx">닫기</button><button class="btn" style="flex:2" data-act="bwset">저장</button></div>`;m.classList.add("open");
+  setTimeout(()=>{const i=$("#bwIn");if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const b=document.querySelector("#wpS [data-act=bwset]");if(b)b.click()}}}},50)},
+ bwset:()=>{const W=S.wp;if(!W||!W.bw)return;const v=num(String(($("#bwIn")||{}).value||"").replace(",","."));if(!(v>0.04&&v<200)){toast("체중을 kg 숫자로 넣어 주세요 (예: 4.2)");return}
+  const p=find(W.room,W.id)||find("care",W.id);$("#wpM").classList.remove("open");S.wp=null;if(!p)return;const old=p.bw,nv=String(Math.round(v*100)/100);if(String(old||"")===nv)return;
+  p.bw=nv;if(S.rxBw)delete S.rxBw[p.id];if(isCareP(p.id)){const now=Date.now();p.logs=p.logs||[];p.logs.unshift({id:`l${now}`,time:hhmm(now),d:todayStr(),text:`체중 ${old?old+" → ":""}${nv}kg (${qMe()})`})}
+  render();if(S.tkId===p.id)tkRender();if(Q.view)qRender();save(isCareP(p.id)?"care":W.room);toast(`${p.name} 체중 ${nv}kg`)},
  sxset:()=>{const W=S.wp;if(!W||!W.sx)return;const p=find(W.room,W.id)||find("care",W.id);$("#wpM").classList.remove("open");S.wp=null;if(!p)return;p.sx=d.v?d.v[0]:"";p.neu=d.v.length===2;if(!d.v){delete p.sx;p.neu=false}render();save(isCareP(p.id)?"care":W.room)},
  scpick:(e,el)=>{const t=d.tag,P=t.split("|"),C=P[0]==="ch"?S.ch:(S.vt&&S.vt.cs[+P[1]]),g=P[P.length-1];if(!C)return;const v=C.c[g]===d.v?"":d.v;lwSet(t,v);document.querySelectorAll(`[data-act=scpick][data-tag="${t}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===v))},
  edusub:()=>{const p=find("checkup",id);if(!p)return;p.sub=true;render();save("checkup");setTimeout(()=>{const e=document.querySelector(".edur");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},80)},

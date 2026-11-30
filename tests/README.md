@@ -16,6 +16,8 @@
 | sid_t.py | SID·TID 반복 처치가 다음날·지난 날짜에도 처치표에 들어감, 현황판 용량 표시 |
 | board_t.py | 처치 현황판: 체중·성별(F/M/SF/CM)·품종, 입원·호텔 배경색, 입원·호텔 수 |
 | txsplit_t.py | 처치 현황판 입원·호텔 위아래 구역, 칸막이 끌기·기억, 늦은 환축 앞·끝난 환축 뒤 |
+| bw_t.py | 펼친 카드에서 체중 넣기·고치기, 기록 남김, 잘못된 값 막기 |
+| bw2_t.py | 처치표 카드·처치 태블릿 머리에서 체중 고치기 |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
