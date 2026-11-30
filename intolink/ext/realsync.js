@@ -47,7 +47,7 @@ async function runSync(why) {
   if (RS.busy) return { skip: '이미 도는 중' }; RS.busy = true;
   const done = [];
   try {
-    if (!(await rsGet('rsOn')) && why !== 'test') return { skip: '꺼짐' };
+    if (why !== 'test') return { skip: '꺼짐 (5.1부터 자동 반복 읽기 안 함 · 케어 노트 맞추기 버튼만 사용)' };
     const dv = await rsDevice();
     if (!dv.ok) { await rsSet('rsLast', { t: Date.now(), msg: `승인 대기 · 케어 노트 🔐 기기 관리에서 '${RS.NAME}' (코드 ${dv.code}) 승인 필요` }); return { wait: dv.code }; }
     // 케어 노트 ⚙ 설정의 연동 방식: 'LIS만'이면 인투링크를 읽지 않고 쉼 (휴대폰에서도 끄고 켤 수 있음)

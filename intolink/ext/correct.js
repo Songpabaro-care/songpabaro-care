@@ -63,39 +63,32 @@ async function ilRun(req) {
   const toDis = (c, why) => async () => { const x = { ...c, dischargedAt: nowDT(), dischargedTs: Date.now(), autoOut: why, syncOut: 'ilfix' }; await fb('PUT', P(`discharged_patients/${c.id}`), x); await fb('DELETE', P(`care_patients/${c.id}`)); };
   const trashDel = (c, why) => async () => { await fb('POST', P('trash'), { t: Date.now(), by: '인투링크 맞추기', kind: 'patient', label: `${c.name || '#' + digits(c.chartNo)} (${why})`.slice(0, 120), data: { room: 'care', p: c } }); await fb('DELETE', P(`care_patients/${c.id}`)); };
   const back = (x, cat) => async () => { const c = { ...x, category: cat, catBy: 'intolink', catAt: Date.now() }; ['dischargedAt', 'dischargedTs', 'autoOut', 'syncOut'].forEach(k => delete c[k]); await fb('PUT', P(`care_patients/${c.id}`), c); await fb('DELETE', P(`discharged_patients/${x.id}`)); };
-  const add = (it, cat) => async () => { const id = 'p-care-' + Date.now() + '-' + it.psno; await fb('PUT', P(`care_patients/${id}`), { id, name: it.pet || '#' + it.psno, room: cat === '외래' ? '' : it.room || '', chartNo: it.psno, species: /Feline/i.test(it.sp) ? 'cat' : 'dog', spUnk: !it.sp, breed: '', owner: '', dx: '', category: cat, adm: td, auto: 'ilfix' }); };
-  const seen = new Set(), inpSeen = new Set();
+  const add = (it, cat) => async () => { const now2 = (await fb('GET', P('care_patients'))) || {}; if (Object.values(now2).some(c => c && digits(c.chartNo) === it.psno)) throw new Error('그 사이 같은 번호 카드가 생겨서 만들지 않았어요'); const id = 'p-care-' + Date.now() + '-' + it.psno; await fb('PUT', P(`care_patients/${id}`), { id, name: it.pet || '#' + it.psno, room: cat === '외래' ? '' : it.room || '', chartNo: it.psno, species: /Feline/i.test(it.sp) ? 'cat' : 'dog', spUnk: !it.sp, breed: '', owner: '', dx: '', category: cat, adm: td, auto: 'ilfix' }); };
+  // 5.1: 번호가 맞는 카드는 '상태(외래·입원·호텔)'만 바꾸고, 케어 노트에 없는 번호는 새로 등록. 명단에 없다고 지우거나 퇴원시키지는 않음
+  // (진료대기 뒤쪽 페이지·예전 입원 환축은 번호를 못 찾을 수 있어서 '없음'을 믿지 않음)
+  res.mode = 'status';
+  let notIn = 0, newN = 0; const madeK = new Set();
   for (const it of d.items) {
-    const k = it.psno, c = cBy[k], x = dBy[k]; seen.add(k); if (it.kind !== '외래') inpSeen.add(k);
-    const recentByHand = x && x.syncOut !== 'ilfix' && x.syncOut !== 'intolink' && (x.dischargedTs || 0) > now - 12 * 3600000;
-    if (it.kind === '외래') {
-      if (it.hold) { if (c && (c.category || '외래') === '외래' && c.auto) A.push([`⏸ 보류(${it.hold}) → 퇴원 목록 · ${nm(c)}`, toDis(c, `보류(${it.hold})`)]); continue; }
-      if (c) continue;
+    const k = it.psno, c = cBy[k], x = dBy[k];
+    if (!k) continue;
+    if (!c) {
+      // 인투링크에 있고 케어 노트에 같은 번호 카드가 없으면 등록 (같은 번호가 있으면 중복이라 안 만듦)
+      if (madeK.has(k)) continue; madeK.add(k);
+      if (it.kind === '외래' && it.hold) continue;
+      const recentByHand = x && x.syncOut !== 'ilfix' && x.syncOut !== 'intolink' && (x.dischargedTs || 0) > now - 12 * 3600000;
       if (recentByHand) { res.lines.push(`✋ 그대로 둠 · ${it.pet} #${k} · 오늘 직접 퇴원시킨 카드`); continue; }
-      A.push([`✅ 새로 등록 · 외래 · ${it.pet} #${k}`, add(it, '외래')]);
-    } else {
-      if (c) {
-        if ((c.category || '외래') !== it.kind) { if (c.catBy === 'manual') res.lines.push(`✋ 그대로 둠 · ${nm(c)} · 직접 '${c.category || '외래'}'로 바꾼 카드 (인투링크는 ${it.kind})`);
-          else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: it.kind, catBy: 'intolink', catAt: Date.now() })]); }
-        continue; }
-      if (recentByHand) { res.lines.push(`✋ 그대로 둠 · ${it.pet} #${k} · 오늘 직접 퇴원시킨 카드`); continue; }
-      if (x) { A.push([`↩ 퇴원 목록에서 되돌림 · ${it.kind} · ${nm(x)}`, back(x, it.kind)]); continue; }
-      A.push([`✅ 새로 등록 · ${it.kind} · ${it.pet} #${k}`, add(it, it.kind)]);
+      if (x) A.push([`↩ 퇴원 목록에서 되돌림 · ${it.kind} · ${nm(x)}`, back(x, it.kind)]);
+      else A.push([`✅ 새로 등록 · ${it.kind} · ${it.pet} #${k}`, add(it, it.kind)]);
+      newN++; continue; }
+    if (it.kind === '외래') continue;
+    if ((c.category || '외래') !== it.kind) {
+      if (c.catBy === 'manual') res.lines.push(`✋ 그대로 둠 · ${nm(c)} · 직접 '${c.category || '외래'}'로 바꾼 카드 (인투링크는 ${it.kind})`);
+      else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: it.kind, catBy: 'intolink', catAt: Date.now() })]);
     }
   }
-  // 인투링크 명단에 없는 케어 노트 카드
-  const inpCards = cards.filter(c => (c.category || '외래') !== '외래').length;
-  const inpGuard = !d.nInp && inpCards >= 2;
-  if (inpGuard) res.lines.push(`⚠ 인투링크 입원·호텔이 0으로 보여서 입원·호텔 퇴원 처리는 하지 않았어요 (읽기 오류일 수 있음)`);
-  for (const c of cards) {
-    const k = digits(c.chartNo); if (!k) continue; if (seen.has(k)) continue;
-    const cat = c.category || '외래';
-    if (cat === '외래') {
-      if (!c.auto) { res.lines.push(`✋ 그대로 둠 · 직접 등록한 외래 · ${nm(c)}`); continue; }
-      if (!hasRec(c) && !hasOrd(c)) A.push([`🗑 정리 · 외래 · ${nm(c)} (명단에 없음 · 기록 없음 · 최근 지운 항목에 보관)`, trashDel(c, '인투링크 명단에 없음')]);
-      else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (명단에 없음 · 기록 있음)`, toDis(c, '인투링크 명단에 없음')]);
-    } else if (!inpGuard) A.push([`📤 퇴원 처리 · ${cat} · ${nm(c)} (인투링크 ${cat} 명단에 없음)`, toDis(c, `인투링크 ${cat} 명단에 없음`)]);
-  }
+  const seenK = new Set(d.items.map(it => it.psno));
+  cards.forEach(c => { const k = digits(c.chartNo); if (k && !seenK.has(k)) notIn++; });
+  if (notIn) res.lines.push(`ℹ 인투링크에서 번호를 못 찾은 카드 ${notIn}개는 그대로 뒀어요 (지우지 않음)`);
   const noNo = cards.filter(c => !digits(c.chartNo)).length;
   if (noNo) res.lines.push(`ℹ 동물번호가 없는 카드 ${noNo}개는 비교하지 못했어요`);
   if (res.apply) { const done = []; for (const [t, f] of A) { try { await f(); done.push(t); } catch (e) { done.push('⚠ 실패 · ' + t + ' · ' + e.message); } } res.lines = [...done, ...res.lines]; }
