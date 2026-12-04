@@ -995,7 +995,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 11/30 22:31</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/04 15:22</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2429,9 +2429,18 @@ Q.urgT={};setInterval(()=>{if(!OKD)return;const n=Date.now();Object.entries(Q.or
 /* 새 버전 알림 */
 const UPB=document.createElement("div");UPB.id="upBan";UPB.innerHTML='<span>🔄 새 버전이 올라왔어요 · F5(새로고침)를 누르면 적용돼요</span><button type="button">지금 새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';document.body.appendChild(UPB);
 UPB.querySelector("button").onclick=()=>location.reload();UPB.querySelector(".x").onclick=()=>{UPB.classList.remove("on");UP.snooze=Date.now()};
-const UP={base:null,snooze:0};
-async function upSig(){try{const h=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});if(h.ok){const e=h.headers.get("etag")||h.headers.get("last-modified");if(e)return e}}catch(x){}const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return null;const t=await r.text();let h=0;for(let i=0;i<t.length;i+=7)h=(h*31+t.charCodeAt(i))|0;return t.length+":"+h}
-async function upCheck(){if(!/^https?:/.test(location.protocol))return;try{const g=await upSig();if(!g)return;if(UP.base===null){UP.base=g;return}if(g!==UP.base&&Date.now()-UP.snooze>1800000)UPB.classList.add("on")}catch(e){}}
+const UP={base:null,snooze:0,ver:null};
+/* 새 버전 판단은 화면 맨 아래 "버전 …" 글자로만 함.
+   예전: 서버 표시값(ETag)이 바뀌거나, 잠깐 끊겼을 때 다른 방식 값이 섞여도 '새 버전'이 떴음 (실제 업데이트 없이 뜨던 원인).
+   지금: 표시값은 '바뀌었을 수 있다'는 신호로만 쓰고, 실제로 페이지를 받아 버전 글자가 다를 때만 알림. 연결이 안 되면 그냥 넘어감 */
+const upVer=t=>{const m=String(t||"").match(/<span id="appv">([^<]*)<\/span>/);return m?m[1].trim():null};
+async function upCheck(){if(!/^https?:/.test(location.protocol)||!navigator.onLine)return;try{
+  if(UP.ver===null){const el=document.getElementById("appv");UP.ver=el?el.textContent.trim():""}if(!UP.ver)return;
+  let e=null;try{const h=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});if(!h.ok)return;e=h.headers.get("etag")||h.headers.get("last-modified")}catch(x){return}
+  if(e&&UP.base===null){UP.base=e;return}if(e&&e===UP.base)return;
+  const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=upVer(await r.text());if(!v)return;
+  if(v===UP.ver){if(e)UP.base=e;return}/* 표시값만 바뀌고 내용은 같음 → 알림 없음 */
+  if(Date.now()-UP.snooze>1800000)UPB.classList.add("on")}catch(err){}}
 upCheck();setInterval(()=>{if(!document.hidden)upCheck()},300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)upCheck()});
 /* 연결 끊김 경고 */
 const NETB=document.createElement("div");NETB.id="netBan";NETB.innerHTML='<span>⚠ 실시간 연결이 끊겼어요 · 다시 연결하는 중… 새 채팅·오더가 안 보일 수 있어요</span><button type="button">새로고침</button>';document.body.appendChild(NETB);NETB.querySelector("button").onclick=()=>location.reload();
