@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/04 15:55</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/04 16:01</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2348,9 +2348,9 @@ const qSnd=k=>qls("snd_"+k)==="1",qSndPlay=k=>qSnd(k)&&!(!(Q.view&&!Q.temp)&&Dat
 let QAC=null;
 /* 검사 결과 음성 안내: "초코, 검사 결과가 나왔습니다." (띵-동 뒤에, 소리 켠 PC에서만) */
 function qSay(nm){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;nm=String(nm||"").trim();if(/^#|테스트|^$/.test(nm))nm="";
- const u=new SpeechSynthesisUtterance(`${nm?nm+", ":""}검사 결과가 나왔습니다.`);u.lang="ko-KR";u.rate=.95;u.pitch=1.35;u.volume=1;
+ const u=new SpeechSynthesisUtterance(`${nm?nm+", ":""}검사 결과가 나왔습니다.`);u.lang="ko-KR";u.rate=1;u.pitch=1;u.volume=1;/* 보통 사람 여성 목소리: 높낮이·속도 기본값 */
  /* 맑은 여자 목소리 우선: 엣지 SunHi(Natural) → 크롬 Google 한국의 → Heami·Yuna */
- const v=(speechSynthesis.getVoices()||[]).filter(x=>/^ko/i.test(x.lang)),pick=[/SunHi.*Natural|Natural.*SunHi/i,/Google/i,/SunHi/i,/Heami|Yuna|여성|Female/i];if(v.length)u.voice=pick.map(re=>v.find(x=>re.test(x.name))).find(Boolean)||v[0];
+ const v=(speechSynthesis.getVoices()||[]).filter(x=>/^ko/i.test(x.lang)),pick=[/SunHi.*Natural|Natural.*SunHi/i,/Google/i,/SunHi/i,/Heami|Yuna|여성|Female/i],fem=v.filter(x=>!/InJoon|Hyunsu|남성|Male/i.test(x.name));if(v.length)u.voice=pick.map(re=>fem.find(x=>re.test(x.name))).find(Boolean)||fem[0]||v[0];
  clearTimeout(qSay.t);qSay.t=setTimeout(()=>{try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},650)}catch(e){}}
 if(window.speechSynthesis)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function qBeep(kind){try{QAC=QAC||new(window.AudioContext||window.webkitAudioContext)();if(QAC.state==="suspended")QAC.resume();
