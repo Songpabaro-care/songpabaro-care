@@ -22,6 +22,7 @@
 | bw3_t.py | 처치 태블릿 체중 확인 띠, 체중 바꾸면 걸린 약 mL 다시 계산(체크 해제 시 그대로) |
 | who_t.py | 공용 기기: 환축의 같은 시간 처치가 다 끝나면 한 번 이름 묻기 (현황판·세트 체크) |
 | upd_t.py | 새 버전 알림: 서버 표시값만 바뀌거나 연결이 끊겨도 안 뜨고, 버전 글자가 바뀔 때만 뜸 |
+| ins_t.py | 계산: 레귤러 인슐린 CRI (개 2.2·고양이 1.1 U/kg, 혈당별 속도·덱스트로스) |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).

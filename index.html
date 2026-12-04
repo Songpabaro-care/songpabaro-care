@@ -995,7 +995,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/04 15:22</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/04 15:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3464,6 +3464,24 @@ function kcl(n,bw,k,bg){
  const go=`👉 실전: ${F[1]} ${bag} mL 백에 KCl(2 mEq/mL) ${(add*bag/1000/2).toFixed(1)} mL 넣고 섞어서 → 시간당 ${rate.toFixed(1)} mL${rate<mt?" (칼륨 최대 속도 때문에 유지 속도보다 느리게)":" (유지 속도)"}${F[2]?`\n   · ${F[1]}에 원래 칼륨 ${F[2]} mEq/L가 들어 있어 그만큼 빼고 넣었어요 (목표 ${c} mEq/L)`:""}\n   · 이 속도면 칼륨이 시간당 ${(rate*c/1000).toFixed(2)} mEq 들어가요 (이 체중 최대 ${mx.toFixed(1)} mEq/h)\n   · 백에 "KCl ${c} mEq/L" 라벨 붙이기 · 흔들어 섞기 (KCl은 가라앉음)\n`;
  return h+go+`• 저칼륨혈증 단계별 첨가 농도: ${c} mEq/L\n• 수액 1 L당 KCl ${c} mEq (2 mEq/mL KCl ${(c/2).toFixed(1)} mL)\n• 수액 500 mL당 KCl ${(c/2).toFixed(0)} mEq (${(c/4).toFixed(2)} mL)\n• 최대 칼륨 투여 속도: 0.5 mEq/kg/h = ${mx.toFixed(1)} mEq/h\n• 이 농도에서 수액 최대 속도: ${(mx/c*1000).toFixed(0)} mL/h 이하\n• 기존 수액(LRS 등)의 칼륨(약 4~5 mEq/L)도 총량에 포함해 계산\n• KCl은 반드시 희석해 투여, 볼루스 금지\n• 저마그네슘혈증이 있으면 교정이 안 되므로 Mg 확인\n• 신부전·요폐색·핍뇨 환자는 주의\n• 4~6시간 후 K+ 재측정`}
 
+/* ---- 레귤러 인슐린 CRI (DKA) · MSD 수의학 매뉴얼 표 기준
+   레귤러 인슐린 개 2.2 U/kg · 고양이 1.1 U/kg 을 0.9% NaCl 250 mL에 섞고, 혈당(1~2시간마다)에 따라 속도·덱스트로스 조절 ---- */
+const INS_T=[[350,10,0,"> 350"],[250,7,0,"250~350"],[150,5,2.5,"150~250"],[100,"3~5",5,"100~150"]];
+function insCri(n,sp,bw,bg,bag){const u=(sp==="cat"?1.1:2.2)*bw,c=u/250,ul=x=>(x*c).toFixed(2),ukg=x=>(x*c/bw).toFixed(3),dx=p=>(bag*p/100/0.5).toFixed(0);
+ const h=`[레귤러 인슐린 CRI (DKA)]\n• 환자: ${n} (${bw} kg, ${sp==="cat"?"고양이 1.1 U/kg":"강아지 2.2 U/kg"})${bg?` · 혈당 ${bg} mg/dL`:""}\n`;
+ let now="";if(bg){if(bg<=100)now=`👉 지금 혈당 ${bg}: 인슐린 CRI 중단 · 수액에 5% 덱스트로스 계속 (${bag} mL 백에 50% 덱스트로스 ${dx(5)} mL)\n`;
+  else{const r=INS_T.find(x=>bg>x[0]);now=`👉 지금 혈당 ${bg}: 인슐린 수액 시간당 ${r[1]} mL${typeof r[1]==="number"?` (인슐린 ${ul(r[1])} U/h · ${ukg(r[1])} U/kg/h)`:""} · 유지 수액 덱스트로스 ${r[2]?r[2]+"% ("+bag+" mL 백에 50% 덱스트로스 "+dx(r[2])+" mL)":"없음"}\n`}}
+ return h+now+`👉 만들기: 0.9% 생리식염수 250 mL에 레귤러 인슐린 ${u.toFixed(1)} U (U-100이면 ${(u/100).toFixed(2)} mL) 넣고 섞기 → ${c.toFixed(3)} U/mL
+• 인슐린 수액은 유지·결핍 수액과 따로 펌프로 연결 (같은 정맥 라인에 Y자로 연결 가능)
+• 연결 전 인슐린 수액 약 50 mL를 라인으로 흘려 버리기 (인슐린이 튜브에 붙어 처음 농도가 낮음)
+• 혈당별 인슐린 수액 속도 · 유지 수액 덱스트로스:
+${INS_T.map(x=>`   - 혈당 ${x[3]} mg/dL → 시간당 ${x[1]} mL${typeof x[1]==="number"?` (${ul(x[1])} U/h)`:""} · 덱스트로스 ${x[2]?x[2]+"%":"없음"}`).join("\n")}
+   - 혈당 ≤ 100 mg/dL → 인슐린 CRI 중단 · 5% 덱스트로스 계속
+• 덱스트로스 섞기 (${bag} mL 백, 50% 덱스트로스): 2.5% → ${dx(2.5)} mL · 5% → ${dx(5)} mL
+• 혈당 1~2시간마다 측정 · 시간당 50~100 mg/dL 넘게 떨어지지 않게 (뇌부종 예방)
+• 인슐린을 시작하면 칼륨·인이 떨어지므로 전해질 함께 확인 (칼륨은 '칼륨 교정' 계산기 사용)
+• 심한 탈수면 수액으로 먼저 교정한 뒤 인슐린 시작 고려
+• 기준: MSD 수의학 매뉴얼 '개·고양이 DKA 레귤러 인슐린 CRI' 표`}
 function lvd(n,bw,d){const v=d/Math.pow(bw,.294),lim=1.7*Math.pow(bw,.294);
  return `[LVIDDN 계산]\n• 환자: ${n} (${bw} kg)\n• LVIDd ${d} cm\n• LVIDDN = LVIDd ÷ BW^0.294 = ${v.toFixed(2)}\n• 기준 1.7: ${v>1.7?"> 1.7 (좌심실 확장, 기준 초과)":"< 1.7 (정상)"}\n• 이 체중에서 LVIDDN 1.7에 해당하는 LVIDd: ${lim.toFixed(2)} cm`}
 function txf(n,sp,bw,cur,tgt,prod){
@@ -3813,6 +3831,9 @@ const CALCS=[
   L.push(["Multivitamins + Trace",fm(vit*2),"ml"]);
   if(ct-it>it/6.7)L.push("⚠ Error: My clinic 총량이 ideal 대비 너무 큽니다");else L.push(["총량",fm(ct),"ml/day",1],["추가할 생리식염수",fm(Math.max(0,it-ct)),"ml",1]);
   const hr=it/24;L.push("## 속도",["수액 속도",fm(hr),"ml/hr",1]);return L}},
+{k:"ins",t:"레귤러 인슐린 CRI",title:"레귤러 인슐린 CRI (DKA)",
+ form:()=>cin("in_bg","지금 혈당 (선택)","","mg/dL")+cbagSel()+`<div class="meta">레귤러 인슐린 ${csp()==="cat"?"고양이 1.1":"강아지 2.2"} U/kg을 0.9% NaCl 250 mL에 섞고 혈당에 따라 속도 조절 · 혈당을 넣으면 지금 속도를 알려줘요</div>`,
+ res:()=>{const bw=cbw();if(!bw)return NB;return txtL(insCri(cpName(),csp()==="cat"?"cat":"dog",bw,cn("in_bg")>0?cn("in_bg"):0,cbag()))}},
 {k:"nut",t:"RER·DER",title:"RER/DER",
  form:()=>`<div class="g2">${cin("nu_k","사료 에너지","","kcal/kg")}${cin("nu_f","DER factor","","배수")}</div><div class="meta">RER = 체중 × 30 + 70 · DER = RER × factor</div><details class="cdet" open><summary>DER factor 입력 예시</summary>${csp()==="cat"?`<div class="cnote"><b>고양이</b> · 중성화 성묘 1.2 · 비중성화 성묘 1.4 · 비만 경향 1.0 · 체중 감량 0.8 · 성장기 2.5</div>`:`<div class="cnote"><b>개</b> · 중성화 성견 1.6 · 비중성화 성견 1.8 · 비만 경향 1.4 · 체중 감량 1.0 · 성장기(4개월 이후) 2.0 · 어린 강아지(4개월 미만) 3.0 · 활동량 많은 개 2~5</div>`}
 <div class="cnote"><b>입원·회복기 환자</b> · 보통 RER ×1.0~1.5 (질병 계수) · 급여량을 천천히 올리며 확인</div>
@@ -3821,7 +3842,7 @@ const CALCS=[
 /* 수액 백: 실전은 주로 500 mL, 가끔 100 mL */
 const cbag=()=>cn("bag",500)||500,cbagSel=()=>`<div class="f"><label>수액 백</label><div class="chips">${[500,100].map(v=>`<button type="button" class="chip${cbag()===v?" sel":""}" data-act="cset" data-k="bag" data-v="${v}">${v} mL</button>`).join("")}</div></div>`;
 /* 계산기 묶음: 쓰는 상황별로 */
-const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix"]],["🩸 수혈",["tx","trans"]]];
+const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix","ins"]],["🩸 수혈",["tx","trans"]]];
 function calcView(){const cw=S.cw,cs=(S.p.care||[]).concat((S.p.lab_fluid||[]).filter(p=>!isCareP(p.id))),cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];
  return `<div class="card ccard"><div class="soapk" style="color:var(--lab)">공통 입력 · 모든 계산기가 같이 씁니다</div>
  <div class="f"><label>환축 선택 (선택사항)</label><select class="in" data-cw="pid"><option value="">직접 입력</option>${cs.map(p=>`<option value="${p.id}" ${cw.pid===p.id?"selected":""}>${esc(p.name)} · ${esc(pno(p))}</option>`).join("")}</select></div>
