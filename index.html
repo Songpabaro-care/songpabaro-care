@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/04 16:01</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 00:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1427,6 +1427,8 @@ async function devState(){
  let hasAdm=true;if(!adm){const x=await g("admins").catch(()=>null);hasAdm=!!(x&&!x.__denied&&Object.keys(x).length)||!!(x&&x.__denied)}
  return {ok:!!(dev&&dev.ok===true),adm,hasAdm,dev:dev&&!dev.__denied?dev:null}}
 const devPatch=o=>fetch(`${DBH}/devices/${AU.uid}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
+/* 원장님이 기기 관리에서 바꾼 🩺 수의사·👥 공용 지정을 새로고침 없이 2분 안에 반영 */
+setInterval(async()=>{try{if(document.hidden||!AU||!AU.uid||!S.devName)return;const r=await fetch(`${DBH}/devices/${AU.uid}.json`);if(!r.ok)return;const d=await r.json();if(!d)return;S.vet=d.vet===true;const sh=typeof d.shared==="boolean"?d.shared:null;if(sh!==S.devShared){S.devShared=sh;S.who=null;try{qsRender()}catch(e){}}}catch(e){}},120000);
 
 /* ---- Firebase Realtime Database Sync ---- */
 const base=()=>(S.db||DB0).trim().replace(/\/+$/,"");
@@ -1751,16 +1753,20 @@ function morph(a,b){if(a.nodeType!==b.nodeType||a.nodeName!==b.nodeName){a.repla
 function boxPatch(b,html){const tmp=document.createElement("div");tmp.innerHTML=html;const ac=[...b.childNodes],bc=[...tmp.childNodes];bc.forEach((n,i)=>{if(ac[i])morph(ac[i],n);else b.appendChild(n)});for(let i=bc.length;i<ac.length;i++)ac[i].remove()}
 function fxRefresh(){const p=find("care",S.tkId),b=$("#fxBox");if(!p||!b)return;const a=document.activeElement,sel=a&&a.classList&&a.classList.contains("nm")?(a.id?"#"+a.id:`.${[...a.classList].find(c=>/^fx[acm]$/.test(c))}[data-k="${a.dataset.k||""}"]${a.dataset.f?`[data-f="${a.dataset.f}"]`:""}`):null,pos=a&&a.selectionStart;
  boxPatch(b,fxHtml(p));if(sel){const n=b.querySelector(sel);if(n&&n!==document.activeElement){n.focus();try{n.setSelectionRange(pos,pos)}catch(e){}}}}
+function fxNames(x,f){const cf=x.cf,ads=x.add.filter(a=>a.on);
+ const fl=`${cf.types[f.t]||cf.types[0]} ${x.bag}mL ${x.mlh}mL/h`+(ads.length?" + "+ads.map(a=>`${a.n} ${a.u==="mL/L"?a.amt+"mL":a.ml+"mL"}(${a.per}${a.u})`).join(", "):"");
+ const cs=x.cri.filter(c=>c.on).map(c=>`${c.n} CRI ${c.mlh}mL/h (${c.r}${c.u} · ${c.dil}mg/mL${c.bagMode?` · 수액백 ${c.V}mL에 원액 ${c.stock}mL 섞음`:c.stock!=null?` · ${c.V}mL=원액 ${c.stock}+희석 ${c.dl}`:""})`),cm=x.cri.filter(c=>c.on).map(c=>c.mlh);
+ if(f.mix&&x.mix){cs.push(`도부+니트로 ${x.mix.Q}mL/h (도부 ${x.mix.ra}·니트로 ${x.mix.rb}mcg/kg/min · ${x.mix.V}mL=도부 ${x.mix.sa}+니트로 ${x.mix.sb}+희석 ${x.mix.dl}mL)`);cm.push(x.mix.Q)}
+ return {fl,cs,cm,bagMode:x.cri.some(c=>c.on&&c.bagMode),mix:!!(f.mix&&x.mix)}}
 function fxGo(p){const x=fxCalc(p),f=S.fx,cf=x.cf;if(!x.bw){toast("체중을 먼저 넣어 주세요");return}if(!x.mlh){toast("속도를 골라 주세요");return}
  const ads=x.add.filter(a=>a.on),bad=ads.find(a=>a.ml==null);if(bad){toast(`${bad.n} 원액 농도를 ⚙ 기본값에서 넣어 주세요`);return}
  if(x.kr>.5&&!confirm(`K 주입 속도가 ${x.kr} mEq/kg/h로 0.5를 넘어요. 그래도 걸까요?`))return;
- const fl=`${cf.types[f.t]||cf.types[0]} ${x.bag}mL ${x.mlh}mL/h`+(ads.length?" + "+ads.map(a=>`${a.n} ${a.u==="mL/L"?a.amt+"mL":a.ml+"mL"}(${a.per}${a.u})`).join(", "):"");
- const cs=x.cri.filter(c=>c.on).map(c=>`${c.n} CRI ${c.mlh}mL/h (${c.r}${c.u} · ${c.dil}mg/mL${c.bagMode?` · 수액백 ${c.V}mL에 원액 ${c.stock}mL 섞음`:c.stock!=null?` · ${c.V}mL=원액 ${c.stock}+희석 ${c.dl}`:""})`);
- if(f.mix&&x.mix)cs.push(`도부+니트로 ${x.mix.Q}mL/h (도부 ${x.mix.ra}·니트로 ${x.mix.rb}mcg/kg/min · ${x.mix.V}mL=도부 ${x.mix.sa}+니트로 ${x.mix.sb}+희석 ${x.mix.dl}mL)`);
+ const {fl,cs}=fxNames(x,f);
  const all=["💧 "+fl,...cs.map(c=>"🧪 "+c)];
  if(!cf.ok&&!confirm(`아직 확인 전인 기본값이에요. 맞나요?\n\n체중 ${x.bw}kg\n${all.join("\n")}`))return;
  const at=($("#tAt")||{}).value||hhmm(Date.now()),[h,m]=at.split(":").map(Number),dd=new Date();dd.setHours(h,m,0,0);
- tAddOne(p,"💧 수액 확인 · "+fl,4,dd.getTime());p.tasks[p.tasks.length-1].fl={bag:x.bag,mlh:+x.mlh,st:dd.getTime(),left:x.bag};cs.forEach(c=>tAddOne(p,"🧪 CRI 확인 · "+c,4,dd.getTime()));
+ const gid=`g${Date.now().toString(36)}`,snap=JSON.parse(JSON.stringify({f,cf}));
+ tAddOne(p,"💧 수액 확인 · "+fl,4,dd.getTime());Object.assign(p.tasks[p.tasks.length-1],{fl:{bag:x.bag,mlh:+x.mlh,st:dd.getTime(),left:x.bag},fxg:gid,fxp:snap});cs.forEach((c,i)=>{tAddOne(p,"🧪 CRI 확인 · "+c,4,dd.getTime());Object.assign(p.tasks[p.tasks.length-1],{fxg:gid,fxi:i})});
  const now=Date.now();p.logs=p.logs||[];p.logs.unshift({id:`l${now}`,time:hhmm(now),d:todayStr(),text:`수액 처방 (체중 ${x.bw}kg) · ${all.map(t=>t.replace(/^[💧🧪] /u,"")).join(" / ")}`});
  if(!p.bw)p.bw=String(x.bw);save("care");render();tkRender();toast(`💧 수액${cs.length?` + CRI ${cs.length}개`:""}를 처치로 걸고 기록에 남겼어요`)}
 document.addEventListener("input",e=>{const t=e.target;if(!t.closest||!t.closest("#fxBox"))return;const f=S.fx;
@@ -1860,10 +1866,18 @@ function rxCalc(x,bw){const d=num(x.d),c=num(x.c);if(!(bw>0)||!(d>0)||!(c>0))ret
 /* 체중이 바뀌면 걸린 약(mg/kg로 건 약) mL를 새 체중으로 다시 계산 · 직접 입력한 처치·수액은 그대로 */
 /* 처치 태블릿: 처치 전에 체중 확인 띠 (체중이 없으면 빨간색) */
 function bwChk(p){const at=p.bwAt?` <small>${fxWhen(p.bwAt)} 수정</small>`:"";return p.bw?`<div class="bwchk"><span>⚖ 처치 전에 체중 확인 · <b>${esc(p.bw)}kg</b> <button type="button" class="btn-xs bwdf" data-act="bwpick" data-id="${p.id}">체중 다름</button>${at}</span></div>`:`<div class="bwchk no"><span>⚖ 체중이 없어요 · 체중을 넣은 뒤 처치하세요</span><button type="button" class="btn-xs" data-act="bwpick" data-id="${p.id}">+ 체중 넣기</button></div>`}
+/* 체중이 바뀌면: 걸 때 고른 수액 설정 그대로 새 체중으로 수액 속도·CRI 속도 다시 계산
+   (mL/kg/h로 건 수액만 속도가 바뀜 · mL/h 직접 입력은 그대로 · 수액백에 섞은 CRI는 이미 섞었으니 자동으로 안 바꿈) */
+function fxReweigh(p,bw){const out=[],T=(p.tasks||[]).filter(t=>t&&!t.off),S0=S.fx,F0=ST.fluids,B0=S.rxBw[p.id];
+ for(const ft of T.filter(t=>t.fxp&&t.fxg)){let r;try{S.fx=JSON.parse(JSON.stringify(ft.fxp.f));ST.fluids={v:ft.fxp.cf,got:true};S.rxBw[p.id]=String(bw);const x=fxCalc(p);r={x,n:fxNames(x,S.fx)}}catch(e){r=null}finally{S.fx=S0;ST.fluids=F0;if(B0==null)delete S.rxBw[p.id];else S.rxBw[p.id]=B0}
+  if(!r||!r.x.mlh||r.n.bagMode)continue;const nm="💧 수액 확인 · "+r.n.fl;if(nm!==ft.name)out.push({t:ft,old:ft.name,nm,a:(ft.fl?ft.fl.mlh:"")+"mL/h",b:r.x.mlh+"mL/h",fl:+r.x.mlh});
+  T.filter(t=>t.fxg===ft.fxg&&t.fxi!=null).forEach(ct=>{const c=r.n.cs[ct.fxi];if(!c)return;const nm2="🧪 CRI 확인 · "+c;if(nm2!==ct.name){const m=String(ct.name).match(/([\d.]+)mL\/h/);out.push({t:ct,old:ct.name,nm:nm2,a:(m?m[1]:"?")+"mL/h",b:r.n.cm[ct.fxi]+"mL/h"})}})}
+ return out}
+const fxOld=p=>(p.tasks||[]).filter(t=>t&&!t.off&&/^💧 수액 확인|^🧪 CRI 확인/.test(t.name||"")&&!t.fxg).length;
 function rxReweigh(p,bw){const L=[];(p.tasks||[]).forEach(t=>{if(!t||t.off||!t.rx)return;const r=rxCalc(t.rx,bw);if(!r)return;const nm=rxName(t.rx,r);if(nm!==t.name)L.push({t,old:t.name,nm,a:txDose(t.name).ml,b:txDose(nm).ml})});return L}
 function bwPrev(){const W=S.wp;if(!W||!W.bw)return;const box=$("#bwPv");if(!box)return;const p=find(W.room,W.id)||find("care",W.id);const v=num(String(($("#bwIn")||{}).value||"").replace(",","."));
- const L=p&&v>0.04&&v<200&&String(Math.round(v*100)/100)!==String(p.bw||"")?rxReweigh(p,v):[];
- box.innerHTML=L.length?`<label class="bwrx"><input type="checkbox" id="bwRx" checked> 걸린 약 <b>${L.length}개</b> 용량도 새 체중으로 바꾸기</label><div class="meta">${L.map(x=>`${esc(noRt(txShort(x.old)))} ${esc(x.a)} → <b>${esc(x.b)}</b>`).join("<br>")}</div><div class="meta">이미 한 기록은 그대로 두고 다음 처치부터 바뀌어요. 직접 입력한 처치·수액 속도는 그대로예요.</div>`:""}
+ const ch=p&&v>0.04&&v<200&&String(Math.round(v*100)/100)!==String(p.bw||""),L=ch?[...rxReweigh(p,v),...fxReweigh(p,v)]:[],old=ch?fxOld(p):0;
+ box.innerHTML=(L.length?`<label class="bwrx"><input type="checkbox" id="bwRx" checked> 걸린 약·수액 <b>${L.length}개</b> 용량·속도도 새 체중으로 바꾸기</label><div class="meta">${L.map(x=>`${esc(noRt(txShort(x.old)).replace(/^💧 수액 확인 · |^🧪 CRI 확인 · /,"").slice(0,24))} ${esc(x.a)} → <b>${esc(x.b)}</b>`).join("<br>")}</div><div class="meta">이미 한 기록은 그대로 두고 다음 처치부터 바뀌어요. 직접 입력한 처치, mL/h로 직접 정한 수액, 수액백에 섞은 CRI는 그대로예요. 속도가 바뀐 수액·CRI는 펌프 속도도 바꿔 주세요.</div>`:"")+(old?`<div class="meta" style="color:#b54708">⚠ 이번 업데이트 전에 건 수액·CRI ${old}개는 자동으로 못 바꿔요 · 필요하면 다시 걸어 주세요</div>`:"")}
 function rxName(x,r){return x.f==="CRI"?`${x.n} CRI ${r.mlh}mL/h (${x.d}mg/kg/일 · 하루 ${r.ml}mL)`:`${x.n} ${x.r||"IV"} ${r.ml}mL (${x.d}mg/kg ${x.f}${num(x.i)?` · ${x.i}분 주입 · ${Math.round(r.ml/(num(x.i)/60)*10)/10}mL/h`:""})`}
 const RX_GRP=[["항생제",/세파졸린|아목시|세포탁심|메트로니다|암피|엔로|세프트|마르보|클린다|독시|겐타/],["진통·소염",/트라마돌|멜록시|부토르|부프레|로베나|카프로|펜타닐|케토프/],["위장·구토",/파모티|메토클로|세레니아|마로피|온단|판토|오메프|에소메|수크랄/],["스테로이드",/덱사|PDS|프레드|메틸프레드/]];
 const rxGrp=x=>x.g||(RX_GRP.find(([g,re])=>re.test(x.n))||["기타"])[0];
@@ -2370,7 +2384,8 @@ const qMe=()=>S.devName||"이름 없는 기기";
 /* 💊 약물 설정은 관리자 기기 + 관리자가 🩺 수의사로 지정한 기기에서 고칠 수 있음 */
 const canRx=()=>!!(S.adm||S.vet);
 /* ---- 👤 공용 기기: 처치·기록할 때마다 누가 했는지 이름 고르기 (1분 안에 연달아 누를 때만 같은 이름으로 이어감) ---- */
-const isShared=()=>qls("shared")==="1",WHO_TTL=60000;
+/* 공용 기기: 원장님이 🔐 기기 관리에서 지정한 값이 우선 · 지정 전이면 이 기기 ⚙ 설정값 */
+const isShared=()=>S.devShared===true||S.devShared===false?S.devShared:qls("shared")==="1",WHO_TTL=60000;
 const whoOk=()=>!isShared()||(S.who&&Date.now()-S.who.t<WHO_TTL);
 function whoBy(){const d=S.devName||"이름 없는 기기";if(isShared()&&S.who){S.who.t=Date.now();return `${S.who.n}(${d})`}return d}
 const staffList=()=>{const v=ST.staff&&ST.staff.v;return v&&Array.isArray(v.list)?v.list:[]};
@@ -2800,7 +2815,7 @@ function qsRender(){const cur=qls("screen")||"auto",dk=document.documentElement.
  <div class="meta">화면 위에 작은 채팅창이 떠요. 위쪽 띠를 끌어서 옮기고, 📌를 누르면 인투벳 같은 다른 프로그램 위에도 항상 떠 있어요 (PC 크롬·엣지).</div>  <div class="meta">🏥를 누르면 인투벳 창이 앞으로 와요. PC마다 설치 파일을 한 번 받아서 더블클릭해 주세요. 같은 파일로 자리 기능도 깔려요: 📌 채팅창이 순정 채팅처럼 오른쪽 아래에 붙어 있다가, 전화 수신 창이 뜨면 그 위로 올라가고 닫히면 내려와요 (📍로 끄면 겹칠 때만 비켜 가요).</div>
  <div class="meta">검사실·영상실 화면에서는 그 부서 오더에만 소리가 나요. 소리는 페이지를 연 뒤 화면을 한 번 눌러야 나기 시작해요.</div>
  <div class="otitle">👤 공용 기기 <span class="meta" style="font-weight:500">· 이 기기에서만</span></div>
- <div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg${isShared()?" on":""}" data-act="qshared">여럿이 쓰는 기기 (기록할 때 이름 고르기) ${isShared()?"켬":"끔"}</button></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px">${S.devShared===true||S.devShared===false?`<button class="qtg${isShared()?" on":""}" disabled title="원장님이 🔐 기기 관리에서 정함">여럿이 쓰는 기기 ${isShared()?"켬":"끔"} · 원장님 지정</button>`:`<button class="qtg${isShared()?" on":""}" data-act="qshared">여럿이 쓰는 기기 (기록할 때 이름 고르기) ${isShared()?"켬":"끔"}</button>`}</div>
  <div class="meta">처치실 PC·처치 태블릿처럼 여럿이 쓰는 기기에서 켜요. 환축의 그 시간 처치가 다 끝나면 누가 했는지 한 번 골라요. 메모·수액 백 교체·마취 기록은 기록할 때 골라요.</div>
  ${instHtml()}<div class="otitle">기타</div><div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg" data-act="tropen">🗑 최근 지운 항목</button><button class="qtg" id="themeBtn" data-act="theme">화면: ${THEME_L[themeMode()]}</button><button class="qtg" data-act="shareweb">🔗 링크 공유</button></div>
  <details class="admsec"${S.adm?" open":""}><summary><b>🔐 병원 관리</b><span>${S.adm?"관리자 기기 · 바꾸면 병원 전체에 적용":"관리자 기기에서만 바꿀 수 있어요 · 보기만"}</span></summary>
@@ -4093,10 +4108,10 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   setTimeout(()=>{const i=$("#bwIn");bwPrev();if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const b=document.querySelector("#wpS [data-act=bwset]");if(b)b.click()}}}},50)},
  bwset:()=>{const W=S.wp;if(!W||!W.bw)return;const v=num(String(($("#bwIn")||{}).value||"").replace(",","."));if(!(v>0.04&&v<200)){toast("체중을 kg 숫자로 넣어 주세요 (예: 4.2)");return}
   const p=find(W.room,W.id)||find("care",W.id);$("#wpM").classList.remove("open");S.wp=null;if(!p)return;const old=p.bw,nv=String(Math.round(v*100)/100);if(String(old||"")===nv)return;
-  const rx=!!(($("#bwRx")||{}).checked),L=rx?rxReweigh(p,+nv):[];
+  const rx=!!(($("#bwRx")||{}).checked),L=rx?[...rxReweigh(p,+nv),...fxReweigh(p,+nv)]:[];
   p.bw=nv;p.bwAt=Date.now();if(S.rxBw)delete S.rxBw[p.id];if(isCareP(p.id)){const now=Date.now();p.logs=p.logs||[];p.logs.unshift({id:`l${now}`,time:hhmm(now),d:todayStr(),text:`체중 ${old?old+" → ":""}${nv}kg (${qMe()})`});
-   L.forEach((x,i)=>{x.t.name=x.nm;p.logs.unshift({id:`l${now+i+1}`,time:hhmm(now),d:todayStr(),text:`체중 변경으로 용량 수정: ${x.old} → ${x.nm} · ${whoBy()}`})})}
-  render();if(S.tkId===p.id)tkRender();if(Q.view)qRender();save(isCareP(p.id)?"care":W.room);toast(`${p.name} 체중 ${nv}kg${L.length?` · 약 ${L.length}개 용량 바꿈`:""}`)},
+   L.forEach((x,i)=>{x.t.name=x.nm;if(x.fl!=null&&x.t.fl)x.t.fl.mlh=x.fl;p.logs.unshift({id:`l${now+i+1}`,time:hhmm(now),d:todayStr(),text:`체중 변경으로 용량 수정: ${x.old} → ${x.nm} · ${whoBy()}`})})}
+  render();if(S.tkId===p.id)tkRender();if(Q.view)qRender();save(isCareP(p.id)?"care":W.room);toast(`${p.name} 체중 ${nv}kg${L.length?` · 약·수액 ${L.length}개 바꿈 · 펌프 속도 확인`:""}`)},
  sxset:()=>{const W=S.wp;if(!W||!W.sx)return;const p=find(W.room,W.id)||find("care",W.id);$("#wpM").classList.remove("open");S.wp=null;if(!p)return;p.sx=d.v?d.v[0]:"";p.neu=d.v.length===2;if(!d.v){delete p.sx;p.neu=false}render();save(isCareP(p.id)?"care":W.room)},
  scpick:(e,el)=>{const t=d.tag,P=t.split("|"),C=P[0]==="ch"?S.ch:(S.vt&&S.vt.cs[+P[1]]),g=P[P.length-1];if(!C)return;const v=C.c[g]===d.v?"":d.v;lwSet(t,v);document.querySelectorAll(`[data-act=scpick][data-tag="${t}"]`).forEach(b=>b.classList.toggle("on",b.dataset.v===v))},
  edusub:()=>{const p=find("checkup",id);if(!p)return;p.sub=true;render();save("checkup");setTimeout(()=>{const e=document.querySelector(".edur");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},80)},
@@ -4160,6 +4175,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  devopen:()=>{$("#dv").classList.add("open");devLoad()},devclose:()=>$("#dv").classList.remove("open"),
  devok:async()=>{{b.disabled=true;b.textContent=d.v==="1"?"승인 중…":"해제 중…"}try{const r=await fetch(`${DBH}/devices/${d.u}/ok.json`,{method:"PUT",body:d.v==="1"?"true":"false"});if(!r.ok)throw 0;toast(d.v==="1"?"승인했어요 · 그 기기에서 5초 안에 열려요":"승인을 해제했어요")}catch(x){toast("저장하지 못했어요. 다시 눌러 주세요")}devLoad()},
  devadm:async()=>{if(d.v==="1"&&!confirm("이 기기를 관리자로 지정할까요? 관리자는 다른 기기를 승인·해제할 수 있어요."))return;if(d.v!=="1"&&d.u===AU.uid){toast("내 기기의 관리자 권한은 여기서 해제할 수 없어요");return}await fetch(`${DBH}/admins/${d.u}.json`,{method:d.v==="1"?"PUT":"DELETE",body:d.v==="1"?"true":undefined});devLoad()},
+ devshr:async()=>{if(!S.adm)return;const on=d.v==="1";try{const r=await fetch(`${DBH}/devices/${d.u}/shared.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:on?"true":"false"});if(!r.ok)throw 0;toast(on?"공용 기기로 지정했어요 · 처치가 끝나면 누가 했는지 물어요 (2분 안에 반영)":"공용을 해제했어요 · 그 기기 이름으로 기록돼요")}catch(x){toast("저장하지 못했어요 · Firebase 규칙에 shared 항목이 필요해요")}devLoad()},
  devvet:async()=>{if(!S.adm)return;const on=d.v==="1";try{const r=await fetch(`${DBH}/devices/${d.u}/vet.json`,{method:on?"PUT":"DELETE",body:on?"true":undefined});if(!r.ok)throw 0;toast(on?"수의사 기기로 지정했어요 · 그 기기에서 앱을 다시 열면 💊 약물 설정을 고칠 수 있어요":"수의사 지정을 해제했어요")}catch(x){toast("저장하지 못했어요. 다시 눌러 주세요")}devLoad()},
  devdel:async()=>{if(d.u===AU.uid){toast("지금 쓰는 기기는 삭제할 수 없어요");return}if(!confirm("이 기기를 목록에서 삭제할까요? 다시 쓰려면 새로 승인받아야 해요."))return;await fetch(`${DBH}/admins/${d.u}.json`,{method:"DELETE"});await fetch(`${DBH}/devices/${d.u}.json`,{method:"DELETE"});devLoad()},
  gatereq:async()=>{const n=$("#gName").value.trim();if(!n){toast("기기 이름을 입력해 주세요");return}try{const r=await devPatch({name:n.slice(0,30),t:Date.now()});if(!r.ok)throw 0;toast("승인 요청을 보냈어요");startGate()}catch(e){toast("요청하지 못했어요. 인터넷을 확인해 주세요")}},
@@ -4236,7 +4252,7 @@ async function startGate(){
  try{st=await devState()}catch(e){
   if(localStorage.getItem("sbok")==="1"){openApp(false);return}
   $("#gateBody").innerHTML=`<div style="font-size:44px">📡</div><h2 style="margin:0">연결할 수 없어요</h2><div class="meta">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
- if(st.ok){S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});openApp(true);return}
+ if(st.ok){S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});openApp(true);return}
  OKD=false;stopAll();clearCache();try{localStorage.removeItem("sbok")}catch(e){}
  $("#gateBody").innerHTML=gateView(st);$("#gate").classList.add("open");
  if(st.dev&&st.dev.name)GPOLL=setInterval(()=>{if(!document.hidden)startGate()},5000)}
@@ -4252,10 +4268,10 @@ async function devLoad(){const box=$("#dvList");box.innerHTML='<div class="meta"
   /* 분류: 승인 대기 → 사람(개인 폰) → 병원 기기(접어 둠) → 자동 연동 프로그램(접어 둠) */
   const kind=([u,v])=>{const n=String(v.name||"");if(!v.ok)return"wait";if(/차트 읽기|LIS|연동|인투링크|자동/i.test(n))return"bot";if(/폰|phone|아이폰|갤럭시/i.test(n)&&!/공용|처치/.test(n))return"me";if(/PC|진료실|접수|서버|검사|영상|X-?ray|모니터|태블릿|처치|컴퓨터|DESKTOP|노트북|공용|채팅|데스크/i.test(n))return"hos";return"me"};
   const G={wait:[],me:[],hos:[],bot:[]};arr.forEach(e=>G[kind(e)].push(e));const row=([u,v])=>{const seen=v.t?new Date(v.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"}):"-",me=u===AU.uid,adm=as[u]===true;
-   return `<div class="dvrow"><div><b>${esc(v.name||"(이름 없음)")}</b>${me?" <span class='meta'>· 지금 이 기기</span>":""}${adm?" <span class='meta'>· 관리자</span>":""}${v.vet===true?" <span class='meta'>· 🩺 수의사</span>":""}</div>
+   return `<div class="dvrow"><div><b>${esc(v.name||"(이름 없음)")}</b>${me?" <span class='meta'>· 지금 이 기기</span>":""}${adm?" <span class='meta'>· 관리자</span>":""}${v.vet===true?" <span class='meta'>· 🩺 수의사</span>":""}${v.shared===true?" <span class='meta'>· 👥 공용</span>":""}</div>
    <div class="meta">코드 <b>${devCode(u)}</b> · 마지막 접속 ${seen} · <span class="st ${v.ok?"ok":"no"}">${v.ok?"승인됨":"승인 대기"}</span></div>
    <div class="row" style="gap:6px;flex-wrap:wrap">${v.ok?(me?"":`<button class="btn gh" data-act="devok" data-u="${esc(u)}" data-v="0">승인 해제</button>`):`<button class="btn" data-act="devok" data-u="${esc(u)}" data-v="1">승인</button>`}
-   <button class="btn gh" data-act="devren" data-u="${esc(u)}" data-n="${esc(v.name||"")}">이름 바꾸기</button>${v.ok&&!adm?`<button class="btn gh" data-act="devvet" data-u="${esc(u)}" data-v="${v.vet===true?0:1}">${v.vet===true?"🩺 수의사 해제":"🩺 수의사로 지정"}</button>`:""}${me?"":`<button class="btn gh" data-act="devadm" data-u="${esc(u)}" data-v="${adm?0:1}">${adm?"관리자 해제":"관리자로 지정"}</button><button class="btn gh" data-act="devdel" data-u="${esc(u)}">삭제</button>`}</div></div>`};
+   <button class="btn gh" data-act="devren" data-u="${esc(u)}" data-n="${esc(v.name||"")}">이름 바꾸기</button>${v.ok?`<button class="btn gh" data-act="devshr" data-u="${esc(u)}" data-v="${v.shared===true?0:1}">${v.shared===true?"👥 공용 해제":"👥 공용 기기로 지정"}</button>`:""}${v.ok&&!adm?`<button class="btn gh" data-act="devvet" data-u="${esc(u)}" data-v="${v.vet===true?0:1}">${v.vet===true?"🩺 수의사 해제":"🩺 수의사로 지정"}</button>`:""}${me?"":`<button class="btn gh" data-act="devadm" data-u="${esc(u)}" data-v="${adm?0:1}">${adm?"관리자 해제":"관리자로 지정"}</button><button class="btn gh" data-act="devdel" data-u="${esc(u)}">삭제</button>`}</div></div>`};
   const grp=(k,t,open)=>G[k].length?`<details class="dvg"${open||S.dvOpen&&S.dvOpen[k]?" open":""} data-dvg="${k}"><summary>${t} <b>${G[k].length}</b></summary>${G[k].map(row).join("")}</details>`:"";
   box.innerHTML=grp("wait","⏳ 승인 대기",true)+grp("me","👤 사람 · 개인 폰",true)+grp("hos","🏥 병원 기기 (PC·태블릿·모니터)",false)+grp("bot","🔌 자동 연동 프로그램 (차트 읽기·LIS)",false)}
  catch(e){box.innerHTML=e&&e.name==="AbortError"?'<div class="meta">응답이 늦어요. 이 앱이 열린 다른 탭을 닫고 새로고침을 눌러 주세요.</div>':'<div class="meta">불러오지 못했어요 (관리자 기기에서만 볼 수 있어요)</div>'}}
