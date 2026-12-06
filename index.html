@@ -1028,7 +1028,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 22:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 22:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4141,10 +4141,24 @@ const ocrBtn=`<label class="btn sky" style="display:grid;place-items:center;curs
 const BGDH=[["0","없음"],["5","~5%"],["7","6~8%"],["10","9~10%"],["12","11% 이상"]];
 const BGF=[["shock","쇼크·관류 저하"],["vom","구토"],["dia","설사"],["ckd","신장질환·다뇨"],["olig","핍뇨·무뇨"],["uo","요로 폐색"],["dka","당뇨·DKA"],["heart","심장질환"],["alb","저알부민"],["liver","간부전"],["neuro","두개내·경련"],["resp","호흡곤란"]];
 const bgF=()=>new Set(String(S.cv.bg_f||"").split(",").filter(Boolean));
+/* 입원 중 이전 가스·전해질 결과 대비 변화 (72시간 안 · 보수적 참고만, 추천 자체는 바꾸지 않음) */
+function bgTrend(){const p=S.cw.pid&&(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===S.cw.pid);if(!p)return[];const no=ckKey(p);if(!no)return[];
+ const cut=Date.now()-72*36e5,pts=[];labHist(no).filter(x=>x.t>=cut).forEach(x=>{const o={t:x.t};Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>LABK[a].test(String(n).trim()));const z=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!isNaN(z)&&!(q in o))o[q]=z});if(Object.keys(o).length>1)pts.push(o)});
+ const ser=k=>pts.filter(o=>k in o).sort((a,b)=>b.t-a.t),pair=k=>{const s=ser(k);if(s.length<2)return null;const a=s[0],b=s.find(x=>a.t-x.t>=30*6e4);return b?{now:a[k],pre:b[k],h:(a.t-b.t)/36e5,t0:b.t,t1:a.t}:null};
+ const L=[],ar=(a,b)=>a>b?"↑":a<b?"↓":"→",row=(lab,x,d,u)=>L.push([lab,`${fm(x.pre,d)} → ${fm(x.now,d)} ${ar(x.now,x.pre)}`,`${u?u+" · ":""}${fm(x.h,1)}시간`]);
+ const na=pair("na"),k=pair("k"),hc=pair("hco3"),ph=pair("ph"),lac=pair("lac");if(!(na||k||hc||ph||lac))return[];
+ L.push("## 0. 이전 검사 대비 (참고 · 추천은 아래 최신 값 기준)");
+ if(na){row("Na",na,1,"mEq/L");const r=(na.now-na.pre)/na.h;if(Math.abs(r)>0.5)L.push(["⚠ Na 변화 속도",`${fm(Math.abs(r),2)} mEq/L/h`,"0.5 넘음 → 수액 Na·속도 조정 고려, 2~4시간 뒤 재측정",1]);else L.push(["Na 변화 속도",`${fm(Math.abs(r),2)} mEq/L/h`,"0.5 이하 · 안전 범위"])}
+ if(k){row("K",k,1,"mEq/L");if(k.now<k.pre&&k.now<3.5)L.push("K가 계속 내려감 → 보충 중이면 농도·최대 속도(0.5 mEq/kg/h) 확인, 바꾸기 전 재측정 권장");else if(k.now>k.pre&&k.now>5)L.push("K가 올라감 → KCl 보충 줄이거나 멈추는 것 고려 · 소변량 확인")}
+ if(ph)row("pH",ph,2,"");if(hc)row("HCO3",hc,1,"mEq/L");
+ const hb=hc?hc.now-hc.pre:0,pb=ph?ph.now-ph.pre:0,low=(hc&&hc.now<18)||(ph&&ph.now<7.3);
+ if(low&&(hb>0.5||pb>0.02))L.push("산증이 좋아지는 중 → 지금 치료 유지, 중탄산은 보류");else if(low&&(hb<-0.5||pb<-0.02))L.push("산증이 나빠지는 중 → 관류·원인 다시 평가 · 중탄산은 기준(pH 7.1·HCO3 12 미만, 관류 회복 뒤)일 때만");
+ if(lac){row("Lactate",lac,1,"mmol/L");const c=(lac.pre-lac.now)/lac.pre;if(lac.pre>2.5&&c>=0.1)L.push(`Lactate ${fm(c*100,0)}% 감소 → 관류 회복 중 · 추가 볼루스는 신중히`);else if(lac.pre>2.5||lac.now>2.5)L.push("Lactate가 안 떨어짐 → 혈압·CRT·체온 다시 보고, 볼루스는 반응 확인하며 소량씩")}
+ return L}
 function bgFluid(){const bw=cbw();if(!bw)return NB;const sp=csp(),cat=sp==="cat",R=BGAR[sp],f=bgF(),has=k=>f.has(k);
  const ph=cn("bg_ph"),pc=cn("bg_pc"),hc=cn("bc_h"),na=cn("na_m"),k=cn("kc_k"),cl=cn("bg_cl"),lac=cn("bg_lac"),glu=cn("bg_glu"),dh=+cvv("bg_dh","0")||0;
  if(!(ph>0||hc>0||na>0||k>0||dh>0||f.size))return null;
- const L=[],flag=(x,[lo,hi])=>x>0?(x<lo?"↓":x>hi?"↑":""):"",mid=a=>(a[0]+a[1])/2;
+ const L=bgTrend(),flag=(x,[lo,hi])=>x>0?(x<lo?"↓":x>hi?"↑":""):"",mid=a=>(a[0]+a[1])/2;
  /* 1) 산염기 */
  L.push("## 1. 산염기 판정");let acid="";const metA=hc>0&&hc<R.HCO3[0],metB=hc>0&&hc>R.HCO3[1],resA=pc>0&&pc>R.pCO2[1],resB=pc>0&&pc<R.pCO2[0];
  const rows=[["pH",ph,R.pH,""],["pCO2",pc,R.pCO2,"mmHg"],["HCO3",hc,R.HCO3,"mEq/L"]].filter(r=>r[1]>0);rows.forEach(([n,v,r,u])=>L.push([n,(fm(v,2)+" "+flag(v,r)).trim(),`${u?u+" ":""}(${cat?"고양이":"개"} ${r[0]}~${r[1]})`]));
