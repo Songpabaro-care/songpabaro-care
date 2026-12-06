@@ -4,7 +4,8 @@
 $ErrorActionPreference = 'Stop'
 $D = Split-Path -Parent $MyInvocation.MyCommand.Path
 $res = @{ v = 1; t = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); rows = @(); pet = ''; nums = @(); err = '' }
-try { $pv = Get-Clipboard -Raw -ErrorAction SilentlyContinue; if ($pv -and $pv.Length -lt 5000 -and -not $pv.StartsWith('SBPLAN:')) { $res.prev = $pv } } catch {}
+$idm = $false
+try { $pv = Get-Clipboard -Raw -ErrorAction SilentlyContinue; if ($pv -and $pv.StartsWith('SBMODE:id')) { $idm = $true } elseif ($pv -and $pv.Length -lt 5000 -and -not $pv.StartsWith('SBPLAN:')) { $res.prev = $pv } } catch {}
 try {
   Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
   Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
@@ -48,6 +49,8 @@ public static class SbPl {
     if ($i -le 120 -and $n -match '^\s*\d{2,7}\s*$' -and $res.nums.Count -lt 12) { $res.nums += $n.Trim() }
     if ($n -match 'Plan') { try { $r = $e.Current.BoundingRectangle; if (-not $r.IsEmpty -and $r.Width -gt 200 -and $r.Height -gt 60) { $prs += $r } } catch {} }
   }
+  # 🧾 차트 번호만 (케어 노트 채팅창 버튼): 창의 글자 값으로 읽은 번호·이름만 넘기고 OCR은 안 함
+  if ($idm) { $res.id = 1; throw 'IDONLY' }
   if (-not $prs.Count) { throw 'noplan' }
   $full = [SbPl]::Cap($h)
   # Plan 칸 중 인투벳 창 안에 실제로 보이는 부분이 가장 큰 것 · 창 밖으로 나간 부분은 잘라냄 (예전: 창 밖 좌표로 잘라서 '메모리 부족' 오류)
