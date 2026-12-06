@@ -77,6 +77,7 @@ details summary{cursor:pointer;color:var(--sub);font-size:13px}
 
   <div class="card" id="gcard" style="display:none">
     <h2>④ 변화 그래프 <small style="color:var(--sub);font-weight:400">(2회 이상 검사한 항목 · 최대 6개)</small></h2>
+    <div class="row" style="margin-bottom:6px"><button id="arch" style="flex:0">📈 이전 기록 불러오기</button><span class="msg" id="archst" style="margin:0">서버 PC 보관소에서 최근 1년 기록을 가져와요</span></div>
     <div class="chips" id="gsel"></div>
     <div class="msg">범위를 벗어났던 항목이 먼저 골라져요. 눌러서 넣고 빼세요.</div>
   </div>
@@ -206,11 +207,13 @@ async function loadNames(nos){
   }
 }
 const numOf=v=>{const m=String(v).match(/^([<>]?)(-?\d+(?:\.\d+)?)/);return m?+m[2]:NaN};
-let LAST_SIG="",GSEL_USER=false;
+let LAST_SIG="",GSEL_USER=false;const EXTRA={};
+/* 지금 수치 + 서버 PC 보관소에서 불러온 이전 기록을 합침 (같은 기계·같은 시각은 하나로) */
+function histOf(no){const m=new Map();[...(HIST[no]||[]),...(EXTRA[no]||[])].forEach(x=>{const k=x.uk+"@"+x.t;if(!m.has(k))m.set(k,x)});return [...m.values()].sort((a,b)=>b.t-a.t)}
 const rowKey=r=>r.it?r.it.k:r.n;
 /* 수치 → 표(가장 최근 검사한 날의 항목별 최신값)·그래프(회차별) */
 function buildFrom(no){
-  const h=HIST[no]||[];const t=h.length?h[0].t:0;
+  const h=histOf(no);const t=h.length?h[0].t:0;
   $("dt").value=dstr(t?new Date(t):new Date());
   const day=t?new Date(t).toDateString():"";
   ROWS=[];const seen=new Set();
@@ -241,7 +244,7 @@ function pick(no){
 window.sbRefresh=()=>{
   if(!BRIDGE||!CUR)return false;let d;try{d=BRIDGE(CUR)}catch(e){return false}if(!d)return false;
   if(d.all)HIST=d.all;if(d.hist)HIST[CUR]=d.hist;if(d.names)Object.entries(d.names).forEach(([k,v])=>{if(!PETS[k])PETS[k]=v});listHtml();
-  const sig=JSON.stringify((HIST[CUR]||[]).map(x=>x.uk+"@"+x.t));if(sig===LAST_SIG)return false;
+  const sig=JSON.stringify(histOf(CUR).map(x=>x.uk+"@"+x.t));if(sig===LAST_SIG)return false;
   const old={};ROWS.forEach(r=>{old[rowKey(r)]=r});const manual=ROWS.filter(r=>r.manual);
   buildFrom(CUR);
   ROWS.forEach(r=>{const o=old[rowKey(r)];if(o){r.on=o.on;if(o.edited){r.v=o.v;r.edited=true}}});
@@ -251,6 +254,33 @@ window.sbRefresh=()=>{
   renderTable();autoComment();renderGraphSel();draw();
   toast("새 결과가 들어와 반영했어요 · 다시 확인해 주세요");return true;
 };
+/* ===== 📈 서버 PC 보관소에서 이전 기록 불러오기: 요청(rooms/방/labreq/번호) → 보관소가 labx/방/번호에 올림 → 이 기기만 한 번 받고 지움 ===== */
+let ARCH=false;
+async function archLoad(){
+  if(!CUR||ARCH)return;const no=CUR;ARCH=true;const b=$("arch"),st=$("archst");b.disabled=true;
+  const R=`${DB}/rooms/${encodeURIComponent(ROOM)}/labreq/${encodeURIComponent(no)}.json`,X=`${DB}/labx/${encodeURIComponent(ROOM)}/${encodeURIComponent(no)}.json`;
+  const q=async(u,o)=>fetch(u+`?auth=${encodeURIComponent(await tok())}`,o);
+  try{
+    st.textContent="서버 PC에 요청하는 중…";
+    try{await q(X,{method:"DELETE"})}catch(e){}
+    const r=await q(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"결과지"})});
+    if(!r.ok)throw new Error("req"+r.status);
+    let got=null;
+    for(let i=0;i<20&&!got;i++){await new Promise(z=>setTimeout(z,2000));st.textContent=`서버 PC 응답 기다리는 중… ${(i+1)*2}초`;
+      const g=await q(X,{});if(g.status===401||g.status===403)throw new Error("rule");if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
+    if(!got){try{await q(R,{method:"DELETE"})}catch(e){}st.textContent="서버 PC 보관소가 응답하지 않아요 (꺼져 있거나 아직 설치 전)";return}
+    try{await q(X,{method:"DELETE"})}catch(e){}
+    const add=Object.entries(got.h||{}).map(([k,x])=>x&&typeof x.t==="number"&&x.items?{uk:String(k).split("@")[0],t:x.t,u:x.u||"",items:x.items}:null).filter(Boolean);
+    if(CUR!==no)return;
+    EXTRA[no]=add;
+    if(!add.length){st.textContent="보관된 이전 기록이 없어요";return}
+    const old={};ROWS.forEach(r=>{old[rowKey(r)]=r});const manual=ROWS.filter(r=>r.manual);
+    buildFrom(no);ROWS.forEach(r=>{const o=old[rowKey(r)];if(o){r.on=o.on;if(o.edited){r.v=o.v;r.edited=true}}});manual.forEach(r=>{if(!ROWS.some(x=>rowKey(x)===rowKey(r)))ROWS.push(r)});
+    if(!GSEL_USER)GSEL=null;renderTable();autoComment();renderGraphSel();draw();toast(`이전 기록 ${add.length}회를 불러왔어요`);
+  }catch(e){st.textContent=e.message==="rule"?"Firebase 규칙에 labx 칸 허용이 필요해요 (원장님께 문의)":/noauth|auth/.test(e.message)?"승인된 기기에서만 불러올 수 있어요":"불러오지 못했어요: "+e.message}
+  finally{ARCH=false;b.disabled=false}
+}
+$("arch").onclick=archLoad;
 /* ===== 변화 그래프 고르기: 범위 밖 항목 먼저, 없으면 주요 항목 · 최대 6개 ===== */
 const GKEY=["CRE","BUN","SDMA","ALT","ALP","GLU","HCT","WBC","PLT","ALB","K","Na","CRP"];
 function graphDefault(){const sp=$("sp").value,ks=Object.keys(SERIES);
@@ -258,9 +288,11 @@ function graphDefault(){const sp=$("sp").value,ks=Object.keys(SERIES);
   const rest=GKEY.filter(k=>ks.includes(k)&&!abn.includes(k));
   return [...abn.sort((a,b)=>GKEY.indexOf(a)-GKEY.indexOf(b)),...rest].slice(0,4)}
 function renderGraphSel(){
+  $("archst").textContent=EXTRA[CUR]?`이전 기록 ${EXTRA[CUR].length}회를 합쳤어요`:"서버 PC 보관소에서 최근 1년 기록을 가져와요";
   const ks=Object.keys(SERIES).sort((a,b)=>(GKEY.indexOf(a)+99*(GKEY.indexOf(a)<0))-(GKEY.indexOf(b)+99*(GKEY.indexOf(b)<0)));
   if(GSEL===null)GSEL=graphDefault();
-  $("gcard").style.display=ks.length?"":"none";
+  $("gcard").style.display=CUR?"":"none";
+  if(!ks.length){$("gsel").innerHTML='<span class="msg">2회 이상 검사한 항목이 없어요</span>';return}
   $("gsel").innerHTML=ks.map(k=>`<span class="chip" data-g="${k}" style="${GSEL.includes(k)?"background:var(--brand);color:#fff;border-color:var(--brand)":""}">${esc(k)} <small>${SERIES[k].length}회</small></span>`).join("");
 }
 /* ================= 판정 ================= */
@@ -347,7 +379,7 @@ const COL={brand:"#2f7d5b",brand2:"#e8f3ed",ink:"#1f2a24",sub:"#6b776f",line:"#e
 function lines(ctx,txt,maxW){const out=[];String(txt||"").split("\n").forEach(par=>{let cur="";for(const ch of par){if(ctx.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function chart(ctx,x,y,w,h,k,sp){
-  const it=BYK[k],a=SERIES[k],[lo,hi]=rangeOf(it,sp),f=(s,wt=400)=>ctx.font=`${wt} ${s}px ${FONT}`;
+  const it=BYK[k],a=SERIES[k].slice(-24),[lo,hi]=rangeOf(it,sp),f=(s,wt=400)=>ctx.font=`${wt} ${s}px ${FONT}`;
   ctx.fillStyle="#fafbfa";rr(ctx,x,y,w,h,18);ctx.fill();
   f(22,700);ctx.fillStyle=COL.ink;ctx.fillText(it.ko,x+18,y+34);
   const last=a[a.length-1],st=(hi!=null&&last.v>hi)?"H":(lo!=null&&last.v<lo)?"L":"N";
@@ -360,7 +392,7 @@ function chart(ctx,x,y,w,h,k,sp){
   ctx.strokeStyle="#7aa893";ctx.lineWidth=3;ctx.beginPath();a.forEach((p,i)=>{i?ctx.lineTo(Xp(i),Y(p.v)):ctx.moveTo(Xp(i),Y(p.v))});ctx.stroke();
   const step=Math.max(1,Math.ceil(a.length/6));
   a.forEach((p,i)=>{const s=(hi!=null&&p.v>hi)?COL.hi:(lo!=null&&p.v<lo)?COL.lo:COL.ok;ctx.beginPath();ctx.arc(Xp(i),Y(p.v),7,0,7);ctx.fillStyle=s;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
-    if(i%step===0||i===a.length-1){const d=new Date(p.t),lab=`${d.getMonth()+1}/${d.getDate()}`;f(15);ctx.fillStyle=COL.sub;const tw=ctx.measureText(lab).width;ctx.fillText(lab,Math.min(x+w-tw-6,Math.max(x+6,Xp(i)-tw/2)),y+h-22);
+    if(i%step===0||i===a.length-1){const d=new Date(p.t),lab=(a[a.length-1].t-a[0].t>300*864e5?`${String(d.getFullYear()).slice(2)}.`:"")+`${d.getMonth()+1}/${d.getDate()}`;f(15);ctx.fillStyle=COL.sub;const tw=ctx.measureText(lab).width;ctx.fillText(lab,Math.min(x+w-tw-6,Math.max(x+6,Xp(i)-tw/2)),y+h-22);
       f(15,700);ctx.fillStyle=s;const vs=String(p.v),vw=ctx.measureText(vs).width;ctx.fillText(vs,Math.min(x+w-vw-6,Math.max(x+6,Xp(i)-vw/2)),Y(p.v)-12)}});
 }
 function layout(){
