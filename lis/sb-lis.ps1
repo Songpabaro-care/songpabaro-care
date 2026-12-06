@@ -382,6 +382,7 @@ function UnitKey([string]$u) {
   if ($u -match 'Smart') { return 'ISMART' }
   if ($u -match 'AniKo') { return 'ANIKO' }
   if ($u -match 'fluidlab|anvajo') { return 'URINE' }
+  if ($u -match 'V\s*-?\s*200|KOIN|SAA') { return 'SAA' }
   return $null
 }
 
@@ -422,7 +423,7 @@ function PetName([string]$id) {
   }
   return $null
 }
-$UN = @{ NX700 = 'NX700 혈청화학'; BC2800 = 'BC-2800 CBC'; AU10V = 'AU10V 면역'; ISMART = 'i-Smart 전해질·가스'; ANIKO = 'AniKo 키트'; URINE = 'fluidlab 요검사' }
+$UN = @{ NX700 = 'NX700 혈청화학'; BC2800 = 'BC-2800 CBC'; AU10V = 'AU10V 면역'; ISMART = 'i-Smart 전해질·가스'; ANIKO = 'AniKo 키트'; URINE = 'fluidlab 요검사'; SAA = 'V200·KOIN SAA' }
 # LIS 목록에서 "기계 · 날짜 · 시간 · ID[번호]" 줄 찾기
 function Get-Names($w) {
   $l = New-Object System.Collections.Generic.List[string]
@@ -531,7 +532,11 @@ function Lab-Flush([string]$p) {
   if (-not $x -or -not $x.id -or $x.items.Count -eq 0) { return }
   $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
   $uk = UnitKey $x.u; if (-not $uk) { $uk = 'ETC' }
+  # 어느 기계로 와도 SAA·fSAA 수치가 있으면 SAA 칸으로 (V200·KOIN)
+  $saaHit = @($x.items.Keys | Where-Object { $_ -match '^(v-?)?f?SAA$' }).Count -gt 0
+  if ($uk -eq 'ETC' -and $saaHit) { $uk = 'SAA' }
   try { Fb 'Put' "rooms/$ROOM/labv/$(NoKey $x.id)/$uk" $(if ($x.dil -and $x.dil.Count) { @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items; dil = $x.dil } } else { @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items } }) | Out-Null; Log "🧪 수치 $($x.items.Count)개 저장 · $uk #$($x.id)" } catch { Log "수치 저장 실패: $($_.Exception.Message)" }
+  if ($saaHit) { try { Handle 'SAA' $x.id } catch {} }   # SAA 오더 도착 표시 (3분 안 같은 번호는 한 번만)
 }
 function Lab-Prune {
   try {
@@ -551,7 +556,7 @@ function Lab-Tick { foreach ($p in @($script:LPEND.Keys)) { if (((Get-Date) - $s
 function Parse-LogText([string]$p, [string]$txt) {
   $out = @()
   foreach ($line in ($txt -split "`r?`n")) {
-    if ($line -match '\]\s*\[(?<u>(FDC|BC-|TTAni|[iI]-Smart)[^\]]*)\]\s*$') { $script:LUNIT[$p] = $Matches['u'].Trim(); continue }
+    if ($line -match '\]\s*\[(?<u>(FDC|BC-|TTAni|[iI]-Smart|V\s*-?\s*200|KOIN)[^\]]*)\]\s*$') { $script:LUNIT[$p] = $Matches['u'].Trim(); continue }
     $m = [regex]::Match($line, '\]\s*\[\s*(?<h>(?:[0-9A-Fa-f]{2}\s+)+[0-9A-Fa-f]{2})\s*\]')
     if ($m.Success) {
       $bytes = [byte[]]($m.Groups['h'].Value.Trim() -split '\s+' | ForEach-Object { [Convert]::ToByte($_, 16) })

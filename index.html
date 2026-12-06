@@ -1027,7 +1027,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 21:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 21:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1407,7 +1407,7 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
 {t:"Lab",n:"Lab (key values)",h:"주요 혈액 수치만 · 평가 제안에 쓰여요",r:[
  nm("crea","CREA",p=>p.species==="cat"?"cat 0.8~1.8":"dog 0.4~1.4"),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("bun","BUN",p=>p.species==="cat"?"cat 17.6~32.8":"dog 9.2~29.2"),
  nm("alt","ALT",p=>p.species==="cat"?"cat 22~84":"dog 17~78"),nm("alp","ALP",p=>p.species==="cat"?"cat 38~165":"dog 47~254"),
- nm("glu","GLU",p=>p.species==="cat"?"cat 71~148":"dog 75~128"),nm("t4","T4",p=>p.species==="cat"?"cat 0.6~3.7":"dog 1.3~2.9")]},
+ nm("glu","GLU",p=>p.species==="cat"?"cat 71~148":"dog 75~128"),nm("t4","T4",p=>p.species==="cat"?"cat 0.6~3.7":"dog 1.3~2.9"),nm("saa","SAA","fSAA µg/mL · 고양이 염증")]},
 {t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}},
 /* 강아지 만성 장질환 활성도 (CCECAI, Allenspach 2007) · 기본값 없음 → 고른 항목만 차트에 들어감 */
 {t:"CCECAI",n:"CCECAI",sp:"dog",h:"강아지 만성 장질환 활성도 · 고른 항목만 차트에 들어가요 · 합계 자동",r:[
@@ -2371,7 +2371,7 @@ const QTESTS={
  "혈액":[["CBC","혈구 검사"],["응고검사","PT · aPTT"],["CRP","vc-CRP (강아지)"],["혈액형"],["혈당 곡선","1~2시간마다 · 그래프"]],
  "전해질·혈액가스":[["전해질","Na · K · Cl"],["혈액가스","pH · pCO2 · HCO3 · BE"]],
  "호르몬":[["T4"],["TSH"],["코르티솔"],["ACTH 자극검사","pre·post · 코르티솔 0 · 1시간 (2회)"],["ACTH post","post만 · 코르티솔 1시간 (1회)"],["LDDST","코르티솔 0 · 4 · 8시간 (3회)"]],
- "특수 검사":[["SDMA"],["proBNP"],["췌장염 키트","cPL · fPL"]],
+ "특수 검사":[["SDMA"],["proBNP"],["SAA","fSAA · V200/KOIN"],["췌장염 키트","cPL · fPL"]],
  "전염병 키트 🐶":[["파보","CPV Ag"],["코로나","CCV Ag"],["파보·코로나","CPV/CCV 콤보"],["디스템퍼","CDV Ag"],["심장사상충","HW Ag"],["4Dx","HW · 라임 · 에를리키아 · 아나플라즈마"],["지아디아","Giardia Ag"],["인플루엔자","CIV Ag"]],
  "전염병 키트 🐱":[["FeLV/FIV","FeLV Ag · FIV Ab"],["범백","FPV Ag"],["FCoV","FCoV Ab"],["고양이 심장사상충","FHW Ag"]],
  "기타":[["혈압"],["심전도"],["안압"],["피부·귀 도말"],["FNA 세포검사"]]};
@@ -2382,7 +2382,7 @@ const PANELS=[["기본 6종 🐶",["ALT","ALP","BUN","CRE","ALB","GLU"],"묶음"
  ["간 4종",["ALT","AST","ALP","GGT"],"간","4종"],["간 5종",["ALT","AST","ALP","GGT","TBIL"],"간","5종"],["간 5종+NH3",["ALT","AST","ALP","GGT","TBIL","NH3"],"간","5종+NH3"],
  ["신장 4종",["BUN","CRE","IP","Ca"],"신장","4종"],["신장 4종+UA",["BUN","CRE","IP","Ca","UA"],"신장","4종+UA"]];
 PANELS.forEach(([n,a])=>{QSUB[n]=a.join(" · ")+""});
-const URINE={"소변":["요스틱","요비중(USG)","요침사(현미경)","요분석기(기계)","UPC","요배양·감수성"],"분변":["분변 직접도말","분변 부유법","분변 키트"]},UCOL=["방광천자","자연뇨","카테터"];
+const URINE={"소변":["요스틱","요비중(USG)","요침사(현미경)","요분석기(기계)","UPC","요배양·감수성","결석 성분 분석","결석 성분 분석(정량)"],"분변":["분변 직접도말","분변 부유법","분변 키트"]},UCOL=["방광천자","자연뇨","카테터"];
 PANELS.push(["요검사 종합",["요스틱","요비중(USG)","요분석기(기계)"],"소변"]);QSUB["요검사 종합"]="요스틱 · 요비중(USG) · 요분석기(기계)";
 const CHEMALL=[...Object.values(CHEM).flat(),...Object.values(URINE).flat()];
 function qEditNote(){const o=Q.ords[Q.edit];if(!o)return"";const lk=Object.entries(qParts(o)).filter(([,x])=>x&&x.s!=="new").map(([d])=>QDN[d]);return `<div class="meta" style="margin:-2px 0 8px">대기 중인 파트 항목은 눌러서 넣고 뺄 수 있어요.${lk.length?` <b style="color:#b26a00">${lk.join("·")} 파트는 이미 접수돼 그대로 두고, 그 파트에 새로 고른 항목은 새 오더로 가요.</b>`:""}</div>`}
@@ -2542,8 +2542,8 @@ async function tabWake(on){try{if(on){if(navigator.wakeLock&&!S.wl)S.wl=await na
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("tkdock")){S.wl=null;tabWake(true)}});
 function scrOpen(mode,temp){setTimeout(fcShow,0);Q.view=mode;tabDock(mode==="tab");Q.temp=!!temp;$("#scr").classList.add("open");document.body.classList.add("scron");if(mode==="chat")qls("chatSeen",String(Date.now()));qBadge();qRender()}
 function scrClose(){setTimeout(fcShow,0);if(Q.view==="tab")tabDock(false);Q.view=null;$("#scr").classList.remove("open");document.body.classList.remove("scron");qBadge()}
-const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo",URINE:"요검사기"};
-function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";if(t==="요분석기(기계)")return"URINE";return null}
+const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo",URINE:"요검사기",SAA:"V200·KOIN"};
+function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";if(t==="요분석기(기계)")return"URINE";if(t==="SAA")return"SAA";return null}
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
@@ -2723,7 +2723,7 @@ function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chem
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
 const planOn=()=>qls("planbtn")==="1";
 const CHEMI=Object.values(CHEM).flat();
-const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|요검사|뇨검사/],["심전도",/심전도|ECG/i],["안압",/안압/]];
+const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["안압",/안압/]];
 const planCnt=()=>[...Q.sel].filter(x=>CHEMI.includes(x)).length;
 /* 영상 검사: 글자 인식이 흉→흄·홍·흥, 복→북·폭으로 틀리기 쉬워 부위 글자를 넓게 봄 · 부위를 못 알아보면 넣지 않고 '부위 확인 필요'로 보여 줌 */
 const RX_CH=/[흉흄홍흥훙횽흡흘][\s.·]*부|thorax|chest/i,RX_AB=/[복북폭볶목][\s.·]*부|abdom/i,RX_CHAB=/[흉흄홍흥훙횽흡흘][\s.·]*[복북폭볶목]/;
@@ -2735,7 +2735,13 @@ function planParse(j){const tests=new Set(),raw=[];let chem=0;const qx=+j.qx;
  (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nm=c.map(x=>String(x.t||"")).find(t=>/검사|Chem|CBC|방사|초음|X-?ray|엑스/i.test(t));if(!nm||/^Tx|Total|Price/i.test(nm))return;
   let q=1,bd=1e9;c.forEach(x=>{const t=String(x.t||"").trim();if(/^\d{1,3}$/.test(t)&&qx>0){const d=Math.abs((+x.x||0)-qx);if(d<bd){bd=d;q=+t}}});
   if(/스트[렵립랩]|[혈털일]당|glucose/i.test(nm)&&!/곡선|curve/i.test(nm)){tests.add("GLU");chem+=1;raw.push(["GLU (혈당) · 혈청화학 1개",nm]);return}
-  if(/PCV|hematocrit|SAA/i.test(nm)){raw.push(["",nm]);return}
+  if(/PCV|hematocrit/i.test(nm)){raw.push(["",nm]);return}
+  /* 요검사 청구 항목 → 케어 노트 항목 (비중·스틱·현미경 묶음은 셋 다) */
+  if(/[요뇨].?검사|요.?분석|fluid/i.test(nm)){const u=[];
+   if(/결석/.test(nm))u.push(/정량/.test(nm)?"결석 성분 분석(정량)":"결석 성분 분석");
+   else if(/fluid|요.?분석/i.test(nm))u.push("요분석기(기계)");
+   else{if(/스틱|Stick/i.test(nm))u.push("요스틱");if(/비중/.test(nm))u.push("요비중(USG)");if(/현미경|도말|침사/.test(nm))u.push("요침사(현미경)")}
+   u.forEach(x=>tests.add(x));raw.push([u.join(" · "),nm]);return}
   if(/Chem|항목당|혈청화학/i.test(nm)){const tl=nm.replace(/^[^(]*/,""),sp=CHEMI.filter(x=>new RegExp("(^|[^A-Za-z])"+x+"([^A-Za-z]|$)","i").test(tl));/* 췌장기능 2종 = v-AMYL·v-LIP (글자 인식은 "Q장기능"처럼 첫 글자가 깨짐) */const pk=/장\s*기능|췌장|amyl|lip/i.test(tl)?["v-AMYL","v-LIP"]:[];pk.forEach(x=>{if(!sp.includes(x))sp.push(x)});sp.forEach(x=>tests.add(x));chem+=pk.length?pk.length*q:q;raw.push([(sp.length?sp.join("·")+" · ":"")+"혈청화학 "+(pk.length?pk.length*q:q)+"개",nm]);return}
   const img=planImg(nm);if(img!==null){if(img){tests.add(img);raw.push([img,nm])}else raw.push([/컷|것|cut/i.test(nm)?`(컷당 ${q}장 · 부위 직접 고르기)`:"(부위 확인 필요)",nm]);return}
   const hit=PLMAP.find(([,re])=>re.test(nm));if(hit){tests.add(hit[0]);let lb=hit[0];if(hit[0]==="T4"&&/TSH/i.test(nm)){tests.add("TSH");lb="T4·TSH"}raw.push([lb,nm])}else raw.push(["",nm])});
@@ -3983,7 +3989,7 @@ function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
-const LABMAP={crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i};
+const LABMAP={crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i,saa:/^(f?SAA|v-?f?SAA)$/i};
 /* 오늘 같은 번호로 여러 번 돌린 결과를 모두: 최신 먼저 · 같은 항목을 다시 재면 두 값 다 (빈칸 넣기는 최신 값) */
 function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const out=[];labHist(k).filter(x=>x.t>=day.getTime()).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>out.push({uk:x.uk,n,v,t:x.t,d:x.dil&&x.dil[n]||""})));return out}
 /* 항목별로 묶어 보여주기: 같은 항목 두 번이면 '3.2 (17:10) · 2.9 (16:20)' */
