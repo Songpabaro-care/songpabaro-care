@@ -1006,7 +1006,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 17:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 18:05</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1387,9 +1387,20 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  nm("crea","CREA",p=>p.species==="cat"?"cat 0.8~1.6":"dog 0.5~1.4"),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("bun","BUN","7~27"),
  nm("alt","ALT",p=>p.species==="cat"?"cat 12~130":"dog 10~100"),nm("alp","ALP",p=>p.species==="cat"?"cat 14~111":"dog 23~212"),
  nm("glu","GLU",p=>p.species==="cat"?"cat 71~159":"dog 74~143"),nm("t4","T4",p=>p.species==="cat"?"cat 0.8~4.0":"dog 1.0~4.0")]},
-{t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}}
+{t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}},
+/* 강아지 만성 장질환 활성도 (CCECAI, Allenspach 2007) · 기본값 없음 → 고른 항목만 차트에 들어감 */
+{t:"CCECAI",n:"CCECAI",sp:"dog",h:"강아지 만성 장질환 활성도 · 고른 항목만 차트에 들어가요 · 합계 자동",r:[
+ {...op("cca","Attitude / activity",["0 normal","1 slightly decreased","2 moderately decreased","3 severely decreased"]),sp:"dog",d:{"0 normal":"평소와 같음","1 slightly decreased":"약간 처짐","2 moderately decreased":"중등도로 처짐","3 severely decreased":"심하게 처짐"}},
+ {...op("ccp","Appetite",["0 normal","1 slightly decreased","2 moderately decreased","3 severely decreased"]),sp:"dog",d:{"0 normal":"평소와 같음","1 slightly decreased":"약간 줄어듦","2 moderately decreased":"중등도로 줄어듦","3 severely decreased":"거의 안 먹음"}},
+ {...op("ccv","Vomiting",["0 none","1 mild (1x/week)","2 moderate (2-3x/week)","3 severe (>3x/week)"]),sp:"dog",d:{"0 none":"없음","1 mild (1x/week)":"주 1회","2 moderate (2-3x/week)":"주 2~3회","3 severe (>3x/week)":"주 3회 초과"}},
+ {...op("ccs","Stool consistency",["0 normal","1 slightly soft","2 very soft","3 watery diarrhea"]),sp:"dog",d:{"0 normal":"정상 변","1 slightly soft":"약간 무름","2 very soft":"매우 무름","3 watery diarrhea":"물설사"}},
+ {...op("ccf","Stool frequency",["0 normal","1 slightly increased (2-3x/day) or blood/mucus","2 moderately increased (4-5x/day)","3 severely increased (>5x/day)"]),sp:"dog",d:{"0 normal":"평소 횟수","1 slightly increased (2-3x/day) or blood/mucus":"하루 2~3회 또는 혈변·점액","2 moderately increased (4-5x/day)":"하루 4~5회","3 severely increased (>5x/day)":"하루 5회 초과"}},
+ {...op("ccw","Weight loss",["0 none","1 mild (<5%)","2 moderate (5-10%)","3 severe (>10%)"]),sp:"dog",d:{"0 none":"없음","1 mild (<5%)":"5% 미만","2 moderate (5-10%)":"5~10%","3 severe (>10%)":"10% 초과"}},
+ {...op("ccb","Albumin",["0 >=2.0 g/dL","1 1.5-1.99 g/dL","2 1.2-1.49 g/dL","3 <1.2 g/dL"]),sp:"dog",d:{"0 >=2.0 g/dL":"2.0 g/dL 이상 (정상)","1 1.5-1.99 g/dL":"1.5~1.99 g/dL (약간 낮음)","2 1.2-1.49 g/dL":"1.2~1.49 g/dL (낮음)","3 <1.2 g/dL":"1.2 g/dL 미만 (매우 낮음)"}},
+ {...op("cce","Ascites / peripheral edema",["0 none","1 mild ascites or peripheral edema","2 moderate ascites / edema","3 severe ascites / pleural effusion and peripheral edema"]),sp:"dog",d:{"0 none":"없음","1 mild ascites or peripheral edema":"경미한 복수 또는 말초 부종","2 moderate ascites / edema":"중등도 복수·부종","3 severe ascites / pleural effusion and peripheral edema":"심한 복수·흉수와 말초 부종"}},
+ {...op("ccr","Pruritus",["0 none","1 occasional","2 regular, stops when asleep","3 regularly wakes dog up"]),sp:"dog",d:{"0 none":"없음","1 occasional":"가끔 긁음","2 regular, stops when asleep":"자주 긁지만 잘 때는 멈춤","3 regularly wakes dog up":"긁느라 자주 깸"}}]}
 ];
-const OTK={PE:"신체",Eye:"눈",Ear:"귀",Dent:"치과",Ortho:"정형","Abd/UG":"복부·비뇨",Neuro:"신경","Skin/LN":"피부·림프","XR Thorax":"흉부 X","XR Abd":"복부 X",US:"초음파",Lab:"혈액",Urinalysis:"소변"};
+const OTK={PE:"신체",Eye:"눈",Ear:"귀",Dent:"치과",Ortho:"정형","Abd/UG":"복부·비뇨",Neuro:"신경","Skin/LN":"피부·림프","XR Thorax":"흉부 X","XR Abd":"복부 X",US:"초음파",Lab:"혈액",Urinalysis:"소변",CCECAI:"만성장염"};
 const OCATS=OSC.map(c=>c.t);
 const S={room:"care",code:(()=>{try{return localStorage.getItem("roomCode")||"songpa-baro-care"}catch(e){return "songpa-baro-care"}})(),db:DB0,filter:"ALL",oCat:OCATS[0],drafts:{},deleted:{checkup:[],lab_fluid:[]},p:seed(),dis:[],cands:[]};
 let toastT,poll;
@@ -2510,8 +2521,8 @@ async function tabWake(on){try{if(on){if(navigator.wakeLock&&!S.wl)S.wl=await na
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.body.classList.contains("tkdock")){S.wl=null;tabWake(true)}});
 function scrOpen(mode,temp){setTimeout(fcShow,0);Q.view=mode;tabDock(mode==="tab");Q.temp=!!temp;$("#scr").classList.add("open");document.body.classList.add("scron");if(mode==="chat")qls("chatSeen",String(Date.now()));qBadge();qRender()}
 function scrClose(){setTimeout(fcShow,0);if(Q.view==="tab")tabDock(false);Q.view=null;$("#scr").classList.remove("open");document.body.classList.remove("scron");qBadge()}
-const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo"};
-function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";return null}
+const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo",URINE:"요검사기"};
+function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";if(t==="요분석기(기계)")return"URINE";return null}
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
@@ -3645,11 +3656,15 @@ function splitItems(txt,list){const L=[...list].sort((x,y)=>y.length-x.length);l
 /* 종괴·결절 소견: 위치·크기를 붙여서 차트에 (안 적었으면 빈칸 서식으로 남겨 인투벳에서 채우기 쉽게) */
 const MASSRE=/mass|nodule|nodular|polyp|lump/i;
 const mDet=(pe,q,v)=>MASSRE.test(String(v||""))?` (${pe[q+"_m"]||"location: ___, size: ___ x ___ cm"})`:"";
+const CCK=["cca","ccp","ccv","ccs","ccf","ccw","ccb","cce","ccr"];
+function ccScore(p){const pe=p.pe||{},v=CCK.map(k=>/^([0-3])\b/.exec(pe[k]||"")).filter(Boolean).map(m=>+m[1]),t=v.reduce((a,b)=>a+b,0);
+ const g=t<=3?"clinically insignificant":t<=5?"mild":t<=8?"moderate":t<=11?"severe":"very severe",gk=t<=3?"임상적으로 의미 없음":t<=5?"경도":t<=8?"중등도":t<=11?"중증":"매우 중증";return {n:v.length,t,g,gk}}
 function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
  c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,u=OUNIT[r.k]?" "+OUNIT[r.k]:"",dv=(q,v)=>r.o?v+mDet(pe,q,v):v;
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
   else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}`)});
+ if(c.t==="CCECAI"&&ln.length){const q=ccScore(p);ln.push(`- Total: ${q.t}/27 → ${q.g}${q.n<9?` (${q.n}/9 items scored)`:""}`)}
  if((extra||[]).length){ln.push("- Findings:");extra.forEach(x=>ln.push(`   · ${x}`))}
  return ln.length?`[${c.n}]\n${ln.join("\n")}`:""}
 function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=[];
@@ -3806,15 +3821,41 @@ function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.lengt
  return `<div class="labbox"><b>🧪 오늘 도착한 수치 ${labGroups(L).length}개</b> <span class="meta">기계 원문 그대로 · 확인 후 넣기</span><div class="lbl">${labGroups(L).map(g=>`<span${g.r.length>1?' class="rep"':""}><i>${esc(ANZN[g.uk]||g.uk)}</i>${esc(g.n)} ${g.r.map((x,i)=>`<b${i?' class="old"':""}>${esc(x.v)}</b>${g.r.length>1?`<small> ${hhmm(x.t)}</small>`:""}`).join(' · ')}</span>`).join("")}</div><button type="button" class="btn" style="height:40px;margin-top:6px" data-act="labput" data-id="${p.id}">↓ 아는 항목만 Lab 칸에 넣기 (빈칸만)</button></div>`}
 function abnView(p){const pe=p.pe||{},out=[];OSC.forEach(c=>{const rs=c.r.filter(r=>{if(rowHid(p,r))return false;const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];return ks.some(q=>{const v=pe[q];if(!v)return false;if(r.o&&(c.z||{})[r.k]!==undefined)return peAbnV(c,r,v);return !r.o&&r.n===undefined&&!r.ta&&!r.dl})});if(rs.length)out.push(`<div class="phd">${esc(c.n)}</div>`+rs.map(r=>oRow0(p,r,c)+mRow(p,r,c)).join(""))});
  return out.length?out.join(""):'<div class="meta" style="padding:10px 2px">이상 소견이 없어요 · NRF와 다른 값을 고른 항목만 여기 모여요</div>'}
-function oBlock(p,s){const cur=OSC.find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[],g=sexOf(p),wc=wtChg(p);
+const oscOf=p=>OSC.filter(c=>!c.sp||!p.species||p.species===c.sp);
+function ccBox(p){const q=ccScore(p);let alb="";try{const h=labHist(pno(p)).find(x=>x.items&&Object.keys(x.items).some(k=>/^ALB$/i.test(k)));if(h){const v=parseFloat(h.items[Object.keys(h.items).find(k=>/^ALB$/i.test(k))]);if(!isNaN(v))alb=` · 최근 LIS ALB ${v} g/dL → Albumin ${v>=2?0:v>=1.5?1:v>=1.2?2:3}점`}}catch(e){}
+ return `<div class="meta" style="margin:4px 0 8px">${q.n?`합계 <b>${q.t}</b>/27 · ${q.gk} (${q.g})${q.n<9?` · ${q.n}/9 항목 입력`:""}`:"아직 고른 항목 없음 · 고르지 않으면 차트에 안 들어가요"}${esc(alb)} <small>(0~3 의미 없음 · 4~5 경도 · 6~8 중등도 · 9~11 중증 · 12 이상 매우 중증)</small>${q.n?`<div style="margin-top:6px"><button type="button" class="btn-xs" data-act="ccpng" data-id="${p.id}">🖼 보호자용 이미지 저장 (ccecai.png)</button></div>`:""}</div>`}
+/* CCECAI 보호자용 결과 이미지 → ccecai.png (인투벳 차트에 올리기) */
+const CCKO={cca:"활력·기운",ccp:"식욕",ccv:"구토",ccs:"변 상태",ccf:"변 횟수",ccw:"체중 감소",ccb:"알부민 (혈액 단백질)",cce:"복수·부종",ccr:"가려움"};
+function ccPng(p){const q=ccScore(p);if(!q.n){toast("고른 항목이 없어요");return}
+ const pe=p.pe||{},c=OSC.find(x=>x.t==="CCECAI"),W=900,top=300,rh=50,H=top+CCK.length*rh+120,X=v=>60+780*Math.min(v,27)/27;
+ const sev=[[0,4,"#12b76a","의미 없음"],[4,6,"#84cc16","경도"],[6,9,"#f5b70a","중등도"],[9,12,"#f97316","중증"],[12,28,"#e5484d","매우 중증"]],col=(sev.find(x=>q.t>=x[0]&&q.t<x[1])||sev[4])[2];
+ const d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+ const rows=CCK.map((k,i)=>{const r=c.r.find(x=>x.k===k),v=pe[k]||"",m=/^([0-3])\b/.exec(v),sc=m?+m[1]:null,y=top+i*rh,ds2=sc==null?"평가 안 함":((r.d||{})[v]||v);
+  const dots=[0,1,2].map(j=>`<circle cx="${640+j*30}" cy="${y+25}" r="10" fill="${sc!=null&&j<sc?(sc>=3?"#e5484d":sc>=2?"#f97316":"#f5b70a"):"#eaecf0"}"/>`).join("");
+  return `<rect x="40" y="${y}" width="820" height="${rh-6}" rx="10" fill="${i%2?"#fff":"#f8f9fb"}"/><text x="60" y="${y+31}" font-size="19" font-weight="700" fill="#1d2939">${esc(CCKO[k])}</text><text x="300" y="${y+31}" font-size="17" fill="${sc==null?"#98a2b3":"#475467"}">${esc(ds2)}</text>${dots}<text x="800" y="${y+32}" font-size="21" font-weight="800" fill="${sc==null?"#98a2b3":"#1d2939"}">${sc==null?"-":sc}</text>`}).join("");
+ const bar=sev.map(x=>`<rect x="${X(x[0])}" y="208" width="${X(Math.min(x[1],27))-X(x[0])}" height="18" fill="${x[2]}"/><text x="${(X(x[0])+X(Math.min(x[1],27)))/2}" y="248" font-size="14" text-anchor="middle" fill="#475467">${x[3]}</text>`).join("");
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="system-ui,'Malgun Gothic',sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>
+ <text x="40" y="52" font-size="28" font-weight="800" fill="#1d2939">만성 장질환 활성도 점수 (CCECAI)</text>
+ <text x="40" y="84" font-size="17" fill="#475467">${esc(p.name||"")}${pno(p)?" · #"+esc(pno(p)):""} · ${ds} · 송파바로동물병원</text>
+ <text x="40" y="160" font-size="64" font-weight="800" fill="${col}">${q.t}</text><text x="${52+String(q.t).length*38}" y="160" font-size="26" fill="#98a2b3">/ 27점</text>
+ <text x="300" y="140" font-size="30" font-weight="800" fill="${col}">${esc(q.gk)}</text><text x="300" y="168" font-size="16" fill="#475467">점수가 낮을수록 장 상태가 안정적이에요${q.n<9?` · 9개 중 ${q.n}개 평가`:""}</text>
+ <g clip-path="url(#cb)">${bar}</g><clipPath id="cb"><rect x="60" y="208" width="780" height="60" rx="9"/></clipPath>
+ <path d="M${X(q.t)} 202 l-9 -14 h18 z" fill="#1d2939"/>
+ <text x="300" y="${top-14}" font-size="14" fill="#98a2b3">항목별 점수 (0 정상 ~ 3 심함)</text>
+ ${rows}
+ <text x="40" y="${H-56}" font-size="15" fill="#475467">치료 반응을 보기 위해 재진 때 같은 방법으로 다시 평가해요. 점수가 줄면 좋아지고 있다는 뜻이에요.</text>
+ <text x="40" y="${H-30}" font-size="13" fill="#98a2b3">CCECAI (Canine Chronic Enteropathy Clinical Activity Index, Allenspach 2007)</text></svg>`;
+ const img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const g=cv.getContext("2d");g.scale(2,2);g.drawImage(img,0,0);URL.revokeObjectURL(u);
+  cv.toBlob(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download="ccecai.png";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("ccecai.png 저장했어요 · 인투벳 차트에 올려 주세요")},"image/png")};img.onerror=()=>toast("이미지를 만들지 못했어요");img.src=u}
+function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[],g=sexOf(p),wc=wtChg(p);
  const sxb=(v,l)=>`<button type="button" class="${(v==="neu"?g.neu:g.sx===v)?"on":""}" data-act="cksx" data-id="${id}" data-v="${v}">${l}</button>`;
  return `<div class="grp">${soapH(p,"O")}
  <div class="ckbar"><div class="sg ckx">${sxb("M","수컷")}${sxb("F","암컷")}${sxb("neu","중성화")}</div><button type="button" class="btn ckall" data-act="peall" data-id="${id}">✓ 신체검사 전체 NRF</button></div>
  ${wc?`<div class="meta ckw">체중 지난 ${wc.last}kg (${esc(wc.d)}) → 지금 ${esc(p.pe.wt)}kg · <b style="color:${Math.abs(wc.pct)>=5?"#b42318":"#0f766e"}">${wc.pct>=0?"+":""}${wc.pct.toFixed(1)}%</b></div>`:""}
- <div class="osub"><div class="otabs"><button class="otab abn${S.oCat==="__abn"?" on":""}" data-act="osub" data-id="${id}" data-c="__abn">⚠ 이상만${(()=>{const n=OSC.reduce((a,c)=>a+peAbn(c,p),0);return n?`<i class="oab">${n}</i>`:""})()}</button>${OSC.map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?`<small class="otk">${OTK[c.t]}</small>`:""}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
+ <div class="osub"><div class="otabs"><button class="otab abn${S.oCat==="__abn"?" on":""}" data-act="osub" data-id="${id}" data-c="__abn">⚠ 이상만${(()=>{const n=OSC.reduce((a,c)=>a+peAbn(c,p),0);return n?`<i class="oab">${n}</i>`:""})()}</button>${oscOf(p).map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?`<small class="otk">${OTK[c.t]}</small>`:""}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
  ${S.oCat==="__abn"?`<div class="otitle">⚠ 이상 소견 모아 보기 · NRF와 다른 값만 · 여기서 바로 고칠 수 있어요</div>${abnView(p)}</div>`:`
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
- ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}
+ ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}
  ${cur.r.map(r=>oRow(p,r,cur)).join("")}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
@@ -4084,7 +4125,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
- dmode:()=>{S.dm=d.m;render()},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=S.dm||"tfx",a=tList(p.pe[k]),i=a.indexOf(d.n);if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),
+ dmode:()=>{S.dm=d.m;render()},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=S.dm||"tfx",a=tList(p.pe[k]),i=a.indexOf(d.n);if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),

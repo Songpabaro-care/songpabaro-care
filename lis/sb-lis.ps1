@@ -381,6 +381,7 @@ function UnitKey([string]$u) {
   if ($u -match 'AU10|IMMUNO') { return 'AU10V' }
   if ($u -match 'Smart') { return 'ISMART' }
   if ($u -match 'AniKo') { return 'ANIKO' }
+  if ($u -match 'fluidlab|anvajo') { return 'URINE' }
   return $null
 }
 
@@ -421,7 +422,7 @@ function PetName([string]$id) {
   }
   return $null
 }
-$UN = @{ NX700 = 'NX700 혈청화학'; BC2800 = 'BC-2800 CBC'; AU10V = 'AU10V 면역'; ISMART = 'i-Smart 전해질·가스'; ANIKO = 'AniKo 키트' }
+$UN = @{ NX700 = 'NX700 혈청화학'; BC2800 = 'BC-2800 CBC'; AU10V = 'AU10V 면역'; ISMART = 'i-Smart 전해질·가스'; ANIKO = 'AniKo 키트'; URINE = 'fluidlab 요검사' }
 # LIS 목록에서 "기계 · 날짜 · 시간 · ID[번호]" 줄 찾기
 function Get-Names($w) {
   $l = New-Object System.Collections.Generic.List[string]
@@ -599,6 +600,122 @@ function Tail-Logs([switch]$init) {
     } catch { Log "기록 파일 읽기 실패: $p · $($_.Exception.Message)" }
   }
   return $found
+}
+
+# ---------- 🧫 요검사기(anvajo fluidlab 1 vet) 엑셀 결과 읽기 ----------
+# 진료실·처치실 datalab에서 Export(엑셀 체크) → 서버 PC 공유 폴더의 urine 폴더에 xlsx가 생기면 읽어서
+# Patient ID(동물번호)로 케어 노트에 수치를 올리고(🧪 설정이 수집·사용일 때), 진행 중 오더에 '결과 도착'을 표시합니다.
+# 폴더는 읽기만 합니다. 감시 폴더를 직접 정하려면 %APPDATA%\songpabaro-lis\urine-dir.txt 에 경로 한 줄.
+$URINEF = Join-Path $DIR 'urine-dir.txt'
+$URSEEN = Join-Path $DIR 'urine-seen.txt'
+$script:UDIR = $null; $script:UDIRT = [datetime]::MinValue; $script:UNEXT = [datetime]::MinValue; $script:UFAIL = @{}
+$script:USEEN = @{}; $script:UCUT = (Get-Date).AddDays(-2)
+if (Test-Path $URSEEN) { try { foreach ($l in (Get-Content $URSEEN -Encoding UTF8)) { if ($l) { $script:USEEN[$l] = 1 } } } catch {} }
+else { $script:UCUT = (Get-Date).AddHours(-3) }   # 처음 켤 때는 최근 3시간 파일만 (예전 결과가 한꺼번에 알림으로 뜨지 않게)
+try { Add-Type -AssemblyName System.IO.Compression -ErrorAction SilentlyContinue } catch {}
+function Urine-Seen([string]$k) {
+  $script:USEEN[$k] = 1
+  try {
+    Add-Content -Path $URSEEN -Value $k -Encoding UTF8
+    if ($script:USEEN.Count -gt 3000) { $keep = @(Get-Content $URSEEN -Encoding UTF8 | Select-Object -Last 1500); $keep | Set-Content -Path $URSEEN -Encoding UTF8; $script:USEEN = @{}; foreach ($l in $keep) { if ($l) { $script:USEEN[$l] = 1 } } }
+  } catch {}
+}
+function Urine-Dir {
+  if ($script:UDIR -and (Test-Path $script:UDIR -PathType Container)) { return $script:UDIR }
+  if (((Get-Date) - $script:UDIRT).TotalMinutes -lt 10) { return $null }
+  $script:UDIRT = Get-Date; $script:UDIR = $null
+  $c = New-Object System.Collections.Generic.List[string]
+  try { if (Test-Path $URINEF) { $c.Add((Get-Content $URINEF -Raw -Encoding UTF8).Trim()) } } catch {}
+  try {
+    foreach ($s in @(Get-SmbShare -ErrorAction SilentlyContinue | Where-Object { $_.Name -notmatch '\$$' -and $_.Path })) {
+      if ((Split-Path $s.Path -Leaf) -match '^urine$') { $c.Add($s.Path) } else { $c.Add((Join-Path $s.Path 'urine')) }
+    }
+  } catch {}
+  foreach ($d in 'C', 'D', 'E') { $c.Add("${d}:\public\urine"); $c.Add("${d}:\Users\Public\urine"); $c.Add("${d}:\urine") }
+  foreach ($p in $c) { if ($p -and (Test-Path $p -PathType Container)) { $script:UDIR = $p; Log "🧫 요검사 폴더 감시: $p"; return $p } }
+  if ($Diag) { Log "[진단] 요검사 폴더를 못 찾았어요 · 찾아본 곳: $(($c | Select-Object -Unique) -join ' , ')" }
+  return $null
+}
+# xlsx(압축 파일) 안의 첫 시트를 표(행 배열)로 읽기 · 엑셀 프로그램 없이
+function Xlsx-Rows([string]$f) {
+  $fs = [IO.File]::Open($f, 'Open', 'Read', 'ReadWrite')
+  $z = $null
+  try {
+    $z = New-Object System.IO.Compression.ZipArchive($fs, [System.IO.Compression.ZipArchiveMode]::Read)
+    $rd = { param($n) $e = $z.GetEntry($n); if (-not $e) { return $null }; $sr = New-Object IO.StreamReader($e.Open(), [Text.Encoding]::UTF8); try { $sr.ReadToEnd() } finally { $sr.Close() } }
+    $ss = New-Object System.Collections.Generic.List[string]
+    $sx = & $rd 'xl/sharedStrings.xml'
+    if ($sx) { foreach ($si in ([xml]$sx).SelectNodes("//*[local-name()='si']")) { $ss.Add($si.InnerText) } }
+    $sn = 'xl/worksheets/sheet1.xml'
+    if (-not $z.GetEntry($sn)) { $sn = (@($z.Entries | Where-Object { $_.FullName -like 'xl/worksheets/*.xml' }) | Select-Object -First 1).FullName }
+    if (-not $sn) { return ,@() }
+    $wx = [xml](& $rd $sn)
+    $rows = New-Object System.Collections.Generic.List[object]
+    foreach ($r in $wx.SelectNodes("//*[local-name()='sheetData']/*[local-name()='row']")) {
+      $cells = @{}; $max = -1; $col = -1
+      foreach ($c in $r.SelectNodes("*[local-name()='c']")) {
+        $ref = [regex]::Match($c.GetAttribute('r'), '^[A-Za-z]+').Value.ToUpper()
+        if ($ref) { $col = 0; foreach ($ch in $ref.ToCharArray()) { $col = $col * 26 + ([int]$ch - 64) }; $col-- } else { $col++ }
+        $t = $c.GetAttribute('t'); $vn = $c.SelectSingleNode("*[local-name()='v']"); $v = $(if ($vn) { $vn.InnerText } else { '' })
+        if ($t -eq 's' -and $v -ne '') { $v = $ss[[int]$v] } elseif ($t -eq 'inlineStr') { $v = $c.InnerText }
+        $cells[$col] = ("" + $v).Trim(); if ($col -gt $max) { $max = $col }
+      }
+      $arr = New-Object string[] ($max + 1); for ($i = 0; $i -le $max; $i++) { $arr[$i] = $(if ($cells.ContainsKey($i)) { $cells[$i] } else { '' }) }
+      $rows.Add($arr)
+    }
+    return ,$rows.ToArray()
+  } finally { if ($z) { $z.Dispose() }; $fs.Close() }
+}
+# 엑셀 칸 이름 → 케어 노트 항목 이름 (혈액 RBC·WBC와 섞이지 않게 U- 붙임) · 세포·결정·원주는 /µL
+$UCOL = [ordered]@{ 'SG' = @('USG', ''); 'RBC' = @('U-RBC', '/µL'); 'WBC' = @('U-WBC', '/µL'); 'Squamous EC' = @('U-SEC', '/µL'); 'Non-Squamous EC' = @('U-nSEC', '/µL')
+  'CaOx - dihydrates' = @('U-CaOx', '/µL'); 'Struvites' = @('U-STR', '/µL'); 'Crystals - unclassified' = @('U-결정기타', '/µL'); 'Casts - hyaline' = @('U-HYC', '/µL'); 'Casts - non-hyaline' = @('U-nHYC', '/µL')
+  'Bacteria' = @('U-세균', ''); 'Urine color' = @('U-색', ''); 'Urine clarity' = @('U-투명도', ''); 'Sample source' = @('U-채뇨', ''); 'Dilution' = @('U-희석', '') }
+function Urine-File($fi) {
+  $rows = Xlsx-Rows $fi.FullName
+  if ($rows.Count -lt 2) { Log "🧫 요검사 파일에 결과 줄이 없어요: $($fi.Name)"; return }
+  $hd = $rows[0]; $ix = @{}; for ($i = 0; $i -lt $hd.Count; $i++) { if ($hd[$i] -and -not $ix.ContainsKey($hd[$i])) { $ix[$hd[$i]] = $i } }
+  if (-not $ix.ContainsKey('Patient ID')) { Log "🧫 요검사 파일 형식이 달라요 (Patient ID 칸 없음): $($fi.Name)"; return }
+  $mode = Lab-Mode
+  for ($r = 1; $r -lt $rows.Count; $r++) {
+    $row = $rows[$r]; $get = { param($n) if ($ix.ContainsKey($n) -and $ix[$n] -lt $row.Count) { $row[$ix[$n]] } else { '' } }
+    $pid0 = (& $get 'Patient ID'); $dt = (& $get 'Date'); $dev = (& $get 'Device')
+    if (-not $pid0 -and -not $dt) { continue }
+    $no = NoKey $pid0
+    $rk = "R|$(if ($no -and $pid0 -match '^\s*\d+\s*$') { $no } else { $pid0 })|$dt"
+    if ($script:USEEN.ContainsKey($rk)) { continue }   # 여러 PC에서 같은 결과를 또 내보내도 한 번만
+    $items = [ordered]@{}
+    foreach ($k in $UCOL.Keys) { $v = (& $get $k); if ($v -and $v -notmatch '^(unspecified|n/?a|-)$') { $items[$UCOL[$k][0]] = ($v + $(if ($UCOL[$k][1] -and $v -match '\d') { ' ' + $UCOL[$k][1] } else { '' })).Trim() } }
+    if ($Diag) { Log "[진단] 요검사 줄: ID '$pid0' · $dt · $(($items.Keys | ForEach-Object { "$_ $($items[$_])" }) -join ', ')" }
+    if (-not ($pid0 -match '^\s*\d+\s*$') -or -not $no) {
+      Log "🧫 요검사 결과 · Patient ID '$pid0' 는 동물번호가 아니라 카드에 연결 못 했어요 ($dt)"
+      Ev "recv" "🧫 요검사 결과 · 번호 확인 필요" "Patient ID '$pid0' ($dt) · datalab에 동물번호로 넣어야 카드에 연결돼요"
+      Urine-Seen $rk; continue
+    }
+    if ($items.Count -and ($mode -eq 'collect' -or $mode -eq 'use')) {
+      $u = ("fluidlab $(if ($dev) { $dev -replace '^fluidlab1vet-', '#' }) · $dt").Trim()
+      Fb 'Put' "rooms/$ROOM/labv/$no/URINE" (@{ t = @{ '.sv' = 'timestamp' }; u = $u.Substring(0, [Math]::Min(60, $u.Length)); items = $items }) | Out-Null
+      Log "🧫 요검사 수치 $($items.Count)개 저장 · #$no ($dt)"
+    } elseif ($items.Count) { Log "🧫 요검사 #$no 결과 확인 · 🧪 설정이 '끔'이라 수치는 올리지 않았어요" }
+    Handle 'fluidlab' $no
+    Urine-Seen $rk
+  }
+}
+function Urine-Scan {
+  if ((Get-Date) -lt $script:UNEXT) { return }
+  $script:UNEXT = (Get-Date).AddSeconds(10)
+  $d = Urine-Dir; if (-not $d) { return }
+  $now = Get-Date
+  $fs = @(Get-ChildItem -Path $d -Filter '*.xlsx' -File -Recurse -Depth 2 -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '~$*' -and $_.LastWriteTime -gt $script:UCUT -and $_.LastWriteTime -gt $now.AddDays(-2) -and $_.LastWriteTime -lt $now.AddSeconds(-3) } | Sort-Object LastWriteTime)
+  foreach ($fi in $fs) {
+    $fk = "F|$($fi.FullName)|$($fi.Length)|$($fi.LastWriteTime.Ticks)"
+    if ($script:USEEN.ContainsKey($fk)) { continue }
+    try { Urine-File $fi; Urine-Seen $fk; $script:UFAIL.Remove($fk) }
+    catch {
+      $n = 1 + [int]$script:UFAIL[$fk]; $script:UFAIL[$fk] = $n
+      Log "🧫 요검사 파일 읽기 실패 ($n/3): $($fi.Name) · $($_.Exception.Message)"
+      if ($n -ge 3) { Urine-Seen $fk; Ev "recv" "⚠ 요검사 파일을 못 읽었어요" "$($fi.Name) · 서버 PC 기록을 확인해 주세요" }
+    }
+  }
 }
 
 function Handle([string]$unit, [string]$id, [string]$tm = '') {
@@ -880,6 +997,7 @@ while ($true) {
     $script:STEP = $null
     # 1순위: LIS 기록 파일
     try { Lab-Tick } catch {}
+    try { Urine-Scan } catch { Log "🧫 요검사 확인 실패: $($_.Exception.Message)" }
     foreach ($r in (Tail-Logs)) {
       $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
       if ($seen.ContainsKey($key)) { continue }
