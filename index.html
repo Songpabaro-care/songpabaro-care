@@ -165,13 +165,18 @@ input,select,textarea,button{word-break:normal}
 .mjno{display:inline-block;font-size:11.5px;font-weight:800;line-height:1.5;color:#9a4a07;background:#fde7c8;border:0;border-radius:99px;padding:0 7px;margin-left:6px;vertical-align:3px;letter-spacing:0}
 #pcBtn{display:none}@media(min-width:1000px){#pcBtn{display:inline-block}}
 body.pcmode{--pcw:clamp(500px,32vw,620px)}
+body.pcmode.ckfull{--pcw:100vw!important}body.ckfull #pcb,body.ckfull #pcsplit{display:none!important}body.ckfull .wrap{max-width:1500px!important;margin:0 auto!important}body.ckfull header,body.ckfull main{width:auto!important}
 body.pcmode header,body.pcmode main,body.pcmode .copy{width:var(--pcw)}
 body.pcmode .wrap{max-width:var(--pcw);margin:0}
 body.pcmode .fab{right:auto;left:calc(var(--pcw) - 160px)}
 body.pcmode .mask{right:auto;width:var(--pcw)}
 body.pcmode #toast{left:calc(var(--pcw) + (100vw - var(--pcw)) / 2)}
 #pcsplit{display:none;position:fixed;top:0;bottom:0;left:calc(var(--pcw,560px) - 5px);width:10px;z-index:32;cursor:col-resize;touch-action:none}#pcsplit::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#c8ccd8}#pcsplit:hover::after,#pcsplit.on::after{background:var(--brand)}body.pcmode #pcsplit{display:block}body.pcdrag{user-select:none;cursor:col-resize}
-body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}body.pcmode .tile{padding:8px 9px;gap:4px;border-radius:13px}body.pcmode .tile .av{width:32px;height:32px;font-size:17px}body.pcmode .tile .tn{font-size:15px}
+body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}
+.ckwrap{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:12px;align-items:start}.ckside{position:sticky;top:calc(var(--hdrH,64px) + 8px);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - var(--hdrH,64px) - 24px);overflow:auto;padding-bottom:8px}
+.ckhd{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}.ckhd b{font-size:15px}.ckhd .btn-xs{margin-left:auto}
+.ckli{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.ckli .ckn{font-size:14.5px}.ckli .meta{font-size:11.5px}.ckli.on{border-color:var(--brand);background:#e3f3f1;box-shadow:inset 3px 0 0 var(--brand)}.ckli.ckmk{border-style:dashed}
+.ckmain{min-width:0}.ckpanel{padding:14px}.ckph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}.ckph b{font-size:16px}.ckpanel .chips small{opacity:.7;font-size:11px}.ckcat{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.ckempty{padding:18px 4px}body.pcmode .tile{padding:8px 9px;gap:4px;border-radius:13px}body.pcmode .tile .av{width:32px;height:32px;font-size:17px}body.pcmode .tile .tn{font-size:15px}
 .tile.sp-dog{border-left:4px solid #5b8def}.tile.sp-cat{border-left:4px solid #f08a3c;background:linear-gradient(90deg,#fff6ee,var(--card) 55%)}
 :root[data-theme=dark] .tile.sp-cat{background:linear-gradient(90deg,#33241a,var(--card) 55%)}
 /* PC 보드: 복사 버튼을 왼쪽에 (우측 아래 떠 있는 채팅창에 가리지 않게) */
@@ -1009,7 +1014,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 18:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 19:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1565,7 +1570,7 @@ function ingest(n,v,enrich){
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
 var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
-const save=r=>Promise.all((r==="lab_fluid"?[r,"care"]:[r]).map(sync));
+const save=r=>Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync));
 const saveDis=()=>sync("dis");
 /* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
 const noOwner=a=>(a||[]).forEach(p=>{if(p&&"owner" in p)delete p.owner});
@@ -2490,7 +2495,7 @@ setInterval(()=>{if(!OKD||document.hidden){NETB.classList.remove("on");return}co
  const showBan=(!navigator.onLine&&Q.down&&n-Q.down>30000)||(Q.down&&n-Q.down>45000)||idle>120000;NETB.classList.toggle("on",!!showBan);
  /* 짧은 끊김은 브라우저가 알아서 다시 붙음 → 2분 넘게 아무 신호 없거나 완전히 닫혔을 때만 직접 다시 연결 (다시 연결할 때마다 방 전체를 받으므로 횟수를 줄임) */
  if((idle>120000||(RS&&RS.readyState===2))&&navigator.onLine){Q.lastEv=n;try{RS&&RS.close()}catch(e){}RS=null;rsOpen()}},5000);
-function qNotify(t,b){if(!(qls("noti")==="1"&&window.Notification&&Notification.permission==="granted"&&document.hidden))return;try{new Notification(t,{body:b||"",icon:"icon-192.png"})}catch(e){}}
+function qNotify(t,b){if(!(qls("noti")==="1"&&window.Notification&&Notification.permission==="granted"&&document.hidden))return;try{/* 윈도우 알림이 화면에 계속 남는 문제: 8초 뒤 스스로 닫고, 누르면 케어 노트로 이동하며 닫힘 · 새 알림은 이전 알림을 바꿔 끼움 */const n=new Notification(t,{body:b||"",icon:"icon-192.png",tag:"sbq",requireInteraction:false});n.onclick=()=>{try{window.focus()}catch(e){}n.close()};setTimeout(()=>{try{n.close()}catch(e){}},8000)}catch(e){}}
 function qBadge(){{const t=$("#ordTabN"),n=qMine(null).length;if(t)t.textContent=n?String(n):""}const seen=+(qls("chatSeen")||0),un=Object.values(Q.chat).filter(m=>m&&m.uid!==AU.uid&&(m.t||0)>Math.max(seen,qMid())).length,on=qMine(null).length,b=$("#qBtn");
  if(b)b.innerHTML='<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>'+(un||on?`<span class="bdg">${un?un:on}</span>`:"");const bk=$("#scrBack");if(bk)bk.innerHTML=`🧪 오더 화면으로${on?` <i>${on}</i>`:""}`}
 /* 채팅은 매일 자정에 그 전 글을 모두 정리 (오더는 7일) */
@@ -3198,11 +3203,14 @@ function qScreenApply(){const sc=qScreen();document.body.classList.toggle("scrpi
 function render(){document.body.classList.toggle("edu",isEdu());if(Q.view==="tx"||Q.view==="tab")setTimeout(qRender,0);setTimeout(fxWarnTick,0);{const tk=$("#tk");if(tk&&tk.classList.contains("open")){if(tkTyping())S.tkDirty=true;else setTimeout(tkRender,0)}}{const an=$("#an");if(an&&an.classList.contains("open")&&!anTyping())setTimeout(anRender,0)}if(S.pendSel&&S.pendSel.r===S.room&&rowsOf(S.room).some(p=>p.id===S.pendSel.id)){S.sel[S.room]=S.pendSel.id;S.pendSel=null}
  if(S.pc){const cs=S.sel[S.room];if(cs&&(S.room==="care"||S.room==="checkup"))S.pcSel=cs;setTimeout(pcRender,0)}
  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.dataset.r===S.room));
+ /* PC 화면: 건강검진은 차트 복사 보드를 접고 넓게 (왼쪽 검진 목록 + 오른쪽 차트) */
+ document.body.classList.toggle("ckfull",S.room==="checkup"&&document.body.classList.contains("pcmode")&&!isEdu());
  const all=rowsOf(S.room),id=S.sel[S.room],cur=id&&all.find(p=>p.id===id);if(id&&!cur)S.sel[S.room]=null;
  const L=$("#list"),sb=document.querySelector(".searchbar"),fab=document.querySelector(".fab");
  if(fab)fab.style.display=(S.room==="calc"||S.room==="ord"||cur)?"none":"";
  if(S.room==="calc"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=calcView();calcUpdate();return}
  if(S.room==="ord"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=ordView();return}
+ if(S.room==="checkup"&&(ckWide()||(S.ckMode&&!cur))&&!isEdu()){$("#dis").innerHTML="";sb.style.display="none";if(fab)fab.style.display="none";L.className="";$("#dash").innerHTML=ckWide()?"":guideHtml("checkup");L.innerHTML=ckWide()?ckLayout(all,cur):`<div class="backbar"><button class="backb" data-act="ckmode" data-v="0">← 목록으로</button><b>🩺 클릭 차트</b></div>${ckPanel()}`;return}
  if(cur){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";
   {const hd=document.querySelector("header");document.documentElement.style.setProperty("--hdrH",(hd?hd.offsetHeight:64)+"px")}L.innerHTML=`<div class="backbar"><button class="backb" data-act="back">← 목록으로</button><b>${esc(cur.name)}</b></div>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
  sb.style.display="";L.className="tiles";renderDash();
@@ -3212,6 +3220,37 @@ function render(){document.body.classList.toggle("edu",isEdu());if(Q.view==="tx"
  L.innerHTML=list.length?list.map(tile).join(""):isEdu()&&S.room==="checkup"?`<div class="card empty" style="padding:30px 16px;grid-column:1/-1"><div style="font-size:30px">🎓</div><b>연습 증례가 아직 없어요</b><div class="meta" style="margin:4px 0 10px">가상 증례 5개를 넣고 바로 연습할 수 있어요</div><button class="btn" data-act="eduseed">📚 가상 증례 5개 넣기</button></div>`:`<div class="card empty" style="padding:36px 16px;grid-column:1/-1"><div style="font-size:30px">🐾</div><b>해당하는 환축이 없습니다</b><div class="meta">오른쪽 아래 '환축 등록'으로 추가하세요.</div></div>`;
  renderDis();applyQ();
 }
+
+/* ---- 🩺 건강검진 화면: 왼쪽 검진 환축 세로 목록 · 오른쪽 검진 차트 또는 클릭 차트(분류 골라서 아무 환축에나) ---- */
+const ckWide=()=>{const L=$("#list");return (L&&L.clientWidth?L.clientWidth:innerWidth)>=820};
+function ckCats(){let a=[];try{a=JSON.parse(qls("ckCats")||"[]")}catch(e){}return a.filter(t=>OSC.some(c=>c.t===t))}
+function ckPts(){const ck=S.p.checkup||[],cs=(S.p.care||[]).filter(p=>!ck.some(x=>x.id===p.id));return {ck,cs}}
+function ckCur(){const {ck,cs}=ckPts();return [...cs,...ck].find(p=>p.id===S.ckPid)||null}
+function ckText(p){const C=ckCats().map(t=>OSC.find(c=>c.t===t)).filter(Boolean);return C.map(c=>catBlock(c,p,[])).filter(Boolean).join("\n\n")}
+function ckLi(p,on){const g=sexOf(p),n=Object.keys(p.pe||{}).filter(k=>p.pe[k]).length;
+ return `<button type="button" class="ckli${on?" on":""}" data-act="sel" data-id="${p.id}"><span class="ckn">${p.species==="cat"?"🐱":"🐶"} <b>${esc(p.name||"")}</b></span><span class="meta">${esc(pno(p))}${p.breed?" · "+esc(p.breed):""}${g.sx?" · "+(g.sx==="M"?"♂":"♀")+(g.neu?"N":""):""}${p.bw?" · "+esc(p.bw)+"kg":""}</span><span class="meta">${n?`입력 ${n}칸`:"아직 입력 전"}${(p.soap||{}).a?" · A 있음":""}</span></button>`}
+function ckLayout(all,cur){
+ const left=`<aside class="ckside"><div class="ckhd"><b>오늘 검진</b><span class="meta">${all.length}마리</span><button class="btn-xs" data-act="addopen">＋ 등록</button></div>
+  <button type="button" class="ckli ckmk${cur?"":" on"}" data-act="ckmode" data-v="1">🩺 <b>클릭 차트</b><span class="meta">서식만 골라 외래·입원 환축에도</span></button>
+  ${all.length?all.map(p=>ckLi(p,cur&&cur.id===p.id)).join(""):`<div class="meta" style="padding:10px 4px">검진 환축이 없어요 · ＋ 등록</div>`}${rcHtml()}</aside>`;
+ const right=cur?`<div class="ckmain">${card(cur)}</div>`:`<div class="ckmain">${ckPanel()}</div>`;
+ return `<div class="ckwrap">${left}${right}</div>`}
+function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",cs.filter(x=>cat(x)==="외래")],["입원",cs.filter(x=>cat(x)==="입원")],["호텔",cs.filter(x=>cat(x)==="호텔")],["검진",ck]].filter(g=>g[1].length);
+ const avail=OSC.filter(c=>!p||!c.sp||!p.species||p.species===c.sp);
+ const chips=avail.map(c=>`<button type="button" class="chip${cats.includes(c.t)?" sel":""}" data-act="ckcat" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?` <small>${OTK[c.t]}</small>`:""}</button>`).join("");
+ const pick=`<select class="in" id="ckPt"><option value="">환축 고르기</option>${grp.map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option value="${x.id}"${p&&p.id===x.id?" selected":""}>${x.species==="cat"?"🐱":"🐶"} ${esc(x.name)} · ${esc(pno(x))}</option>`).join("")}</optgroup>`).join("")}</select>`;
+ let body="";
+ if(!cats.length)body=`<div class="meta ckempty">① 위에서 쓸 서식을 고르세요 (여러 개 가능, 이 기기에 기억돼요)</div>`;
+ else if(!p)body=`<div class="meta ckempty">② 환축을 고르면 고른 서식으로 소견을 클릭해서 적을 수 있어요</div>`;
+ else{const C=cats.map(t=>OSC.find(c=>c.t===t)).filter(c=>c&&!(c.sp&&p.species&&p.species!==c.sp));
+  body=C.map(c=>`<div class="ckcat"><div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(c.n||c.t)}${c.h?` · ${esc(c.h)}`:""}</span><span style="display:flex;gap:6px">${c.z?`<button class="btn-xs" data-act="penorm" data-id="${p.id}" data-c="${esc(c.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${p.id}" data-c="${esc(c.t)}">비우기</button></span></div>
+   ${c.t==="Dent"?dentChart(p):""}${c.t==="CCECAI"?ccBox(p):""}${c.r.map(r=>oRow(p,r,c)).join("")}</div>`).join("")+
+   `<div class="otitle">차트에 들어갈 소견 미리보기</div><div class="pre" id="ckpv" style="font-size:12px">${esc(ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다")}</div>
+   <div class="row" style="margin-top:8px"><button class="btn" data-act="ckcopy">📋 소견 복사</button><span class="meta">${isCareP(p.id)?"이 환축 카드에 저장돼요 · 다시 열면 이어서 고칠 수 있어요":"검진 차트와 같은 칸에 저장돼요"}</span></div>`}
+ return `<div class="card ckpanel"><div class="ckph"><b>🩺 클릭 차트</b><span class="meta">검진 서식을 골라 외래·입원 환축 차트에도 써요</span></div>
+  <div class="otitle">서식 고르기</div><div class="chips">${chips}</div>
+  <div class="otitle">환축</div>${pick}${p?`<div class="meta" style="margin-top:4px">${esc(p.name)} · ${esc(pno(p))}${p.species==="cat"?" · 고양이":" · 강아지"}${isCareP(p.id)?" · "+cat(p):" · 검진"}</div>`:""}
+  ${body}</div>`}
 
 /* 검진 재검 예정: 검진 복사 때 P의 "Recheck in N months"로 날짜가 남음 · 지난 날짜~다음 30일 */
 function rcHtml(){const v=ST.ckh&&ST.ckh.v||{},now=new Date(),d0=new Date(now.getTime()-30*864e5).toISOString().slice(0,10),d1=new Date(now.getTime()+30*864e5).toISOString().slice(0,10),td=todayStr();
@@ -3223,7 +3262,7 @@ const GUIDE={care:["목록에서 환축을 누르면 카드가 열려요","바�
  tk:["📋 처치표 만들기: 약·처치를 눌러 🧺 담고 '처치표에 넣기'","✅ 처치하기: 시간 칸을 누르면 완료 · 늦으면 빨간색","바이탈 칸은 숫자를 휠로 · 이상값은 빨갛게 표시돼요"]};
 function guideHtml(k){if(qls("guide_"+k)==="1"||!GUIDE[k])return"";return `<div class="guide"><b>💡 처음 쓰시나요?</b><ol>${GUIDE[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ol><button type="button" data-act="guideok" data-k="${k}">알겠어요 · 다시 안 보기</button></div>`}
 function renderDash(){
- const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml();return}if(S.room!=="care"){el.innerHTML="";return}
+ const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml()+(isEdu()?"":`<div class="sub" style="margin-top:8px"><button class="pill" data-act="ckmode" data-v="1">🩺 클릭 차트 (일반 환자도)</button></div>`);return}if(S.room!=="care"){el.innerHTML="";return}
  const a=S.p.care||[],n=f=>a.filter(f).length;
  const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["dog","🐶 강아지",n(p=>p.species!=="cat")],["cat","🐱 고양이",n(p=>p.species==="cat")]];
  el.innerHTML=guideHtml("care")+`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
@@ -3319,7 +3358,9 @@ function renderDis(){const el=$("#dis");if(S.room!=="care"){el.innerHTML="";retu
 /* ---- Actions & Handlers ---- */
 const isCareP=id=>(S.p.care||[]).some(p=>p.id===id);
 const rowsOf=r=>{const a=S.p[r]||[];if(r!=="lab_fluid")return a;const ids=new Set(a.map(p=>p.id));return[...(S.p.care||[]).filter(p=>!ids.has(p.id)),...a]};
-const find=(r,id)=>rowsOf(r).find(p=>p.id===id);
+const find=(r,id)=>rowsOf(r).find(p=>p.id===id)||(r==="checkup"?(S.p.care||[]).find(p=>p.id===id):undefined);
+/* 클릭 차트로 외래·입원 환축 소견을 쓰는 중이면 그 환축 카드(care)에 저장 */
+const ckCareEdit=()=>S.room==="checkup"&&!S.sel.checkup&&S.ckPid&&(S.p.care||[]).some(p=>p.id===S.ckPid);
 
 function chartText(p){
  if(S.room==="care"){
@@ -3679,7 +3720,7 @@ function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=
  return bl.join("\n\n")}
 function soapChart(p){const s=p.soap||{},sec=(h,a)=>`${h}\n${a.length?a.map(x=>`- ${x}`).join("\n"):"-"}`;
  return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)})]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${sec("A)",splitItems(s.a,SOAP.A))}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
-function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다"}
+function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다";const c=$("#ckpv");if(c&&S.ckPid===p.id)c.textContent=ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다"}
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
 const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
 function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>!nrfEq(x,z))}
@@ -4131,7 +4172,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
- dmode:()=>{S.dm=d.m;render()},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=S.dm||"tfx",a=tList(p.pe[k]),i=a.indexOf(d.n);if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
+ dmode:()=>{S.dm=d.m;render()},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=S.dm||"tfx",a=tList(p.pe[k]),i=a.indexOf(d.n);if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),ckmode:()=>{S.ckMode=d.v==="1";S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)})]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),
@@ -4392,7 +4433,7 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.id==="ocrFile"||t.id==="ocrFile2")photoOcr(t);
  else if(t.id==="fRoom"){catW();$("#ocrBox").style.display=t.value==="care"?"grid":"none"}});
 
-document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p)});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value||null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p)});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.dx)return;const p=find("care",t.dataset.dx);if(!p)return;p.dx=t.value.trim();save("care");const m=$("#dxm-"+p.id);if(m)m.textContent=p.dx?"병명 "+p.dx:"";toast("병명을 저장했어요")});
 const pn=$("#ocrPanel");
 pn.addEventListener("input",e=>{const t=e.target,i=+t.dataset.ci,f=t.dataset.cf;if(isNaN(i)||!f||f==="on")return;S.cands[i][f]=t.value});
