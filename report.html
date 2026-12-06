@@ -131,35 +131,37 @@ const ITEMS=[
  {k:"GLU",re:/^(GLU|Glucose)$/i,ko:"혈당",c:2,u:"mg/dL",r:[75,128,71,148],d:"높으면 당뇨·스트레스, 낮으면 저혈당을 확인해요. 고양이는 긴장하면 잠깐 오르기도 해요."},
  {k:"TP",re:/^TP$/i,ko:"총단백",c:2,u:"g/dL",r:[5.0,7.2,5.7,7.8],d:"몸속 전체 단백질이에요. 탈수·염증 상태를 반영해요."},
  {k:"ALB",re:/^ALB$/i,ko:"알부민",c:2,u:"g/dL",r:[2.6,4.0,2.3,3.5],d:"간에서 만드는 단백질로, 낮으면 부종·복수 위험을 살펴요."},
- {k:"GLOB",re:/^GLOB$/i,ko:"글로불린",c:2,u:"g/dL",r:[2.0,4.0,2.6,5.1],d:"면역과 관련된 단백질이에요."},
+ {k:"GLOB",re:/^GLOB$/i,ko:"글로불린",c:2,u:"g/dL",r:[1.6,3.7,2.7,5.2],d:"면역과 관련된 단백질이에요."},
  {k:"TCHO",re:/^(TCHO|T-?CHO|CHOL)$/i,ko:"콜레스테롤",c:2,u:"mg/dL",r:[111,312,89,176],d:"지방 대사, 호르몬 질환과 관련 있어요."},
  {k:"TG",re:/^(TG|TRIG)$/i,ko:"중성지방",c:2,u:"mg/dL",r:[30,133,17,104],d:"식사 직후에는 높게 나올 수 있어요."},
- {k:"AMYL",re:/^(AMYL|AMY)$/i,ko:"아밀레이스",c:3,u:"U/L",r:[200,1400,500,1500],d:"췌장·신장 상태와 관련 있어요."},
+ {k:"AMYL",re:/^(AMYL|AMY)$/i,ko:"아밀레이스",c:3,u:"U/L",r:[200,1400,200,1900],d:"췌장·신장 상태와 관련 있어요."},
  {k:"LIP",re:/^(LIP|LIPA)$/i,ko:"리파아제",c:3,u:"U/L",r:[10,160,0,30],d:"췌장염 확인에 참고하는 수치예요."},
  {k:"CPK",re:/^(CPK|CK)$/i,ko:"근육 효소 CK",c:3,u:"U/L",r:[49,166,87,309],d:"근육 손상·경련 후에 올라갈 수 있어요."},
  {k:"Ca",re:/^(Ca|CA)$/i,ko:"칼슘",c:4,u:"mg/dL",r:[9.3,12.1,8.8,11.9],d:"뼈·신경·근육 기능에 필요한 미네랄이에요."},
- {k:"Na",re:/^Na$/i,ko:"나트륨",c:4,u:"mmol/L",r:[141,152,147,156],d:"몸의 수분 균형을 보여 주는 전해질이에요."},
- {k:"K",re:/^K$/i,ko:"칼륨",c:4,u:"mmol/L",r:[3.8,5.0,3.4,4.6],d:"심장·근육 기능과 직결되는 전해질이에요."},
- {k:"Cl",re:/^Cl$/i,ko:"염소",c:4,u:"mmol/L",r:[102,117,107,120],d:"수분·산염기 균형과 관련된 전해질이에요."},
- {k:"iCa",re:/^iCa$/i,ko:"이온화 칼슘",c:4,u:"mmol/L",r:[1.25,1.5,1.1,1.4],d:"실제로 몸에서 작용하는 칼슘이에요."},
- {k:"pH",re:/^pH$/i,ko:"혈액 산도 pH",c:5,u:"",r:[7.31,7.42,7.28,7.41],d:"혈액이 산성·알칼리성으로 기울었는지 봐요."},
- {k:"pCO2",re:/^p?CO2$/i,ko:"이산화탄소 분압",c:5,u:"mmHg",r:[32,49,33,45],d:"호흡 상태와 관련 있어요."},
- {k:"HCO3",re:/^(HCO3|cHCO3|HCO3-)$/i,ko:"중탄산",c:5,u:"mmol/L",r:[20,29,18,23],d:"몸의 산염기 완충 능력을 보여 줘요."},
+ {k:"Na",re:/^Na$/i,ko:"나트륨",c:4,u:"mmol/L",r:[141,152,147,156],ru:{ISMART:[139,151,143,156]},d:"몸의 수분 균형을 보여 주는 전해질이에요."},
+ {k:"K",re:/^K$/i,ko:"칼륨",c:4,u:"mmol/L",r:[3.8,5.0,3.4,4.6],ru:{ISMART:[3.6,5.3,3.5,5.5]},d:"심장·근육 기능과 직결되는 전해질이에요."},
+ {k:"Cl",re:/^Cl$/i,ko:"염소",c:4,u:"mmol/L",r:[102,117,107,120],ru:{ISMART:[107,122,113,128]},d:"수분·산염기 균형과 관련된 전해질이에요."},
+ {k:"iCa",re:/^iCa$/i,ko:"이온화 칼슘",c:4,u:"mmol/L",r:[1.16,1.47,1.11,1.46],d:"실제로 몸에서 작용하는 칼슘이에요."},
+ {k:"pH",re:/^pH$/i,ko:"혈액 산도 pH",c:5,u:"",r:[7.31,7.46,7.21,7.41],d:"혈액이 산성·알칼리성으로 기울었는지 봐요."},
+ {k:"pCO2",re:/^p?CO2$/i,ko:"이산화탄소 분압",c:5,u:"mmHg",r:[27,50,28,50],d:"호흡 상태와 관련 있어요."},
+ {k:"HCO3",re:/^(HCO3|cHCO3|HCO3-)$/i,ko:"중탄산",c:5,u:"mmol/L",r:[21,28,21,28],d:"몸의 산염기 완충 능력을 보여 줘요."},
  {k:"Lac",re:/^(Lac|LAC|Lactate)$/i,ko:"젖산",c:5,u:"mmol/L",r:[0.5,2.5,0.5,2.5],d:"혈액순환·산소 공급 상태를 반영해요."},
  {k:"WBC",re:/^WBC$/i,ko:"백혈구",c:6,u:"10^3/µL",r:[6.0,17.0,5.5,19.5],d:"염증·감염·스트레스에 반응하는 면역세포예요."},
- {k:"RBC",re:/^RBC$/i,ko:"적혈구",c:6,u:"10^6/µL",r:[5.5,8.5,5.0,10.0],d:"산소를 나르는 세포로, 낮으면 빈혈이에요."},
- {k:"HGB",re:/^(HGB|Hb)$/i,ko:"헤모글로빈",c:6,u:"g/dL",r:[12,18,8,15],d:"산소를 운반하는 색소로 빈혈 여부를 봐요."},
- {k:"HCT",re:/^(HCT|PCV)$/i,ko:"적혈구 용적 HCT",c:6,u:"%",r:[37,55,24,45],d:"피 속 적혈구 비율로, 빈혈·탈수를 확인해요."},
- {k:"PLT",re:/^PLT$/i,ko:"혈소판",c:6,u:"10^3/µL",r:[200,500,300,800],d:"출혈을 멈추게 하는 세포예요. 고양이는 뭉쳐서 낮게 나오기도 해요."},
- {k:"T4",re:/^(T4|TT4|v-?T4)$/i,ko:"갑상선 호르몬 T4",c:7,u:"µg/dL",r:[1.0,4.0,0.8,4.0],d:"갑상선 기능을 확인하는 호르몬이에요."},
- {k:"CRP",re:/^(c?CRP)$/i,ko:"염증 수치 CRP",c:7,u:"mg/dL",r:[0,1.0,null,null],d:"몸속 염증이 있으면 빠르게 올라가는 수치예요."},
+ {k:"RBC",re:/^RBC$/i,ko:"적혈구",c:6,u:"10^6/µL",r:[5.5,8.5,4.6,10.0],d:"산소를 나르는 세포로, 낮으면 빈혈이에요."},
+ {k:"HGB",re:/^(HGB|Hb)$/i,ko:"헤모글로빈",c:6,u:"g/dL",r:[11,19,9.3,15.3],d:"산소를 운반하는 색소로 빈혈 여부를 봐요."},
+ {k:"HCT",re:/^(HCT|PCV)$/i,ko:"적혈구 용적 HCT",c:6,u:"%",r:[39,56,28,49],d:"피 속 적혈구 비율로, 빈혈·탈수를 확인해요."},
+ {k:"PLT",re:/^PLT$/i,ko:"혈소판",c:6,u:"10^3/µL",r:[117,460,100,514],d:"출혈을 멈추게 하는 세포예요. 고양이는 뭉쳐서 낮게 나오기도 해요."},
+ {k:"T4",re:/^(T4|TT4|v-?T4)$/i,ko:"갑상선 호르몬 T4",c:7,u:"µg/dL",r:[1.3,2.9,0.6,3.7],d:"갑상선 기능을 확인하는 호르몬이에요."},
+ {k:"CRP",re:/^(c?CRP)$/i,ko:"염증 수치 CRP",c:7,u:"mg/L",r:[0,9,null,null],d:"몸속 염증이 있으면 빠르게 올라가는 수치예요."},
  {k:"SAA",re:/^(f?SAA)$/i,ko:"염증 수치 SAA",c:7,u:"µg/mL",r:[null,null,0,5],d:"고양이 염증 지표예요."},
- {k:"CORT",re:/^(CORT|Cortisol)$/i,ko:"코르티솔",c:7,u:"µg/dL",r:[null,null,null,null],d:"부신 기능 검사에 쓰는 호르몬이에요."}
+ {k:"CORT",re:/^(CORT|Cortisol)$/i,ko:"코르티솔",c:7,u:"µg/dL",r:[1.0,6.0,1.0,6.0],d:"부신 기능 검사에 쓰는 호르몬이에요."}
 ];
 const BYK=Object.fromEntries(ITEMS.map(x=>[x.k,x]));
 const UNIT_ALIAS=s=>String(s||"").toLowerCase().replace(/\s/g,"").replace(/[μµ]/g,"u").replace("iu/l","u/l").replace(/^x10|^\*10|^×10/,"10").replace("10e3","10^3").replace("10e6","10^6").replace(/^k\/ul$/,"10^3/ul").replace(/^m\/ul$/,"10^6/ul").replace(/^10\^?9\/l$/,"10^3/ul").replace(/^10\^?12\/l$/,"10^6/ul");
 function rangesGet(){return Object.assign({},ls.get("rptRanges",{}))}
-function rangeOf(it,sp){const o=rangesGet()[it.k];const r=o||it.r;return sp==="cat"?[r[2],r[3]]:[r[0],r[1]]}
+/* 기계마다 참고범위가 다른 항목(전해질: NX700 ↔ i-Smart 300)은 it.ru[기계]를 씀 · 결과지 ⚙에서 직접 바꾼 값이 있으면 그게 우선 */
+function rangeOf(it,sp,uk){const o=rangesGet()[it.k];const r=o||(uk&&it.ru&&it.ru[uk])||it.r;return sp==="cat"?[r[2],r[3]]:[r[0],r[1]]}
+const ukOf=it=>(ROWS.find(r=>r.it===it&&r.uk)||{}).uk;
 function matchItem(name){const n=String(name).replace(/[-_](P|PIII|P3|PII)$/i,"").replace(/[-_]?PIII$/i,"").trim();return ITEMS.find(x=>x.re.test(n))||null}
 
 /* ================= 인증 (케어 노트와 같은 기기 승인 사용) ================= */
@@ -220,7 +222,7 @@ function buildFrom(no){
   h.filter(x=>new Date(x.t).toDateString()===day).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{
     const m=/^\s*\d+(?:\.\d+)?\s*[-~]\s*\d/.test(String(v))?String(v).match(/^(\S+?)\s*(\/\S*|)$/)||[0,String(v),""]:String(v).match(/^([<>]?-?\d+(?:\.\d+)?)\s*(.*)$/);const it=matchItem(n);const key=it?it.k:n;
     if(seen.has(key))return;seen.add(key);
-    ROWS.push({n,it,v:m?m[1]:String(v),u:m?m[2]:"",on:!!it});
+    ROWS.push({n,it,v:m?m[1]:String(v),u:m?m[2]:"",on:!!it,uk:x.uk});
   }));
   SERIES={};
   h.slice().reverse().forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const it=matchItem(n);if(!it)return;const num=numOf(v);if(isNaN(num))return;const a=SERIES[it.k]=SERIES[it.k]||[];if(a.length&&a[a.length-1].t===x.t)return;a.push({t:x.t,v:num})}));
@@ -284,7 +286,7 @@ $("arch").onclick=archLoad;
 /* ===== 변화 그래프 고르기: 범위 밖 항목 먼저, 없으면 주요 항목 · 최대 6개 ===== */
 const GKEY=["CRE","BUN","SDMA","ALT","ALP","GLU","HCT","WBC","PLT","ALB","K","Na","CRP"];
 function graphDefault(){const sp=$("sp").value,ks=Object.keys(SERIES);
-  const abn=ks.filter(k=>{const it=BYK[k],[lo,hi]=rangeOf(it,sp),a=SERIES[k];return a.some(x=>(hi!=null&&x.v>hi)||(lo!=null&&x.v<lo))});
+  const abn=ks.filter(k=>{const it=BYK[k],[lo,hi]=rangeOf(it,sp,ukOf(it)),a=SERIES[k];return a.some(x=>(hi!=null&&x.v>hi)||(lo!=null&&x.v<lo))});
   const rest=GKEY.filter(k=>ks.includes(k)&&!abn.includes(k));
   return [...abn.sort((a,b)=>GKEY.indexOf(a)-GKEY.indexOf(b)),...rest].slice(0,4)}
 function renderGraphSel(){
@@ -298,7 +300,7 @@ function renderGraphSel(){
 /* ================= 판정 ================= */
 function judge(row,sp){
   if(!row.it)return {s:"",lo:null,hi:null};
-  const [lo,hi]=rangeOf(row.it,sp);const num=parseFloat(String(row.v).replace(/[<>]/g,""));
+  const [lo,hi]=rangeOf(row.it,sp,row.uk);const num=parseFloat(String(row.v).replace(/[<>]/g,""));
   if(isNaN(num)||(lo==null&&hi==null))return {s:"",lo,hi};
   if(row.u&&row.it.u&&UNIT_ALIAS(row.u)!==UNIT_ALIAS(row.it.u))return {s:"?",lo,hi,unitWarn:true};
   if(hi!=null&&num>hi)return {s:"H",lo,hi,num};
@@ -379,7 +381,7 @@ const COL={brand:"#2f7d5b",brand2:"#e8f3ed",ink:"#1f2a24",sub:"#6b776f",line:"#e
 function lines(ctx,txt,maxW){const out=[];String(txt||"").split("\n").forEach(par=>{let cur="";for(const ch of par){if(ctx.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function chart(ctx,x,y,w,h,k,sp){
-  const it=BYK[k],a=SERIES[k].slice(-24),[lo,hi]=rangeOf(it,sp),f=(s,wt=400)=>ctx.font=`${wt} ${s}px ${FONT}`;
+  const it=BYK[k],a=SERIES[k].slice(-24),[lo,hi]=rangeOf(it,sp,ukOf(it)),f=(s,wt=400)=>ctx.font=`${wt} ${s}px ${FONT}`;
   ctx.fillStyle="#fafbfa";rr(ctx,x,y,w,h,18);ctx.fill();
   f(22,700);ctx.fillStyle=COL.ink;ctx.fillText(it.ko,x+18,y+34);
   const last=a[a.length-1],st=(hi!=null&&last.v>hi)?"H":(lo!=null&&last.v<lo)?"L":"N";
