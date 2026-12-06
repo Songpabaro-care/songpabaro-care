@@ -696,13 +696,70 @@ function Urine-File($fi) {
       Fb 'Put' "rooms/$ROOM/labv/$no/URINE" (@{ t = @{ '.sv' = 'timestamp' }; u = $u.Substring(0, [Math]::Min(60, $u.Length)); items = $items }) | Out-Null
       Log "🧫 요검사 수치 $($items.Count)개 저장 · #$no ($dt)"
     } elseif ($items.Count) { Log "🧫 요검사 #$no 결과 확인 · 🧪 설정이 '끔'이라 수치는 올리지 않았어요" }
+    if ($mode -eq 'collect' -or $mode -eq 'use') { try { Urine-Img $fi $no $pid0 $dt ($rows.Count - 1) } catch { Log "🧫 요검사 사진 처리 실패: $($_.Exception.Message)" } }
     Handle 'fluidlab' $no
     Urine-Seen $rk
   }
 }
+# 🧫 현미경 사진: 같은 폴더에 함께 내보낸 사진(박스 표시)을 찾아 작게 줄여 uaimg/방/번호/측정시각 에 올림
+# 케어 노트는 🧫 요검사 화면을 연 기기만 이 사진을 받음 (방 전체 실시간 연결에는 안 들어감) · 48시간 뒤 지움
+$URIMG = Join-Path $DIR 'urine-img.txt'
+$script:UIMGT = [datetime]::MinValue
+try { Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue } catch {}
+function Urine-ImgFind($fi, [string]$pid0, [string]$dt, [int]$nrows) {
+  $d14 = ($dt -replace '\D', ''); $d8 = $(if ($d14.Length -ge 8) { $d14.Substring(0, 8) } else { '' }); $t6 = $(if ($d14.Length -ge 14) { $d14.Substring(8, 6) } else { '' })
+  $cands = @(Get-ChildItem -Path $fi.DirectoryName -File -Recurse -Depth 1 -ErrorAction SilentlyContinue | Where-Object { $_.Extension -match '^\.(jpe?g|png|bmp|tiff?)$' -and [Math]::Abs(($_.LastWriteTime - $fi.LastWriteTime).TotalMinutes) -le 10 })
+  $best = $null; $bs = -99
+  foreach ($c in $cands) {
+    $n = $c.Name.ToLower(); $sc = 0
+    if ($pid0 -and $n -match [regex]::Escape($pid0.ToLower())) { $sc += 4 }
+    if ($t6 -and ($n -replace '\D', '') -match $t6) { $sc += 4 } elseif ($d8 -and ($n -replace '\D', '') -match $d8) { $sc += 1 }
+    if ($n -match 'holo') { $sc -= 9 }
+    if ($n -match 'without|no_?box|nobox|raw') { $sc -= 2 } elseif ($n -match 'box') { $sc += 2 }
+    if ($sc -gt $bs) { $bs = $sc; $best = $c }
+  }
+  if ($Diag) { Log "[진단] 요검사 사진 후보 $($cands.Count)개 · 고른 것: $(if ($best) { "$($best.Name) (점수 $bs)" } else { '없음' }) · $(($cands | Select-Object -First 8 | ForEach-Object { $_.Name }) -join ', ')" }
+  if (-not $best) { return $null }
+  if ($bs -lt 4 -and $nrows -gt 1) { return $null }   # 여러 마리 결과가 한 파일이면 번호·시각이 맞는 사진만
+  return $best
+}
+function Urine-ImgData($f) {
+  $img = [System.Drawing.Image]::FromFile($f.FullName)
+  try {
+    foreach ($mw in 1000, 800, 640) {
+      $w = [Math]::Min($mw, $img.Width); $h = [int]($img.Height * $w / $img.Width)
+      $bmp = New-Object System.Drawing.Bitmap($w, $h)
+      $g = [System.Drawing.Graphics]::FromImage($bmp); $g.InterpolationMode = 'HighQualityBicubic'; $g.DrawImage($img, 0, 0, $w, $h); $g.Dispose()
+      $enc = [System.Drawing.Imaging.ImageCodecInfo]::GetImageEncoders() | Where-Object { $_.MimeType -eq 'image/jpeg' }
+      $ep = New-Object System.Drawing.Imaging.EncoderParameters(1); $ep.Param[0] = New-Object System.Drawing.Imaging.EncoderParameter([System.Drawing.Imaging.Encoder]::Quality, [long]70)
+      $ms = New-Object IO.MemoryStream; $bmp.Save($ms, $enc, $ep); $bmp.Dispose()
+      $b = $ms.ToArray(); $ms.Dispose()
+      if ($b.Length -le 300KB -or $mw -eq 640) { return 'data:image/jpeg;base64,' + [Convert]::ToBase64String($b) }
+    }
+  } finally { $img.Dispose() }
+}
+function Urine-Img($fi, [string]$no, [string]$pid0, [string]$dt, [int]$nrows) {
+  $key = ($dt -replace '\D', ''); if (-not $key) { return }
+  $f = Urine-ImgFind $fi $pid0 $dt $nrows; if (-not $f) { return }
+  try {
+    $data = Urine-ImgData $f
+    Fb 'Put' "uaimg/$ROOM/$no/$key" (@{ d = $data; t = @{ '.sv' = 'timestamp' }; n = $f.Name.Substring(0, [Math]::Min(80, $f.Name.Length)) }) | Out-Null
+    Add-Content -Path $URIMG -Value "$no|$key|$((Get-Date).Ticks)" -Encoding UTF8
+    Log "🧫 요검사 사진 올림 · #$no ($([int]($data.Length / 1365)) KB · $($f.Name))"
+  } catch { Log "🧫 요검사 사진 올리기 실패 · #$no · $($_.Exception.Message) (Firebase 규칙에 uaimg 허용 필요할 수 있음)" }
+}
+function Urine-ImgPrune {
+  if (((Get-Date) - $script:UIMGT).TotalMinutes -lt 60) { return }; $script:UIMGT = Get-Date
+  if (-not (Test-Path $URIMG)) { return }
+  $keep = New-Object System.Collections.Generic.List[string]; $cut = (Get-Date).AddHours(-48).Ticks
+  foreach ($l in (Get-Content $URIMG -Encoding UTF8)) { $a = $l -split '\|'; if ($a.Count -lt 3) { continue }
+    if ([long]$a[2] -lt $cut) { try { Fb 'Delete' "uaimg/$ROOM/$($a[0])/$($a[1])" $null | Out-Null } catch { $keep.Add($l) } } else { $keep.Add($l) } }
+  try { $keep | Set-Content -Path $URIMG -Encoding UTF8 } catch {}
+}
 function Urine-Scan {
   if ((Get-Date) -lt $script:UNEXT) { return }
   $script:UNEXT = (Get-Date).AddSeconds(10)
+  try { Urine-ImgPrune } catch {}
   $d = Urine-Dir; if (-not $d) { return }
   $now = Get-Date
   $fs = @(Get-ChildItem -Path $d -Filter '*.xlsx' -File -Recurse -Depth 2 -ErrorAction SilentlyContinue | Where-Object { $_.Name -notlike '~$*' -and $_.LastWriteTime -gt $script:UCUT -and $_.LastWriteTime -gt $now.AddDays(-2) -and $_.LastWriteTime -lt $now.AddSeconds(-3) } | Sort-Object LastWriteTime)

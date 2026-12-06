@@ -179,6 +179,12 @@ body.pcmode .mask{right:auto;width:var(--pcw)}
 body.pcmode #toast{left:calc(var(--pcw) + (100vw - var(--pcw)) / 2)}
 #pcsplit{display:none;position:fixed;top:0;bottom:0;left:calc(var(--pcw,560px) - 5px);width:10px;z-index:32;cursor:col-resize;touch-action:none}#pcsplit::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#c8ccd8}#pcsplit:hover::after,#pcsplit.on::after{background:var(--brand)}body.pcmode #pcsplit{display:block}body.pcdrag{user-select:none;cursor:col-resize}
 body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}
+.uaimg img{display:block;width:100%;max-height:260px;object-fit:contain;background:#eee;border-radius:10px;cursor:zoom-in}.uaimg img.big{max-height:none;cursor:zoom-out}.uaimg .meta{display:block;margin-top:3px}
+.uash{max-width:760px!important;width:min(760px,96vw)!important}.uah{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.uah b{font-size:17px}
+.uash{container-type:inline-size}.uag{display:grid;grid-template-columns:1fr;gap:12px}@container (min-width:620px){.uag{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
+.uar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.uar>span{font-size:12.5px;font-weight:800}.uar>div{display:flex;gap:14px;flex-wrap:wrap}
+.uac{display:flex;flex-direction:column;min-width:56px}.uac small{font-size:11px;color:var(--mute)}.uac b{font-size:15px}.uac.hi b{color:#c93a3a}
+.uaside .uak{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:13.5px}.uaside .uak span{color:var(--mute)}.uao{margin-top:6px}.uao>span{font-size:12px;font-weight:800;color:var(--mute)}.uao .chips{margin-top:3px}
 .ckwrap{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:12px;align-items:start}.ckside{position:sticky;top:calc(var(--hdrH,64px) + 8px);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - var(--hdrH,64px) - 24px);overflow:auto;padding-bottom:8px}
 .ckhd{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}.ckhd b{font-size:15px}.ckhd .btn-xs{margin-left:auto}
 .ckli{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.ckli .ckn{font-size:14.5px}.ckli .meta{font-size:11.5px}.ckli.on{border-color:var(--brand);background:#e3f3f1;box-shadow:inset 3px 0 0 var(--brand)}.ckli.ckmk{border-style:dashed}
@@ -1020,7 +1026,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 20:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 20:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3258,6 +3264,48 @@ function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",
   <div class="otitle">환축</div>${pick}${p?`<div class="meta" style="margin-top:4px">${esc(p.name)} · ${esc(pno(p))}${p.species==="cat"?" · 고양이":" · 강아지"}${isCareP(p.id)?" · "+cat(p):" · 검진"}</div>`:""}
   ${body}</div>`}
 
+/* ---- 🧫 요검사기(fluidlab) 결과 보기: datalab 결과지처럼 · 비어 온 칸(채뇨·색·투명도·희석)은 눌러서 고르기 · 차트 복사 ---- */
+const UAO={src:["채뇨",[["cystocentesis","방광천자"],["catheter","카테터"],["free catch","자연배뇨"],["manual expression","압박배뇨"]]],col:["색",[["yellow","노랑"],["pale yellow","연한 노랑"],["dark yellow","진한 노랑"],["amber","호박색"],["brown","갈색"],["red","붉은색"],["colorless","무색"]]],cla:["투명도",[["clear","투명"],["slightly cloudy","약간 탁함"],["cloudy","탁함"]]],dil:["희석",[["none","없음"],["1:2","2배"],["1:4","4배"],["1:10","10배"]]]};
+const UAK={src:"U-채뇨",col:"U-색",cla:"U-투명도",dil:"U-희석"};
+const uaList=p=>{try{const k=ckKey(p);return k?labHist(k).filter(x=>x.uk==="URINE"):[]}catch(e){return []}};
+function uaBtn(p){const L=uaList(p);return L.length?`<button class="hb on" style="border-color:#c9e7d8;background:#ecf8f1;color:#127a4a" data-act="uaopen" data-id="${p.id}">🧫 요검사${L.length>1?`<i>${L.length}</i>`:""}</button>`:""}
+const uaN=v=>{const m=/^\s*(\d+(?:\.\d+)?)/.exec(String(v||""));return m?+m[1]:null};
+function uaFlag(k,v){const n=uaN(v);if(n==null)return k==="U-세균"&&v&&!/neg/i.test(v);
+ if(k==="U-RBC"||k==="U-WBC")return n>5;if(k==="U-nSEC"||k==="U-SEC")return n>=5;if(/^U-(CaOx|STR|결정기타|HYC|nHYC)$/.test(k))return n>0;return false}
+function uaPick(p,x){const o=(p.ua&&p.ua[x.t])||{},it=x.items||{},r={};Object.keys(UAO).forEach(k=>{r[k]=o[k]||(it[UAK[k]]&&!/unspec/i.test(it[UAK[k]])?it[UAK[k]]:"")});return r}
+function uaText(p,x){const it=x.items||{},g=k=>it[k]||"",pk=uaPick(p,x),f=k=>uaFlag(k,g(k))?" ↑":"",d=new Date(x.t),u=String(x.u||"").replace(/^fluidlab\s*/,"");
+ const L=[`[Urinalysis · fluidlab ${u||d.toLocaleString("ko-KR")}]`];const sc=[pk.src&&"Source: "+pk.src,pk.col&&"Color: "+pk.col,pk.cla&&"Clarity: "+pk.cla,pk.dil&&pk.dil!=="none"&&"Dilution: "+pk.dil].filter(Boolean);if(sc.length)L.push("- "+sc.join(" / "));
+ if(g("USG"))L.push("- USG: "+g("USG"));
+ const ln=(h,a)=>{const v=a.filter(([k])=>g(k)).map(([k,n])=>`${n} ${g(k)}${f(k)}`);if(v.length)L.push(`- ${h}: ${v.join(", ")}`)};
+ ln("Blood cells",[["U-RBC","RBC"],["U-WBC","WBC"]]);ln("Epithelial",[["U-SEC","SEC"],["U-nSEC","nSEC"]]);ln("Crystals",[["U-CaOx","CaOx dihydrate"],["U-STR","Struvite"],["U-결정기타","Unclassified"]]);ln("Casts",[["U-HYC","Hyaline"],["U-nHYC","Non-hyaline"]]);
+ if(g("U-세균"))L.push("- Bacteria: "+g("U-세균")+f("U-세균"));return L.join("\n")}
+function uaOpen(id,ti){const p=(S.p.care||[]).find(x=>x.id===id)||(S.p.checkup||[]).find(x=>x.id===id);if(!p)return;const L=uaList(p);if(!L.length){toast("요검사 결과가 없어요");return}
+ S.ua={id,i:Math.min(ti||0,L.length-1)};let m=$("#uaM");if(!m){m=document.createElement("div");m.className="mask";m.id="uaM";m.innerHTML='<div class="sheet uash" id="uaS"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
+ uaDraw();m.classList.add("open")}
+function uaDraw(){const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id),el=$("#uaS");if(!p||!el)return;const L=uaList(p),x=L[U.i]||L[0],it=x.items||{},pk=uaPick(p,x),isCk=(S.p.checkup||[]).some(c=>c.id===p.id);
+ const cell=(k,n)=>{const v=it[k];return `<div class="uac${uaFlag(k,v)?" hi":""}"><small>${n}/µL</small><b>${esc(String(v||"-").replace(/\s*\/µL$/,""))}${uaFlag(k,v)?" ↑":""}</b></div>`};
+ const row=(h,c)=>`<div class="uar"><span>${h}</span><div>${c}</div></div>`;
+ const opt=k=>{const [l,a]=UAO[k];return `<div class="uao"><span>${l}</span><div class="chips">${a.map(([v,ko])=>`<button type="button" class="chip${pk[k]===v?" sel":""}" data-act="uaset" data-k="${k}" data-v="${esc(v)}">${ko}</button>`).join("")}</div></div>`};
+ el.innerHTML=`<div class="uah"><b>🧫 요검사 결과</b><span class="meta">${esc(p.name||"")} · ${esc(pno(p))} · ${esc(x.u||"")}</span><button type="button" class="btn-xs" data-act="uaclose" style="margin-left:auto">닫기</button></div>
+ ${L.length>1?`<div class="chips" style="margin:4px 0 8px">${L.map((y,i)=>`<button type="button" class="chip${i===U.i?" sel":""}" data-act="uai" data-v="${i}">${new Date(y.t).toLocaleString("ko-KR",{month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"})}</button>`).join("")}</div>`:""}
+ <div class="uag"><div class="uat">${row("Blood cells",cell("U-RBC","RBC")+cell("U-WBC","WBC"))}${row("Epithelial cells",cell("U-SEC","SEC")+cell("U-nSEC","nSEC"))}${row("Crystals",cell("U-CaOx","COD")+cell("U-STR","STR")+cell("U-결정기타","UNC"))}${row("Casts",cell("U-HYC","HYC")+cell("U-nHYC","nHYC"))}${row("Bacteria",`<div class="uac${uaFlag("U-세균",it["U-세균"])?" hi":""}"><b>${esc(it["U-세균"]||"-")}</b></div>`)}</div>
+ <div class="uat uaside"><div class="uak"><span>Species</span><b>${p.species==="cat"?"Cat":"Dog"}</b></div><div class="uak"><span>SG</span><b>${esc(it.USG||"-")}</b></div><div class="uak"><span>Date</span><b>${esc((String(x.u||"").split("·").pop().trim().match(/\d{4}-\d{2}-\d{2}.*/)||[new Date(x.t).toLocaleString("ko-KR")])[0])}</b></div>
+ <div class="meta" style="margin:8px 0 2px">비어 온 칸은 눌러서 고르세요 (차트 문구에 들어가요)</div>${Object.keys(UAO).map(opt).join("")}</div></div>
+ <div class="otitle">현미경 사진</div><div class="uaimg" id="uaImg">${uaImgHtml(p,x)}</div>
+ <div class="otitle">차트에 들어갈 문구</div><div class="pre" style="font-size:12px">${esc(uaText(p,x))}</div>
+ <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn" data-act="uacopy">📋 차트 복사</button>${isCk?`<button class="btn gh" data-act="uafill">검진 Urinalysis 칸 채우기</button>`:""}<span class="meta">↑ 표시는 참고용 (RBC·WBC 5 초과, 결정·원주 최저 구간 초과)</span></div>`}
+/* 현미경 사진: 서버 PC가 uaimg/방/번호/측정시각 에 올림 · 이 화면을 연 기기만 한 번 받아 둠 (방 실시간 연결에는 안 섞임) */
+const UAI={};
+const uaKey=(p,x)=>{const k=String(x.u||"").split("·").pop().replace(/\D/g,"");return k.length>=12?ckKey(p)+"/"+k:""};
+function uaImgHtml(p,x){const k=uaKey(p,x);if(!k)return '<span class="meta">사진 정보 없음</span>';const c=UAI[k];
+ if(c===undefined){UAI[k]=null;fetch(`${base()}/uaimg/${encodeURIComponent(S.code)}/${k}.json`).then(r=>r.status===401||r.status===403?"rule":r.ok?r.json():null).then(j=>{UAI[k]=j==="rule"?"rule":(j&&j.d?j.d:"none");if(S.ua)uaDraw()}).catch(()=>{UAI[k]="none";if(S.ua)uaDraw()});return '<span class="meta">사진 불러오는 중…</span>'}
+ if(c===null)return '<span class="meta">사진 불러오는 중…</span>';
+ if(c==="rule")return '<span class="meta">Firebase 규칙에 uaimg 칸 허용이 필요해요 (원장님께 문의)</span>';
+ if(c==="none")return '<span class="meta">사진이 없어요 · datalab 내보내기에서 현미경 사진(박스 표시)을 체크했는지 확인 · 48시간 지난 사진은 지워져요</span>';
+ return `<img src="${c}" alt="현미경 사진" data-act="uazoom"><span class="meta">누르면 크게 · 48시간 보관</span>`}
+function uaFill(p,x){const it=x.items||{},pe=p.pe=p.pe||{};const sg=uaN(it.USG);if(sg)pe.sg=String(sg);if(it["U-세균"])pe.bact=/neg/i.test(it["U-세균"])?"No":"Yes";
+ const c=[uaN(it["U-STR"])>0&&"Struvite",uaN(it["U-CaOx"])>0&&"Ca oxalate dihydrate",uaN(it["U-결정기타"])>0&&"Amorphous"].filter(Boolean);pe.crys=c.length?c.join(", "):"None";return 3}
+
 /* 검진 재검 예정: 검진 복사 때 P의 "Recheck in N months"로 날짜가 남음 · 지난 날짜~다음 30일 */
 function rcHtml(){const v=ST.ckh&&ST.ckh.v||{},now=new Date(),d0=new Date(now.getTime()-30*864e5).toISOString().slice(0,10),d1=new Date(now.getTime()+30*864e5).toISOString().slice(0,10),td=todayStr();
  const L=Object.entries(v).filter(([,x])=>x&&x.rc&&x.rc>=d0&&x.rc<=d1).sort((a,b)=>a[1].rc<b[1].rc?-1:1);if(!L.length)return"";
@@ -3283,7 +3331,7 @@ function sxw(p){const g=sexOf(p),sk=g.sx?(g.sx==="M"?"♂ 수컷":"♀ 암컷")+
 function head(p,r){
  const lc=r!=="care"&&isCareP(p.id),b=(r==="care"||lc)?`<button type="button" class="badge catb ${cat(p)==="호텔"?"h":cat(p)==="외래"?"o":""}" data-act="catpick" data-id="${p.id}" title="외래·입원·호텔 바꾸기">${cat(p)}${cat(p)==="외래"?"":dayN(p)} ▾</button>`:"";
  const ln=r==="care"?lateN(p):0,an=(p.alerts||[]).length+(p.cpr?1:0),tn=r==="care"?tasksOf(p).length:0;
- const bar=r==="care"?ocBox(p)+`<div class="hbar"><button class="hb${an?" on":""}" data-act="alopen" data-id="${p.id}">⚠ 주의${an?`<i>${an}</i>`:""}</button><button class="hb${ln?" late":tn?" on":""}" data-act="tkopen" data-id="${p.id}">⏰ 처치${ln?`<i>${ln} 지남</i>`:tn?`<i>${tn}</i>`:""}</button>${anBtn(p)}${qOrdBtn(p)}${rptBtn(p)}${labCalcBtn(p)}<button class="hb bad" data-act="discharge" data-id="${p.id}">퇴원</button></div>`:r==="checkup"?`<div class="hbar">${qOrdBtn(p)}${rptBtn(p)}</div>`:"";const d="";
+ const bar=r==="care"?ocBox(p)+`<div class="hbar"><button class="hb${an?" on":""}" data-act="alopen" data-id="${p.id}">⚠ 주의${an?`<i>${an}</i>`:""}</button><button class="hb${ln?" late":tn?" on":""}" data-act="tkopen" data-id="${p.id}">⏰ 처치${ln?`<i>${ln} 지남</i>`:tn?`<i>${tn}</i>`:""}</button>${anBtn(p)}${qOrdBtn(p)}${rptBtn(p)}${uaBtn(p)}${labCalcBtn(p)}<button class="hb bad" data-act="discharge" data-id="${p.id}">퇴원</button></div>`:r==="checkup"?`<div class="hbar">${qOrdBtn(p)}${rptBtn(p)}${uaBtn(p)}</div>`:"";const d="";
  return `<div class="top"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="sp"><div class="nm">${esc(p.name)}${r==="care"||r==="checkup"?`<button type="button" class="mjno${p.mjNo?(p.mjAt?"":" wait"):" add"}" data-act="mjnum" data-id="${p.id}" title="${p.mjNo?(p.mjAt?"문진 연결됨 · 눌러서 수정":"문진 도착 전 · 도착하면 자동 연결"):"문진번호 입력"}">${p.mjNo?"#"+esc(p.mjNo)+(p.mjAt?"":" 대기"):"+ 문진번호"}</button>`:""}</div>
  <div class="meta">${b}<span class="badge n">${esc(pno(p))}</span>${esc(p.breed||"")}${sxw(p)}${r==="care"?"":(p.owner?" · 보호자 "+esc(p.owner):"")}</div>${r==="care"?`<div class="meta" id="dxm-${p.id}">${p.dx?"병명 "+esc(p.dx):""}</div>`+alertRow(p):""}</div>
  <div class="act">${d}${lc?"":`<button class="btn-s morb" data-act="pmore" data-id="${p.id}" aria-label="더보기 (삭제)" title="더보기">⋯</button>`}</div></div>${bar}`}
@@ -3664,7 +3712,7 @@ const INS_T=[[350,10,0,"> 350"],[250,7,0,"250~350"],[150,5,2.5,"150~250"],[100,"
 function insRate(bg){if(!bg)return 7;if(bg<=100)return 0;const r=INS_T.find(x=>bg>x[0]);return typeof r[1]==="number"?r[1]:4}
 function insRec(sp,bw,bg){const u=(sp==="cat"?1.1:2.2)*bw,d100=u*100/250,r=insRate(bg),h100=r?50/r:99;
  if(d100<2)return {v:500,why:`체중 ${bw} kg이면 100 mL 백에 인슐린이 ${d100.toFixed(2)} U뿐이라 재기 어려움`};
- if(h100<8)return {v:500,why:`100 mL 백은 라인에 흘려 버리면 약 50 mL라 ${bg?"지금":"시작"} 속도(시간당 ${r} mL)로 ${h100.toFixed(0)}시간밖에 못 감`};
+ if(h100<8)return {v:500,why:`100 mL 백은 처음 50 mL를 튜브 흡착용으로 버리면 약 50 mL만 남아 ${bg?"지금":"시작"} 속도(시간당 ${r} mL)로 ${h100.toFixed(0)}시간밖에 못 감`};
  return {v:100,why:`지금 속도(시간당 ${r} mL)면 100 mL 백으로 약 ${h100.toFixed(0)}시간 · 하루 안에 다 써서 버리는 인슐린이 적음`}}
 function insCri(n,sp,bw,bg,bag,ibag,fl){const u=(sp==="cat"?1.1:2.2)*bw,c=u/250,ul=x=>(x*c).toFixed(2),ukg=x=>(x*c/bw).toFixed(3),dx=p=>(bag*p/100/0.5).toFixed(0);
  const rec=insRec(sp,bw,bg);ibag=+ibag||rec.v;const F=KFL.find(x=>x[0]===fl)||KFL.find(x=>x[0]==="pl")||KFL[0];
@@ -3677,7 +3725,7 @@ function insCri(n,sp,bw,bg,bag,ibag,fl){const u=(sp==="cat"?1.1:2.2)*bw,c=u/250,
  let one=`① 인슐린 백 (0.9% 생리식염수 ${ibag} mL)${ibag===rec.v?" ⭐추천":""} — ${rec.v} mL 추천 이유: ${rec.why}
    · 생리식염수 ${ibag} mL 백에 레귤러 인슐린 ${fmU(iu(ibag))} U (U-100이면 ${(iu(ibag)/100).toFixed(2)} mL)${small?` → 너무 적어 재기 어려움: 아래 10배 희석으로 인슐린 주사기 ${Math.round(iu(ibag)*10)}칸`:""} 넣고 섞기 → ${c.toFixed(3)} U/mL
 ${small?"   · 10배 희석: 레귤러 인슐린 0.1 mL(10 U) + 0.9% NaCl 0.9 mL → 1칸 = 0.1 U · 남은 희석액은 버리기\n":""}   · 다른 백이면: ${[500,250,100].filter(v=>v!==ibag).map(v=>`${v} mL에 ${fmU(iu(v))} U`).join(" · ")} (농도 같아서 속도표 그대로)
-   · 연결 전 약 50 mL를 라인으로 흘려 버리기 (인슐린이 튜브에 붙음) → 남는 약 ${left} mL${r?`로 ${bg?"지금":"시작"} 속도면 약 ${Math.floor(left/r)}시간`:""} · 보통 24시간마다 새로 만들기
+   · 연결 전 약 50 mL를 흘려서 버리기 (라인을 채우는 양이 아니라 인슐린이 튜브 플라스틱에 달라붙는 자리를 먼저 채우는 양) → 남는 약 ${left} mL${r?`로 ${bg?"지금":"시작"} 속도면 약 ${Math.floor(left/r)}시간`:""} · 보통 24시간마다 새로 만들기
    · 백 라벨: "레귤러 인슐린 ${fmU(iu(ibag))} U / NS ${ibag} mL (${c.toFixed(3)} U/mL) · 만든 시각"`;
  if(r>mt)one+=`\n   ⚠ 인슐린 수액(시간당 ${r} mL)만으로 이 체중 유지량(약 ${mt.toFixed(1)} mL/h)을 넘어요 → 수분 과부하 주의 · 수의사 판단으로 인슐린을 2배로 넣어 농도를 2배로 만들고 표 속도의 절반으로 주는 방법도 있음`;
  const two=`② 유지 수액 백 (${F[1]} ${bag} mL) — 덱스트로스·칼륨은 이 백에
@@ -3937,7 +3985,7 @@ function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs
  <div class="osub"><div class="otabs"><button class="otab abn${S.oCat==="__abn"?" on":""}" data-act="osub" data-id="${id}" data-c="__abn">⚠ 이상만${(()=>{const n=OSC.reduce((a,c)=>a+peAbn(c,p),0);return n?`<i class="oab">${n}</i>`:""})()}</button>${oscOf(p).map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?`<small class="otk">${OTK[c.t]}</small>`:""}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
  ${S.oCat==="__abn"?`<div class="otitle">⚠ 이상 소견 모아 보기 · NRF와 다른 값만 · 여기서 바로 고칠 수 있어요</div>${abnView(p)}</div>`:`
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
- ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}
+ ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}${cur.t==="Urinalysis"&&uaList(p).length?`<div class="meta" style="margin:4px 0 8px">요검사기 결과 ${uaList(p).length}건 ${uaBtn(p)}</div>`:""}
  ${cur.r.map(r=>oRow(p,r,cur)).join("")}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
@@ -4207,7 +4255,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
- dmode:()=>{S.dm=d.m;render()},dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),ckmode:()=>{S.ckMode=d.v==="1";S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)})]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
+ dmode:()=>{S.dm=d.m;render()},dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),uaopen:()=>uaOpen(id),uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckmode:()=>{S.ckMode=d.v==="1";S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)})]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),
