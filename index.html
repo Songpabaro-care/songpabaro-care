@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 12:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 13:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1223,7 +1223,7 @@ const mjSeen=()=>{try{return new Set(JSON.parse(localStorage.getItem("mjseen")||
 const mjMark=ks=>{try{localStorage.setItem("mjseen",JSON.stringify(ks.slice(-300)))}catch(e){}};
 /* ---- 문진번호로 환축과 연결 ---- */
 const MJKC={k:"",t:0},mjKeys=o=>Object.keys(o||{}).sort().join(",");
-async function mjFetch(){try{const h=await fetch(mjUrl()+".json?shallow=true");if(h.ok){const ks=mjKeys(await h.json());if(S.mjAll&&ks===MJKC.k&&Date.now()-MJKC.t<600000)return S.mjAll}
+async function mjFetch(){try{const h=await fetch(mjUrl()+".json?shallow=true");if(h.ok){const ks=mjKeys(await h.json());if(S.mjAll&&ks===MJKC.k&&Date.now()-MJKC.t<((Q.view||qScreen())==="mj"?600000:3600000))return S.mjAll}/* 새 문진이 없으면 전체를 다시 받지 않음 (문진 화면에선 10분, 그 외 60분마다만 새로) */
  const r=await fetch(mjUrl()+".json");if(r.ok){S.mjAll=await r.json()||{};MJKC.k=mjKeys(S.mjAll);MJKC.t=Date.now()}}catch(e){}return S.mjAll||{}}
 const mjFind=(o,no)=>Object.entries(o||{}).filter(([k,d])=>d&&String(d.no)===String(no)&&!d.linked).sort((a,b)=>(b[1].t||0)-(a[1].t||0))[0];
 const roomOf=p=>(S.p.care||[]).includes(p)?"care":(S.p.checkup||[]).includes(p)?"checkup":"";
@@ -2839,6 +2839,12 @@ const labvOf=p=>{const k=ckKey(p),v=ST.labv&&ST.labv.v;return k&&v?v[k]:null};
 const LAB_KEEP=2*864e5,LAB_MAXH=40;
 const labUK=(k,x)=>String(k).split("@")[0];
 function labHist(no){const o=(ST.labv&&ST.labv.v||{})[no];if(!o)return [];const m=new Map();Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=labUK(k,x),key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items})});return [...m.values()].sort((a,b)=>b.t-a.t)}
+/* 최근 24시간 LIS 전해질·가스 수치 (계산기 자동 입력용) · 항목 이름은 i-Smart 결과로 확인 필요 */
+const LABK={k:/^K\+?$/i,na:/^Na\+?$/i,hco3:/^(c?HCO3-?|HCO3\s*\(?act\)?|HCO3std)$/i};
+function labRecent(p,hr){const k=ckKey(p);if(!k)return{};const cut=Date.now()-(hr||24)*36e5,o={};labHist(k).filter(x=>x.t>=cut).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>LABK[a].test(String(n).trim()));const num=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!(q in o)&&!isNaN(num))o[q]={v:num,t:x.t}}));return o}
+function labCalcBtn(p){return Object.keys(labRecent(p)).length?`<button class="hb" data-act="labcalc" data-id="${p.id}">🧪 교정 계산</button>`:""}
+function labCalcOpen(id){const p=getL("care").find(v=>v&&v.id===id);if(!p)return;const L=labRecent(p),cat=p.species==="cat",out=(x,lo,hi)=>x&&(x.v<lo||x.v>hi);
+ S.ck=out(L.k,3.5,5.5)?"kcl":(L.hco3&&L.hco3.v<18)?"bic":out(L.na,cat?147:141,cat?156:152)?"na":L.k?"kcl":L.hco3?"bic":"na";setRoom("calc");calcPick(id)}
 let LABAT=null;function labArchive(){clearTimeout(LABAT);LABAT=setTimeout(labArchiveNow,1500+Math.random()*4000)}
 function labArchiveNow(){if(!(ST.config&&ST.config.got)||!(ST.labv&&ST.labv.got)){labArchive();return}if(labMode()==="off"||!S.code)return;const v=ST.labv&&ST.labv.v||{},R=`${base()}/rooms/${encodeURIComponent(S.code)}/labv`;
  Object.entries(v).forEach(([no,o])=>{if(!o||typeof o!=="object")return;Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||String(k).includes("@")||!x||!x.items||typeof x.t!=="number")return;const hk2=`${k}@${x.t}`;if(o[hk2])return;
@@ -3149,7 +3155,7 @@ function sxw(p){const g=sexOf(p),sk=g.sx?(g.sx==="M"?"♂ 수컷":"♀ 암컷")+
 function head(p,r){
  const lc=r!=="care"&&isCareP(p.id),b=(r==="care"||lc)?`<button type="button" class="badge catb ${cat(p)==="호텔"?"h":cat(p)==="외래"?"o":""}" data-act="catpick" data-id="${p.id}" title="외래·입원·호텔 바꾸기">${cat(p)}${cat(p)==="외래"?"":dayN(p)} ▾</button>`:"";
  const ln=r==="care"?lateN(p):0,an=(p.alerts||[]).length+(p.cpr?1:0),tn=r==="care"?tasksOf(p).length:0;
- const bar=r==="care"?ocBox(p)+`<div class="hbar"><button class="hb${an?" on":""}" data-act="alopen" data-id="${p.id}">⚠ 주의${an?`<i>${an}</i>`:""}</button><button class="hb${ln?" late":tn?" on":""}" data-act="tkopen" data-id="${p.id}">⏰ 처치${ln?`<i>${ln} 지남</i>`:tn?`<i>${tn}</i>`:""}</button>${anBtn(p)}${qOrdBtn(p)}${rptBtn(p)}<button class="hb bad" data-act="discharge" data-id="${p.id}">퇴원</button></div>`:r==="checkup"?`<div class="hbar">${qOrdBtn(p)}${rptBtn(p)}</div>`:"";const d="";
+ const bar=r==="care"?ocBox(p)+`<div class="hbar"><button class="hb${an?" on":""}" data-act="alopen" data-id="${p.id}">⚠ 주의${an?`<i>${an}</i>`:""}</button><button class="hb${ln?" late":tn?" on":""}" data-act="tkopen" data-id="${p.id}">⏰ 처치${ln?`<i>${ln} 지남</i>`:tn?`<i>${tn}</i>`:""}</button>${anBtn(p)}${qOrdBtn(p)}${rptBtn(p)}${labCalcBtn(p)}<button class="hb bad" data-act="discharge" data-id="${p.id}">퇴원</button></div>`:r==="checkup"?`<div class="hbar">${qOrdBtn(p)}${rptBtn(p)}</div>`:"";const d="";
  return `<div class="top"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="sp"><div class="nm">${esc(p.name)}${r==="care"||r==="checkup"?`<button type="button" class="mjno${p.mjNo?(p.mjAt?"":" wait"):" add"}" data-act="mjnum" data-id="${p.id}" title="${p.mjNo?(p.mjAt?"문진 연결됨 · 눌러서 수정":"문진 도착 전 · 도착하면 자동 연결"):"문진번호 입력"}">${p.mjNo?"#"+esc(p.mjNo)+(p.mjAt?"":" 대기"):"+ 문진번호"}</button>`:""}</div>
  <div class="meta">${b}<span class="badge n">${esc(pno(p))}</span>${esc(p.breed||"")}${sxw(p)}${r==="care"?"":(p.owner?" · 보호자 "+esc(p.owner):"")}</div>${r==="care"?`<div class="meta" id="dxm-${p.id}">${p.dx?"병명 "+esc(p.dx):""}</div>`+alertRow(p):""}</div>
  <div class="act">${d}${lc?"":`<button class="btn-s morb" data-act="pmore" data-id="${p.id}" aria-label="더보기 (삭제)" title="더보기">⋯</button>`}</div></div>${bar}`}
@@ -3930,7 +3936,9 @@ function calcView(){const cw=S.cw,cs=(S.p.care||[]).concat((S.p.lab_fluid||[]).f
 function calcUpdate(){const el=$("#cres");if(!el)return;const cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];let L=null;try{L=cur.res()}catch(e){L=["계산 중 오류: "+e.message]}
  S.ctext=L?resText(cur.title,L):"";if(!L||L===NB){el.innerHTML=`<div class="cnote cempty">${L===NB?"⬆ 위에서 체중을 먼저 넣어 주세요":"값을 넣으면 결과가 바로 나와요"}</div>`;return}
  const canLog=S.cw.pid&&isCareP(S.cw.pid);el.innerHTML=resHtml(L)+`<div class="chd" style="margin-top:10px">복사될 내용</div><pre class="cprev">${esc(S.ctext)}</pre><div class="row" style="margin-top:8px"><button class="btn dk" style="flex:1" data-act="ccopy">결과 복사</button>${canLog?`<button class="btn" style="flex:1" data-act="clog">케어 기록에 추가</button>`:""}</div>`}
-function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=num(p.bw)||(p.lab?num(p.lab.bw):0);if(w>0){S.cw.bw=String(w);toast(`⚖️ ${p.name||""} 체중 ${w}kg 자동 입력`)}else{S.cw.bw="";toast("등록된 체중이 없어요 · 체중을 직접 넣어 주세요")}}render()}
+function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=num(p.bw)||(p.lab?num(p.lab.bw):0);let m;if(w>0){S.cw.bw=String(w);m=`⚖️ ${p.name||""} 체중 ${w}kg 자동 입력`}else{S.cw.bw="";m="등록된 체중이 없어요 · 체중을 직접 넣어 주세요"}
+ /* 최근 24시간 LIS 수치(K·HCO3·Na)를 교정 계산기에 자동 입력 */const L=labRecent(p),f=[];[["k","kc_k","K"],["hco3","bc_h","HCO3"],["na","na_m","Na"]].forEach(([a,c,l])=>{if(L[a]){S.cv[c]=String(L[a].v);f.push(`${l} ${L[a].v}`)}});
+ if(f.length)m+=` · 🧪 LIS ${f.join(" · ")} (${hhmm(Math.max(...Object.values(L).map(x=>x.t)))}) 입력`;toast(m)}render()}
 
 /* ---- 검사·수액 카드: 체중 상단 고정 + 입력하면 결과가 바로 나옴 ---- */
 function labCard(p){const l=p.lab||{},id=p.id,cat=p.species==="cat";
@@ -3981,7 +3989,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  pull:()=>pullDo(id),photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
  note:()=>commitDraft(id),
- discharge:()=>discharge(id),rptopen:()=>rptOpen(id),rptclose:rptClose,pmore:()=>pMore(id),
+ discharge:()=>discharge(id),rptopen:()=>rptOpen(id),labcalc:()=>labCalcOpen(id),rptclose:rptClose,pmore:()=>pMore(id),
  tkundolog:()=>{const p=find("care",id);if(!p)return;for(const t of (p.tasks||[])){const h=(t.h||[]).find(y=>y.lid===d.lid);if(h){tUndo(p,t,h.due,h);return}}
   const l=(p.logs||[]).find(x=>x.id===d.lid);if(!l||!confirm(`이 기록을 지울까요?\n\n${l.time} ${l.text}`))return;p.logs=p.logs.filter(x=>x.id!==d.lid);save("care");render();tkRender()},
  txdo:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;S.txArm=null;if(tooEarly(t)){toast(`${fxWhen(t.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return}
