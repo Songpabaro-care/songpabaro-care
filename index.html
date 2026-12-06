@@ -1006,7 +1006,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 15:36</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 16:05</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3796,7 +3796,7 @@ function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
-const LABMAP={crea:/^(CRE|CREA|CRE-P|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PIII|ALT-P)$/i,alp:/^(ALP|ALP-P|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i};
+const LABMAP={crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i};
 function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const seen=new Set();return labHist(k).filter(x=>x.t>=day.getTime()&&!seen.has(x.uk)&&seen.add(x.uk)).flatMap(x=>Object.entries(x.items||{}).map(([n,v])=>({uk:x.uk,n,v})))}
 function labvFill(p){p.pe=p.pe||{};let c=0;labItems(p).forEach(({n,v})=>{const k=Object.keys(LABMAP).find(k=>LABMAP[k].test(n));const num=parseFloat(String(v).replace(/[<>]/g,""));if(k&&!p.pe[k]&&!isNaN(num)){p.pe[k]=String(num);c++}});return c}
 function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.length)return `<div class="meta" style="margin:4px 0">🧪 오늘 기계에서 도착한 수치 없음 (환축번호 ${esc(pno(p))})</div>`;
