@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 11:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 12:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3524,21 +3524,36 @@ function kcl(n,bw,k,bg){
 /* ---- 레귤러 인슐린 CRI (DKA) · MSD 수의학 매뉴얼 표 기준
    레귤러 인슐린 개 2.2 U/kg · 고양이 1.1 U/kg 을 0.9% NaCl 250 mL에 섞고, 혈당(1~2시간마다)에 따라 속도·덱스트로스 조절 ---- */
 const INS_T=[[350,10,0,"> 350"],[250,7,0,"250~350"],[150,5,2.5,"150~250"],[100,"3~5",5,"100~150"]];
-function insCri(n,sp,bw,bg,bag){const u=(sp==="cat"?1.1:2.2)*bw,c=u/250,ul=x=>(x*c).toFixed(2),ukg=x=>(x*c/bw).toFixed(3),dx=p=>(bag*p/100/0.5).toFixed(0);
- const h=`[레귤러 인슐린 CRI (DKA)]\n• 환자: ${n} (${bw} kg, ${sp==="cat"?"고양이 1.1 U/kg":"강아지 2.2 U/kg"})${bg?` · 혈당 ${bg} mg/dL`:""}\n`;
- let now="";if(bg){if(bg<=100)now=`👉 지금 혈당 ${bg}: 인슐린 CRI 중단 · 수액에 5% 덱스트로스 계속 (${bag} mL 백에 50% 덱스트로스 ${dx(5)} mL)\n`;
-  else{const r=INS_T.find(x=>bg>x[0]);now=`👉 지금 혈당 ${bg}: 인슐린 수액 시간당 ${r[1]} mL${typeof r[1]==="number"?` (인슐린 ${ul(r[1])} U/h · ${ukg(r[1])} U/kg/h)`:""} · 유지 수액 덱스트로스 ${r[2]?r[2]+"% ("+bag+" mL 백에 50% 덱스트로스 "+dx(r[2])+" mL)":"없음"}\n`}}
- return h+now+`👉 만들기 (0.9% 생리식염수 백 크기별 · 농도는 모두 ${c.toFixed(3)} U/mL로 같아서 아래 속도표 그대로):
-${[500,250,100].map(v=>{const x=u*v/250;return `   - ${v} mL 백: 레귤러 인슐린 ${x<2?x.toFixed(2):x.toFixed(1)} U (U-100이면 ${(x/100).toFixed(2)} mL)${x<2?` → 너무 적어 재기 어려움: 아래 10배 희석으로 인슐린 주사기 ${Math.round(x*10)}칸`:""}${v===250?" · 기준표 농도":""}`}).join("\n")}
-   · 인슐린 주사기(U-100) 눈금으로 재기${u*100/250<2?`\n   · 10배 희석: 레귤러 인슐린 0.1 mL(10 U) + 0.9% NaCl 0.9 mL를 섞으면 1칸 = 0.1 U → 위 칸 수만큼 뽑아 백에 넣기 · 남은 희석액은 버리기`:""}
-• 인슐린 수액은 유지·결핍 수액과 따로 펌프로 연결 (같은 정맥 라인에 Y자로 연결 가능)
-• 연결 전 인슐린 수액 약 50 mL를 라인으로 흘려 버리기 (인슐린이 튜브에 붙어 처음 농도가 낮음 · 100 mL 백은 흘리고 나면 약 50 mL 남아요)
-• 혈당별 인슐린 수액 속도 · 유지 수액 덱스트로스:
-${INS_T.map(x=>`   - 혈당 ${x[3]} mg/dL → 시간당 ${x[1]} mL${typeof x[1]==="number"?` (${ul(x[1])} U/h)`:""} · 덱스트로스 ${x[2]?x[2]+"%":"없음"}`).join("\n")}
-   - 혈당 ≤ 100 mg/dL → 인슐린 CRI 중단 · 5% 덱스트로스 계속
-• 덱스트로스 섞기 (${bag} mL 백, 50% 덱스트로스): 2.5% → ${dx(2.5)} mL · 5% → ${dx(5)} mL
+/* 인슐린 백 추천: 체중(백에 넣는 인슐린 양이 재기 쉬운지) + 지금 속도(100 mL 백이 몇 시간 가는지) */
+function insRate(bg){if(!bg)return 7;if(bg<=100)return 0;const r=INS_T.find(x=>bg>x[0]);return typeof r[1]==="number"?r[1]:4}
+function insRec(sp,bw,bg){const u=(sp==="cat"?1.1:2.2)*bw,d100=u*100/250,r=insRate(bg),h100=r?50/r:99;
+ if(d100<2)return {v:500,why:`체중 ${bw} kg이면 100 mL 백에 인슐린이 ${d100.toFixed(2)} U뿐이라 재기 어려움`};
+ if(h100<8)return {v:500,why:`100 mL 백은 라인에 흘려 버리면 약 50 mL라 ${bg?"지금":"시작"} 속도(시간당 ${r} mL)로 ${h100.toFixed(0)}시간밖에 못 감`};
+ return {v:100,why:`지금 속도(시간당 ${r} mL)면 100 mL 백으로 약 ${h100.toFixed(0)}시간 · 하루 안에 다 써서 버리는 인슐린이 적음`}}
+function insCri(n,sp,bw,bg,bag,ibag,fl){const u=(sp==="cat"?1.1:2.2)*bw,c=u/250,ul=x=>(x*c).toFixed(2),ukg=x=>(x*c/bw).toFixed(3),dx=p=>(bag*p/100/0.5).toFixed(0);
+ const rec=insRec(sp,bw,bg);ibag=+ibag||rec.v;const F=KFL.find(x=>x[0]===fl)||KFL.find(x=>x[0]==="pl")||KFL[0];
+ const iu=v=>u*v/250,fmU=x=>x<2?x.toFixed(2):x.toFixed(1),mt=bw*60/24,r=insRate(bg),left=Math.max(0,ibag-50);
+ const h=`[레귤러 인슐린 CRI (DKA) · 두 백 방식]\n• 환자: ${n} (${bw} kg, ${sp==="cat"?"고양이 1.1 U/kg":"강아지 2.2 U/kg"})${bg?` · 혈당 ${bg} mg/dL`:""}\n`;
+ let now="";if(bg){if(bg<=100)now=`👉 지금 혈당 ${bg}: ① 인슐린 백 중단 · ② ${F[1]} ${bag} mL 백에 50% 덱스트로스 ${dx(5)} mL (5%) 계속\n`;
+  else{const t=INS_T.find(x=>bg>x[0]);now=`👉 지금 혈당 ${bg}: ① 인슐린 백 시간당 ${t[1]} mL${typeof t[1]==="number"?` (인슐린 ${ul(t[1])} U/h · ${ukg(t[1])} U/kg/h)`:""} · ② ${F[1]} 백 덱스트로스 ${t[2]?t[2]+"% ("+bag+" mL 백에 50% 덱스트로스 "+dx(t[2])+" mL)":"없음"}\n`;
+   if(typeof t[1]==="number")now+=`   · 총 수액을 유지량(약 ${mt.toFixed(1)} mL/h, 60 mL/kg/일)에 맞추면 ② 유지 수액 백은 시간당 ${Math.max(0,mt-t[1]).toFixed(1)} mL (탈수 교정 중이면 결핍 교정 속도에서 빼기)\n`}}
+ const small=iu(ibag)<2;
+ let one=`① 인슐린 백 (0.9% 생리식염수 ${ibag} mL)${ibag===rec.v?" ⭐추천":""} — ${rec.v} mL 추천 이유: ${rec.why}
+   · 생리식염수 ${ibag} mL 백에 레귤러 인슐린 ${fmU(iu(ibag))} U (U-100이면 ${(iu(ibag)/100).toFixed(2)} mL)${small?` → 너무 적어 재기 어려움: 아래 10배 희석으로 인슐린 주사기 ${Math.round(iu(ibag)*10)}칸`:""} 넣고 섞기 → ${c.toFixed(3)} U/mL
+${small?"   · 10배 희석: 레귤러 인슐린 0.1 mL(10 U) + 0.9% NaCl 0.9 mL → 1칸 = 0.1 U · 남은 희석액은 버리기\n":""}   · 다른 백이면: ${[500,250,100].filter(v=>v!==ibag).map(v=>`${v} mL에 ${fmU(iu(v))} U`).join(" · ")} (농도 같아서 속도표 그대로)
+   · 연결 전 약 50 mL를 라인으로 흘려 버리기 (인슐린이 튜브에 붙음) → 남는 약 ${left} mL${r?`로 ${bg?"지금":"시작"} 속도면 약 ${Math.floor(left/r)}시간`:""} · 보통 24시간마다 새로 만들기
+   · 백 라벨: "레귤러 인슐린 ${fmU(iu(ibag))} U / NS ${ibag} mL (${c.toFixed(3)} U/mL) · 만든 시각"`;
+ if(r>mt)one+=`\n   ⚠ 인슐린 수액(시간당 ${r} mL)만으로 이 체중 유지량(약 ${mt.toFixed(1)} mL/h)을 넘어요 → 수분 과부하 주의 · 수의사 판단으로 인슐린을 2배로 넣어 농도를 2배로 만들고 표 속도의 절반으로 주는 방법도 있음`;
+ const two=`② 유지 수액 백 (${F[1]} ${bag} mL) — 덱스트로스·칼륨은 이 백에
+   · 혈당 250 미만이 되면 50% 덱스트로스 추가: 2.5% → ${dx(2.5)} mL · 5% → ${dx(5)} mL (혈당 150 미만)
+   · 칼륨은 '칼륨 교정' 계산기에서 같은 수액(${F[1]})·백 크기로 계산해서 이 백에 넣기
+③ 연결: 펌프 2대로 따로 속도 조절 · 같은 정맥 라인에 Y자로 연결 가능 · 인슐린 백 속도를 바꿀 때 유지 수액 속도도 같이 맞춰 총량 유지`;
+ return h+now+one+"\n"+two+`
+• 혈당별 속도표 (① 인슐린 백 · ② 덱스트로스):
+${INS_T.map(x=>`   - 혈당 ${x[3]} mg/dL → ① 시간당 ${x[1]} mL${typeof x[1]==="number"?` (${ul(x[1])} U/h)`:""} · ② 덱스트로스 ${x[2]?x[2]+"%":"없음"}`).join("\n")}
+   - 혈당 ≤ 100 mg/dL → ① 중단 · ② 5% 덱스트로스 계속
 • 혈당 1~2시간마다 측정 · 시간당 50~100 mg/dL 넘게 떨어지지 않게 (뇌부종 예방)
-• 인슐린을 시작하면 칼륨·인이 떨어지므로 전해질 함께 확인 (칼륨은 '칼륨 교정' 계산기 사용)
+• 인슐린을 시작하면 칼륨·인이 떨어지므로 전해질 함께 확인
 • 심한 탈수면 수액으로 먼저 교정한 뒤 인슐린 시작 고려
 • 기준: MSD 수의학 매뉴얼 '개·고양이 DKA 레귤러 인슐린 CRI' 표`}
 function lvd(n,bw,d){const v=d/Math.pow(bw,.294),lim=1.7*Math.pow(bw,.294);
@@ -3891,8 +3906,11 @@ const CALCS=[
   if(ct-it>it/6.7)L.push("⚠ Error: My clinic 총량이 ideal 대비 너무 큽니다");else L.push(["총량",fm(ct),"ml/day",1],["추가할 생리식염수",fm(Math.max(0,it-ct)),"ml",1]);
   const hr=it/24;L.push("## 속도",["수액 속도",fm(hr),"ml/hr",1]);return L}},
 {k:"ins",t:"레귤러 인슐린 CRI",title:"레귤러 인슐린 CRI (DKA)",
- form:()=>cin("in_bg","지금 혈당 (선택)","","mg/dL")+cbagSel()+`<div class="meta">레귤러 인슐린 ${csp()==="cat"?"고양이 1.1":"강아지 2.2"} U/kg을 0.9% NaCl 250 mL에 섞는 농도 기준 (500·100 mL 백 양도 함께 계산) · 혈당을 넣으면 지금 속도를 알려줘요 · 아래 '수액 백'은 덱스트로스를 섞을 유지 수액 백</div>`,
- res:()=>{const bw=cbw();if(!bw)return NB;return txtL(insCri(cpName(),csp()==="cat"?"cat":"dog",bw,cn("in_bg")>0?cn("in_bg"):0,cbag()))}},
+ form:()=>{const bw=cbw(),bg=cn("in_bg")>0?cn("in_bg"):0,rec=bw?insRec(csp(),bw,bg):null,ib=cn("in_bag",0)||(rec?rec.v:500);
+  return cin("in_bg","지금 혈당 (선택)","","mg/dL")+`<div class="meta" style="margin:2px 0 8px">두 백 방식: <b>① 인슐린 백</b>(생리식염수+인슐린, 혈당표대로 속도) + <b>② 유지 수액 백</b>(덱스트로스·칼륨은 여기에) · 펌프 2대</div>
+  <div class="f"><label>① 인슐린 백 (0.9% 생리식염수)</label><div class="chips">${[500,100].map(v=>`<button type="button" class="chip${ib===v?" sel":""}" data-act="cset" data-k="in_bag" data-v="${v}">${v} mL${rec&&rec.v===v?" ⭐추천":""}</button>`).join("")}</div>${rec?`<div class="meta">${rec.v} mL 추천: ${esc(rec.why)}</div>`:'<div class="meta">체중을 넣으면 추천해요</div>'}</div>
+  <div class="f"><label>② 유지 수액 (덱스트로스 섞을 백)</label><div class="chips">${KFL.map(([k,n])=>`<button type="button" class="chip${cvv("in_fl","pl")===k?" sel":""}" data-act="cset" data-k="in_fl" data-v="${k}">${n}</button>`).join("")}</div><div class="chips" style="margin-top:6px">${[500,100].map(v=>`<button type="button" class="chip${cbag()===v?" sel":""}" data-act="cset" data-k="bag" data-v="${v}">${v} mL</button>`).join("")}</div></div>`},
+ res:()=>{const bw=cbw();if(!bw)return NB;const bg=cn("in_bg")>0?cn("in_bg"):0;return txtL(insCri(cpName(),csp()==="cat"?"cat":"dog",bw,bg,cbag(),cn("in_bag",0)||0,cvv("in_fl","pl")))}},
 {k:"nut",t:"RER·DER",title:"RER/DER",
  form:()=>`<div class="g2">${cin("nu_k","사료 에너지","","kcal/kg")}${cin("nu_f","DER factor","","배수")}</div><div class="meta">RER = 체중 × 30 + 70 · DER = RER × factor</div><details class="cdet" open><summary>DER factor 입력 예시</summary>${csp()==="cat"?`<div class="cnote"><b>고양이</b> · 중성화 성묘 1.2 · 비중성화 성묘 1.4 · 비만 경향 1.0 · 체중 감량 0.8 · 성장기 2.5</div>`:`<div class="cnote"><b>개</b> · 중성화 성견 1.6 · 비중성화 성견 1.8 · 비만 경향 1.4 · 체중 감량 1.0 · 성장기(4개월 이후) 2.0 · 어린 강아지(4개월 미만) 3.0 · 활동량 많은 개 2~5</div>`}
 <div class="cnote"><b>입원·회복기 환자</b> · 보통 RER ×1.0~1.5 (질병 계수) · 급여량을 천천히 올리며 확인</div>
