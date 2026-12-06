@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>송파바로 보호자 결과지</title>
+<link rel="icon" href="icon-192.png">
 <style>
 :root{--bg:#f6f7f4;--card:#fff;--ink:#1f2a24;--sub:#6b776f;--line:#dfe5df;--brand:#2f7d5b;--brand2:#e8f3ed;--hi:#c2410c;--lo:#1d4ed8}
 @media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2621;--ink:#e8efe9;--sub:#93a39a;--line:#2e3a33;--brand:#4fb88a;--brand2:#1f3329}}
@@ -205,15 +206,12 @@ async function loadNames(nos){
   }
 }
 const numOf=v=>{const m=String(v).match(/^([<>]?)(-?\d+(?:\.\d+)?)/);return m?+m[2]:NaN};
-function pick(no){
-  no=String(no||"").replace(/\D/g,"").replace(/^0+/,"");if(!no)return;
-  CUR=no;$("no").value=no;
-  document.querySelectorAll(".pet").forEach(el=>el.classList.toggle("on",el.dataset.no===no));
-  if(BRIDGE){try{const d=BRIDGE(no);if(d&&d.hist)HIST[no]=d.hist;if(d&&d.pet)PETS[no]=d.pet}catch(e){}}
-  const p=PETS[no]||{};$("pn").value=p.name||"";$("sp").value=p.species==="cat"?"cat":"dog";
+let LAST_SIG="",GSEL_USER=false;
+const rowKey=r=>r.it?r.it.k:r.n;
+/* 수치 → 표(가장 최근 검사한 날의 항목별 최신값)·그래프(회차별) */
+function buildFrom(no){
   const h=HIST[no]||[];const t=h.length?h[0].t:0;
   $("dt").value=dstr(t?new Date(t):new Date());
-  /* 표에는 '가장 최근 검사한 날'의 결과만 (항목별 그날 최신값) · 이전 날짜는 그래프로 */
   const day=t?new Date(t).toDateString():"";
   ROWS=[];const seen=new Set();
   h.filter(x=>new Date(x.t).toDateString()===day).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{
@@ -221,15 +219,38 @@ function pick(no){
     if(seen.has(key))return;seen.add(key);
     ROWS.push({n,it,v:m?m[1]:String(v),u:m?m[2]:"",on:!!it});
   }));
-  /* 변화 그래프용: 항목별 회차 값 (오래된 순) */
   SERIES={};
   h.slice().reverse().forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const it=matchItem(n);if(!it)return;const num=numOf(v);if(isNaN(num))return;const a=SERIES[it.k]=SERIES[it.k]||[];if(a.length&&a[a.length-1].t===x.t)return;a.push({t:x.t,v:num})}));
   Object.keys(SERIES).forEach(k=>{if(SERIES[k].length<2)delete SERIES[k]});
-  GSEL=null;
-  if(!h.length)toast("이 번호의 LIS 수치가 없어요 · 직접 추가해 주세요");
+  LAST_SIG=JSON.stringify(h.map(x=>x.uk+"@"+x.t));
+  return h.length;
+}
+function pick(no){
+  no=String(no||"").replace(/\D/g,"").replace(/^0+/,"");if(!no)return;
+  CUR=no;$("no").value=no;
+  document.querySelectorAll(".pet").forEach(el=>el.classList.toggle("on",el.dataset.no===no));
+  if(BRIDGE){try{const d=BRIDGE(no);if(d&&d.hist)HIST[no]=d.hist;if(d&&d.pet)PETS[no]=d.pet}catch(e){}}
+  const p=PETS[no]||{};$("pn").value=p.name||"";$("sp").value=p.species==="cat"?"cat":"dog";
+  const n=buildFrom(no);
+  GSEL=null;GSEL_USER=false;
+  if(!n)toast("이 번호의 LIS 수치가 없어요 · 직접 추가해 주세요");
   $("chk").checked=false;CM_DIRTY=false;
   renderTable();autoComment();renderGraphSel();draw();
 }
+/* 케어 노트 안에서 연 결과지: 새 결과가 들어오면 케어 노트가 불러 줌 → 직접 고친 값·체크·코멘트는 지키고 새 결과만 넣음 */
+window.sbRefresh=()=>{
+  if(!BRIDGE||!CUR)return false;let d;try{d=BRIDGE(CUR)}catch(e){return false}if(!d)return false;
+  if(d.all)HIST=d.all;if(d.hist)HIST[CUR]=d.hist;if(d.names)Object.entries(d.names).forEach(([k,v])=>{if(!PETS[k])PETS[k]=v});listHtml();
+  const sig=JSON.stringify((HIST[CUR]||[]).map(x=>x.uk+"@"+x.t));if(sig===LAST_SIG)return false;
+  const old={};ROWS.forEach(r=>{old[rowKey(r)]=r});const manual=ROWS.filter(r=>r.manual);
+  buildFrom(CUR);
+  ROWS.forEach(r=>{const o=old[rowKey(r)];if(o){r.on=o.on;if(o.edited){r.v=o.v;r.edited=true}}});
+  manual.forEach(r=>{if(!ROWS.some(x=>rowKey(x)===rowKey(r)))ROWS.push(r)});
+  if(!GSEL_USER)GSEL=null;
+  $("chk").checked=false;
+  renderTable();autoComment();renderGraphSel();draw();
+  toast("새 결과가 들어와 반영했어요 · 다시 확인해 주세요");return true;
+};
 /* ===== 변화 그래프 고르기: 범위 밖 항목 먼저, 없으면 주요 항목 · 최대 6개 ===== */
 const GKEY=["CRE","BUN","SDMA","ALT","ALP","GLU","HCT","WBC","PLT","ALB","K","Na","CRP"];
 function graphDefault(){const sp=$("sp").value,ks=Object.keys(SERIES);
@@ -262,8 +283,8 @@ function renderTable(){
     <td><small style="color:var(--sub)">${rg}${j.unitWarn?" ⚠단위":""}</small></td><td class="st ${j.s}">${{H:"높음",L:"낮음",N:"정상","?":"확인"}[j.s]||""}</td></tr>`}).join("")||`<tr><td colspan="4" class="msg">환축을 고르거나 항목을 직접 추가하세요</td></tr>`;
   renderQuick();
 }
-$("tb").addEventListener("input",e=>{const i=+e.target.dataset.i,f=e.target.dataset.f;if(isNaN(i))return;ROWS[i][f]=f==="on"?e.target.checked:e.target.value;if(f==="on")renderTable();clearTimeout(window._dh);window._dh=setTimeout(()=>{renderTable();autoComment();draw()},350)});
-$("addrow").onclick=()=>{const n=prompt("항목 이름 (예: ALT, CRE, SDMA, WBC)");if(!n)return;const v=prompt(n+" 결과 값");if(v==null)return;const it=matchItem(n.trim());ROWS.push({n:n.trim(),it,v:v.trim(),u:"",on:true});renderTable();autoComment();draw()};
+$("tb").addEventListener("input",e=>{const i=+e.target.dataset.i,f=e.target.dataset.f;if(isNaN(i))return;ROWS[i][f]=f==="on"?e.target.checked:e.target.value;if(f==="v")ROWS[i].edited=true;if(f==="on")renderTable();clearTimeout(window._dh);window._dh=setTimeout(()=>{renderTable();autoComment();draw()},350)});
+$("addrow").onclick=()=>{const n=prompt("항목 이름 (예: ALT, CRE, SDMA, WBC)");if(!n)return;const v=prompt(n+" 결과 값");if(v==null)return;const it=matchItem(n.trim());ROWS.push({n:n.trim(),it,v:v.trim(),u:"",on:true,manual:true});renderTable();autoComment();draw()};
 $("hideN").onclick=()=>{HIDE_N=!HIDE_N;$("hideN").textContent="정상 항목 숨기기: "+(HIDE_N?"켬":"끔");draw()};
 
 /* ================= 원장님 한마디: 추천 문구 (점수 순) ================= */
@@ -460,7 +481,7 @@ function dstr(d){const z=n=>String(n).padStart(2,"0");return `${d.getFullYear()}
 function fmtT(t){if(!t)return"";const d=new Date(t),z=n=>String(n).padStart(2,"0");return `${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`}
 ["pn","dt","cm","vet","next"].forEach(id=>$(id).addEventListener("input",()=>{clearTimeout(window._dh);window._dh=setTimeout(draw,300)}));
 $("sp").onchange=()=>{renderTable();autoComment();GSEL=null;renderGraphSel();draw()};
-$("gsel").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const k=c.dataset.g;if(GSEL.includes(k))GSEL=GSEL.filter(x=>x!==k);else if(GSEL.length>=6){toast("그래프는 6개까지 넣을 수 있어요");return}else GSEL.push(k);renderGraphSel();draw()});
+$("gsel").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)return;const k=c.dataset.g;if(GSEL.includes(k)){GSEL=GSEL.filter(x=>x!==k);GSEL_USER=true}else if(GSEL.length>=6){toast("그래프는 6개까지 넣을 수 있어요");return}else GSEL.push(k);GSEL_USER=true;renderGraphSel();draw()});
 $("tel").value=ls.get("rptTel","");$("tel").oninput=()=>{ls.set("rptTel",$("tel").value);draw()};
 $("vet").value=ls.get("rptVet","");$("vet").addEventListener("change",()=>ls.set("rptVet",$("vet").value));
 $("pets").onclick=e=>{const el=e.target.closest(".pet");if(el)pick(el.dataset.no)};

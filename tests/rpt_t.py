@@ -71,7 +71,7 @@ async def main():
         errs=[]
         for W,Hh in [(1920,1080),(412,900)]:
             ctx=await b.new_context(viewport={'width':W,'height':Hh})
-            pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and errs.append('console:'+m.text))
+            pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:m.type=='error' and 'net::' not in m.text and errs.append('console:'+m.text));pg.on('response',lambda r:r.status==404 and print('404:',r.url))
             await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
             await pg.add_init_script("try{localStorage.setItem('roomCode','songpa-baro-care')}catch(e){}")
             await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
@@ -130,6 +130,33 @@ async def main():
                 # gate
                 await frame.click('#copy');await pg.wait_for_timeout(300)
                 tst=await frame.evaluate("document.getElementById('toast').textContent");check('send blocked until checked', '체크' in tst)
+                # 7) 열어 둔 결과지에 새 결과 자동 반영 (고친 값·체크는 지킴)
+                await frame.fill('#tb tr:nth-child(1) input[data-f=v]','155');await pg.wait_for_timeout(500)
+                await frame.evaluate("(()=>{const i=ROWS.findIndex(r=>r.it&&r.it.k==='GLU');const el=document.querySelector(`#tb input[data-f=on][data-i='${i}']`);el.click()})()");await pg.wait_for_timeout(500)
+                await frame.check('#chk')
+                t2=now-4*D+3600000
+                L=DB['rooms']['songpa-baro-care']['labv']['20231187'];L['BC2800']={"t":t2,"u":"BC-2800VET","items":{"WBC":"19.0 10^3/uL","HCT":"33 %","PLT":"260 10^3/uL"}};L['AU10V']={"t":t2,"u":"IMMUNO AU10V","items":{"SDMA":"22 ug/dL"}}
+                await pg.evaluate("rsEv({path:'/labv/20231187/BC2800',data:{t:%d,u:'BC-2800VET',items:{WBC:'19.0 10^3/uL',HCT:'33 %%',PLT:'260 10^3/uL'}}},false);rsEv({path:'/labv/20231187/AU10V',data:{t:%d,u:'IMMUNO AU10V',items:{SDMA:'22 ug/dL'}}},false)"%(t2,t2))
+                await pg.wait_for_timeout(2500)
+                rows2=await frame.evaluate("ROWS.map(r=>[r.it?r.it.k:r.n,r.v,r.on])");print('rows after live',rows2)
+                d2={k:(v,on) for k,v,on in rows2}
+                check('live: new machine row added (SDMA)', d2.get('SDMA',[None])[0]=='22')
+                check('live: unedited value updated (WBC 19.0)', d2.get('WBC',[None])[0]=='19.0')
+                check('live: edited value kept (ALT 155)', d2.get('ALT',[None])[0]=='155')
+                check('live: unchecked row kept off (GLU)', d2.get('GLU',[None,True])[1]==False)
+                check('live: confirm check reset', not await frame.is_checked('#chk'))
+                check('live: toast shown', '반영' in await frame.evaluate("document.getElementById('toast').textContent"))
+                again=await frame.evaluate("sbRefresh()");check('live: no-op when nothing new', again==False)
+                await pg.click('[data-act=rptclose]');await pg.wait_for_timeout(300)
+                # 8) 검사 완료 알림에 결과지 바로 열기
+                await pg.evaluate("rsEv({path:'/lis/ev',data:{t:Date.now()-1000,kind:'recv',title:'base',body:'x'}},false)");await pg.wait_for_timeout(200)
+                await pg.evaluate("rsEv({path:'/lis/ev',data:{t:Date.now(),kind:'done',title:'✅ 검사 완료 · 초코 #20231187',body:'CBC (자동 완료)'}},false)");await pg.wait_for_timeout(400)
+                tb=await pg.evaluate("[...document.querySelectorAll('#toast button')].map(b=>b.textContent)");print('toast buttons',tb)
+                check('done toast has 결과지 button', '📄 결과지' in tb)
+                await pg.click('#toast button');await pg.wait_for_timeout(1500)
+                check('done toast opens result sheet', await pg.evaluate("!!document.querySelector('#rptM.open #rptF')"))
+                await pg.evaluate("rsEv({path:'/lis/ev',data:{t:Date.now()+5,kind:'done',title:'✅ 검사 완료 · 모르는 #99999',body:'x'}},false)");await pg.wait_for_timeout(400)
+                check('no button for unknown patient', await pg.evaluate("document.querySelectorAll('#toast button').length")==0)
                 await pg.click('[data-act=rptclose]');await pg.wait_for_timeout(300)
                 check('modal closes & iframe removed', await pg.evaluate("!document.querySelector('#rptM.open')&&!document.querySelector('#rptF')"))
                 # 5) labItems today-only still works
