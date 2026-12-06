@@ -507,17 +507,18 @@ function Raw-Save([string]$u, [string]$asc) {
   } catch {}
 }
 function Parse-Vals([string]$asc) {
-  $h = [ordered]@{}
+  $h = [ordered]@{}; $script:PDIL = [ordered]@{}
   $pats = @(
     'R\|\d+\|[\^]*(?<n>[A-Za-z0-9][^|\^]{0,14})[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',                 # ASTM R
     'OBX\|\d+\|[A-Z]{1,3}\|(?<n>[^|\^]{1,15})[^|]*\|[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',           # HL7 OBX
-    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\./]{0,11})\s*,(?<q>[=<>]),\s*(?<v>-?\d+(?:\.\d+)?)\s*(?<u>[A-Za-z%µ][A-Za-z0-9/%µ]{0,9})?\s*(?:,\s*\d+\s*,\s*-?[\d\.]*\s*,\s*-?[\d\.]*\s*,(?<f>[HL])?)?'  # 후지 FDC 실측: 이름 ,=,값 단위 ,희석,하한,상한,H/L
+    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\./]{0,11})\s*,(?<q>[=<>]),\s*(?<v>-?\d+(?:\.\d+)?)\s*(?<u>[A-Za-z%µ][A-Za-z0-9/%µ]{0,9})?\s*(?:,\s*(?<d>\d+)\s*,\s*-?[\d\.]*\s*,\s*-?[\d\.]*\s*,(?<f>[HL])?)?'  # 후지 FDC 실측: 이름 ,=,값 단위 ,희석,하한,상한,H/L
   )
   foreach ($rx in $pats) {
     foreach ($m in [regex]::Matches($asc, $rx)) {
       $n = ($m.Groups['n'].Value.Trim() -replace '[\.\#\$\[\]/]', '_'); if (-not $n -or $n -match '^\d+$') { continue }
       $q = $(if ($m.Groups['q'].Success -and $m.Groups['q'].Value -ne '=') { $m.Groups['q'].Value } else { '' })
       $f = $(if ($m.Groups['f'].Success) { ' ' + $m.Groups['f'].Value } else { '' })
+      if (-not $h.Contains($n) -and $h.Count -lt 40 -and $m.Groups['d'].Success) { $script:PDIL[$n] = $m.Groups['d'].Value }   # 희석 칸(추정) · 확인 후 표시
       if (-not $h.Contains($n) -and $h.Count -lt 40) { $h[$n] = ($q + $m.Groups['v'].Value + ' ' + $m.Groups['u'].Value.Trim()).Trim() + $f }
     }
   }
@@ -525,11 +526,11 @@ function Parse-Vals([string]$asc) {
 }
 function Lab-Flush([string]$p) {
   $x = $script:LPEND[$p]; $script:LPEND.Remove($p)
-  if ($x -and $x.raw) { $vals = Parse-Vals $x.raw; foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 40) { $x.items[$k] = $vals[$k] } } }
+  if ($x -and $x.raw) { $vals = Parse-Vals $x.raw; foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 40) { $x.items[$k] = $vals[$k] } }; $x.dil = $script:PDIL }
   if (-not $x -or -not $x.id -or $x.items.Count -eq 0) { return }
   $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
   $uk = UnitKey $x.u; if (-not $uk) { $uk = 'ETC' }
-  try { Fb 'Put' "rooms/$ROOM/labv/$(NoKey $x.id)/$uk" (@{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items }) | Out-Null; Log "🧪 수치 $($x.items.Count)개 저장 · $uk #$($x.id)" } catch { Log "수치 저장 실패: $($_.Exception.Message)" }
+  try { Fb 'Put' "rooms/$ROOM/labv/$(NoKey $x.id)/$uk" $(if ($x.dil -and $x.dil.Count) { @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items; dil = $x.dil } } else { @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items } }) | Out-Null; Log "🧪 수치 $($x.items.Count)개 저장 · $uk #$($x.id)" } catch { Log "수치 저장 실패: $($_.Exception.Message)" }
 }
 function Lab-Prune {
   try {
