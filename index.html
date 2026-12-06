@@ -690,6 +690,8 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .feor{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.feor>b{min-width:62px;font-size:13px}.feor .meta{margin-left:auto}
 .txg .feo{font-size:11px;margin-right:2px}.txg .feo.ok{color:#127a4a}
 .t2nx.fenb{background:#eef0f2;border-color:#98a2b3;color:#344054}
+.fer{border-radius:10px;border:1px solid var(--line);background:var(--card)}.fer.on{border-color:#3538cd}.fert{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;padding:8px 10px;font-size:13.5px}.fert span{flex:1;min-width:0}.fert small{color:#889;font-size:11px;white-space:nowrap}.fert i{font-style:normal;color:#889}.fert svg{flex:none}
+.feoi{flex:none!important;width:20px;text-align:center}.fer .bad{color:#b42318;font-weight:700}.fefx{display:grid;gap:8px;padding:0 10px 10px}.btn-xs.bad{color:#b42318;border-color:#f3b4b0}
 .fetl{display:flex;gap:10px;flex-wrap:wrap}.fetl div{display:grid;justify-items:center;font-size:11px;color:#667}
 .txsw{display:inline-flex;border:1px solid #cfd6dc;border-radius:99px;overflow:hidden}.txsw button{font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;border:0;background:transparent;color:inherit;cursor:pointer}.txsw button.on{background:#0f766e;color:#fff}
 .txgn{margin:6px 0}.txgw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1050,7 +1052,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 01:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 01:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1826,17 +1828,38 @@ function feDraw(){const F=S.fd,el=$("#feS");if(!F||!el)return;const p=find("care
   ${feAmtHtml(F)}
   <button class="btn" style="width:100%" data-act="fegive">🍽 줬어요 (${hhmm(Date.now())})${feAmtStr(F)?" · "+esc(feAmtStr(F)):""}</button>
   ${feOutHtml(p)}
-  ${day.length?`<div class="chd">최근 24시간</div><div class="fetl">${day.map(f=>`<div>${fePie(feSt(f),22)}<small>${hhmm(f.t)}</small><small>${esc((f.food||"").slice(0,8))}</small></div>`).join("")}</div>`:""}`}
+  ${feDayHtml(p)}`}
+/* 식이 한 줄: '22:40 줌 → 23:30 반 먹음 · a/d 캔 1/2캔 · 자발' · 차트 기록도 같은 한 줄로 고쳐 씀 */
+const feEatTx=v=>({all:"다 먹음",none:"안 먹음",little:"조금 먹음"})[v]||`${v} 먹음`;
+function feLine(f,cp){return `${f.food||"사료"}${f.amt?" "+f.amt:""}${cp?"":" · "+hhmm(f.t)} 줌${f.eat?` → ${hhmm(f.eat.t)} ${feEatTx(f.eat.v)}${f.eat.m&&f.eat.m!=="자발"?" ("+f.eat.m+")":""}`:" · 먹은 양 기록 전"}`}
+/* 이미 인투벳에 복사한 줄이 바뀌면(먹은 양 기록) 새 줄로 다시 만들어 '새 기록 복사'에 다시 잡히게 */
+function feLogUp(p,f){p.logs=p.logs||[];const id=f.lid||`l${f.t}fg`,by=f.eat&&f.eat.by&&f.eat.by!==f.by?`${f.by||""} → ${f.eat.by}`:(f.by||""),tx=`🍽 ${feLine(f,1)} · ${by}`,l=p.logs.find(x=>x&&x.id===id);
+ if(l&&p.cpAt&&logTs(l)<=p.cpAt&&l.text!==tx){p.logs=p.logs.filter(x=>x!==l);f.lid=`l${Date.now()}fg`;p.logs.unshift({id:f.lid,time:hhmm(f.t),d:dStr(new Date(f.t)),at:Date.now(),text:tx});return}
+ if(l)l.text=tx;else{f.lid=id;p.logs.unshift({id,time:hhmm(f.t),d:dStr(new Date(f.t)),at:f.t,text:tx})}}
+function feDel(fid){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const f=feList(p).find(x=>x.id===fid);if(!f)return;if(!confirm(`${hhmm(f.t)} ${f.food||"사료"} 기록을 지울까요?`))return;
+ p.feed=feList(p).filter(x=>x.id!==fid);p.logs=(p.logs||[]).filter(l=>!l||![f.lid,`l${f.t}fg`].includes(l.id));F.ed=null;feSave(p,"식이 기록을 지웠어요")}
+function feFix(fid,k){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const L=feList(p),f=L.find(x=>x.id===fid);if(!f)return;
+ if(k==="amt"){const tf=($("#feFood")||{}).value||"",food=(tf.trim()||F.food||f.food||"").slice(0,30),amt=feAmtStr(F)||F.amt||f.amt;f.food=food;f.amt=amt}
+ else if(k==="uneat")delete f.eat;
+ p.feed=L;feLogUp(p,f);F.ed=null;feSave(p,k==="uneat"?"먹은 양을 지웠어요 · 다시 고를 수 있어요":"사료·양을 고쳤어요")}
+function feOutDel(oid){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const o=outList(p).find(x=>x.id===oid);if(!o)return;if(!confirm(`${hhmm(o.t)} ${o.k==="all"?"배변·배뇨·구토 NRF":FOUT[o.k].n+" "+o.v} 기록을 지울까요?`))return;
+ p.out=outList(p).filter(x=>x.id!==oid);p.logs=(p.logs||[]).filter(l=>!l||l.id!==`l${o.t}o`);feSave(p,"기록을 지웠어요")}
+function feDayHtml(p){const F=S.fd,cut=Date.now()-24*36e5,day=feList(p).filter(f=>f.t>=cut),outs=outList(p).filter(o=>o.t>=cut);if(!day.length&&!outs.length)return"";
+ const rows=[...day.map(f=>({t:f.t,h:`<div class="fer${F.ed===f.id?" on":""}"><button type="button" class="fert" data-act="feed" data-f="${f.id}">${fePie(feSt(f),20)}<span>${esc(feLine(f))}</span><small>${esc((f.eat&&f.eat.by)||f.by||"")}</small><i>✎</i></button>
+   ${F.ed===f.id?`<div class="fefx"><div class="feeat">${FEAT.map(([v,l])=>`<button type="button" data-act="feeat" data-f="${f.id}" data-v="${v}">${fePie(v,22)}<span>${l}</span></button>`).join("")}</div>
+    <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn-xs" data-act="fefix" data-f="${f.id}" data-k="amt">위에서 고른 사료·양(${esc((F.food||"")+" "+(feAmtStr(F)||F.amt||""))})으로 바꾸기</button>${f.eat?`<button class="btn-xs" data-act="fefix" data-f="${f.id}" data-k="uneat">먹은 양 지우기</button>`:""}<button class="btn-xs bad" data-act="fedel" data-f="${f.id}">🗑 이 기록 지우기</button></div></div>`:""}</div>`})),
+  ...outs.map(o=>({t:o.t,h:`<div class="fer"><div class="fert"><span class="feoi">${o.k==="all"?"✓":FOUT[o.k].i}</span><span${outBad(o)?' class="bad"':""}>${hhmm(o.t)} ${esc(o.k==="all"?"배변·배뇨·구토 NRF":FOUT[o.k].n+" "+o.v)}</span><small>${esc(o.by||"")}</small><button type="button" class="ib" data-act="feodel" data-f="${o.id}" aria-label="지우기">🗑</button></div></div>`}))].sort((a,b)=>b.t-a.t);
+ return `<div class="chd">최근 24시간 <span class="meta">줄을 누르면 고치기·지우기</span></div>${rows.map(r=>r.h).join("")}`}
 function feSave(p,msg){save("care");render();if(Q.view)qRender();feDraw();if(msg)toast(msg)}
 function feGive(){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const tf=($("#feFood")||{}).value||"",food=(tf.trim()||F.food||"").slice(0,30),amt=feAmtStr(F)||F.amt||"";
  if(!food){toast("사료를 고르거나 이름을 써 주세요");return}const n=npoOf(p);if(n&&!n.over&&!confirm(`${p.name}는 NPO 중이에요. 그래도 밥 준 걸로 기록할까요?`))return;
  const t=Date.now(),by=whoBy();p.feed=feList(p).concat([{id:"f"+t,t,food,amt,by}]).slice(-60);feLearn(food);F.food=food;F.amt=amt;
- (p.logs=p.logs||[]).unshift({id:`l${t}fg`,time:hhmm(t),d:todayStr(),at:t,text:`🍽 ${food}${amt?" "+amt:""} 줌 · ${by}`});feSave(p,`🍽 ${food} 줬어요 · 먹은 양은 나중에 다시 눌러서`)}
-function feEat(fid,v){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const L=feList(p),f=L.find(x=>x.id===fid);if(!f)return;const t=Date.now(),by=whoBy();f.eat={v,m:F.m,t,by};p.feed=L;
+ feLogUp(p,p.feed[p.feed.length-1]);feSave(p,`🍽 ${food} 줬어요 · 먹은 양은 나중에 다시 눌러서`)}
+function feEat(fid,v){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const L=feList(p),f=L.find(x=>x.id===fid);if(!f)return;const t=Date.now(),by=whoBy(),re=!!f.eat;f.eat={v,m:F.m,t:re?f.eat.t:t,by};p.feed=L;F.ed=null;
  /* 처치표에 식이 처치가 걸려 있으면 준 시각 앞뒤 2시간 안의 것을 같이 완료 */
  const tk=tasksOf(p).find(x=>/식이|급여|사료/.test(x.name||"")&&Math.abs(x.due-f.t)<=2*36e5);
- if(tk)tDone(p,tk.id,{c:{"먹은 양":v==="all"?"전량":v==="none"?"거부":v==="little"?"조금":v,"방법":F.m==="자발"?"자발":F.m==="손급여"?"손급여":F.m==="강제급여"?"강제급여":"튜브"},at:t});
- else (p.logs=p.logs||[]).unshift({id:`l${t}fe`,time:hhmm(f.t),d:dStr(new Date(f.t)),at:t,text:`🍽 ${f.food||"사료"}${f.amt?" "+f.amt:""} → ${feLbl(v)} (${F.m}) · ${by}`});
+ if(tk&&!re){tDone(p,tk.id,{c:{"먹은 양":v==="all"?"전량":v==="none"?"거부":v==="little"?"조금":v,"방법":F.m==="자발"?"자발":F.m==="손급여"?"손급여":F.m==="강제급여"?"강제급여":"튜브"},at:t});const h=(tk.h||[]).slice(-1)[0];if(h&&h.lid)p.logs=(p.logs||[]).filter(l=>!l||l.id!==h.lid)}
+ feLogUp(p,f);
  feSave(p,`🍽 ${feLbl(v)} 기록했어요`)}
 function feNpoOn(){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const t=Date.now(),tm=($("#feNt")||{}).value||"";let u=0;
  if(tm){const [h,m]=tm.split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<t)d.setDate(d.getDate()+1);u=d.getTime()}else if(F.nu==="am"){const d=new Date();d.setDate(d.getDate()+1);d.setHours(9,0,0,0);u=d.getTime()}else if(F.nu)u=t+(+F.nu)*36e5;
@@ -4555,7 +4578,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  discharge:()=>discharge(id),rptopen:()=>rptOpen(id),labcalc:()=>labCalcOpen(id),rptclose:rptClose,pmore:()=>pMore(id),
  tkundolog:()=>{const p=find("care",id);if(!p)return;for(const t of (p.tasks||[])){const h=(t.h||[]).find(y=>y.lid===d.lid);if(h){tUndo(p,t,h.due,h);return}}
   const l=(p.logs||[]).find(x=>x.id===d.lid);if(!l||!confirm(`이 기록을 지울까요?\n\n${l.time} ${l.text}`))return;p.logs=p.logs.filter(x=>x.id!==d.lid);save("care");render();tkRender()},
- feopen:()=>feOpen(id),feclose:()=>{const m=$("#feM");if(m)m.classList.remove("open")},fenpo:()=>{S.fd.npo=!S.fd.npo;feDraw()},fenw:()=>{S.fd.nw=d.v==="1";feDraw()},fenu:()=>{S.fd.nu=d.v;const t=$("#feNt");if(t)t.value="";feDraw()},feon:feNpoOn,feoff:feNpoOff,fefood:()=>{S.fd.food=d.v;feDraw()},feamt:()=>{S.fd.amt=d.v;feDraw()},fem:()=>{S.fd.m=d.v;feDraw()},fegive:feGive,feu:()=>{const F=S.fd;if(F.u!==d.v){F.q=d.v==="mL"?10:d.v==="g"?20:1;F.fine=false}F.u=d.v;feDraw()},feq:()=>{const F=S.fd,st=+d.v,frac=!(F.u==="mL"||F.u==="g");let q=Math.max(0,(+F.q||0)+st);q=frac?Math.round(q*4)/4:Math.round(q*10)/10;F.q=q;feDraw()},feqs:()=>{S.fd.q=+d.v;feDraw()},fefine:()=>{S.fd.fine=!S.fd.fine;feDraw()},feout:()=>feOut(d.k,d.v),feeat:()=>feEat(d.f,d.v),txgrid:()=>{qls("txgrid",d.v==="1"?"1":null);Q.txgSel=null;qRender()},txgnav:()=>{Q.txgOff=d.v==="0"?0:(Q.txgOff||0)+(+d.v);qRender()},txgsel:()=>{const k=`${id}|${d.k}|${d.i}`;Q.txgSel=Q.txgSel===k?null:k;qRender()},txdo:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;S.txArm=null;if(tooEarly(t)){toast(`${fxWhen(t.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return}
+ feopen:()=>feOpen(id),feclose:()=>{const m=$("#feM");if(m)m.classList.remove("open")},fenpo:()=>{S.fd.npo=!S.fd.npo;feDraw()},fenw:()=>{S.fd.nw=d.v==="1";feDraw()},fenu:()=>{S.fd.nu=d.v;const t=$("#feNt");if(t)t.value="";feDraw()},feon:feNpoOn,feoff:feNpoOff,fefood:()=>{S.fd.food=d.v;feDraw()},feamt:()=>{S.fd.amt=d.v;feDraw()},fem:()=>{S.fd.m=d.v;feDraw()},fegive:feGive,feed:()=>{S.fd.ed=S.fd.ed===d.f?null:d.f;feDraw()},fedel:()=>feDel(d.f),fefix:()=>feFix(d.f,d.k),feodel:()=>feOutDel(d.f),feu:()=>{const F=S.fd;if(F.u!==d.v){F.q=d.v==="mL"?10:d.v==="g"?20:1;F.fine=false}F.u=d.v;feDraw()},feq:()=>{const F=S.fd,st=+d.v,frac=!(F.u==="mL"||F.u==="g");let q=Math.max(0,(+F.q||0)+st);q=frac?Math.round(q*4)/4:Math.round(q*10)/10;F.q=q;feDraw()},feqs:()=>{S.fd.q=+d.v;feDraw()},fefine:()=>{S.fd.fine=!S.fd.fine;feDraw()},feout:()=>feOut(d.k,d.v),feeat:()=>feEat(d.f,d.v),txgrid:()=>{qls("txgrid",d.v==="1"?"1":null);Q.txgSel=null;qRender()},txgnav:()=>{Q.txgOff=d.v==="0"?0:(Q.txgOff||0)+(+d.v);qRender()},txgsel:()=>{const k=`${id}|${d.k}|${d.i}`;Q.txgSel=Q.txgSel===k?null:k;qRender()},txdo:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;S.txArm=null;if(tooEarly(t)){toast(`${fxWhen(t.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return}
   if(vKinds(t).length){vitOpen(p,t);return}if(chFor(t)){chOpen(p,t);return}
   if(S.txArmP===t.id&&Date.now()-S.txArmT<4000){S.txArmP=null;if(t.due>Date.now()+60*60000&&!confirm(`${hhmm(t.due)} 처치를 미리 완료로 할까요?`)){qRender();return}tDone(p,t.id);qRender();return}
   S.txArm=S.txArmP=t.id;S.txArmT=Date.now();qRender();clearTimeout(S.txArmTo);S.txArmTo=setTimeout(()=>{S.txArm=S.txArmP=null;qRender()},4000)},ideaopen:()=>{$("#qs").classList.remove("open");$("#idea").classList.add("open");IDEAS=null;ideaRender();ideaLoad()},ideaclose:()=>$("#idea").classList.remove("open"),
