@@ -39,19 +39,28 @@ public static class SbPl {
   $h = [IntPtr]$gw.Current.NativeWindowHandle
   if ([SbPl]::IsIconic($h)) { throw 'min' }
   $wr = [SbPl]::Rect($h)
-  $pr = $null; $i = 0
+  $prs = @(); $i = 0
   foreach ($e in $gw.FindAll($TS::Descendants, [Windows.Automation.Condition]::TrueCondition)) {
     $i++
     try { $n = $e.Current.Name } catch { continue }
     if (-not $n) { continue }
     if (-not $res.pet -and $n -match '^\s*SOAP\s*\(\s*[^:()]*:\s*([^()]+?)\s*\)') { $res.pet = $Matches[1].Trim() }
     if ($i -le 120 -and $n -match '^\s*\d{2,7}\s*$' -and $res.nums.Count -lt 12) { $res.nums += $n.Trim() }
-    if (-not $pr -and $n -match 'Plan') { try { $r = $e.Current.BoundingRectangle; if ($r.Width -gt 200 -and $r.Height -gt 60) { $pr = $r } } catch {} }
+    if ($n -match 'Plan') { try { $r = $e.Current.BoundingRectangle; if (-not $r.IsEmpty -and $r.Width -gt 200 -and $r.Height -gt 60) { $prs += $r } } catch {} }
   }
-  if (-not $pr) { throw 'noplan' }
+  if (-not $prs.Count) { throw 'noplan' }
   $full = [SbPl]::Cap($h)
-  $x = [Math]::Max(0, [int]$pr.X - $wr[0]); $y = [Math]::Max(0, [int]$pr.Y - $wr[1])
-  $crop = $full.Clone((New-Object System.Drawing.Rectangle($x, $y, [Math]::Min($full.Width - $x, [int]$pr.Width), [Math]::Min($full.Height - $y, [int]$pr.Height))), $full.PixelFormat)
+  # Plan 칸 중 인투벳 창 안에 실제로 보이는 부분이 가장 큰 것 · 창 밖으로 나간 부분은 잘라냄 (예전: 창 밖 좌표로 잘라서 '메모리 부족' 오류)
+  $best = $null; $ba = 0
+  foreach ($r in $prs) { try {
+    $x1 = [Math]::Max(0, [int]($r.X - $wr[0])); $y1 = [Math]::Max(0, [int]($r.Y - $wr[1]))
+    $x2 = [Math]::Min($full.Width, [int]($r.X - $wr[0] + $r.Width)); $y2 = [Math]::Min($full.Height, [int]($r.Y - $wr[1] + $r.Height))
+    $a = ($x2 - $x1) * ($y2 - $y1); if ($x2 - $x1 -ge 150 -and $y2 - $y1 -ge 50 -and $a -gt $ba) { $ba = $a; $best = @($x1, $y1, ($x2 - $x1), ($y2 - $y1)) }
+  } catch {} }
+  if (-not $best) { $best = @(0, 0, $full.Width, $full.Height); $res.whole = 1 }
+  $crop = New-Object System.Drawing.Bitmap($best[2], $best[3])
+  $gc = [System.Drawing.Graphics]::FromImage($crop)
+  $gc.DrawImage($full, (New-Object System.Drawing.Rectangle(0, 0, $best[2], $best[3])), (New-Object System.Drawing.Rectangle($best[0], $best[1], $best[2], $best[3])), [System.Drawing.GraphicsUnit]::Pixel); $gc.Dispose()
   Add-Type -AssemblyName System.Runtime.WindowsRuntime
   $asT = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
   function Await($op, [Type]$t) { $task = $asT.MakeGenericMethod($t).Invoke($null, @($op)); $task.Wait(-1) | Out-Null; return $task.Result }
@@ -94,8 +103,8 @@ try {
   $k = [SbPl]::Find('케어 노트', 'Picture'); if ($k -ne [IntPtr]::Zero) { if ([SbPl]::IsIconic($k)) { [void][SbPl]::ShowWindow($k, 9) }
     [SbPl]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [SbPl]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [void][SbPl]::SetForegroundWindow($k) }
 } catch {}
-# 하루 한 번 최신 버전 받아 두기 (다음 실행부터 적용)
-try { $me = $MyInvocation.MyCommand.Path; if (((Get-Date) - (Get-Item $me).LastWriteTime).TotalHours -gt 12) {
+# 최신 버전 받아 두기 (결과를 넘긴 뒤라 기다림 없음 · 다음 실행부터 적용)
+try { $me = $MyInvocation.MyCommand.Path; if (((Get-Date) - (Get-Item $me).LastWriteTime).TotalMinutes -gt 5) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $tmp = Join-Path $env:TEMP 'splan-new.ps1'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 6 -Uri ('https://songpabaro-care.github.io/songpabaro-care/intovet/splan.ps1?v=' + [DateTime]::Now.Ticks) -OutFile $tmp
   if ((Get-Item $tmp).Length -gt 2000 -and (Get-Content $tmp -Raw) -match 'SBPLAN:') { Copy-Item $tmp $me -Force } else { (Get-Item $me).LastWriteTime = Get-Date } } } catch {}
