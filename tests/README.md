@@ -28,6 +28,7 @@
 | shr_t.py | 기기 관리에서 👥 공용 기기 지정·해제, 원장 지정이 기기 설정보다 우선 |
 | rpt_t.py | 📄 보호자 결과지: 버튼(결과 있는 카드만), 케어 노트 수치로 열기(추가 DB 요청 없음), 변화 그래프, 보내기 전 확인 체크 · 🧪 수치 회차 기록(기계@시각) · 정리 규칙(입원 중 보관, 퇴원·외래 48시간) · 결과지 자동 반영·검사 완료 알림 버튼 · 📈 이전 기록 불러오기(보관소 흉내·규칙 거부·응답 없음) — 저장소 폴더에서 `python3 -m http.server 8123` 후 실행 |
 | labcalc_t.py | 🧪 교정 계산 버튼(최근 24시간 LIS K·HCO3·Na 있을 때만) → 계산 탭에 체중·수치 자동 입력·계산기 자동 선택 · 문진은 새 문진 있을 때만 전체 받기 — `python3 -m http.server 8123` 후 실행 |
+| stim_t.py | ACTH·LDDST 주사(기준 채혈) 시각 고치기 → 채혈 시각 다시 계산, 미래 시각 막기 |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).

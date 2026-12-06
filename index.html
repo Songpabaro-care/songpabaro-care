@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 13:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 13:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2001,7 +2001,7 @@ function rxDiff(A,B){const F={d:"용량",c:"농도",f:"간격",r:"경로",i:"주
  Object.keys(b).forEach(n=>{if(!a[n]){out.push(`＋ ${n} 추가`);return}Object.keys(F).forEach(k=>{const o=k==="rg"?rgOf(a[n]):a[n][k],v=k==="rg"?rgOf(b[n]):b[n][k];if(String(o??"")!==String(v??""))out.push(`${n} ${F[k]} ${o===""||o==null?"-":o}→${v===""||v==null?"-":v}`)})});
  Object.keys(a).forEach(n=>{if(!b[n])out.push(`－ ${n} 삭제`)});return out}
 function rxCollect(){return [...document.querySelectorAll("#rxRows [data-rxr]")].map(r=>{const g=f=>(r.querySelector(`[data-rxf=${f}]`)||{}).value||"";return {n:g("n").trim().slice(0,30),d:num(g("d")),c:num(g("c")),f:g("f")||"BID",r:g("r")||"IV",i:num(g("i")),rg:g("rg").trim().slice(0,60)}}).filter(x=>x.n)}
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="bwIn"){bwPrev();return}if(t.id==="rxBw"){const p=find("care",S.tkId);if(p){S.rxBw[p.id]=t.value;rxRefresh()}}else if(t.id==="rxD"||t.id==="rxC"){S.rx[t.id==="rxD"?"d":"c"]=t.value;rxRefresh()}else if(t.id==="rxAt")S.rx.at=t.value;else if(t.id==="tName")S.tAddV.n=t.value;else if(t.id==="tpName"&&S.tp)S.tp.n=t.value;else if(t.id==="poN"&&S.po)S.po.n=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
+document.addEventListener("input",e=>{const t=e.target;if(t.id==="stimIn"){stimPv();return}if(t.id==="bwIn"){bwPrev();return}if(t.id==="rxBw"){const p=find("care",S.tkId);if(p){S.rxBw[p.id]=t.value;rxRefresh()}}else if(t.id==="rxD"||t.id==="rxC"){S.rx[t.id==="rxD"?"d":"c"]=t.value;rxRefresh()}else if(t.id==="rxAt")S.rx.at=t.value;else if(t.id==="tName")S.tAddV.n=t.value;else if(t.id==="tpName"&&S.tp)S.tp.n=t.value;else if(t.id==="poN"&&S.po)S.po.n=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.classList&&(t.classList.contains("tpsel")||t.classList.contains("tpmin"))){let v;if(t.classList.contains("tpsel")){if(!t.value)return;v=+t.value}else{const [h,m]=t.value.split(":").map(Number);const dd=new Date();dd.setHours(h,m,0,0);if(dd.getTime()<Date.now()-6*3600000)dd.setDate(dd.getDate()+1);v=dd.getTime()}if(t.dataset.tgt==="rx"){S.rx.atMs=v;rxRefresh()}else if(t.dataset.tgt==="po"&&S.po){S.po.at=v;rxRefresh()}else if(S.tp){S.tp.at=v;tkRender()}return}
  if(t.id==="tEvery")S.tAddV.e=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
 function vSplitOld(p){let ch=false;(p.tasks||[]).slice().forEach(t=>{if(!t||!/바이탈/.test(t.name||""))return;ch=true;const i=p.tasks.indexOf(t),ks=["hr","rr","t"];
@@ -2535,13 +2535,24 @@ const STIM={"ACTH 자극검사":{s:"ACTH",h:[1],lead:5},"ACTH post":{s:"ACTH",h:
 const stimOf=o=>(o.tests||[]).filter(x=>STIM[x]);
 function stimPlan(o,t){return stimOf(o).flatMap(x=>STIM[x].h.map(h=>({kind:STIM[x].s,h,at:t+h*3600000,lead:STIM[x].lead})))}
 function stimHtml(k,o){const st=o.stim;if(!st||!st.t)return stimOf(o).length?`<div class="stim wait">⏱ ${stimOf(o).map(x=>STIM[x].s).join("·")} · 주사하고 <b>접수</b>를 누르면 채혈 시각을 알려 드려요</div>`:"";
- const now=Date.now();return `<div class="stim"><div>💉 주사 <b>${hhmm(st.t)}</b> ${esc(st.by||"")}</div>${(st.d||[]).map((x,i)=>{const dn=st.ok&&st.ok[i],soon=!dn&&now>=x.at-x.lead*60000,late=!dn&&now>x.at+5*60000;
+ const now=Date.now();return `<div class="stim"><div class="row" style="align-items:center;gap:6px"><span style="flex:1">💉 주사 <b>${hhmm(st.t)}</b> ${esc(st.by||"")}${st.ed?` <small>(시각 고침)</small>`:""}</span><button class="qsb" data-act="stimedit" data-k="${esc(k)}">✏️ 시각 고치기</button></div>${(st.d||[]).map((x,i)=>{const dn=st.ok&&st.ok[i],soon=!dn&&now>=x.at-x.lead*60000,late=!dn&&now>x.at+5*60000;
   return `<div class="row" style="align-items:center;gap:6px"><span class="${dn?"ok":late?"late":soon?"soon":""}" style="flex:1">🩸 ${x.kind} ${x.h}시간 채혈 <b>${hhmm(x.at)}</b>${dn?` ✓ ${hhmm(dn)}`:soon?" · 지금":""}</span>${dn?"":`<button class="qsb ok" data-act="stimok" data-k="${esc(k)}" data-i="${i}">채혈함</button>`}</div>`}).join("")}</div>`}
 async function stimStart(k){const o=Q.ords[k];if(!o||!stimOf(o).length||(o.stim&&o.stim.t))return;const t=Date.now(),d=stimPlan(o,t);
  try{await fetch(`${QOR()}/${encodeURIComponent(k)}/stim.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t,by:qMe(),d})})}catch(e){}
- stimPop(o.pname||"",d,t)}
+ S.stimK=k;stimPop(o.pname||"",d,t)}
 function stimPop(name,d,t){let m=$("#stimM");if(!m){m=document.createElement("div");m.className="mask";m.id="stimM";m.innerHTML='<div class="sheet" id="stimS" style="max-width:420px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
- $("#stimS").innerHTML=`<b style="font-size:17px">⏱ ${esc(name)} · 주사 ${hhmm(t)}</b><div style="display:grid;gap:6px">${d.map(x=>`<div class="stimbig">🩸 ${x.kind} ${x.h}시간 채혈 <b>${hhmm(x.at)}</b></div>`).join("")}</div><div class="meta">채혈 ${d[0].lead}분 전에 모든 기기에 알림이 떠요. 검사 오더 카드에도 표시돼요.</div><button class="btn" data-act="stimclose">확인</button>`;m.classList.add("open")}
+ $("#stimS").innerHTML=`<b style="font-size:17px">⏱ ${esc(name)} · 주사 ${hhmm(t)}</b><div style="display:grid;gap:6px">${d.map(x=>`<div class="stimbig">🩸 ${x.kind} ${x.h}시간 채혈 <b>${hhmm(x.at)}</b></div>`).join("")}</div><div class="meta">채혈 ${d[0].lead}분 전에 모든 기기에 알림이 떠요. 검사 오더 카드에도 표시돼요. 실제 주사(기준 채혈) 시각이 다르면 고쳐 주세요.</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="stimedit" data-k="${esc(S.stimK||"")}">✏️ 시각 고치기</button><button class="btn" style="flex:2" data-act="stimclose">확인</button></div>`;m.classList.add("open")}
+/* 주사(기준 채혈) 시각 고치기: 접수를 늦게 눌렀을 때 실제 시각으로 → 채혈 예정 시각 다시 계산, 알림도 다시 */
+function stimEdit(k){const o=Q.ords[k];if(!o||!o.stim||!o.stim.t)return;S.stimK=k;let m=$("#stimM");if(!m){stimPop(o.pname||"",o.stim.d||[],o.stim.t)}m=$("#stimM");
+ $("#stimS").innerHTML=`<b style="font-size:17px">✏️ ${esc(o.pname||"")} · 주사(기준 채혈) 시각</b><div class="meta">지금 저장된 시각 ${hhmm(o.stim.t)} · 실제로 주사한 시각으로 고치면 채혈 시각이 다시 계산돼요</div>
+ <input class="in" type="time" id="stimIn" value="${hhmm(o.stim.t)}" style="height:48px;font-size:20px;text-align:center">
+ <div class="row" style="gap:6px">${[-15,-10,-5,5].map(v=>`<button class="btn gh" style="flex:1" data-act="stimadj" data-v="${v}">${v>0?"+":""}${v}분</button>`).join("")}</div>
+ <div id="stimPv" class="meta"></div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="stimclose">닫기</button><button class="btn" style="flex:2" data-act="stimset" data-k="${esc(k)}">저장</button></div>`;
+ m.classList.add("open");stimPv()}
+function stimNewT(){const k=S.stimK,o=Q.ords[k];if(!o||!o.stim)return null;const v=($("#stimIn")||{}).value||"";const mm=v.match(/^(\d{1,2}):(\d{2})$/);if(!mm)return null;const d=new Date(o.stim.t);d.setHours(+mm[1],+mm[2],0,0);let t=d.getTime();
+ if(t>Date.now()+60000&&t-864e5>o.stim.t-12*3600000)t-=864e5;/* 자정 넘긴 경우 전날로 */return t}
+function stimPv(){const e=$("#stimPv");if(!e)return;const o=Q.ords[S.stimK],t=stimNewT();if(!o||!t){e.textContent="";return}if(t>Date.now()+60000){e.innerHTML='<b style="color:#b42318">지금보다 늦은 시각은 넣을 수 없어요</b>';return}
+ e.innerHTML=stimPlan(o,t).map(x=>`🩸 ${x.kind} ${x.h}시간 채혈 → <b>${hhmm(x.at)}</b>`).join("<br>")}
 function stimTick(){const now=Date.now(),L=[];Object.entries(Q.ords||{}).forEach(([k,o])=>{const st=o&&o.stim;if(!st||!st.d||now-st.t>14*3600000)return;st.d.forEach((x,i)=>{if(st.ok&&st.ok[i])return;if(now>=x.at-x.lead*60000&&now<x.at+90*60000)L.push({k,o,x,i})})});
  let b=$("#stimW");const key=L.map(z=>z.k+z.i).join(","),hid=(qls("stimAck")||"").split(",");const show=L.filter(z=>!hid.includes(z.k+":"+z.i));
  if(!show.length){if(b)b.remove();return}
@@ -4124,6 +4135,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qtab:()=>{Q.tab=d.v;qRender()},ordf:()=>{S.ordF=d.k;render()},
  qst:async()=>{try{const r=await fetch(`${QOR()}/${d.k}/parts/${d.d}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:d.v,by:qMe(),t:Date.now()})});if(!r.ok)throw 0;if(d.v==="ing"&&d.d==="lab")stimStart(d.k)}catch(e){toast("바꾸지 못했어요")}},
  stimok:async()=>{try{await fetch(`${QOR()}/${encodeURIComponent(d.k)}/stim/ok/${+d.i}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Date.now())});const o=Q.ords[d.k];if(o&&o.stim){o.stim.ok=o.stim.ok||{};o.stim.ok[+d.i]=Date.now()}stimTick();toast("채혈 기록했어요")}catch(e){toast("기록하지 못했어요")}},
+ stimedit:()=>stimEdit(d.k),
+ stimadj:()=>{const i=$("#stimIn"),t=stimNewT();if(!i||!t)return;i.value=hhmm(t+(+d.v)*60000);stimPv()},
+ stimset:async()=>{const k=d.k,o=Q.ords[k],t=stimNewT();if(!o||!o.stim||!t){toast("시각을 확인해 주세요");return}if(t>Date.now()+60000){toast("지금보다 늦은 시각은 넣을 수 없어요");return}
+  const old=o.stim.t,dd=stimPlan(o,t);try{const r=await fetch(`${QOR()}/${encodeURIComponent(k)}/stim.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({t,d:dd,ed:{from:old,by:qMe(),at:Date.now()}})});if(!r.ok)throw 0;
+   o.stim={...o.stim,t,d:dd,ed:{from:old,by:qMe(),at:Date.now()}};qls("stimAck",(qls("stimAck")||"").split(",").filter(x=>x&&!x.startsWith(k+":")).join(","));$("#stimM").classList.remove("open");try{qRender()}catch(e){}stimTick();toast(`주사 시각 ${hhmm(old)} → ${hhmm(t)} · 채혈 ${dd.map(x=>hhmm(x.at)).join("·")}`)}catch(e){toast("저장하지 못했어요")}},
  stimhide:()=>{const a=(qls("stimAck")||"").split(",").filter(Boolean).slice(-30);a.push(d.v);qls("stimAck",a.join(","));stimTick()},
  callgo:()=>{if(b.classList.contains("qci"))callTap(b,d.v);else callGo(d.v)},whopick:()=>whoSet(d.v||($("#whoIn")||{}).value),whoopen:()=>whoOpen(),
  qshared:()=>{qls("shared",isShared()?"0":"1");S.who=null;qsRender()},
