@@ -1,7 +1,7 @@
 # 결과지·수치 회차 기록·48시간 정리 테스트 (가짜 Firebase)
 import json,re,asyncio,time,random,string,sys
 from playwright.async_api import async_playwright
-DB={};LOG=[]
+DB={};LOG=[];ARCH={'mode':'ok'}
 def get(path):
     o=DB
     for k in [x for x in path.split('/') if x]:
@@ -28,11 +28,20 @@ async def handle(route):
     if not m: return await route.abort()
     from urllib.parse import unquote
     path=unquote(m.group(1));LOG.append(r.method+' '+path)
+    if path.startswith('/labx/') and ARCH['mode']=='deny':
+        return await route.fulfill(status=401,json={"error":"Permission denied"})
     if r.method=='GET':
         if r.headers.get('accept')=='text/event-stream':
             return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":get(path)})+"\n\n")
-        return await route.fulfill(json=get(path))
+        return await route.fulfill(status=200,headers={"Content-Type":"application/json"},body=json.dumps(get(path)))
     body=r.post_data
+    mm=re.match(r'/rooms/songpa-baro-care/labreq/(\w+)$',path)
+    if mm and r.method=='PUT' and ARCH['mode']=='ok':
+        # 서버 PC 보관소 흉내: 이전 기록 3회 올림
+        no=mm.group(1);t0=int(time.time()*1000)-40*24*3600*1000
+        h={("NX700@%d"%(t0+i*7*24*3600*1000)):{"t":t0+i*7*24*3600*1000,"u":"FDC NX700","items":{"CRE-P":"%.1f mg/dl"%(1.2+i*0.3),"BUN-P":"%d mg/dl"%(25+i*5)}} for i in range(3)}
+        setp('/labx/songpa-baro-care/'+no,{"t":t0,"n":3,"h":h})
+        return await route.fulfill(json={})
     if r.method=='POST':
         key='-N'+''.join(random.choice(string.ascii_letters) for _ in range(10));setp(path+'/'+key,json.loads(body));return await route.fulfill(json={'name':key})
     v=json.loads(body) if body else None
@@ -181,6 +190,28 @@ async def main():
         ctx2=await b.new_context();pg2=await ctx2.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)))
         await pg2.goto('http://127.0.0.1:8123/report.html');await pg2.wait_for_timeout(1500)
         check('unapproved device message', '승인' in await pg2.inner_text('#st'))
+        # 9) 📈 이전 기록 불러오기 (서버 PC 보관소 흉내)
+        before=await pg.evaluate("SERIES.CRE.length")
+        await pg.click('#arch')
+        for i in range(20):
+            await pg.wait_for_timeout(500)
+            if await pg.evaluate("!!EXTRA['20231187']"): break
+        await pg.wait_for_timeout(500)
+        after=await pg.evaluate("SERIES.CRE.length");print('CRE points',before,'->',after,await pg.inner_text('#archst'))
+        check('archive: old records merged into graph', after==before+3)
+        check('archive: status text', '합쳤어요' in await pg.inner_text('#archst'))
+        check('archive: client removed labx copy', get('/labx/songpa-baro-care/20231187') is None)
+        check('archive: table still latest day', await pg.evaluate("ROWS.find(r=>r.it&&r.it.k==='CRE').v")=='2.4')
+        ARCH['mode']='deny'
+        await pg.click('#arch');await pg.wait_for_timeout(3500)
+        print('deny st:',await pg.inner_text('#archst'),await pg.evaluate("[ARCH,document.getElementById('arch').disabled]"))
+        check('archive: rule denied message', '규칙' in await pg.inner_text('#archst'))
+        ARCH['mode']='off'
+        await pg.click('#arch');await pg.wait_for_timeout(42000)
+        check('archive: timeout message', '응답하지 않아요' in await pg.inner_text('#archst'))
+        check('archive: stale request removed on timeout', get('/rooms/songpa-baro-care/labreq/20231187') is None)
+        src=await pg.evaluate("document.getElementById('out').src")
+        import base64;open('/tmp/arch.png','wb').write(base64.b64decode(src.split(',')[1]))
         await b.close()
         print('errors',errs)
         print('ALL OK' if ok and not errs else 'SOME FAILED')
