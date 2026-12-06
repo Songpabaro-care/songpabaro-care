@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 09:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 09:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1459,7 +1459,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
 function rsRoute(seg,path,data,patch){
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -2512,7 +2512,7 @@ function sbNoteOld(id,title,body){
 function lisOn(){{const sig=lisUnList().map(e=>e[0]).join();if(sig!==Q.unSig){Q.unSig=sig;if(Q.view==="lab")qRender()}}{const ak=ST.lis&&ST.lis.v&&ST.lis.v.acks||{};Object.keys(Q.notes).forEach(t=>{if(ak[t]){const n=Q.notes[t];delete Q.notes[t];if(n&&n.close){n._sys=true;try{n.close()}catch(x){}}}});
  if(Object.keys(ak).length)sbSW().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ns=>(ns||[]).forEach(n=>{const g=String(n.tag||"");if(g.startsWith("sb")&&ak[g.slice(2)])n.close()})).catch(()=>{})}
  const e=ST.lis&&ST.lis.v&&ST.lis.v.ev;if(Q.lisT===undefined){Q.lisT=e&&e.t||0;return}if(!e||!e.t||e.t<=Q.lisT)return;Q.lisT=e.t;
- if(Date.now()-e.t>120000)return;if(qSndPlay("ord")){qBeep(e.kind==="done"?"res":"ord");if(e.kind==="done")qSay((String(e.title||"").match(/·\s*([^#·]+?)\s*(#|$)/)||[])[1])}toast(`${e.title} · ${e.body}`.slice(0,90));
+ if(Date.now()-e.t>120000)return;if(qSndPlay("ord")){qBeep(e.kind==="done"?"res":"ord");if(e.kind==="done")qSay((String(e.title||"").match(/·\s*([^#·]+?)\s*(#|$)/)||[])[1])}{const m=e.kind==="done"&&String(e.title||"").match(/#0*(\d+)/),rp=m?[...(S.p.care||[]),...(S.p.checkup||[])].find(p=>ckKey(p)===m[1]):null;toast(`${e.title} · ${e.body}`.slice(0,90),rp?{label:"📄 결과지",fn:()=>rptOpen(rp.id)}:undefined)}
  if(innerWidth>=761&&window.Notification&&Notification.permission==="granted")sbNote(String(e.t),e.title,e.body)}
 document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("rcbox"))S.rcOpen=t.open;if(t&&t.dataset&&t.dataset.ho)(S.hOpen=S.hOpen||{})[t.dataset.ho]=t.open},true);
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id&&t.id.startsWith("lu-")){(Q.luSel=Q.luSel||{})[t.id.slice(3)]=t.value}});
@@ -2860,6 +2860,7 @@ function rptBtn(p){const k=ckKey(p);return k&&labHist(k).length?`<button class="
 function rptOpen(id){let p=null;for(const n of ["care","checkup"]){p=getL(n).find(v=>v&&v.id===id);if(p)break}if(!p)return;const k=ckKey(p);if(!k){toast("동물번호가 없어 결과를 찾을 수 없어요");return}
  let m=$("#rptM");if(!m){m=document.createElement("div");m.className="mask";m.id="rptM";m.innerHTML=`<div class="sheet" style="max-width:1180px;width:96vw;height:92vh;padding:8px 10px;display:flex;flex-direction:column"><div class="row" style="justify-content:space-between;align-items:center"><h3>📄 보호자 결과지</h3><button class="ib" data-act="rptclose" aria-label="닫기">✕</button></div><div id="rptW" style="flex:1;min-height:0"></div></div>`;document.body.appendChild(m)}
  $("#rptW").innerHTML=`<iframe id="rptF" title="보호자 결과지" style="width:100%;height:100%;border:0;border-radius:10px;background:var(--bg)" src="report.html?embed=1&no=${encodeURIComponent(k)}"></iframe>`;m.classList.add("open")}
+let RPTL=null;function rptLive(){if(!$("#rptF"))return;clearTimeout(RPTL);RPTL=setTimeout(()=>{const f=$("#rptF");try{f&&f.contentWindow&&f.contentWindow.sbRefresh&&f.contentWindow.sbRefresh()}catch(e){}},800)}
 function rptClose(){const m=$("#rptM");if(m){m.classList.remove("open");$("#rptW").innerHTML=""}}
 window.sbReport=no=>{no=String(no||"");const pts=[...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])],p=pts.find(x=>ckKey(x)===no),all={};Object.keys(ST.labv&&ST.labv.v||{}).forEach(k=>{all[k]=labHist(k)});return {hist:labHist(no),all,pet:p?{name:p.name||"",species:p.species||"",bw:p.bw||""}:null,names:Object.fromEntries(pts.filter(x=>ckKey(x)).map(x=>[ckKey(x),{name:x.name||"",species:x.species||""}]))}};
 function labHtml(){const m=labMode(),L=Object.keys(ST.labv&&ST.labv.v||{}).flatMap(id=>labHist(id).map(x=>({id,uk:x.uk,x}))).sort((a,b)=>(b.x.t||0)-(a.x.t||0)).slice(0,6);
