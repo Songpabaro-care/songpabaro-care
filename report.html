@@ -218,7 +218,7 @@ function buildFrom(no){
   const day=t?new Date(t).toDateString():"";
   ROWS=[];const seen=new Set();
   h.filter(x=>new Date(x.t).toDateString()===day).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{
-    const m=String(v).match(/^([<>]?-?\d+(?:\.\d+)?)\s*(.*)$/);const it=matchItem(n);const key=it?it.k:n;
+    const m=/^\s*\d+(?:\.\d+)?\s*[-~]\s*\d/.test(String(v))?String(v).match(/^(\S+?)\s*(\/\S*|)$/)||[0,String(v),""]:String(v).match(/^([<>]?-?\d+(?:\.\d+)?)\s*(.*)$/);const it=matchItem(n);const key=it?it.k:n;
     if(seen.has(key))return;seen.add(key);
     ROWS.push({n,it,v:m?m[1]:String(v),u:m?m[2]:"",on:!!it});
   }));
