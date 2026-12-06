@@ -511,18 +511,21 @@ function Parse-Vals([string]$asc) {
   $pats = @(
     'R\|\d+\|[\^]*(?<n>[A-Za-z0-9][^|\^]{0,14})[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',                 # ASTM R
     'OBX\|\d+\|[A-Z]{1,3}\|(?<n>[^|\^]{1,15})[^|]*\|[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',           # HL7 OBX
-    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\.]{1,11})\s*,\s*(?<v>[<>]?-?\d+(?:\.\d+)?)\s*,\s*(?<u>[A-Za-z/%µ]{0,8}[A-Za-z/%µ0-9]{0,4})'  # 후지 CSV 추정
+    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\./]{0,11})\s*,(?<q>[=<>]),\s*(?<v>-?\d+(?:\.\d+)?)\s*(?<u>[A-Za-z%µ][A-Za-z0-9/%µ]{0,9})?\s*(?:,\s*\d+\s*,\s*-?[\d\.]*\s*,\s*-?[\d\.]*\s*,(?<f>[HL])?)?'  # 후지 FDC 실측: 이름 ,=,값 단위 ,희석,하한,상한,H/L
   )
   foreach ($rx in $pats) {
     foreach ($m in [regex]::Matches($asc, $rx)) {
       $n = ($m.Groups['n'].Value.Trim() -replace '[\.\#\$\[\]/]', '_'); if (-not $n -or $n -match '^\d+$') { continue }
-      if (-not $h.Contains($n) -and $h.Count -lt 40) { $h[$n] = ($m.Groups['v'].Value + ' ' + $m.Groups['u'].Value.Trim()).Trim() }
+      $q = $(if ($m.Groups['q'].Success -and $m.Groups['q'].Value -ne '=') { $m.Groups['q'].Value } else { '' })
+      $f = $(if ($m.Groups['f'].Success) { ' ' + $m.Groups['f'].Value } else { '' })
+      if (-not $h.Contains($n) -and $h.Count -lt 40) { $h[$n] = ($q + $m.Groups['v'].Value + ' ' + $m.Groups['u'].Value.Trim()).Trim() + $f }
     }
   }
   return $h
 }
 function Lab-Flush([string]$p) {
   $x = $script:LPEND[$p]; $script:LPEND.Remove($p)
+  if ($x -and $x.raw) { $vals = Parse-Vals $x.raw; foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 40) { $x.items[$k] = $vals[$k] } } }
   if (-not $x -or -not $x.id -or $x.items.Count -eq 0) { return }
   $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
   $uk = UnitKey $x.u; if (-not $uk) { $uk = 'ETC' }
@@ -537,10 +540,9 @@ function Lab-Prune {
 }
 function Lab-Feed([string]$p, [string]$u, [string]$asc, [string]$id) {
   Raw-Save $u $asc
-  if ($id) { Lab-Flush $p; $script:LPEND[$p] = @{ id = $id; u = $u; items = [ordered]@{}; t = Get-Date } }
+  if ($id) { Lab-Flush $p; $script:LPEND[$p] = @{ id = $id; u = $u; items = [ordered]@{}; raw = ''; t = Get-Date } }
   $x = $script:LPEND[$p]; if (-not $x) { return }
-  $vals = Parse-Vals $asc
-  foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 40) { $x.items[$k] = $vals[$k] } }
+  $x.raw = "$($x.raw)$asc"; $x.t = Get-Date   # 줄이 나뉘어 와도 이어 붙였다가 끝날 때 한 번에 뽑음
   if ($asc -match '(^|[\r\n\x02])\d?L\|' -or $asc -match '\x04') { Lab-Flush $p }
 }
 function Lab-Tick { foreach ($p in @($script:LPEND.Keys)) { if (((Get-Date) - $script:LPEND[$p].t).TotalSeconds -ge 20) { Lab-Flush $p } } }
@@ -564,9 +566,9 @@ function Parse-LogText([string]$p, [string]$txt) {
   return $out
 }
 function LogFiles {
-  $day = (Get-Date).Day.ToString()
+  $day = (Get-Date).Day.ToString(); $dd = (Get-Date).ToString('dd')   # 6.Log / 06.Log 둘 다 (1~9일에 못 찾던 문제)
   $fs = @()
-  foreach ($d in $LOGDIRS) { if (Test-Path $d) { foreach ($n in @("$day.Log")) { $p = Join-Path $d $n; if (Test-Path $p) { $fs += $p } } } }
+  foreach ($d in $LOGDIRS) { if (Test-Path $d) { foreach ($n in (@("$day.Log", "$dd.Log") | Select-Object -Unique)) { $p = Join-Path $d $n; if (Test-Path $p) { $fs += $p } } } }
   return $fs
 }
 function Tail-Logs([switch]$init) {
