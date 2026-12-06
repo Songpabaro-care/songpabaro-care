@@ -71,7 +71,7 @@ async def main():
         check('calc button on card', await pg.evaluate("document.querySelectorAll('[data-act=labcalc]').length")==1)
         await pg.click('[data-act=labcalc]');await pg.wait_for_timeout(600)
         st=await pg.evaluate("[S.room,S.ck,S.cw.bw,S.cv.kc_k,S.cv.bc_h,S.cv.na_m]");print(st)
-        check('opens calc with K calculator (K low)', st[0]=='calc' and st[1]=='kcl')
+        check('opens calc with blood gas tool (pH present)', st[0]=='calc' and st[1]=='bgf')
         check('weight + LIS values filled', st[2]=='4.2' and st[3]=='2.8' and st[4]=='14.2' and st[5]=='150')
         txt=await pg.evaluate("document.body.innerText");check('K result shown', '칼륨' in txt and 'KCl' in txt)
         print('toast:',await pg.evaluate("document.getElementById('toast').textContent"))

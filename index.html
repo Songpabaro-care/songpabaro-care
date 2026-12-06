@@ -1028,7 +1028,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 21:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 22:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2151,7 +2151,7 @@ function tAddOne(p,name,every,due){if(/^\s*바이탈( 측정)?\s*$/.test(name||"
 const EARLY=3*3600000,tooEarly=t=>t&&t.due>Date.now()+EARLY;
 function tDone(p,tid,o){o=o||{};{const t0=(p.tasks||[]).find(x=>x.id===tid);if(t0&&!o.skip&&tooEarly(t0)){toast(`${txShort(t0.name)} · ${fxWhen(t0.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return false}}const vtx=(o.v?" · "+vTxt(o.v):"")+(o.c?" · "+chTxt(o.c):"");const t=(p.tasks||[]).find(x=>x.id===tid);if(!t)return;const now=Date.now(),at=o.at||now,pw=isShared()&&(!o.by||o.by===(S.devName||"이름 없는 기기")),by=o.by||(pw?(S.devName||"이름 없는 기기"):whoBy()),late=at-t.due,lid=`l${now}${Math.random().toString(36).slice(2,4)}`;if(pw)whoSlotQ(p,t.due);
  (t.h=t.h||[]).push({due:t.due,t:at,by,lid,...(pw?{pw:AU.uid}:{}),...(o.skip?{skip:true}:{}),...(o.v?{v:o.v}:{}),...(o.c?{c:o.c}:{})});if(t.h.length>60)t.h=t.h.slice(-60);
- p.logs=p.logs||[];p.logs.unshift({id:lid,time:hhmm(t.due),d:todayStr(),at,text:o.skip?`✕ ${t.name} 생략 · ${by}`:`✓ ${t.name}${vtx} · 처치: ${by}`});
+ p.logs=p.logs||[];p.logs.unshift({id:lid,time:hhmm(t.due),d:t.due?dStr(new Date(t.due)):todayStr(),at,text:o.skip?`✕ ${t.name} 생략 · ${by}`:`✓ ${t.name}${vtx} · 처치: ${by}`});
  if(!o.skip){t.last={t:at,by};t.n=(t.n||0)+1}delete t.pk;
  if(t.every===12){let d=bidAfter(t.due);while(d<now-GRACE)d=bidAfter(d);t.due=d}else if(t.every){let d=t.due+t.every*3600000;while(d<now-GRACE)d+=t.every*3600000;t.due=d}else t.off=true;
  if(o.quiet)return;save("care");render();toast(`${p.name} · ${txShort(t.name)} 완료${t.every?" · 다음 "+hhmm(t.due):""}`)}
@@ -2955,11 +2955,11 @@ const LAB_KEEP=2*864e5,LAB_MAXH=40;
 const labUK=(k,x)=>String(k).split("@")[0];
 function labHist(no){const o=(ST.labv&&ST.labv.v||{})[no];if(!o)return [];const m=new Map();Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=labUK(k,x),key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items,dil:x.dil||null})});return [...m.values()].sort((a,b)=>b.t-a.t)}
 /* 최근 24시간 LIS 전해질·가스 수치 (계산기 자동 입력용) · 항목 이름은 i-Smart 결과로 확인 필요 */
-const LABK={k:/^K\+?$/i,na:/^Na\+?$/i,hco3:/^(c?HCO3-?|HCO3\s*\(?act\)?|HCO3std)$/i};
+const LABK={k:/^K\+?$/i,na:/^Na\+?$/i,hco3:/^(c?HCO3-?|HCO3\s*\(?act\)?|HCO3std)$/i,ph:/^pH$/i,pco2:/^pCO2$/i,cl:/^Cl-?$/i,lac:/^(c?Lac|Lactate)$/i};
 function labRecent(p,hr){const k=ckKey(p);if(!k)return{};const cut=Date.now()-(hr||24)*36e5,o={};labHist(k).filter(x=>x.t>=cut).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>LABK[a].test(String(n).trim()));const num=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!(q in o)&&!isNaN(num))o[q]={v:num,t:x.t}}));return o}
 function labCalcBtn(p){return Object.keys(labRecent(p)).length?`<button class="hb" data-act="labcalc" data-id="${p.id}">🧪 교정 계산</button>`:""}
 function labCalcOpen(id){const p=getL("care").find(v=>v&&v.id===id);if(!p)return;const L=labRecent(p),cat=p.species==="cat",out=(x,lo,hi)=>x&&(x.v<lo||x.v>hi);
- S.ck=out(L.k,3.5,5.5)?"kcl":(L.hco3&&L.hco3.v<18)?"bic":out(L.na,cat?147:141,cat?156:152)?"na":L.k?"kcl":L.hco3?"bic":"na";setRoom("calc");calcPick(id)}
+ S.ck=L.ph||L.pco2?"bgf":out(L.k,3.5,5.5)?"kcl":(L.hco3&&L.hco3.v<18)?"bic":out(L.na,cat?147:141,cat?156:152)?"na":L.k?"kcl":L.hco3?"bic":"na";setRoom("calc");calcPick(id)}
 let LABAT=null;function labArchive(){clearTimeout(LABAT);LABAT=setTimeout(labArchiveNow,1500+Math.random()*4000)}
 function labArchiveNow(){if(!(ST.config&&ST.config.got)||!(ST.labv&&ST.labv.got)){labArchive();return}if(labMode()==="off"||!S.code)return;const v=ST.labv&&ST.labv.v||{},R=`${base()}/rooms/${encodeURIComponent(S.code)}/labv`;
  Object.entries(v).forEach(([no,o])=>{if(!o||typeof o!=="object")return;Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||String(k).includes("@")||!x||!x.items||typeof x.t!=="number")return;const hk2=`${k}@${x.t}`;if(o[hk2])return;
@@ -3469,7 +3469,7 @@ const ckCareEdit=()=>S.room==="checkup"&&!S.sel.checkup&&S.ckPid&&(S.p.care||[])
 
 function chartText(p){
  if(S.room==="care"){
-  const L=(p.logs||[]).slice().reverse().map(l=>`- [${l.time}] ${l.text||(l.category?l.category+": "+l.detail:"")}`);
+  const L=logSort(p.logs||[]).map(l=>`- [${l.time}] ${l.text||(l.category?l.category+": "+l.detail:"")}`);
   return `[IntoVet ${cat(p)}/케어 차트 - ${p.name} (${pno(p)})]\n구분: ${cat(p)} | ${p.species==="cat"?"고양이":"강아지"} / ${p.breed||"-"}\n병명: ${p.dx||"-"}\n${L.length?L.join("\n"):"- 기록 없음"}`;
  }
  if(S.room==="checkup")return soapChart(p);
@@ -4066,16 +4066,18 @@ const WD=["일","월","화","수","목","금","토"],pad2=n=>String(n).padStart(
 const dStr=d=>`${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())}`,todayStr=()=>dStr(new Date());
 const tsOf=x=>{const m=String(x||"").match(/(\d{13})/);return m?+m[1]:0};
 const logTs=l=>tsOf(l.id),logDate=l=>l.d||(logTs(l)?dStr(new Date(logTs(l))):"");
+/* 처치 예정 시각으로 정렬: 늦게 체크해도 시간 순서대로 (날짜 → 시각 → 기록한 순서) */
+const logKey=l=>`${logDate(l)} ${/^\d{1,2}:\d{2}$/.test(l.time||"")?String(l.time).padStart(5,"0"):"99:99"} ${String(logTs(l)||0).padStart(14,"0")}`,logSort=(L,desc)=>L.slice().sort((a,b)=>{const x=logKey(a),y=logKey(b);return x<y?(desc?1:-1):x>y?(desc?-1:1):0});
 const parseD=s=>{const[y,m,d]=String(s).split("-").map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{if(!s)return"";const t=parseD(s);return `${pad2(t.getMonth()+1)}/${pad2(t.getDate())} (${WD[t.getDay()]})`};
 const fmtDT=ts=>{const t=new Date(ts);return `${pad2(t.getMonth()+1)}/${pad2(t.getDate())} ${pad2(t.getHours())}:${pad2(t.getMinutes())}`};
 const admOf=p=>p.adm||(/^p-care-\d{13}/.test(p.id||"")?dStr(new Date(tsOf(p.id))):"");
 const dayNum=p=>{const a=admOf(p);if(!a)return 0;const t=new Date(),n=Math.floor((new Date(t.getFullYear(),t.getMonth(),t.getDate())-parseD(a))/864e5)+1;return n>0?n:0};
 const dayN=p=>{const n=dayNum(p);return n?` ${n}일차`:""};
-function logHtml(p){const L=p.logs||[];if(!L.length)return `<div class="empty">아직 기록이 없습니다</div>`;let prev=null;
+function logHtml(p){const L=logSort(p.logs||[],true);if(!L.length)return `<div class="empty">아직 기록이 없습니다</div>`;let prev=null;
  return L.map(l=>{const d=logDate(l),h=d&&d!==prev?`<div class="logd">${esc(fmtD(d))}${d===todayStr()?" · 오늘":""}</div>`:"";if(d)prev=d;
   return h+`<div class="log-item"><span><i>${esc(l.time)}</i>${esc(l.text||(l.category?l.category+" · "+l.detail:""))}</span><button type="button" class="log-del" data-act="delLog" data-id="${p.id}" data-lid="${l.id}" aria-label="기록 삭제">삭제</button></div>`}).join("")}
-function careRows(p,mode){const all=(p.logs||[]).slice().reverse(),td=todayStr(),last=p.cpAt||0;
+function careRows(p,mode){const all=logSort(p.logs||[]),td=todayStr(),last=p.cpAt||0;
  return mode==="today"?all.filter(l=>logDate(l)===td):mode==="new"?all.filter(l=>last===0||logTs(l)>last):all}
 function careChart(p,rows){const adm=admOf(p),n=dayNum(p),out=[];
  out.push(`[IntoVet ${cat(p)}/케어 차트 - ${p.name} (${pno(p)})]`);
@@ -4135,7 +4137,84 @@ const AGT=[["높은 음이온차이 산증",[["고질소혈증·요독증","진�
 const cpName=()=>{const p=(S.p.care||[]).find(x=>x.id===S.cw.pid);return p?p.name:"환자"};
 const txtL=t=>String(t||"").split("\n").slice(1).filter(x=>x.trim()!=="");
 const ocrBtn=`<label class="btn sky" style="display:grid;place-items:center;cursor:pointer;height:40px;font-size:12.5px;margin-bottom:8px">📷 검사지 촬영해서 수치 읽기<input type="file" accept="image/*" capture="environment" hidden id="cOcr"></label>`;
+/* 🩸 혈액가스 수액 판단: 산염기 판정(개 보상 공식, 고양이는 참고) + 환축 상태 → 수액 종류·속도·보충 */
+const BGDH=[["0","없음"],["5","~5%"],["7","6~8%"],["10","9~10%"],["12","11% 이상"]];
+const BGF=[["shock","쇼크·관류 저하"],["vom","구토"],["dia","설사"],["ckd","신장질환·다뇨"],["olig","핍뇨·무뇨"],["uo","요로 폐색"],["dka","당뇨·DKA"],["heart","심장질환"],["alb","저알부민"],["liver","간부전"],["neuro","두개내·경련"],["resp","호흡곤란"]];
+const bgF=()=>new Set(String(S.cv.bg_f||"").split(",").filter(Boolean));
+function bgFluid(){const bw=cbw();if(!bw)return NB;const sp=csp(),cat=sp==="cat",R=BGAR[sp],f=bgF(),has=k=>f.has(k);
+ const ph=cn("bg_ph"),pc=cn("bg_pc"),hc=cn("bc_h"),na=cn("na_m"),k=cn("kc_k"),cl=cn("bg_cl"),lac=cn("bg_lac"),glu=cn("bg_glu"),dh=+cvv("bg_dh","0")||0;
+ if(!(ph>0||hc>0||na>0||k>0||dh>0||f.size))return null;
+ const L=[],flag=(x,[lo,hi])=>x>0?(x<lo?"↓":x>hi?"↑":""):"",mid=a=>(a[0]+a[1])/2;
+ /* 1) 산염기 */
+ L.push("## 1. 산염기 판정");let acid="";const metA=hc>0&&hc<R.HCO3[0],metB=hc>0&&hc>R.HCO3[1],resA=pc>0&&pc>R.pCO2[1],resB=pc>0&&pc<R.pCO2[0];
+ const rows=[["pH",ph,R.pH,""],["pCO2",pc,R.pCO2,"mmHg"],["HCO3",hc,R.HCO3,"mEq/L"]].filter(r=>r[1]>0);rows.forEach(([n,v,r,u])=>L.push([n,(fm(v,2)+" "+flag(v,r)).trim(),`${u?u+" ":""}(${cat?"고양이":"개"} ${r[0]}~${r[1]})`]));
+ if(ph>0){const lo=ph<R.pH[0],hi=ph>R.pH[1];
+  if(lo){acid=metA&&resA?"혼합 (대사성 + 호흡성 산증)":metA?"대사성 산증":resA?"호흡성 산증":"산혈증 (원인 수치 부족)"}
+  else if(hi){acid=metB&&resB?"혼합 (대사성 + 호흡성 알칼리증)":metB?"대사성 알칼리증":resB?"호흡성 알칼리증":"알칼리혈증 (원인 수치 부족)"}
+  else acid=(metA&&resA)||(metB&&resB)?"pH 정상 · 혼합 산염기 의심 (보상만으로 pH가 정상이 되는 경우는 드묾)":metA||metB||resA||resB?"pH 정상 · 혼합 또는 보상 상태":"산염기 정상 범위"}
+ else if(hc>0)acid=metA?"대사성 산증 (HCO3만으로 · pH 넣으면 더 정확)":metB?"대사성 알칼리증 (HCO3만으로)":"HCO3 정상 범위";
+ if(acid)L.push(["판정",acid,"",1]);
+ /* 보상 기대치 (개 기준) */
+ if(hc>0&&pc>0){const dH=hc-mid(R.HCO3),dP=pc-mid(R.pCO2);let ex=null,lab="";
+  if(acid.startsWith("대사성 산증")||acid.startsWith("대사성 알칼리증")){ex=mid(R.pCO2)+0.7*dH;lab="예상 pCO2";const d=pc-ex;L.push([lab,fm(ex,1)+" ±3","mmHg"]);if(Math.abs(d)>3)L.push(d>0?"pCO2가 예상보다 높음 → 호흡성 산증 동반 (환기 저하: 기도·흉강·진정제·신경)":"pCO2가 예상보다 낮음 → 호흡성 알칼리증 동반 (통증·저산소·패혈증)")}
+  else if(acid.startsWith("호흡성")){const a=acid.includes("산증")?[0.15,0.35]:[0.25,0.55],s=dP>0?1:-1;L.push(["예상 HCO3 (급성 / 만성)",`${fm(mid(R.HCO3)+s*a[0]*Math.abs(dP),1)} / ${fm(mid(R.HCO3)+s*a[1]*Math.abs(dP),1)}`,"mEq/L"])}
+  if(cat)L.push("고양이는 보상 공식 근거가 적어 개 기준을 참고로만")}
+ /* AG · 교정 Cl */
+ let ag=null,ccl=null;if(na>0&&cl>0&&hc>0){ag=na+(k>0?k:0)-cl-hc;L.push(["음이온차 (AG)",fm(ag,1)+(ag>25?" ↑":ag<12?" ↓":""),"정상 12~25"])}
+ if(na>0&&cl>0){ccl=cl*(cat?156:146)/na;const r=cat?[117,123]:[107,113];L.push(["교정 Cl",fm(ccl,1)+flag(ccl,r),`(${r[0]}~${r[1]})`])}
+ if(acid.startsWith("대사성 산증")){if(ag!==null&&ag>25)L.push("AG 높은 산증: 젖산(관류 저하)·요독·케톤(DKA)·중독(에틸렌글리콜) 확인");else if(ccl!==null&&ccl>(cat?123:113))L.push("고염소성(정상 AG) 산증: 설사로 HCO3 소실·신세뇨관 산증·생리식염수 많이 들어간 경우")}
+ if(acid.startsWith("대사성 알칼리증")&&(has("vom")||(ccl!==null&&ccl<(cat?117:107))))L.push("저염소성 알칼리증: 위 내용물 구토·상부 위장관 폐색·이뇨제 → Cl 보충이 치료");
+ if(lac>0)L.push(["Lactate",fm(lac,1)+(lac>2.5?" ↑":""),lac>4?"관류 저하 뚜렷 · 쇼크 치료 우선":lac>2.5?"관류 확인 (CRT·혈압·체온)":"정상 ≤2.5",lac>2.5]);
+ if(acid.includes("호흡성 산증"))L.push("호흡성 산증은 수액으로 안 고쳐짐 → 기도·흉강(흉수·기흉)·진정제·신경 원인, 산소·환기 먼저");
+ if(acid.includes("호흡성 알칼리증"))L.push("호흡성 알칼리증: 저산소(SpO2 확인)·통증·불안·패혈증·열 원인 찾기");
+ /* 2) 수액 종류 */
+ L.push("## 2. 수액 종류");let fl="",why="";const naLo=na>0&&na<(cat?147:141),naHi=na>0&&na>(cat?156:152),kHi=k>0&&k>5.5;
+ if(metB&&(has("vom")||(ccl!==null&&ccl<(cat?117:107)))){fl="0.9% 생리식염수 + KCl";why="Cl이 많은 수액이 저염소성 알칼리증을 교정"}
+ else if(kHi||has("uo")){fl="0.9% 생리식염수 또는 플라즈마라이트";why="수액 K(4~5)가 고칼륨 환자보다 낮아 희석·관류 회복으로 K가 내려감 · KCl 넣지 않기"}
+ else if(has("dka")){fl="0.9% 생리식염수 또는 플라즈마라이트";why=naLo?"Na가 낮으면 생리식염수 쪽":"DKA 초기 재수화 · 인슐린은 수액 4~6시간 뒤"}
+ else if(naLo){fl="0.9% 생리식염수";why="Na가 낮음 · 시간당 0.5 mEq/L 넘게 올리지 않기 (만성은 더 천천히)"}
+ else if(naHi){fl="플라즈마라이트 또는 하트만";why="Na가 높음 · 환자보다 Na 낮은 수액으로 천천히 · 시간당 0.5 넘게 내리지 않기"}
+ else if(has("liver")){fl="플라즈마라이트";why="하트만의 젖산은 간에서 대사 → 간부전엔 아세트산·글루콘산 완충 수액"}
+ else{fl="플라즈마라이트 또는 하트만 (균형 수액)";why=metA?"대사성 산증엔 균형 수액 · 생리식염수는 고염소성 산증을 더 만들 수 있음":"기본 등장성 균형 수액"}
+ L.push(["추천",fl,"",1]);L.push(why);
+ if(has("neuro"))L.push("두개내 질환·경련: 저장성 수액(0.45% NaCl·D5W) 피하기 · 등장성 유지");
+ if(has("alb"))L.push("저알부민: 정질액만 많이 주면 부종·흉복수 → 속도 보수적으로, 혈장·콜로이드 고려");
+ /* 3) 속도 */
+ L.push("## 3. 속도");const ht=has("heart"),m=bw*60/24,mt=ht?m*0.66:m;
+ if(has("shock")){const b=ht?[2,5]:cat?[5,10]:[15,20];L.push(["볼루스",`${fm(bw*b[0],0)}~${fm(bw*b[1],0)}`,`mL (${b[0]}~${b[1]} mL/kg) · 15분에 · 다시 평가`,1]);
+  L.push(ht?"심장질환: 볼루스는 아주 조심 · 호흡수·폐음 보면서 · 가능하면 초음파로 판단":"매번 심박·CRT·혈압·Lactate 다시 보고 2~3회까지 · 반응 없으면 혈압상승제·콜로이드·수혈 고려")}
+ L.push(["유지",fm(mt,1),`mL/h (60 mL/kg/day${ht?" × ⅔ · 심장질환":""})`]);
+ let hr=ht||has("ckd")||naHi||naLo?24:12;if(dh>0){const def=bw*dh*10;L.push(["탈수 보충량",fm(def,0),`mL (${dh}%) · ${hr}시간에 나눠서`]);L.push(["합계 속도",fm(mt+def/hr,1),`mL/h (유지 + 탈수 ${hr}시간)`,1])}else L.push(["합계 속도",fm(mt,1),"mL/h",1]);
+ if(has("vom")||has("dia"))L.push("구토·설사 양은 추정해서 매 4~6시간 따로 더하기 (패드 무게 1 g ≈ 1 mL)");
+ if(has("ckd"))L.push("다뇨: 소변량이 많으면 유지보다 많이 필요 · 체중 하루 2번");
+ if(has("olig")||has("uo"))L.push("핍뇨·무뇨: 재수화 뒤 소변량 측정 · 1 mL/kg/h 미만이면 들어간 양 = 소변 + 무감손실(약 20 mL/kg/day), 과수화 주의");
+ /* 4) 보충 */
+ L.push("## 4. 보충");
+ if(k>0){if(kHi)L.push(["KCl","넣지 않기",`K ${fm(k,1)} 높음 · ${k>=7?"칼슘 글루코네이트·인슐린+포도당 등 응급 치료 고려":"재측정"}`,1]);
+  else if(has("olig")||has("uo"))L.push(["KCl","소변 나올 때까지 보류","핍뇨·요로 폐색",1]);
+  else{const c=k<2?80:k<2.6?60:k<3.1?40:k<3.6?28:20,cap=0.5*bw/(c/1000),tot=mt+(dh>0?bw*dh*10/hr:0);L.push(["KCl",`${c} mEq/L`,`K ${fm(k,1)} 기준 (수액 1 L에)`,1]);
+   L.push(["KCl 최대 속도",fm(cap,1),"mL/h 까지 (0.5 mEq/kg/h)",tot>cap]);if(tot>cap)L.push("⚠ 합계 속도가 K 최대 속도를 넘음 → 볼루스·빠른 수액은 KCl 없는 백으로 따로");
+   if(has("dka")&&k<=5)L.push("DKA: 인슐린 시작하면 K가 빨리 떨어짐 → 정상이어도 보충, 4~6시간마다 재측정")}}
+ else L.push("K 수치를 넣으면 KCl 농도를 계산해요 (🧪 칼륨 교정)");
+ if(metA&&hc>0){const sev=(ph>0&&ph<7.1)||hc<12;if(has("dka")&&!(ph>0&&ph<7))L.push(["중탄산","보통 안 줌","DKA는 수액·인슐린으로 교정 · pH 7.0 미만일 때만 고려"]);
+  else if(sev&&!resA)L.push(["중탄산",`${fm(bw*0.3*(25-hc),1)} mEq`,"체중×0.3×(25−HCO3) · 관류 회복 뒤 · 🧪 중탄산 교정 탭 (우리병원 6시간 CRI)",1]);
+  else L.push(["중탄산","필요 없음",resA?"호흡성 산증 동반 → 환기 먼저":"수액·원인 치료로 교정 (pH 7.1·HCO3 12 이상)"])}
+ if(has("dka"))L.push(["포도당",glu>0&&glu<250?"지금 2.5~5% 추가":"혈당 250 아래로 내려가면 2.5~5%","인슐린 계속 쓰려면 · 🧪 레귤러 인슐린 CRI 탭"]);
+ else if((glu>0&&glu<60)||has("liver"))L.push(["포도당","2.5~5% 덱스트로스",glu>0&&glu<60?`혈당 ${fm(glu,0)} 낮음`:"간부전 · 혈당 2~4시간마다",1]);
+ if(has("dka"))L.push("DKA: 인(P)·Mg 낮아질 수 있음 → 다음 검사 때 확인");
+ /* 5) 모니터링 */
+ L.push("## 5. 다시 볼 것");L.push(`가스·전해질 ${has("dka")||has("shock")||kHi?"2~4":"4~6"}시간 뒤 재측정 · 체중 하루 2번 · 소변량`);
+ if(ht||has("alb")||has("resp"))L.push("호흡수(잘 때 30회 넘으면)·폐음·흉수 확인 → 과수화 신호면 속도 줄이기");
+ if(naLo||naHi)L.push("Na 4시간마다 · 하루 10~12 mEq/L 넘게 바꾸지 않기 (🧪 나트륨 교정 탭)");
+ return L}
 const CALCS=[
+{k:"bgf",t:"🩸 혈액가스 수액 판단",title:"혈액가스 수액 판단",
+ form:()=>{const dh=cvv("bg_dh","0");return `<div class="meta">i-Smart 결과 + 환축 상태 체크 → 산염기 판정 · 수액 종류 · 속도 · 보충 제안 (최종 판단은 수의사)</div>
+<div class="g2">${cin("bg_ph","pH","","")}${cin("bg_pc","pCO2","","mmHg")}</div><div class="g2">${cin("bc_h","HCO3","","mEq/L")}${cin("bg_lac","Lactate","","mmol/L")}</div>
+<div class="g2">${cin("na_m","Na","","mEq/L")}${cin("kc_k","K","","mEq/L")}</div><div class="g2">${cin("bg_cl","Cl","","mEq/L")}${cin("bg_glu","혈당","","mg/dL")}</div>
+<div class="f"><label>탈수</label><div class="chips">${BGDH.map(([k,n])=>`<button type="button" class="chip${dh===k?" sel":""}" data-act="cset" data-k="bg_dh" data-v="${k}">${n}</button>`).join("")}</div></div>
+<div class="meta">환축 상태는 맨 위 공통 입력 <b>🩺 환축 특이사항</b>에서 골라요</div>`},
+ res:()=>bgFluid()},
 {k:"bic",t:"중탄산 교정",title:"중탄산(HCO3-) 교정",
  form:()=>cin("bc_h","측정 HCO3-","","mEq/L")+`<div class="meta">공식: 체중 × 0.3 × (25 − HCO3-) · 5배 희석 · 6시간 CRI (우리병원 방법)</div>`,
  res:()=>{const bw=cbw();if(!bw)return NB;const h=cn("bc_h");if(h<=0)return null;return txtL(bicarb(cpName(),bw,h))}},
@@ -4216,19 +4295,38 @@ const CALCS=[
 /* 수액 백: 실전은 주로 500 mL, 가끔 100 mL */
 const cbag=()=>cn("bag",500)||500,cbagSel=()=>`<div class="f"><label>수액 백</label><div class="chips">${[500,100].map(v=>`<button type="button" class="chip${cbag()===v?" sel":""}" data-act="cset" data-k="bag" data-v="${v}">${v} mL</button>`).join("")}</div></div>`;
 /* 계산기 묶음: 쓰는 상황별로 */
-const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix","ins"]],["🩸 수혈",["tx","trans"]]];
+/* 공통 입력 '환축 특이사항' → 수액·교정 계산기 결과 아래에 고려사항 (선택 안 하면 일반 방식 그대로) */
+function cfxNotes(k){const f=bgF(),bw=cbw();if(!f.size||!bw)return[];const h=x=>f.has(x),L=[],m=bw*60/24,cat=csp()==="cat";
+ if(k==="fluid"){if(h("shock")){const b=h("heart")?[2,5]:cat?[5,10]:[15,20];L.push(["쇼크 볼루스",`${fm(bw*b[0],0)}~${fm(bw*b[1],0)}`,`mL (${b[0]}~${b[1]} mL/kg) 15분 · 매번 재평가`,1])}
+  if(h("heart"))L.push(["심장질환 유지",fm(m*0.66,1),"mL/h (유지 ⅔) · ×2 이상·빠른 볼루스 피하기 · 탈수는 24~48시간에",1]);
+  if(h("alb"))L.push("저알부민: 정질액 많으면 부종·흉복수 → 보수적으로, 혈장·콜로이드 고려");
+  if(h("olig")||h("uo"))L.push("핍뇨·무뇨: 재수화 뒤 소변량 측정 · 1 mL/kg/h 미만이면 들어간 양 = 소변 + 20 mL/kg/day");
+  if(h("ckd"))L.push("신장질환·다뇨: 소변량만큼 더 필요할 수 있음 · 체중 하루 2번");
+  if(h("vom")||h("dia"))L.push("구토·설사 양은 추정해서 4~6시간마다 더하기");
+  if(h("neuro"))L.push("두개내·경련: 저장성 수액 피하고 등장성 유지");
+  if(h("liver"))L.push("간부전: 하트만보다 플라즈마라이트 · 혈당 확인");
+  if(h("dka"))L.push("DKA: 수액 4~6시간 먼저, 그 뒤 인슐린 · K 자주");
+  if(h("resp"))L.push("호흡곤란: 과수화 신호(호흡수·폐음) 보며 속도 조절")}
+ else if(k==="kcl"){if(h("olig")||h("uo"))L.push(["KCl","소변 나올 때까지 보류","핍뇨·요로 폐색 · 고칼륨 위험",1]);if(h("dka"))L.push("DKA: 인슐린 시작하면 K가 빨리 떨어짐 → 정상이어도 보충, 4~6시간마다");if(h("heart"))L.push("심장질환으로 수액 속도를 줄이면 같은 농도에서 K 들어가는 양도 줄어듦 · 0.5 mEq/kg/h 넘지 않게")}
+ else if(k==="na"){if(h("neuro"))L.push("두개내 질환: 뇌부종 위험 → 시간당 0.5 mEq/L 엄수, 더 천천히");if(h("heart")||h("alb"))L.push("심장질환·저알부민: 수액 양이 제한돼 교정이 느려짐 · 과수화 우선 주의")}
+ else if(k==="bic"){if(h("dka"))L.push("DKA: 보통 안 줌 · pH 7.0 미만일 때만");if(h("shock"))L.push("쇼크·젖산산증: 수액으로 관류 회복이 먼저, 중탄산은 그 뒤");if(h("resp"))L.push("호흡곤란·환기 저하: 중탄산이 CO2를 늘려 악화 가능 → 환기 먼저");if(h("heart"))L.push("심장질환: 중탄산나트륨의 Na 부하 주의")}
+ else if(k==="ins"){if(h("heart"))L.push("심장질환: 유지 수액을 ⅔로 줄이고 인슐린 백 속도 따로 확인");if(h("ckd")||h("olig"))L.push("신장질환·핍뇨: 인슐린이 오래 남아 저혈당 주의 · 혈당 1~2시간마다")}
+ return L.length?["## 🩺 환축 특이사항 반영"].concat(L):[]}
+["fluid","kcl","na","bic","ins"].forEach(k=>{const c=CALCS.find(x=>x.k===k);if(!c)return;const o=c.res;c.res=()=>{const L=o();return Array.isArray(L)&&L!==NB?L.concat(cfxNotes(k)):L}});
+const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bgf","bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix","ins"]],["🩸 수혈",["tx","trans"]]];
 function calcView(){const cw=S.cw,cs=(S.p.care||[]).concat((S.p.lab_fluid||[]).filter(p=>!isCareP(p.id))),cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];
  return `<div class="card ccard"><div class="soapk" style="color:var(--lab)">공통 입력 · 모든 계산기가 같이 씁니다</div>
  <div class="f"><label>환축 선택 (선택사항)</label><select class="in" data-cw="pid"><option value="">직접 입력</option>${cs.map(p=>`<option value="${p.id}" ${cw.pid===p.id?"selected":""}>${esc(p.name)} · ${esc(pno(p))}</option>`).join("")}</select></div>
  <div class="g2"><div class="f"><label>체중 (kg)</label><input class="in bwbig" type="number" step="0.01" inputmode="decimal" data-cw="bw" value="${esc(cw.bw)}"></div>
- <div class="f"><label>종</label><div class="row" style="gap:6px"><button type="button" class="chip ${cw.sp==="dog"?"sel":""}" data-act="cspec" data-s="dog">🐶 개</button><button type="button" class="chip ${cw.sp==="cat"?"sel":""}" data-act="cspec" data-s="cat">🐱 고양이</button></div></div></div></div>
+ <div class="f"><label>종</label><div class="row" style="gap:6px"><button type="button" class="chip ${cw.sp==="dog"?"sel":""}" data-act="cspec" data-s="dog">🐶 개</button><button type="button" class="chip ${cw.sp==="cat"?"sel":""}" data-act="cspec" data-s="cat">🐱 고양이</button></div></div></div>
+ <div class="f"><label>🩺 환축 특이사항 <small>(해당만 · 고르면 수액·교정 결과 아래에 고려사항 추가, 안 고르면 일반 방식)</small></label><div class="chips">${(()=>{const f=bgF();return BGF.map(([k,n])=>`<button type="button" class="chip${f.has(k)?" sel":""}" data-act="cbgt" data-k="${k}">${n}</button>`).join("")})()}</div></div></div>
  <div class="cgrp">${CGRP.map(([g,ks])=>`<div class="cgr"><span>${g}</span>${ccard(ks.map(k=>CALCS.find(c=>c.k===k)).filter(Boolean).map(c=>[c.k,c.t]),"cchip",cur.k)}</div>`).join("")}</div>
  <div class="card ccard"><div class="soapk">${cur.t}</div>${cur.form()}<div id="cres" class="cres"></div></div>`}
 function calcUpdate(){const el=$("#cres");if(!el)return;const cur=CALCS.find(c=>c.k===S.ck)||CALCS[0];let L=null;try{L=cur.res()}catch(e){L=["계산 중 오류: "+e.message]}
  S.ctext=L?resText(cur.title,L):"";if(!L||L===NB){el.innerHTML=`<div class="cnote cempty">${L===NB?"⬆ 위에서 체중을 먼저 넣어 주세요":"값을 넣으면 결과가 바로 나와요"}</div>`;return}
  const canLog=S.cw.pid&&isCareP(S.cw.pid);el.innerHTML=resHtml(L)+`<div class="chd" style="margin-top:10px">복사될 내용</div><pre class="cprev">${esc(S.ctext)}</pre><div class="row" style="margin-top:8px"><button class="btn dk" style="flex:1" data-act="ccopy">결과 복사</button>${canLog?`<button class="btn" style="flex:1" data-act="clog">케어 기록에 추가</button>`:""}</div>`}
-function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=num(p.bw)||(p.lab?num(p.lab.bw):0);let m;if(w>0){S.cw.bw=String(w);m=`⚖️ ${p.name||""} 체중 ${w}kg 자동 입력`}else{S.cw.bw="";m="등록된 체중이 없어요 · 체중을 직접 넣어 주세요"}
- /* 최근 24시간 LIS 수치(K·HCO3·Na)를 교정 계산기에 자동 입력 */const L=labRecent(p),f=[];[["k","kc_k","K"],["hco3","bc_h","HCO3"],["na","na_m","Na"]].forEach(([a,c,l])=>{if(L[a]){S.cv[c]=String(L[a].v);f.push(`${l} ${L[a].v}`)}});
+function calcPick(id){const p=(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===id);S.cwF=S.cwF||{};if(S.cw.pid)S.cwF[S.cw.pid]=S.cv.bg_f||"";S.cv.bg_f=id&&S.cwF[id]||"";S.cw.pid=id;if(p){S.cw.sp=p.species==="cat"?"cat":"dog";const w=num(p.bw)||(p.lab?num(p.lab.bw):0);let m;if(w>0){S.cw.bw=String(w);m=`⚖️ ${p.name||""} 체중 ${w}kg 자동 입력`}else{S.cw.bw="";m="등록된 체중이 없어요 · 체중을 직접 넣어 주세요"}
+ /* 최근 24시간 LIS 수치(K·HCO3·Na)를 교정 계산기에 자동 입력 */const L=labRecent(p),f=[];[["k","kc_k","K"],["hco3","bc_h","HCO3"],["na","na_m","Na"],["ph","bg_ph","pH"],["pco2","bg_pc","pCO2"],["cl","bg_cl","Cl"],["lac","bg_lac","Lac"]].forEach(([a,c,l])=>{if(L[a]){S.cv[c]=String(L[a].v);f.push(`${l} ${L[a].v}`)}});
  if(f.length)m+=` · 🧪 LIS ${f.join(" · ")} (${hhmm(Math.max(...Object.values(L).map(x=>x.t)))}) 입력`;toast(m)}render()}
 
 /* ---- 검사·수액 카드: 체중 상단 고정 + 입력하면 결과가 바로 나옴 ---- */
@@ -4302,7 +4400,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   toast(`처치 ${L.length}개를 지웠어요`,{label:"되돌리기",fn:async()=>{let ok=0;L.forEach(t=>{if(trashApply("task",{pid:p.id,task:t}))ok++});toast(`${ok}개 되돌렸어요`);for(const k of ks)trashDel(await k)}})},pmx:()=>{const m=$("#pmM");if(m)m.classList.remove("open")},pmdel:()=>{const m=$("#pmM");if(m)m.classList.remove("open");if(!confirm("이 카드를 지울까요? (휴지통에 7일 보관)"))return;A.remove()},restore:()=>restore(id),
  remove:()=>{const target=find(S.room,id),rm=S.room;S.p[rm]=(S.p[rm]||[]).filter(p=>p.id!==id);delete S.drafts[id];render();save(rm);if(target)trashed("patient",`${target.name} (${target.room||""})`,{room:rm,p:target},`${target.name} 카드를 삭제했어요`);else toast("환축 카드를 삭제했어요")},
  copy:()=>{const p=find(S.room,id);if(p){copy(chartText(p),`${p.name} 차트를 복사했어요`);if(S.room==="checkup")ckSave(p)}},
- cset:()=>{S.cv[d.k]=d.v;render()},osub:()=>{S.oCat=d.c;render()},cchip:()=>{S.ck=d.k;render()},cspec:()=>{S.cw.sp=d.s;render()},
+ cset:()=>{S.cv[d.k]=d.v;render()},cbgt:()=>{const f=bgF();f.has(d.k)?f.delete(d.k):f.add(d.k);S.cv.bg_f=[...f].join(",");render()},osub:()=>{S.oCat=d.c;render()},cchip:()=>{S.ck=d.k;render()},cspec:()=>{S.cw.sp=d.s;render()},
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
