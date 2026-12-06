@@ -996,7 +996,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 00:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 09:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1459,7 +1459,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
 function rsRoute(seg,path,data,patch){
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -2833,10 +2833,39 @@ function rcpHtml(){const L=rcpList();if(!L.length)return `<div class="meta">아�
 /* 🧪 혈액 수치 자동 연결 (실험): 끔 / 수집만(올라오는지 확인) / 사용(검진 Lab 탭에 보여 주고 넣기) */
 const labMode=()=>{const c=ST.config&&ST.config.v&&ST.config.v.lab;return c&&c.mode||"off"};
 const labvOf=p=>{const k=ckKey(p),v=ST.labv&&ST.labv.v;return k&&v?v[k]:null};
-function labHtml(){const m=labMode(),L=Object.entries(ST.labv&&ST.labv.v||{}).flatMap(([id,o])=>Object.entries(o||{}).map(([uk,x])=>({id,uk,x}))).sort((a,b)=>(b.x.t||0)-(a.x.t||0)).slice(0,6);
+/* 🧪 수치 회차 기록: 서버 PC는 기계별 '최신 1개'(labv/번호/NX700)만 올림 → 케어 노트가 회차별(NX700@시각)로 복사해 쌓음.
+   보관: 입원·호텔 카드가 있는 동안 계속 · 퇴원하면 퇴원 48시간 뒤 · 카드 없는 외래·검진은 검사 48시간 뒤 삭제.
+   _keep: 서버 PC의 '3일 지나면 삭제'가 보관 중인 기록을 지우지 않게 하는 표시 */
+const LAB_KEEP=2*864e5,LAB_MAXH=40;
+const labUK=(k,x)=>String(k).split("@")[0];
+function labHist(no){const o=(ST.labv&&ST.labv.v||{})[no];if(!o)return [];const m=new Map();Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=labUK(k,x),key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items})});return [...m.values()].sort((a,b)=>b.t-a.t)}
+let LABAT=null;function labArchive(){clearTimeout(LABAT);LABAT=setTimeout(labArchiveNow,1500+Math.random()*4000)}
+function labArchiveNow(){if(!(ST.config&&ST.config.got)||!(ST.labv&&ST.labv.got)){labArchive();return}if(labMode()==="off"||!S.code)return;const v=ST.labv&&ST.labv.v||{},R=`${base()}/rooms/${encodeURIComponent(S.code)}/labv`;
+ Object.entries(v).forEach(([no,o])=>{if(!o||typeof o!=="object")return;Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||String(k).includes("@")||!x||!x.items||typeof x.t!=="number")return;const hk2=`${k}@${x.t}`;if(o[hk2])return;
+  const rec={t:x.t,u:x.u||"",items:x.items};o[hk2]=rec;/* 여러 기기가 같이 써도 같은 칸·같은 값이라 겹치지 않음 */
+  fetch(`${R}/${encodeURIComponent(no)}/${encodeURIComponent(hk2)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)}).catch(()=>{})})})}
+function labPrune(){if(!S.code||!(ST.labv&&ST.labv.got)||!(S.live&&S.live.care&&S.live.dis))return;const now=Date.now(),v=ST.labv.v||{};
+ const act=new Set((S.p.care||[]).map(ckKey).filter(Boolean)),dis={};(S.dis||[]).forEach(d=>{const k=ckKey(d);if(k&&d.dischargedTs)dis[k]=Math.max(dis[k]||0,d.dischargedTs)});
+ const patch={};
+ Object.entries(v).forEach(([no,o])=>{if(!o||typeof o!=="object")return;const ts=Object.entries(o).filter(([k,x])=>String(k)[0]!=="_"&&x&&typeof x.t==="number").map(([,x])=>x.t),last=ts.length?Math.max(...ts):0;
+  const keep=act.has(no)||now<=Math.max(last,dis[no]||0)+LAB_KEEP;
+  if(!keep){patch[no]=null;return}
+  if(last<now-36*36e5&&!(o._keep&&o._keep.t>now-12*36e5))patch[`${no}/_keep`]={t:now};
+  if(last>=now-36*36e5&&o._keep)patch[`${no}/_keep`]=null;
+  const byU={};Object.entries(o).forEach(([k,x])=>{if(!String(k).includes("@")||!x)return;const uk=labUK(k,x);(byU[uk]=byU[uk]||[]).push([k,x.t||0])});
+  Object.values(byU).forEach(a=>{a.sort((x,y)=>y[1]-x[1]).slice(LAB_MAXH).forEach(([k])=>{patch[`${no}/${k}`]=null})})});
+ if(Object.keys(patch).length)fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/labv.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(patch)}).catch(()=>{});return patch}
+/* 📄 보호자 결과지: 버튼을 눌렀을 때만 report.html을 불러오고, 수치는 이미 받아 둔 것을 넘겨줌 (추가 트래픽 없음) */
+function rptBtn(p){const k=ckKey(p);return k&&labHist(k).length?`<button class="hb" data-act="rptopen" data-id="${p.id}">📄 결과지</button>`:""}
+function rptOpen(id){let p=null;for(const n of ["care","checkup"]){p=getL(n).find(v=>v&&v.id===id);if(p)break}if(!p)return;const k=ckKey(p);if(!k){toast("동물번호가 없어 결과를 찾을 수 없어요");return}
+ let m=$("#rptM");if(!m){m=document.createElement("div");m.className="mask";m.id="rptM";m.innerHTML=`<div class="sheet" style="max-width:1180px;width:96vw;height:92vh;padding:8px 10px;display:flex;flex-direction:column"><div class="row" style="justify-content:space-between;align-items:center"><h3>📄 보호자 결과지</h3><button class="ib" data-act="rptclose" aria-label="닫기">✕</button></div><div id="rptW" style="flex:1;min-height:0"></div></div>`;document.body.appendChild(m)}
+ $("#rptW").innerHTML=`<iframe id="rptF" title="보호자 결과지" style="width:100%;height:100%;border:0;border-radius:10px;background:var(--bg)" src="report.html?embed=1&no=${encodeURIComponent(k)}"></iframe>`;m.classList.add("open")}
+function rptClose(){const m=$("#rptM");if(m){m.classList.remove("open");$("#rptW").innerHTML=""}}
+window.sbReport=no=>{no=String(no||"");const pts=[...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])],p=pts.find(x=>ckKey(x)===no),all={};Object.keys(ST.labv&&ST.labv.v||{}).forEach(k=>{all[k]=labHist(k)});return {hist:labHist(no),all,pet:p?{name:p.name||"",species:p.species||"",bw:p.bw||""}:null,names:Object.fromEntries(pts.filter(x=>ckKey(x)).map(x=>[ckKey(x),{name:x.name||"",species:x.species||""}]))}};
+function labHtml(){const m=labMode(),L=Object.keys(ST.labv&&ST.labv.v||{}).flatMap(id=>labHist(id).map(x=>({id,uk:x.uk,x}))).sort((a,b)=>(b.x.t||0)-(a.x.t||0)).slice(0,6);
  const btn=(v,t)=>`<button class="qtg${m===v?" on":""}" data-act="labmode" data-v="${v}"${S.adm?"":" disabled"}>${t}</button>`;
  return `<div class="otitle" style="margin-top:10px">🧪 혈액 수치 자동 연결 <span class="meta" style="font-weight:500">· 실험</span></div><div class="row" style="flex-wrap:wrap;gap:6px">${btn("off","끔")}${btn("collect","수집만")}${btn("use","사용")}</div>
- <div class="meta">${m==="off"?"지금: <b>끔</b> · 서버 PC는 원문을 그 PC에만 남겨요(14일). 케어 노트로는 올리지 않아요.":m==="collect"?"지금: <b>수집만</b> · 뽑은 수치를 올려서 아래에서 맞게 읽히는지 확인만 해요. 검진 카드엔 안 보여요.":"지금: <b>사용</b> · 검진 카드 Lab 탭에 오늘 도착한 수치가 보이고, 눌러서 넣을 수 있어요."} 올린 수치는 3일 뒤 자동 삭제.${S.adm?"":" · 관리자 기기에서만 바꿀 수 있어요"}</div>
+ <div class="meta">${m==="off"?"지금: <b>끔</b> · 서버 PC는 원문을 그 PC에만 남겨요(14일). 케어 노트로는 올리지 않아요.":m==="collect"?"지금: <b>수집만</b> · 뽑은 수치를 올려서 아래에서 맞게 읽히는지 확인만 해요. 검진 카드엔 안 보여요.":"지금: <b>사용</b> · 검진 카드 Lab 탭에 오늘 도착한 수치가 보이고, 눌러서 넣을 수 있어요."} 올린 수치는 입원·호텔 중엔 회차별로 보관, 퇴원하면 48시간 · 외래·검진은 검사 48시간 뒤 자동 삭제.${S.adm?"":" · 관리자 기기에서만 바꿀 수 있어요"}</div>
  ${m!=="off"?(L.length?`<div style="display:grid;gap:4px;margin-top:4px">${L.map(({id,uk,x})=>`<div class="meta" style="color:var(--ink);font-size:12px"><b>#${esc(id)}</b> ${esc(ANZN[uk]||uk)} · ${x.t?agoTxt(x.t):""} · ${esc(Object.entries(x.items||{}).slice(0,8).map(([n,v])=>n+" "+v).join(", "))}${Object.keys(x.items||{}).length>8?" …":""}</div>`).join("")}</div>`:'<div class="meta">아직 올라온 수치가 없어요</div>'):""}`}
 /* 🧹 방 데이터 정리: 다시 연결할 때마다 방 전체를 받으므로 쌓이는 것을 주기적으로 지움 (아무 기기 하나가 해도 됨) */
 function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${base()}/rooms/${encodeURIComponent(S.code)}`,del=(path,obj)=>{if(Object.keys(obj).length)fetch(`${R}/${path}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(obj)}).catch(()=>{})};
@@ -2845,7 +2874,8 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const li=v("lis");if(li){if(li.acks)del("lis/acks",o(li.acks,k=>+k>now-864e5));if(li.un)del("lis/un",o(li.un,(k,x)=>x&&(x.t||0)>now-864e5))}
  const ck=v("ckh");if(ck)del("ckh",o(ck,(k,x)=>x&&(x.t||0)>now-430*864e5));
  const gc=v("gc");if(gc)del("gc",o(gc,(k,x)=>x&&(x.t||0)>now-14*864e5));
- const ca=v("calls");if(ca)del("calls",o(ca,(k,x)=>x&&typeof x==="object"&&(x.t||x.at||now)>now-864e5))}
+ const ca=v("calls");if(ca)del("calls",o(ca,(k,x)=>x&&typeof x==="object"&&(x.t||x.at||now)>now-864e5));
+ try{labPrune()}catch(e){}}
 setTimeout(hk,90000+Math.random()*120000);setInterval(hk,3600000+Math.random()*600000);
 function dataSize(){const L=Object.entries(ST).filter(([,x])=>x&&x.got).map(([k,x])=>[k,new Blob([JSON.stringify(x.v||null)]).size]).sort((a,b)=>b[1]-a[1]),t=L.reduce((a,x)=>a+x[1],0),kb=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB";
  return `<div class="otitle" style="margin-top:10px">📦 방 데이터 크기 <span class="meta" style="font-weight:500">· 다시 연결할 때 한 번에 받는 양</span></div><div class="meta">합계 <b>${kb(t)}</b> · 무료 한도 하루 약 360MB → 하루 ${Math.floor(360*1048576/Math.max(t,1))}번 다시 연결까지 · 큰 칸: ${L.slice(0,6).map(([k,n])=>`${esc(k)} ${kb(n)}`).join(" · ")}</div>`}
@@ -3118,7 +3148,7 @@ function sxw(p){const g=sexOf(p),sk=g.sx?(g.sx==="M"?"♂ 수컷":"♀ 암컷")+
 function head(p,r){
  const lc=r!=="care"&&isCareP(p.id),b=(r==="care"||lc)?`<button type="button" class="badge catb ${cat(p)==="호텔"?"h":cat(p)==="외래"?"o":""}" data-act="catpick" data-id="${p.id}" title="외래·입원·호텔 바꾸기">${cat(p)}${cat(p)==="외래"?"":dayN(p)} ▾</button>`:"";
  const ln=r==="care"?lateN(p):0,an=(p.alerts||[]).length+(p.cpr?1:0),tn=r==="care"?tasksOf(p).length:0;
- const bar=r==="care"?ocBox(p)+`<div class="hbar"><button class="hb${an?" on":""}" data-act="alopen" data-id="${p.id}">⚠ 주의${an?`<i>${an}</i>`:""}</button><button class="hb${ln?" late":tn?" on":""}" data-act="tkopen" data-id="${p.id}">⏰ 처치${ln?`<i>${ln} 지남</i>`:tn?`<i>${tn}</i>`:""}</button>${anBtn(p)}${qOrdBtn(p)}${qqBtn(p)}<button class="hb bad" data-act="discharge" data-id="${p.id}">퇴원</button></div>`:r==="checkup"?`<div class="hbar">${qOrdBtn(p)}</div>`:"";const d="";
+ const bar=r==="care"?ocBox(p)+`<div class="hbar"><button class="hb${an?" on":""}" data-act="alopen" data-id="${p.id}">⚠ 주의${an?`<i>${an}</i>`:""}</button><button class="hb${ln?" late":tn?" on":""}" data-act="tkopen" data-id="${p.id}">⏰ 처치${ln?`<i>${ln} 지남</i>`:tn?`<i>${tn}</i>`:""}</button>${anBtn(p)}${qOrdBtn(p)}${qqBtn(p)}${rptBtn(p)}<button class="hb bad" data-act="discharge" data-id="${p.id}">퇴원</button></div>`:r==="checkup"?`<div class="hbar">${qOrdBtn(p)}${rptBtn(p)}</div>`:"";const d="";
  return `<div class="top"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="sp"><div class="nm">${esc(p.name)}${r==="care"||r==="checkup"?`<button type="button" class="mjno${p.mjNo?(p.mjAt?"":" wait"):" add"}" data-act="mjnum" data-id="${p.id}" title="${p.mjNo?(p.mjAt?"문진 연결됨 · 눌러서 수정":"문진 도착 전 · 도착하면 자동 연결"):"문진번호 입력"}">${p.mjNo?"#"+esc(p.mjNo)+(p.mjAt?"":" 대기"):"+ 문진번호"}</button>`:""}</div>
  <div class="meta">${b}<span class="badge n">${esc(pno(p))}</span>${esc(p.breed||"")}${sxw(p)}${r==="care"?"":(p.owner?" · 보호자 "+esc(p.owner):"")}</div>${r==="care"?`<div class="meta" id="dxm-${p.id}">${p.dx?"병명 "+esc(p.dx):""}</div>`+alertRow(p):""}</div>
  <div class="act">${d}${lc?"":`<button class="btn-s morb" data-act="pmore" data-id="${p.id}" aria-label="더보기 (삭제)" title="더보기">⋯</button>`}</div></div>${bar}`}
@@ -3677,7 +3707,7 @@ function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
 const LABMAP={crea:/^(CRE|CREA|CRE-P|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PIII|ALT-P)$/i,alp:/^(ALP|ALP-P|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i};
-function labItems(p){const o=labvOf(p);if(!o)return [];const day=new Date();day.setHours(0,0,0,0);return Object.entries(o).filter(([,x])=>x&&(x.t||0)>=day.getTime()).flatMap(([uk,x])=>Object.entries(x.items||{}).map(([n,v])=>({uk,n,v})))}
+function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const seen=new Set();return labHist(k).filter(x=>x.t>=day.getTime()&&!seen.has(x.uk)&&seen.add(x.uk)).flatMap(x=>Object.entries(x.items||{}).map(([n,v])=>({uk:x.uk,n,v})))}
 function labvFill(p){p.pe=p.pe||{};let c=0;labItems(p).forEach(({n,v})=>{const k=Object.keys(LABMAP).find(k=>LABMAP[k].test(n));const num=parseFloat(String(v).replace(/[<>]/g,""));if(k&&!p.pe[k]&&!isNaN(num)){p.pe[k]=String(num);c++}});return c}
 function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.length)return `<div class="meta" style="margin:4px 0">🧪 오늘 기계에서 도착한 수치 없음 (환축번호 ${esc(pno(p))})</div>`;
  return `<div class="labbox"><b>🧪 오늘 도착한 수치 ${L.length}개</b> <span class="meta">기계 원문 그대로 · 확인 후 넣기</span><div class="lbl">${L.map(x=>`<span><i>${esc(ANZN[x.uk]||x.uk)}</i>${esc(x.n)} <b>${esc(x.v)}</b></span>`).join("")}</div><button type="button" class="btn" style="height:40px;margin-top:6px" data-act="labput" data-id="${p.id}">↓ 아는 항목만 Lab 칸에 넣기 (빈칸만)</button></div>`}
@@ -3930,7 +3960,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  pull:()=>pullDo(id),photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
  note:()=>commitDraft(id),
- discharge:()=>discharge(id),pmore:()=>pMore(id),
+ discharge:()=>discharge(id),rptopen:()=>rptOpen(id),rptclose:rptClose,pmore:()=>pMore(id),
  tkundolog:()=>{const p=find("care",id);if(!p)return;for(const t of (p.tasks||[])){const h=(t.h||[]).find(y=>y.lid===d.lid);if(h){tUndo(p,t,h.due,h);return}}
   const l=(p.logs||[]).find(x=>x.id===d.lid);if(!l||!confirm(`이 기록을 지울까요?\n\n${l.time} ${l.text}`))return;p.logs=p.logs.filter(x=>x.id!==d.lid);save("care");render();tkRender()},
  txdo:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;S.txArm=null;if(tooEarly(t)){toast(`${fxWhen(t.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return}
