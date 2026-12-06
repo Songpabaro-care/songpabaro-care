@@ -519,7 +519,17 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #fchat .fm .r{max-width:88%;align-self:flex-start}#fchat .fm .r.me{align-self:flex-end}#fchat .fm .w{font-size:10.5px;color:var(--mute);margin:0 3px}#fchat .fm .r.me .w{text-align:right}
 #fchat .fm .b{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px 9px;white-space:pre-wrap;word-break:keep-all}#fchat .fm .r.me .b{background:var(--brand);border-color:var(--brand);color:#fff}
 #fchat .fi{display:flex;gap:6px;padding:7px;border-top:1px solid var(--line);overflow:hidden;position:relative}#fchat .fi>:not(textarea):not(button),.qcomp>:not(textarea):not(button){display:none!important}#fchat .fi button,.qcomp button{flex:none}#fchat .fi textarea{flex:1;min-width:0;background-image:none!important;min-height:34px;max-height:80px;border-radius:9px;border:1px solid var(--line);background:var(--soft);padding:7px 9px;resize:none;font:inherit;color:inherit}
-#fchat .fi button{border:0;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;padding:0 12px;cursor:pointer}
+#fchat .fi button{border:0;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;padding:0 12px;cursor:pointer}#fchat .fi button.fqb{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:700;padding:0 9px}#fchat .fi button{min-height:34px;align-self:flex-end}#fchat .fb{position:relative}#fchat .fq{position:absolute;left:0;right:0;top:0;bottom:49px;max-height:none;z-index:4;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+.fq{border-top:1px solid var(--line);background:var(--card);padding:8px 9px;display:grid;gap:7px;max-height:min(60vh,420px);overflow:auto;font-size:13.5px}.fq[hidden]{display:none!important}
+.fqh{display:flex;align-items:center;gap:6px}.fqh b{font-size:13px}.fqh .meta{flex:1;font-size:12px}.fqx{margin-left:auto;border:0;background:transparent;font-size:15px;cursor:pointer;color:var(--mute);height:28px;width:28px}
+.fqp{display:flex;flex-wrap:wrap;gap:5px}.fqc{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}.fqc.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.fqc.ki:not(.on){background:#ecf8f5}.fqc.kh:not(.on){background:#fff3e2}.fqc.ko:not(.on){background:#eef1ff}.fqc:disabled{opacity:.5}
+.fqe{margin-left:auto;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 9px;font:inherit;font-size:12.5px;cursor:pointer}.fqe.on{background:var(--soft);font-weight:800}
+.fql{display:grid;gap:5px}.fqr{display:flex;gap:5px;align-items:stretch}.fqu{flex:1;text-align:left;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;padding:8px 10px;font:inherit;font-size:13.5px;cursor:pointer;min-height:40px;white-space:normal}.fqu:hover{border-color:var(--brand)}
+.fqs{align-self:center;font-size:13px}.fqi{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 8px;cursor:pointer;font:inherit;font-size:13px}.fqi.warn{background:#fde3e2;color:#b42318;border-color:#f04438;font-weight:800}
+.fqf{display:grid;gap:6px;border-top:1px dashed var(--line);padding-top:7px}.fqf textarea{width:100%;min-height:52px;font-size:14px}.fqbar{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.fqsv{border:0;background:var(--brand);color:#fff;border-radius:9px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;min-height:34px}
+:root[data-theme=dark] .fqc.ki:not(.on){background:#14302b}:root[data-theme=dark] .fqc.kh:not(.on){background:#33270f}:root[data-theme=dark] .fqc.ko:not(.on){background:#1f2547}
+.qchat .fq{border:1px solid var(--line);border-radius:10px;margin:0 10px 6px;max-height:45vh}
 #fchat:not(.pip){opacity:.6;transition:opacity .15s}#fchat:not(.pip):hover,#fchat:not(.pip):focus-within{opacity:1}html:has(body.scron),body.scron{overflow:hidden}.qchat{position:relative}.qsplit{display:none}@media(min-width:761px){.qsplit{display:block;cursor:col-resize;background:var(--line);position:relative;touch-action:none}.qsplit:hover,.qsplit:active{background:var(--brand)}.qsplit::after{content:"⋮";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-weight:900;font-size:14px}.qbody.two .qchat{border-right:0}}#fchat .fb{position:relative}.qnew{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;z-index:3;border:0;border-radius:99px;background:#4655c9;color:#fff;font-weight:800;padding:7px 14px;box-shadow:0 6px 16px rgba(70,85,201,.35);cursor:pointer;font-size:13px}#fchat .qnew{bottom:56px;padding:4px 11px;font-size:12px}.qnew[hidden]{display:none}
 #fchat .fm{gap:1px;padding:6px 9px;background:var(--card)}#fchat .fm .ln{font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-all;padding:1px 0}#fchat .fm .ln .lw{color:var(--mute);font-weight:700;font-size:11px}#fchat .fm .ln.me{color:var(--brand)}#fchat .fm .ln.me .lw{color:var(--brand)}#fchat:not(.pip) #fcHome{display:none}#fchat .fhint{position:absolute;left:8px;right:8px;top:42px;background:#1f2933;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px;z-index:2}
 .badge.catb{border:0;cursor:pointer;font:inherit;font-size:inherit;font-weight:700}.badge.catb:hover{filter:brightness(.95)}#fchat.min .fb{display:none}
@@ -996,7 +1006,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 13:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 14:56</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1064,7 +1074,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <div id="tkBody"></div>
 </div></div>
 <div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcCl" class="fccall" title="🩺 진료 봐 주세요 (진료실 기기에 큰 알림)">🩺</button><button id="fcWt" class="fccall" title="🪑 대기실 확인해 주세요">🪑</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
- <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcS">보내기</button></div></div></div>
+ <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
 <div class="mask" id="trs"><div class="sheet">
@@ -2361,11 +2371,13 @@ const QFSN=["보통","크게","아주 크게","특대","최대"],qFs=()=>{const 
 const qSnd=k=>qls("snd_"+k)==="1",qSndPlay=k=>qSnd(k)&&!(!(Q.view&&!Q.temp)&&Date.now()-QPEER<10000);
 let QAC=null;
 /* 검사 결과 음성 안내: "초코, 검사 결과가 나왔습니다." (띵-동 뒤에, 소리 켠 PC에서만) */
-function qSay(nm){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;nm=String(nm||"").trim();if(/^#|테스트|^$/.test(nm))nm="";
- const u=new SpeechSynthesisUtterance(`${nm?nm+", ":""}검사 결과가 나왔습니다.`);u.lang="ko-KR";u.rate=1;u.pitch=1;u.volume=1;/* 보통 사람 여성 목소리: 높낮이·속도 기본값 */
+function qSay(nm){nm=String(nm||"").trim();if(/^#|테스트|^$/.test(nm))nm="";qSpeak(`${nm?nm+", ":""}검사 결과가 나왔습니다.`)}
+/* 음성 안내 공통 (검사 결과·채혈 시각) · 여러 줄이 겹치면 이어서 읽음 */
+function qSpeak(text,queue){try{if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return;
+ const u=new SpeechSynthesisUtterance(text);u.lang="ko-KR";u.rate=1;u.pitch=1;u.volume=1;/* 보통 사람 여성 목소리: 높낮이·속도 기본값 */
  /* 맑은 여자 목소리 우선: 엣지 SunHi(Natural) → 크롬 Google 한국의 → Heami·Yuna */
  const v=(speechSynthesis.getVoices()||[]).filter(x=>/^ko/i.test(x.lang)),pick=[/SunHi.*Natural|Natural.*SunHi/i,/Google/i,/SunHi/i,/Heami|Yuna|여성|Female/i],fem=v.filter(x=>!/InJoon|Hyunsu|남성|Male/i.test(x.name));if(v.length)u.voice=pick.map(re=>fem.find(x=>re.test(x.name))).find(Boolean)||fem[0]||v[0];
- clearTimeout(qSay.t);qSay.t=setTimeout(()=>{try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},650)}catch(e){}}
+ if(queue){try{speechSynthesis.speak(u)}catch(e){}return}clearTimeout(qSay.t);qSay.t=setTimeout(()=>{try{speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}},650)}catch(e){}}
 if(window.speechSynthesis)try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=()=>speechSynthesis.getVoices()}catch(e){}
 function qBeep(kind){try{QAC=QAC||new(window.AudioContext||window.webkitAudioContext)();if(QAC.state==="suspended")QAC.resume();
  /* 검사 결과: "포롱" (낮은 음 → 높은 음으로 빠르게 올라가는 한 번) */
@@ -2553,7 +2565,13 @@ function stimNewT(){const k=S.stimK,o=Q.ords[k];if(!o||!o.stim)return null;const
  if(t>Date.now()+60000&&t-864e5>o.stim.t-12*3600000)t-=864e5;/* 자정 넘긴 경우 전날로 */return t}
 function stimPv(){const e=$("#stimPv");if(!e)return;const o=Q.ords[S.stimK],t=stimNewT();if(!o||!t){e.textContent="";return}if(t>Date.now()+60000){e.innerHTML='<b style="color:#b42318">지금보다 늦은 시각은 넣을 수 없어요</b>';return}
  e.innerHTML=stimPlan(o,t).map(x=>`🩸 ${x.kind} ${x.h}시간 채혈 → <b>${hhmm(x.at)}</b>`).join("<br>")}
-function stimTick(){const now=Date.now(),L=[];Object.entries(Q.ords||{}).forEach(([k,o])=>{const st=o&&o.stim;if(!st||!st.d||now-st.t>14*3600000)return;st.d.forEach((x,i)=>{if(st.ok&&st.ok[i])return;if(now>=x.at-x.lead*60000&&now<x.at+90*60000)L.push({k,o,x,i})})});
+/* 채혈 음성 안내: 5분 전·정각 한 번씩 (오더 소리가 켜진 기기만 · 지난 지 3분 넘은 건 읽지 않음) */
+const STSAY=new Set();
+function stimSay(){const now=Date.now(),say=[];Object.entries(Q.ords||{}).forEach(([k,o])=>{const st=o&&o.stim;if(!st||!st.d)return;st.d.forEach((x,i)=>{if(st.ok&&st.ok[i])return;
+  const nm=String(o.pname||"").trim(),lab=`${x.kind} ${x.h}시간 채혈`,pre=x.at-x.lead*60000;
+  [["p",pre,`${nm?nm+", ":""}${lab} ${x.lead}분 전입니다.`],["a",x.at,`${nm?nm+", ":""}${lab} 시간입니다.`]].forEach(([g,at,txt])=>{const key=`${k}:${i}:${x.at}:${g}`;if(STSAY.has(key))return;if(now>=at&&now<at+3*60000&&!(g==="p"&&now>=x.at)){STSAY.add(key);say.push(txt)}else if(now>=at+3*60000)STSAY.add(key)})})});
+ if(say.length&&qSndPlay("ord"))say.forEach((t,j)=>qSpeak(t,j>0))}
+function stimTick(){try{stimSay()}catch(e){}const now=Date.now(),L=[];Object.entries(Q.ords||{}).forEach(([k,o])=>{const st=o&&o.stim;if(!st||!st.d||now-st.t>14*3600000)return;st.d.forEach((x,i)=>{if(st.ok&&st.ok[i])return;if(now>=x.at-x.lead*60000&&now<x.at+90*60000)L.push({k,o,x,i})})});
  let b=$("#stimW");const key=L.map(z=>z.k+z.i).join(","),hid=(qls("stimAck")||"").split(",");const show=L.filter(z=>!hid.includes(z.k+":"+z.i));
  if(!show.length){if(b)b.remove();return}
  if(!b){b=document.createElement("div");b.id="stimW";b.style.cssText="position:fixed;left:8px;right:8px;top:62px;z-index:9001;background:#7a2e0e;color:#fff;border-radius:12px;padding:10px 12px;box-shadow:0 6px 20px rgba(0,0,0,.3);display:grid;gap:6px;font-size:14px;max-width:560px;margin:0 auto";document.body.appendChild(b)}
@@ -2636,7 +2654,7 @@ function callBanner(html,bg,ms,k){let b=$("#callB");if(!b){b=document.createElem
 setInterval(()=>{if(ST.calls)callsOn()},15000);
 function qChatHtml(){const mid=qMid(),arr=Object.entries(Q.chat).filter(([,m])=>m&&(m.t||0)>=mid).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0);let prev="",h="";
  arr.forEach(([k,m])=>{const d=new Date(m.t),ds=`${d.getMonth()+1}월 ${d.getDate()}일`;if(ds!==prev){h+=`<div class="qday">${ds}</div>`;prev=ds}const me=m.uid===AU.uid;h+=`<div class="ql${me?" me":""}"><span class="qw">${esc(me?"나":m.by||"직원")} ${hhmm(m.t)}</span> ${esc(m.text)}</div>`});
- return `<div class="qchat"><div class="qmsgs" id="qmsgs">${h||'<div class="meta">아직 메시지가 없어요</div>'}</div><button class="qnew" id="qNew" hidden>↓ 새 메시지</button><div class="qcomp"><textarea id="qtxt" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력"></textarea><button class="btn" data-act="qsend">보내기</button></div></div>`}
+ return `<div class="qchat"><div class="qmsgs" id="qmsgs">${h||'<div class="meta">아직 메시지가 없어요</div>'}</div><button class="qnew" id="qNew" hidden>↓ 새 메시지</button><div class="fq" id="qQ" hidden></div><div class="qcomp"><textarea id="qtxt" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력"></textarea><button class="btn gh fqb" type="button" data-act="fqopen" title="자주 쓰는 문구">💬 문구</button><button class="btn" data-act="qsend">보내기</button></div></div>`}
 function qRender(){if(!Q.view)return;if(Q.drag){Q.pend=true;return}const el=$("#scr"),v=Q.view,on=qMine(null).length;el.classList.remove("fs1","fs2","fs3","fs4","cfs");el.classList.toggle("vchat",v==="chat");el.dataset.v=v;if(qFs())el.classList.add("fs"+qFs(),"cfs");
  const keep=$("#qtxt")?$("#qtxt").value:"",foc=document.activeElement&&document.activeElement.id==="qtxt",ms=$("#qmsgs"),stick=!ms||ms.scrollHeight-ms.scrollTop-ms.clientHeight<80,oldTop=ms?ms.scrollTop:0;
  const head=`<div class="qh"><div class="t"><b>${QTITLE[v]}</b><span>${esc(qMe())}${Q.temp?"":" · 이 기기의 기본 화면"}${v!=="xray"?lisBadge():""}</span></div>${v==="tx"||v==="tab"?`<span class="qsw"><button class="qtg${v==="tx"?" on":""}" data-act="scrsw" data-v="tx">⏰ 처치 현황판</button><button class="qtg${v==="tab"?" on":""}" data-act="scrsw" data-v="tab">📋 처치 태블릿</button></span>`:""}
@@ -2650,6 +2668,7 @@ function qRender(){if(!Q.view)return;if(Q.drag){Q.pend=true;return}const el=$("#
  const mjKeep=v==="mj"?$("#mjScr"):null;el.innerHTML=head+(v==="chat"&&innerWidth<=760?`<div class="qh" style="padding:6px 10px"><button class="qtg${Q.tab!=="ord"?" on":""}" style="flex:1" data-act="qtab" data-v="chat">💬 채팅</button><button class="qtg${Q.tab==="ord"?" on":""}" style="flex:1" data-act="qtab" data-v="ord">🧪 오더 (${on})</button></div>`:"")+body;
  {const bd=$("#scr .qboard");if(bd)bd.style.zoom=QOFZ[qOfs()]}if(v==="mj"){const sl=$("#mjScrSlot");if(sl){if(mjKeep)sl.replaceWith(mjKeep);else{const d=document.createElement("div");d.id="mjScr";d.innerHTML='<div class="meta">불러오는 중...</div>';sl.replaceWith(d);setTimeout(mjLoad,0)}}}
  if(v==="tx")txSplitBind();
+ if(FQ.open==="qQ"){const el=document.getElementById("qQ");if(el){el.hidden=false;el.innerHTML=fqHtml();fqBind(el)}}
  if(v==="chat"||v==="mj"){qSplitBind();el.style.gridTemplateRows=innerWidth<=760?"auto auto minmax(0,1fr)":"auto minmax(0,1fr)";const t=$("#qtxt");if(t){t.value=keep;if(foc)t.focus();t.onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();qSendChat()}}}const m=$("#qmsgs"),nb=$("#qNew"),cn=Object.keys(Q.chat).length,jump=Date.now()-(Q.jump||0)<6000;if(m){if(stick||jump||!ms){m.scrollTop=m.scrollHeight;Q.nbB=0}else{m.scrollTop=oldTop;if(Q.lastB!=null&&cn>Q.lastB)Q.nbB=(Q.nbB||0)+cn-Q.lastB}Q.lastB=cn;const sh=()=>{nb.hidden=!Q.nbB;nb.textContent=`↓ 새 메시지 ${Q.nbB}개`};sh();nb.onclick=()=>{m.scrollTop=m.scrollHeight;Q.nbB=0;sh()};m.onscroll=()=>{if(m.scrollHeight-m.scrollTop-m.clientHeight<80&&Q.nbB){Q.nbB=0;sh()}}}qls("chatSeen",String(Date.now()));qBadge()}else el.style.gridTemplateRows="auto minmax(0,1fr)"}
 /* ---- 개선점 건의 게시판 (방 안 ideas 경로 · 최근 50개) ---- */
 let IDEAS=null;const IDU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/ideas`;
@@ -2749,7 +2768,7 @@ function fcShow(){const el=$("#fchat");if(!el)return;if(FC.pip){fcRender();retur
  if(qls("fcmin")!=="1"){const w=+(qls("fcw")||0),hh=+(qls("fch")||0);if(w)el.style.width=Math.min(w,innerWidth-8)+"px";if(hh)el.style.height=Math.min(hh,innerHeight-8)+"px"}
  el.classList.toggle("min",qls("fcmin")==="1");$("#fcMin").textContent=qls("fcmin")==="1"?"+":"–";
  const x=+(qls("fcx")||innerWidth-340),y=+(qls("fcy")||innerHeight-330);fcPlace(x,y);fcRender()}
-function fcPlace(x,y){const el=$("#fchat"),w=el.offsetWidth||320,h=el.offsetHeight||60;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));el.style.left=x+"px";el.style.top=y+"px";return[x,y]}
+function fcPlace(x,y){const el=$("#fchat");if(!el||FC.pip)return[x,y];const w=el.offsetWidth||320,h=el.offsetHeight||60;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));el.style.left=x+"px";el.style.top=y+"px";return[x,y]}
 async function fcPipOpen(){const el=$("#fchat");if(FC.pip||!window.documentPictureInPicture)return;
  try{const w=await documentPictureInPicture.requestWindow({width:+(qls("fpw")||340),height:+(qls("fph")||440)});FC.pip=w;qls("fcpip","1");try{sessionStorage.setItem("fcpipOwn","1")}catch(x){}fcBan();
   document.querySelectorAll("style").forEach(st=>w.document.head.appendChild(st.cloneNode(true)));w.document.documentElement.dataset.theme=document.documentElement.dataset.theme||"";w.document.title="송파바로 채팅";
@@ -2775,7 +2794,7 @@ function fcArm(){if(FC.armed||!fcWant())return;FC.armed=true;
  document.addEventListener("pointerdown",re,true);let tn=0;const tick=()=>{if(FC.pip||!fcWant()){fcBan();return}fcBan();if(++tn<40)setTimeout(tick,1500)};setTimeout(tick,800)}
 setInterval(()=>{try{fcBan();if(!FC.pip&&fcWant())fcArm()}catch(e){}},30000);
 function fcInit(){const el=$("#fchat"),h=$("#fcH");
- $("#fcS").onclick=fcSend;$("#fcT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();fcSend()}};
+ $("#fcS").onclick=fcSend;$("#fcQB").onclick=e=>{e.stopPropagation();fqToggle("fcQ")};fqBind($("#fcQ"));$("#fcT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();fcSend()}};
  $("#fcT").onfocus=()=>{qls("chatSeen",String(Date.now()));qBadge();fcRender()};
  const fcMinTog=e=>{if(e)e.stopPropagation();
   if(FC.pip){const w=FC.pip;FC.pmin=!FC.pmin;el.classList.toggle("min",FC.pmin);el.querySelector("#fcMin").textContent=FC.pmin?"+":"–";
@@ -2944,6 +2963,42 @@ async function qqSave(){const t=($("#qqT")||{}).value||"",v=t.trim().slice(0,300
 async function qqDel(id,sc){if(!confirm(sc==="all"?"이 문구를 지울까요? 모든 기기에서 사라져요.":"이 문구를 지울까요?"))return;
  if(sc==="me"){qqSetLocal(qqLocal().filter(x=>x.id!==id));qqRender();return}
  try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/quick/${id}.json`,{method:"DELETE"});if(!r.ok)throw 0;if(ST.quick&&ST.quick.v)delete ST.quick.v[id];qqRender()}catch(e){toast("지우지 못했어요")}}
+/* ---- 💬 채팅 입력칸 옆 '자주 쓰는 문구': 환축 이름 고르고 → 문구 누르면 입력칸에 써짐 (보내기는 직접)
+   떠 있는 채팅창(항상 위 창 포함)과 채팅·오더 화면에서 같이 씀 · 문구는 '이 기기만 / 모든 기기' 저장 ---- */
+const FQ={pid:"",edit:null,sc:"me",del:null,open:""};
+const fqRoot=()=>FC.pip?FC.pip.document:document;
+const fqEl=id=>id==="fcQ"?fqRoot().getElementById("fcQ"):document.getElementById(id);
+function fqPats(){const O={"입원":0,"호텔":1,"외래":2};return (getL("care")||[]).filter(p=>p&&p.name&&!p.out).sort((a,b)=>(O[cat(a)]??3)-(O[cat(b)]??3)||String(a.name).localeCompare(String(b.name),"ko")).slice(0,40)}
+function fqHtml(){const P=fqPats(),p=P.find(x=>x.id===FQ.pid)||null,L=qqAll(),ed=FQ.edit,cur=ed?(L.find(x=>x.id===ed.id&&x.sc===ed.sc)||{}).text||"":"",ck=FQ.edit!==null||FQ.add;
+ return `<div class="fqh"><b>환축</b><button type="button" class="fqx" data-fq="close" aria-label="닫기">✕</button></div>
+ <div class="fqp"><button type="button" class="fqc${!p?" on":""}" data-fq="pat" data-v="">이름 없이</button>${P.map(x=>`<button type="button" class="fqc k${cat(x)==="호텔"?"h":cat(x)==="외래"?"o":"i"}${p&&p.id===x.id?" on":""}" data-fq="pat" data-v="${esc(x.id)}">${x.species==="cat"?"🐱":"🐶"} ${esc(x.name)}</button>`).join("")}</div>
+ <div class="fqh"><b>문구</b><span class="meta">누르면 입력칸에 써져요</span><button type="button" class="fqe${ck?" on":""}" data-fq="edit">${ck?"편집 끝":"✏️ 편집"}</button></div>
+ <div class="fql">${L.length?L.map(x=>`<div class="fqr"><button type="button" class="fqu" data-fq="use" data-k="${esc(x.id)}" data-sc="${x.sc}">${esc(qqApply(x.text,p))}</button>${ck?`<span class="fqs">${x.sc==="all"?"🏥":"💻"}</span><button type="button" class="fqi" data-fq="ed" data-k="${esc(x.id)}" data-sc="${x.sc}" title="고치기">✏️</button><button type="button" class="fqi${FQ.del===x.sc+x.id?" warn":""}" data-fq="del" data-k="${esc(x.id)}" data-sc="${x.sc}" title="지우기">${FQ.del===x.sc+x.id?"지우기?":"🗑"}</button>`:""}</div>`).join(""):'<div class="meta">아직 문구가 없어요 · ✏️ 편집에서 추가해 주세요</div>'}</div>
+ ${ck?`<div class="fqf"><textarea class="in" data-fqt rows="2" placeholder="예: {이름} 보호자분 면회 오셨어요">${esc(FQ.draft!=null?FQ.draft:cur)}</textarea>
+ <div class="fqbar"><button type="button" class="fqc" data-fq="ins">＋ {이름}</button><button type="button" class="fqc${(ed?ed.sc:FQ.sc)==="me"?" on":""}" data-fq="sc" data-v="me"${ed?" disabled":""}>💻 이 기기</button><button type="button" class="fqc${(ed?ed.sc:FQ.sc)==="all"?" on":""}" data-fq="sc" data-v="all"${ed?" disabled":""}>🏥 모든 기기</button><span style="flex:1"></span>${ed?`<button type="button" class="fqc" data-fq="cancel">취소</button>`:""}<button type="button" class="fqsv" data-fq="save">${ed?"고치기 저장":"추가"}</button></div>
+ <div class="meta">{이름} 자리에 고른 환축 이름이 들어가요 ({이름}이 없으면 맨 앞에 붙어요)</div></div>`:""}`}
+function fqDraw(id){const el=fqEl(id);if(el&&!el.hidden)el.innerHTML=fqHtml()}
+function fqDrawAll(){["fcQ","qQ"].forEach(fqDraw)}
+function fqToggle(id){const el=fqEl(id);if(!el)return;if(!el.hidden){el.hidden=true;if(id==="qQ")FQ.open="";return}if(id==="qQ")FQ.open="qQ";FQ.draft=null;FQ.edit=null;FQ.add=false;FQ.del=null;el.hidden=false;el.innerHTML=fqHtml();fqBind(el)}
+function fqInput(id){return id==="fcQ"?fqRoot().getElementById("fcT"):document.getElementById("qtxt")}
+function fqBind(el){if(!el||el.dataset.b)return;el.dataset.b="1";el.addEventListener("input",e=>{if(e.target.matches("[data-fqt]"))FQ.draft=e.target.value});el.addEventListener("click",async e=>{const b=e.target.closest("[data-fq]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.fq,id=el.id;
+ if(a==="close"){el.hidden=true;if(id==="qQ")FQ.open="";return}
+ if(a==="pat"){FQ.pid=b.dataset.v;fqDraw(id);return}
+ if(a==="edit"){const on=FQ.edit!==null||FQ.add;FQ.edit=null;FQ.add=!on;FQ.del=null;FQ.draft=null;fqDraw(id);return}
+ if(a==="use"){const x=qqAll().find(y=>y.id===b.dataset.k&&y.sc===b.dataset.sc);const t=fqInput(id);if(!x||!t)return;const P=fqPats().find(y=>y.id===FQ.pid)||null,text=qqApply(x.text,P);
+  t.value=(t.value?t.value.replace(/\s*$/," "):"")+text;el.hidden=true;if(id==="qQ")FQ.open="";try{t.focus();t.setSelectionRange(t.value.length,t.value.length)}catch(x2){}t.dispatchEvent(new Event("input",{bubbles:true}));return}
+ if(a==="ed"){FQ.edit={id:b.dataset.k,sc:b.dataset.sc};FQ.del=null;FQ.draft=null;fqDraw(id);setTimeout(()=>{const t=el.querySelector("[data-fqt]");if(t)t.focus()},30);return}
+ if(a==="cancel"){FQ.edit=null;FQ.draft=null;fqDraw(id);return}
+ if(a==="sc"){FQ.sc=b.dataset.v==="all"?"all":"me";fqDraw(id);return}
+ if(a==="ins"){const t=el.querySelector("[data-fqt]");if(!t)return;const v=t.value,s0=t.selectionStart??v.length,z=t.selectionEnd??v.length,w="{이름}";t.value=v.slice(0,s0)+w+v.slice(z);try{t.focus();t.setSelectionRange(s0+w.length,s0+w.length)}catch(x2){}return}
+ if(a==="del"){const key=b.dataset.sc+b.dataset.k;if(FQ.del!==key){FQ.del=key;fqDraw(id);return}FQ.del=null;await fqDel(b.dataset.k,b.dataset.sc);fqDrawAll();return}
+ if(a==="save"){const t=el.querySelector("[data-fqt]"),v=((t&&t.value)||"").trim().slice(0,300);if(!v){toast("문구를 입력해 주세요");return}await fqSave(v);FQ.draft=null;fqDrawAll();return}})}
+async function fqSave(v){const ed=FQ.edit,sc=ed?ed.sc:FQ.sc;
+ if(sc==="me"){const a=qqLocal();if(ed){const x=a.find(y=>y.id===ed.id);if(x)x.text=v}else a.push({id:"l"+Date.now().toString(36),text:v});qqSetLocal(a);FQ.edit=null;toast(ed?"고쳤어요":"이 기기에 저장했어요");return}
+ try{const k=ed?ed.id:"q"+Date.now().toString(36);const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/quick/${k}.json`,{method:ed?"PATCH":"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(ed?{text:v,by:qMe()}:{text:v,by:qMe(),t:Date.now()})});if(!r.ok)throw 0;
+  if(!ST.quick)ST.quick={v:{}};if(!ST.quick.v)ST.quick.v={};ST.quick.v[k]={...(ST.quick.v[k]||{t:Date.now()}),text:v};FQ.edit=null;toast(ed?"고쳤어요 · 모든 기기에 반영돼요":"모든 기기에 저장했어요")}catch(e){toast("저장하지 못했어요")}}
+async function fqDel(id,sc){if(sc==="me"){qqSetLocal(qqLocal().filter(x=>x.id!==id));return}
+ try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/quick/${id}.json`,{method:"DELETE"});if(!r.ok)throw 0;if(ST.quick&&ST.quick.v)delete ST.quick.v[id]}catch(e){toast("지우지 못했어요")}}
 function qqFill(text){const m=$("#qqM");if(m)m.classList.remove("open");
  const put=(d,el)=>{el.value=(el.value?el.value.replace(/\s*$/," "):"")+text;try{el.focus();el.setSelectionRange(el.value.length,el.value.length)}catch(e){}};
  if(FC.pip){const d=FC.pip.document,el=d.getElementById("fcT");if(el){if(FC.pmin){const mb=d.getElementById("fcMin");if(mb)mb.click()}put(d,el);try{FC.pip.focus()}catch(e){}toast("떠 있는 채팅창에 써 뒀어요 · 보내기를 눌러 주세요");return}}
@@ -4099,7 +4154,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  labmode:async()=>{if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/lab.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:d.v,by:qMe(),at:{".sv":"timestamp"}})});if(!r.ok)throw 0;toast(d.v==="off"?"혈액 수치 연결을 껐어요":d.v==="collect"?"수집만 켰어요 · 서버 PC는 5분 안에 반영돼요":"사용으로 켰어요")}catch(e){toast("바꾸지 못했어요")}},
  labput:()=>{const p=find("checkup",id);if(!p)return;const n=labvFill(p);render();save("checkup");toast(n?`Lab 칸 ${n}개를 채웠어요`:"넣을 수 있는 빈칸이 없어요")},
  ilmode:async()=>{if(d.v==="1"){toast("지금은 바로 반영을 막아 뒀어요 (번호 매칭 점검 중)");return}if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/sync.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({ilApply:d.v==="1"})});if(!r.ok)throw 0;toast(d.v==="1"?"이제 맞추기를 누르면 바로 반영돼요":"맞추기는 미리보기 후 반영해요")}catch(e){toast("저장하지 못했어요")}},
- qqopen:()=>qqOpen(id),qqclose:()=>{const m=$("#qqM");if(m)m.classList.remove("open")},qqsc:()=>{QQ.sc=d.v==="all"?"all":"me";qqRender()},qqsave:qqSave,qqcancel:()=>{QQ.edit=null;qqRender()},
+ fqopen:()=>{fqToggle("qQ")},qqopen:()=>qqOpen(id),qqclose:()=>{const m=$("#qqM");if(m)m.classList.remove("open")},qqsc:()=>{QQ.sc=d.v==="all"?"all":"me";qqRender()},qqsave:qqSave,qqcancel:()=>{QQ.edit=null;qqRender()},
  qqed:()=>{QQ.edit={id:d.k,sc:d.sc};qqRender();setTimeout(()=>{const t=$("#qqT");if(t)t.focus()},30)},qqdel:()=>qqDel(d.k,d.sc),
  qqins:()=>{const t=$("#qqT");if(!t)return;const v=t.value,a=t.selectionStart??v.length,z=t.selectionEnd??v.length,w="{이름}";t.value=v.slice(0,a)+w+v.slice(z);try{t.focus();t.setSelectionRange(a+w.length,a+w.length)}catch(e){}},
  qquse:()=>{const x=qqAll().find(y=>y.id===d.k&&y.sc===d.sc);if(x)qqFill(qqApply(x.text,qqPat()))},
