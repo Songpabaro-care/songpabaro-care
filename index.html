@@ -180,6 +180,7 @@ body.pcmode #toast{left:calc(var(--pcw) + (100vw - var(--pcw)) / 2)}
 #pcsplit{display:none;position:fixed;top:0;bottom:0;left:calc(var(--pcw,560px) - 5px);width:10px;z-index:32;cursor:col-resize;touch-action:none}#pcsplit::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#c8ccd8}#pcsplit:hover::after,#pcsplit.on::after{background:var(--brand)}body.pcmode #pcsplit{display:block}body.pcdrag{user-select:none;cursor:col-resize}
 body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}
 .uaimg img{display:block;width:100%;max-height:260px;object-fit:contain;background:#eee;border-radius:10px;cursor:zoom-in}.uaimg img.big{max-height:none;cursor:zoom-out}.uaimg .meta{display:block;margin-top:3px}
+.qcnt{position:sticky;top:0;z-index:2;margin:0 0 8px;padding:9px 12px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5b70a;font-size:14px;font-weight:700;color:#8a5200}.qcnt b{font-size:16px}.qcnt.ok{background:#e9f8ef;border-color:#12b76a;color:#127a4a}.qcnt.over{background:#fdecec;border-color:#e5484d;color:#b42318}.qplr{margin:0 0 8px;font-size:12.5px}.qplr summary{cursor:pointer;color:var(--mute);font-weight:700}
 .uash{max-width:760px!important;width:min(760px,96vw)!important}.uah{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.uah b{font-size:17px}
 .uash{container-type:inline-size}.uag{display:grid;grid-template-columns:1fr;gap:12px}@container (min-width:620px){.uag{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .uar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.uar>span{font-size:12.5px;font-weight:800}.uar>div{display:flex;gap:14px;flex-wrap:wrap}
@@ -1026,7 +1027,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 20:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/06 21:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1093,7 +1094,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tkTitle">⏰ 처치 스케줄</h3><button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
   <div id="tkBody"></div>
 </div></div>
-<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcCl" class="fccall" title="🩺 진료 봐 주세요 (진료실 기기에 큰 알림)">🩺</button><button id="fcWt" class="fccall" title="🪑 대기실 확인해 주세요">🪑</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
+<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcCl" class="fccall" title="🩺 진료 봐 주세요 (진료실 기기에 큰 알림)">🩺</button><button id="fcWt" class="fccall" title="🪑 대기실 확인해 주세요">🪑</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
  <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
@@ -1404,9 +1405,9 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  {...tx("usc","추가 의견 · Comment","판독 의견, 비교, 권장 검사 (예: FNA 권장)"),ta:1}],
  z:{liver:"NRF",gb:"NRF",spl:"NRF",kid:"NRF",adr:"NRF",stom:"NRF",int:"NRF",panc:"NRF",ub:"NRF",usln:"NRF",pfl:"none"}},
 {t:"Lab",n:"Lab (key values)",h:"주요 혈액 수치만 · 평가 제안에 쓰여요",r:[
- nm("crea","CREA",p=>p.species==="cat"?"cat 0.8~1.6":"dog 0.5~1.4"),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("bun","BUN","7~27"),
- nm("alt","ALT",p=>p.species==="cat"?"cat 12~130":"dog 10~100"),nm("alp","ALP",p=>p.species==="cat"?"cat 14~111":"dog 23~212"),
- nm("glu","GLU",p=>p.species==="cat"?"cat 71~159":"dog 74~143"),nm("t4","T4",p=>p.species==="cat"?"cat 0.8~4.0":"dog 1.0~4.0")]},
+ nm("crea","CREA",p=>p.species==="cat"?"cat 0.8~1.8":"dog 0.4~1.4"),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("bun","BUN",p=>p.species==="cat"?"cat 17.6~32.8":"dog 9.2~29.2"),
+ nm("alt","ALT",p=>p.species==="cat"?"cat 22~84":"dog 17~78"),nm("alp","ALP",p=>p.species==="cat"?"cat 38~165":"dog 47~254"),
+ nm("glu","GLU",p=>p.species==="cat"?"cat 71~148":"dog 75~128"),nm("t4","T4",p=>p.species==="cat"?"cat 0.6~3.7":"dog 1.3~2.9")]},
 {t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}},
 /* 강아지 만성 장질환 활성도 (CCECAI, Allenspach 2007) · 기본값 없음 → 고른 항목만 차트에 들어감 */
 {t:"CCECAI",n:"CCECAI",sp:"dog",h:"강아지 만성 장질환 활성도 · 고른 항목만 차트에 들어가요 · 합계 자동",r:[
@@ -2717,7 +2718,35 @@ function ideaRender(){const el=$("#ideaBody");if(!el)return;const keep=$("#ideaT
  const t=$("#ideaTxt");if(t)t.value=keep}
 async function qSendChat(){const t=$("#qtxt"),v=(t.value||"").trim();if(!v)return;Q.jump=Date.now();t.value="";try{await qPost(QCH(),{text:v.slice(0,1000)})}catch(e){t.value=v;toast("보내지 못했어요")}}
 /* ---- 오더 보내기 창 ---- */
-function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";qomRender();$("#qom").classList.add("open")}
+function fcPlanBtn(){const b=document.getElementById("fcPl")||(FC.pip&&FC.pip.document.getElementById("fcPl"));if(b)b.style.display=planOn()?"":"none"}
+function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;qomRender();$("#qom").classList.add("open")}
+/* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
+const planOn=()=>qls("planbtn")==="1";
+const CHEMI=Object.values(CHEM).flat();
+const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전해질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["T4",/\bT4\b/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|요검사|뇨검사/],["심장 초음파",/심장.?초음/],["복부 초음파",/복부.?초음|초음파/],["흉부 방사선",/흉부/],["복부 방사선",/복부.?방사|방사선/],["심전도",/심전도|ECG/i],["안압",/안압/]];
+const planCnt=()=>[...Q.sel].filter(x=>CHEMI.includes(x)).length;
+function planParse(j){const tests=new Set(),raw=[];let chem=0;const qx=+j.qx;
+ (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nm=c.map(x=>String(x.t||"")).find(t=>/검사|Chem|CBC|방사|초음/i.test(t));if(!nm||/^Tx|Total|Price/i.test(nm))return;
+  let q=1,bd=1e9;c.forEach(x=>{const t=String(x.t||"").trim();if(/^\d{1,3}$/.test(t)&&qx>0){const d=Math.abs((+x.x||0)-qx);if(d<bd){bd=d;q=+t}}});
+  if(/Chem|항목당|혈청화학/i.test(nm)){chem+=q;raw.push(["혈청화학 "+q+"개",nm]);return}
+  const hit=PLMAP.find(([,re])=>re.test(nm));if(hit){tests.add(hit[0]);raw.push([hit[0],nm])}else raw.push(["",nm])});
+ return {tests,chem,raw}}
+function planPt(j){const all=[...(S.p.care||[]),...(S.p.checkup||[])],nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,""));
+ return all.find(p=>{const k=ckKey(p);return k&&nums.includes(k)&&(!j.pet||!p.name||nz(p.name)===nz(j.pet))})||all.find(p=>j.pet&&nz(p.name)===nz(j.pet))||all.find(p=>{const k=ckKey(p);return k&&nums.includes(k)})||null}
+function planHandle(tx){let j;try{j=JSON.parse(String(tx).slice(7))}catch(e){return}if(!S.planWait||(j.t||0)<S.planWait-15000)return;S.planWait=0;
+ navigator.clipboard.writeText(j.prev!=null?String(j.prev):"").catch(()=>{});
+ const E={novet:"인투벳 창을 못 찾았어요",min:"인투벳 창이 최소화돼 있어요 · 차트를 띄운 채로 다시 눌러 주세요",noplan:"인투벳 화면에 Plan 표가 안 보여요 · 차트를 연 상태에서 눌러 주세요",noocr:"이 PC에 한국어 글자 인식이 없어요 · 윈도우 설정 → 언어 → 한국어 → 광학 문자 인식 설치"};
+ if(j.err){toast(E[j.err]||("Plan을 읽지 못했어요: "+String(j.err).slice(0,60)));return}
+ const R=planParse(j),p=planPt(j);
+ qomOpen(p?{pid:p.id,name:p.name,room:p.room||"",chart:p.chartNo||""}:null);Q.sel=new Set(R.tests);Q.chemN=R.chem;Q.planRaw=R.raw;qomRender();
+ if(!p){const n=$("#qName");if(n&&j.pet)n.value=j.pet}
+ toast(R.tests.size||R.chem?`📋 Plan에서 ${[...R.tests].join(", ")}${R.chem?`${R.tests.size?", ":""}혈청화학 ${R.chem}개`:""}를 찾았어요 · 확인하고 보내 주세요`:"📋 Plan에서 검사 항목을 못 찾았어요 · 직접 골라 주세요")}
+async function planGo(){if(!planOn())return;S.planWait=Date.now();const d=FC.pip?FC.pip.document:document,fr=d.createElement("iframe");fr.style.display="none";fr.src="sbplan://go";d.body.appendChild(fr);setTimeout(()=>fr.remove(),4000);
+ toast("📋 인투벳 Plan 읽는 중… (몇 초)");const t0=S.planWait;let warned=false;
+ for(let i=0;i<40&&S.planWait===t0;i++){await new Promise(r=>setTimeout(r,700));if(!document.hasFocus())continue;
+  try{const tx=await navigator.clipboard.readText();if(tx&&tx.startsWith("SBPLAN:")){planHandle(tx);return}}catch(e){if(!warned){warned=true;toast("클립보드 읽기를 허용해 주세요 · 또는 케어 노트에서 Ctrl+V")}}}
+ if(S.planWait===t0){S.planWait=0;toast("Plan 읽기 응답이 없어요 · 이 PC에 🏥 인투벳 버튼 설치 파일을 다시 실행해 주세요")}}
+document.addEventListener("paste",e=>{try{const tx=e.clipboardData.getData("text");if(tx&&tx.startsWith("SBPLAN:")){e.preventDefault();if(!S.planWait)S.planWait=Date.now();planHandle(tx)}}catch(x){}});
 /* 접수 전 오더 수정: 대기 파트 항목은 넣고 빼기, 접수·완료된 파트는 그대로 */
 function qEditOpen(k){const o=Q.ords[k];if(!o)return;const p=qParts(o);if(!Object.values(p).some(x=>x&&x.s==="new")){toast("이미 접수된 오더라 수정할 수 없어요");return}
  Q.edit=k;Q.pre={pid:o.pid||"",name:o.pname||"",room:o.room||"",chart:o.chart||""};Q.sel=new Set();
@@ -2755,7 +2784,7 @@ async function qEditCancel(){const k=Q.edit;if(!k)return;const o=Q.ords[k];if(!c
  try{const res=await qOrdTx(k,x=>!x?{gone:true}:Object.values(qParts(x)).some(v=>v&&v.s!=="new")?{err:"이미 접수된 파트가 있어 전체 취소는 안 돼요. 항목을 빼서 수정해 주세요"}:{put:null});
   if(res.err){toast(res.err);return}Q.myDel=(Q.myDel||new Set()).add(k);$("#qom").classList.remove("open");Q.edit=null;toast(res.gone?"이미 지워진 오더예요":"오더를 취소했어요")}catch(e){toast("취소하지 못했어요")}}
 function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((S.p.checkup&&S.p.checkup.length?S.p.checkup:S.pcCk)||[]).map(p=>({p,g:"검진"}))],pr=Q.pre;
- $("#qomBody").innerHTML=`${pr?`<div class="tstrip" style="border-style:solid;color:var(--ink)"><b>${esc(pr.name)}</b>${pr.room?" · "+esc(pr.room):""}${pr.chart?" · #"+esc(pr.chart):""}<span>${Q.edit?"오더 수정 중":"이 환축으로 보냄"}</span></div>${Q.edit?qEditNote():""}`:`<div class="f"><label>환축</label><select class="in" id="qPt"><option value="">— 케어 노트 환축에서 고르기 (또는 아래 직접 입력) —</option>${pts.map(x=>`<option value="${esc(x.p.id)}">[${x.g}] ${x.p.species==="cat"?"🐱":"🐶"} ${esc(x.p.name)} · ${esc(x.p.room||"")}</option>`).join("")}</select></div>`}
+ $("#qomBody").innerHTML=`${planOn()&&!Q.edit?`<button type="button" class="btn gh" style="width:100%;margin-bottom:8px" data-act="plango">📋 인투벳 Plan에서 가져오기</button>`:""}${pr?`<div class="tstrip" style="border-style:solid;color:var(--ink)"><b>${esc(pr.name)}</b>${pr.room?" · "+esc(pr.room):""}${pr.chart?" · #"+esc(pr.chart):""}<span>${Q.edit?"오더 수정 중":"이 환축으로 보냄"}</span></div>${Q.edit?qEditNote():""}`:`<div class="f"><label>환축</label><select class="in" id="qPt"><option value="">— 케어 노트 환축에서 고르기 (또는 아래 직접 입력) —</option>${pts.map(x=>`<option value="${esc(x.p.id)}">[${x.g}] ${x.p.species==="cat"?"🐱":"🐶"} ${esc(x.p.name)} · ${esc(x.p.room||"")}</option>`).join("")}</select></div>`}
  <div class="g2"><div class="f"><label>이름</label><input class="in" id="qName" value="${esc(pr?pr.name:"")}" placeholder="환축 이름"></div><div class="f"><label>환축번호 (인투벳)</label><input class="in" id="qNo" inputmode="numeric" value="${esc(pr&&pr.chart||"")}" placeholder="기계에 넣는 번호와 같게"><small class="fhint">결과 자동 완료에 필요해요</small></div></div>
  <div id="qTests">${qTestsHtml()}</div>
  <input class="in" id="qEtc" style="margin-top:8px" placeholder="💬 전달 메모 (예: 금식 12시간 확인) · 자동 완료에 영향 없음">
@@ -2764,7 +2793,7 @@ function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((
  const h3=$("#qom h3");if(h3)h3.textContent=Q.edit?"✏️ 검사 오더 수정":"🧪 검사 오더 보내기";
  const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}}}
 const qAuto=x=>"";/* 기계 이름 표시는 뺌 · 어느 기계인지는 앱이 알아서 인식(qAnOf) */
-function qTestsHtml(){const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
+function qTestsHtml(){const pc=Q.chemN>0?(()=>{const n=planCnt(),ok=n===Q.chemN;return `<div class="qcnt${ok?" ok":n>Q.chemN?" over":""}">🧪 혈청화학 <b>${n} / ${Q.chemN}</b> ${ok?"✓ 다 골랐어요":n>Q.chemN?"· Plan보다 많이 골랐어요":"· Plan 개수만큼 골라 주세요"}</div>`})():"";const pr=Q.planRaw&&Q.planRaw.length?`<details class="qplr"><summary>📋 인투벳 Plan에서 읽은 줄 ${Q.planRaw.length}개</summary>${Q.planRaw.map(([a,b])=>`<div class="meta">${a?`<b>${esc(a)}</b> ← `:"(못 맞춤) "}${esc(b)}</div>`).join("")}</details>`:"";const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
  const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
  const sg=a=>a.map(x=>`<button type="button" class="chip qmini${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}</button>`).join("");
  const chem=`<div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
@@ -2772,8 +2801,8 @@ function qTestsHtml(){const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="
  const uri=`<div class="qgrp">요·분변</div><div class="qchem">${Object.entries(URINE).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}
   <div class="qcr2"><span>채뇨 방법</span><div class="chips">${UCOL.map(x=>`<button type="button" class="chip qmini${Q.uc===x?" qsel":""}" data-act="quc" data-v="${x}">${x}</button>`).join("")}<span class="meta" style="align-self:center">선택 · 요배양할 때 필요</span></div></div></div>`;
  const rest=ent.slice(2),oth=rest.filter(([g])=>g!=="기타"),etc=rest.filter(([g])=>g==="기타");
- return ent.slice(0,2).map(([g,a])=>grp(g,a)).join("")+chem+oth.map(([g,a])=>grp(g,a)).join("")+uri+etc.map(([g,a])=>grp(g,a)).join("")}
-async function qoSend(){const name=($("#qName").value||"").trim(),tests=qCompress(Q.sel),etc=($("#qEtc").value||"").trim();
+ return pc+pr+ent.slice(0,2).map(([g,a])=>grp(g,a)).join("")+chem+oth.map(([g,a])=>grp(g,a)).join("")+uri+etc.map(([g,a])=>grp(g,a)).join("")}
+async function qoSend(){const name=($("#qName").value||"").trim(),tests=qCompress(Q.sel),etc=($("#qEtc").value||"").trim();if(Q.chemN>0&&planCnt()!==Q.chemN&&!confirm(`혈청화학을 ${planCnt()}개 골랐어요 (인투벳 Plan은 ${Q.chemN}개). 그래도 보낼까요?`))return;
  if(!name){toast("환축을 고르거나 이름을 입력해 주세요");return}if(!tests.length&&!etc){toast("검사 항목을 골라 주세요");return}
  const tl=tests.length?tests:["기타"],parts={};tl.forEach(x=>{parts[tDept(x)]={s:"new"}});const labT=tl.filter(x=>tDept(x)==="lab"),anL=[...new Set(labT.map(qAnOf).filter(Boolean))],man=labT.some(x=>!qAnOf(x));/* 기타 칸은 전달 메모로만 · 자동 완료를 막지 않음 */
  const o={pname:name.slice(0,30),chart:($("#qNo").value||"").trim().slice(0,20),tests:tl,memo:((Q.uc?`채뇨: ${Q.uc}`:"")+(Q.uc&&etc?" · ":"")+etc).slice(0,200),urgent:$("#qUrg").checked,parts,room:(Q.pre&&Q.pre.room)||Q.preRoom||"",pid:(Q.pre&&Q.pre.pid)||Q.prePid||""};if(anL.length){o.an=anL;if(man)o.man=true};{const nd=qNeed(tl);if(nd)o.need=nd}
@@ -2842,6 +2871,7 @@ function fcInit(){const el=$("#fchat"),h=$("#fcH");
  h.addEventListener("click",e=>{if(FC.pip&&FC.pmin)fcMinTog(e)});
  $("#fcHome").onclick=e=>{e.stopPropagation();try{window.focus()}catch(x){}if(Q.view&&Q.temp)scrClose();
   setTimeout(()=>{if(document.hasFocus()||!FC.pip)return;const d=FC.pip.document,hn=d.createElement("div");hn.className="fhint";hn.textContent="창이 안 올라오면 이 작은 창 맨 위의 '탭으로 돌아가기' 아이콘을 누르거나, 작업표시줄에서 케어 노트를 눌러 주세요";el.appendChild(hn);setTimeout(()=>hn.remove(),5000)},600)};
+ {const pb=$("#fcPl");if(pb)pb.onclick=e=>{e.stopPropagation();planGo()};fcPlanBtn()}
  [["#fcCl","clinic"],["#fcWt","wait"]].forEach(([q,k])=>{const b=$(q);if(b)b.onclick=e=>{e.stopPropagation();/* 접힌 채팅창에서 누르면 먼저 펴서 "진료 호출?" 확인이 보이게 */if((FC.pip&&FC.pmin)||(!FC.pip&&el.classList.contains("min")))fcMinTog();callTap(b,k)}});
  $("#fcIv").onclick=e=>{e.stopPropagation();const d=FC.pip?FC.pip.document:document,w=FC.pip||window,fr=d.createElement("iframe");fr.style.display="none";
   let gone=false;const f=()=>{gone=true};w.addEventListener("blur",f,{once:true});fr.src="sbintovet://go";d.body.appendChild(fr);setTimeout(()=>fr.remove(),4000);
@@ -2878,6 +2908,9 @@ function qsRender(){const cur=qls("screen")||"auto",dk=document.documentElement.
  <div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg${fcPref()?" on":""}" data-act="qfchat">💬 떠 있는 채팅창 ${fcPref()?"켬":"끔"}</button><button class="qtg${qls("fcauto")==="1"?" on":""}" data-act="qfcauto">접어 둬도 새 채팅 오면 펼치기 ${qls("fcauto")==="1"?"켬":"끔"}</button><button class="qtg" data-act="listest">🔔 결과 알림 테스트 (모든 PC)</button><a class="qtg" href="intovet/songpabaro-intovet-install.bat" download style="text-decoration:none">🏥 인투벳 버튼·자리 비키기 설치 파일</a><a class="qtg" href="startup/songpabaro-care-startup.bat" download style="text-decoration:none" title="이 PC를 켜면 케어 노트가 크롬으로 자동으로 열려요. 받은 파일을 한 번 실행하세요.">🚀 PC 켜면 케어 노트 자동 열기 파일</a><button class="qtg${qls("dockfix")==="0"?"":" on"}" data-act="dockfix">📍 우측 하단 고정 ${qls("dockfix")==="0"?"끔":"켬"}</button><button class="qtg" data-act="dockdiag">🩺 자리 비키기 진단</button></div>
  <div class="meta">화면 위에 작은 채팅창이 떠요. 위쪽 띠를 끌어서 옮기고, 📌를 누르면 인투벳 같은 다른 프로그램 위에도 항상 떠 있어요 (PC 크롬·엣지).</div>  <div class="meta">🏥를 누르면 인투벳 창이 앞으로 와요. PC마다 설치 파일을 한 번 받아서 더블클릭해 주세요. 같은 파일로 자리 기능도 깔려요: 📌 채팅창이 순정 채팅처럼 오른쪽 아래에 붙어 있다가, 전화 수신 창이 뜨면 그 위로 올라가고 닫히면 내려와요 (📍로 끄면 겹칠 때만 비켜 가요).</div>
  <div class="meta">검사실·영상실 화면에서는 그 부서 오더에만 소리가 나요. 소리는 페이지를 연 뒤 화면을 한 번 눌러야 나기 시작해요.</div>
+ <div class="otitle">📋 인투벳 Plan → 검사 의뢰 <span class="meta" style="font-weight:500">· 이 기기에서만 · 기본은 꺼짐</span></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg${planOn()?" on":""}" data-act="qplan">📋 Plan 가져오기 버튼 ${planOn()?"켬":"끔"}</button></div>
+ <div class="meta">인투벳에서 Plan 표(처치·처방)를 저장한 뒤 📋를 누르면, 그 화면의 검사 항목을 글자 인식으로 읽어 검사 의뢰 창을 그 환축으로 열어요. Chemistry(항목당) 개수만큼 혈청화학 카운터가 떠요. 이 PC에 🏥 인투벳 버튼 설치 파일을 한 번 (다시) 실행해야 해요. 처음 한 번 클립보드 보기 허용을 물어보면 허용해 주세요.</div>
  <div class="otitle">👤 공용 기기 <span class="meta" style="font-weight:500">· 이 기기에서만</span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px">${S.devShared===true||S.devShared===false?`<button class="qtg${isShared()?" on":""}" disabled title="원장님이 🔐 기기 관리에서 정함">여럿이 쓰는 기기 ${isShared()?"켬":"끔"} · 원장님 지정</button>`:`<button class="qtg${isShared()?" on":""}" data-act="qshared">여럿이 쓰는 기기 (기록할 때 이름 고르기) ${isShared()?"켬":"끔"}</button>`}</div>
  <div class="meta">처치실 PC·처치 태블릿처럼 여럿이 쓰는 기기에서 켜요. 환축의 그 시간 처치가 다 끝나면 누가 했는지 한 번 골라요. 메모·수액 백 교체·마취 기록은 기록할 때 골라요.</div>
@@ -4360,7 +4393,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qord:()=>{const p=id&&find(S.room,id);qomOpen(p?{pid:p.id,name:p.name,room:p.room||"",chart:p.chartNo||""}:null)},qomclose:()=>$("#qom").classList.remove("open"),
  qtest:()=>{Q.sel.has(d.v)?Q.sel.delete(d.v):Q.sel.add(d.v);const t=$("#qTests");if(t)t.innerHTML=qTestsHtml()},
  quc:()=>{Q.uc=Q.uc===d.v?"":d.v;const t=$("#qTests");if(t)t.innerHTML=qTestsHtml()},
- qpanel:()=>{const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));const t=$("#qTests");if(t)t.innerHTML=qTestsHtml()},qosend:qoSend,qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
+ qpanel:()=>{const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));const t=$("#qTests");if(t)t.innerHTML=qTestsHtml()},qosend:qoSend,plango:()=>planGo(),qplan:()=>{qls("planbtn",planOn()?"0":"1");qsRender();fcPlanBtn()},qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
  qtab:()=>{Q.tab=d.v;qRender()},ordf:()=>{S.ordF=d.k;render()},
  qst:async()=>{try{const r=await fetch(`${QOR()}/${d.k}/parts/${d.d}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:d.v,by:qMe(),t:Date.now()})});if(!r.ok)throw 0;if(d.v==="ing"&&d.d==="lab")stimStart(d.k)}catch(e){toast("바꾸지 못했어요")}},
  stimok:async()=>{try{await fetch(`${QOR()}/${encodeURIComponent(d.k)}/stim/ok/${+d.i}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Date.now())});const o=Q.ords[d.k];if(o&&o.stim){o.stim.ok=o.stim.ok||{};o.stim.ok[+d.i]=Date.now()}stimTick();toast("채혈 기록했어요")}catch(e){toast("기록하지 못했어요")}},

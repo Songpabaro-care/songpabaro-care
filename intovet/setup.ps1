@@ -281,6 +281,22 @@ New-Item -Path "$k\shell\open\command" -Force | Out-Null
 $cmd = if ($ok1) { '"' + $o1 + '" "%1"' } else { 'wscript.exe "' + (Join-Path $D 'go.vbs') + '" "%1"' }
 Set-ItemProperty -Path "$k\shell\open\command" -Name '(default)' -Value $cmd
 
+# 📋 인투벳 Plan → 검사 의뢰 (sbplan://) · 케어 노트 ⚙에서 켠 기기에서만 버튼이 보임
+$okp = $false
+try {
+  [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
+  $sp = Join-Path $D 'splan.ps1'
+  Invoke-WebRequest -UseBasicParsing -Uri ('https://songpabaro-care.github.io/songpabaro-care/intovet/splan.ps1?v=' + [DateTime]::Now.Ticks) -OutFile $sp
+  Set-Content -Path (Join-Path $D 'plan.vbs') -Value ('CreateObject("WScript.Shell").Run "powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -WindowStyle Hidden -File ""' + $sp + '""", 0, False') -Encoding Unicode
+  $kp = 'HKCU:\Software\Classes\sbplan'
+  New-Item -Path $kp -Force | Out-Null
+  Set-ItemProperty -Path $kp -Name '(default)' -Value 'URL:SongpaBaro Plan'
+  Set-ItemProperty -Path $kp -Name 'URL Protocol' -Value ''
+  New-Item -Path "$kp\shell\open\command" -Force | Out-Null
+  Set-ItemProperty -Path "$kp\shell\open\command" -Name '(default)' -Value ('wscript.exe "' + (Join-Path $D 'plan.vbs') + '" "%1"')
+  $okp = (Get-Item $sp).Length -gt 2000
+} catch { Write-Host "  (Plan 읽기 설치 실패: $($_.Exception.Message))" }
+
 # 채팅 자리 비키기: 윈도우 켤 때 자동 실행 + 지금 실행
 $lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'SongpaBaro Chat Dock.lnk'
 if ($ok2) {
@@ -291,5 +307,6 @@ if ($ok2) {
 Write-Host ''
 Write-Host ('  [OK] 인투벳 버튼: ' + $(if ($ok1) { '빠른 모드 (fast mode)' } else { '보통 모드 (normal mode)' }))
 Write-Host ('  [OK] 채팅 자리 비키기: ' + $(if ($ok2) { '켜짐 (윈도우 켤 때 자동 실행)' } else { '설치 실패 - 이 창 사진을 보내 주세요' }))
+Write-Host ('  [OK] 📋 Plan → 검사 의뢰: ' + $(if ($okp) { '설치됨 (케어 노트 ⚙에서 이 기기 켜기)' } else { '설치 실패 - 이 창 사진을 보내 주세요' }))
 Write-Host ''
 Write-Host '  크롬이 열까요? 라고 물으면 "항상 허용"에 체크하고 열기를 누르세요.'
