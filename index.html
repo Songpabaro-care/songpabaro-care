@@ -543,7 +543,8 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #fchat .fi{display:flex;gap:6px;padding:7px;border-top:1px solid var(--line);overflow:hidden;position:relative}#fchat .fi>:not(textarea):not(button),.qcomp>:not(textarea):not(button){display:none!important}#fchat .fi button,.qcomp button{flex:none}#fchat .fi textarea{flex:1;min-width:0;background-image:none!important;min-height:34px;max-height:80px;border-radius:9px;border:1px solid var(--line);background:var(--soft);padding:7px 9px;resize:none;font:inherit;color:inherit}
 #fchat .fi button{border:0;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;padding:0 12px;cursor:pointer}#fchat .fi button.fqb{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:700;padding:0 9px}#fchat .fi button{min-height:34px;align-self:flex-end}#fchat .fb{position:relative}#fchat .fq{position:absolute;left:0;right:0;top:0;bottom:49px;max-height:none;z-index:4;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.05)}
 .fq{border-top:1px solid var(--line);background:var(--card);padding:8px 9px;display:grid;gap:7px;max-height:min(60vh,420px);overflow:auto;font-size:13.5px}.fq[hidden]{display:none!important}
-.fqh{display:flex;align-items:center;gap:6px}.fqh b{font-size:13px}.fqh .meta{flex:1;font-size:12px}.fqx{margin-left:auto;border:0;background:transparent;font-size:15px;cursor:pointer;color:var(--mute);height:28px;width:28px}
+.fqh{display:flex;align-items:center;gap:6px}
+.fqcall{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fqk{font:inherit;font-size:13.5px;font-weight:800;min-height:40px;white-space:nowrap;border-radius:12px;border:0;color:#fff;cursor:pointer;padding:6px 8px}.fqk.cl{background:#1f6fb2}.fqk.wt{background:#b54708}.fqk.arm{background:#b42318}.fqh b{font-size:13px}.fqh .meta{flex:1;font-size:12px}.fqx{margin-left:auto;border:0;background:transparent;font-size:15px;cursor:pointer;color:var(--mute);height:28px;width:28px}
 .fqp{display:flex;flex-wrap:wrap;gap:5px}.fqc{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:99px;padding:5px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;min-height:32px}.fqc.on{background:var(--brand);border-color:var(--brand);color:#fff}
 .fqc.ki:not(.on){background:#ecf8f5}.fqc.kh:not(.on){background:#fff3e2}.fqc.ko:not(.on){background:#eef1ff}.fqc:disabled{opacity:.5}
 .fqe{margin-left:auto;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:4px 9px;font:inherit;font-size:12.5px;cursor:pointer}.fqe.on{background:var(--soft);font-weight:800}
@@ -1055,7 +1056,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 02:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 09:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1122,7 +1123,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tkTitle">⏰ 처치 스케줄</h3><button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
   <div id="tkBody"></div>
 </div></div>
-<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcCl" class="fccall" title="🩺 진료 봐 주세요 (진료실 기기에 큰 알림)">🩺</button><button id="fcWt" class="fccall" title="🪑 대기실 확인해 주세요">🪑</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
+<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
  <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
@@ -3304,7 +3305,9 @@ const fqRoot=()=>FC.pip?FC.pip.document:document;
 const fqEl=id=>id==="fcQ"?fqRoot().getElementById("fcQ"):document.getElementById(id);
 function fqPats(){const O={"입원":0,"호텔":1,"외래":2};return (getL("care")||[]).filter(p=>p&&p.name&&!p.out).sort((a,b)=>(O[cat(a)]??3)-(O[cat(b)]??3)||String(a.name).localeCompare(String(b.name),"ko")).slice(0,40)}
 function fqHtml(){const P=fqPats(),p=P.find(x=>x.id===FQ.pid)||null,L=qqAll(),ed=FQ.edit,cur=ed?(L.find(x=>x.id===ed.id&&x.sc===ed.sc)||{}).text||"":"",ck=FQ.edit!==null||FQ.add;
- return `<div class="fqh"><b>환축</b><button type="button" class="fqx" data-fq="close" aria-label="닫기">✕</button></div>
+ return `<div class="fqh"><b>호출</b><span class="meta">두 번 눌러 보내요</span><button type="button" class="fqx" data-fq="close" aria-label="닫기">✕</button></div>
+ <div class="fqcall"><button type="button" class="fqk cl" data-fq="call" data-v="clinic">🩺 진료 봐 주세요</button><button type="button" class="fqk wt" data-fq="call" data-v="wait">🪑 대기실 확인</button></div>
+ <div class="fqh"><b>환축</b></div>
  <div class="fqp"><button type="button" class="fqc${!p?" on":""}" data-fq="pat" data-v="">이름 없이</button>${P.map(x=>`<button type="button" class="fqc k${cat(x)==="호텔"?"h":cat(x)==="외래"?"o":"i"}${p&&p.id===x.id?" on":""}" data-fq="pat" data-v="${esc(x.id)}">${x.species==="cat"?"🐱":"🐶"} ${esc(x.name)}</button>`).join("")}</div>
  <div class="fqh"><b>문구</b><span class="meta">누르면 입력칸에 써져요</span><button type="button" class="fqe${ck?" on":""}" data-fq="edit">${ck?"편집 끝":"✏️ 편집"}</button></div>
  <div class="fql">${L.length?L.map(x=>`<div class="fqr"><button type="button" class="fqu" data-fq="use" data-k="${esc(x.id)}" data-sc="${x.sc}">${esc(qqApply(x.text,p))}</button>${ck?`<span class="fqs">${x.sc==="all"?"🏥":"💻"}</span><button type="button" class="fqi" data-fq="ed" data-k="${esc(x.id)}" data-sc="${x.sc}" title="고치기">✏️</button><button type="button" class="fqi${FQ.del===x.sc+x.id?" warn":""}" data-fq="del" data-k="${esc(x.id)}" data-sc="${x.sc}" title="지우기">${FQ.del===x.sc+x.id?"지우기?":"🗑"}</button>`:""}</div>`).join(""):'<div class="meta">아직 문구가 없어요 · ✏️ 편집에서 추가해 주세요</div>'}</div>
@@ -3317,6 +3320,7 @@ function fqToggle(id){const el=fqEl(id);if(!el)return;if(!el.hidden){el.hidden=t
 function fqInput(id){return id==="fcQ"?fqRoot().getElementById("fcT"):document.getElementById("qtxt")}
 function fqBind(el){if(!el||el.dataset.b)return;el.dataset.b="1";el.addEventListener("input",e=>{if(e.target.matches("[data-fqt]"))FQ.draft=e.target.value});el.addEventListener("click",async e=>{const b=e.target.closest("[data-fq]");if(!b)return;e.preventDefault();e.stopPropagation();const a=b.dataset.fq,id=el.id;
  if(a==="close"){el.hidden=true;if(id==="qQ")FQ.open="";return}
+ if(a==="call"){callTap(b,b.dataset.v);return}
  if(a==="pat"){FQ.pid=b.dataset.v;fqDraw(id);return}
  if(a==="edit"){const on=FQ.edit!==null||FQ.add;FQ.edit=null;FQ.add=!on;FQ.del=null;FQ.draft=null;fqDraw(id);return}
  if(a==="use"){const x=qqAll().find(y=>y.id===b.dataset.k&&y.sc===b.dataset.sc);const t=fqInput(id);if(!x||!t)return;const P=fqPats().find(y=>y.id===FQ.pid)||null,text=qqApply(x.text,P);
