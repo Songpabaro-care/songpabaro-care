@@ -307,7 +307,7 @@ table.grid thead th.gh.gs{min-width:50px;max-width:60px;font-size:12.5px}
 .gsum{width:100%;text-align:left;border:1px solid #d0d5dd;background:#f8fafc;border-radius:9px;padding:6px 10px;font:inherit;font-size:12.5px;color:#475467;cursor:pointer}.gsum.bad{border-color:#f04438;background:#fff5f4;color:#b42318}
 .gmore{text-align:center;padding:6px!important;height:auto!important;background:#fafbfc}
 .tkbs{display:flex;gap:5px}
-.tile.tlate{box-shadow:inset 4px 0 0 #f04438,0 1px 2px rgba(0,0,0,.04)}
+.tile.t2late{box-shadow:inset 4px 0 0 #f04438,0 1px 2px rgba(0,0,0,.04)}
 .tfoot{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;color:#667085;border-top:1px dashed #e4e7ec;padding-top:6px;margin-top:2px}
 .tcopy{height:28px;padding:0 10px;border-radius:8px;border:1px solid #d0d5dd;background:#fff;font:inherit;font-size:12px;font-weight:700;color:#344054;cursor:pointer}
 .tkb{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:4px;height:32px;padding:0 6px;overflow:hidden;border-radius:9px;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap}
@@ -1066,7 +1066,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 12:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 12:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2601,7 +2601,7 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
  const nxt=!cr?"":ln?`<button type="button" class="t2nx late" data-act="tkopen" data-id="${p.id}">⚠ 처치 ${ln}건 지남<small>${esc(txShort(ts.find(t=>tStat(t).c==="late").name))}</small></button>`
   :nx?`<button type="button" class="t2nx${tStat(nx).c==="soon"?" soon":""}" data-act="tkopen" data-id="${p.id}">⏰ 다음 ${hhmm(nx.due)}<small>${esc(txShort(nx.name))}${ts.length>1?` 외 ${ts.length-1}`:""}</small></button>`
   :cat(p)==="외래"?"":`<button type="button" class="t2nx none" data-act="tkopen" data-id="${p.id}">＋ 처치표 만들기</button>`;
- return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" tlate":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
+ return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" t2late":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
  <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div>${cr&&cat(p)!=="외래"?feTile(p):""}</div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");const ml=[...new Set(po.map(t=>poMeal(t.name)).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}${ml?" · 🍽 "+ml:""}</span>`})()}
  ${bd||(cr&&p.dx)?`<div class="t2m">${bd}${cr&&p.dx?`<span class="t2dx">${esc(p.dx)}</span>`:""}</div>`:""}${cr?alertRow(p):""}${nxt}${cr&&cat(p)!=="외래"?feBand(p):""}
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
