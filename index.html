@@ -1074,7 +1074,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 17:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 17:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1516,7 +1516,11 @@ S.sel={care:null,checkup:null,lab_fluid:null};
 
 function toast(m,act){const t=$("#toast");if(!t)return;t.textContent=m;t.classList.toggle("act",!!act);
  if(act){const b=document.createElement("button");b.textContent=act.label||"되돌리기";b.onclick=e=>{e.stopPropagation();t.classList.remove("show","act");clearTimeout(toastT);act.fn()};t.appendChild(b)}
- t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show","act"),act?7000:2400)}
+ t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show","act"),act?7000:2400);
+ /* 항상 위 채팅창에서 시작한 일(🧾·📋)이나 그 창을 보고 있을 때는 안내 문구를 그 창에도 같이 띄움 (큰 창이 인투벳 뒤에 숨어 있어도 보이게) */
+ try{const w=FC.pip;if(w&&!act&&(w.document.hasFocus()||Date.now()<(FC.tUntil||0))){const d=w.document;let pt=d.getElementById("toast");if(!pt){pt=d.createElement("div");pt.id="toast";pt.style.cssText="bottom:58px;left:50%;font-size:12px;max-width:94vw;z-index:99";d.body.appendChild(pt)}
+  pt.textContent=m;pt.classList.add("show");clearTimeout(FC.tT);FC.tT=setTimeout(()=>pt.classList.remove("show"),3200)}}catch(e){}}
+const pipHint=()=>{try{return FC.pip&&!document.hasFocus()?" · 🏠 눌러 케어 노트 창에서 확인":""}catch(e){return""}};
 const now=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 const nowDT=()=>{const d=new Date();return d.toISOString().slice(0,10)+" "+now()};
 const pno=p=>p.chartNo||p.room||"";
@@ -1867,7 +1871,7 @@ function chartPt(j){const nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\
 function chartGoto(p){try{window.focus()}catch(e){}if(Q.view&&Q.temp)scrClose();S.chartPid=p.id;const r=(S.p.care||[]).some(x=>x.id===p.id)?"care":"checkup",m=qls("chartMode")||"copy";
  if(m==="ck"){S.ckMode=true;S.ckPid=p.id;S.sel.checkup=null;if(S.room!=="checkup")setRoom("checkup");else render();window.scrollTo(0,0)}
  else{S.ckMode=false;if(innerWidth>=1000){if(!S.pc)pcOpen();pcPick(p.id)}else{S.pendSel={r,id:p.id};setRoom(r)}}
- chartSw();toast(`🧾 ${p.name} ${m==="ck"?"클릭 차트":"복사할 기록"}를 열었어요`)}
+ chartSw();toast(`🧾 ${p.name} ${m==="ck"?"클릭 차트":"복사할 기록"}를 열었어요${pipHint()}`)}
 function chartSw(){let b=document.getElementById("chSw");const p=S.chartPid&&((S.p.care||[]).concat(S.p.checkup||[])).find(x=>x.id===S.chartPid);
  if(!p){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="chSw";document.body.appendChild(b)}const m=qls("chartMode")||"copy";
  b.innerHTML=`<span class="chn">🧾 ${esc(p.name)}</span><button type="button" class="${m==="copy"?"on":""}" data-act="chsw" data-v="copy">📋 복사할 기록</button><button type="button" class="${m==="ck"?"on":""}" data-act="chsw" data-v="ck">🩺 클릭 차트</button><button type="button" class="chx" data-act="chsx" aria-label="닫기">✕</button>`}
@@ -3116,21 +3120,24 @@ function planParse(j){const tests=new Set(),raw=[];let chem=0;const qx=+j.qx;
  return {tests,chem,raw}}
 function planPt(j){const all=[...(S.p.care||[]),...(S.p.checkup||[])],nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,""));
  return all.find(p=>{const k=ckKey(p);return k&&nums.includes(k)&&(!j.pet||!p.name||nz(p.name)===nz(j.pet))})||all.find(p=>j.pet&&nz(p.name)===nz(j.pet))||all.find(p=>{const k=ckKey(p);return k&&nums.includes(k)})||null}
-function planHandle(tx){let j;try{j=JSON.parse(String(tx).slice(7))}catch(e){return}if(!S.planWait||(j.t||0)<S.planWait-15000)return;S.planWait=0;
- navigator.clipboard.writeText(S.planMode==="chart"?(S.chartPrev||""):j.prev!=null?String(j.prev):"").catch(()=>{});
+function planHandle(tx,cb){let j;try{j=JSON.parse(String(tx).slice(7))}catch(e){return}if(!S.planWait||(j.t||0)<S.planWait-15000)return;S.planWait=0;
+ (cb||navigator.clipboard).writeText(S.planMode==="chart"?(S.chartPrev||""):j.prev!=null?String(j.prev):"").catch(()=>{});
  const E={novet:"인투벳 창을 못 찾았어요",min:"인투벳 창이 최소화돼 있어요 · 차트를 띄운 채로 다시 눌러 주세요",noplan:"인투벳 화면에 Plan 표가 안 보여요 · 차트를 연 상태에서 눌러 주세요",noocr:"이 PC에 한국어 글자 인식이 없어요 · 윈도우 설정 → 언어 → 한국어 → 광학 문자 인식 설치"};
  if(S.planMode==="chart"){S.planMode="plan";if(j.err==="novet"||j.err==="min"){toast(E[j.err]);return}const cp=chartPt(j);if(!cp){toast(`🧾 ${j.pet?j.pet+" ":""}환축을 케어 노트에서 못 찾았어요 · 차트를 막 열었으면 몇 초 뒤 다시 눌러 주세요`);return}chartGoto(cp);return}
  if(j.err){toast(E[j.err]||("Plan을 읽지 못했어요: "+String(j.err).slice(0,60)));return}
  const R=planParse(j),p=planPt(j);
  qomOpen(p?{pid:p.id,name:p.name,room:p.room||"",chart:p.chartNo||""}:null);Q.sel=new Set(R.tests);Q.chemN=R.chem;Q.planRaw=R.raw;qomRender();
  if(!p){const n=$("#qName");if(n&&j.pet)n.value=j.pet}
- toast(R.tests.size||R.chem?`📋 Plan에서 ${[...R.tests].join(", ")}${R.chem?`${R.tests.size?", ":""}혈청화학 ${R.chem}개`:""}를 찾았어요 · 확인하고 보내 주세요`:"📋 Plan에서 검사 항목을 못 찾았어요 · 직접 골라 주세요")}
+ toast(R.tests.size||R.chem?`📋 Plan에서 ${[...R.tests].join(", ")}${R.chem?`${R.tests.size?", ":""}혈청화학 ${R.chem}개`:""}를 찾았어요 · 확인하고 보내 주세요${pipHint()}`:"📋 Plan에서 검사 항목을 못 찾았어요 · 직접 골라 주세요"+pipHint())}
 async function planGo(ch){if(!ch&&!planOn())return;S.planMode=ch?"chart":"plan";S.planWait=Date.now();const d=FC.pip?FC.pip.document:document,fr=d.createElement("iframe");fr.style.display="none";fr.src="sbplan://go";d.body.appendChild(fr);setTimeout(()=>fr.remove(),4000);
- toast(ch?"🧾 인투벳 차트 번호 읽는 중…":"📋 인투벳 Plan 읽는 중… (몇 초)");const t0=S.planWait;let warned=false;
- for(let i=0;i<40&&S.planWait===t0;i++){await new Promise(r=>setTimeout(r,700));if(!document.hasFocus())continue;
-  try{const tx=await navigator.clipboard.readText();if(tx&&tx.startsWith("SBPLAN:")){planHandle(tx);return}}catch(e){if(!warned){warned=true;toast("클립보드 읽기를 허용해 주세요 · 또는 케어 노트에서 Ctrl+V")}}}
+ if(FC.pip)FC.tUntil=Date.now()+32000;toast(ch?"🧾 인투벳 차트 번호 읽는 중…":"📋 인투벳 Plan 읽는 중… (몇 초)");const t0=S.planWait;let warned=false;
+ /* 결과는 클립보드로 옴 · 예전엔 큰 창이 앞에 와야만 읽었음(크롬 창에 다른 탭이 열려 있으면 못 꺼내서 '반응 없음') → 항상 위 채팅창이 앞에 있어도 그 창에서 읽음 */
+ for(let i=0;i<40&&S.planWait===t0;i++){await new Promise(r=>setTimeout(r,700));let cb=null;
+  if(document.hasFocus())cb=navigator.clipboard;else{try{if(FC.pip&&FC.pip.document.hasFocus())cb=FC.pip.navigator.clipboard}catch(e){}}if(!cb)continue;
+  try{const tx=await cb.readText();if(tx&&tx.startsWith("SBPLAN:")){planHandle(tx,cb);return}}catch(e){if(!warned){warned=true;toast("클립보드 읽기를 허용해 주세요 · 또는 케어 노트에서 Ctrl+V")}}}
  if(S.planWait===t0){S.planWait=0;toast("Plan 읽기 응답이 없어요 · 이 PC에 🏥 인투벳 버튼 설치 파일을 다시 실행해 주세요")}}
-document.addEventListener("paste",e=>{try{const tx=e.clipboardData.getData("text");if(tx&&tx.startsWith("SBPLAN:")){e.preventDefault();if(!S.planWait)S.planWait=Date.now();planHandle(tx)}}catch(x){}});
+function sbPaste(e){try{const tx=e.clipboardData.getData("text");if(tx&&tx.startsWith("SBPLAN:")){e.preventDefault();if(!S.planWait)S.planWait=Date.now();planHandle(tx)}}catch(x){}}
+document.addEventListener("paste",sbPaste);
 /* 접수 전 오더 수정: 대기 파트 항목은 넣고 빼기, 접수·완료된 파트는 그대로 */
 function qEditOpen(k){const o=Q.ords[k];if(!o)return;const p=qParts(o);if(!Object.values(p).some(x=>x&&x.s==="new")){toast("이미 접수된 오더라 수정할 수 없어요");return}
  Q.edit=k;Q.pre={pid:o.pid||"",name:o.pname||"",room:o.room||"",chart:o.chart||""};Q.sel=new Set();
@@ -3230,7 +3237,7 @@ function fcPlace(x,y){const el=$("#fchat");if(!el||FC.pip)return[x,y];const w=el
 async function fcPipOpen(){const el=$("#fchat");if(FC.pip||!window.documentPictureInPicture)return;
  try{const w=await documentPictureInPicture.requestWindow({width:+(qls("fpw")||340),height:+(qls("fph")||440)});FC.pip=w;qls("fcpip","1");try{sessionStorage.setItem("fcpipOwn","1")}catch(x){}fcBan();
   document.querySelectorAll("style").forEach(st=>w.document.head.appendChild(st.cloneNode(true)));w.document.documentElement.dataset.theme=document.documentElement.dataset.theme||"";w.document.title="송파바로 채팅";
-  w.document.body.style.cssText="margin:0;padding:0;overflow:hidden;height:100vh";w.document.documentElement.style.overflow="hidden";el.classList.add("pip");el.classList.remove("min");el.style.display="flex";w.document.body.appendChild(el);fcRender();
+  w.document.body.style.cssText="margin:0;padding:0;overflow:hidden;height:100vh";w.document.documentElement.style.overflow="hidden";el.classList.add("pip");el.classList.remove("min");el.style.display="flex";w.document.body.appendChild(el);w.document.addEventListener("paste",sbPaste);fcRender();
   FC.pmin=false;let rt;w.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(FC.pmin)return;qls("fpw",String(w.innerWidth));qls("fph",String(w.innerHeight))},400)});
   w.addEventListener("pagehide",()=>{if(!FC.unloading&&FC.userClose){qls("fcpip","0");try{sessionStorage.removeItem("fcpipOwn")}catch(x){}}FC.userClose=false;el.classList.remove("pip");document.body.appendChild(el);FC.pip=null;fcShow();if(!FC.unloading)fcArm()})}catch(x){toast("띄우지 못했어요")}}
 function fcRender(){const m=$("#fcM",FC.pip),root=FC.pip?FC.pip.document:document,box=root.getElementById("fcM");if(!box)return;
