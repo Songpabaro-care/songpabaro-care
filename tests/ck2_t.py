@@ -92,7 +92,7 @@ async def main():
         await pg.evaluate("scrClose()");await pg.wait_for_timeout(300)
         # 혈압 휠 · 세밀 버튼 · 커프 · 복사 시간
         cid=await pg.evaluate("(S.p.checkup.find(x=>x.from==='h1')||{}).id")
-        await pg.evaluate(f"peWh('{cid}','bp','bp')");await pg.wait_for_timeout(500)
+        await pg.evaluate(f"qls('vtKp','0');peWh('{cid}','bp','bp')");await pg.wait_for_timeout(500)
         n=await pg.evaluate("document.querySelectorAll('#wpS .whl .wv').length");print('bp wheel items',n)
         check('bp wheel calmer (step 5)', 50<=n<=60)
         await pg.evaluate("S.wp.v=150;document.querySelector('[data-act=whadj][data-v=\"1\"]').click();document.querySelector('[data-act=whadj][data-v=\"1\"]').click();document.querySelector('[data-act=whadj][data-v=\"1\"]').click()")
