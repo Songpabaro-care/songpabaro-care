@@ -459,7 +459,7 @@ body.tkdock #tk:not(.open){display:flex;pointer-events:none}body.tkdock #tk:not(
 body.tkdock #tk .sheet{max-width:none;max-height:none;height:100%;border-radius:14px 0 0 0;box-shadow:-4px 0 18px rgba(0,0,0,.08);padding:14px 18px}
 body.tkdock #tk [data-act=tkclose]{display:none}body.tkdock #fchat{display:none!important}
 body.tkdock table.grid th,body.tkdock table.grid td{min-width:64px;height:50px}body.tkdock .gc{width:52px;height:42px;font-size:18px}
-body.tkdock .gwrap{overflow:auto;max-height:calc(100vh - var(--tabTop,56px) - 260px);overscroll-behavior:contain}body.tkdock table.grid thead th.gh{min-width:96px;max-width:140px;font-size:13px}
+/* 처치 태블릿: 표 안에 따로 스크롤을 두지 않고 오른쪽 창 하나만 스크롤 (안쪽·바깥 스크롤이 겹쳐 손가락이 걸리던 것) · 머리줄·시각 칸은 창 기준으로 고정 */body.tkdock .gwrap{overflow:visible;max-height:none}body.tkdock #tk .sheet{padding-bottom:calc(32px + 14vh)}body.tkdock .grid{border-collapse:separate;border-spacing:0}body.tkdock #tk .grid thead th{top:var(--tkhdH,0px)}body.tkdock table.grid thead th.gh{min-width:96px;max-width:140px;font-size:13px}
 body.tkdock .tsr{min-height:58px}body.tkdock .tset{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));align-items:start}body.tkdock .tset>.row,body.tkdock .tset>.btn,body.tkdock .tset>.meta{grid-column:1/-1}
 body.tkdock .rxg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}
 #scrBack{display:none;position:fixed;right:16px;top:12px;z-index:36;height:36px;border-radius:99px;border:0;background:#4655c9;color:#fff;font-weight:800;padding:0 14px;box-shadow:0 6px 18px rgba(70,85,201,.35)}
@@ -714,6 +714,11 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 .txg th.nm,.txg td.nm{width:96px}.txg th.kd,.txg td.kd{width:22px;text-align:center;font-size:12px}
 .txg td.nm{vertical-align:middle;border-top:1px solid #e3e7eb}.txg td.nm button{all:unset;cursor:pointer;display:block;line-height:1.25}.txg td.nm small{display:block;color:#889;font-size:11px}
 .txg td.txc2{border-radius:6px;text-align:center;cursor:pointer;background:var(--soft);vertical-align:middle;padding:2px;overflow:hidden}
+/* 칸 보기 줄 구분: 💊 약·처치 보라 / 🍽 식이 주황 / 🩺 측정·관찰 초록 (아주 연하게 · 상태색이 있으면 상태색이 우선) */
+.txg td.txc2.kdr{background:#f3f2fd}.txg td.txc2.kfe{background:#fff7ea}.txg td.txc2.kms{background:#edf8f4}
+.txg td.kd.kdr{background:#e9e7fb;border-radius:6px}.txg td.kd.kfe{background:#feefd6;border-radius:6px}.txg td.kd.kms{background:#ddf2ea;border-radius:6px}
+:root[data-theme=dark] .txg td.txc2.kdr{background:#24243a}:root[data-theme=dark] .txg td.txc2.kfe{background:#2e2920}:root[data-theme=dark] .txg td.txc2.kms{background:#1d2d29}
+:root[data-theme=dark] .txg td.kd.kdr{background:#2c2b47}:root[data-theme=dark] .txg td.kd.kfe{background:#3a3222}:root[data-theme=dark] .txg td.kd.kms{background:#22382f}
 .txg tr.txgd td.txc2{height:20px;font-size:11px;font-weight:700}.txg tr.txgm td.txc2{height:46px;font-size:11px;line-height:1.25}.txg tr.txgm td.txc2 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txg td.txc2.g{background:#e6f6ec;color:#127a4a}.txg td.txc2.y{background:#fff1dc;color:#8a5200}.txg td.txc2.r{background:#fde3e2;color:#b42318}.txg td.txc2.k{background:#eef0f2;color:#889}.txg td.txc2.w{color:#889}
 .txg td.txc2.now{box-shadow:inset 0 0 0 2px #0f766e}.txg td.txc2.on{box-shadow:inset 0 0 0 3px #3538cd}.txg .bad{color:#b42318;font-weight:800}.txg .lt{color:#c2410c}.txg .mut{color:#889}
@@ -1067,7 +1072,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 14:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 14:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2012,19 +2017,19 @@ function txGrid(L,row){const H=36e5,now=Date.now(),h0=new Date(now);h0.setMinute
  const sel=Q.txgSel||"",nowi=slot(now);let pane="";
  const head=`<tr><th class="nm"></th><th class="kd"></th>${[...Array(nc)].map((_,i)=>{const d=new Date(st+i*H);return `<th class="${i===nowi?"now":""}">${d.getHours()}${d.getHours()===0?`<small>${d.getMonth()+1}/${d.getDate()}</small>`:""}</th>`}).join("")}</tr>`;
  const body=L.map(x=>{const p=x.p,{D,M,FT}=bk(p),sp=p.species==="cat"?"cat":"dog";
-  const td=(i,k,o)=>{const key=`${p.id}|${k}|${i}`,on=sel===key;return `<td class="txc2 ${o.c}${i===nowi?" now":""}${on?" on":""}" data-act="txgsel" data-id="${p.id}" data-k="${k}" data-i="${i}" data-ts="${st+i*H}">${o.x}</td>`};
+  const td=(i,k,o)=>{const key=`${p.id}|${k}|${i}`,on=sel===key;return `<td class="txc2 ${k==="d"?"kdr":"kms"} ${o.c}${i===nowi?" now":""}${on?" on":""}" data-act="txgsel" data-id="${p.id}" data-k="${k}" data-i="${i}" data-ts="${st+i*H}">${o.x}</td>`};
   if(sel.startsWith(p.id+"|")){const [,k,i]=sel.split("|"),A=(k==="d"?D:M)[+i]||[],d=new Date(st+(+i)*H);
    pane=`<div class="txgp"><div class="row" style="align-items:center;gap:8px"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)} · ${d.getHours()}시 ${k==="d"?"💊 약물·처치":"🩺 측정·관찰"}</b><button class="btn-xs" style="margin-left:auto" data-act="txgsel" data-id="${p.id}" data-k="${k}" data-i="${i}">닫기</button></div>
     ${A.length?A.map(e=>e.h?`<div class="txgl">${e.h.skip?"✕":"✓"} <b>${hhmm(e.h.due||e.h.t)}</b> ${esc(noRt(txLbl(e.t.name)))}${e.h.v?` · ${esc(vTxt(e.h.v))}`:""}${e.h.c?` · ${esc(chTxt(e.h.c))}`:""} <span class="meta">${esc(e.h.by||"")} ${hhmm(e.h.t)}</span></div>`:e.cur?row(p,e.t):`<div class="txgl mut"><b>${hhmm(e.due)}</b> ${esc(noRt(txLbl(e.t.name)))} · 예정</div>`).join(""):`<div class="meta">이 시간에는 처치가 없어요</div>`}${txgMg(p,k,isD,isFeedT)}</div>`;pane=`<tr class="txgpr"><td colspan="${nc+2}">${pane}</td></tr>`}
   const FE=[...Array(nc)].map(()=>[]),OU=[...Array(nc)].map(()=>[]);feList(p).forEach(f=>{const i=slot(f.t);if(i>=0&&i<nc)FE[i].push(f)});outList(p).forEach(o=>{const i=slot(o.t);if(i>=0&&i<nc)OU[i].push(o)});
   const np=p.npo&&p.npo.from?p.npo:null,ne=np?(np.on?Math.max(np.until||now,now):np.end||np.from):0,inN=i=>np&&st+(i+1)*H>np.from&&st+i*H<ne;
   const fcell=i=>{const A=FE[i],ob=OU[i].some(outBad),pl=A.some(f=>!f.eat&&now-f.t>2*H),pn=A.some(f=>!f.eat),no=A.length&&A.every(f=>f.eat&&f.eat.v==="none"),T=FT[i].filter(e=>!e.h),tl=T.some(e=>e.s==="late"),ts=T.some(e=>e.s==="soon");
-   return `<td class="txc2 fe ${pl||no||ob?"r":pn?"y":A.length?"g":inN(i)?"npo":tl?"r":ts?"y":""}${i===nowi?" now":""}" data-act="feopen" data-id="${p.id}">${(()=>{const O=OU[i],b=O.filter(outBad);return b.length?`<span class="feo bad">${[...new Set(b.map(o=>FOUT[o.k].i))].join("")}</span>`:O.length?'<span class="feo ok">✓</span>':""})()}${A.length?A.slice(-3).map(f=>fePie(feSt(f),15)).join(""):inN(i)?"NPO":T.length?`<small>${tl?"⚠ 식이":ts?"곧 식이":"○ 식이"}</small>`:""}</td>`};
+   return `<td class="txc2 fe kfe ${pl||no||ob?"r":pn?"y":A.length?"g":inN(i)?"npo":tl?"r":ts?"y":""}${i===nowi?" now":""}" data-act="feopen" data-id="${p.id}">${(()=>{const O=OU[i],b=O.filter(outBad);return b.length?`<span class="feo bad">${[...new Set(b.map(o=>FOUT[o.k].i))].join("")}</span>`:O.length?'<span class="feo ok">✓</span>':""})()}${A.length?A.slice(-3).map(f=>fePie(feSt(f),15)).join(""):inN(i)?"NPO":T.length?`<small>${tl?"⚠ 식이":ts?"곧 식이":"○ 식이"}</small>`:""}</td>`};
   const hasD=cat(p)!=="호텔"||(p.tasks||[]).some(t=>t&&!t.off&&isD(t))||D.some(a=>a.length),nr=hasD?3:2,nm=`<td class="nm" rowspan="${nr}"><button type="button" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><small>${esc(pno(p))}${cat(p)==="호텔"?" · 호텔":""}</small>${feHungry(p)?'<small class="bad">🍽 24h↑ 안 먹음</small>':""}${(n=>n&&!n.over?`<small class="mut">${esc(npoS(n))}</small>`:"")(npoOf(p))}</button></td>`;
-  const dr=`<td class="kd">💊</td>${D.map((A,i)=>td(i,"d",dCell(A))).join("")}`,fr=`<td class="kd">🍽</td>${FE.map((_,i)=>fcell(i)).join("")}`;
+  const dr=`<td class="kd kdr">💊</td>${D.map((A,i)=>td(i,"d",dCell(A))).join("")}`,fr=`<td class="kd kfe">🍽</td>${FE.map((_,i)=>fcell(i)).join("")}`;
   const pr=sel.startsWith(p.id+"|")?pane:"";
   return `<tr class="txgd">${nm}${hasD?dr:fr}</tr>${hasD?`<tr class="txgf">${fr}</tr>`:""}
-   <tr class="txgm"><td class="kd"><button type="button" class="ivb" data-act="ivopen" data-id="${p.id}" title="측정 간격 바꾸기">🩺<small>⏱</small></button></td>${M.map((A,i)=>td(i,"m",mCell(A,sp))).join("")}</tr>${pr}`}).join("");
+   <tr class="txgm"><td class="kd kms"><button type="button" class="ivb" data-act="ivopen" data-id="${p.id}" title="측정 간격 바꾸기">🩺<small>⏱</small></button></td>${M.map((A,i)=>td(i,"m",mCell(A,sp))).join("")}</tr>${pr}`}).join("");
  const nav=`<div class="row txgn" style="gap:6px;align-items:center">${ivNight()?`<button class="qtg pri" data-act="ivopen">🌙 야간 측정 간격</button>`:""}<button class="qtg" data-act="txgnav" data-v="-3">◀ 3시간</button><button class="qtg" data-act="txgnav" data-v="0">지금</button><button class="qtg" data-act="txgnav" data-v="3">3시간 ▶</button><span class="meta">💊 눌러서 확인 · 🍽 점선=줬음(먹은 양 대기) · 💩💧🤮 이상 · 🩺 기준 밖 빨강 · ⚠ 값 없음</span></div>`;
  return `${nav}<div class="txgw"><table class="txg">${head}${body}</table></div>`}
 /* 칸 보기 열린 칸 아래: 그 환축 약물·처치 / 측정·관찰 관리 (간격 바꾸기 · 고치기 · 빼기 · 추가) */
@@ -2440,6 +2445,9 @@ function tkChartTxt(p,L){const H={};(p.tasks||[]).forEach(t=>(t.h||[]).forEach(h
   const sk=skips.filter(l=>l.time===tm).map(l=>String(l.text).replace(/^✕\s*/,"").replace(/\s*생략.*$/,"")).map(n=>txShort(n));if(sk.length)lines.push(`- 안 함: ${sk.join(", ")}`);
   out.push("",`${tm}${one&&bys[0]?` · ${bys[0]}`:""}`,...lines)});
  return out.join("\n")}
+/* 처치 태블릿: 위에 고정된 머리(이름·탭) 바로 아래에 표 머리줄이 붙도록 높이를 재서 넘김 */
+function tkStickFix(){const t=$("#tk"),h=t&&t.querySelector(".tkhd");if(!t)return;t.style.setProperty("--tkhdH",h?Math.max(0,h.offsetHeight-14)+"px":"0px")}
+{const _tkR=tkRender;tkRender=function(...a){const r=_tkR.apply(this,a);try{tkStickFix()}catch(e){}return r}}addEventListener("resize",()=>{try{tkStickFix()}catch(e){}});
 function tkTyping(){const a=document.activeElement;return !!(a&&a.closest&&a.closest("#tk")&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName))}
 document.addEventListener("focusout",e=>{if(!S.tkDirty||!e.target.closest||!e.target.closest("#tk"))return;setTimeout(()=>{if(!tkTyping()&&S.tkDirty){S.tkDirty=false;tkRender()}},250)});
 /* 팝업(시트)이 열려 있으면 뒤 화면이 같이 스크롤되지 않게 몸통 고정 (아이폰 포함) */
