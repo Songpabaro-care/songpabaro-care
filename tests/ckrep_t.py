@@ -1,7 +1,7 @@
 # 📄 보호자 검진 안내문 · PNG 데이터 내장 · 서버 PC 보관(ckq) · 지난 검진 비교 테스트 (가짜 Firebase)
 import json,re,asyncio,time,random,string,sys
 from playwright.async_api import async_playwright
-DB={};LOG=[];ARCH={'mode':'ok'};REQ=[]
+DB={};LOG=[];ARCH={'mode':'ok'};REQ=[];BADK=[]
 def get(path):
     o=DB
     for k in [x for x in path.split('/') if x]:
@@ -35,6 +35,16 @@ async def handle(route):
             return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":get(path)})+"\n\n")
         return await route.fulfill(status=200,headers={"Content-Type":"application/json"},body=json.dumps(get(path)))
     body=r.post_data
+    def badk(o):
+        if isinstance(o,dict):
+            return any((k!='.sv' and re.search(r'[.$#\[\]/]',k)) or badk(v) for k,v in o.items())
+        if isinstance(o,list): return any(badk(v) for v in o)
+        return False
+    if r.method in ('PUT','PATCH','POST') and body:
+        try: jb=json.loads(body)
+        except Exception: jb=None
+        if r.method=='PATCH' and isinstance(jb,dict): jb={k.replace('/','_'):v for k,v in jb.items()}
+        if badk(jb): BADK.append(path);return await route.fulfill(status=400,json={"error":"Invalid key"})
     mm=re.match(r'/rooms/songpa-baro-care/labreq/(\w+)$',path)
     if mm and r.method=='PUT' and ARCH['mode']=='ok':
         no=mm.group(1);REQ.append(json.loads(body))
@@ -124,5 +134,10 @@ async def main():
         for k in 'AP':
             el=await m2.query_selector('#sec-%s-c1'%k)
             g=await el.evaluate_handle('e=>e.closest(".grp")');await g.as_element().screenshot(path='/tmp/ap_%s.png'%k)
+        await pg.evaluate("(()=>{const p=find('checkup','c1');p.soap.a+=', UTI r/o';p.soap.ax={};p.soap.ax['UTI r/o']='Dx';ckEd(p).hide['f|파행 (1/5) 1.5']=1;save('checkup')})()");await pg.wait_for_timeout(800)
+        await pg.evaluate("ckArcPut(find('checkup','c1'))");await pg.wait_for_timeout(600)
+        print('bad key rejections',BADK);check('no invalid firebase keys sent', not BADK)
+        sv=get('/rooms/songpa-baro-care/checkup_patients') or {};print('saved ax',[x.get('soap',{}).get('ax') for x in (sv.values() if isinstance(sv,dict) else sv) if x])
+        check('Dx toggle kept after key fix', await pg.evaluate("axOf(find('checkup','c1').soap,'UTI r/o')")=='Dx')
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())
