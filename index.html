@@ -699,6 +699,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .lfb{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f0f7ff;border:1px solid #b9d6f2;display:grid;gap:4px}.lfb b small{font-weight:600;color:#667;margin-left:4px}.lfl{font-size:13.5px;line-height:1.45}.lfl.ok{color:#127a4a;font-weight:700}
 .prow label .kol{display:block;font-size:11px;font-weight:600;color:#7a8794;line-height:1.2;margin-top:1px}.limbfig{display:grid;justify-items:center;gap:4px;margin:2px 0 6px}.limbfig svg{max-width:100%;height:auto}
 #chSw{position:fixed;top:8px;left:50%;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:4px;padding:4px;border-radius:99px;background:#101418;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);font-size:13px}#chSw .chn{padding:0 8px;font-weight:800;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}#chSw button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:6px 12px;background:transparent;color:#cfd6dc;cursor:pointer;white-space:nowrap}#chSw button.on{background:#fff;color:#101418}#chSw .chx{padding:6px 9px}
+.aauto{display:grid;gap:6px;margin:6px 0 8px;padding:8px 10px;border-radius:12px;background:#eef8f5;border:1px solid #b7e1d3}.aah{font-weight:800;font-size:13px}.aah small{font-weight:600;color:#667;margin-left:4px}.chip.aac b{margin-left:4px;opacity:.7}
 .fetl{display:flex;gap:10px;flex-wrap:wrap}.fetl div{display:grid;justify-items:center;font-size:11px;color:#667}
 .txsw{display:inline-flex;border:1px solid #cfd6dc;border-radius:99px;overflow:hidden}.txsw button{font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;border:0;background:transparent;color:inherit;cursor:pointer}.txsw button.on{background:#0f766e;color:#fff}
 .txgn{margin:6px 0}.txgw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1059,7 +1060,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 10:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 10:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1650,7 +1651,7 @@ function ingest(n,v,enrich){
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
 var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
-const save=r=>Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync));
+const save=r=>{if(r==="checkup")try{(S.p.checkup||[]).forEach(autoA)}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
 const saveDis=()=>sync("dis");
 /* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
 const noOwner=a=>(a||[]).forEach(p=>{if(p&&"owner" in p)delete p.owner});
@@ -3734,12 +3735,12 @@ function recoverSectionHtml(roomKey,patientId){
 function card(p){const r=S.room;let body="";
  if(r==="care"){body=careBody(p);
  }else if(r==="checkup"){
-  const s=p.soap||{s:"",o:"",a:"",p:""};
+  try{autoA(p)}catch(e){}const s=p.soap||{s:"",o:"",a:"",p:""};
   body=soapNav(p)+eduBox(p)+ckLastHtml(p)+["S","O","A","P"].map(k=>{
    const lk=k.toLowerCase();
    if(k==="O")return oBlock(p,s);
    const sxA=sexOf(p),chip=o=>o[0]==="@"?stChip(p,o.slice(1)):(k==="A"&&((/\(cat\)|FORL/.test(o)&&p.species==="dog")||(/^Mammary/.test(o)&&sxA.sx==="M")))?"":`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`;
-   if(k!=="S"&&SGRPS[k])return `<div class="grp">${soapH(p,k)}${k==="A"?aSugHtml(p):""}<div class="sgrp">${SGRPS[k].map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
+   if(k!=="S"&&SGRPS[k])return `<div class="grp">${soapH(p,k)}${k==="A"?aAutoHtml(p)+aSugHtml(p):""}<div class="sgrp">${SGRPS[k].map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
    <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder="${k==="A"?"평가 직접 입력 (예: Mild azotemia r/o)":"계획 직접 입력 (예: Recheck SDMA in 1 month)"}"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
    if(k==="S")return `<div class="grp">${soapH(p,"S")}<div class="sgrp">${SGRP.map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
    <div class="row"><input class="in" id="soap-s-${p.id}" data-soap="s" data-id="${p.id}" value="${esc(s.s||"")}" placeholder="보호자 말 그대로 적기 (예: 3일 전부터 밥을 반만 먹어요)"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="s" aria-label="S 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="s">비우기</button></div></div>`;
@@ -4249,7 +4250,7 @@ function labFind(p){const pe=p.pe||{},cat=p.species==="cat",n=k=>{const v=parseF
 function labFindTxt(p){const f=labFind(p);if(!f.got.length)return [];if(!f.L.length)return [`Lab: NRF (${f.got.map(k=>k.toUpperCase()).join("·")} 참고 범위 내)`];return f.L.map(x=>"Lab: "+x)}
 function labFindBox(p){const f=labFind(p);if(!f.got.length)return `<div class="meta" style="margin:6px 0">수치를 넣거나 LIS 결과가 들어오면 랩 소견이 자동으로 나와요</div>`;
  return `<div class="lfb"><b>🧪 랩 소견 <small>자동 · 차트 O)에 같이 들어가요</small></b>${f.gl!=null?`<div class="meta">GLOB ${f.gl} · A/G ${f.ag}</div>`:""}${f.L.length?f.L.map(x=>`<div class="lfl">• ${esc(x)}</div>`).join(""):`<div class="lfl ok">NRF · 입력한 ${f.got.length}개 항목 참고 범위 내</div>`}<div class="meta">최종 판단은 수의사 · 참고 범위는 병원 기준</div></div>`}
-function aSug(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if(!out.some(x=>x[0]===v))out.push([v,why])},num=k=>{const v=parseFloat(pe[k]);return isNaN(v)?null:v},has=(k,re)=>re.test(String(pe[k]||"")),both=k=>[pe[k+"_a"],pe[k+"_b"]].join(" ");
+function aSugAll(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if(!out.some(x=>x[0]===v))out.push([v,why])},num=k=>{const v=parseFloat(pe[k]);return isNaN(v)?null:v},has=(k,re)=>re.test(String(pe[k]||"")),both=k=>[pe[k+"_a"],pe[k+"_b"]].join(" ");
  const mg=(String(pe.mur||"").match(/Grade (I{1,3}|IV|V|VI)\//)||[])[1],mn={I:1,II:2,III:3,IV:4,V:5,VI:6}[mg]||0,vhs=num("vhs"),vlas=num("vlas");
  if(mn&&!cat){if(mn>=3&&((vhs&&vhs>10.5)||(vlas&&vlas>=2.5)))add("MMVD ACVIM stage B2",`심잡음 ${mg}/VI · VHS ${vhs||"-"}`);else add(vhs||vlas?"MMVD ACVIM stage B1":"Suspected degenerative mitral valve disease (MMVD)",`심잡음 ${mg}/VI`)}
  if(mn&&cat)add("HCM r/o (cat)",`심잡음 ${mg}/VI`);
@@ -4281,7 +4282,17 @@ function aSug(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if
  if(has("xsp",/mass/)||has("spl",/nodule|mass/))add("Splenic mass r/o","비장 영상");
  if(has("xlp",/bronchial/))add("Chronic bronchitis r/o","기관지 패턴");
  if(has("abd",/pain/)&&has("panc",/hypo|hyperechoic surrounding/))add("Pancreatitis r/o","복통 · 췌장 초음파");
- const a=soapList((p.soap||{}).a);return out.filter(([v])=>v&&!a.includes(v))}
+ return out.filter(([v])=>v)}
+function aSug(p){const a=soapList((p.soap||{}).a);return aSugAll(p).filter(([v])=>!a.includes(v))}
+/* 🤖 기록 = 진단인 것만 평가(A)에 자동으로 넣기 · 해석이 필요한 건 제안만 · 뺀 건 이 검진에서 다시 안 넣음 · 근거가 사라지면 자동 항목도 빠짐 */
+const AUTOA=/^(Periodontal disease Grade|Tooth resorption \(FORL\)$|Fractured tooth$|Retained deciduous teeth$|MPL Grade|Tracheal collapse Grade|Cataract$|Crystalluria$|Urolithiasis$|Obesity \/ Weight management indicated$|Underweight$)/;
+function autoA(p){if(!p||!p.pe)return false;p.soap=p.soap||{s:"",o:"",a:"",p:""};const s=p.soap;let A=soapList(s.a);const auto=Array.isArray(s.aAuto)?s.aAuto:[],no=new Set(Array.isArray(s.aNo)?s.aNo:[]);
+ auto.filter(v=>!A.includes(v)).forEach(v=>no.add(v));let cur=auto.filter(v=>A.includes(v));
+ const want=aSugAll(p).map(x=>x[0]).filter(v=>AUTOA.test(v)&&!no.has(v));
+ cur.filter(v=>!want.includes(v)).forEach(v=>{A=A.filter(x=>x!==v)});cur=cur.filter(v=>want.includes(v));
+ want.forEach(v=>{if(!A.includes(v)){A.push(v);cur.push(v)}});
+ const na=A.join(", "),ch=na!==(s.a||"")||JSON.stringify(cur)!==JSON.stringify(auto)||no.size!==(Array.isArray(s.aNo)?s.aNo.length:0);if(ch){s.a=na;s.aAuto=cur;s.aNo=[...no]}return ch}
+function aAutoHtml(p){const L=((p.soap||{}).aAuto)||[];if(!L.length)return"";return `<div class="aauto"><span class="aah">🤖 자동 평가 <small>기록 그대로라 자동으로 넣었어요 · 누르면 빠져요</small></span><div class="chips">${L.map(v=>`<button type="button" class="chip sel aac" data-act="aano" data-id="${p.id}" data-v="${esc(v)}">${esc(v)} <b>✕</b></button>`).join("")}</div></div>`}
 function aSugHtml(p){if(isEdu()&&p.model&&!p.sub)return"";const L=aSug(p);if(!L.length)return"";return `<div class="asug"><div class="ah">💡 소견으로 본 평가 제안 <span>눌러야 들어가요 · 최종 판단은 수의사</span></div><div class="chips">${L.map(([v,w])=>`<button class="chip sug" data-act="asug" data-id="${p.id}" data-v="${esc(v)}">＋ ${esc(v)}<small>${esc(w)}</small></button>`).join("")}</div></div>`}
 const EXAM_TABS=["PE","Eye","Ear","Dent","Ortho","Abd/UG","Neuro","Skin/LN"];
 const peRow=k=>{for(const c of OSC){const r=c.r.find(r=>r.k===k);if(r)return [c,r]}return []};
@@ -4898,7 +4909,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/choices.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:L,by:qMe(),at:Date.now()})});if(!r.ok)throw 0;ST.choices={v:{list:L},got:true};C.e=L[i];C.edit=false;C.c={};chRender();toast("항목을 저장했어요 · 모든 기기에 반영")}catch(e){toast("저장하지 못했어요")}},
  peall:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};let n=0;OSC.filter(c=>EXAM_TABS.includes(c.t)).forEach(c=>c.r.forEach(r=>{const z=(c.z||{})[r.k];if(z===undefined||rowHid(p,r))return;(r.lr?[r.k+"_a",r.k+"_b"]:[r.k]).forEach(q=>{if(!p.pe[q]){p.pe[q]=z;n++}})}));render();save("checkup");toast(n?`신체검사 빈칸 ${n}개를 NRF로 채웠어요 · 이상한 곳만 고치세요`:"이미 다 채워져 있어요")},
  cksx:()=>{const p=find("checkup",id);if(!p)return;if(d.v==="neu")p.neu=!sexOf(p).neu;else p.sx=sexOf(p).sx===d.v?"":d.v;render();save("checkup")},
- asug:()=>{const p=find("checkup",id);if(!p)return;const v=d.v,k=stOf(v);if(k){S.wp={st:1,id,key:k};stSel(v)}else toggleSoapChip(id,"A",v)},
+ aano:()=>{const p=find("checkup",id);if(!p||!p.soap)return;const s=p.soap,v=d.v;s.a=soapList(s.a).filter(x=>x!==v).join(", ");s.aAuto=(s.aAuto||[]).filter(x=>x!==v);s.aNo=[...new Set([...(s.aNo||[]),v])];render();save("checkup");toast("자동 평가에서 뺐어요 · 이 검진에서는 다시 안 넣어요")},asug:()=>{const p=find("checkup",id);if(!p)return;const v=d.v,k=stOf(v);if(k){S.wp={st:1,id,key:k};stSel(v)}else toggleSoapChip(id,"A",v)},
  tkmon:()=>tkOpen(id,"mon"),lpsel:()=>lpApply(d.v),
  sxpick:()=>{const p=find(S.room,id)||find("care",id);if(!p)return;const g=sexOf(p),cur=g.sx?(g.sx+(g.neu?"N":"")):"",L=[["M","♂ 수컷"],["MN","♂ 수컷 · 중성화"],["F","♀ 암컷"],["FN","♀ 암컷 · 중성화"]];const m=peSheet();S.wp={sx:1,id,room:S.room};
   $("#wpS").innerHTML=`<div class="row"><b style="flex:1;font-size:17px">${esc(p.name)} 성별</b></div><div class="pml">${L.map(([v,l])=>`<button type="button" class="pmi one${cur===v?" on":""}" data-act="sxset" data-v="${v}"><span class="ck">${cur===v?"●":""}</span><span>${l}</span></button>`).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="sxset" data-v="">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div>`;m.classList.add("open")},
