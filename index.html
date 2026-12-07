@@ -696,6 +696,8 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .ivsh{display:grid;gap:10px}.ivp{display:grid;gap:6px;padding:10px;border-radius:12px;border:1px solid var(--line)}.ivr{display:grid;gap:4px}.ivr>span{font-size:13.5px;font-weight:700}.ivbk{display:flex;gap:8px;align-items:center;font-size:13.5px}.ivbk input{width:20px;height:20px}
 .txg td.kd .ivb{all:unset;cursor:pointer;display:grid;justify-items:center;line-height:1}.txg td.kd .ivb small{font-size:9px;color:#889}
 .vgsh{display:grid;gap:10px;max-width:760px}.vgimg{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+.lfb{margin:8px 0;padding:10px 12px;border-radius:12px;background:#f0f7ff;border:1px solid #b9d6f2;display:grid;gap:4px}.lfb b small{font-weight:600;color:#667;margin-left:4px}.lfl{font-size:13.5px;line-height:1.45}.lfl.ok{color:#127a4a;font-weight:700}
+.prow label .kol{display:block;font-size:11px;font-weight:600;color:#7a8794;line-height:1.2;margin-top:1px}.limbfig{display:grid;justify-items:center;gap:4px;margin:2px 0 6px}.limbfig svg{max-width:100%;height:auto}
 .fetl{display:flex;gap:10px;flex-wrap:wrap}.fetl div{display:grid;justify-items:center;font-size:11px;color:#667}
 .txsw{display:inline-flex;border:1px solid #cfd6dc;border-radius:99px;overflow:hidden}.txsw button{font:inherit;font-size:12.5px;font-weight:700;padding:4px 12px;border:0;background:transparent;color:inherit;cursor:pointer}.txsw button.on{background:#0f766e;color:#fff}
 .txgn{margin:6px 0}.txgw{overflow-x:auto;-webkit-overflow-scrolling:touch}
@@ -1056,7 +1058,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 09:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 10:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1338,6 +1340,40 @@ async function mjLoad(){const box=Q.view==="mj"&&$("#mjScr")&&!$("#mj").classLis
 
 function seed(){return{care:[],checkup:[],lab_fluid:[]}}
 
+/* 🇰🇷 신체검사 영어 항목 밑 작은 한글 (화면용) · 보호자용 그림에도 씀 · 영어 원문은 차트 그대로 */
+const KO_L={"Body weight":"체중","Weight change (vs last visit)":"체중 변화 (지난 방문 대비)","MCS (muscle condition)":"근육 상태","Mentation":"의식·활력","Mucous membrane":"점막 색","Skin turgor":"피부 탄력 (탈수)","CRT":"모세혈관 재충만 시간","BCS":"체형 점수","Body temp °C":"체온","Blood pressure sys":"수축기 혈압","Heart rate":"심박수","Respiratory rate":"호흡수","Heart murmur (grade)":"심잡음 (등급)","Cardiac rhythm / thrill":"심장 리듬 · 진전","Femoral pulse":"대퇴 맥박","Lung sounds":"폐음","Nose / pharynx":"코 · 인두","Thyroid palpation (cat ≥7y)":"갑상선 촉진 (7세 이상 고양이)","Pain score (CSU 0~4)":"통증 점수",
+"Menace":"위협 반응","PLR":"동공 대광 반사","Pupil size & symmetry":"동공 크기·대칭","Dazzle reflex":"눈부심 반사","Palpebral reflex":"눈꺼풀 반사","IOP":"안압","Fluorescent":"형광 염색","Schirmer tear test":"눈물량 검사","Corneal ulcer":"각막 궤양","Corneal erosion":"각막 미란","Corneal perforation":"각막 천공","Conjunctival hyperemia":"결막 충혈","Scleral congestion":"공막 충혈","Cataract":"백내장",
+"Yellow earwax":"노란 귀지","Brown earwax":"갈색 귀지","Erythema":"발적","Edema":"부종","Ear discharge":"귀 분비물","Bleeding":"출혈","Mass":"종괴",
+"Calculus grade":"치석 등급","Gingival grade":"치은염 등급","Oral mass · near tooth #":"구강 종괴 · 치아 번호","Oral mass · size / note":"구강 종괴 · 크기","Tooth fx · tooth #":"치아 파절","Halitosis":"구취","Oral mucosa":"구강 점막","Retained deciduous teeth":"유치 잔존","Missing teeth":"결손 치아","Tooth resorption (FORL) · tooth #":"치아 흡수","Tooth mobility · tooth #":"치아 흔들림","Periodontal pocket / attachment loss · tooth #":"치주낭 · 부착 소실","Gingival recession · tooth #":"잇몸 퇴축","Tooth discoloration · tooth #":"치아 변색","Attrition / abrasion · tooth #":"치아 마모","Extraction recommended · tooth #":"발치 권장",
+"Lameness":"파행 (절뚝임)","Lameness limb":"파행 다리","Patellar luxation (MPL)":"슬개골 내측 탈구","Cranial drawer / tibial thrust":"전방 전위 검사 (십자인대)","Hip extension test (pain)":"고관절 신전 통증","Joint pain / crepitus":"관절 통증 · 마찰음","Radiograph (limb)":"다리 방사선","Musculoskeletal":"근골격 메모",
+"Abdominal palpation":"복부 촉진","Abdominal mass · location / size":"복부 종괴 · 위치·크기","Urinary bladder (palp)":"방광 촉진","Kidneys (palp, cat)":"신장 촉진 (고양이)","Anal sacs":"항문낭","Perineum":"회음부","Mammary glands":"유선","Mammary mass · gland / size":"유선 종괴 · 위치·크기","Testes":"고환","Vulva / prepuce":"외음부 · 포피","Rectal / prostate":"직장 · 전립선",
+"Knuckling":"발등 딛기 반응","Wheelbarrow":"손수레 반응","Hopping":"깡충 반응","Placing (visual)":"시각 착지 반응","Placing (tactile)":"촉각 착지 반응","Extensor postural thrust":"신전 자세 반응","Hemiwalking":"반측 보행",
+"Skin condition":"피부 상태","Alopecia":"탈모","Coat quality":"털 상태","Pruritus":"가려움","Lesion location":"병변 위치","Skin mass / lump":"피부 종괴","LN · Mandibular":"하악 림프절","LN · Prescapular":"견갑전 림프절","LN · Axillary":"겨드랑이 림프절","LN · Inguinal":"서혜 림프절","LN · Popliteal":"오금 림프절",
+"Views":"촬영 방향","Study quality":"촬영 상태","VHS":"척추 심장 크기","VLAS":"좌심방 크기 지표","Cardiac silhouette":"심장 윤곽","Pulmonary vessels":"폐혈관","Trachea":"기관","Tracheal collapse grade":"기관 허탈 등급","Lung pattern":"폐 음영 패턴","Lung pattern location":"폐 병변 위치","Pleural space":"흉막강","Mediastinum / esophagus":"종격 · 식도","Diaphragm / thoracic wall":"횡격막 · 흉벽","Spine / bones":"척추 · 뼈","Thoracic mass / nodule":"흉부 종괴 · 결절",
+"Liver":"간","Spleen":"비장","Stomach / GI":"위 · 장","Kidney":"신장","Urinary bladder":"방광","Prostate / uterus":"전립선 · 자궁","Fetal count / size":"태아 수 · 크기","Peritoneal cavity":"복강","Spine / pelvis":"척추 · 골반","Abdominal mass":"복부 종괴",
+"GB":"담낭","Adrenal gland":"부신","Adrenal width (caudal pole)":"부신 두께 (후극)","Stomach":"위","Intestine":"장","Pancreas":"췌장","Uterus / prostate":"자궁 · 전립선","LN":"림프절","Peritoneal fluid":"복수",
+"CREA":"크레아티닌 (신장)","BUN":"요소질소 (신장)","SDMA":"조기 신장 지표","PHOS (IP)":"인","ALT":"간세포 수치","AST":"간·근육 수치","ALP":"간·담도 수치","GGT":"담도 수치","TBIL":"빌리루빈 (황달)","ALB":"알부민","TP":"총단백","GLU":"혈당","T4":"갑상선 호르몬","SAA":"염증 지표",
+"Gravity":"요비중","Bacteria":"세균","Crystal":"결정",
+"Attitude / activity":"활력·활동","Appetite":"식욕","Vomiting":"구토","Stool consistency":"변 굳기","Stool frequency":"배변 횟수","Weight loss":"체중 감소","Albumin":"알부민","Ascites / peripheral edema":"복수 · 말초 부종","Pruritus ":"가려움"};
+const KO_O={"stable":"변화 없음","gain >5%":"5% 넘게 증가","loss >5%":"5% 넘게 감소","loss >10%":"10% 넘게 감소","NRF":"정상","mild loss":"경도 감소","moderate loss":"중등도 감소","severe loss":"심한 감소","BAR":"밝고 반응 좋음","QAR":"조용하지만 반응 있음","aggressive":"공격적","depressed":"처짐","anxious/fearful":"불안·겁먹음","pink":"분홍 (정상)","pale":"창백","yellowish":"노란빛 (황달)","hyperemic":"충혈","dry / tacky":"마르고 끈적임 (탈수)","cyanotic":"청색증","<1.5sec":"1.5초 이내 (정상)",">1.5sec":"1.5초 넘음",
+"No murmur":"잡음 없음","Grade I/VI":"아주 약함","Grade II/VI":"약함","Grade III/VI":"중간","Grade IV/VI":"강함","Grade V/VI":"매우 강함 · 진전","Grade VI/VI":"청진기 떼도 들림","Heart arrhythmia":"부정맥","Heart thrill":"진전 촉지","strong & synchronous":"강하고 심박과 일치","weak":"약함","bounding":"과하게 강함","pulse deficit":"맥박 결손",
+"Clear":"깨끗함","Harsh":"거친 소리","Crackles":"수포음","Wheezes":"천명음","Decreased / muffled":"감소·먹먹함","Referred upper airway sound":"상부 기도음 전달","nasal discharge":"콧물","sneezing":"재채기","stertor":"코골이 소리","stridor":"협착음","cough on tracheal palpation":"기관 누르면 기침","not palpable":"만져지지 않음","palpable LT":"왼쪽 촉지","palpable RT":"오른쪽 촉지","palpable both":"양쪽 촉지",
+"anisocoria":"동공 크기 다름","miosis":"축동","mydriasis":"산동","mild":"경도","moderate":"중등도","severe":"심함","incipient":"초기","immature":"미성숙","mature":"성숙","hypermature":"과성숙","none":"없음","gingival recession":"잇몸 퇴축","stomatitis":"구내염","ulcer":"궤양",
+"pain":"통증","crepitus":"마찰음","effusion":"관절액 증가","↓ROM":"움직임 범위 감소","arthritis":"관절염","MPL":"슬개골 탈구","hip luxation":"고관절 탈구","hip subluxation":"고관절 아탈구",
+"tense / guarding":"긴장·방어","pain · cranial":"앞쪽 통증","pain · mid":"가운데 통증","pain · caudal":"뒤쪽 통증","organomegaly":"장기 비대","mass":"종괴","fluid wave":"복수 파동","empty":"비어 있음","small":"작음","large / turgid":"크고 팽팽함","painful":"통증","enlarged":"커짐","irregular":"불규칙","asymmetric":"비대칭","full":"차 있음","impacted":"막힘","abscess / ruptured":"농양·파열","perineal hernia":"회음 탈장","perianal mass":"항문 주위 종괴","dermatitis":"피부염","nodule / mass":"결절·종괴","discharge":"분비물","inflammation":"염증","neutered":"중성화","cryptorchid LT":"왼쪽 잠복고환","cryptorchid RT":"오른쪽 잠복고환","asymmetry / mass":"비대칭·종괴","recessed vulva":"함몰 외음부","swelling":"부기","not performed":"검사 안 함","prostatomegaly":"전립선 비대",
+"dry":"건조","greasy":"기름짐","scaly / dandruff":"각질·비듬","erythema":"발적","papule":"구진","pustule":"농포","crust":"딱지","excoriation":"긁힌 상처","hyperpigmentation":"색소 침착","lichenification":"태선화 (피부 두꺼워짐)","comedone":"면포","malodor":"악취","ectoparasite":"외부 기생충","focal":"한 곳","multifocal":"여러 곳","symmetric":"대칭","diffuse":"전반적","dull":"윤기 없음","matted":"엉킴","oily":"기름짐",
+"RL":"오른쪽 측면","LL":"왼쪽 측면","VD":"배쪽-등쪽","DV":"등쪽-배쪽","adequate":"양호","rotated":"회전됨","expiratory phase":"날숨 때 촬영","under/over-exposed":"노출 부족·과다","LA enlargement":"좌심방 확대","LV enlargement":"좌심실 확대","RA/RV enlargement":"우심 확대","generalized cardiomegaly":"전반적 심장 비대","microcardia":"작은 심장","enlarged arteries":"동맥 확장","enlarged veins":"정맥 확장","both enlarged":"둘 다 확장","small (hypovolemia)":"가늘어짐 (혈량 감소)","dorsal elevation":"등쪽 들림","deviation":"휘어짐","narrowing / hypoplasia":"좁아짐·형성 부전","None":"없음","Grade 1":"1등급","Grade 2":"2등급","Grade 3":"3등급","Grade 4":"4등급",
+"bronchial":"기관지 패턴","interstitial":"간질 패턴","bronchointerstitial":"기관지·간질 패턴","alveolar":"폐포 패턴","nodular":"결절","vascular":"혈관 패턴","pulmonary edema":"폐부종","pleural effusion":"흉수","pneumothorax":"기흉","pleural fissure lines":"흉막 열선","widened":"넓어짐","cranial mediastinal mass":"전종격 종괴","megaesophagus":"거대식도","pneumomediastinum":"종격 기종","diaphragmatic hernia r/o":"횡격막 탈장 의심","rib fracture":"갈비뼈 골절","subcutaneous emphysema":"피하 기종","spondylosis deformans":"척추 변형성 골증","narrowed disc space (IVDD r/o)":"디스크 간격 좁아짐 (디스크 의심)","hemivertebrae":"반척추","bone lysis / mass":"뼈 용해·종괴",
+"hepatomegaly":"간 비대","microhepatia":"작은 간","mineralization":"석회화","splenomegaly":"비장 비대","mass effect":"종괴 효과","gas distension":"가스 팽창","fluid-filled":"액체 저류","foreign body r/o":"이물 의심","obstructive pattern r/o":"폐색 의심","plication / gravel sign":"주름·자갈 징후","GDV r/o":"위확장염전 의심","fecal retention / constipation":"변 정체·변비","nephrolith":"신장 결석","distended":"팽창","cystolith":"방광 결석","urethral calculi":"요도 결석","not visualized":"보이지 않음","prostatic mineralization":"전립선 석회화","uterine enlargement (pyometra r/o)":"자궁 커짐 (자궁축농증 의심)","fetal skeletons":"태아 골격","loss of serosal detail (ascites r/o)":"장막 윤곽 흐림 (복수 의심)","free gas (pneumoperitoneum)":"복강 내 가스","pelvic fracture":"골반 골절",
+"diffuse hyperechoic":"전반적 고에코","diffuse hypoechoic":"전반적 저에코","heterogeneous":"불균질","nodule(s)":"결절","vascular anomaly r/o":"혈관 기형 의심","sludge (mobile)":"슬러지 (움직임)","sludge (immobile)":"슬러지 (고정)","mucocele r/o":"담낭 점액류 의심","wall thickening":"벽 두꺼워짐","cholelith":"담석","CMD decreased":"피질·수질 구분 감소","hyperechoic cortex":"피질 고에코","pyelectasia":"신우 확장","cyst":"낭종","mineralization / nephrolith":"석회화·신장 결석","renomegaly":"신장 비대","irregular shape":"모양 불규칙","loss of layering":"벽 층 구조 소실","corrugation":"주름","plication / FB r/o":"주름·이물 의심","hypomotility":"운동성 감소","hypoechoic":"저에코","hyperechoic surrounding fat":"주변 지방 고에코","cyst / pseudocyst":"낭종·가성낭종","sediment":"침전물","urolith":"결석","mass / polyp":"종괴·용종","not visualized (spayed)":"보이지 않음 (중성화)","fluid-filled (pyometra r/o)":"액체 저류 (자궁축농증 의심)","medial iliac enlarged":"내측 장골 림프절 커짐","jejunal enlarged":"공장 림프절 커짐","hepatic enlarged":"간 림프절 커짐","large":"큼",
+"No":"없음","Yes":"있음","Struvite":"스트루바이트","Ca oxalate dihydrate":"칼슘 옥살레이트 (이수화물)","Ca oxalate monohydrate":"칼슘 옥살레이트 (일수화물)","Ammonium biurate / Urate":"요산암모늄","Cystine":"시스틴","Ca phosphate":"인산칼슘","Bilirubin":"빌리루빈","Amorphous":"무정형",
+"0/5":"정상 보행","1/5":"거의 티 안 남 · 간헐적","2/5":"약간 절음 · 체중은 실음","3/5":"걸을 때 확연히 절음","4/5":"발끝만 닿음 · 체중 거의 안 실음","5/5":"다리를 들고 다님 · 체중 안 실음",
+"G1":"손으로 밀면 빠지지만 놓으면 바로 제자리","G2":"저절로 빠졌다 들어감 · 손으로 넣을 수 있음","G3":"대부분 빠져 있음 · 넣어도 다시 빠짐","G4":"항상 빠져 있음 · 손으로도 안 들어감",
+"+":"있음 · 양성","-":"없음 · 음성","LF":"왼쪽 앞다리","RF":"오른쪽 앞다리","LH":"왼쪽 뒷다리","RH":"오른쪽 뒷다리"};
+const koL=l=>KO_L[l]||KO_L[String(l).trim()]||"",koO=o=>KO_O[o]||"";
+const LABR={crea:[0.4,1.4,0.8,1.8],bun:[9.2,29.2,17.6,32.8],sdma:[0,14,0,14],phos:[1.9,5.0,2.6,6.0],alt:[17,78,22,84],ast:[17,44,18,51],alp:[47,254,38,165],ggt:[5,14,1,10],tbil:[0.1,0.5,0.1,0.4],alb:[2.6,4.0,2.3,3.5],tp:[5.0,7.2,5.7,7.8],glob:[1.6,3.7,2.7,5.2],glu:[75,128,71,148],t4:[1.3,2.9,0.6,3.7]};
+const labRg=(k,cat)=>{const r=LABR[k];return r?(cat?[r[2],r[3]]:[r[0],r[1]]):null};
+const labHint=k=>p=>{const c=p.species==="cat",r=labRg(k,c);return r?`${c?"cat":"dog"} ${r[0]}~${r[1]}`:""};
 const op=(k,l,o,m)=>({k,l,o,m}),nm=(k,l,n)=>({k,l,n}),tx=(k,l,ph,dl)=>({k,l,ph,dl}),lr=(k,l,o,n,s)=>({k,l,lr:1,o,n,s});
 const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["0","1","2"];
 const OSC=[
@@ -1361,7 +1397,7 @@ op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 op("hal","Halitosis",["none","mild","severe"]),
 op("oral","Oral mucosa",["NRF","gingival recession","stomatitis","ulcer","pale"],1),
 tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth","e.g. 105, 205"),{...tx("forl","Tooth resorption (FORL) · tooth #","e.g. 307, 407"),sp:"cat"},tx("tmob","Tooth mobility · tooth #","차트에서 선택"),tx("ppk","Periodontal pocket / attachment loss · tooth #","차트에서 선택"),tx("grec","Gingival recession · tooth #","차트에서 선택"),tx("tdis","Tooth discoloration · tooth #","차트에서 선택"),tx("twear","Attrition / abrasion · tooth #","차트에서 선택"),tx("text","Extraction recommended · tooth #","차트에서 선택")],z:{hal:"none",oral:"NRF"},x:["Tooth discoloration","Tooth mobility / Periodontal pocket"]},
-{t:"Ortho",n:"Ortho",s:["LT","RT"],h:"lameness 0 none ~ 5 non-weight bearing",r:[op("lame","Lameness",["0/5","1/5","2/5","3/5","4/5","5/5"]),tx("lameloc","Lameness limb","e.g. RH, LF"),lr("mpl","Patellar luxation (MPL)",["-","G1","G2","G3","G4"]),lr("ccl","Cranial drawer / tibial thrust",["-","+"]),lr("hipext","Hip extension test (pain)",["-","+"]),lr("jnt","Joint pain / crepitus",["-","pain","crepitus","effusion","↓ROM"]),op("xl","Radiograph (limb)",["arthritis","MPL","hip luxation","hip subluxation"],1),tx("msk","Musculoskeletal","")],z:{lame:"0/5",mpl:"-",ccl:"-",hipext:"-",jnt:"-"}},
+{t:"Ortho",n:"Ortho",s:["LT","RT"],h:"lameness 0 none ~ 5 non-weight bearing",r:[op("lame","Lameness",["0/5","1/5","2/5","3/5","4/5","5/5"]),op("lameloc","Lameness limb",["LF","RF","LH","RH"],1),lr("mpl","Patellar luxation (MPL)",["-","G1","G2","G3","G4"]),{...lr("ccl","Cranial drawer / tibial thrust",["-","+"]),d:{"+":"양성 · 전방 십자인대 손상 의심"}},lr("hipext","Hip extension test (pain)",["-","+"]),lr("jnt","Joint pain / crepitus",["-","pain","crepitus","effusion","↓ROM"]),op("xl","Radiograph (limb)",["arthritis","MPL","hip luxation","hip subluxation"],1),tx("msk","Musculoskeletal","")],z:{lame:"0/5",mpl:"-",ccl:"-",hipext:"-",jnt:"-"}},
 {t:"Abd/UG",n:"Abdomen · Urogenital",h:"복부 촉진 · 비뇨생식 · 항문",r:[
  {...op("abd","Abdominal palpation",["NRF","tense / guarding","pain · cranial","pain · mid","pain · caudal","organomegaly","mass","fluid wave"],1),d:{"NRF":"부드럽고 통증 없음","tense / guarding":"긴장·방어","organomegaly":"장기 비대 촉지","mass":"종괴 촉지 · 위치 기록","fluid wave":"파동 · 복수 의심"}},
  tx("abdm","Abdominal mass · location / size",""),
@@ -1433,10 +1469,11 @@ tx("rdec","Retained deciduous teeth","e.g. 504, 604"),tx("miss","Missing teeth",
  op("pfl","Peritoneal fluid",["none","small","moderate","large"]),
  {...tx("usc","추가 의견 · Comment","판독 의견, 비교, 권장 검사 (예: FNA 권장)"),ta:1}],
  z:{liver:"NRF",gb:"NRF",spl:"NRF",kid:"NRF",adr:"NRF",stom:"NRF",int:"NRF",panc:"NRF",ub:"NRF",usln:"NRF",pfl:"none"}},
-{t:"Lab",n:"Lab (key values)",h:"주요 혈액 수치만 · 평가 제안에 쓰여요",r:[
- nm("crea","CREA",p=>p.species==="cat"?"cat 0.8~1.8":"dog 0.4~1.4"),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("bun","BUN",p=>p.species==="cat"?"cat 17.6~32.8":"dog 9.2~29.2"),
- nm("alt","ALT",p=>p.species==="cat"?"cat 22~84":"dog 17~78"),nm("alp","ALP",p=>p.species==="cat"?"cat 38~165":"dog 47~254"),
- nm("glu","GLU",p=>p.species==="cat"?"cat 71~148":"dog 75~128"),nm("t4","T4",p=>p.species==="cat"?"cat 0.6~3.7":"dog 1.3~2.9"),nm("saa","SAA","fSAA µg/mL · 고양이 염증")]},
+{t:"Lab",n:"Lab (key values)",h:"신장 4종 · 간 5종 · ALB·TP → 랩 소견 자동 · LIS 결과가 오면 채워져요",r:[
+ nm("crea","CREA",labHint("crea")),nm("bun","BUN",labHint("bun")),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("phos","PHOS (IP)",labHint("phos")),
+ nm("alt","ALT",labHint("alt")),nm("ast","AST",labHint("ast")),nm("alp","ALP",labHint("alp")),nm("ggt","GGT",labHint("ggt")),nm("tbil","TBIL",labHint("tbil")),
+ nm("alb","ALB",labHint("alb")),nm("tp","TP",labHint("tp")),
+ nm("glu","GLU",labHint("glu")),nm("t4","T4",labHint("t4")),nm("saa","SAA","fSAA µg/mL · 고양이 염증")]},
 {t:"Urinalysis",n:"Urinalysis",r:[nm("sg","Gravity","1.025~1.045"),op("bact","Bacteria",["No","Yes"]),{...op("crys","Crystal",["None","Struvite","Ca oxalate dihydrate","Ca oxalate monohydrate","Ammonium biurate / Urate","Cystine","Ca phosphate","Bilirubin","Amorphous"],1),d:{"None":"결정 없음","Struvite":"관 모양(관뚜껑형) · 알칼리뇨 · 세균 감염 연관","Ca oxalate dihydrate":"봉투(envelope) 모양 · 산성뇨","Ca oxalate monohydrate":"아령·타원형 · 산성뇨 · 에틸렌글리콜 중독 시 주의","Ammonium biurate / Urate":"갈색 구형·가시(thorn apple) · 간문맥션트·달마시안","Cystine":"육각형 판상 · 산성뇨 · 선천성 요세관 이상","Ca phosphate":"판상·프리즘형 · 알칼리~중성뇨","Bilirubin":"황갈색 바늘·과립 · 고양이는 비정상, 개는 농축뇨에서 가능","Amorphous":"무정형 입자 · pH 따라 urate·phosphate 구분"}}],z:{bact:"No"}},
 /* 강아지 만성 장질환 활성도 (CCECAI, Allenspach 2007) · 기본값 없음 → 고른 항목만 차트에 들어감 */
 {t:"CCECAI",n:"CCECAI",sp:"dog",h:"강아지 만성 장질환 활성도 · 고른 항목만 차트에 들어가요 · 합계 자동",r:[
@@ -3560,7 +3597,7 @@ function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",
  else if(!p)body=`<div class="meta ckempty">② 환축을 고르면 고른 서식으로 소견을 클릭해서 적을 수 있어요</div>`;
  else{const C=cats.map(t=>OSC.find(c=>c.t===t)).filter(c=>c&&!(c.sp&&p.species&&p.species!==c.sp));
   body=C.map(c=>`<div class="ckcat"><div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(c.n||c.t)}${c.h?` · ${esc(c.h)}`:""}</span><span style="display:flex;gap:6px">${c.z?`<button class="btn-xs" data-act="penorm" data-id="${p.id}" data-c="${esc(c.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${p.id}" data-c="${esc(c.t)}">비우기</button></span></div>
-   ${c.t==="Dent"?dentChart(p):""}${c.t==="CCECAI"?ccBox(p):""}${c.r.map(r=>oRow(p,r,c)).join("")}</div>`).join("")+
+   ${c.t==="Dent"?dentChart(p):""}${c.t==="CCECAI"?ccBox(p):""}${c.r.map(r=>oRow(p,r,c)).join("")}${c.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}</div>`).join("")+
    `<div class="otitle">차트에 들어갈 소견 미리보기</div><div class="pre" id="ckpv" style="font-size:12px">${esc(ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다")}</div>
    <div class="row" style="margin-top:8px"><button class="btn" data-act="ckcopy">📋 소견 복사</button><span class="meta">${isCareP(p.id)?"이 환축 카드에 저장돼요 · 다시 열면 이어서 고칠 수 있어요":"검진 차트와 같은 칸에 저장돼요"}</span></div>`}
  return `<div class="card ckpanel"><div class="ckph"><b>🩺 클릭 차트</b><span class="meta">검진 서식을 골라 외래·입원 환축 차트에도 써요</span></div>
@@ -4055,7 +4092,7 @@ function txf(n,sp,bw,cur,tgt,prod){
 
 /* ---- 건강검진 O: 차트 서식형 입력 ---- */
 const ALLO=Object.values(SOAP.O).flat();
-const OLBL={xtn:"Comment",xan:"Comment",usc:"Comment",bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm",crea:"mg/dL",sdma:"µg/dL",bun:"mg/dL",alt:"U/L",alp:"U/L",glu:"mg/dL",t4:"µg/dL"};
+const OLBL={xtn:"Comment",xan:"Comment",usc:"Comment",bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm",crea:"mg/dL",sdma:"µg/dL",bun:"mg/dL",phos:"mg/dL",alt:"U/L",ast:"U/L",alp:"U/L",ggt:"U/L",tbil:"mg/dL",alb:"g/dL",tp:"g/dL",glu:"mg/dL",t4:"µg/dL"};
 function splitItems(txt,list){const L=[...list].sort((x,y)=>y.length-x.length);let t=String(txt||"");L.forEach((k,i)=>{t=t.split(k).join(`\u0001${i}\u0001`)});
  return t.split(/,\s*/).map(x=>x.replace(/\u0001(\d+)\u0001/g,(m,i)=>L[i]).trim()).filter(Boolean)}
 /* 종괴·결절 소견: 위치·크기를 붙여서 차트에 (안 적었으면 빈칸 서식으로 남겨 인투벳에서 채우기 쉽게) */
@@ -4069,6 +4106,7 @@ function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
   else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}`)});
+ if(c.t==="Lab"&&ln.length)labFindTxt(p).forEach(x=>ln.push(`- ${x.replace(/^Lab: /,"소견: ")}`));
  if(c.t==="CCECAI"&&ln.length){const q=ccScore(p);ln.push(`- Total: ${q.t}/27 → ${q.g}${q.n<9?` (${q.n}/9 items scored)`:""}`)}
  if((extra||[]).length){ln.push("- Findings:");extra.forEach(x=>ln.push(`   · ${x}`))}
  return ln.length?`[${c.n}]\n${ln.join("\n")}`:""}
@@ -4078,13 +4116,13 @@ function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=
  return bl.join("\n\n")}
 function soapChart(p){const s=p.soap||{},sec=(h,a)=>`${h}\n${a.length?a.map(x=>`- ${x}`).join("\n"):"-"}`;
  return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)})]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${sec("A)",splitItems(s.a,SOAP.A))}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
-function updPv(p){const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다";const c=$("#ckpv");if(c&&S.ckPid===p.id)c.textContent=ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다"}
+function updPv(p){document.querySelectorAll("#lfbx").forEach(b=>{b.innerHTML=labFindBox(p)});const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다";const c=$("#ckpv");if(c&&S.ckPid===p.id)c.textContent=ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다"}
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
 const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
 function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>!nrfEq(x,z))}
 function oRow(p,r,c){if(rowHid(p,r))return"";return (r.hd?`<div class="phd">${esc(r.hd)}</div>`:"")+oRow0(p,r,c)+mRow(p,r,c)}
 function mRow(p,r,c){if(!r.o)return"";const pe=p.pe||{},sd=r.s||c.s||["",""];return (r.lr?[[r.k+"_a",sd[0]],[r.k+"_b",sd[1]]]:[[r.k,""]]).filter(([q])=>MASSRE.test(String(pe[q]||""))).map(([q,side])=>`<button type="button" class="mdet${pe[q+"_m"]?"":" need"}" data-act="mopen" data-id="${p.id}" data-q="${q}" data-k="${r.k}">🔹 ${side?esc(side)+" ":""}${pe[q+"_m"]?esc(pe[q+"_m"]):"종괴 위치·크기 적기"} <b>✎</b></button>`).join("")}
-function oRow0(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}`;
+function oRow0(p,r,c){const pe=p.pe||{},id=p.id,k=r.k,ref=typeof r.n==="function"?r.n(p):r.n,lab=`${esc(r.l)}${ref?` <small>(${esc(ref)})</small>`:""}${koL(r.l)?`<span class="kol">${esc(koL(r.l))}</span>`:""}`;
  const pick=(key,side)=>{const v=pe[key]||"";return `<button type="button" class="in wbtn sel${v?"":" empty"}${peAbnV(c,r,v)?" out":""}" data-act="peopen" data-id="${id}" data-q="${key}" data-k="${k}"><span>${esc(v||(side?side:r.m?"선택 (여러 개)":"선택"))}</span><i>▾</i></button>`};
  if(r.o&&!r.lr)return `<div class="prow"><label>${lab}</label>${pick(k,"")}</div>`;
  const numw=key=>PEW[k]&&!r.o&&r.n!==undefined;
@@ -4174,6 +4212,36 @@ function wtChg(p){const L=ckLast(p),w=+(p.pe||{}).wt;if(!L||!+L.wt||!w)return nu
 const wtcOf=pc=>pc<=-10?"loss >10%":pc<=-5?"loss >5%":pc>=5?"gain >5%":"stable";
 function ckLastHtml(p){const L=ckLast(p);if(!L)return"";return `<div class="cklast"><b>📂 지난 검진 ${esc(L.d)}</b>${L.wt?` · 체중 ${esc(L.wt)}kg`:""}${L.a?`<div><span>A</span>${esc(L.a)}</div>`:""}${L.p?`<div><span>P</span>${esc(L.p)}</div>`:""}</div>`}
 /* O → A 제안: 수의사가 눌러야 들어감 */
+/* 🧪 건강검진 Lab: 신장 4종(CREA·BUN·SDMA·PHOS) · 간 5종(ALT·AST·ALP·GGT·TBIL) · ALB·TP(+GLOB 자동) → 랩 소견 자동
+   참고 범위 = 병원 기준(결과지와 같음) [개 하한, 개 상한, 고양이 하한, 고양이 상한] */
+function labFind(p){const pe=p.pe||{},cat=p.species==="cat",n=k=>{const v=parseFloat(pe[k]);return isNaN(v)?null:v},hi=k=>{const v=n(k),r=labRg(k,cat);return v!=null&&r&&v>r[1]},lo=k=>{const v=n(k),r=labRg(k,cat);return v!=null&&r&&v<r[0]},x=k=>{const v=n(k),r=labRg(k,cat);return v!=null&&r?v/r[1]:0},
+ L=[],U=k=>`${k.toUpperCase()} ${pe[k]}`,deg=k=>{const f=x(k);return f>=5?"marked":f>=2?"moderate":"mild"};
+ const got=["crea","bun","sdma","phos","alt","ast","alp","ggt","tbil","alb","tp"].filter(k=>n(k)!=null);if(!got.length)return {L,got};
+ /* 신장 */
+ const cr=n("crea"),sd=n("sdma"),st=(cr!=null&&cr>5)||(sd!=null&&sd>54)?4:(cr!=null&&cr>=2.9)||(sd!=null&&sd>=36)?3:(cr!=null&&cr>=(cat?1.6:1.4))||(sd!=null&&sd>=18)?2:(sd!=null&&sd>=14)?1:0;
+ if(st>=2)L.push(`Azotemia: ${[cr!=null?U("crea"):"",sd!=null?U("sdma"):"",n("bun")!=null?U("bun"):""].filter(Boolean).join(", ")} → CKD IRIS stage ${st} 가능 (1회 측정 · 수화 상태·USG·UPC·혈압과 함께 2~4주 뒤 재평가)`);
+ else if(st===1)L.push(`SDMA ${sd} 경계 상승 (CREA ${cr??"-"} 정상) → 초기 신기능 저하 가능 · USG·UPC 확인, 1~3개월 뒤 재검`);
+ if(hi("bun")&&!(cr!=null&&hi("crea"))&&st<2)L.push(`BUN 단독 상승 (${pe.bun}) → 탈수·고단백 식이·위장관 출혈·스테로이드 고려`);
+ if(lo("bun"))L.push(`BUN 감소 (${pe.bun}) → 간기능 저하·저단백 식이·다뇨 고려`);
+ if(hi("phos"))L.push(`고인혈증 (PHOS ${pe.phos}) → ${st>=2?"CKD 진행과 연관 · 인 제한 식이 고려":"성장기·용혈(검체) 여부 확인, 신장 수치와 함께 추적"}`);
+ /* 간 */
+ const hc=hi("alt"),ha=hi("alp"),hg=hi("ggt"),hb=hi("tbil");
+ if(hc)L.push(`ALT ${deg("alt")} 상승 (${pe.alt}, 상한의 ${x("alt").toFixed(1)}배) → 간세포 손상: 약물·염증·간염·내분비 등 · ${x("alt")>=2?"담즙산·간 초음파 권장":"재검 추적"}`);
+ if(hi("ast")&&!hc)L.push(`AST 단독 상승 (${pe.ast}) → 근육 손상(CK 확인)·용혈 검체 가능`);
+ if(ha&&hg)L.push(`ALP·GGT 함께 상승 → 담즙정체 패턴 · 담낭(슬러지·점액류)·담도 확인`);
+ else if(ha)L.push(cat?`고양이 ALP 상승 (${pe.alp}) → 의미 큼: 간 리피도시스·담관염·갑상선 항진(T4) 확인`:`ALP ${deg("alp")} 상승 (${pe.alp}) → 스테로이드(내인성·외인성)·담즙정체·성장기·골 질환 · 부신 초음파 고려`);
+ else if(hg)L.push(`GGT 상승 (${pe.ggt}) → 담즙정체·담도 질환 가능`);
+ if(hb)L.push(`고빌리루빈혈증 (TBIL ${pe.tbil}) → 용혈(PCV)·간성·간후성(담도 폐쇄) 감별`);
+ /* 단백 */
+ const al=n("alb"),tp=n("tp"),gl=al!=null&&tp!=null?+(tp-al).toFixed(1):null,ag=gl?+(al/gl).toFixed(2):null,gr=labRg("glob",cat);
+ if(lo("alb"))L.push(`저알부민혈증 (ALB ${pe.alb}${al<2?" · 부종·흉복수 위험":""}) → 단백소실성 장병증·신병증(UPC)·간기능 저하·염증 감별`);
+ if(hi("alb")&&hi("tp"))L.push(`ALB·TP 함께 상승 → 탈수 시사 · 수화 후 재평가`);
+ else if(hi("tp")&&gl!=null&&gl>gr[1])L.push(`고글로불린혈증 (GLOB ${gl}) → 만성 염증·감염${cat&&ag!=null&&ag<0.6?` · A/G ${ag} 낮음 (FIP 감별 고려)`:""}`);
+ else if(lo("tp"))L.push(`저단백혈증 (TP ${pe.tp}) → 단백 소실·섭취 부족·간기능 저하 고려`);
+ return {L,got,gl,ag}}
+function labFindTxt(p){const f=labFind(p);if(!f.got.length)return [];if(!f.L.length)return [`Lab: NRF (${f.got.map(k=>k.toUpperCase()).join("·")} 참고 범위 내)`];return f.L.map(x=>"Lab: "+x)}
+function labFindBox(p){const f=labFind(p);if(!f.got.length)return `<div class="meta" style="margin:6px 0">수치를 넣거나 LIS 결과가 들어오면 랩 소견이 자동으로 나와요</div>`;
+ return `<div class="lfb"><b>🧪 랩 소견 <small>자동 · 차트 O)에 같이 들어가요</small></b>${f.gl!=null?`<div class="meta">GLOB ${f.gl} · A/G ${f.ag}</div>`:""}${f.L.length?f.L.map(x=>`<div class="lfl">• ${esc(x)}</div>`).join(""):`<div class="lfl ok">NRF · 입력한 ${f.got.length}개 항목 참고 범위 내</div>`}<div class="meta">최종 판단은 수의사 · 참고 범위는 병원 기준</div></div>`}
 function aSug(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if(!out.some(x=>x[0]===v))out.push([v,why])},num=k=>{const v=parseFloat(pe[k]);return isNaN(v)?null:v},has=(k,re)=>re.test(String(pe[k]||"")),both=k=>[pe[k+"_a"],pe[k+"_b"]].join(" ");
  const mg=(String(pe.mur||"").match(/Grade (I{1,3}|IV|V|VI)\//)||[])[1],mn={I:1,II:2,III:3,IV:4,V:5,VI:6}[mg]||0,vhs=num("vhs"),vlas=num("vlas");
  if(mn&&!cat){if(mn>=3&&((vhs&&vhs>10.5)||(vlas&&vlas>=2.5)))add("MMVD ACVIM stage B2",`심잡음 ${mg}/VI · VHS ${vhs||"-"}`);else add(vhs||vlas?"MMVD ACVIM stage B1":"Suspected degenerative mitral valve disease (MMVD)",`심잡음 ${mg}/VI`)}
@@ -4217,11 +4285,15 @@ function peWh(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return
  $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${q.endsWith("_a")||q.endsWith("_b")?` · ${esc((r.s||c.s||["",""])[q.endsWith("_a")?0:1])}`:""}${ref?`<small class="meta" style="display:block;font-weight:500">기준 ${esc(ref)}</small>`:""}</b><b id="wpVal" style="font-size:22px;color:#0f766e">${whFmt("pe_"+k,cur)}</b></div>${whHtml("pe_"+k,cur,"card")}
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div><div class="meta">위아래로 밀어서 맞추고, 숫자를 누르면 그 값으로 가요</div>`;m.classList.add("open");whBind($("#wpS"))}
 function peOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},cur=pe[q]||"",side=q.endsWith("_a")?(r.s||c.s)[0]:q.endsWith("_b")?(r.s||c.s)[1]:"";const m=peSheet(),z=(c.z||{})[k];
- const head=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${side?" · "+esc(side):""}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${r.m?"":esc(cur)}</b></div>`;
+ const head=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${side?" · "+esc(side):""}${koL(r.l)?`<small style="display:block;font-size:12px;color:#667;font-weight:600">${esc(koL(r.l))}</small>`:""}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${r.m?"":esc(cur)}</b></div>`;
  if(r.m){S.wp={pe:1,multi:1,id,q,k,sel:soapList(cur),z};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${peMl()}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="pemok">확인</button></div><div class="meta">여러 개 고를 수 있어요${z!==undefined?` · ${esc(z)}를 고르면 나머지는 빠져요`:""}</div>`}
- else{S.wp={pe:1,list:1,id,q,k,v:cur};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${r.o.map(String).map(o=>{const on=o===cur,d=r.d&&r.d[o]||(o===z?"정상":"");return `<button type="button" class="pmi one${on?" on":""}" data-act="pesel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`}
+ else{S.wp={pe:1,list:1,id,q,k,v:cur};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${r.o.map(String).map(o=>{const on=o===cur,d=r.d&&r.d[o]||(o===z?"정상":koO(o));return `<button type="button" class="pmi one${on?" on":""}" data-act="pesel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`}
  m.classList.add("open");whBind($("#wpS"));const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
-function peMl(){const W=S.wp,[c,r]=peRow(W.k);return r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o];return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
+/* 🐾 파행 다리: 위에서 본 강아지 그림에서 다리를 눌러 고르기 (머리가 위 · 그림 왼쪽 = 왼쪽 다리) */
+function limbFig(sel){const L=[["LF",58,58,"왼앞"],["RF",142,58,"오른앞"],["LH",58,172,"왼뒤"],["RH",142,172,"오른뒤"]];
+ return `<div class="limbfig"><svg viewBox="0 0 200 230" width="200" height="230" aria-label="다리 고르기"><circle cx="100" cy="24" r="18" fill="#e7ecef" stroke="#98a2b3"/><ellipse cx="100" cy="115" rx="40" ry="78" fill="#eef2f4" stroke="#98a2b3"/><path d="M100 193 q6 22 0 32" stroke="#98a2b3" stroke-width="4" fill="none"/><text x="100" y="29" text-anchor="middle" font-size="11" fill="#667">머리</text>
+ ${L.map(([k,x,y,t])=>{const on=sel.includes(k);return `<g data-act="pemt" data-v="${k}" style="cursor:pointer"><rect x="${x-24}" y="${y-22}" width="48" height="44" rx="12" fill="${on?"#0f766e":"#fff"}" stroke="${on?"#0f766e":"#98a2b3"}" stroke-width="2"/><text x="${x}" y="${y-2}" text-anchor="middle" font-size="13" font-weight="800" fill="${on?"#fff":"#101418"}">${k}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="10" fill="${on?"#e6fffa":"#667"}">${t}</text></g>`}).join("")}</svg><div class="meta">그림에서 다리를 누르거나 아래 목록에서 골라요 · 여러 개 가능</div></div>`}
+function peMl(){const W=S.wp,[c,r]=peRow(W.k),z=W.z;return (W.k==="lameloc"?limbFig(W.sel):"")+r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o]||(o===z?"정상":koO(o));return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
 /* 다시 그려도 보던 칸이 화면에서 제자리에 있게: 그리기 전 위치를 재고, 그린 뒤(팝업 닫힘 처리 후) 차이만큼 되돌림 */
 function renderKeep(sel){const el=sel&&document.querySelector(sel),t0=el?el.getBoundingClientRect().top:null;render();if(t0==null)return;
  const fix=()=>{const e=document.querySelector(sel);if(!e)return;const d=e.getBoundingClientRect().top-t0;if(Math.abs(d)>2)window.scrollBy(0,d)};setTimeout(fix,30);setTimeout(fix,120)}
@@ -4245,7 +4317,7 @@ function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
-const LABMAP={crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i,saa:/^(f?SAA|v-?f?SAA)$/i};
+const LABMAP={phos:/^(IP|PHOS|P|IP-P|IP-PS|IP-PIII|PHOS-P)$/i,ast:/^(AST|GOT|GOT-P|GOT-PS|GOT-PIII|AST-P|AST-PS)$/i,ggt:/^(GGT|GGT-P|GGT-PS|GGT-PIII|GGTP|γ-?GT)$/i,tbil:/^(TBIL|T-?BIL|TBIL-P|TBIL-PS|TBIL-PIII|TBILI)$/i,alb:/^(ALB|ALB-P|ALB-PS|ALB-PIII)$/i,tp:/^(TP|TP-P|TP-PS|TP-PIII)$/i,crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i,saa:/^(f?SAA|v-?f?SAA)$/i};
 /* 오늘 같은 번호로 여러 번 돌린 결과를 모두: 최신 먼저 · 같은 항목을 다시 재면 두 값 다 (빈칸 넣기는 최신 값) */
 function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const out=[];labHist(k).filter(x=>x.t>=day.getTime()).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>out.push({uk:x.uk,n,v,t:x.t,d:x.dil&&x.dil[n]||""})));return out}
 /* 항목별로 묶어 보여주기: 같은 항목 두 번이면 '3.2 (17:10) · 2.9 (16:20)' */
@@ -4290,7 +4362,7 @@ function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs
  ${S.oCat==="__abn"?`<div class="otitle">⚠ 이상 소견 모아 보기 · NRF와 다른 값만 · 여기서 바로 고칠 수 있어요</div>${abnView(p)}</div>`:`
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
  ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}${cur.t==="Urinalysis"&&uaList(p).length?`<div class="meta" style="margin:4px 0 8px">요검사기 결과 ${uaList(p).length}건 ${uaBtn(p)}</div>`:""}
- ${cur.r.map(r=>oRow(p,r,cur)).join("")}
+ ${cur.r.map(r=>oRow(p,r,cur)).join("")}${cur.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
  `}
