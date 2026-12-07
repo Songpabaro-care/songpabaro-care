@@ -1072,7 +1072,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 14:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 14:55</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2535,7 +2535,7 @@ const vTxt=v=>VKEYS.filter(k=>v[k]!=null).map(k=>`${VK[k].s} ${k==="t"?(+v[k]).t
 /* ---- 🎡 숫자 휠: 위아래로 밀어서 값 고르기 (가운데 줄이 선택값) ---- */
 const WH={spo2:[60,100,1],etco2:[5,90,1],temp:[30,43,.1],iso:[0,5,.25],hr:[30,300,1],rr:[4,150,1],t:[32,43,.1],bt:[32,43,.1],bp:[40,300,1],bg:[10,700,5]},WIH=40;
 /* 건강검진 숫자 칸 휠: [최소, 최대, 간격, 소수 자리] */
-const PEW={crea:[.1,15,.1,1],sdma:[0,100,1,0],bun:[1,200,1,0],alt:[5,2000,5,0],alp:[5,3000,5,0],glu:[20,700,5,0],t4:[0,15,.1,1],adrw:[1,20,.1,1],wt:[.5,60,.1,1],bt:[32,43,.1,1],bp:[40,300,1,0],hr:[30,300,1,0],rr:[4,150,1,0],iop:[0,70,1,0],schir:[0,35,1,0],vhs:[6,14,.1,1],vlas:[1,4,.1,1],sg:[1,1.08,.001,3]};
+const PEW={crea:[.1,15,.1,1],sdma:[0,100,1,0],bun:[1,200,1,0],alt:[5,2000,5,0],alp:[5,3000,5,0],glu:[20,700,5,0],t4:[0,15,.1,1],adrw:[1,20,.1,1],wt:[.5,60,.1,1],bt:[32,43,.1,1],bp:[40,300,5,0],hr:[30,300,1,0],rr:[4,150,1,0],iop:[0,70,1,0],schir:[0,35,1,0],vhs:[6,14,.1,1],vlas:[1,4,.1,1],sg:[1,1.08,.001,3]};
 Object.entries(PEW).forEach(([k,v])=>{WH["pe_"+k]=v.slice(0,3)});
 function whVals(k){const [a,b,st]=WH[k];const L=[];for(let i=0;a+i*st<=b+1e-9;i++)L.push(Math.round((a+i*st)*10000)/10000);return L}
 const whFmt=(k,v)=>k==="gc_u"?String(+(+v).toFixed(3)):String(k).startsWith("pe_")?(+v).toFixed(PEW[k.slice(3)][3]):(k==="t"||k==="bt"||k==="temp")?(+v).toFixed(1):k==="iso"?String(+(+v).toFixed(2)):String(Math.round(v));
@@ -2701,7 +2701,7 @@ const QTESTS={
  "특수 검사":[["SDMA"],["proBNP"],["SAA","fSAA · V200/KOIN"],["췌장염 키트","cPL · fPL"]],
  "전염병 키트 🐶":[["파보","CPV Ag"],["코로나","CCV Ag"],["파보·코로나","CPV/CCV 콤보"],["디스템퍼","CDV Ag"],["심장사상충","HW Ag"],["4Dx","HW · 라임 · 에를리키아 · 아나플라즈마"],["지아디아","Giardia Ag"],["인플루엔자","CIV Ag"]],
  "전염병 키트 🐱":[["FeLV/FIV","FeLV Ag · FIV Ab"],["범백","FPV Ag"],["FCoV","FCoV Ab"],["고양이 심장사상충","FHW Ag"]],
- "기타":[["혈압"],["심전도"],["안압"],["피부·귀 도말"],["FNA 세포검사"]]};
+ "기타":[["혈압"],["심전도"],["안압"],["피부·귀 도말"],["FNA 세포검사"],["레이저","부위·횟수는 메모"]]};
 const QSUB={};Object.values(QTESTS).forEach(a=>a.forEach(([n,d])=>{if(d)QSUB[n]=d}));
 /* 혈청화학: 장기별 낱개 항목 + 묶음 버튼(누르면 해당 항목이 한꺼번에 선택됨) · 후지 NX700 항목 */
 const CHEM={"간":["ALT","AST","ALP","GGT","TBIL","NH3"],"신장":["BUN","CRE","IP","Ca","UA"],"단백":["TP","ALB"],"당·지질":["GLU","TCHO","TG"],"췌장":["v-AMYL","v-LIP"],"근육·기타":["CPK","LDH","Mg","TCO2"]};
@@ -3051,7 +3051,7 @@ function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chem
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
 const planOn=()=>qls("planbtn")==="1";
 const CHEMI=Object.values(CHEM).flat();
-const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["안압",/안압/]];
+const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["안압",/안압/],["레이저",/레이[저져]|레[^\s]?이저|laser/i]];
 const planCnt=()=>[...Q.sel].filter(x=>CHEMI.includes(x)).length;
 /* 영상 검사: 글자 인식이 흉→흄·홍·흥, 복→북·폭으로 틀리기 쉬워 부위 글자를 넓게 봄 · 부위를 못 알아보면 넣지 않고 '부위 확인 필요'로 보여 줌 */
 const RX_CH=/[흉흄홍흥훙횽흡흘][\s.·]*부|thorax|chest/i,RX_AB=/[복북폭볶목][\s.·]*부|abdom/i,RX_CHAB=/[흉흄홍흥훙횽흡흘][\s.·]*[복북폭볶목]/;
@@ -3060,7 +3060,7 @@ function planImg(nm){const xr=/방사|X-?ray|엑스|xr|방\s*사\s*선/i.test(nm
  if(/치과|dental|치아/i.test(nm))return "치과 방사선";if(/앞다리|전지|fore/i.test(nm))return "앞다리 방사선";if(/뒷다리|후지|hind/i.test(nm))return "뒷다리 방사선";
  if(RX_CHAB.test(nm)||(RX_CH.test(nm)&&RX_AB.test(nm)))return "흉복부 방사선";if(/컷|것|cut/i.test(nm))return "";if(RX_CH.test(nm))return "흉부 방사선";if(RX_AB.test(nm))return "복부 방사선";return ""}
 function planParse(j){const tests=new Set(),raw=[];let chem=0;const qx=+j.qx;
- (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nm=c.map(x=>String(x.t||"")).find(t=>/검사|Chem|CBC|방사|초음|X-?ray|엑스/i.test(t));if(!nm||/^Tx|Total|Price/i.test(nm))return;
+ (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nm=c.map(x=>String(x.t||"")).find(t=>/검사|Chem|CBC|방사|초음|X-?ray|엑스|레이[저져]|laser/i.test(t));if(!nm||/^Tx|Total|Price/i.test(nm))return;
   let q=1,bd=1e9;c.forEach(x=>{const t=String(x.t||"").trim();if(/^\d{1,3}$/.test(t)&&qx>0){const d=Math.abs((+x.x||0)-qx);if(d<bd){bd=d;q=+t}}});
   if(/스트[렵립랩]|[혈털일]당|glucose/i.test(nm)&&!/곡선|curve/i.test(nm)){tests.add("GLU");chem+=1;raw.push(["GLU (혈당) · 혈청화학 1개",nm]);return}
   if(/PCV|hematocrit/i.test(nm)){raw.push(["",nm]);return}
@@ -4157,7 +4157,7 @@ function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
  c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,u=OUNIT[r.k]?" "+OUNIT[r.k]:"",dv=(q,v)=>r.o?v+mDet(pe,q,v):v;
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
-  else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}`)});
+  else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}${r.k==="bp"&&pe.cuff?` (cuff #${pe.cuff})`:""}`)});
  if(c.t==="Lab"&&ln.length)labFindTxt(p).forEach(x=>ln.push(`- ${x.replace(/^Lab: /,"소견: ")}`));
  if(c.t==="CCECAI"&&ln.length){const q=ccScore(p);ln.push(`- Total: ${q.t}/27 → ${q.g}${q.n<9?` (${q.n}/9 items scored)`:""}`)}
  if((extra||[]).length){ln.push("- Findings:");extra.forEach(x=>ln.push(`   · ${x}`))}
@@ -4167,7 +4167,7 @@ function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=
  const rest=items.filter(v=>!used.has(v));if(rest.length)bl.push(`[Others]\n${rest.map(v=>`- ${v}`).join("\n")}`);
  return bl.join("\n\n")}
 function soapChart(p){const s=p.soap||{},sec=(h,a)=>`${h}\n${a.length?a.map(x=>`- ${x}`).join("\n"):"-"}`;
- return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)})]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${aSec(s)}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
+ return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)}) · ${fmtDT(Date.now())}]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${aSec(s)}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
 function updPv(p){document.querySelectorAll("#lfbx").forEach(b=>{b.innerHTML=labFindBox(p)});const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다";const c=$("#ckpv");if(c&&S.ckPid===p.id)c.textContent=ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다"}
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
 const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
@@ -4556,9 +4556,12 @@ const EXAM_TABS=["PE","Eye","Ear","Dent","Ortho","Abd/UG","Neuro","Skin/LN"];
 const peRow=k=>{for(const c of OSC){const r=c.r.find(r=>r.k===k);if(r)return [c,r]}return []};
 function peSheet(){let m=$("#wpM");if(!m){m=document.createElement("div");m.className="mask";m.id="wpM";m.innerHTML='<div class="sheet" id="wpS" style="max-width:380px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
 const peDef=(p,k)=>({wt:+p.bw||5,bt:38.5,bp:130,hr:p.species==="cat"?180:110,rr:24,iop:18,schir:18,vhs:p.species==="cat"?8:9.7,vlas:1.8,sg:1.03,adrw:5,crea:1,sdma:10,bun:18,alt:50,alp:80,glu:100,t4:2})[k];
-function peWh(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},cur=pe[q]!==undefined&&pe[q]!==""&&!isNaN(+pe[q])?+pe[q]:peDef(p,k);
+const WHFINE={bp:1,alt:1,alp:1,glu:1};
+function peWh(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;if(k==="bp"){p.pe=p.pe||{};if(!p.pe.cuff){const cp=(S.p.care||[]).find(x=>x.id===p.from||(ckKey(x)&&ckKey(x)===ckKey(p)));if(cp&&cp.cuff)p.pe.cuff=String(cp.cuff)}}const pe=p.pe||{},cur=pe[q]!==undefined&&pe[q]!==""&&!isNaN(+pe[q])?+pe[q]:peDef(p,k);
  S.wp={pe:1,num:1,id,q,k,v:cur};const m=peSheet(),ref=typeof r.n==="function"?r.n(p):r.n;
  $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${q.endsWith("_a")||q.endsWith("_b")?` · ${esc((r.s||c.s||["",""])[q.endsWith("_a")?0:1])}`:""}${ref?`<small class="meta" style="display:block;font-weight:500">기준 ${esc(ref)}</small>`:""}</b><b id="wpVal" style="font-size:22px;color:#0f766e">${whFmt("pe_"+k,cur)}</b></div>${whHtml("pe_"+k,cur,"card")}
+ <div class="row" style="gap:6px;justify-content:center"><button type="button" class="btn-xs" data-act="whadj" data-v="-1">− ${WHFINE[k]||PEW[k][2]}</button><span class="meta">세밀하게</span><button type="button" class="btn-xs" data-act="whadj" data-v="1">+ ${WHFINE[k]||PEW[k][2]}</button></div>
+ ${k==="bp"?(cu=>`<div class="f"><label style="font-size:13px;font-weight:800">BP 커프 번호 <small class="meta">다시 누르면 해제</small></label><div class="cuffs" id="pecuffs">${CUFFS.map(c=>`<button type="button" class="chip ${cu===c?"sel":""}" data-act="pecuff" data-id="${id}" data-v="${c}">#${c}</button>`).join("")}</div></div>`)(pe.cuff||""):""}
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div><div class="meta">위아래로 밀어서 맞추고, 숫자를 누르면 그 값으로 가요</div>`;m.classList.add("open");whBind($("#wpS"))}
 function peOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},cur=pe[q]||"",side=q.endsWith("_a")?(r.s||c.s)[0]:q.endsWith("_b")?(r.s||c.s)[1]:"";const m=peSheet(),z=(c.z||{})[k];
  const head=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${side?" · "+esc(side):""}${koL(r.l)?`<small style="display:block;font-size:12px;color:#667;font-weight:600">${esc(koL(r.l))}</small>`:""}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${r.m?"":esc(cur)}</b></div>`;
@@ -5023,7 +5026,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
- dmode:()=>{S.dm=d.m;render()},dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),uaopen:()=>uaOpen(id),uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckmode:()=>{S.ckMode=d.v==="1";S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)})]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
+ dmode:()=>{S.dm=d.m;render()},dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),uaopen:()=>uaOpen(id),uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckmode:()=>{S.ckMode=d.v==="1";S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)}) · ${hhmm(Date.now())}]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),
@@ -5241,7 +5244,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  pemt:()=>{const W=S.wp;if(!W||!W.multi)return;const v=d.v,i=W.sel.indexOf(v);if(i>=0)W.sel.splice(i,1);else{if(W.z!==undefined)W.sel=v===W.z?[]:W.sel.filter(x=>x!==W.z);W.sel.push(v)}$("#pml").innerHTML=peMl()},
  mopen:()=>mOpen(id,d.q,d.k),msave:mSave,mlater:()=>{$("#wpM").classList.remove("open");S.mx=null},mset:()=>{const o=S.mx;if(!o)return;o[d.g]=o[d.g]===d.v&&d.g!=="un"?"":d.v;document.querySelectorAll(`#wpS [data-act=mset][data-g="${d.g}"]`).forEach(b=>b.classList.toggle("on",o[d.g]===b.dataset.v))},
  stopen:()=>stOpen(id,d.v),stsel:()=>stSel(d.v),pesel:()=>{if(S.wp&&S.wp.pe)peApply(d.v)},pecx:()=>{$("#wpM").classList.remove("open");S.wp=null},
- pemok:()=>{const W=S.wp;if(W&&W.multi)peApply(W.sel.join(", "))},lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
+ pemok:()=>{const W=S.wp;if(W&&W.multi)peApply(W.sel.join(", "))},lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),whadj:()=>{const W=S.wp;if(!W||!W.num)return;const st=WHFINE[W.k]||PEW[W.k][2],dg=PEW[W.k][3],[a,b]=PEW[W.k];W.v=Math.min(b,Math.max(a,+(((+W.v||0)+(+d.v)*st).toFixed(dg))));const e=$("#wpVal");if(e)e.textContent=whFmt("pe_"+W.k,W.v)},
+ pecuff:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};p.pe.cuff=p.pe.cuff===d.v?"":d.v;if(!p.pe.cuff)delete p.pe.cuff;document.querySelectorAll("#pecuffs .chip").forEach(b=>b.classList.toggle("sel",b.dataset.v===(p.pe.cuff||"")));save("checkup")},wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
  drpick:()=>{const f=getDraft(id).f;f[d.k]=f[d.k]===d.v?"":d.v;document.querySelectorAll(`#drc-${d.k}-${id} button`).forEach(b=>b.classList.toggle("on",b.dataset.v===f[d.k]));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  cuff:()=>{const f=getDraft(id).f;f.cuff=f.cuff===d.v?"":d.v;document.querySelectorAll(`#cuff-${id} .chip`).forEach(b=>b.classList.toggle("sel",b.dataset.v===f.cuff));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  devopen:()=>{$("#dv").classList.add("open");devLoad()},devclose:()=>$("#dv").classList.remove("open"),
