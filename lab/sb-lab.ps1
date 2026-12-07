@@ -3,6 +3,9 @@
 #  1) 케어 노트에 올라온 혈액 수치(LIS)를 동물번호별로 이 PC에 오래 보관합니다. (C:\songpabaro-lab\data)
 #  2) 처음 한 번, LIS 프로그램이 이 PC에 남긴 케어 노트 백업(최근 30일)에서 수치를 찾아 채웁니다.
 #  3) 케어 노트에서 '📈 이전 기록 불러오기'를 누르면, 그 동물번호 기록만 올려 줍니다. (누른 기기만 받음, 하루 뒤 정리)
+#  4) 건강검진 기록: 케어 노트가 검진을 복사·안내문 저장할 때 잠깐 올린 기록(rooms/방/ckq)을 가져와
+#     C:\songpabaro-lab\checkup\동물번호\날짜.json 으로 보관하고 올린 칸은 지웁니다. (추세: 같은 폴더 index.json · 추세.csv)
+#  5) 한 시간마다 새 버전이 있으면 스스로 받아 다시 시작합니다.
 # 인투벳·LIS 프로그램과 그 DB에는 아무것도 하지 않습니다. 지금 돌고 있는 LIS 프로그램(sb-lis.ps1)과도 따로 돕니다.
 param([switch]$Diag, [switch]$Bg)
 $ErrorActionPreference = 'Stop'
@@ -16,11 +19,13 @@ $NAME = '서버PC 검사 기록 보관소'
 $HOME_DIR = 'C:\songpabaro-lab'
 $DATA = Join-Path $HOME_DIR 'data'
 $BKD  = Join-Path $HOME_DIR 'data-backup'
+$CKD  = Join-Path $HOME_DIR 'checkup'
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
 New-Item -ItemType Directory -Force -Path $DATA | Out-Null
 New-Item -ItemType Directory -Force -Path $BKD | Out-Null
+New-Item -ItemType Directory -Force -Path $CKD | Out-Null
 $AUTHF = Join-Path $DIR 'auth.json'
 $LOGF  = Join-Path $DIR 'log.txt'
 $SELF  = $MyInvocation.MyCommand.Path
@@ -54,6 +59,28 @@ if (-not $got) {
   Start-Sleep -Seconds 8; exit
 }
 try { if ((Test-Path $LOGF) -and (Get-Item $LOGF).Length -gt 1MB) { Move-Item $LOGF (Join-Path $DIR 'log.old.txt') -Force } } catch {}
+
+# ---------- 자동 업데이트 (LIS 프로그램과 같은 방식) ----------
+$UPURL = 'https://songpabaro-care.github.io/songpabaro-care/lab/sb-lab.ps1'
+function Restart-Self {
+  try { $script:MTX.ReleaseMutex() } catch {}
+  try { Start-Bg } catch { Start-Process powershell -ArgumentList @('-WindowStyle', 'Hidden', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $SELF + '"'), '-Bg') }
+  exit
+}
+function Try-Update {
+  try {
+    $tmp = Join-Path $env:TEMP 'sb-lab.new.ps1'
+    Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + (NowMs)) -OutFile $tmp -TimeoutSec 30
+    if ((Get-Item $tmp).Length -lt 3000) { return }
+    $txt = [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)
+    if ($txt -notmatch '\[SB-LAB\]') { return }
+    if ((Get-FileHash $tmp -Algorithm SHA256).Hash -eq (Get-FileHash $SELF -Algorithm SHA256).Hash) { return }
+    Copy-Item $tmp $SELF -Force
+    Log '새 버전을 받았어요 · 다시 시작합니다'
+    Restart-Self
+  } catch { Log "업데이트 확인 실패: $($_.Exception.Message)" }
+}
+Try-Update
 
 # ---------- 로그인 (케어 노트와 같은 기기 승인 방식 · LIS 프로그램과 같은 방식) ----------
 $script:A = $null; $script:tok = $null; $script:exp = [datetime]::MinValue; $script:STEP = ''
@@ -172,6 +199,50 @@ function Backfill {
   Log "✔ 지난 기록 채우기 끝 · 새 회차 $tot 개 · 환축 $((Get-ChildItem $DATA -Filter '*.json').Count) 마리"
 }
 
+# ---------- 건강검진 기록: rooms/방/ckq/번호_날짜 → checkup\번호\날짜.json (+ index.json · 추세.csv) ----------
+$CKCOLS = @('wt','bcs','mcs','crea','bun','sdma','phos','alt','ast','alp','ggt','tbil','alb','tp','glu','t4','saa','sg','bp','hr','rr','bt','vhs','vlas','dx','ddx','p')
+function Ck-Dir([string]$no) { $d = Join-Path $CKD $no; New-Item -ItemType Directory -Force -Path $d | Out-Null; return $d }
+function Ck-Index([string]$no) {
+  $f = Join-Path (Ck-Dir $no) 'index.json'; $h = @{}
+  if (Test-Path $f) { try { $o = $JS.DeserializeObject([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)); if ($o) { foreach ($k in $o.Keys) { $h[$k] = $o[$k] } } } catch { Log "⚠ #$no 검진 목록을 읽지 못했어요: $($_.Exception.Message)" } }
+  return $h
+}
+function Write-Atomic([string]$f, [string]$txt, [bool]$bom = $false) {
+  $tmp = "$f.tmp"; [IO.File]::WriteAllText($tmp, $txt, (New-Object Text.UTF8Encoding($bom))); Move-Item -Path $tmp -Destination $f -Force
+}
+function Ck-Csv([string]$no, $idx) {
+  $lines = New-Object System.Collections.Generic.List[string]
+  $lines.Add('date,name,' + ($CKCOLS -join ','))
+  foreach ($d in ($idx.Keys | Sort-Object)) {
+    $x = $idx[$d]; $row = @($d, ('"' + ("$($x['nm'])" -replace '"', '""') + '"'))
+    foreach ($c in $CKCOLS) { $v = ''; if ($x.ContainsKey($c)) { $v = "$($x[$c])" }; if ($v -match '[,"\r\n]') { $v = '"' + ($v -replace '"', '""') + '"' }; $row += $v }
+    $lines.Add($row -join ',')
+  }
+  Write-Atomic (Join-Path (Ck-Dir $no) '추세.csv') ($lines -join "`r`n") $true
+}
+function Handle-Checkups {
+  $q = Get-J "rooms/$ROOM/ckq"
+  if (-not ($q -is [System.Collections.IDictionary])) { return }
+  foreach ($k in @($q.Keys)) {
+    $x = $q[$k]; $keep = $true
+    try {
+      $no = NoKey ("$k" -split '_')[0]
+      $d = if ($x -is [System.Collections.IDictionary]) { "$($x['d'])" } else { '' }
+      if (-not $no -or $d -notmatch '^\d{4}-\d{2}-\d{2}$') { Log "⚠ 검진 기록 $k 형식이 맞지 않아 지워요"; $keep = $false }
+      else {
+        Write-Atomic (Join-Path (Ck-Dir $no) ($d + '.json')) ($JS.Serialize($x))
+        $idx = Ck-Index $no
+        $sum = @{}; if ($x.ContainsKey('sum') -and $x['sum'] -is [System.Collections.IDictionary]) { foreach ($sk in $x['sum'].Keys) { $sum[$sk] = $x['sum'][$sk] } }
+        $sum['nm'] = "$($x['nm'])"; $idx[$d] = $sum
+        Write-Atomic (Join-Path (Ck-Dir $no) 'index.json') ($JS.Serialize($idx))
+        try { Ck-Csv $no $idx } catch { Log "⚠ #$no 추세.csv 쓰기 실패(열려 있으면 닫아 주세요): $($_.Exception.Message)" }
+        Log "🩺 #$no 검진 $d 보관 ($($x['nm']))"; $keep = $false
+      }
+    } catch { Log "⚠ 검진 기록 $k 보관 실패 (다음에 다시): $(ErrTxt $_)" }
+    if (-not $keep) { try { Send-J 'Delete' "rooms/$ROOM/ckq/$k" '' | Out-Null } catch { Log "⚠ 검진 칸 지우기 실패: $(ErrTxt $_)" } }
+  }
+}
+
 # ---------- 케어 노트 요청 처리: rooms/방/labreq/번호 → labx/방/번호 ----------
 $script:SENT = @{}
 function Handle-Requests {
@@ -189,8 +260,16 @@ function Handle-Requests {
       }
       $body = @{ t = @{ '.sv' = 'timestamp' }; n = $out.Count }
       if ($out.Count -gt 0) { $body['h'] = $out }
+      if ($no) {
+        $ci = Join-Path (Join-Path $CKD $no) 'index.json'
+        if (Test-Path $ci) {
+          $idx = Ck-Index $no; $ck = @{}
+          foreach ($d in @($idx.Keys | Sort-Object -Descending | Select-Object -First 40)) { $ck[$d] = $idx[$d] }
+          if ($ck.Count -gt 0) { $body['ck'] = $ck }
+        }
+      }
       if ($no) { Send-J 'Put' "labx/$ROOM/$no" ($JS.Serialize($body)) | Out-Null; $script:SENT[$no] = Get-Date }
-      Log "📤 #$no 이전 기록 $($out.Count)회 올림"
+      Log "📤 #$no 이전 기록 $($out.Count)회$(if ($body.ContainsKey('ck')) { ' · 검진 ' + $body['ck'].Count + '회' }) 올림"
     } catch { Log "⚠ #$no 요청 처리 실패: $(ErrTxt $_)" }
     try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
   }
@@ -209,15 +288,17 @@ function Daily-Backup {
   if (Test-Path $z) { return }
   try {
     $fs = @(Get-ChildItem $DATA -Filter '*.json')
-    if ($fs.Count -eq 0) { return }
-    Compress-Archive -Path (Join-Path $DATA '*.json') -DestinationPath $z -Force
+    $cs = @(Get-ChildItem $CKD -Directory -ErrorAction SilentlyContinue)
+    if ($fs.Count -eq 0 -and $cs.Count -eq 0) { return }
+    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }
+    Compress-Archive -Path $src -DestinationPath $z -Force
     Get-ChildItem $BKD -Filter 'lab-*.zip' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
-    Log "💾 보관소 백업 · $z (환축 $($fs.Count) 마리)"
+    Log "💾 보관소 백업 · $z (혈액 $($fs.Count) 마리 · 검진 $($cs.Count) 마리)"
   } catch { Log "⚠ 보관소 백업 실패: $($_.Exception.Message)" }
 }
 
 # ---------- 시작: 기기 승인 ----------
-Log "검사 기록 보관소 시작 · 보관 위치 $DATA"
+Log "검사 기록 보관소 시작 · 혈액 $DATA · 검진 $CKD"
 $okAuth = $false
 while (-not $okAuth) { try { Get-Tok | Out-Null; $okAuth = $true } catch { Log "로그인 실패 · 30초 뒤 다시: $(ErrTxt $_)"; Start-Sleep -Seconds 30 } }
 $uid = $script:A.uid
@@ -246,6 +327,7 @@ while ($true) {
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
+    try { Handle-Checkups } catch { Log "⚠ 검진 기록 확인 실패: $(ErrTxt $_)" }
     try {
       $ev = Get-J "rooms/$ROOM/lis/ev/t"
       # 결과가 막 들어오면 LIS 프로그램이 수치를 올리기까지 조금 걸려서 30초 뒤에 받음 (그동안 요청 처리는 계속)
@@ -254,6 +336,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Daily-Backup }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Daily-Backup; Try-Update }
   Start-Sleep -Seconds 5
 }
