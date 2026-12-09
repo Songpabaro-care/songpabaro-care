@@ -332,7 +332,7 @@ tr.anrow{cursor:pointer}tr.anrow:hover td{background:#f8fafc}tr.anrow.on td{back
 .an-emg{border:1.5px solid #f04438;border-radius:12px;padding:6px 10px;background:#fff8f7}.an-emg summary{font-weight:900;color:#b42318;cursor:pointer;font-size:14px}
 .an-emgl{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 4px}.an-emgl button{display:grid;text-align:left;gap:1px;padding:8px 10px;border-radius:10px;border:1px solid #f4b4ae;background:#fff;font:inherit;cursor:pointer}.an-emgl b{font-size:13.5px}.an-emgl span{font-size:11px;color:#667085}.an-emgl em{font-style:normal;font-size:18px;font-weight:900;color:#b42318}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;max-width:360px;width:100%;margin:2px auto}.kp button{height:56px;border:1px solid var(--line);border-radius:14px;background:var(--card);font:inherit;font-size:24px;font-weight:800;color:var(--ink);cursor:pointer;touch-action:manipulation}.kp button:active{transform:scale(.96);background:var(--soft)}.kp .kpt{font-size:15px;color:#475467}.kptapw{display:grid;gap:6px;max-width:360px;width:100%;margin:2px auto;text-align:center}.kptapw #vtTap{height:180px}.kp .kpt{font-size:22px}.kp .kpe{font-size:16px;background:#0f8a7e;border-color:#0f8a7e;color:#fff}.kpv{all:unset;box-sizing:border-box;cursor:pointer;display:grid;place-items:center;min-width:76px;height:52px;padding:0 8px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:26px;font-weight:900;color:var(--ink)}.kpv.on{border-color:#0f8a7e;box-shadow:0 0 0 3px rgba(15,138,126,.15)}.kpv i{font-style:normal;color:#98a2b3;animation:kpbl 1s steps(1) infinite}@keyframes kpbl{50%{opacity:0}}.kpv.big{margin:0 auto;min-width:140px;height:64px;font-size:34px}.whc.kpon{box-shadow:inset 0 0 0 2px #0f8a7e}
-body.fcov main.wrap{margin-right:var(--fcPadR,0px)!important;margin-left:var(--fcPadL,0px)!important;transition:margin .2s}body.fcovr:not(.pcmode) main.wrap{margin-left:auto!important}body.fcovt header{padding-right:var(--fcPadR,0px);padding-left:var(--fcPadL,0px)}
+body.fcov main.wrap{margin-right:var(--fcMR,0px)!important;margin-left:var(--fcML,0px)!important;transition:margin .2s}body.fcovt header{padding-right:var(--fcPadR,0px);padding-left:var(--fcPadL,0px)}
 .pcc.vimg{border:1px dashed #99f6e0;background:#f0fdf9}.pcc.vimg .hd2{flex-wrap:wrap}.pcc.vimg pre{max-height:120px;overflow:auto}:root[data-theme=dark] .pcc.vimg{background:#0b2a26;border-color:#115e59}
 .whcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}.whc{display:grid;gap:2px;justify-items:center;padding:6px 2px;border-radius:12px;background:var(--soft)}.whc>b{font-size:13.5px}.whc>small{font-size:11px;color:#98a2b3}.whc .whw{width:100%}
 .wbtn.sel{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;white-space:nowrap;overflow:hidden}.wbtn.sel i{font-style:normal;color:#98a2b3;font-size:12px;flex:none}
@@ -1075,7 +1075,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 22:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/09 21:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3226,13 +3226,20 @@ function fcShow(){const el=$("#fchat");if(!el)return;if(FC.pip){fcRender();retur
  if(qls("fcmin")!=="1"){const w=+(qls("fcw")||0),hh=+(qls("fch")||0);if(w)el.style.width=Math.min(w,innerWidth-8)+"px";if(hh)el.style.height=Math.min(hh,innerHeight-8)+"px"}
  el.classList.toggle("min",qls("fcmin")==="1");$("#fcMin").textContent=qls("fcmin")==="1"?"+":"–";
  const x=+(qls("fcx")||innerWidth-340),y=+(qls("fcy")||innerHeight-330);fcPlace(x,y);fcRender()}
-/* 떠 있는 채팅창(항상 위 창 또는 화면 안 채팅)이 케어 노트 화면 오른쪽/왼쪽을 가리면, 그만큼 화면 내용을 비켜서 버튼이 안 가려지게 · 1초마다 위치 확인 · 접어 두면(낮으면) 비키지 않음 */
-let FCAV="";function fcAvoid(){let R=0,L=0,T=false;try{const vw=innerWidth,vh=innerHeight;let r=null;
+/* 본문이 원래(비키기 전) 있던 자리 · 화면 너비·PC 모드가 바뀔 때만 다시 잼 (비킨 상태면 잠깐 풀고 재되 움직임 없이) */
+let FCNAT=null;function fcNat(){const m=document.querySelector("main.wrap");if(!m)return null;const b=document.body,key=`${innerWidth}|${b.classList.contains("pcmode")}|${b.classList.contains("ckfull")}|${b.style.getPropertyValue("--pcw")}`;
+ if(FCNAT&&FCNAT.key===key)return FCNAT;const on=b.classList.contains("fcov");if(on){m.style.transition="none";b.classList.remove("fcov")}
+ const q=m.getBoundingClientRect();if(on){b.classList.add("fcov");void m.offsetWidth;m.style.transition=""}return FCNAT={key,l:q.left,r:q.right,w:q.width,z:m.offsetWidth?q.width/m.offsetWidth:1}}
+/* 떠 있는 채팅창(항상 위 창 또는 화면 안 채팅)이 본문을 실제로 가릴 때만, 창 반대쪽으로 필요한 만큼만 비킴 · 안 가리면 그대로(창 쪽으로 끌려가지 않게) · 1초마다 위치 확인 · 접어 두면 비키지 않음 */
+let FCAV="";function fcAvoid(){let ML=0,MR=0,PL=0,PR=0,T=false,on=false;try{const vw=innerWidth,vh=innerHeight,bd=document.body;let r=null;
  const w=FC.pip;if(w&&!w.closed&&typeof w.screenX==="number"&&w.outerWidth){let z=(outerWidth-16)/innerWidth;z=z>.5&&z<3?Math.round(z*20)/20:1;if(Math.abs(z-1)<.06)z=1;const bx=Math.max(0,(outerWidth-innerWidth*z)/2),vl=screenX+bx,vt=screenY+outerHeight-innerHeight*z-bx;r={l:(w.screenX-vl)/z,t:(w.screenY-vt)/z,w:w.outerWidth/z,h:w.outerHeight/z}}
  else{const el=$("#fchat");if(el&&el.style.display!=="none"&&!el.classList.contains("min")&&el.offsetHeight>0){const b=el.getBoundingClientRect();r={l:b.left,t:b.top,w:b.width,h:b.height}}}
- if(r){const ox=Math.min(vw,r.l+r.w)-Math.max(0,r.l),oy=Math.min(vh,r.t+r.h)-Math.max(0,r.t);
-  if(ox>40&&oy>=200&&!document.body.classList.contains("scron")){const right=r.l+r.w/2>vw/2,need=Math.round(right?vw-Math.max(0,r.l):Math.min(vw,r.l+r.w))+12;if(vw-need>=640){if(right)R=need;else L=need;T=r.t<90}}}}catch(e){}
- const k=`${R}|${L}|${T}`;if(k===FCAV)return;FCAV=k;const b=document.body;b.classList.toggle("fcov",!!(R||L));b.classList.toggle("fcovt",T);b.classList.toggle("fcovr",!!R);b.style.setProperty("--fcPadR",R+"px");b.style.setProperty("--fcPadL",L+"px")}
+ if(r&&!bd.classList.contains("scron")&&!(bd.classList.contains("pcmode")&&!bd.classList.contains("ckfull"))){const ox=Math.min(vw,r.l+r.w)-Math.max(0,r.l),oy=Math.min(vh,r.t+r.h)-Math.max(0,r.t);
+  if(ox>40&&oy>=200){const n=fcNat();if(n){const right=r.l+r.w/2>vw/2,G=12;
+   if(right){const edge=Math.round(Math.max(0,r.l)-G);if(n.r>edge){const nw=Math.min(n.w,edge);if(nw>=Math.min(n.w,640)){on=true;ML=Math.max(0,Math.round(edge-n.w));MR=vw-edge;PR=MR}}}
+   else{const edge=Math.round(Math.min(vw,r.l+r.w)+G);if(n.l<edge){const nw=Math.min(n.w,vw-edge);if(nw>=Math.min(n.w,640)){on=true;ML=edge;MR=Math.max(0,Math.round(vw-edge-n.w));PL=edge}}}
+   T=on&&r.t<90}}}}catch(e){}
+ const k=on?`${ML}|${MR}|${PL}|${PR}|${T}`:"";if(k===FCAV)return;FCAV=k;const b=document.body;const z=(FCNAT&&FCNAT.z>.5&&FCNAT.z<3)?FCNAT.z:1;b.style.setProperty("--fcML",(ML/z).toFixed(1)+"px");b.style.setProperty("--fcMR",(MR/z).toFixed(1)+"px");b.style.setProperty("--fcPadR",PR+"px");b.style.setProperty("--fcPadL",PL+"px");b.classList.toggle("fcov",on);b.classList.toggle("fcovt",T)}
 setInterval(fcAvoid,1000);addEventListener("resize",fcAvoid);
 function fcPlace(x,y){const el=$("#fchat");if(!el||FC.pip)return[x,y];const w=el.offsetWidth||320,h=el.offsetHeight||60;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));el.style.left=x+"px";el.style.top=y+"px";return[x,y]}
 async function fcPipOpen(){const el=$("#fchat");if(FC.pip||!window.documentPictureInPicture)return;
