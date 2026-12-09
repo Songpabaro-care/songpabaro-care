@@ -273,6 +273,12 @@ details.pcc[open]>summary{margin-bottom:8px}
 @media(min-width:1600px){body.pcmode header,body.pcmode main,body.pcmode .copy{zoom:1.12;width:calc(var(--pcw) / 1.12)}body.pcmode .wrap{max-width:calc(var(--pcw) / 1.12)}body.pcmode .fab{zoom:1.12;left:calc((var(--pcw) - 175px) / 1.12)}}
 @media(min-width:1800px){#pcb{grid-template-columns:280px minmax(0,1fr) 340px}#pcb .feedC{display:block}#pcb .feedL{display:none}}
 .alr{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.vab{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#8a5200;background:#fff1dc;border-radius:6px;padding:2px 5px;line-height:1.3;white-space:normal}.vab.r{color:#b42318;background:#fde3e2}.vab b{font-weight:900}
+.txg td.nm small.vab{color:#8a5200}.txg td.nm small.vab.r{color:#b42318}
+.vac{margin:8px 0;background:#fff1dc;border:1.5px solid #e6b45a;border-radius:12px;padding:9px 11px;display:grid;gap:3px;font-size:13.5px}.vac b{color:#8a5200}.vac.r{background:#fde3e2;border-color:#e58a8a}.vac.r b{color:#b42318}.vac span{color:var(--mute);font-size:12px}
+.vacb{all:unset;cursor:pointer;justify-self:start;font-size:12px;font-weight:800;color:var(--brand);margin-top:2px}
+.vrg{display:grid;grid-template-columns:auto 1fr auto 1fr;gap:5px 6px;align-items:center}.vrk{font-size:13px;font-weight:700;white-space:nowrap}.vrk small{color:var(--mute);font-weight:500}.vri{height:38px;padding:4px 8px}
+.nsw.va .nstop{grid-template-columns:repeat(4,1fr)}.nsva{padding:6px 10px;font-size:13px;color:#8a5200}.nsva.r{color:#b42318}.nsva span{color:var(--mute);font-size:12px}
 .alp{font-size:11.5px;font-weight:800;color:#b42318;background:#fde8e7;border:1px solid #f5c2bf;border-radius:6px;padding:1px 7px;line-height:1.5}
 .alp.ok{color:#1a7f43;background:#e6f6ec;border-color:#b7e4c7}
 .tbx{border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px;background:var(--card)}
@@ -1119,7 +1125,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 00:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 01:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1836,7 +1842,7 @@ function alRender(){const p=find("care",S.alId);if(!p)return;const a=p.alerts||[
  $("#alBody").innerHTML=`<div class="meta"><b>${esc(p.name)}</b> 카드와 PC 보드에 빨간 띠로 고정돼요. 다시 누르면 해제됩니다.</div>
  <div class="chips">${ALERTS.map(x=>`<button type="button" class="chip ${a.includes(x)?"sel":""}" data-act="altog" data-v="${esc(x)}">${esc(x)}</button>`).join("")}${a.filter(x=>!ALERTS.includes(x)).map(x=>`<button type="button" class="chip sel" data-act="altog" data-v="${esc(x)}">${esc(x)} ✕</button>`).join("")}</div>
  <div class="row"><input class="in" id="alIn" maxlength="30" placeholder="직접 입력 (예: 왼쪽 앞다리 채혈 금지)"><button class="btn" data-act="aladd">추가</button></div>
- <div class="f"><label>심폐소생술 (CPR)</label><div class="chips">${["미정",...CPRS].map(x=>`<button type="button" class="chip ${(p.cpr||"미정")===x?"sel":""}" data-act="alcpr" data-v="${x}">${x}</button>`).join("")}</div></div>`}
+ <div class="f"><label>심폐소생술 (CPR)</label><div class="chips">${["미정",...CPRS].map(x=>`<button type="button" class="chip ${(p.cpr||"미정")===x?"sel":""}" data-act="alcpr" data-v="${x}">${x}</button>`).join("")}</div></div>${vaRangeForm(p)}`}
 function alSave(p){save("care");alRender();render()}
 /* ---- 처치 스케줄: 시간이 지나도 완료 안 하면 빨갛게 표시 ---- */
 const TPRE_EV={"바이탈 측정":8,"심박수 측정":8,"호흡수 측정":8,"체온 측정":8,"혈압 측정":8,"점막·CRT·의식":8,"혈당 측정":4,"약 투여":12,"수액 확인":4,"배변·배뇨 확인":4,"식이 급여":8,"통증 평가":8,"드레싱":24,"RJ 드레싱":24,"산책":8,"흉부 방사선":0,"복부 방사선":0,"다리 방사선":0},TPRE=Object.keys(TPRE_EV);
@@ -2107,7 +2113,7 @@ function txGrid(L,row){const H=36e5,now=Date.now(),h0=new Date(now);h0.setMinute
   const np=p.npo&&p.npo.from?p.npo:null,ne=np?(np.on?Math.max(np.until||now,now):np.end||np.from):0,inN=i=>np&&st+(i+1)*H>np.from&&st+i*H<ne;
   const fcell=i=>{const A=FE[i],ob=OU[i].some(outBad),pl=A.some(f=>!f.eat&&now-f.t>2*H),pn=A.some(f=>!f.eat),no=A.length&&A.every(f=>f.eat&&f.eat.v==="none"),T=FT[i].filter(e=>!e.h),tl=T.some(e=>e.s==="late"),ts=T.some(e=>e.s==="soon");
    return `<td class="txc2 fe kfe ${pl||no||ob?"r":pn?"y":A.length?"g":inN(i)?"npo":tl?"r":ts?"y":""}${i===nowi?" now":""}" data-act="feopen" data-id="${p.id}">${(()=>{const O=OU[i],b=O.filter(outBad);return b.length?`<span class="feo bad">${[...new Set(b.map(o=>FOUT[o.k].i))].join("")}</span>`:O.length?'<span class="feo ok">✓</span>':""})()}${A.length?A.slice(-3).map(f=>fePie(feSt(f),15)).join(""):inN(i)?"NPO":T.length?`<small>${tl?"⚠ 식이":ts?"곧 식이":"○ 식이"}</small>`:""}</td>`};
-  const hasD=cat(p)!=="호텔"||(p.tasks||[]).some(t=>t&&!t.off&&isD(t))||D.some(a=>a.length),nr=hasD?3:2,nm=`<td class="nm" rowspan="${nr}"><button type="button" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><small>${esc(pno(p))}${cat(p)==="호텔"?" · 호텔":""}</small>${feHungry(p)?'<small class="bad">🍽 24h↑ 안 먹음</small>':""}${(n=>n&&!n.over?`<small class="mut">${esc(npoS(n))}</small>`:"")(npoOf(p))}</button></td>`;
+  const hasD=cat(p)!=="호텔"||(p.tasks||[]).some(t=>t&&!t.off&&isD(t))||D.some(a=>a.length),nr=hasD?3:2,nm=`<td class="nm" rowspan="${nr}"><button type="button" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><small>${esc(pno(p))}${cat(p)==="호텔"?" · 호텔":""}</small>${feHungry(p)?'<small class="bad">🍽 24h↑ 안 먹음</small>':""}${vaBand(p)}${(n=>n&&!n.over?`<small class="mut">${esc(npoS(n))}</small>`:"")(npoOf(p))}</button></td>`;
   const dr=`<td class="kd kdr">💊</td>${D.map((A,i)=>td(i,"d",dCell(A))).join("")}`,fr=`<td class="kd kfe">🍽</td>${FE.map((_,i)=>fcell(i)).join("")}`;
   const pr=sel.startsWith(p.id+"|")?pane:"";
   return `<tr class="txgd">${nm}${hasD?dr:fr}</tr>${hasD?`<tr class="txgf">${fr}</tr>`:""}
@@ -2127,13 +2133,14 @@ function txRow(p,t){const td0=new Date();td0.setHours(0,0,0,0);const s2=tStat(t)
 function nurseRows(){const td0=new Date();td0.setHours(0,0,0,0);const tmr=td0.getTime()+864e5,rk={late:0,soon:1,ok:2},R=[];
  (S.p.care||[]).forEach(p=>tasksOf(p).forEach(t=>{if(!t||t.off||!t.due)return;const c=tStat(t).c;if(c!=="ok"||t.due<tmr)R.push({p,t,c})}));
  return R.sort((a,b)=>rk[a.c]-rk[b.c]||a.t.due-b.t.due)}
-function nurseBoard(){const R=nurseRows(),L=R.filter(x=>x.c==="late"),N=R.filter(x=>x.c==="soon"),O=R.filter(x=>x.c==="ok"),nd=(S.p.care||[]).reduce((s,p)=>s+tkToday(p).length,0);
+function nurseBoard(){const VA=(S.p.care||[]).filter(p=>vaList(p).length),R=nurseRows(),L=R.filter(x=>x.c==="late"),N=R.filter(x=>x.c==="soon"),O=R.filter(x=>x.c==="ok"),nd=(S.p.care||[]).reduce((s,p)=>s+tkToday(p).length,0);
  /* 같은 아이의 이어지는 처치는 한 카드로 */
  const one=g=>{const p=g.p,inf=[p.room||"",p.bw?p.bw+"kg":""].filter(Boolean).join(" · ");return `<div class="nsr${g.c==="late"?" late":""}"><button type="button" class="nsp" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span>${esc(inf)}</span><i>처치표 ›</i></button>${g.L.map(x=>txRow(p,x.t)).join("")}</div>`};
  const grp=A=>{const G=[];A.forEach(x=>{const g=G[G.length-1];if(g&&g.p.id===x.p.id)g.L.push(x);else G.push({p:x.p,c:x.c,L:[x]})});return G};
  const sec=(t,A,c)=>A.length?`<div class="nsh ${c}">${t} <b>${A.length}</b></div>${grp(A).map(one).join("")}`:"";
- return `<div class="nsw"><div class="nstop"><span class="nsn r${L.length?"":" z"}"><b>${L.length}</b>늦음</span><span class="nsn y${N.length?"":" z"}"><b>${N.length}</b>곧</span><span class="nsn g"><b>${nd}</b>오늘 완료</span></div>
-  ${R.length?sec("⚠ 늦은 처치",L,"r")+sec("곧 할 처치 · 30분 안",N,"y")+sec("오늘 남은 처치",O,"w"):`<div class="nsempty">✓ 지금 할 처치가 없어요<small>새 처치가 걸리면 여기에 떠요</small></div>`}
+ const vas=VA.length?`<div class="nsh r">⚠ 바이탈 경보 <b>${VA.length}</b></div>${VA.map(p=>`<div class="nsr late"><button type="button" class="nsp" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span>${esc(p.bw?p.bw+"kg":"")}</span><i>처치표 ›</i></button>${vaList(p).map(x=>`<div class="nsva${x.lv>1?" r":""}"><b>${x.lv>1?"⛔":"⚠"} ${esc(x.m)}</b> <span>${esc(x.d)} · ${hhmm(x.t)}</span></div>`).join("")}</div>`).join("")}`:"";
+ return `<div class="nsw${VA.length?" va":""}"><div class="nstop"><span class="nsn r${L.length?"":" z"}"><b>${L.length}</b>늦음</span><span class="nsn y${N.length?"":" z"}"><b>${N.length}</b>곧</span>${VA.length?`<span class="nsn r"><b>${VA.length}</b>⚠ 경보</span>`:""}<span class="nsn g"><b>${nd}</b>오늘 완료</span></div>
+  ${vas}${R.length?sec("⚠ 늦은 처치",L,"r")+sec("곧 할 처치 · 30분 안",N,"y")+sec("오늘 남은 처치",O,"w"):`<div class="nsempty">✓ 지금 할 처치가 없어요<small>새 처치가 걸리면 여기에 떠요</small></div>`}
   <div class="meta" style="text-align:center">줄을 한 번 누르고, 한 번 더 누르면 완료 · 측정은 숫자 넣고 기록 · 이름을 누르면 그 아이 처치표</div></div>`}
 function txBoard(){const td0=new Date();td0.setHours(0,0,0,0);
  const tmr=td0.getTime()+864e5,nxt=x=>Math.min(9e15,...x.ts.filter(t=>!t.off&&t.due).map(t=>t.due));
@@ -2633,6 +2640,31 @@ function chRender(){const C=S.ch,p=find("care",C.pid),t=p&&(p.tasks||[]).find(x=
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="chnorm">전부 첫 항목</button><button class="btn" style="flex:2;height:46px" data-act="chsave">✓ 기록하고 완료</button></div>`;whBind($("#chS"))}
 const VKEYS=["hr","rr","t","bp","bg"];
 function vAbn(k,v,p){if(v==null||v===""||isNaN(+v))return false;v=+v;const ct=p&&p.species==="cat";return k==="t"?v<37.5||v>39.5:k==="hr"?(ct?v<140||v>220:v<60||v>140):k==="rr"?v>30||v<8:k==="bp"?v<90||v>160:k==="bg"?v<60||v>250:false}
+/* ⚠ 바이탈 조기 경보: 최근 12시간 측정값으로 ① 아이별 목표 범위(p.vr, 없으면 기본) 밖 ② 같은 방향 3회 연속(체온 0.5℃ · 나머지 20~30% 이상 움직임) ③ 강아지 쇼크 지수(HR ÷ 수축기 BP ≥ 1)
+   lv 1 = 노랑(띠만) · lv 2 = 빨강(범위에서 폭의 15% 넘게 벗어남 · 쇼크 지수 1.3↑ → 소리 켠 기기에서 소리) · 외래는 안 봄 */
+const VA_DEF={dog:{t:[37.5,39.5],hr:[60,140],rr:[8,30],bp:[90,160],bg:[60,250]},cat:{t:[37.5,39.5],hr:[140,220],rr:[8,30],bp:[90,160],bg:[60,250]}},VA_TR={hr:.2,rr:.3,bp:.15,bg:.3},VA_WIN=12*36e5;
+function vaRange(p,k){const d=VA_DEF[p&&p.species==="cat"?"cat":"dog"][k],v=p&&p.vr&&p.vr[k];if(!Array.isArray(v))return d;const lo=v[0]===""||v[0]==null?d[0]:+v[0],hi=v[1]===""||v[1]==null?d[1]:+v[1];return isNaN(lo)||isNaN(hi)||lo>=hi?d:[lo,hi]}
+function vaList(p){if(!p||cat(p)==="외래")return[];const S2=vgSer(p),now=Date.now(),R=[],f=(k,x)=>k==="t"?(+x).toFixed(1):String(Math.round(x));
+ VKEYS.forEach(k=>{const A=(S2[k]||[]).filter(x=>now-x.t<VA_WIN&&x.t<=now+6e4);if(!A.length)return;const last=A[A.length-1],[lo,hi]=vaRange(p,k),w=hi-lo;
+  if(last.v<lo||last.v>hi){const far=last.v<lo-w*.15||last.v>hi+w*.15;R.push({k,lv:far?2:1,t:last.t,m:`${VK[k].n} ${f(k,last.v)} ${last.v>hi?"높음":"낮음"}`,d:`기준 ${f(k,lo)}~${f(k,hi)}`});return}
+  if(A.length>=3){const a=A.slice(-3).map(x=>x.v),up=a[0]<a[1]&&a[1]<a[2],dn=a[0]>a[1]&&a[1]>a[2],need=k==="t"?.5:Math.abs(a[0])*VA_TR[k];if((up||dn)&&Math.abs(a[2]-a[0])>=need)R.push({k,lv:1,t:last.t,m:`${VK[k].n} 3회 연속 ${up?"상승":"하강"}`,d:a.map(x=>f(k,x)).join(" → ")})}});
+ if(p.species!=="cat"){const B=(S2.bp||[]).filter(x=>now-x.t<VA_WIN),b=B[B.length-1],h=b&&(S2.hr||[]).filter(x=>Math.abs(x.t-b.t)<=30*6e4).pop();if(b&&h&&b.v>0){const si=h.v/b.v;if(si>=1)R.push({k:"si",lv:si>=1.3?2:1,t:b.t,m:`쇼크 지수 ${si.toFixed(2)}`,d:`HR ${Math.round(h.v)} ÷ 수축기 BP ${Math.round(b.v)} · 1 이상이면 쇼크 의심`})}}
+ return R.sort((a,b)=>b.lv-a.lv||b.t-a.t)}
+/* 현황판 이름 칸·카드 타일 · 간호사 폰에 들어가는 작은 띠 (가장 급한 것 하나 + 나머지 수) */
+function vaBand(p){const L=vaList(p);if(!L.length)return"";const a=L[0];return `<small class="vab${a.lv>1?" r":""}" title="${esc(L.map(x=>x.m+" · "+x.d).join("\n"))}">${a.lv>1?"⛔":"⚠"} ${esc(a.m)}${L.length>1?` <b>+${L.length-1}</b>`:""}</small>`}
+/* 환축 카드: 최근 바이탈 위 경보 띠 + 목표 범위 ⚙ */
+function vaCard(p){const L=vaList(p),cus=p.vr&&Object.keys(p.vr).length;if(!L.length)return "";const r=L.some(x=>x.lv>1);
+ return `<div class="vac${r?" r":""}">${L.map(x=>`<div><b>${x.lv>1?"⛔":"⚠"} ${esc(x.m)}</b> <span>${esc(x.d)} · ${hhmm(x.t)}</span></div>`).join("")}<button type="button" class="vacb" data-act="vropen" data-id="${p.id}">🎯 이 아이 목표 범위${cus?" (바꿈)":""} ⚙</button></div>`}
+function vaRangeForm(p){const sp=p.species==="cat"?"cat":"dog",V=p.vr||{};
+ return `<div class="f" id="vrBox"><label>🎯 바이탈 목표 범위 (이 아이만 · 비우면 기본값)</label><div class="meta" style="margin-bottom:6px">이 범위를 벗어나거나 같은 방향으로 3번 연속 움직이면 현황판·카드·간호사 폰에 경보 띠가 떠요. 예: 심장병이면 호흡 &lt;40 → 상한 40</div>
+ <div class="vrg">${VKEYS.map(k=>{const d=VA_DEF[sp][k],v=V[k]||[];return `<span class="vrk">${VK[k].n} <small>${VK[k].u}</small></span><input class="in vri" inputmode="decimal" data-k="${k}" data-i="0" placeholder="${d[0]}" value="${v[0]!=null?esc(String(v[0])):""}"><span>~</span><input class="in vri" inputmode="decimal" data-k="${k}" data-i="1" placeholder="${d[1]}" value="${v[1]!=null?esc(String(v[1])):""}">`}).join("")}</div>
+ <div class="row" style="gap:6px;margin-top:6px"><button class="btn gh" style="flex:1" data-act="vrreset">기본으로</button><button class="btn" style="flex:2" data-act="vrsave">목표 범위 저장</button></div></div>`}
+/* 빨간 경보가 새로 생기면 소리(🔔 오더 소리 켠 기기) + 알림 한 번 · 같은 경보는 다시 안 울림 */
+function vaTick(){const R=[];(S.p.care||[]).forEach(p=>vaList(p).filter(x=>x.lv>1).forEach(x=>R.push({p,x,key:p.id+"|"+x.k+"|"+x.t})));
+ let seen;try{seen=JSON.parse(localStorage.getItem("vaSeen")||"[]")}catch(e){seen=[]}const nw=R.filter(r=>!seen.includes(r.key));
+ if(nw.length){try{localStorage.setItem("vaSeen",JSON.stringify([...seen,...nw.map(r=>r.key)].slice(-200)))}catch(e){}
+  if(qSnd("ord")){try{qBeep("ord")}catch(e){}}toast(`⛔ 바이탈 경보 · ${nw.map(r=>r.p.name+" "+r.x.m).join(", ")}`.slice(0,90));try{qNotify("⛔ 바이탈 경보",nw.map(r=>r.p.name+" "+r.x.m).join(", "))}catch(e){}}}
+setInterval(()=>{if(!document.hidden)try{vaTick()}catch(e){}},60000);setTimeout(()=>{try{vaTick()}catch(e){}},5000);
 const VK={bg:{n:"혈당",s:"BG",u:"mg/dL",min:10,max:700,st:5},bp:{n:"혈압",s:"BP",u:"mmHg",min:40,max:300,st:1},hr:{n:"심박수",s:"HR",u:"회/분",min:20,max:300,st:1},rr:{n:"호흡수",s:"RR",u:"회/분",min:4,max:150,st:1},t:{n:"체온",s:"T",u:"℃",min:32,max:43,st:.1}};
 function vKinds(t){const n=t.name||"";return /바이탈|vital/i.test(n)?["hr","rr","t"]:[/심박|HR/i.test(n)&&"hr",/호흡|RR/i.test(n)&&"rr",/체온|온도|BT/i.test(n)&&"t",/혈압|\bBP\b/i.test(n)&&"bp",/혈당|\bBG\b|glucose/i.test(n)&&"bg"].filter(Boolean)}
 const bpX=v=>[v.cuff?"#"+v.cuff:"",v.site,v.m].filter(Boolean).join("·");
@@ -2768,7 +2800,7 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
   :cat(p)==="외래"?"":`<button type="button" class="t2nx none" data-act="tkopen" data-id="${p.id}">＋ 처치표 만들기</button>`;
  return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" t2late":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
  <div class="t2h"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div class="tn">${esc(p.name)}</div>${cr&&cat(p)!=="외래"?feTile(p):""}</div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");const ml=[...new Set(po.map(t=>poMeal(t.name)).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}${ml?" · 🍽 "+ml:""}</span>`})()}
- ${bd||(cr&&p.dx)?`<div class="t2m">${bd}${cr&&p.dx?`<span class="t2dx">${esc(p.dx)}</span>`:""}</div>`:""}${cr?alertRow(p):""}${nxt}${cr&&cat(p)!=="외래"?feBand(p):""}
+ ${bd||(cr&&p.dx)?`<div class="t2m">${bd}${cr&&p.dx?`<span class="t2dx">${esc(p.dx)}</span>`:""}</div>`:""}${cr?alertRow(p)+vaBand(p):""}${nxt}${cr&&cat(p)!=="외래"?feBand(p):""}
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
 /* ---- PC 차트 보드: 넓은 화면에서 환축을 고르고 인투벳에 붙여넣을 글을 바로 복사 ---- */
 S.pc=false;S.pcSel=null;S.pcCk=[];let PCT;
@@ -4140,7 +4172,7 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  /* 바이탈·관찰은 처치표가 기준: 처치표에 걸려 있으면 카드에선 접고(최근 값만 보여 줌), 없으면 펼침 · 카드는 특이사항 위주 */
  const ts=tasksOf(p).filter(t=>!t.off),hasV=ts.some(t=>vKinds(t).length),hasO=ts.some(t=>/배변|배뇨|식이|통증|점막/.test(t.name||"")),
   lv=(p.logs||[]).find(l=>/(BT|HR|RR|BP) ·/.test(l.text||"")),fv=f.bt||f.hr||f.rr||f.bp,fo=f.urine||f.stool||f.appetite||f.pain||f.dehyd||f.ment||f.mm||f.crt;
- return taskStrip(p)+dx+vm+(lv?`<button type="button" class="lastv" data-act="tkmon" data-id="${id}"><span>최근 바이탈 ${esc(lv.time||"")}<i>처치표 ›</i></span><b>${esc(String(lv.text).split(" / ").filter(x=>/^(BT|HR|RR|BP) ·/.test(x)).join(" · "))}</b></button>`:"")+
+ return taskStrip(p)+dx+vm+vaCard(p)+(lv?`<button type="button" class="lastv" data-act="tkmon" data-id="${id}"><span>최근 바이탈 ${esc(lv.time||"")}<i>처치표 ›</i></span><b>${esc(String(lv.text).split(" / ").filter(x=>/^(BT|HR|RR|BP) ·/.test(x)).join(" · "))}</b></button>`:"")+
  `<details class="cfold"${!hasV||fv?" open":""}><summary>🌡 바이탈 직접 입력 <span class="meta">${hasV?"처치표에 걸려 있어요 · 필요할 때만":"처치표에 바이탈 처치 없음"}</span></summary>${vit}</details>
  <details class="cfold"${!hasO||fo?" open":""}><summary>🐾 ${H?"식욕·배변·배뇨":"관찰"} 직접 입력 <span class="meta">${hasO?"처치표에 걸려 있어요 · 특이할 때만":"처치표에 관찰 처치 없음"}</span></summary>${H?`<div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div><div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>`:ob}${st}</details>`+`
  <div class="draft-box"><div class="draft-top"><span>기록될 내용 미리보기 ('추가'를 누르면 한 줄로 등록)</span><button class="btn-xs" data-act="clearDraft" data-id="${id}">비우기</button></div>
@@ -5654,6 +5686,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qundo:async()=>{const o=Q.ords[d.k];if(!o)return;const dps=d.d?[d.d]:Object.keys(qParts(o));for(const x of dps)await fetch(`${QOR()}/${d.k}/parts/${x}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:"new"})}).catch(()=>{})},tkopen:()=>tkOpen(id,d.v),tabsel:()=>{tkOpen(id,S.tkSub);qRender()},anopen:()=>anOpen(id),tkclose:()=>$("#tk").classList.remove("open"),alclose:()=>$("#al").classList.remove("open"),
  altog:()=>{const p=find("care",S.alId);if(!p)return;const a=p.alerts=p.alerts||[],i=a.indexOf(d.v);if(i>=0)a.splice(i,1);else a.push(d.v);alSave(p)},
  aladd:()=>{const p=find("care",S.alId),v=($("#alIn").value||"").trim();if(!p||!v)return;p.alerts=p.alerts||[];if(!p.alerts.includes(v))p.alerts.push(v.slice(0,30));alSave(p)},
+ vropen:()=>{alOpen(id);setTimeout(()=>{const b=$("#vrBox");if(b)b.scrollIntoView({block:"center"})},60)},
+ vrsave:()=>{const p=find("care",S.alId);if(!p)return;const vr={};let bad=0;document.querySelectorAll("#vrBox .vri").forEach(e=>{const k=e.dataset.k,i=+e.dataset.i,v=String(e.value||"").trim();if(v==="")return;const n=parseFloat(v);if(isNaN(n)){bad++;return}(vr[k]=vr[k]||["",""])[i]=n});
+  if(bad){toast("숫자로 넣어 주세요");return}if(Object.keys(vr).some(k=>vr[k][0]!==""&&vr[k][1]!==""&&vr[k][0]>=vr[k][1])){toast("아래 값이 위 값보다 작아야 해요");return}
+  if(Object.keys(vr).length)p.vr=vr;else delete p.vr;alSave(p);toast(`🎯 ${p.name} 목표 범위 저장`)},
+ vrreset:()=>{const p=find("care",S.alId);if(!p)return;delete p.vr;alSave(p);toast("기본 범위로 돌렸어요")},
  alcpr:()=>{const p=find("care",S.alId);if(!p)return;if(d.v==="미정")delete p.cpr;else p.cpr=d.v;alSave(p)},
  taddopen:()=>{S.tAdd=S.tAdd===id?null:id;render()},
  tpre:()=>{const i=$("#tName"),e=$("#tEvery");if(i)i.value=d.v;if(e&&TPRE_EV[d.v]!=null)e.value=String(TPRE_EV[d.v])},
