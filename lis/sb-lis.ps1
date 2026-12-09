@@ -508,34 +508,55 @@ function Raw-Save([string]$u, [string]$asc) {
     if (((Get-Date) - $script:LPRUNE).TotalHours -ge 6) { $script:LPRUNE = Get-Date; Get-ChildItem $RAWD -Filter *.txt | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue; Lab-Prune }
   } catch {}
 }
+# 항목 칸 원문(ASTM ^^^WBC · HL7 6690-2^WBC^LN · 10027^Gran#^99MRC)에서 이름 고르기: 숫자 코드(6690-2·10027)는 건너뜀
+function Pick-Name([string]$raw) {
+  foreach ($c in ($raw -split '\^')) { $c = $c.Trim(); if ($c -and $c -notmatch '^[\d\-\.]+$' -and $c -match '[A-Za-z]' -and $c -notmatch '^(LN|99MRC|L)$') { return $c } }
+  return ''
+}
+# 참고범위 글자 정리: '3.5-5.5' · '3.5 to 5.5' · '3.5^5.5' · '<10' → '3.5-5.5' (못 읽으면 '')
+function Norm-Range([string]$r) {
+  $r = "$r".Trim(); if (-not $r) { return '' }
+  $m = [regex]::Match($r, '^(?<a>-?\d+(?:\.\d+)?)\s*(?:-|~|to|\^|,)\s*(?<b>-?\d+(?:\.\d+)?)$', 'IgnoreCase'); if ($m.Success) { return "$($m.Groups['a'].Value)-$($m.Groups['b'].Value)" }
+  $m = [regex]::Match($r, '^<=?\s*(?<b>\d+(?:\.\d+)?)$'); if ($m.Success) { return "-$($m.Groups['b'].Value)" }
+  $m = [regex]::Match($r, '^>=?\s*(?<a>\d+(?:\.\d+)?)$'); if ($m.Success) { return "$($m.Groups['a'].Value)-" }
+  return ''
+}
 function Parse-Vals([string]$asc) {
-  $h = [ordered]@{}; $script:PDIL = [ordered]@{}
+  $h = [ordered]@{}; $script:PDIL = [ordered]@{}; $script:PRG = [ordered]@{}; $MAXN = 60
   $pats = @(
-    'R\|\d+\|[\^]*(?<n>[A-Za-z0-9][^|\^]{0,14})[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',                 # ASTM R
-    'OBX\|\d+\|[A-Z]{1,3}\|(?<n>[^|\^]{1,15})[^|]*\|[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,10})',           # HL7 OBX
-    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\./]{0,11})\s*,(?<q>[=<>]),\s*(?<v>-?\d+(?:\.\d+)?)\s*(?<u>[A-Za-z%µ][A-Za-z0-9/%µ]{0,9})?\s*(?:,\s*(?<d>\d+)\s*,\s*-?[\d\.]*\s*,\s*-?[\d\.]*\s*,(?<f>[HL])?)?'  # 후지 FDC 실측: 이름 ,=,값 단위 ,희석,하한,상한,H/L
+    '(?<![A-Za-z])R\|\d+\|(?<id>[^|]{1,60})\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,12})(?:\|(?<r>[^|]{0,30}))?(?:\|(?<f>[HL]{1,2})?)?',   # ASTM R: 번호|^^^이름|값|단위|참고범위|H/L
+    'OBX\|\d+\|[A-Z]{1,3}\|(?<id>[^|]{1,60})\|[^|]*\|(?<v>[<>]?-?\d+(?:\.\d+)?)\|(?<u>[^|]{0,12})(?:\|(?<r>[^|]{0,30}))?(?:\|(?<f>[HL]{1,2})?)?',   # HL7 OBX: 번호|형식|코드^이름|부번호|값|단위|참고범위|H/L
+    '(?<![A-Za-z0-9])(?<n>[A-Za-z][A-Za-z0-9\-\./]{0,11})\s*,(?<q>[=<>]),\s*(?<v>-?\d+(?:\.\d+)?)\s*(?<u>[A-Za-z%µ][A-Za-z0-9/%µ]{0,9})?\s*(?:,\s*(?<d>\d+)\s*,\s*(?<lo>-?[\d\.]*)\s*,\s*(?<hi>-?[\d\.]*)\s*,(?<f>[HL])?)?'  # 후지 FDC 실측: 이름 ,=,값 단위 ,희석,하한,상한,H/L
   )
   foreach ($rx in $pats) {
     foreach ($m in [regex]::Matches($asc, $rx)) {
-      $n = ($m.Groups['n'].Value.Trim() -replace '[\.\#\$\[\]/]', '_'); if (-not $n -or $n -match '^\d+$') { continue }
+      $n0 = $(if ($m.Groups['id'].Success) { Pick-Name $m.Groups['id'].Value } else { $m.Groups['n'].Value })
+      $n = ($n0.Trim() -replace '[\.\#\$\[\]/]', '_'); if (-not $n -or $n -match '^\d+$' -or $n.Length -gt 20) { continue }
+      if ($h.Contains($n) -or $h.Count -ge $MAXN) { continue }
       $q = $(if ($m.Groups['q'].Success -and $m.Groups['q'].Value -ne '=') { $m.Groups['q'].Value } else { '' })
-      $f = $(if ($m.Groups['f'].Success) { ' ' + $m.Groups['f'].Value } else { '' })
-      if (-not $h.Contains($n) -and $h.Count -lt 40 -and $m.Groups['d'].Success) { $script:PDIL[$n] = $m.Groups['d'].Value }   # 희석 칸(추정) · 확인 후 표시
-      if (-not $h.Contains($n) -and $h.Count -lt 40) { $h[$n] = ($q + $m.Groups['v'].Value + ' ' + $m.Groups['u'].Value.Trim()).Trim() + $f }
+      $f = $(if ($m.Groups['f'].Success -and $m.Groups['f'].Value) { ' ' + $m.Groups['f'].Value.Substring(0, 1) } else { '' })
+      if ($m.Groups['d'].Success) { $script:PDIL[$n] = $m.Groups['d'].Value }   # 희석 칸(추정) · 확인 후 표시
+      # 기계가 보낸 참고범위 (후지 하한·상한 / ASTM·HL7 범위 칸) → 케어 노트 결과지가 병원 기준이 없는 항목에 씀
+      $rg = $(if ($m.Groups['lo'].Success -and ($m.Groups['lo'].Value -or $m.Groups['hi'].Value)) { "$($m.Groups['lo'].Value)-$($m.Groups['hi'].Value)" } elseif ($m.Groups['r'].Success) { Norm-Range $m.Groups['r'].Value } else { '' })
+      if ($rg -and $rg -ne '-') { $script:PRG[$n] = $rg }
+      $h[$n] = ($q + $m.Groups['v'].Value + ' ' + $m.Groups['u'].Value.Trim()).Trim() + $f
     }
   }
   return $h
 }
 function Lab-Flush([string]$p) {
   $x = $script:LPEND[$p]; $script:LPEND.Remove($p)
-  if ($x -and $x.raw) { $vals = Parse-Vals $x.raw; foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 40) { $x.items[$k] = $vals[$k] } }; $x.dil = $script:PDIL }
+  if ($x -and $x.raw) { $vals = Parse-Vals $x.raw; foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 60) { $x.items[$k] = $vals[$k] } }; $x.dil = $script:PDIL; $x.rg = $script:PRG }
   if (-not $x -or -not $x.id -or $x.items.Count -eq 0) { return }
   $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
   $uk = UnitKey $x.u; if (-not $uk) { $uk = 'ETC' }
   # 어느 기계로 와도 SAA·fSAA 수치가 있으면 SAA 칸으로 (V200·KOIN)
   $saaHit = @($x.items.Keys | Where-Object { $_ -match '^(v-?)?f?SAA$' }).Count -gt 0
   if ($uk -eq 'ETC' -and $saaHit) { $uk = 'SAA' }
-  try { Fb 'Put' "rooms/$ROOM/labv/$(NoKey $x.id)/$uk" $(if ($x.dil -and $x.dil.Count) { @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items; dil = $x.dil } } else { @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items } }) | Out-Null; Log "🧪 수치 $($x.items.Count)개 저장 · $uk #$($x.id)" } catch { Log "수치 저장 실패: $($_.Exception.Message)" }
+  $body = @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items }
+  if ($x.dil -and $x.dil.Count) { $body.dil = $x.dil }
+  if ($x.rg -and $x.rg.Count) { $body.rg = $x.rg }   # 기계 참고범위 {항목: '하한-상한'}
+  try { Fb 'Put' "rooms/$ROOM/labv/$(NoKey $x.id)/$uk" $body | Out-Null; Log "🧪 수치 $($x.items.Count)개 저장$(if ($body.rg) { " (참고범위 $($body.rg.Count)개)" }) · $uk #$($x.id)" } catch { Log "수치 저장 실패: $($_.Exception.Message)" }
   if ($saaHit) { try { Handle 'SAA' $x.id } catch {} }   # SAA 오더 도착 표시 (3분 안 같은 번호는 한 번만)
 }
 function Lab-Prune {
