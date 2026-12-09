@@ -89,7 +89,7 @@ main{padding-top:16px;display:grid;gap:14px}
 /* 넓은 칸: 그림 옆에 추정·설명 · 그림은 한 화면에 들어오게 */
 @container (min-width:520px){.nvwrap .skbox{grid-template-columns:minmax(240px,320px) minmax(200px,1fr);align-items:start}}
 .sksvg .nvseg,.sksvg .nvpaw,.sksvg .nvrf{cursor:pointer}
-.nvsug{display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:#f4ebff;border:1px solid #d9d6fe;color:#42307d}.nvsug>div{flex:1;display:grid;gap:2px;min-width:0}.nvsug small{color:#6941c6;font-size:12px}.nvsug .btn-xs{flex:none}
+.nvsug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:#f4ebff;border:1px solid #d9d6fe;color:#42307d}.nvsug>div{flex:1 1 190px;display:grid;gap:2px;min-width:0}.nvsug small{color:#6941c6;font-size:12px}.nvsug .btn-xs{flex:none}
 [data-theme=dark] .nvsug{background:#2a2140;border-color:#4a3a78;color:#e9d7fe}[data-theme=dark] .nvsvg text.nvl{fill:#c5ccd6}[data-theme=dark] .nvsvg text.nvl.pn{fill:#fda29b}[data-theme=dark] .nvsvg text.nvl.lc{fill:#c4b5fd}[data-theme=dark] .nvsug small{color:#c4b5fd}
 .nvlg{display:grid;gap:5px;font-size:12px;color:var(--mute);line-height:1.5}.nvlg b{color:var(--ink)}
 .nvd{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-weight:800;font-size:11px;margin:0 2px}
@@ -4695,7 +4695,7 @@ function neuroChart(p){const m=S.nvm==="loc"?"loc":"pain",id=p.id,sg=nvSuggest(p
  <div class="skmodes">${mb("pain","⚡","척추 통증","Spinal pain","#d92d20")}${mb("loc","🎯","병변 위치","Localization","#7c3aed")}</div>
  <div class="skhint" style="--dc:${m==="loc"?"#7c3aed":"#d92d20"}"><i></i><span>척추를 누르면 <b>${m==="loc"?"병변 위치(추정)":"통증"}</b> 표시 · 발을 누르면 자세 반응 0→1→2 · <b>W</b>·<b>P</b>를 누르면 반사가 바뀌어요</span></div>
  <div class="skbox"><div class="nvview"><div class="skvt">위에서 본 모습</div><div class="skvs">왼쪽이 L · 등뼈 = 척추</div><svg class="sksvg nvsvg" viewBox="0 0 200 410" data-id="${id}" role="group" aria-label="신경 그림">${nvG(p)}</svg></div>
- <div class="skside">${sg?`<div class="nvsug"><div><b>🧭 추정: ${sg.loc.replace("-","–")}${esc(sg.side)}</b><small>${esc(sg.why)} · 참고용</small></div>${loc.includes(sg.loc)?`<span class="meta">✓ 표시됨</span>`:`<button type="button" class="btn-xs" data-nv="sug" data-id="${id}" data-s="${sg.loc}">🎯 병변 위치로 표시</button>`}</div>`:""}
+ <div class="skside">${sg?`<div class="nvsug"><div><b>🧭 추정: <span style="white-space:nowrap">${sg.loc.replace("-","–")}${esc(sg.side)}</span></b><small>${esc(sg.why)} · 참고용</small></div>${loc.includes(sg.loc)?`<span class="meta">✓ 표시됨</span>`:`<button type="button" class="btn-xs" data-nv="sug" data-id="${id}" data-s="${sg.loc}">🎯 병변 위치로 표시</button>`}</div>`:""}
  <div class="nvlg"><div><b>발</b> 자세 반응: <span class="nvd" style="--c:#12b76a">0</span> 정상 <span class="nvd" style="--c:#f79009">1</span> 느림 <span class="nvd" style="--c:#d92d20">2</span> 없음 · 점선 = 위 검사 칸에서 가져온 값</div>
  <div><b>W</b> 굴곡(회피) 반사 · <b>P</b> 무릎 반사: 누를 때마다 정상 → ${"<b>↑</b> 항진 (P만) → "}<b>↓</b> 감소 → <b>0</b> 없음</div>
  <div><b style="color:#d92d20">⚡</b> 척추 통증 · <b style="color:#7c3aed">점선 보라</b> 병변 위치 · MFS·심부 통각·방광은 아래 칸에서</div></div>
