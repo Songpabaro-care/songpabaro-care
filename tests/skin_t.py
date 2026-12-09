@@ -35,10 +35,19 @@ async def main():
             await pg.click('#skS [data-sk="kent"]')
             await pg.keyboard.type('1');await pg.click('#skS [data-sk="set"][data-v="caudal"]');await pg.click('#skS [data-sk="set"][data-v="soft"]');await pg.click('#skS [data-sk="set"][data-v="mobile"]')
             if SHOT: await pg.locator('#skS').screenshot(path='/tmp/sk_sheet.png')
+            await pg.click('#skS [data-sk="set"][data-v="r/o lipoma"]')
+            # 위치 직접 쓰기 열고 쓴 다음 칩 눌러도 글이 남는지
+            await pg.click('#skS details.skdt summary');await pg.fill('#skLoc','LT lateral thorax');await pg.click('#skS [data-sk="set"][data-v="FNA done"]')
+            v=await pg.input_value('#skLoc');print('loc kept',v)
+            if v!='LT lateral thorax': bad.append('lockeep')
+            if SHOT: await pg.locator('#skS').screenshot(path='/tmp/sk_sheet2.png')
             await pg.click('#skS [data-sk="save"]');await pg.wait_for_timeout(300)
             # 병변: 배쪽 배
             await pg.click('[data-sk="mode"][data-m="l"]');sv=pg.locator('.sksvg[data-v="v"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
             await pg.mouse.click(bb['x']+100*sc,bb['y']+252*sc);await pg.wait_for_timeout(300)
+            v=await pg.input_value('#skLoc');print('new sheet loc',repr(v))
+            if v!='': bad.append('locleak')
+            await pg.click('#skS [data-sk="ty"][data-v="m"]');await pg.click('#skS [data-sk="ty"][data-v="l"]')
             await pg.click('#skS [data-sk="set"][data-v="erythema"]');await pg.click('#skS [data-sk="set"][data-v="papule"]');await pg.click('#skS [data-sk="save"]');await pg.wait_for_timeout(300)
             # 탈모: 등쪽 오른쪽 엉덩이, 바깥 눌러 닫아도 저장
             await pg.click('[data-sk="mode"][data-m="a"]');sv=pg.locator('.sksvg[data-v="d"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
@@ -47,11 +56,25 @@ async def main():
             # 림프절: 등쪽 왼쪽 견갑전 한 번
             await pg.locator('.sksvg[data-v="d"] [data-q="lnps_a"]').first.click();await pg.wait_for_timeout(300)
             pe=await pg.evaluate("find('checkup','c1').pe");print({k:pe.get(k) for k in ['smass','lesion','skin','alop','lnps_a']})
-            if pe.get('smass')!='#1 LT lateral thorax, caudal, 1.5 x 1 cm, soft, mobile': bad.append('smass')
+            if pe.get('smass')!='#1 LT lateral thorax, caudal, 1.5 x 1 cm, soft, mobile, r/o lipoma, FNA done': bad.append('smass')
             if not (pe.get('lesion','').startswith('face, 직접 씀; #2 ventral abdomen: erythema, papule; #3 alopecia RT gluteal') and 'bilateral symmetric' in pe['lesion']): bad.append('lesion')
             if pe.get('skin')!='erythema, papule' or pe.get('alop')!='symmetric' or pe.get('lnps_a')!='enlarged': bad.append('fields')
             pv=await pg.evaluate("oText(find('checkup','c1'))");print(pv)
             if '#1 LT lateral thorax' not in pv: bad.append('otext')
+            # 탈모 범위(타원)를 눌러도 그 점이 열림
+            sv=pg.locator('.sksvg[data-v="d"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
+            await pg.mouse.click(bb['x']+(200-128)*sc,bb['y']+306*sc);await pg.wait_for_timeout(300)
+            n3=await pg.evaluate("S.skx&&S.skx.o.n");print('mirror tap opens',n3)
+            if n3!=3: bad.append('mirror')
+            # 자리 옮기기: 3번을 배쪽 서혜부로
+            await pg.click('#skS [data-sk="mv"]');await pg.wait_for_timeout(300)
+            if SHOT: await pg.locator('.skwrap').first.screenshot(path='/tmp/sk_move.png')
+            sv=pg.locator('.sksvg[data-v="v"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
+            await pg.mouse.click(bb['x']+80*sc,bb['y']+322*sc);await pg.wait_for_timeout(300)
+            m3=await pg.evaluate("skList(find('checkup','c1')).find(m=>m.n===3)");print('moved',m3['v'],m3['en'])
+            if m3['v']!='v' or m3['en']!='RT inguinal' or m3.get('pat')!='symmetric': bad.append('move')
+            cnt=await pg.evaluate("skList(find('checkup','c1')).length");print('count',cnt)
+            if cnt!=3: bad.append('movecount')
             # 다시 눌러 지우기
             await pg.locator('.skli[data-n="2"]').first.click();await pg.wait_for_timeout(200);await pg.click('#skS [data-sk="del"]');await pg.wait_for_timeout(300)
             pe=await pg.evaluate("find('checkup','c1').pe");print('after del',pe.get('lesion'))
