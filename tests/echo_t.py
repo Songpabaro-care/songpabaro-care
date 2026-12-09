@@ -170,5 +170,10 @@ async def main():
         await pg.evaluate("qls('ckCats',JSON.stringify(['Echo']));ckToQuick('c1')");await pg.wait_for_timeout(400)
         check('quick panel shows echo buttons', await pg.evaluate("!!document.querySelector('.ckcat input[data-echo=c1]') && !!document.querySelector('.ckcat [data-act=echopull]')"))
         await pg.evaluate("S.ckMode=false;qls('ckCats',null);S.ckPid=null;render()")
+        # 안내(사진 넣는 법): 처음엔 펼침 · 접으면 이 기기에서 계속 접힘
+        await pg.evaluate("qls('echoHelpX',null);S.sel.checkup='c1';S.oCat='Echo';S.ckMode=false;render()");await pg.wait_for_timeout(300)
+        check('help open first', await pg.evaluate("document.getElementById('echohelp').open"))
+        await pg.click('#echohelp summary');await pg.wait_for_timeout(200);await pg.evaluate("render()");await pg.wait_for_timeout(300)
+        check('help stays folded', await pg.evaluate("!document.getElementById('echohelp').open && qls('echoHelpX')==='1'"))
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())

@@ -4874,7 +4874,10 @@ function echoTools(p){const r=p.echoRd,dirOk=!!window.showDirectoryPicker;
   ${dirOk?`<button type="button" class="btn sky" data-act="echopull" data-id="${p.id}">📥 초음파 사진 가져오기</button>`:""}
   <label class="btn gh" style="cursor:pointer">📷 사진 직접 고르기<input type="file" accept="image/*" multiple data-echo="${p.id}" style="display:none"></label>
   ${dirOk?`<button type="button" class="btn-xs" data-act="echodir">📁 ${EW.saved?`폴더: ${esc(EW.saved.name)} · 바꾸기`:"폴더 연결"}</button>`:""}</div>
-  <div id="echomsg" class="meta">${dirOk?(EW.saved?`초음파에서 보고서 화면을 저장한 뒤 📥를 누르면 방금 저장된 사진들(10분 안에 저장된 묶음)을 읽어 ${esc(p.name)}에게 채워요`:"처음 한 번 📁 초음파 기계가 사진을 저장하는 폴더를 연결해 주세요 · 다음부터는 📥 한 번이면 돼요"):"이 기기에서는 📷 사진 직접 고르기로 읽어요 (폴더 가져오기는 PC 크롬·엣지)"}</div>
+  <details id="echohelp" class="echohelp"${qls("echoHelpX")==="1"?"":" open"} style="border:1px solid var(--line);border-radius:10px;padding:8px 12px"><summary style="cursor:pointer;font-weight:700">❤️ 심장 초음파 사진 넣는 법</summary>
+   <ol style="margin:6px 0 2px;padding-left:20px;line-height:1.7">${dirOk?`<li>처음 한 번만: <b>📁 폴더 연결</b>을 누르고 초음파 사진이 저장되는 폴더를 고르세요.</li><li>초음파에서 보고서 화면(1/3, 2/3, 3/3)을 저장하세요.</li><li>바로 이 환축 Echo 탭에서 <b>📥 초음파 사진 가져오기</b>를 누르세요.</li>`:`<li>초음파 보고서 화면 사진을 이 기기로 옮기세요.</li><li><b>📷 사진 직접 고르기</b>로 사진을 한 번에 고르세요.</li>`}<li>숫자가 채워지면 끝이에요. <b>⚠</b> 표시가 뜬 칸만 사진과 한 번 비교해 주세요.</li></ol>
+   ${dirOk?`<div class="meta">※ 꼭 <b>저장하고 바로 📥</b>를 눌러 주세요. 방금 저장한 사진(10분 안)을 가져오기 때문에, 다음 환축 사진을 먼저 저장하면 그 사진이 들어가요.</div>`:""}</details>
+  <div id="echomsg" class="meta"></div>
   ${r?`<div class="lfb"><b>📷 사진에서 읽음 <small>${fmtDT(r.t)} · ${r.n}개 항목${r.src&&r.src.length?` · ${r.src.length}장`:""}</small></b>${r.bad&&r.bad.length?`<div class="lfl" style="color:var(--bad)">⚠ 서로 계산이 안 맞아요, 사진과 비교해 확인: ${r.bad.map(k=>esc(ELBL[k]||k)).join(", ")}</div>`:`<div class="lfl">✓ 보고서 안 계산(LA/Ao · E/A · SV · EF · FS · PG)과 모두 맞아요</div>`}${r.note?`<div class="lfl">${esc(r.note)}</div>`:""}</div>`:""}${etrBox(p)}</div>`}
 function echoMsg(t){const m=$("#echomsg");if(m)m.textContent=t}
 async function echoReadMany(fs,step){const v={},bad=new Set(),nos=[],src=[];
@@ -5680,6 +5683,8 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;
  else if(t.dataset.cw==="bw"){S.cw.bw=t.value;calcUpdate()}
  else if(t.dataset.lab)labLive(t)});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.cw==="pid")calcPick(t.value)});
+/* 심장 초음파 안내: 처음엔 펼침 · 한 번 접으면 이 기기에서 계속 접힘 */
+document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.id==="echohelp")qls("echoHelpX",t.open?null:"1")},true);
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.soap){const p=find("checkup",t.dataset.id);if(!p)return;p.soap=p.soap||{};p.soap[t.dataset.soap]=t.value;save("checkup")}
  else if(t.dataset.labocr)labOcr(t.dataset.labocr,t);
