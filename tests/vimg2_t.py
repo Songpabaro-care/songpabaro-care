@@ -1,4 +1,4 @@
-# 📊 바이탈 그림: 다른 환축에도 버튼, 모두 담은 뒤에도 버튼 유지, 추가 측정 → 앞 기록 합친 업데이트 그림, ⬇ 사진 파일 (가짜 Firebase)
+# 📊 바이탈 그림: 그림 복사→글 복사→되살리기 하면 '새 기록'에 다시, 다른 환축에도 버튼, 모두 담은 뒤에도 버튼 유지, 추가 측정 → 앞 기록 합친 업데이트 그림, ⬇ 사진 파일 (가짜 Firebase)
 import json,re,asyncio,time,random,string,sys
 from playwright.async_api import async_playwright
 DB={};LOG=[];ARCH={'mode':'ok'};REQ=[];BADK=[]
@@ -96,5 +96,20 @@ async def main():
         await pg.evaluate("document.querySelector('[data-act=vimgundo]').click()");await pg.wait_for_timeout(400)
         r=await pg.evaluate("vitRows(find('care','h1')).map(r=>r.nw)");check('undo only restores the latest added one', r==[False,True])
         tl=await pg.evaluate("careRows(find('care','h1'),'new').map(l=>l.text).join('|')");check('text copy has only the restored one', '180' in tl and '120' not in tl)
+        # 그림 복사 뒤 글 '새 기록'을 복사하고 나서 되살려도 새 기록에 다시 들어가야 함
+        await vit('h2',140,0);await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('[data-act=pcsel][data-id=h2]').click()");await pg.wait_for_timeout(300)
+        await pg.evaluate("document.querySelector('[data-act=vimgcp][data-m=tbl]').click()");await pg.wait_for_timeout(600)
+        await pg.evaluate("(()=>{const p=find('care','h2');p.logs.unshift({id:'l'+Date.now()+'zz',time:'12:00',d:todayStr(),text:'메모'});save('care');render()})()");await pg.wait_for_timeout(300)
+        await pg.evaluate("pcCopy('new')");await pg.wait_for_timeout(400)
+        check('text copy done, vitals not in new', await pg.evaluate("careRows(find('care','h2'),'new').length")==0)
+        await pg.evaluate("document.querySelector('[data-act=vimgundo]').click()");await pg.wait_for_timeout(400)
+        nl=await pg.evaluate("careRows(find('care','h2'),'new').map(l=>l.text).join('|')")
+        check('undo after text copy -> vitals back in new', '110' in nl and '140' in nl and '메모' not in nl)
+        await pg.evaluate("document.querySelector('[data-act=vimgcp][data-m=tbl]').click()");await pg.wait_for_timeout(600)
+        check('re-image removes them from new again', await pg.evaluate("careRows(find('care','h2'),'new').length")==0)
+        # 그림에 담은 기록이 오늘 창 밖(어제)이어도 되살리기 버튼은 24시간 남음
+        await pg.evaluate("(()=>{const p=find('care','h2');p.logs.forEach(l=>{if(/바이탈/.test(l.text))l.d='2000-01-01'})})();pcRender()");await pg.wait_for_timeout(300)
+        c=await card();check('undo button stays when imaged rows are out of window', c and c['b']==['vimgundo'])
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())
