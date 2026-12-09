@@ -1075,7 +1075,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/09 21:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/09 21:55</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4765,10 +4765,10 @@ function logHtml(p){const L=logSort(p.logs||[],true);if(!L.length)return `<div c
  return L.map(l=>{const d=logDate(l),h=d&&d!==prev?`<div class="logd">${esc(fmtD(d))}${d===todayStr()?" · 오늘":""}</div>`:"";if(d)prev=d;
   return h+`<div class="log-item"><span><i>${esc(l.time)}</i>${esc(l.text||(l.category?l.category+" · "+l.detail:""))}</span><button type="button" class="log-del" data-act="delLog" data-id="${p.id}" data-lid="${l.id}" aria-label="기록 삭제">삭제</button></div>`}).join("")}
 function careRows(p,mode){const all=logSort(p.logs||[]),td=todayStr(),last=p.cpAt||0;
- const vi=p.vimg||{},nv=l=>!vi[l.id];return mode==="today"?all.filter(l=>logDate(l)===td&&nv(l)):mode==="new"?all.filter(l=>(last===0||logTs(l)>last)&&nv(l)):all}
+ const vi=p.vimg||{},vr=p.vret||{},nv=l=>!vi[l.id];return mode==="today"?all.filter(l=>logDate(l)===td&&nv(l)):mode==="new"?all.filter(l=>(last===0||logTs(l)>last||(vr[l.id]||0)>last)&&nv(l)):all}
 /* 📊 바이탈 그림: 오늘 측정 + 아직 그림에 안 담은 측정을 한 장에 · 추가 측정이 생기면 앞 기록까지 합쳐 업데이트 그림(새 줄 노랗게) · ⬇ 표+그래프 사진 파일 · 그림에 담은 기록은 '새 기록·오늘 기록' 글에서 빠짐 · ↩ 되살리기 */
 function vitRows(p){const m={};(p.tasks||[]).forEach(t=>(t&&t.h||[]).forEach(h=>{if(h&&h.lid&&h.v&&!h.skip&&VKEYS.some(k=>h.v[k]!=null))m[h.lid]={v:h.v,t:h.t,due:h.due,by:h.by}}));
- const td=todayStr(),last=p.cpAt||0,vi=p.vimg||{};return logSort(p.logs||[]).filter(l=>m[l.id]&&(logDate(l)===td||!vi[l.id]&&(last===0||logTs(l)>last))).map(l=>({l,...m[l.id],nw:!vi[l.id]})).sort((a,b)=>(a.due||a.t)-(b.due||b.t))}
+ const td=todayStr(),last=p.cpAt||0,vi=p.vimg||{},vr=p.vret||{};return logSort(p.logs||[]).filter(l=>m[l.id]&&(logDate(l)===td||!vi[l.id]&&(last===0||logTs(l)>last||(vr[l.id]||0)>last))).map(l=>({l,...m[l.id],nw:!vi[l.id]})).sort((a,b)=>(a.due||a.t)-(b.due||b.t))}
 const vitNewN=p=>{const R=vitRows(p),n=R.filter(r=>r.nw).length;return {n,old:R.length-n,all:R.length}};
 function vitTblCanvas(p,R){const ks=VKEYS.filter(k=>R.some(r=>r.v[k]!=null)),sp=p.species==="cat"?"cat":"dog",F="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif",cw=[110,...ks.map(k=>k==="bp"?150:120),130],W=Math.max(760,cw.reduce((a,b)=>a+b,0)+40),rh=40,H=86+rh*(R.length+1)+30,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
  const upd=R.some(r=>!r.nw)&&R.some(r=>r.nw);
@@ -4781,7 +4781,7 @@ function vitGrCanvas(p,R){const S2={};R.forEach(r=>VKEYS.forEach(k=>{const x=par
 /* 표 + 그래프를 위아래로 붙인 한 장 (사진 파일 저장용) */
 function vitBothCanvas(p,R){const a=vitTblCanvas(p,R),b=vitGrCanvas(p,R),W=Math.max(a.width,b.width),c=document.createElement("canvas");c.width=W;c.height=a.height+b.height+12;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,c.height);g.drawImage(a,0,0);g.fillStyle="#e4e7ec";g.fillRect(20,a.height+5,W-40,2);g.drawImage(b,0,a.height+12);return c}
 /* 그림에 담은 새 측정만 표시(앞서 담은 기록의 시각은 그대로 → ↩ 되살리기는 마지막에 새로 담은 것만) */
-function vitMark(p,R){const ts=Date.now(),vi=p.vimg=p.vimg||{};Object.keys(vi).forEach(k=>{if(ts-vi[k]>4*864e5)delete vi[k]});const nw=R.filter(r=>r.nw);nw.forEach(r=>vi[r.l.id]=ts);if(nw.length)save("care");pcRender();return nw.length}
+function vitMark(p,R){const ts=Date.now(),vi=p.vimg=p.vimg||{};Object.keys(vi).forEach(k=>{if(ts-vi[k]>4*864e5)delete vi[k]});const nw=R.filter(r=>r.nw);nw.forEach(r=>{vi[r.l.id]=ts;if(p.vret)delete p.vret[r.l.id]});if(nw.length)save("care");pcRender();return nw.length}
 async function vitImgCopy(id,m){const p=find("care",id);if(!p)return;const R=vitRows(p);if(!R.length){toast("그림으로 옮길 바이탈 기록이 없어요");return}
  const c=m==="gr"?vitGrCanvas(p,R):vitTblCanvas(p,R),upd=R.some(r=>!r.nw);
  try{const b=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}catch(e){toast("이 기기에서는 그림 복사가 안 돼요 · ⬇ 사진 파일로 저장해 주세요");return}
@@ -4789,10 +4789,10 @@ async function vitImgCopy(id,m){const p=find("care",id);if(!p)return;const R=vit
 function vitImgSave(id){const p=find("care",id);if(!p)return;const R=vitRows(p);if(!R.length){toast("그림으로 옮길 바이탈 기록이 없어요");return}
  const c=vitBothCanvas(p,R),a=document.createElement("a"),d=new Date();a.href=c.toDataURL("image/png");a.download=vgName(p).replace(/\.png$/,`_${pad2(d.getHours())}${pad2(d.getMinutes())}.png`);document.body.appendChild(a);a.click();a.remove();
  const n=vitMark(p,R);toast(`⬇ ${a.download} · 바이탈 ${R.length}회${n&&R.length>n?` (새 측정 ${n}건 추가)`:""}`)}
-function vitImgUndo(id){const p=find("care",id);if(!p||!p.vimg||!Object.keys(p.vimg).length)return;const vi=p.vimg,mx=Math.max(...Object.values(vi));let n=0;Object.keys(vi).forEach(k=>{if(vi[k]===mx){delete vi[k];n++}});save("care");pcRender();toast(`↩ 바이탈 ${n}건을 다시 글 복사에 넣었어요`)}
-function vitImgCard(p){const R=vitRows(p);if(!R.length)return "";const nn=R.filter(r=>r.nw).length,old=R.length-nn,upd=nn&&old,vi=p.vimg||{},mx=Math.max(0,...R.filter(r=>!r.nw).map(r=>vi[r.l.id]||0));
+function vitImgUndo(id){const p=find("care",id);if(!p||!p.vimg||!Object.keys(p.vimg).length)return;const vi=p.vimg,mx=Math.max(...Object.values(vi));let n=0;const now=Date.now(),vr=p.vret=p.vret||{};Object.keys(vr).forEach(k=>{if(now-vr[k]>4*864e5)delete vr[k]});Object.keys(vi).forEach(k=>{if(vi[k]===mx){delete vi[k];vr[k]=now;n++}});save("care");pcRender();toast(`↩ 바이탈 ${n}건을 되살렸어요 · 이미 글 복사를 했어도 '새 기록'에 다시 들어가요`)}
+function vitImgCard(p){const R=vitRows(p);if(!R.length){const lb=Math.max(0,...Object.values(p.vimg||{}));return lb&&Date.now()-lb<864e5?`<div class="pcc vimg"><div class="hd2"><b>📊 바이탈</b><span class="meta">${fmtDT(lb)}에 그림으로 옮긴 기록이 있어요 · 잘못 옮겼으면 되살리기</span><button class="pccp gh" data-act="vimgundo" data-id="${p.id}">↩ 되살리기</button></div></div>`:""}const nn=R.filter(r=>r.nw).length,old=R.length-nn,upd=nn&&old,vi=p.vimg||{},mx=Math.max(0,...R.filter(r=>!r.nw).map(r=>vi[r.l.id]||0));
  const st=!old?"표·그래프 한 장으로 복사하면 아래 글 복사에서 빠져요":nn?`새 측정 ${nn}건 · 앞서 담은 ${old}건과 합쳐 새 그림으로 만들어요`:`모두 그림에 담았어요${mx?` · 마지막 ${hhmm(mx)}`:""} · 다시 복사·저장할 수 있어요`;
- return `<div class="pcc vimg${upd?" upd":""}"><div class="hd2"><b>📊 바이탈 ${R.length}회${upd?` <span class="vnew">+${nn} 새 측정</span>`:""}</b><span class="meta">${st}</span><button class="pccp" data-act="vimgcp" data-id="${p.id}" data-m="tbl">📋 ${upd?"표 업데이트":"표 그림"}</button><button class="pccp gh" data-act="vimgcp" data-id="${p.id}" data-m="gr">📈 ${upd?"그래프 업데이트":"그래프 그림"}</button><button class="pccp gh" data-act="vimgsave" data-id="${p.id}" title="표+그래프를 한 장의 PNG 파일로 저장">⬇ 사진 파일</button>${old?`<button class="pccp gh" data-act="vimgundo" data-id="${p.id}">↩ 되살리기</button>`:""}</div><pre>${esc(R.map(r=>`${upd&&r.nw?"🆕 ":""}[${hhmm(r.due||r.t)}] ${vTxt(r.v)}`).join("\n"))}</pre></div>`}
+ return `<div class="pcc vimg${upd?" upd":""}"><div class="hd2"><b>📊 바이탈 ${R.length}회${upd?` <span class="vnew">+${nn} 새 측정</span>`:""}</b><span class="meta">${st}</span><button class="pccp" data-act="vimgcp" data-id="${p.id}" data-m="tbl">📋 ${upd?"표 업데이트":"표 그림"}</button><button class="pccp gh" data-act="vimgcp" data-id="${p.id}" data-m="gr">📈 ${upd?"그래프 업데이트":"그래프 그림"}</button><button class="pccp gh" data-act="vimgsave" data-id="${p.id}" title="표+그래프를 한 장의 PNG 파일로 저장">⬇ 사진 파일</button>${old||Object.values(vi).some(t=>Date.now()-t<864e5)?`<button class="pccp gh" data-act="vimgundo" data-id="${p.id}">↩ 되살리기</button>`:""}</div><pre>${esc(R.map(r=>`${upd&&r.nw?"🆕 ":""}[${hhmm(r.due||r.t)}] ${vTxt(r.v)}`).join("\n"))}</pre></div>`}
 function careChart(p,rows){const adm=admOf(p),n=dayNum(p),out=[];
  out.push(`[IntoVet ${cat(p)}/케어 차트 - ${p.name} (${pno(p)})]`);
  out.push(`구분: ${cat(p)} | ${p.species==="cat"?"고양이":"강아지"} / ${p.breed||"-"}`);
