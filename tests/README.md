@@ -52,3 +52,4 @@
 | neuro_nrf_t.py | Neuro NRF 채우기: 차트 미리보기에 Lab 단위(PLT 10^3/µL)가 Placing (tactile) 뒤에 안 붙음, Lab·Eye 단위는 그대로, 모든 탭 NRF 값이 고를 수 있는 값 — `python3 -m http.server 8123` 후 실행 |
 | prev_t.py | 🩺 검진 S 예방 · 관리: 예방접종·심장사상충·외부기생충 "안 함" 칩, 했음↔안 함 서로 풀림, 기존 기록 그대로, SOAP 복사에 들어감 — `python3 -m http.server 8123` 후 실행 |
 | skin_t.py | 🐾 피부 위치 그림: 강아지·고양이 등쪽·배쪽 그림을 누르면 번호 점 + 크기·모양 창(점 있는 숫자판, 영어 + 작은 한글), Skin mass·Lesion location·Skin condition·Alopecia 칸에 글로 자동(직접 쓴 글은 그대로), 종류 바꾸기·자리 옮기기·지우기, 림프절 ◇ 한 번 누르기, 그림 📋 복사(PNG), 폰 폭 넘침 없음 — `python3 -m http.server 8123` 후 실행 |
+| neuro_t.py | 🧭 신경 그림: 척추 4구간 누르면 통증 ⚡ / 병변 위치(보라 점선), 발 누르면 자세 반응 0→1→2 (빈 발은 위 검사 칸 값을 점선으로), W·P 반사 배지, 국소화 추정(UMN/LMN) → 병변 위치 한 번에, Neuro 칸 글, ✓ 정상 확인은 반사·심부 통각을 안 채움, MFS 그래프·어제와 비교, 그림 📋 복사(PNG, 영어 밑 작은 한글), 고양이, 폰 폭 넘침 없음 — `python3 -m http.server 8123` 후 실행 |
