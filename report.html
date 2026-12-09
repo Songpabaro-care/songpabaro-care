@@ -154,15 +154,53 @@ const ITEMS=[
  {k:"T4",re:/^(T4|TT4|v-?T4)$/i,ko:"갑상선 호르몬 T4",c:7,u:"µg/dL",r:[1.3,2.9,0.6,3.7],d:"갑상선 기능을 확인하는 호르몬이에요."},
  {k:"CRP",re:/^(c?CRP)$/i,ko:"염증 수치 CRP",c:7,u:"mg/L",r:[0,9,null,null],d:"몸속 염증이 있으면 빠르게 올라가는 수치예요."},
  {k:"SAA",re:/^(f?SAA|v-?f?SAA)$/i,ko:"염증 수치 SAA",c:7,u:"µg/mL",r:[null,null,0,5],d:"고양이 염증 지표예요."},
- {k:"CORT",re:/^(CORT|Cortisol)$/i,ko:"코르티솔",c:7,u:"µg/dL",r:[1.0,6.0,1.0,6.0],d:"부신 기능 검사에 쓰는 호르몬이에요."}
+ {k:"CORT",re:/^(CORT|Cortisol)$/i,ko:"코르티솔",c:7,u:"µg/dL",r:[1.0,6.0,1.0,6.0],d:"부신 기능 검사에 쓰는 호르몬이에요."},
+ /* g:1 = 일반 기준값(병원 기준 아님) → 기계가 참고범위를 보내면 기계 값이 우선 · r이 비어 있으면 기계 값만 씀 */
+ {k:"LDH",re:/^(LDH|LD)$/i,ko:"LDH",c:3,u:"U/L",r:[null,null,null,null],g:1,d:"세포 손상 때 올라갈 수 있는 효소예요."},
+ {k:"NH3",re:/^(NH3|AMM|Ammonia)$/i,ko:"암모니아",c:0,u:"µg/dL",r:[null,null,null,null],g:1,d:"간이 독소를 잘 처리하는지 보는 수치예요."},
+ {k:"Mg",re:/^(Mg|MG)$/i,ko:"마그네슘",c:4,u:"mg/dL",r:[null,null,null,null],g:1,d:"근육·신경 기능에 필요한 미네랄이에요."},
+ {k:"UA",re:/^(UA|URIC)$/i,ko:"요산",c:1,u:"mg/dL",r:[null,null,null,null],g:1,d:"노폐물 대사와 관련 있는 수치예요."},
+ {k:"TBA",re:/^(TBA|T-?BA)$/i,ko:"담즙산",c:0,u:"µmol/L",r:[null,null,null,null],g:1,d:"간 기능을 보는 수치예요."},
+ {k:"tCO2",re:/^(t?CO2|TCO2)$/i,ko:"총 이산화탄소",c:5,u:"mmol/L",r:[null,null,null,null],g:1,d:"몸의 산염기 상태를 보여 줘요."},
+ {k:"BE",re:/^(BE|BEecf|BE\(?ecf\)?|BEb|BE\(?B\)?|ABE|SBE)$/i,ko:"염기 과잉 BE",c:5,u:"mmol/L",r:[null,null,null,null],g:1,d:"산염기 균형이 어느 쪽으로 기울었는지 봐요."},
+ {k:"pO2",re:/^p?O2$/i,ko:"산소 분압",c:5,u:"mmHg",r:[null,null,null,null],g:1,d:"혈액 속 산소 상태예요 (정맥혈은 원래 낮아요)."},
+ {k:"sO2",re:/^(s?O2|SO2|sO2c)$/i,ko:"산소 포화도",c:5,u:"%",r:[null,null,null,null],g:1,d:"혈액 속 산소가 얼마나 차 있는지예요."},
+ {k:"AG",re:/^(AG|AnGap|Anion ?Gap)$/i,ko:"음이온차",c:5,u:"mmol/L",r:[null,null,null,null],g:1,d:"산증의 원인을 가늠하는 계산값이에요."},
+ {k:"MCV",re:/^MCV$/i,ko:"적혈구 크기 MCV",c:6,u:"fL",r:[61.6,73.5,39,56],g:1,d:"적혈구 평균 크기예요. 빈혈 종류를 가늠해요."},
+ {k:"MCH",re:/^MCH$/i,ko:"적혈구 혈색소량 MCH",c:6,u:"pg",r:[21.2,25.9,12.6,16.5],g:1,d:"적혈구 하나에 든 헤모글로빈 양이에요."},
+ {k:"MCHC",re:/^MCHC$/i,ko:"적혈구 혈색소 농도 MCHC",c:6,u:"g/dL",r:[32,37.9,28.5,37.8],g:1,d:"적혈구 속 헤모글로빈 농도예요."},
+ {k:"RDW",re:/^(RDW|RDW-?CV)$/i,ko:"적혈구 크기 분포 RDW",c:6,u:"%",r:[13.6,21.7,15,27],g:1,d:"적혈구 크기가 얼마나 고른지 봐요."},
+ {k:"RDWSD",re:/^RDW-?SD$/i,ko:"적혈구 크기 분포 RDW-SD",c:6,u:"fL",r:[null,null,null,null],g:1,d:"적혈구 크기가 얼마나 고른지 봐요."},
+ {k:"MPV",re:/^MPV$/i,ko:"혈소판 크기 MPV",c:6,u:"fL",r:[8.7,13.2,11.4,21.6],g:1,d:"혈소판 평균 크기예요."},
+ {k:"PCT",re:/^(PCT|THR)$/i,ko:"혈소판 용적 PCT",c:6,u:"%",r:[0.14,0.46,0.17,0.86],g:1,d:"피 속 혈소판 비율이에요."},
+ {k:"PDW",re:/^PDW$/i,ko:"혈소판 크기 분포 PDW",c:6,u:"",r:[null,null,null,null],g:1,d:"혈소판 크기가 얼마나 고른지 봐요."},
+ {k:"NEU",re:/^(NEU|NEUT|Gran|GRA|GR)#?$/i,ko:"호중구(과립구) 수",c:6,u:"10^3/µL",r:[2.95,11.64,2.3,10.29],g:1,d:"세균 감염·염증 때 늘어나는 백혈구예요."},
+ {k:"LYM",re:/^(LYM|LYMPH|LY)#?$/i,ko:"림프구 수",c:6,u:"10^3/µL",r:[1.05,5.1,0.92,6.88],g:1,d:"면역을 담당하는 백혈구예요. 스트레스 때 줄기도 해요."},
+ {k:"MON",re:/^(MON|MONO|MO|MID)#?$/i,ko:"단핵구 수",c:6,u:"10^3/µL",r:[0.16,1.12,0.05,0.67],g:1,d:"만성 염증 때 늘 수 있는 백혈구예요."},
+ {k:"EOS",re:/^(EOS|EO)#?$/i,ko:"호산구 수",c:6,u:"10^3/µL",r:[0.06,1.23,0.17,1.57],g:1,d:"알레르기·기생충과 관련된 백혈구예요."},
+ {k:"BAS",re:/^(BAS#?|BASO#?|BA#)$/i,ko:"호염기구 수",c:6,u:"10^3/µL",r:[0,0.1,0.01,0.26],g:1,d:"드물게 보이는 백혈구예요."},
+ {k:"NEU%",re:/^(NEU|NEUT|Gran|GRA|GR)%$/i,ko:"호중구(과립구) 비율",c:6,u:"%",r:[null,null,null,null],g:1,d:"백혈구 중 호중구 비율이에요."},
+ {k:"LYM%",re:/^(LYM|LYMPH|LY)%$/i,ko:"림프구 비율",c:6,u:"%",r:[null,null,null,null],g:1,d:"백혈구 중 림프구 비율이에요."},
+ {k:"MON%",re:/^(MON|MONO|MO|MID)%$/i,ko:"단핵구 비율",c:6,u:"%",r:[null,null,null,null],g:1,d:"백혈구 중 단핵구 비율이에요."},
+ {k:"EOS%",re:/^(EOS|EO)%$/i,ko:"호산구 비율",c:6,u:"%",r:[null,null,null,null],g:1,d:"백혈구 중 호산구 비율이에요."},
+ {k:"BAS%",re:/^(BAS|BASO|BA)%$/i,ko:"호염기구 비율",c:6,u:"%",r:[null,null,null,null],g:1,d:"백혈구 중 호염기구 비율이에요."},
+ {k:"RETIC",re:/^(RETIC|RET)#?$/i,ko:"망상적혈구",c:6,u:"10^3/µL",r:[null,null,null,null],g:1,d:"새로 만들어진 적혈구로, 빈혈 회복력을 봐요."}
 ];
 const BYK=Object.fromEntries(ITEMS.map(x=>[x.k,x]));
-const UNIT_ALIAS=s=>String(s||"").toLowerCase().replace(/\s/g,"").replace(/[μµ]/g,"u").replace("iu/l","u/l").replace(/^x10|^\*10|^×10/,"10").replace("10e3","10^3").replace("10e6","10^6").replace(/^k\/ul$/,"10^3/ul").replace(/^m\/ul$/,"10^6/ul").replace(/^10\^?9\/l$/,"10^3/ul").replace(/^10\^?12\/l$/,"10^6/ul");
+const UNIT_ALIAS=s=>String(s||"").toLowerCase().replace(/\s/g,"").replace(/^meq\/l$/,"mmol/l").replace("10*3","10^3").replace("10*6","10^6").replace(/[μµ]/g,"u").replace("iu/l","u/l").replace(/^x10|^\*10|^×10/,"10").replace("10e3","10^3").replace("10e6","10^6").replace(/^k\/ul$/,"10^3/ul").replace(/^m\/ul$/,"10^6/ul").replace(/^10\^?9\/l$/,"10^3/ul").replace(/^10\^?12\/l$/,"10^6/ul");
 function rangesGet(){return Object.assign({},ls.get("rptRanges",{}))}
 /* 기계마다 참고범위가 다른 항목(전해질: NX700 ↔ i-Smart 300)은 it.ru[기계]를 씀 · 결과지 ⚙에서 직접 바꾼 값이 있으면 그게 우선 */
-function rangeOf(it,sp,uk){const o=rangesGet()[it.k];const r=o||(uk&&it.ru&&it.ru[uk])||it.r;return sp==="cat"?[r[2],r[3]]:[r[0],r[1]]}
-const ukOf=it=>(ROWS.find(r=>r.it===it&&r.uk)||{}).uk;
-function matchItem(name){const n=String(name).replace(/[-_](P|PIII|P3|PII)$/i,"").replace(/[-_]?PIII$/i,"").trim();return ITEMS.find(x=>x.re.test(n))||null}
+/* 기계가 보낸 참고범위(mrg: [하한, 상한], 그 기계·그 동물 기준)는 병원 기준이 없는 항목에 씀 · 순서: ⚙ 직접 바꾼 값 → 기계별 병원 기준(ru) → 병원 기준(r) → 기계 값 (g:1 일반 기준값보다는 기계 값이 먼저) */
+function rangeOf(it,sp,uk,mrg){const o=rangesGet()[it.k];if(o)return sp==="cat"?[o[2],o[3]]:[o[0],o[1]];const r=(uk&&it.ru&&it.ru[uk])||it.r,d=sp==="cat"?[r[2],r[3]]:[r[0],r[1]],has=d[0]!=null||d[1]!=null;
+  if(mrg&&(it.g||!has))return mrg;return d}
+const ukOf=it=>(ROWS.find(r=>r.it===it&&r.uk)||{}).uk,mrgOf=it=>(ROWS.find(r=>r.it===it&&r.mrg)||{}).mrg;
+/* 기계마다 이름이 달라도 같은 항목으로: CRE-PS·GPT-P(후지 슬라이드 꼬리) · v-LIP·vc-CRP(동물용 앞머리) · Na+·Cl-·HCO3- · GOT/AST(→GOT_AST) · Gran#(→Gran_) */
+function nameCands(name){const a=String(name||"").trim().replace(/_$/,"#"),out=[a];const add=x=>{x=String(x).trim();if(x&&!out.includes(x))out.push(x)};
+  const b=a.replace(/[-_ ](PIIIS|PIII|PII|PS|P3|P)$/i,"").replace(/[-_]?PIII$/i,"");add(b);add(b.replace(/^vc?-?(?=[A-Za-z]{2})/,""));add(b.replace(/[+-]$/,""));
+  b.split(/[_\/]/).forEach(x=>{add(x);add(x.replace(/[+-]$/,""))});return out}
+function matchItem(name){for(const n of nameCands(name)){const it=ITEMS.find(x=>x.re.test(n));if(it)return it}return null}
+/* 기계 참고범위 글자 '3.5-5.5' · '-10' · '0.5-' → [하한, 상한] */
+function mrgParse(s){const m=/^\s*(-?\d+(?:\.\d+)?)?\s*-\s*(-?\d+(?:\.\d+)?)?\s*$/.exec(String(s||""));if(!m||(m[1]==null&&m[2]==null))return null;return [m[1]!=null?+m[1]:null,m[2]!=null?+m[2]:null]}
 
 /* ================= 인증 (케어 노트와 같은 기기 승인 사용) ================= */
 let TOK=null,TEXP=0;
@@ -182,7 +220,7 @@ let HIST={},PETS={},CUR=null,ROWS=[],SERIES={},GSEL=null,HIDE_N=false;
 const EMBED=new URLSearchParams(location.search).get("embed")==="1";
 const BRIDGE=(()=>{try{return EMBED&&window.parent&&window.parent!==window&&typeof window.parent.sbReport==="function"?window.parent.sbReport:null}catch(e){return null}})();
 /* labv/번호 → 회차 목록 [{uk,t,u,items}] (최신순) · 예전 형식(NX700)과 회차 형식(NX700@시각) 모두 읽음 */
-function toHist(o){const m=new Map();Object.entries(o||{}).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=String(k).split("@")[0],key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items})});return [...m.values()].sort((a,b)=>b.t-a.t)}
+function toHist(o){const m=new Map();Object.entries(o||{}).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=String(k).split("@")[0],key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items,rg:x.rg||null})});return [...m.values()].sort((a,b)=>b.t-a.t)}
 function listHtml(){
   const list=Object.entries(HIST).filter(([,h])=>h.length).map(([no,h])=>({no,t:h[0].t,units:[...new Set(h.map(x=>x.uk))],n:new Set(h.map(x=>new Date(x.t).toDateString())).size})).sort((a,b)=>b.t-a.t);
   $("pets").innerHTML=list.map(x=>{const p=PETS[x.no]||{};return `<div class="pet${CUR===x.no?" on":""}" data-no="${x.no}"><span><b>${esc(p.name||"(이름 없음)")}</b> <small>#${x.no} · ${x.units.join("·")}${x.n>1?` · ${x.n}일치`:""}</small></span><small>${fmtT(x.t)}</small></div>`}).join("");
@@ -222,7 +260,8 @@ function buildFrom(no){
   h.filter(x=>new Date(x.t).toDateString()===day).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{
     const m=/^\s*\d+(?:\.\d+)?\s*[-~]\s*\d/.test(String(v))?String(v).match(/^(\S+?)\s*(\/\S*|)$/)||[0,String(v),""]:String(v).match(/^([<>]?-?\d+(?:\.\d+)?)\s*(.*)$/);const it=matchItem(n);const key=it?it.k:n;
     if(seen.has(key))return;seen.add(key);
-    ROWS.push({n,it,v:m?m[1]:String(v),u:m?m[2]:"",on:!!it,uk:x.uk});
+    const mrg=mrgParse(x.rg&&x.rg[n]);const u0=m?m[2]:"";
+    ROWS.push({n,it,v:m?m[1]:String(v),u:/^[HL]$/.test(u0.trim())?"":u0.replace(/\s+[HL]$/,""),on:true,uk:x.uk,mrg});   /* 들어온 항목은 모두 결과지에 (빼고 싶으면 표에서 체크 해제) */
   }));
   SERIES={};
   h.slice().reverse().forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const it=matchItem(n);if(!it)return;const num=numOf(v);if(isNaN(num))return;const a=SERIES[it.k]=SERIES[it.k]||[];if(a.length&&a[a.length-1].t===x.t)return;a.push({t:x.t,v:num})}));
@@ -272,7 +311,7 @@ async function archLoad(){
       const g=await q(X,{});if(g.status===401||g.status===403)throw new Error("rule");if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
     if(!got){try{await q(R,{method:"DELETE"})}catch(e){}st.textContent="서버 PC 보관소가 응답하지 않아요 (꺼져 있거나 아직 설치 전)";return}
     try{await q(X,{method:"DELETE"})}catch(e){}
-    const add=Object.entries(got.h||{}).map(([k,x])=>x&&typeof x.t==="number"&&x.items?{uk:String(k).split("@")[0],t:x.t,u:x.u||"",items:x.items}:null).filter(Boolean);
+    const add=Object.entries(got.h||{}).map(([k,x])=>x&&typeof x.t==="number"&&x.items?{uk:String(k).split("@")[0],t:x.t,u:x.u||"",items:x.items,rg:x.rg||null}:null).filter(Boolean);
     if(CUR!==no)return;
     EXTRA[no]=add;
     if(!add.length){st.textContent="보관된 이전 기록이 없어요";return}
@@ -286,7 +325,7 @@ $("arch").onclick=archLoad;
 /* ===== 변화 그래프 고르기: 범위 밖 항목 먼저, 없으면 주요 항목 · 최대 6개 ===== */
 const GKEY=["CRE","BUN","SDMA","ALT","ALP","GLU","HCT","WBC","PLT","ALB","K","Na","CRP"];
 function graphDefault(){const sp=$("sp").value,ks=Object.keys(SERIES);
-  const abn=ks.filter(k=>{const it=BYK[k],[lo,hi]=rangeOf(it,sp,ukOf(it)),a=SERIES[k];return a.some(x=>(hi!=null&&x.v>hi)||(lo!=null&&x.v<lo))});
+  const abn=ks.filter(k=>{const it=BYK[k],[lo,hi]=rangeOf(it,sp,ukOf(it),mrgOf(it)),a=SERIES[k];return a.some(x=>(hi!=null&&x.v>hi)||(lo!=null&&x.v<lo))});
   const rest=GKEY.filter(k=>ks.includes(k)&&!abn.includes(k));
   return [...abn.sort((a,b)=>GKEY.indexOf(a)-GKEY.indexOf(b)),...rest].slice(0,4)}
 function renderGraphSel(){
@@ -299,10 +338,11 @@ function renderGraphSel(){
 }
 /* ================= 판정 ================= */
 function judge(row,sp){
-  if(!row.it)return {s:"",lo:null,hi:null};
-  const [lo,hi]=rangeOf(row.it,sp,row.uk);const num=parseFloat(String(row.v).replace(/[<>]/g,""));
+  if(!row.it&&!row.mrg)return {s:"",lo:null,hi:null};
+  const [lo,hi]=row.it?rangeOf(row.it,sp,row.uk,row.mrg):row.mrg;const num=parseFloat(String(row.v).replace(/[<>]/g,""));
+  const fromM=!!row.mrg&&(!row.it||(lo===row.mrg[0]&&hi===row.mrg[1]&&!rangesGet()[row.it.k]));   /* 기계 범위는 그 기계 단위 그대로라 단위 비교 안 함 */
   if(isNaN(num)||(lo==null&&hi==null))return {s:"",lo,hi};
-  if(row.u&&row.it.u&&UNIT_ALIAS(row.u)!==UNIT_ALIAS(row.it.u))return {s:"?",lo,hi,unitWarn:true};
+  if(!fromM&&row.u&&row.it.u&&UNIT_ALIAS(row.u)!==UNIT_ALIAS(row.it.u))return {s:"?",lo,hi,unitWarn:true};
   if(hi!=null&&num>hi)return {s:"H",lo,hi,num};
   if(lo!=null&&num<lo)return {s:"L",lo,hi,num};
   return {s:"N",lo,hi,num};
@@ -381,7 +421,7 @@ const COL={brand:"#2f7d5b",brand2:"#e8f3ed",ink:"#1f2a24",sub:"#6b776f",line:"#e
 function lines(ctx,txt,maxW){const out=[];String(txt||"").split("\n").forEach(par=>{let cur="";for(const ch of par){if(ctx.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function chart(ctx,x,y,w,h,k,sp){
-  const it=BYK[k],a=SERIES[k].slice(-24),[lo,hi]=rangeOf(it,sp,ukOf(it)),f=(s,wt=400)=>ctx.font=`${wt} ${s}px ${FONT}`;
+  const it=BYK[k],a=SERIES[k].slice(-24),[lo,hi]=rangeOf(it,sp,ukOf(it),mrgOf(it)),f=(s,wt=400)=>ctx.font=`${wt} ${s}px ${FONT}`;
   ctx.fillStyle="#fafbfa";rr(ctx,x,y,w,h,18);ctx.fill();
   f(22,700);ctx.fillStyle=COL.ink;ctx.fillText(it.ko,x+18,y+34);
   const last=a[a.length-1],st=(hi!=null&&last.v>hi)?"H":(lo!=null&&last.v<lo)?"L":"N";

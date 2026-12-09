@@ -155,6 +155,7 @@ function Merge-Pet([string]$no, $node) {
     if ($t -le 0) { continue }
     $uk = ("$k" -split '@')[0]
     $add["$uk@$t"] = @{ t = $t; u = "$($x['u'])"; items = $x['items'] }
+    if ($x.ContainsKey('rg') -and $x['rg'] -is [System.Collections.IDictionary]) { $add["$uk@$t"].rg = $x['rg'] }   # 기계 참고범위도 같이 보관
   }
   if ($add.Count -eq 0) { return 0 }
   $h = Load-Pet $no

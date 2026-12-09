@@ -1075,7 +1075,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/07 22:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/09 21:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3338,17 +3338,17 @@ const labvOf=p=>{const k=ckKey(p),v=ST.labv&&ST.labv.v;return k&&v?v[k]:null};
    _keep: 서버 PC의 '3일 지나면 삭제'가 보관 중인 기록을 지우지 않게 하는 표시 */
 const LAB_KEEP=2*864e5,LAB_MAXH=40;
 const labUK=(k,x)=>String(k).split("@")[0];
-function labHist(no){const o=(ST.labv&&ST.labv.v||{})[no];if(!o)return [];const m=new Map();Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=labUK(k,x),key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items,dil:x.dil||null})});return [...m.values()].sort((a,b)=>b.t-a.t)}
+function labHist(no){const o=(ST.labv&&ST.labv.v||{})[no];if(!o)return [];const m=new Map();Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||!x||!x.items||typeof x.t!=="number")return;const uk=labUK(k,x),key=uk+"@"+x.t;if(!m.has(key))m.set(key,{uk,t:x.t,u:x.u||"",items:x.items,dil:x.dil||null,rg:x.rg||null})});return [...m.values()].sort((a,b)=>b.t-a.t)}
 /* 최근 24시간 LIS 전해질·가스 수치 (계산기 자동 입력용) · 항목 이름은 i-Smart 결과로 확인 필요 */
 const LABK={k:/^K\+?$/i,na:/^Na\+?$/i,hco3:/^(c?HCO3-?|HCO3\s*\(?act\)?|HCO3std)$/i,ph:/^pH$/i,pco2:/^pCO2$/i,cl:/^Cl-?$/i,lac:/^(c?Lac|Lactate)$/i};
-function labRecent(p,hr){const k=ckKey(p);if(!k)return{};const cut=Date.now()-(hr||24)*36e5,o={};labHist(k).filter(x=>x.t>=cut).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>LABK[a].test(String(n).trim()));const num=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!(q in o)&&!isNaN(num))o[q]={v:num,t:x.t}}));return o}
+function labRecent(p,hr){const k=ckKey(p);if(!k)return{};const cut=Date.now()-(hr||24)*36e5,o={};labHist(k).filter(x=>x.t>=cut).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>labCands(n).some(c=>LABK[a].test(c)));const num=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!(q in o)&&!isNaN(num))o[q]={v:num,t:x.t}}));return o}
 function labCalcBtn(p){return Object.keys(labRecent(p)).length?`<button class="hb" data-act="labcalc" data-id="${p.id}">🧪 교정 계산</button>`:""}
 function labCalcOpen(id){const p=getL("care").find(v=>v&&v.id===id);if(!p)return;const L=labRecent(p),cat=p.species==="cat",out=(x,lo,hi)=>x&&(x.v<lo||x.v>hi);
  S.ck=L.ph||L.pco2?"bgf":out(L.k,3.5,5.5)?"kcl":(L.hco3&&L.hco3.v<18)?"bic":out(L.na,cat?147:141,cat?156:152)?"na":L.k?"kcl":L.hco3?"bic":"na";setRoom("calc");calcPick(id)}
 let LABAT=null;function labArchive(){clearTimeout(LABAT);LABAT=setTimeout(labArchiveNow,1500+Math.random()*4000)}
 function labArchiveNow(){if(!(ST.config&&ST.config.got)||!(ST.labv&&ST.labv.got)){labArchive();return}if(labMode()==="off"||!S.code)return;const v=ST.labv&&ST.labv.v||{},R=`${base()}/rooms/${encodeURIComponent(S.code)}/labv`;
  Object.entries(v).forEach(([no,o])=>{if(!o||typeof o!=="object")return;Object.entries(o).forEach(([k,x])=>{if(String(k)[0]==="_"||String(k).includes("@")||!x||!x.items||typeof x.t!=="number")return;const hk2=`${k}@${x.t}`;if(o[hk2])return;
-  const rec={t:x.t,u:x.u||"",items:x.items};if(x.dil)rec.dil=x.dil;o[hk2]=rec;/* 여러 기기가 같이 써도 같은 칸·같은 값이라 겹치지 않음 */
+  const rec={t:x.t,u:x.u||"",items:x.items};if(x.dil)rec.dil=x.dil;if(x.rg)rec.rg=x.rg;o[hk2]=rec;/* 여러 기기가 같이 써도 같은 칸·같은 값이라 겹치지 않음 */
   fetch(`${R}/${encodeURIComponent(no)}/${encodeURIComponent(hk2)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(rec)}).catch(()=>{})})})}
 function labPrune(){if(!S.code||!(ST.labv&&ST.labv.got)||!(S.live&&S.live.care&&S.live.dis))return;const now=Date.now(),v=ST.labv.v||{};
  const act=new Set((S.p.care||[]).map(ckKey).filter(Boolean)),dis={};(S.dis||[]).forEach(d=>{const k=ckKey(d);if(k&&d.dischargedTs)dis[k]=Math.max(dis[k]||0,d.dischargedTs)});
@@ -4653,14 +4653,20 @@ function peAbn(c,p){const pe=p.pe||{},z=c.z||{};let n=0;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
 const LABMAP={phos:/^(IP|PHOS|P|IP-P|IP-PS|IP-PIII|PHOS-P)$/i,ast:/^(AST|GOT|GOT-P|GOT-PS|GOT-PIII|AST-P|AST-PS)$/i,ggt:/^(GGT|GGT-P|GGT-PS|GGT-PIII|GGTP|γ-?GT)$/i,tbil:/^(TBIL|T-?BIL|TBIL-P|TBIL-PS|TBIL-PIII|TBILI)$/i,alb:/^(ALB|ALB-P|ALB-PS|ALB-PIII)$/i,tp:/^(TP|TP-P|TP-PS|TP-PIII)$/i,crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i,saa:/^(f?SAA|v-?f?SAA)$/i,glob:/^GLOB$/i,tcho:/^(TCHO|T-?CHO|CHOL)$/i,tg:/^(TG|TRIG)$/i,lip:/^(LIP|LIPA|v-?LIP)$/i,amyl:/^(AMYL|AMY)$/i,cpk:/^(CPK|CK)$/i,na:/^Na$/i,k:/^K$/i,cl:/^Cl$/i,ica:/^iCa$/i,ca:/^Ca$/i,hct:/^(HCT|PCV)$/i,hgb:/^(HGB|Hb)$/i,rbc:/^RBC$/i,wbc:/^WBC$/i,plt:/^PLT$/i,crp:/^(c?CRP|v-?c?CRP)$/i,cort:/^(CORT|Cortisol)$/i};
-const labKey=n=>{const a=String(n).trim(),b=a.replace(/[-_](P|PS|PII|PIII|P3)$/i,"");return Object.keys(LABMAP).find(k=>LABMAP[k].test(a)||LABMAP[k].test(b))};
+/* 기계마다 이름이 달라도 같은 항목으로 (결과지와 같은 규칙): CRE-PS·GPT-P · v-LIP·vc-CRP · Na+·Cl-·HCO3- · GOT/AST(→GOT_AST) */
+function labCands(n){const a=String(n||"").trim().replace(/_$/,"#"),out=[a],add=x=>{x=String(x).trim();if(x&&!out.includes(x))out.push(x)};const b=a.replace(/[-_ ](PIIIS|PIII|PII|PS|P3|P)$/i,"").replace(/[-_]?PIII$/i,"");
+ add(b);add(b.replace(/^vc?-?(?=[A-Za-z]{2})/,""));add(b.replace(/[+-]$/,""));b.split(/[_\/]/).forEach(x=>{add(x);add(x.replace(/[+-]$/,""))});return out}
+const labKey=n=>{for(const c of labCands(n)){const k=Object.keys(LABMAP).find(k=>LABMAP[k].test(c));if(k)return k}};
 /* 오늘 같은 번호로 여러 번 돌린 결과를 모두: 최신 먼저 · 같은 항목을 다시 재면 두 값 다 (빈칸 넣기는 최신 값) */
-function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const out=[];labHist(k).filter(x=>x.t>=day.getTime()).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>out.push({uk:x.uk,n,v,t:x.t,d:x.dil&&x.dil[n]||""})));return out}
+function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const out=[];labHist(k).filter(x=>x.t>=day.getTime()).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const o={uk:x.uk,n,v,t:x.t,d:x.dil&&x.dil[n]||""};if(x.rg&&x.rg[n])o.rg=x.rg[n];out.push(o)}));return out}
+/* 항목 참고범위: 병원 기준(LABR) → 없으면 기계가 보낸 범위 · [하한, 상한] */
+function labItemRg(x,cat){const k=labKey(x.n),r=k&&labRg(k,cat);if(r)return r;const m=/^\s*(-?\d+(?:\.\d+)?)?\s*-\s*(-?\d+(?:\.\d+)?)?\s*$/.exec(String(x.rg||""));return m&&(m[1]!=null||m[2]!=null)?[m[1]!=null?+m[1]:null,m[2]!=null?+m[2]:null]:null}
+function labItemFlag(x,cat){const r=labItemRg(x,cat),v=parseFloat(String(x.v).replace(/[<>]/g,""));if(!r||isNaN(v))return {r,f:""};return {r,f:r[1]!=null&&v>r[1]?"H":r[0]!=null&&v<r[0]?"L":""}}
 /* 항목별로 묶어 보여주기: 같은 항목 두 번이면 '3.2 (17:10) · 2.9 (16:20)' */
 function labGroups(L){const g=new Map();L.forEach(x=>{const q=x.uk+"|"+x.n;if(!g.has(q))g.set(q,{uk:x.uk,n:x.n,r:[]});g.get(q).r.push(x)});return [...g.values()]}
 function labvFill(p){p.pe=p.pe||{};let c=0;labItems(p).forEach(({n,v})=>{const k=labKey(n);const num=parseFloat(String(v).replace(/[<>]/g,""));if(k&&!p.pe[k]&&!isNaN(num)){p.pe[k]=String(num);c++}});return c}
 function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.length)return `<div class="meta" style="margin:4px 0">🧪 오늘 기계에서 도착한 수치 없음 (환축번호 ${esc(pno(p))})</div>`;
- return `<div class="labbox"><b>🧪 오늘 도착한 수치 ${labGroups(L).length}개</b> <span class="meta">기계 원문 그대로 · 확인 후 넣기</span><div class="lbl">${labGroups(L).map(g=>`<span${g.r.length>1?' class="rep"':""}><i>${esc(ANZN[g.uk]||g.uk)}</i>${esc(g.n)} ${g.r.map((x,i)=>`<b${i?' class="old"':""}>${esc(x.v)}</b>${g.r.length>1?`<small> ${hhmm(x.t)}</small>`:""}`).join(' · ')}</span>`).join("")}</div><button type="button" class="btn" style="height:40px;margin-top:6px" data-act="labput" data-id="${p.id}">↓ 아는 항목만 Lab 칸에 넣기 (빈칸만)</button></div>`}
+ return `<div class="labbox"><b>🧪 오늘 도착한 수치 ${labGroups(L).length}개</b> <span class="meta">기계 원문 그대로 · 확인 후 넣기</span><div class="lbl">${labGroups(L).map(g=>`<span${g.r.length>1?' class="rep"':""}><i>${esc(ANZN[g.uk]||g.uk)}</i>${esc(g.n)} ${g.r.map((x,i)=>{const q=labItemFlag(x,p.species==="cat");return `<b${i?' class="old"':""}${q.f?` style="color:#d92d20"`:""}>${esc(String(x.v).replace(/\s+[HL]$/,""))}${q.f?(q.f==="H"?" ▲":" ▼"):""}</b>${g.r.length>1?`<small> ${hhmm(x.t)}</small>`:""}`}).join(' · ')}${(()=>{const q=labItemFlag(g.r[0],p.species==="cat");return q.r?`<small class="meta"> (${q.r[0]??""}~${q.r[1]??""})</small>`:""})()}</span>`).join("")}</div><button type="button" class="btn" style="height:40px;margin-top:6px" data-act="labput" data-id="${p.id}">↓ 아는 항목만 Lab 칸에 넣기 (빈칸만)</button></div>`}
 function abnView(p){const pe=p.pe||{},out=[];OSC.forEach(c=>{const rs=c.r.filter(r=>{if(rowHid(p,r))return false;const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];return ks.some(q=>{const v=pe[q];if(!v)return false;if(r.o&&(c.z||{})[r.k]!==undefined)return peAbnV(c,r,v);return !r.o&&r.n===undefined&&!r.ta&&!r.dl})});if(rs.length)out.push(`<div class="phd">${esc(c.n)}</div>`+rs.map(r=>oRow0(p,r,c)+mRow(p,r,c)).join(""))});
  return out.length?out.join(""):'<div class="meta" style="padding:10px 2px">이상 소견이 없어요 · NRF와 다른 값을 고른 항목만 여기 모여요</div>'}
 const oscOf=p=>OSC.filter(c=>!c.sp||!p.species||p.species===c.sp);
@@ -4820,7 +4826,7 @@ const BGF=[["shock","쇼크·관류 저하"],["vom","구토"],["dia","설사"],[
 const bgF=()=>new Set(String(S.cv.bg_f||"").split(",").filter(Boolean));
 /* 입원 중 이전 가스·전해질 결과 대비 변화 (72시간 안 · 보수적 참고만, 추천 자체는 바꾸지 않음) */
 function bgTrend(){const p=S.cw.pid&&(S.p.care||[]).concat(S.p.lab_fluid||[]).find(x=>x.id===S.cw.pid);if(!p)return[];const no=ckKey(p);if(!no)return[];
- const cut=Date.now()-72*36e5,pts=[];labHist(no).filter(x=>x.t>=cut).forEach(x=>{const o={t:x.t};Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>LABK[a].test(String(n).trim()));const z=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!isNaN(z)&&!(q in o))o[q]=z});if(Object.keys(o).length>1)pts.push(o)});
+ const cut=Date.now()-72*36e5,pts=[];labHist(no).filter(x=>x.t>=cut).forEach(x=>{const o={t:x.t};Object.entries(x.items||{}).forEach(([n,v])=>{const q=Object.keys(LABK).find(a=>labCands(n).some(c=>LABK[a].test(c)));const z=parseFloat(String(v).replace(/[<>]/g,""));if(q&&!isNaN(z)&&!(q in o))o[q]=z});if(Object.keys(o).length>1)pts.push(o)});
  const ser=k=>pts.filter(o=>k in o).sort((a,b)=>b.t-a.t),pair=k=>{const s=ser(k);if(s.length<2)return null;const a=s[0],b=s.find(x=>a.t-x.t>=30*6e4);return b?{now:a[k],pre:b[k],h:(a.t-b.t)/36e5,t0:b.t,t1:a.t}:null};
  const L=[],ar=(a,b)=>a>b?"↑":a<b?"↓":"→",row=(lab,x,d,u)=>L.push([lab,`${fm(x.pre,d)} → ${fm(x.now,d)} ${ar(x.now,x.pre)}`,`${u?u+" · ":""}${fm(x.h,1)}시간`]);
  const na=pair("na"),k=pair("k"),hc=pair("hco3"),ph=pair("ph"),lac=pair("lac");if(!(na||k||hc||ph||lac))return[];
