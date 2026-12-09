@@ -229,6 +229,21 @@ details.pcc[open]>summary{margin-bottom:8px}
 .pccp.gh{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.pccp:disabled{opacity:.4;cursor:default}
 .pcf{padding:8px 6px;border-bottom:1px solid var(--line);cursor:pointer;font-size:13px}.pcf:hover{background:var(--soft)}
 .pcf i{font-style:normal;color:var(--mute);margin-right:6px}.pcf b{margin-right:6px}
+.pcpanel .pcq{font-size:13px;font-weight:800;color:var(--mute);margin:0 2px 8px}.pcpanel .pcq .meta{font-weight:500;margin-left:6px}
+.pcseg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:5px}
+.pcseg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;cursor:pointer}
+.pcseg button b{font-size:15px;color:var(--ink)}.pcseg button span{font-size:12.5px;font-weight:700}.pcseg button:hover{background:var(--card)}
+.pcseg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.1);outline:2px solid var(--brand)}.pcseg button.on span{color:var(--brand)}
+.pcsub{margin:8px 2px 10px}
+.pcbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 18px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(11,122,117,.22)}
+.pcbig:hover{background:var(--brand-d)}.pcbig .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff}
+.pcbig.sm{min-height:44px;font-size:15px;margin-top:8px}.pcbig.gh{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}.pcbig.gh .kbd{background:var(--card);border-color:var(--line);color:var(--mute)}.pcbig:disabled{cursor:default;font-size:15px;font-weight:700;color:var(--mute)}
+.pchint{text-align:center;margin-top:8px}
+.pcok{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:14px 16px;font-size:15px!important;border-radius:12px;background:var(--brand-s);color:var(--ink);font-size:14px}.pcok b{color:var(--brand-d)}:root[data-theme=dark] .pcok b{color:var(--brand)}
+.pcpv{background:var(--soft);border-radius:12px;padding:6px 4px;max-height:46vh;max-height:46dvh;overflow:auto}
+.pcpd{font-size:12px;font-weight:800;color:var(--mute);padding:8px 12px 4px}
+.pcpl{display:flex;gap:12px;padding:6px 12px;font-size:14.5px;line-height:1.5}.pcpl+.pcpl{border-top:1px dashed var(--line)}
+.pcpl i{flex:none;font-style:normal;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums;min-width:3.2em}
 .kbd{font:11px ui-monospace,monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;color:var(--mute);background:var(--card)}
 .mjno.wait{background:var(--soft);color:var(--mute)}.mjno.add{background:transparent;border:1px dashed var(--line);color:var(--mute);font-weight:700}
 .cuffs{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:6px}.cuffs .chip{padding:0;min-width:0;justify-content:center}.cuffs .chip{padding:0;min-width:0;justify-content:center;text-align:center}
@@ -244,7 +259,7 @@ details.pcc[open]>summary{margin-bottom:8px}
  .pcg{font-size:14px}.pcr{padding:11px 12px}.pcr .n{font-size:17px}.pcr .r{font-size:13.5px}.pcnew{font-size:12.5px;padding:2px 9px}
  .pch .av{width:56px;height:56px;font-size:28px}.pch .nm{font-size:27px}.pch .meta{font-size:14.5px}
  .pcc{padding:16px 18px;border-radius:16px}.pcc .hd2 b{font-size:18px}.pcc .hd2 .meta{font-size:13.5px}
- .pcc pre{font-size:16px;line-height:1.7;padding:14px 16px}.pccp{height:46px;padding:0 22px;font-size:15.5px}.kbd{font-size:12.5px}
+ .pcc pre{font-size:16px;line-height:1.7;padding:14px 16px}.pcseg button b{font-size:17px}.pcbig{min-height:62px;font-size:19px}.pcbig.sm{min-height:48px;font-size:16px}.pcpl{font-size:16.5px}.pcpanel .pcq{font-size:14.5px}.pccp{height:46px;padding:0 22px;font-size:15.5px}.kbd{font-size:12.5px}
  .pcf{font-size:15px;padding:10px 6px}.pcmid{max-width:960px}#pcb .mjno{font-size:13px}#pcq{font-size:15px}}
 @media(min-width:1600px){body.pcmode header,body.pcmode main,body.pcmode .copy{zoom:1.12;width:calc(var(--pcw) / 1.12)}body.pcmode .wrap{max-width:calc(var(--pcw) / 1.12)}body.pcmode .fab{zoom:1.12;left:calc((var(--pcw) - 175px) / 1.12)}}
 @media(min-width:1800px){#pcb{grid-template-columns:280px minmax(0,1fr) 340px}#pcb .feedC{display:block}#pcb .feedL{display:none}}
@@ -2693,8 +2708,24 @@ setTimeout(function(){const h=document.createElement("div");h.id="pcsplit";h.tit
 function pcOpen(){if(innerWidth<1000){toast("넓은 화면(PC)에서 쓸 수 있어요");return}S.pc=true;document.body.classList.add("pcmode");$("#pcb").classList.add("open");try{localStorage.setItem("pcboard","1")}catch(e){}pcLoadCk();clearInterval(PCT);PCT=setInterval(()=>{if(!document.hidden)pcLoadCk()},30000);pcRender()}
 function pcClose(){S.pc=false;document.body.classList.remove("pcmode");$("#pcb").classList.remove("open");clearInterval(PCT);if(!S.pcAuto)try{localStorage.setItem("pcboard","0")}catch(e){}S.pcAuto=false}
 S.pcExp={};
-function pcCard(t,sub,text,act,key,dis,fold){const top=`<b>${t}</b><span class="meta">${sub}</span>${key?`<span class="kbd">${key}</span>`:""}<button class="pccp${act.gh?" gh":""}" data-act="pccopy" data-m="${act.m}" ${dis?"disabled":""}>복사</button>`;
- return fold?`<details class="pcc" data-k="${act.m}" ${S.pcExp[act.m]?"open":""}><summary class="hd2">${top}</summary><pre>${esc(text)}</pre></details>`:`<div class="pcc main"><div class="hd2">${top}</div><pre>${esc(text)}</pre></div>`}
+/* 복사 패널: ① 어떤 기록(새·오늘·전체) 고르기 → ② 큰 복사 버튼 하나 → ③ 붙여넣을 내용 미리보기 · 복사하면 '✅ 인투벳에 Ctrl+V' 안내가 남음 */
+S.pcMode="new";S.pcDone=null;
+const PCM={new:["새 기록","마지막 복사 이후 새로 쌓인 기록"],today:["오늘 기록","오늘 하루 기록 전부"],all:["전체 기록","입원 첫날부터 모든 기록"]};
+function pcPrev(rows){if(!rows.length)return "";let prev=null;return `<div class="pcpv">${rows.map(l=>{const d=logDate(l),h=d&&d!==prev?`<div class="pcpd">${esc(fmtD(d))}${d===todayStr()?" · 오늘":""}</div>`:"";if(d)prev=d;
+ return h+`<div class="pcpl"><i>${esc(l.time||"")}</i><span>${esc(l.text||(l.category?l.category+": "+l.detail:""))}</span></div>`}).join("")}</div>`}
+function pcDoneBar(p,m){const D=S.pcDone;if(!D||D.id!==p.id||(m&&D.m!==m))return "";return `<div class="pcok" role="status">✅ <b>${esc(D.nm)} ${D.n}건을 복사했어요</b><span>인투벳 차트 칸을 누르고 <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여 넣으세요</span></div>`}
+function pcCarePanel(p){const m=PCM[S.pcMode]?S.pcMode:"new",cnt={new:careRows(p,"new").length,today:careRows(p,"today").length,all:(p.logs||[]).length},D=S.pcDone,done=D&&D.id===p.id&&D.m===m&&(m!=="new"||!cnt.new),
+  rows=done?logSort((p.logs||[]).filter(l=>D.ids.includes(l.id))):careRows(p,m),n=rows.length;
+ const seg=Object.keys(PCM).map(k=>`<button type="button" class="${k===m?"on":""}" data-act="pcmode" data-m="${k}"><b>${PCM[k][0]}</b><span>${cnt[k]}건</span></button>`).join("");
+ const empty=m==="new"?(p.cpAt?`✓ 새 기록이 없어요 · ${fmtDT(p.cpAt)}까지 모두 복사했어요`:"새 기록이 없어요"):m==="today"?"오늘 기록이 없어요":"아직 기록이 없어요";
+ const btn=done?pcDoneBar(p,m)+(n?`<button class="pcbig gh sm" data-act="pcagain">📋 방금 복사한 ${n}건 다시 복사</button>`:""):n?`<button class="pcbig" data-act="pccopy" data-m="${m}">📋 ${PCM[m][0]} ${n}건 복사하기<span class="kbd">Enter</span></button>`:`<button class="pcbig gh" disabled>${empty}</button>`;
+ return `<div class="pcc main pcpanel"><div class="pcq">어떤 기록을 복사할까요?</div><div class="pcseg">${seg}</div>
+  <div class="meta pcsub">${PCM[m][1]}${m==="new"&&p.cpAt?` · 마지막 복사 ${fmtDT(p.cpAt)}`:""}</div>
+  ${btn}${done?"":`<div class="meta pchint">복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)</div>`}
+  ${n?`<div class="pcq" style="margin-top:14px">${done?"방금 복사한 내용":"붙여 넣을 내용"} <span class="meta">맨 위에 환축 이름·번호·병명이 함께 들어가요</span></div>${pcPrev(rows)}`:""}</div>`}
+function pcSoapPanel(p){return `<div class="pcc main pcpanel"><div class="pcq">건강검진 SOAP 차트</div>
+  <button class="pcbig" data-act="pccopy" data-m="soap">📋 SOAP 전체 복사하기<span class="kbd">Enter</span></button>${pcDoneBar(p,"soap")||`<div class="meta pchint">복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)</div>`}
+  <div class="pcq" style="margin-top:14px">붙여 넣을 내용</div><pre>${esc(soapChart(p))}</pre></div>`}
 document.addEventListener("click",e=>{if(e.target.closest("details.pcc>summary [data-act]"))e.preventDefault()},true);
 /* 폰: 아래로 스크롤하면 앱 머리의 방 탭을 접어 화면을 넓게 · 위로 올리면 다시 보임 */
 {let ly=0,tk=0,lock=0;addEventListener("scroll",()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=scrollY;
@@ -2713,31 +2744,31 @@ function pcRender(){const el=$("#pcb");if(!el||!S.pc)return;const its=pcItems();
  const grp=(t,a)=>a.length?`<div class="pcg">${t} (${a.length})</div>`+a.map(row).join(""):"";
  let mid='<div class="meta" style="padding:40px;text-align:center">왼쪽에서 환축을 고르세요</div>';
  if(cur){const p=cur.p;
-  const hdr=`<div class="pch"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div><div class="nm">${esc(p.name)}${p.mjNo?`<span class="mjno${p.mjAt?"":" wait"}">#${esc(p.mjNo)}</span>`:""}</div><div class="meta">${esc(pno(p))} · ${esc(p.breed||"")}${sxw(p)}${cur.r==="care"?` · ${cat(p)}${dayN(p)}${p.dx?" · 병명 "+esc(p.dx):""}`:" · 건강검진"}</div>${cur.r==="care"?`<div class="meta">${p.cpAt?"마지막 복사 "+fmtDT(p.cpAt):"아직 복사한 적 없음"}${lateN(p)?` · <span class="tlate">⏰ 처치 ${lateN(p)}건 지남</span>`:""}</div>`+alertRow(p):""}</div></div>`;
-  if(cur.r==="care"){const nw=careRows(p,"new"),td=careRows(p,"today");
-   mid=hdr+vitImgCard(p)+pcCard(`새 기록 ${nw.length}건`,"마지막 복사 이후 · 복사하면 '복사함'으로 표시돼요",nw.length?careChart(p,nw):"새 기록이 없어요",{m:"new"},"Enter",!nw.length)
-    +pcCard(`오늘 기록 ${td.length}건`,"눌러서 펼치기",td.length?careChart(p,td):"오늘 기록이 없어요",{m:"today",gh:1},"T",!td.length,1)
-    +pcCard(`전체 기록 ${(p.logs||[]).length}건`,"입원 첫날부터 · 눌러서 펼치기",careChart(p,careRows(p,"all")),{m:"all",gh:1},"A",false,1)}
-  else mid=hdr+pcCard("건강검진 SOAP 전체","",soapChart(p),{m:"soap"},"Enter",false)}
+  const hdr=`<div class="pch"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div><div class="nm">${esc(p.name)}${p.mjNo?`<span class="mjno${p.mjAt?"":" wait"}">#${esc(p.mjNo)}</span>`:""}</div><div class="meta">${esc(pno(p))} · ${esc(p.breed||"")}${sxw(p)}${cur.r==="care"?` · ${cat(p)}${dayN(p)}${p.dx?" · 병명 "+esc(p.dx):""}`:" · 건강검진"}</div>${cur.r==="care"?`${lateN(p)?`<div class="meta"><span class="tlate">⏰ 처치 ${lateN(p)}건 지남</span></div>`:""}`+alertRow(p):""}</div></div>`;
+  if(cur.r==="care"){
+   mid=hdr+vitImgCard(p)+pcCarePanel(p)}
+  else mid=hdr+pcSoapPanel(p)}
  const fd=mt=>`<div class="pcg" style="margin-top:${mt}px">오늘 들어온 기록 (${feed.length})</div>${feed.slice(0,60).map(x=>`<div class="pcf" data-act="pcsel" data-id="${x.p.id}"><i>${esc(x.l.time)}</i><b>${esc(x.p.name)}</b>${esc(x.l.text||"")}</div>`).join("")||'<div class="meta">아직 없어요</div>'}`;
  const feed=[];(S.p.care||[]).forEach(p=>(p.logs||[]).forEach(l=>{if(logDate(l)===todayStr())feed.push({p,l})}));feed.sort((a,b)=>logTs(b.l)-logTs(a.l));
- el.innerHTML=`<div class="pt"><span style="font-size:20px">🖥</span><div class="sp"><b>차트 복사 보드</b> <span class="meta">↑↓ 이동 · Enter 새 기록 · T 오늘 · A 전체</span></div>
+ el.innerHTML=`<div class="pt"><span style="font-size:20px">🖥</span><div class="sp"><b>차트 복사 보드</b> <span class="meta">환축 고르기 → 복사 → 인투벳에 Ctrl+V</span></div>
   <input class="in" id="pcq" style="width:190px" placeholder="🔍 이름·병실·번호" value="${esc(q)}"><button class="pccp gh" data-act="pcclose">닫기</button></div>
   <div class="col">${grp("입원·호텔",fl.filter(x=>x.r==="care"))}${grp("건강검진",fl.filter(x=>x.r==="checkup"))}${fl.length?"":'<div class="meta" style="padding:12px">환축이 없어요</div>'}
    <div class="feedL">${fd(22)}</div></div>
   <div class="col"><div class="pcmid">${mid}</div></div>
   <div class="col feedC">${fd(0)}</div>`;
  const qi=$("#pcq");if(qi){qi.oninput=e=>{S.pcQ=e.target.value;const pos=e.target.selectionStart;pcRender();const n=$("#pcq");n.focus();n.setSelectionRange(pos,pos)}}}
-function pcPick(id){S.pcSel=id;const it=pcItems().find(x=>x.p.id===id);if(it){if(S.room!==it.r){S.pendSel={r:it.r,id};setRoom(it.r)}else{S.sel[it.r]=id;render()}window.scrollTo(0,0)}pcRender()}
+function pcPick(id){if(S.pcSel!==id){S.pcMode="new";S.pcDone=null}S.pcSel=id;const it=pcItems().find(x=>x.p.id===id);if(it){if(S.room!==it.r){S.pendSel={r:it.r,id};setRoom(it.r)}else{S.sel[it.r]=id;render()}window.scrollTo(0,0)}pcRender()}
 function pcCopy(m){const its=pcItems(),cur=its.find(x=>x.p.id===S.pcSel);if(!cur)return;
- if(cur.r==="checkup"){copy(soapChart(cur.p),`${cur.p.name} SOAP를 복사했어요`);return}
- copyCare(cur.p,m);pcRender()}
+ if(cur.r==="checkup"){copy(soapChart(cur.p),`${cur.p.name} SOAP를 복사했어요`);S.pcDone={id:cur.p.id,m:"soap",nm:"SOAP",n:1};pcRender();return}
+ if(m&&PCM[m])S.pcMode=m;const n=careRows(cur.p,S.pcMode).length;if(!n&&S.pcMode!=="all"){toast(S.pcMode==="new"?"마지막 복사 이후 새 기록이 없어요":"오늘 기록이 없어요");pcRender();return}
+ const ids=careRows(cur.p,S.pcMode).map(l=>l.id);copyCare(cur.p,S.pcMode);S.pcDone={id:cur.p.id,m:S.pcMode,nm:PCM[S.pcMode][0],n,ids};pcRender()}
+function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id)));if(rows.length)copy(careChart(p,rows),`${p.name} ${D.nm} ${rows.length}건을 다시 복사했어요`)}
 const pcPref=()=>{try{return localStorage.getItem("pcboard")}catch(e){return null}};
 addEventListener("resize",()=>{const sc=qScreen();if(["chat","lab","xray","mj"].includes(sc)){if(Q.view)qRender();return}if(S.pc&&innerWidth<1000){S.pcAuto=true;pcClose()}else if(!S.pc&&OKD&&innerWidth>=1000&&sc==="clinic"&&pcPref()!=="0")pcOpen()});
 document.addEventListener("keydown",e=>{if(!S.pc)return;const tg=e.target;if(tg&&tg!==document.body&&!tg.closest("#pcb"))return;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.tagName==="SELECT")){if(e.key==="Escape")tg.blur();return}
  const its=pcItems(),q=(S.pcQ||"").trim(),fl=its.filter(x=>!q||nz(x.p.name+x.p.room+(x.p.chartNo||"")+(x.p.mjNo||"")).includes(nz(q))),ord=[...fl.filter(x=>x.r==="care"),...fl.filter(x=>x.r==="checkup")],i=ord.findIndex(x=>x.p.id===S.pcSel);
  if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();const n=ord[Math.max(0,Math.min(ord.length-1,i+(e.key==="ArrowDown"?1:-1)))];if(n){pcPick(n.p.id);const b=document.querySelector(".pcr.on");if(b)b.scrollIntoView({block:"nearest"})}}
- else if(e.key==="Enter"){e.preventDefault();const c=ord[i];pcCopy(c&&c.r==="checkup"?"soap":"new")}
+ else if(e.key==="Enter"){e.preventDefault();const c=ord[i];pcCopy(c&&c.r==="checkup"?"soap":S.pcMode)}
  else if(e.key==="t"||e.key==="T")pcCopy("today");else if(e.key==="a"||e.key==="A")pcCopy("all");else if(e.key==="Escape")pcClose()});
 /* ======== 업무 채팅 · 검사 오더 ======== */
 const QTESTS={
@@ -5360,7 +5391,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  trclose:()=>$("#trs").classList.remove("open"),
  trrest:async()=>{const v=(S.trash||{})[d.k];if(!v)return;if(trashApply(v.kind,v.data)){await trashDel(d.k);toast(`${TRK[v.kind]||""} 복구했어요`);trOpen()}},
  tropen:()=>{$("#qs").classList.remove("open");trOpen()},
- pcopen:pcOpen,pcclose:pcClose,pcsel:()=>pcPick(id),pccopy:()=>pcCopy(d.m),
+ pcopen:pcOpen,pcclose:pcClose,pcsel:()=>pcPick(id),pccopy:()=>pcCopy(d.m),pcmode:()=>{S.pcMode=d.m;pcRender()},pcagain:pcAgain,
  mjnum:()=>{const p=find(S.room,id),r=roomOf(p);if(!p||!r)return;const v=prompt(p.mjAt?`문진 #${p.mjNo}이 이미 연결돼 있어요.\n번호를 바꾸거나, 비우면 표시를 지웁니다.`:"보호자가 받은 문진번호 4자리를 입력하세요 (비우면 지움)",p.mjNo||"");if(v===null)return;
   const n=v.replace(/\D/g,"");if(n&&n.length!==4){toast("문진번호는 4자리 숫자예요");return}
   if(!n){delete p.mjNo;delete p.mjAt;save(r);render();toast("문진번호를 지웠어요");return}
