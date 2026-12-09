@@ -1417,6 +1417,9 @@ const KO_O={"stable":"변화 없음","gain >5%":"5% 넘게 증가","loss >5%":"5
 "0/5":"정상 보행","1/5":"거의 티 안 남 · 간헐적","2/5":"약간 절음 · 체중은 실음","3/5":"걸을 때 확연히 절음","4/5":"발끝만 닿음 · 체중 거의 안 실음","5/5":"다리를 들고 다님 · 체중 안 실음",
 "G1":"손으로 밀면 빠지지만 놓으면 바로 제자리","G2":"저절로 빠졌다 들어감 · 손으로 넣을 수 있음","G3":"대부분 빠져 있음 · 넣어도 다시 빠짐","G4":"항상 빠져 있음 · 손으로도 안 들어감",
 "+":"있음 · 양성","-":"없음 · 음성","LF":"왼쪽 앞다리","RF":"오른쪽 앞다리","LH":"왼쪽 뒷다리","RH":"오른쪽 뒷다리"};
+/* 심장 초음파 한글 */
+Object.assign(KO_L,{"Ao Diam":"대동맥 직경","LA Diam":"좌심방 직경","LA/Ao":"좌심방/대동맥 비","E Vel":"E파 속도","A Vel":"A파 속도","E/A":"E/A 비","DcT":"E파 감속 시간","MVArea PHT":"승모판 면적 (PHT)","PHT":"압력 반감 시간","EDV":"이완기말 용적","ESV":"수축기말 용적","SV":"1회 박출량","EF":"박출률","FS":"단축률","IVSTd":"심실중격 (이완기)","LVIDd":"좌심실 내경 (이완기)","LVPWTd":"좌심실 후벽 (이완기)","IVSTs":"심실중격 (수축기)","LVIDs":"좌심실 내경 (수축기)","LVPWTs":"좌심실 후벽 (수축기)","LV MASSd":"좌심실 질량 (이완기)","LV MASSs":"좌심실 질량 (수축기)","MR Vmax":"승모판 역류 최고 속도","MR PG":"승모판 역류 압력차","TR Vmax":"삼첨판 역류 최고 속도","TR PG":"삼첨판 역류 압력차","Mitral valve":"승모판(이첨판)","Mitral regurgitation":"승모판 역류","Tricuspid valve / TR":"삼첨판 · 역류","LV systolic function":"좌심실 수축 기능","LV wall":"좌심실 벽","Pericardial effusion":"심낭 삼출","LA smoke / thrombus":"좌심방 연기·혈전"});
+Object.assign(KO_O,{"thickened":"판막 두꺼워짐","prolapse":"판막 탈출","chordae rupture r/o":"건삭 파열 의심","trivial":"아주 약간","mild TR":"경도 역류","moderate TR":"중등도 역류","severe TR":"중증 역류","hyperdynamic":"과수축","decreased":"수축력 저하","concentric hypertrophy":"동심성 비대","focal / asymmetric hypertrophy":"국소·비대칭 비대","thin wall":"벽 얇아짐","tamponade":"심장 눌림 (탬포네이드)","spontaneous echo contrast":"연기 모양 (혈전 위험)","thrombus":"혈전"});
 const koL=l=>KO_L[l]||KO_L[String(l).trim()]||"",koO=o=>KO_O[o]||"";
 const LABR={crea:[0.4,1.4,0.8,1.8],bun:[9.2,29.2,17.6,32.8],sdma:[0,14,0,14],phos:[1.9,5.0,2.6,6.0],alt:[17,78,22,84],ast:[17,44,18,51],alp:[47,254,38,165],ggt:[5,14,1,10],tbil:[0.1,0.5,0.1,0.4],alb:[2.6,4.0,2.3,3.5],tp:[5.0,7.2,5.7,7.8],glob:[1.6,3.7,2.7,5.2],glu:[75,128,71,148],t4:[1.3,2.9,0.6,3.7],tcho:[111,312,89,176],tg:[30,133,17,104],amyl:[200,1400,200,1900],lip:[10,160,0,30],cpk:[49,166,87,309],ca:[9.3,12.1,8.8,11.9],na:[141,152,147,156],k:[3.8,5.0,3.4,4.6],cl:[102,117,107,120],ica:[1.16,1.47,1.11,1.46],wbc:[6.0,17.0,5.5,19.5],rbc:[5.5,8.5,4.6,10.0],hgb:[11,19,9.3,15.3],hct:[39,56,28,49],plt:[117,460,100,514],crp:[0,9,null,null],saa:[null,null,0,5],cort:[1.0,6.0,1.0,6.0]};
 const labRg=(k,cat)=>{const r=LABR[k];if(!r)return null;const x=cat?[r[2],r[3]]:[r[0],r[1]];return x[0]==null&&x[1]==null?null:[x[0]??0,x[1]]};
@@ -1516,6 +1519,23 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  op("pfl","Peritoneal fluid",["none","small","moderate","large"]),
  {...tx("usc","추가 의견 · Comment","판독 의견, 비교, 권장 검사 (예: FNA 권장)"),ta:1}],
  z:{liver:"NRF",gb:"NRF",spl:"NRF",kid:"NRF",adr:"NRF",stom:"NRF",int:"NRF",panc:"NRF",ub:"NRF",usln:"NRF",pfl:"none"}},
+/* 심장 초음파 (Echo) · Canon TUS-A300 ECHO 보고서와 같은 항목·단위 · 보고서 사진을 읽어 자동으로 채움 · LVIDDN 등은 자동 계산 */
+{t:"Echo",n:"Echocardiography",h:"📷 보고서 사진을 고르면 수치가 자동으로 채워져요 · 직접 넣어도 돼요 · LVIDDN 등은 자동 계산",r:[
+ {...nm("eAo","Ao Diam","mm"),hd:"Aortic"},nm("eLA","LA Diam","mm"),nm("eLAAo","LA/Ao","<1.6"),
+ {...nm("eE","E Vel","cm/s"),hd:"Mitral Diastole"},nm("eA","A Vel","cm/s"),nm("eEA","E/A",""),nm("eDcT","DcT","sec"),nm("eMVA","MVArea PHT","cm²"),nm("ePHT","PHT","sec"),
+ {...nm("eEDV","EDV","mL"),hd:"LV (M) · Teichholz"},nm("eESV","ESV","mL"),nm("eSV","SV","mL"),nm("eEF","EF","%"),nm("eFS","FS","%"),
+ nm("eIVSd","IVSTd","mm"),nm("eLVIDd","LVIDd","mm"),nm("eLVPWd","LVPWTd","mm"),nm("eIVSs","IVSTs","mm"),nm("eLVIDs","LVIDs","mm"),nm("eLVPWs","LVPWTs","mm"),
+ {...nm("eLVMd","LV MASSd","g"),hd:"LV Mass (M) · AV Cube"},nm("eLVMs","LV MASSs","g"),
+ {...nm("eMR","MR Vmax","cm/s"),hd:"Vmax"},nm("eMRPG","MR PG","mmHg"),nm("eTR","TR Vmax","cm/s · 340 넘으면 폐고혈압 의심"),nm("eTRPG","TR PG","mmHg"),
+ {...op("emv","Mitral valve",["NRF","thickened","prolapse","chordae rupture r/o"],1),hd:"판막 · 기능 · 기타"},
+ op("emr","Mitral regurgitation",["none","trivial","mild","moderate","severe"]),
+ op("etv","Tricuspid valve / TR",["NRF","thickened","mild TR","moderate TR","severe TR"],1),
+ op("elvf","LV systolic function",["NRF","hyperdynamic","decreased"]),
+ {...op("elvw","LV wall",["NRF","concentric hypertrophy","focal / asymmetric hypertrophy","thin wall"],1),d:{"concentric hypertrophy":"동심성 비대 · 고양이 HCM r/o","focal / asymmetric hypertrophy":"국소·비대칭 비대"}},
+ op("epe","Pericardial effusion",["none","small","moderate","large","tamponade"]),
+ {...op("esec","LA smoke / thrombus",["none","spontaneous echo contrast","thrombus"]),sp:"cat"},
+ {...tx("ecc","추가 의견 · Comment","판독 의견, 비교, 권장 (예: 6개월 뒤 재검)"),ta:1}],
+ z:{emv:"NRF",emr:"none",etv:"NRF",elvf:"NRF",elvw:"NRF",epe:"none",esec:"none"}},
 {t:"Lab",n:"Lab",h:"LIS 결과가 오면 ↓ 넣기로 채워져요 · 랩 소견은 자동, 평가(A)는 💡 제안만 · 전해질 범위는 NX700 기준",r:[
  {...nm("crea","CREA",labHint("crea")),hd:"신장"},nm("bun","BUN",labHint("bun")),nm("sdma","SDMA","<15 (14 이상 주의)"),nm("phos","PHOS (IP)",labHint("phos")),
  {...nm("alt","ALT",labHint("alt")),hd:"간 · 담도"},nm("ast","AST",labHint("ast")),nm("alp","ALP",labHint("alp")),nm("ggt","GGT",labHint("ggt")),nm("tbil","TBIL",labHint("tbil")),
@@ -1538,7 +1558,7 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  {...op("cce","Ascites / peripheral edema",["0 none","1 mild ascites or peripheral edema","2 moderate ascites / edema","3 severe ascites / pleural effusion and peripheral edema"]),sp:"dog",d:{"0 none":"없음","1 mild ascites or peripheral edema":"경미한 복수 또는 말초 부종","2 moderate ascites / edema":"중등도 복수·부종","3 severe ascites / pleural effusion and peripheral edema":"심한 복수·흉수와 말초 부종"}},
  {...op("ccr","Pruritus",["0 none","1 occasional","2 regular, stops when asleep","3 regularly wakes dog up"]),sp:"dog",d:{"0 none":"없음","1 occasional":"가끔 긁음","2 regular, stops when asleep":"자주 긁지만 잘 때는 멈춤","3 regularly wakes dog up":"긁느라 자주 깸"}}]}
 ];
-const OTK={PE:"신체",Eye:"눈",Ear:"귀",Dent:"치과",Ortho:"정형","Abd/UG":"복부·비뇨",Neuro:"신경","Skin/LN":"피부·림프","XR Thorax":"흉부 X","XR Abd":"복부 X",US:"초음파",Lab:"혈액",Urinalysis:"소변",CCECAI:"만성장염"};
+const OTK={PE:"신체",Eye:"눈",Ear:"귀",Dent:"치과",Ortho:"정형","Abd/UG":"복부·비뇨",Neuro:"신경","Skin/LN":"피부·림프","XR Thorax":"흉부 X","XR Abd":"복부 X",US:"초음파",Echo:"심장 초음파",Lab:"혈액",Urinalysis:"소변",CCECAI:"만성장염"};
 const OCATS=OSC.map(c=>c.t);
 const S={room:"care",code:(()=>{try{return localStorage.getItem("roomCode")||"songpa-baro-care"}catch(e){return "songpa-baro-care"}})(),db:DB0,filter:"ALL",oCat:OCATS[0],drafts:{},deleted:{checkup:[],lab_fluid:[]},p:seed(),dis:[],cands:[]};
 let toastT,poll;
@@ -3790,7 +3810,7 @@ function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",
  else if(!p)body=`<div class="meta ckempty">② 환축을 고르면 고른 서식으로 소견을 클릭해서 적을 수 있어요</div>`;
  else{const C=cats.map(t=>OSC.find(c=>c.t===t)).filter(c=>c&&!(c.sp&&p.species&&p.species!==c.sp));
   body=C.map(c=>`<div class="ckcat"><div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(c.n||c.t)}${c.h?` · ${esc(c.h)}`:""}</span><span style="display:flex;gap:6px">${c.z?`<button class="btn-xs" data-act="penorm" data-id="${p.id}" data-c="${esc(c.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${p.id}" data-c="${esc(c.t)}">비우기</button></span></div>
-   ${c.t==="Dent"?dentChart(p):""}${c.t==="CCECAI"?ccBox(p):""}${c.r.map(r=>oRow(p,r,c)).join("")}${c.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}</div>`).join("")+
+   ${c.t==="Dent"?dentChart(p):""}${c.t==="CCECAI"?ccBox(p):""}${c.r.map(r=>oRow(p,r,c)).join("")}${c.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${c.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}</div>`).join("")+
    `<div class="otitle">차트에 들어갈 소견 미리보기</div><div class="pre" id="ckpv" style="font-size:12px">${esc(ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다")}</div>
    <div class="row" style="margin-top:8px"><button class="btn" data-act="ckcopy">📋 소견 복사</button><span class="meta">${isCareP(p.id)?"이 환축 카드에 저장돼요 · 다시 열면 이어서 고칠 수 있어요":"검진 차트와 같은 칸에 저장돼요"}</span></div>`}
  return `<div class="card ckpanel"><div class="ckph"><b>🩺 클릭 차트</b><span class="meta">검진 서식을 골라 외래·입원 환축 차트에도 써요</span></div>
@@ -4294,7 +4314,7 @@ function txf(n,sp,bw,cur,tgt,prod){
 
 /* ---- 건강검진 O: 차트 서식형 입력 ---- */
 const ALLO=Object.values(SOAP.O).flat();
-const OLBL={xtn:"Comment",xan:"Comment",usc:"Comment",bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm",crea:"mg/dL",sdma:"µg/dL",bun:"mg/dL",phos:"mg/dL",alt:"U/L",ast:"U/L",alp:"U/L",ggt:"U/L",tbil:"mg/dL",alb:"g/dL",tp:"g/dL",glu:"mg/dL",t4:"µg/dL",glob:"g/dL",tcho:"mg/dL",tg:"mg/dL",lip:"U/L",amyl:"U/L",cpk:"U/L",na:"mmol/L",k:"mmol/L",cl:"mmol/L",ca:"mg/dL",ica:"mmol/L",hct:"%",hgb:"g/dL",rbc:"10^6/µL",wbc:"10^3/µL",plt:"10^3/µL",crp:"mg/L",saa:"µg/mL",cort:"µg/dL"};
+const OLBL={xtn:"Comment",xan:"Comment",usc:"Comment",bt:"BT",bp:"BP (sys)",hr:"HR",rr:"RR"},OUNIT={bt:"°C",bp:"mmHg",hr:"bpm",rr:"/min",iop:"mmHg",schir:"mm/min",adrw:"mm",crea:"mg/dL",sdma:"µg/dL",bun:"mg/dL",phos:"mg/dL",alt:"U/L",ast:"U/L",alp:"U/L",ggt:"U/L",tbil:"mg/dL",alb:"g/dL",tp:"g/dL",glu:"mg/dL",t4:"µg/dL",glob:"g/dL",tcho:"mg/dL",tg:"mg/dL",lip:"U/L",amyl:"U/L",cpk:"U/L",na:"mmol/L",k:"mmol/L",cl:"mmol/L",ca:"mg/dL",ica:"mmol/L",hct:"%",hgb:"g/dL",rbc:"10^6/µL",wbc:"10^3/µL",plt:"10^3/µL",crp:"mg/L",saa:"µg/mL",cort:"µg/dL",eAo:"mm",eLA:"mm",eE:"cm/s",eA:"cm/s",eDcT:"sec",eMVA:"cm²",ePHT:"sec",eEDV:"mL",eESV:"mL",eSV:"mL",eEF:"%",eFS:"%",eIVSd:"mm",eLVIDd:"mm",eLVPWd:"mm",eIVSs:"mm",eLVIDs:"mm",eLVPWs:"mm",eLVMd:"g",eLVMs:"g",eMR:"cm/s",eMRPG:"mmHg",eTR:"cm/s",eTRPG:"mmHg"};
 function splitItems(txt,list){const L=[...list].sort((x,y)=>y.length-x.length);let t=String(txt||"");L.forEach((k,i)=>{t=t.split(k).join(`\u0001${i}\u0001`)});
  return t.split(/,\s*/).map(x=>x.replace(/\u0001(\d+)\u0001/g,(m,i)=>L[i]).trim()).filter(Boolean)}
 /* 종괴·결절 소견: 위치·크기를 붙여서 차트에 (안 적었으면 빈칸 서식으로 남겨 인투벳에서 채우기 쉽게) */
@@ -4309,6 +4329,7 @@ function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
   else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}${r.k==="bp"&&pe.cuff?` (cuff #${pe.cuff})`:""}`)});
  if(c.t==="Lab"&&ln.length)labFindTxt(p).forEach(x=>ln.push(`- ${x.replace(/^Lab: /,"소견: ")}`));
+ if(c.t==="Echo"&&ln.length)echoCalc(p).X.forEach(x=>ln.push(`- ${x}`));
  if(c.t==="CCECAI"&&ln.length){const q=ccScore(p);ln.push(`- Total: ${q.t}/27 → ${q.g}${q.n<9?` (${q.n}/9 items scored)`:""}`)}
  if((extra||[]).length){ln.push("- Findings:");extra.forEach(x=>ln.push(`   · ${x}`))}
  return ln.length?`[${c.n}]\n${ln.join("\n")}`:""}
@@ -4318,7 +4339,7 @@ function oText(p){const items=splitItems((p.soap||{}).o,ALLO),used=new Set(),bl=
  return bl.join("\n\n")}
 function soapChart(p){const s=p.soap||{},sec=(h,a)=>`${h}\n${a.length?a.map(x=>`- ${x}`).join("\n"):"-"}`;
  return `[IntoVet 건강검진 SOAP - ${p.name} (${pno(p)}) · ${fmtDT(Date.now())}]\n\n${sec("S)",splitItems(s.s,SOAP.S))}\n\nO)\n${oText(p)||"-"}\n\n${aSec(s)}\n\n${sec("P)",splitItems(s.p,SOAP.P))}`}
-function updPv(p){document.querySelectorAll("#lfbx").forEach(b=>{b.innerHTML=labFindBox(p)});const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다";const c=$("#ckpv");if(c&&S.ckPid===p.id)c.textContent=ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다"}
+function updPv(p){document.querySelectorAll("#lfbx").forEach(b=>{b.innerHTML=labFindBox(p)});document.querySelectorAll("#echobx").forEach(b=>{b.innerHTML=echoBox(p)});const e=$("#pv-"+p.id);if(e)e.textContent=oText(p)||"입력한 검진 소견이 여기에 정리됩니다";const c=$("#ckpv");if(c&&S.ckPid===p.id)c.textContent=ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다"}
 /* 고르는 항목·숫자는 눌러서 위아래 휠/목록으로 (직접 타이핑 대신) */
 const nrfEq=(x,z)=>x===z||(z==="NRF"&&x==="normal");
 function peAbnV(c,r,v){const z=(c.z||{})[r.k];return v&&z!==undefined&&(r.m?soapList(v):[v]).some(x=>!nrfEq(x,z))}
@@ -4636,8 +4657,10 @@ function labFindBox(p){const f=labFind(p);if(!f.got.length)return `<div class="m
  return `<div class="lfb"><b>🧪 랩 소견 <small>자동 · 차트 O)에 같이 들어가요</small></b>${f.gl!=null?`<div class="meta">GLOB ${f.gl} · A/G ${f.ag}</div>`:""}${f.L.length?f.L.map(x=>`<div class="lfl">• ${esc(x)}</div>`).join(""):`<div class="lfl ok">NRF · 입력한 ${f.got.length}개 항목 참고 범위 내</div>`}<div class="meta">최종 판단은 수의사 · 참고 범위는 병원 기준</div></div>`}
 function aSugAll(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>{if(!out.some(x=>x[0]===v))out.push([v,why])},num=k=>{const v=parseFloat(pe[k]);return isNaN(v)?null:v},has=(k,re)=>re.test(String(pe[k]||"")),both=k=>[pe[k+"_a"],pe[k+"_b"]].join(" ");
  const mg=(String(pe.mur||"").match(/Grade (I{1,3}|IV|V|VI)\//)||[])[1],mn={I:1,II:2,III:3,IV:4,V:5,VI:6}[mg]||0,vhs=num("vhs"),vlas=num("vlas");
- if(mn&&!cat){if(mn>=3&&((vhs&&vhs>10.5)||(vlas&&vlas>=2.5)))add("MMVD ACVIM stage B2",`심잡음 ${mg}/VI · VHS ${vhs||"-"}`);else add(vhs||vlas?"MMVD ACVIM stage B1":"Suspected degenerative mitral valve disease (MMVD)",`심잡음 ${mg}/VI`)}
- if(mn&&cat)add("HCM r/o (cat)",`심잡음 ${mg}/VI`);
+ const ec=echoCalc(p),eB2=ec.laao>=1.6&&ec.lvn>=1.7,eHas=!!(ec.laao||ec.lvn);
+ if(mn&&!cat){if(mn>=3&&eHas)add(eB2?"MMVD ACVIM stage B2":"MMVD ACVIM stage B1",`심잡음 ${mg}/VI · 심초음파 LA/Ao ${ec.laao||"-"} · LVIDDN ${ec.lvn||"-"}`);else if(mn>=3&&((vhs&&vhs>10.5)||(vlas&&vlas>=2.5)))add("MMVD ACVIM stage B2",`심잡음 ${mg}/VI · VHS ${vhs||"-"}`);else add(vhs||vlas||eHas?"MMVD ACVIM stage B1":"Suspected degenerative mitral valve disease (MMVD)",`심잡음 ${mg}/VI`)}
+ if(cat&&(mn||ec.wall>=6||ec.laao>=1.6))add("HCM r/o (cat)",[mn?`심잡음 ${mg}/VI`:"",ec.wall>=6?`LV 벽 ${ec.wall} mm`:"",ec.laao>=1.6?`LA/Ao ${ec.laao}`:""].filter(Boolean).join(" · "));
+ if(ec.tr>340)add("Pulmonary hypertension r/o",`TR ${ec.tr} cm/s · PG ${ec.trg} mmHg`);
  if(has("aus",/arrhythmia/i)||has("pulse",/deficit/))add("Arrhythmia r/o","리듬·맥박 이상");
  if(num("bp")>=160)add("Systemic hypertension r/o",`BP ${num("bp")}`);
  const tg=(String(pe.xtc||"").match(/Grade (\d)/)||[])[1];if(tg)add("Tracheal collapse Grade "+tg,"방사선 허탈 등급");
@@ -4763,6 +4786,89 @@ function labBox(p){if(labMode()!=="use")return"";const L=labItems(p);if(!L.lengt
 function abnView(p){const pe=p.pe||{},out=[];OSC.forEach(c=>{const rs=c.r.filter(r=>{if(rowHid(p,r))return false;const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];return ks.some(q=>{const v=pe[q];if(!v)return false;if(r.o&&(c.z||{})[r.k]!==undefined)return peAbnV(c,r,v);return !r.o&&r.n===undefined&&!r.ta&&!r.dl})});if(rs.length)out.push(`<div class="phd">${esc(c.n)}</div>`+rs.map(r=>oRow0(p,r,c)+mRow(p,r,c)).join(""))});
  return out.length?out.join(""):'<div class="meta" style="padding:10px 2px">이상 소견이 없어요 · NRF와 다른 값을 고른 항목만 여기 모여요</div>'}
 const oscOf=p=>OSC.filter(c=>!c.sp||!p.species||p.species===c.sp);
+/* 심장 초음파 자동 계산 (보고서 단위 mm·cm/s): LA/Ao · LVIDDN(강아지, LVIDd cm ÷ 체중^0.294) · FS · E/A · TR PG · 벽 두께(고양이 6 mm) */
+function echoCalc(p){const pe=p.pe||{},f=k=>{const v=parseFloat(pe[k]);return isNaN(v)||v<=0?null:v},cat=p.species==="cat",bw=f("wt")||(+p.bw>0?+p.bw:null),o={L:[],X:[]},ad=(t,x)=>{o.L.push(t);if(x)o.X.push(t)};
+ const la=f("eLA"),ao=f("eAo"),d=f("eLVIDd"),s=f("eLVIDs"),e=f("eE"),a=f("eA"),tr=f("eTR"),w=Math.max(f("eIVSd")||0,f("eLVPWd")||0);
+ o.laao=f("eLAAo")||(la&&ao?+(la/ao).toFixed(2):null);if(o.laao)ad(`LA/Ao ${o.laao}${o.laao>=1.6?" (≥1.6 좌심방 확대)":" (정상 <1.6)"}`,!f("eLAAo"));
+ if(d&&bw&&!cat){o.lvn=+(d/10/Math.pow(bw,0.294)).toFixed(2);ad(`LVIDDN ${o.lvn}${o.lvn>=1.7?" (≥1.7 좌심실 확대)":" (정상 <1.7)"} · LVIDd ${d} mm · BW ${bw} kg`,1)}
+ o.fs=f("eFS")||(d&&s&&s<d?+((d-s)/d*100).toFixed(1):null);if(o.fs)ad(`FS ${o.fs}%${o.fs<(cat?30:25)?" (수축력 저하 가능)":o.fs>(cat?60:50)?" (과수축)":""}`,!f("eFS"));
+ o.ea=f("eEA")||(e&&a?+(e/a).toFixed(2):null);if(o.ea)ad(`E/A ${o.ea}${o.ea<1?" (<1 이완 장애 가능)":o.ea>2?" (>2 제한성 패턴·좌심방압 상승 가능)":""}`,!f("eEA"));
+ if(tr){o.tr=tr;o.trg=f("eTRPG")||+(4*Math.pow(tr/100,2)).toFixed(1);ad(`TR ${tr} cm/s · PG ${o.trg} mmHg${tr>340?" (폐고혈압 의심)":""}`,!f("eTRPG")||tr>340)}
+ if(cat&&w){o.wall=w;ad(`최대 LV 벽 두께 ${w} mm${w>=6?" (≥6 mm 비대 · HCM r/o)":""}`,1)}
+ if(!cat&&o.laao&&o.lvn)ad(o.laao>=1.6&&o.lvn>=1.7?"ACVIM B2 심비대 기준 충족 (LA/Ao≥1.6 · LVIDDN≥1.7) · 심잡음 3/6 이상이면 피모벤단 권장":"ACVIM B2 심비대 기준 미달",1);
+ return o}
+function echoBox(p){const o=echoCalc(p),cat=p.species==="cat";return `<div class="meta" style="margin:4px 0 8px"><b>❤️ 자동 계산 <small>차트 O)에 같이 들어가요</small></b>${o.L.length?o.L.map(x=>`<div class="lfl">• ${esc(x)}</div>`).join(""):`<div>LA·Ao, LVIDd·LVIDs, E·A를 넣으면 여기에 계산돼요${cat?"":" · LVIDDN은 PE 체중(없으면 환축 체중)으로 계산"}</div>`}</div>`}
+/* ---- 심장 초음파 보고서 사진 읽기 (Canon TUS-A300 ECHO 보고서 화면) ----
+   표 왼쪽(항목·값·단위)만 잘라 흑백 반전 → 영어 글자 인식 → 항목 이름을 가까운 것으로 맞추고, 값은 보고서 자릿수(소수점)로 다시 맞춤 → 서로 계산이 맞는지 확인 */
+const ECHO_F=[["eAo","ao diam",1],["eLA","la diam",1],["eLAAo","la/ao",2],["eE","e vel",1],["eA","a vel",1],["eEA","e/a",2],["_AE","a/e",2],["eDcT","dct",3],["eMVA","mvarea pht",2],["ePHT","pht",3],
+ ["eEDV","edv",1],["eESV","esv",1],["eSV","sv",1],["eEF","ef",1],["eFS","fs",1],["eIVSd","ivstd",1],["eLVIDd","lvidd",1],["eLVPWd","lvpwtd",1],["eIVSs","ivsts",1],["eLVIDs","lvids",1],["eLVPWs","lvpwts",1],
+ ["eLVMd","lv massd",0],["eLVMs","lv masss",0],["eMR","mr vmax",1],["eMRPG","mr pg",1],["eTR","tr vmax",1],["eTRPG","tr pg",1]];
+const ECHO_RG={eAo:[3,40],eLA:[3,60],eLAAo:[.5,4],eE:[10,300],eA:[10,300],eEA:[.2,5],eDcT:[.01,.5],eMVA:[.1,30],ePHT:[.005,.3],eEDV:[.5,300],eESV:[.1,200],eSV:[.1,200],eEF:[5,99],eFS:[3,80],
+ eIVSd:[1,25],eLVIDd:[5,90],eLVPWd:[1,25],eIVSs:[1,30],eLVIDs:[2,80],eLVPWs:[1,30],eLVMd:[1,600],eLVMs:[1,600],eMR:[50,800],eMRPG:[1,260],eTR:[50,700],eTRPG:[1,200]};
+const echoNz=t=>String(t).toLowerCase().replace(/[|!1i]/g,"l").replace(/0/g,"o").replace(/[^a-z\/]/g,"");
+function echoLine(t){const tk=String(t).replace(/[|｜]/g," ").trim().split(/\s+/);let vi=-1;
+ for(let i=1;i<tk.length;i++){const x=tk[i].replace(/[^0-9.,]/g,"");if(/\d/.test(x)&&/^[0-9.,]+$/.test(tk[i].replace(/[^0-9.,a-zA-Z]/g,"").replace(/[a-zA-Z]+$/,""))&&(x.replace(/\D/g,"").length>=2||/[.,]/.test(x)||/^\d$/.test(x))){vi=i;break}}
+ if(vi<1)return null;const lab=echoNz(tk.slice(0,vi).join(" "));if(!lab)return null;
+ let best=null;ECHO_F.forEach(([k,l,dp],ix)=>{const L=echoNz(l),d=lev(lab,L)/Math.max(L.length,1);if(!best||d<best.d)best={k,dp,d,ix}});
+ if(!best||best.d>.34)return null;const dg=tk[vi].replace(/\D/g,"");if(!dg)return null;
+ return {k:best.k,v:+(+dg/Math.pow(10,best.dp)).toFixed(best.dp),raw:tk[vi],d:best.d,ix:best.ix}}
+function echoParse(lines){const o={},why={};
+ lines.forEach(t=>{const r=echoLine(t);if(!r||r.k[0]==="_")return;const g=ECHO_RG[r.k];if(g&&(r.v<g[0]||r.v>g[1]))return;if(!o[r.k]||r.d<o[r.k].d)o[r.k]={v:r.v,d:r.d}});
+ const v={};Object.keys(o).forEach(k=>v[k]=o[k].v);
+ /* 보고서 안에서 서로 계산이 맞는지 (못 맞으면 ⚠ 확인 필요) */
+ const near=(a,b,t)=>Math.abs(a-b)<=t,bad=new Set(),chk=(ks,ok)=>{if(ks.every(k=>v[k]!=null)&&!ok())ks.forEach(k=>bad.add(k))};
+ chk(["eLA","eAo","eLAAo"],()=>near(v.eLA/v.eAo,v.eLAAo,.02));chk(["eE","eA","eEA"],()=>near(v.eE/v.eA,v.eEA,.02));
+ chk(["eEDV","eESV","eSV"],()=>near(v.eEDV-v.eESV,v.eSV,.2));chk(["eSV","eEDV","eEF"],()=>near(v.eSV/v.eEDV*100,v.eEF,.6));
+ chk(["eLVIDd","eLVIDs","eFS"],()=>near((v.eLVIDd-v.eLVIDs)/v.eLVIDd*100,v.eFS,.6));
+ chk(["eMR","eMRPG"],()=>near(4*Math.pow(v.eMR/100,2),v.eMRPG,.6));chk(["eTR","eTRPG"],()=>near(4*Math.pow(v.eTR/100,2),v.eTRPG,.6));
+ chk(["eLVIDd","eEDV"],()=>near(7/(2.4+v.eLVIDd/10)*Math.pow(v.eLVIDd/10,3),v.eEDV,.3));chk(["eLVIDs","eESV"],()=>near(7/(2.4+v.eLVIDs/10)*Math.pow(v.eLVIDs/10,3),v.eESV,.3));
+ return {v,bad:[...bad]}}
+function echoHead(lines){let no="",dt="";lines.forEach(t=>{const s=String(t).trim();if(!no&&/^\d{3,9}$/.test(s.replace(/\s/g,"")))no=s.replace(/\s/g,"");const m=s.match(/(20\d\d)[-.\/](\d\d)[-.\/](\d\d)/);if(m&&!dt)dt=`${m[1]}-${m[2]}-${m[3]}`});return {no,dt}}
+/* 이미지 → 표 부분 흑백 캔버스 */
+async function echoPrep(f){const bm=await createImageBitmap(f),W=bm.width,H=bm.height,cut=(x0,y0,x1,y1,sc,th)=>{const w=Math.round((x1-x0)*W),h=Math.round((y1-y0)*H),c=document.createElement("canvas");c.width=w*sc;c.height=h*sc;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(bm,x0*W,y0*H,w,h,0,0,w*sc,h*sc);
+  const im=g.getImageData(0,0,c.width,c.height),d=im.data;for(let i=0;i<d.length;i+=4){const m=Math.max(d[i],d[i+1],d[i+2]),b=th?(m>th?0:255):255-m;d[i]=d[i+1]=d[i+2]=b}g.putImageData(im,0,0);return c};
+ return {tab:cut(0,.2,.27,1,3,140),head:cut(0,.033,.07,.072,5,0),bar:cut(.095,0,.24,.04,4,0)}}
+let EOW;
+async function echoOcr(cv,psm,wl){if(!EOW)EOW=Tesseract.createWorker("eng",1);const w=await EOW;await w.setParameters({tessedit_pageseg_mode:String(psm||6),preserve_interword_spaces:"0",user_defined_dpi:"300",tessedit_char_whitelist:wl||""});const d=(await w.recognize(cv)).data;return String(d.text||"").split(/\r?\n/).filter(x=>x.trim())}
+async function echoRead(f){const P=await echoPrep(f),L=await echoOcr(P.tab,6),Hd=[...await echoOcr(P.head,7,"0123456789"),...(await echoOcr(P.bar,7)).map(x=>x.split(":")[0])];return {...echoParse(L),...echoHead(Hd),lines:L,hl:Hd}}
+/* 화면: 📥 초음파 사진 가져오기(연결해 둔 폴더에서 방금 저장된 보고서 사진 묶음 → 지금 보고 있는 환축) · 📷 직접 고르기 */
+const EW={saved:null,busy:0};
+const echoNo=p=>String((p&&p.chartNo)||"").replace(/\D/g,"").replace(/^0+/,"");
+function echoWho(nos){const L=(S.p.checkup||[]).filter(p=>echoNo(p).length>=3&&nos.some(n=>n&&n.includes(echoNo(p))));return L.length===1?L[0]:null}
+const ELBL=Object.fromEntries(OSC.find(c=>c.t==="Echo").r.map(r=>[r.k,r.l]));
+function echoTools(p){const r=p.echoRd,dirOk=!!window.showDirectoryPicker;
+ return `<div class="echotl" style="display:grid;gap:8px;margin:4px 0 10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+  ${dirOk?`<button type="button" class="btn sky" data-act="echopull" data-id="${p.id}">📥 초음파 사진 가져오기</button>`:""}
+  <label class="btn gh" style="cursor:pointer">📷 사진 직접 고르기<input type="file" accept="image/*" multiple data-echo="${p.id}" style="display:none"></label>
+  ${dirOk?`<button type="button" class="btn-xs" data-act="echodir">📁 ${EW.saved?`폴더: ${esc(EW.saved.name)} · 바꾸기`:"폴더 연결"}</button>`:""}</div>
+  <div id="echomsg" class="meta">${dirOk?(EW.saved?`초음파에서 보고서 화면을 저장한 뒤 📥를 누르면 방금 저장된 사진들(10분 안에 저장된 묶음)을 읽어 ${esc(p.name)}에게 채워요`:"처음 한 번 📁 초음파 기계가 사진을 저장하는 폴더를 연결해 주세요 · 다음부터는 📥 한 번이면 돼요"):"이 기기에서는 📷 사진 직접 고르기로 읽어요 (폴더 가져오기는 PC 크롬·엣지)"}</div>
+  ${r?`<div class="lfb"><b>📷 사진에서 읽음 <small>${fmtDT(r.t)} · ${r.n}개 항목${r.src&&r.src.length?` · ${r.src.length}장`:""}</small></b>${r.bad&&r.bad.length?`<div class="lfl" style="color:var(--bad)">⚠ 서로 계산이 안 맞아요, 사진과 비교해 확인: ${r.bad.map(k=>esc(ELBL[k]||k)).join(", ")}</div>`:`<div class="lfl">✓ 보고서 안 계산(LA/Ao · E/A · SV · EF · FS · PG)과 모두 맞아요</div>`}${r.note?`<div class="lfl">${esc(r.note)}</div>`:""}</div>`:""}</div>`}
+function echoMsg(t){const m=$("#echomsg");if(m)m.textContent=t}
+async function echoReadMany(fs,step){const v={},bad=new Set(),nos=[],src=[];
+ for(let i=0;i<fs.length;i++){step&&step(i,fs.length);const r=await echoRead(fs[i]);if(!Object.keys(r.v).length)continue;Object.assign(v,r.v);r.bad.forEach(k=>bad.add(k));nos.push(...r.hl.map(x=>String(x).replace(/\D/g,"")));src.push(fs[i].name||"사진")}
+ return {v,bad:[...bad],nos,src}}
+function echoApply(p,R,note){p.pe=p.pe||{};const old={};const dp=Object.fromEntries(ECHO_F.map(x=>[x[0],x[2]]));Object.keys(R.v).forEach(k=>{old[k]=p.pe[k];p.pe[k]=dp[k]!=null?(+R.v[k]).toFixed(dp[k]):String(R.v[k])});const oldRd=p.echoRd;
+ p.echoRd={t:Date.now(),n:Object.keys(R.v).length,bad:R.bad,src:R.src,note:note||""};save("checkup");render();
+ toast(`❤️ ${p.name} 심장 초음파 ${Object.keys(R.v).length}개 채움${R.bad.length?` · ⚠ ${R.bad.length}개 확인`:""}`,{fn:()=>{Object.entries(old).forEach(([k,x])=>{if(x===undefined)delete p.pe[k];else p.pe[k]=x});p.echoRd=oldRd;save("checkup");render()}})}
+/* 읽고 → 지금 환축에 채움 (사진 속 동물번호가 다른 환축과 같으면 안내만) */
+async function echoGo(id,fs,pre){if(!window.Tesseract){toast("글자 인식 도구를 못 불러왔어요 · 인터넷 연결 확인");return}if(EW.busy)return;EW.busy=1;
+ try{const R=await echoReadMany(fs,(i,n)=>echoMsg(`사진 ${i+1}/${n} 읽는 중… (처음 한 번은 10초쯤 걸려요)`));
+  if(!Object.keys(R.v).length){echoMsg("보고서 수치를 못 읽었어요 · 보고서 화면(표가 보이는 사진)인지 확인해 주세요");return}
+  const p=find("checkup",id);if(!p)return;const w=echoWho(R.nos);
+  echoApply(p,R,[pre||"",w&&w.id!==p.id?`사진 속 동물번호가 다른 환축(${w.name} · ${w.chartNo})과 같아요 · 맞는 환축인지 확인`:""].filter(Boolean).join(" · "))}
+ catch(e){console.error(e);echoMsg("사진을 읽지 못했어요: "+(e.message||e))}finally{EW.busy=0}}
+async function echoFiles(id,inp){const fs=[...(inp.files||[])];inp.value="";if(fs.length)echoGo(id,fs,"")}
+/* 연결한 폴더는 이 기기에 기억 (다음부터 📥 한 번) */
+const EIDB=(m,v)=>new Promise(res=>{try{const q=indexedDB.open("sbEcho",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{try{const t=q.result.transaction("k",m?"readwrite":"readonly").objectStore("k"),r=m?t.put(v,"dir"):t.get("dir");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}});
+EIDB().then(h=>{if(h){EW.saved=h;if(S.oCat==="Echo")softRender()}});
+async function echoDir(){if(!window.showDirectoryPicker)return null;let h;try{h=await showDirectoryPicker({id:"sbecho",mode:"read"})}catch(e){return null}EW.saved=h;EIDB(1,h);render();toast(`📁 ${h.name} 폴더를 연결했어요 · 다음부터는 📥 한 번`);return h}
+async function echoPull(id){let h=EW.saved;
+ try{if(h&&(await h.queryPermission({mode:"read"}))!=="granted"&&(await h.requestPermission({mode:"read"}))!=="granted")h=null}catch(e){h=null}
+ if(!h)h=await echoDir();if(!h)return;
+ const L=[];try{for await(const [n,fh] of h.entries()){if(fh.kind==="file"&&/\.(jpe?g|png|bmp)$/i.test(n))L.push(await fh.getFile())}}catch(e){toast("폴더를 열지 못했어요 · 📁 폴더를 다시 연결해 주세요");return}
+ if(!L.length){echoMsg(`📁 ${h.name} 폴더에 사진이 없어요 · 초음파에서 보고서 화면을 저장했는지 확인해 주세요`);return}
+ L.sort((a,b)=>b.lastModified-a.lastModified);const t0=L[0].lastModified,fs=L.filter(f=>t0-f.lastModified<=10*60000).slice(0,8).reverse(),ago=Math.round((Date.now()-t0)/60000);
+ echoGo(id,fs,`📥 ${h.name} · ${fs.length}장 (마지막 저장 ${ago<1?"방금":ago<120?ago+"분 전":Math.round(ago/60)+"시간 전"})${ago>=60?" · 오래된 사진이에요, 이 환축 것이 맞는지 확인":""}`)}
 function ccBox(p){const q=ccScore(p);let alb="";try{const h=labHist(pno(p)).find(x=>x.items&&Object.keys(x.items).some(k=>/^ALB$/i.test(k)));if(h){const v=parseFloat(h.items[Object.keys(h.items).find(k=>/^ALB$/i.test(k))]);if(!isNaN(v))alb=` · 최근 LIS ALB ${v} g/dL → Albumin ${v>=2?0:v>=1.5?1:v>=1.2?2:3}점`}}catch(e){}
  return `<div class="meta" style="margin:4px 0 8px">${q.n?`합계 <b>${q.t}</b>/27 · ${q.gk} (${q.g})${q.n<9?` · ${q.n}/9 항목 입력`:""}`:"아직 고른 항목 없음 · 고르지 않으면 차트에 안 들어가요"}${esc(alb)} <small>(0~3 의미 없음 · 4~5 경도 · 6~8 중등도 · 9~11 중증 · 12 이상 매우 중증)</small>${q.n?`<div style="margin-top:6px"><button type="button" class="btn-xs" data-act="ccpng" data-id="${p.id}">🖼 보호자용 이미지 저장 (ccecai.png)</button> <button type="button" class="btn-xs" data-act="ccpngc" data-id="${p.id}">📋 이미지 복사 (차트에 Ctrl+V)</button></div>`:""}</div>`}
 /* CCECAI 보호자용 결과 이미지 → ccecai.png (인투벳 차트에 올리기) */
@@ -4801,8 +4907,8 @@ function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs
  <div class="osub"><div class="otabs"><button class="otab abn${S.oCat==="__abn"?" on":""}" data-act="osub" data-id="${id}" data-c="__abn">⚠ 이상만${(()=>{const n=OSC.reduce((a,c)=>a+peAbn(c,p),0);return n?`<i class="oab">${n}</i>`:""})()}</button>${oscOf(p).map(c=>`<button class="otab ${c===cur?"on":""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?`<small class="otk">${OTK[c.t]}</small>`:""}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
  ${S.oCat==="__abn"?`<div class="otitle">⚠ 이상 소견 모아 보기 · NRF와 다른 값만 · 여기서 바로 고칠 수 있어요</div>${abnView(p)}</div>`:`
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px">${cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
- ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}${cur.t==="Urinalysis"&&uaList(p).length?`<div class="meta" style="margin:4px 0 8px">요검사기 결과 ${uaList(p).length}건 ${uaBtn(p)}</div>`:""}
- ${cur.r.map(r=>oRow(p,r,cur)).join("")}${cur.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}
+ ${cur.t==="Dent"?dentChart(p):""}${cur.t==="Echo"?echoTools(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}${cur.t==="Urinalysis"&&uaList(p).length?`<div class="meta" style="margin:4px 0 8px">요검사기 결과 ${uaList(p).length}건 ${uaBtn(p)}</div>`:""}
+ ${cur.r.map(r=>oRow(p,r,cur)).join("")}${cur.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${cur.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
  `}
@@ -5236,7 +5342,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   toast(`처치 ${L.length}개를 지웠어요`,{label:"되돌리기",fn:async()=>{let ok=0;L.forEach(t=>{if(trashApply("task",{pid:p.id,task:t}))ok++});toast(`${ok}개 되돌렸어요`);for(const k of ks)trashDel(await k)}})},pmx:()=>{const m=$("#pmM");if(m)m.classList.remove("open")},pmdel:()=>{const m=$("#pmM");if(m)m.classList.remove("open");if(!confirm("이 카드를 지울까요? (휴지통에 7일 보관)"))return;A.remove()},restore:()=>restore(id),
  remove:()=>{const target=find(S.room,id),rm=S.room;S.p[rm]=(S.p[rm]||[]).filter(p=>p.id!==id);delete S.drafts[id];render();save(rm);if(target)trashed("patient",`${target.name} (${target.room||""})`,{room:rm,p:target},`${target.name} 카드를 삭제했어요`);else toast("환축 카드를 삭제했어요")},
  copy:()=>{const p=find(S.room,id);if(p){copy(chartText(p),`${p.name} 차트를 복사했어요`);if(S.room==="checkup")ckSave(p)}},
- cset:()=>{S.cv[d.k]=d.v;render()},cbgt:()=>{const f=bgF();f.has(d.k)?f.delete(d.k):f.add(d.k);S.cv.bg_f=[...f].join(",");render()},osub:()=>{S.oCat=d.c;render()},cchip:()=>{S.ck=d.k;render()},cspec:()=>{S.cw.sp=d.s;render()},
+ cset:()=>{S.cv[d.k]=d.v;render()},echodir:()=>echoDir(),echopull:()=>echoPull(id),cbgt:()=>{const f=bgF();f.has(d.k)?f.delete(d.k):f.add(d.k);S.cv.bg_f=[...f].join(",");render()},osub:()=>{S.oCat=d.c;render()},cchip:()=>{S.ck=d.k;render()},cspec:()=>{S.cw.sp=d.s;render()},
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
@@ -5500,6 +5606,7 @@ document.addEventListener("change",e=>{const t=e.target;if(t.dataset&&t.dataset.
 document.addEventListener("change",e=>{const t=e.target;
  if(t.dataset.soap){const p=find("checkup",t.dataset.id);if(!p)return;p.soap=p.soap||{};p.soap[t.dataset.soap]=t.value;save("checkup")}
  else if(t.dataset.labocr)labOcr(t.dataset.labocr,t);
+ else if(t.dataset.echo)echoFiles(t.dataset.echo,t);
  else if(t.id==="cOcr")calcOcr(t);
  else if(t.id==="ocrFile"||t.id==="ocrFile2")photoOcr(t);
  else if(t.id==="fRoom"){catW();$("#ocrBox").style.display=t.value==="care"?"grid":"none"}});
