@@ -2746,7 +2746,7 @@ function pcRender(){const el=$("#pcb");if(!el||!S.pc)return;const its=pcItems();
  if(cur){const p=cur.p;
   const hdr=`<div class="pch"><div class="av">${p.species==="cat"?"🐱":"🐶"}</div><div><div class="nm">${esc(p.name)}${p.mjNo?`<span class="mjno${p.mjAt?"":" wait"}">#${esc(p.mjNo)}</span>`:""}</div><div class="meta">${esc(pno(p))} · ${esc(p.breed||"")}${sxw(p)}${cur.r==="care"?` · ${cat(p)}${dayN(p)}${p.dx?" · 병명 "+esc(p.dx):""}`:" · 건강검진"}</div>${cur.r==="care"?`${lateN(p)?`<div class="meta"><span class="tlate">⏰ 처치 ${lateN(p)}건 지남</span></div>`:""}`+alertRow(p):""}</div></div>`;
   if(cur.r==="care"){
-   mid=hdr+pcCarePanel(p)+vitImgCard(p)}
+   mid=hdr+vitImgCard(p)+pcCarePanel(p)}
   else mid=hdr+pcSoapPanel(p)}
  const fd=mt=>`<div class="pcg" style="margin-top:${mt}px">오늘 들어온 기록 (${feed.length})</div>${feed.slice(0,60).map(x=>`<div class="pcf" data-act="pcsel" data-id="${x.p.id}"><i>${esc(x.l.time)}</i><b>${esc(x.p.name)}</b>${esc(x.l.text||"")}</div>`).join("")||'<div class="meta">아직 없어요</div>'}`;
  const feed=[];(S.p.care||[]).forEach(p=>(p.logs||[]).forEach(l=>{if(logDate(l)===todayStr())feed.push({p,l})}));feed.sort((a,b)=>logTs(b.l)-logTs(a.l));
