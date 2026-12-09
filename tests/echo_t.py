@@ -122,20 +122,25 @@ async def main():
         check('B2 + PH from manual numbers', o['laao']==1.85 and o['lvn']>=1.7 and 'MMVD ACVIM stage B2' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])") and 'Pulmonary hypertension r/o' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])"))
         c=await pg.evaluate("echoCalc(find('checkup','c2'))");print(c)
         check('cat: no LVIDDN, wall 6.8 mm -> HCM r/o', 'lvn' not in c and c['wall']==6.8 and 'HCM r/o (cat)' in await pg.evaluate("aSugAll(find('checkup','c2')).map(x=>x[0])"))
-        # 📁 감시 폴더 (가짜 폴더): 연결 때 있던 사진은 건너뛰고, 새로 저장된 사진만 읽어 동물번호(8454) 환축에 채움
-        await pg.evaluate("""(()=>{const p=find('checkup','c1');['eAo','eLA','eLAAo','eE','eA','eEA','eDcT','eMVA','ePHT'].forEach(k=>delete p.pe[k]);delete p.echoRd;const c=find('checkup','c3');c.pe={wt:'5'};delete c.echoRd;S.sel.checkup='c3';render()})()""")
-        await pg.evaluate("""(async()=>{const old=new File([await (await fetch('/img/p2.jpg')).blob()],'old.jpg',{lastModified:1});
-          window.FAKEDIR={name:'ECHO',kind:'directory',files:[old],async *entries(){for(const f of this.files)yield [f.name,{kind:'file',getFile:async()=>f}]},requestPermission:async()=>'granted'};
-          window.showDirectoryPicker=async()=>FAKEDIR})()""")
-        await pg.click('[data-act=echodir]');await pg.wait_for_timeout(1500)
-        check('watch on', await pg.evaluate("!!EW.h && /감시 중/.test(document.querySelector('[data-act=echodir]').textContent)"))
-        await pg.evaluate("(async()=>{FAKEDIR.files.push(new File([await (await fetch('/img/p1.jpg')).blob()],'IMA40.jpg',{lastModified:Date.now()}))})()")
+        # 📥 초음파 사진 가져오기: 처음엔 폴더 연결 → 방금 저장된 묶음(10분 안)만 읽어 지금 보는 환축에 채움 · 오래된 사진(묶음 밖)은 안 읽음
+        await pg.evaluate("""(()=>{const p=find('checkup','c1');p.pe={wt:'3.0'};delete p.echoRd;S.sel.checkup='c1';S.oCat='Echo';render()})()""")
+        await pg.evaluate("""(async()=>{const now=Date.now(),mk=async(n,nm,t)=>new File([await (await fetch('/img/'+n+'.jpg')).blob()],nm,{lastModified:t});
+          const fs=[await mk('p3','old_other.jpg',now-40*60000),await mk('p1','IMA40.jpg',now-90000),await mk('p2','IMA41.jpg',now-60000),await mk('p3','IMA42.jpg',now-30000)];
+          window.PICKS=0;window.FAKEDIR={name:'ECHO',kind:'directory',async *entries(){for(const f of fs)yield [f.name,{kind:'file',getFile:async()=>f}]},queryPermission:async()=>'granted',requestPermission:async()=>'granted'};
+          window.showDirectoryPicker=async()=>{PICKS++;return FAKEDIR}})()""")
+        await pg.evaluate("EW.saved=null;render()")
+        check('pull + pick buttons', await pg.evaluate("!!document.querySelector('[data-act=echopull]') && !!document.querySelector('input[data-echo=c1]')"))
+        await pg.click('[data-act=echopull]')
+        for _ in range(90):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("!!find('checkup','c1').echoRd"): break
+        r=await pg.evaluate("[find('checkup','c1').pe.eLAAo,find('checkup','c1').pe.eEDV,find('checkup','c1').pe.eTR,find('checkup','c1').echoRd,PICKS]");print(r)
+        check('first pull asks folder once, reads 3 newest into this patient', r[0]=='1.60' and r[1]=='18.5' and r[2]=='271.2' and r[3]['src']==['IMA40.jpg','IMA41.jpg','IMA42.jpg'] and r[4]==1 and '3장' in r[3]['note'])
+        await pg.evaluate("(()=>{const p=find('checkup','c1');p.pe={wt:'3.0'};delete p.echoRd;render()})()")
+        await pg.click('[data-act=echopull]')
         for _ in range(60):
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("!!find('checkup','c1').echoRd"): break
-        r=await pg.evaluate("[find('checkup','c1').pe.eLAAo,find('checkup','c1').pe.eEDV,find('checkup','c1').echoRd.note,find('checkup','c3').pe.eLAAo]");print(r)
-        check('new photo read into patient 8454 (not selected one), old photo skipped', r[0]=='1.60' and r[1] is None and '8454' in r[2] and r[3] is None)
-        await pg.click('[data-act=echodir]');await pg.wait_for_timeout(300)
-        check('watch off', await pg.evaluate("!EW.h"))
+        check('second pull uses remembered folder (no picker)', await pg.evaluate("PICKS===1 && find('checkup','c1').pe.eLAAo==='1.60'"))
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())

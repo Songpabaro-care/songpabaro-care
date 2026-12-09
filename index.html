@@ -4789,49 +4789,44 @@ async function echoPrep(f){const bm=await createImageBitmap(f),W=bm.width,H=bm.h
 let EOW;
 async function echoOcr(cv,psm,wl){if(!EOW)EOW=Tesseract.createWorker("eng",1);const w=await EOW;await w.setParameters({tessedit_pageseg_mode:String(psm||6),preserve_interword_spaces:"0",user_defined_dpi:"300",tessedit_char_whitelist:wl||""});const d=(await w.recognize(cv)).data;return String(d.text||"").split(/\r?\n/).filter(x=>x.trim())}
 async function echoRead(f){const P=await echoPrep(f),L=await echoOcr(P.tab,6),Hd=[...await echoOcr(P.head,7,"0123456789"),...(await echoOcr(P.bar,7)).map(x=>x.split(":")[0])];return {...echoParse(L),...echoHead(Hd),lines:L,hl:Hd}}
-/* 화면: 📷 사진 고르기(여러 장) · 📁 감시 폴더(이 PC 크롬·엣지, 초음파 기계가 저장하는 폴더) */
-const EW={h:null,saved:null,seen:new Set(),tm:null,busy:0,pend:[]};
+/* 화면: 📥 초음파 사진 가져오기(연결해 둔 폴더에서 방금 저장된 보고서 사진 묶음 → 지금 보고 있는 환축) · 📷 직접 고르기 */
+const EW={saved:null,busy:0};
 const echoNo=p=>String((p&&p.chartNo)||"").replace(/\D/g,"").replace(/^0+/,"");
 function echoWho(nos){const L=(S.p.checkup||[]).filter(p=>echoNo(p).length>=3&&nos.some(n=>n&&n.includes(echoNo(p))));return L.length===1?L[0]:null}
 const ELBL=Object.fromEntries(OSC.find(c=>c.t==="Echo").r.map(r=>[r.k,r.l]));
-function echoTools(p){const r=p.echoRd,on=!!EW.h;
- return `<div class="echotl" style="display:grid;gap:8px;margin:4px 0 10px"><div class="row" style="gap:8px;flex-wrap:wrap">
-  <label class="btn sky" style="cursor:pointer">📷 보고서 사진 읽기 <small>(여러 장 한 번에)</small><input type="file" accept="image/*" multiple data-echo="${p.id}" style="display:none"></label>
-  <button type="button" class="btn ${on?"dk":"gh"}" data-act="echodir">${on?`📁 감시 중 · ${esc(EW.h.name)} (끄기)`:EW.saved?`📁 감시 폴더 다시 켜기 · ${esc(EW.saved.name)}`:"📁 감시 폴더 연결"}</button></div>
-  <div id="echomsg" class="meta">${on?"폴더에 새 보고서 사진이 저장되면 사진 속 동물번호로 환축을 찾아 자동으로 채워요":"Canon ECHO 보고서 화면(Aortic · Mitral · LV · Vmax) 사진을 읽어 아래 칸을 채워요"}</div>
+function echoTools(p){const r=p.echoRd,dirOk=!!window.showDirectoryPicker;
+ return `<div class="echotl" style="display:grid;gap:8px;margin:4px 0 10px"><div class="row" style="gap:8px;flex-wrap:wrap;align-items:center">
+  ${dirOk?`<button type="button" class="btn sky" data-act="echopull" data-id="${p.id}">📥 초음파 사진 가져오기</button>`:""}
+  <label class="btn gh" style="cursor:pointer">📷 사진 직접 고르기<input type="file" accept="image/*" multiple data-echo="${p.id}" style="display:none"></label>
+  ${dirOk?`<button type="button" class="btn-xs" data-act="echodir">📁 ${EW.saved?`폴더: ${esc(EW.saved.name)} · 바꾸기`:"폴더 연결"}</button>`:""}</div>
+  <div id="echomsg" class="meta">${dirOk?(EW.saved?`초음파에서 보고서 화면을 저장한 뒤 📥를 누르면 방금 저장된 사진들(10분 안에 저장된 묶음)을 읽어 ${esc(p.name)}에게 채워요`:"처음 한 번 📁 초음파 기계가 사진을 저장하는 폴더를 연결해 주세요 · 다음부터는 📥 한 번이면 돼요"):"이 기기에서는 📷 사진 직접 고르기로 읽어요 (폴더 가져오기는 PC 크롬·엣지)"}</div>
   ${r?`<div class="lfb"><b>📷 사진에서 읽음 <small>${fmtDT(r.t)} · ${r.n}개 항목${r.src&&r.src.length?` · ${r.src.length}장`:""}</small></b>${r.bad&&r.bad.length?`<div class="lfl" style="color:var(--bad)">⚠ 서로 계산이 안 맞아요, 사진과 비교해 확인: ${r.bad.map(k=>esc(ELBL[k]||k)).join(", ")}</div>`:`<div class="lfl">✓ 보고서 안 계산(LA/Ao · E/A · SV · EF · FS · PG)과 모두 맞아요</div>`}${r.note?`<div class="lfl">${esc(r.note)}</div>`:""}</div>`:""}</div>`}
 function echoMsg(t){const m=$("#echomsg");if(m)m.textContent=t}
 async function echoReadMany(fs,step){const v={},bad=new Set(),nos=[],src=[];
- for(let i=0;i<fs.length;i++){step&&step(i,fs.length);const r=await echoRead(fs[i]);Object.assign(v,r.v);r.bad.forEach(k=>bad.add(k));nos.push(...r.hl.map(x=>String(x).replace(/\D/g,"")));src.push(fs[i].name||"사진")}
+ for(let i=0;i<fs.length;i++){step&&step(i,fs.length);const r=await echoRead(fs[i]);if(!Object.keys(r.v).length)continue;Object.assign(v,r.v);r.bad.forEach(k=>bad.add(k));nos.push(...r.hl.map(x=>String(x).replace(/\D/g,"")));src.push(fs[i].name||"사진")}
  return {v,bad:[...bad],nos,src}}
 function echoApply(p,R,note){p.pe=p.pe||{};const old={};const dp=Object.fromEntries(ECHO_F.map(x=>[x[0],x[2]]));Object.keys(R.v).forEach(k=>{old[k]=p.pe[k];p.pe[k]=dp[k]!=null?(+R.v[k]).toFixed(dp[k]):String(R.v[k])});const oldRd=p.echoRd;
  p.echoRd={t:Date.now(),n:Object.keys(R.v).length,bad:R.bad,src:R.src,note:note||""};save("checkup");render();
  toast(`❤️ ${p.name} 심장 초음파 ${Object.keys(R.v).length}개 채움${R.bad.length?` · ⚠ ${R.bad.length}개 확인`:""}`,{fn:()=>{Object.entries(old).forEach(([k,x])=>{if(x===undefined)delete p.pe[k];else p.pe[k]=x});p.echoRd=oldRd;save("checkup");render()}})}
-async function echoFiles(id,inp){const fs=[...(inp.files||[])];inp.value="";const p=find("checkup",id);if(!p||!fs.length)return;
- if(!window.Tesseract){toast("글자 인식 도구를 못 불러왔어요 · 인터넷 연결 확인");return}
+/* 읽고 → 지금 환축에 채움 (사진 속 동물번호가 다른 환축과 같으면 안내만) */
+async function echoGo(id,fs,pre){if(!window.Tesseract){toast("글자 인식 도구를 못 불러왔어요 · 인터넷 연결 확인");return}if(EW.busy)return;EW.busy=1;
  try{const R=await echoReadMany(fs,(i,n)=>echoMsg(`사진 ${i+1}/${n} 읽는 중… (처음 한 번은 10초쯤 걸려요)`));
-  if(!Object.keys(R.v).length){echoMsg("수치를 못 읽었어요 · 보고서 화면(표가 보이는 사진)인지 확인해 주세요");return}
-  const q=find("checkup",id)||p,w=echoWho(R.nos);echoApply(q,R,w&&w.id!==q.id?`사진 속 동물번호가 다른 환축(${w.name} · ${w.chartNo})과 같아요 · 맞는 환축인지 확인`:"")}
- catch(e){console.error(e);echoMsg("사진을 읽지 못했어요: "+(e.message||e))}}
-/* 감시 폴더: 새 사진만 (연결할 때 이미 있던 사진은 건너뜀) · 4초마다 확인 · 같은 동물번호로 1분 안에 들어온 사진은 묶어서 한 번에 */
+  if(!Object.keys(R.v).length){echoMsg("보고서 수치를 못 읽었어요 · 보고서 화면(표가 보이는 사진)인지 확인해 주세요");return}
+  const p=find("checkup",id);if(!p)return;const w=echoWho(R.nos);
+  echoApply(p,R,[pre||"",w&&w.id!==p.id?`사진 속 동물번호가 다른 환축(${w.name} · ${w.chartNo})과 같아요 · 맞는 환축인지 확인`:""].filter(Boolean).join(" · "))}
+ catch(e){console.error(e);echoMsg("사진을 읽지 못했어요: "+(e.message||e))}finally{EW.busy=0}}
+async function echoFiles(id,inp){const fs=[...(inp.files||[])];inp.value="";if(fs.length)echoGo(id,fs,"")}
+/* 연결한 폴더는 이 기기에 기억 (다음부터 📥 한 번) */
 const EIDB=(m,v)=>new Promise(res=>{try{const q=indexedDB.open("sbEcho",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>{try{const t=q.result.transaction("k",m?"readwrite":"readonly").objectStore("k"),r=m?t.put(v,"dir"):t.get("dir");r.onsuccess=()=>res(r.result);r.onerror=()=>res(null)}catch(e){res(null)}};q.onerror=()=>res(null)}catch(e){res(null)}});
-EIDB().then(h=>{if(h){EW.saved=h;if(S.oCat==="Echo")softRender&&softRender()}});
-const efKey=f=>`${f.name}|${f.size}|${f.lastModified}`;
-async function echoScan(first){if(!EW.h||EW.busy)return;EW.busy=1;const nw=[];
- try{for await(const [n,fh] of EW.h.entries()){if(fh.kind!=="file"||!/\.(jpe?g|png|bmp)$/i.test(n))continue;const f=await fh.getFile(),k=efKey(f);if(EW.seen.has(k))continue;EW.seen.add(k);if(!first)nw.push(f)}
-  nw.sort((a,b)=>a.lastModified-b.lastModified);
-  for(const f of nw){echoMsg(`📁 새 사진 ${f.name} 읽는 중…`);const R=await echoReadMany([f]);if(!Object.keys(R.v).length){echoMsg(`📁 ${f.name}: 보고서 수치가 없는 사진이라 건너뜀`);continue}
-   const w=echoWho(R.nos),sel=S.sel.checkup&&find("checkup",S.sel.checkup),p=w||sel;
-   if(!p){EW.pend.push(R);toast(`📁 ${f.name}: 동물번호를 못 찾았어요 · 환축을 고르고 다시 저장해 주세요`);continue}
-   echoApply(p,R,w?`📁 감시 폴더 · 동물번호 ${w.chartNo}로 찾음`:"📁 감시 폴더 · 동물번호를 못 읽어 지금 고른 환축에 넣었어요 · 맞는지 확인")}}
- catch(e){console.error(e);if(e&&e.name==="NotAllowedError"){echoDirStop();toast("감시 폴더 권한이 없어졌어요 · 다시 켜 주세요")}}
- EW.busy=0}
-function echoDirStop(){clearInterval(EW.tm);EW.tm=null;EW.h=null;render()}
-async function echoDir(){if(EW.h){echoDirStop();toast("📁 감시를 껐어요");return}
- if(!window.showDirectoryPicker){toast("이 기기 브라우저는 폴더 감시를 못 해요 · PC 크롬이나 엣지에서 켜 주세요");return}
- if(!window.Tesseract){toast("글자 인식 도구를 못 불러왔어요 · 인터넷 연결 확인");return}
- let h=null;try{if(EW.saved&&(await EW.saved.requestPermission({mode:"read"}))==="granted")h=EW.saved;else h=await showDirectoryPicker({id:"sbecho",mode:"read"})}catch(e){return}
- EW.h=h;EW.saved=h;EIDB(1,h);EW.seen.clear();await echoScan(true);EW.tm=setInterval(()=>echoScan(false),4000);render();toast(`📁 ${h.name} 감시를 시작했어요 · 새로 저장되는 사진만 읽어요`)}
+EIDB().then(h=>{if(h){EW.saved=h;if(S.oCat==="Echo")softRender()}});
+async function echoDir(){if(!window.showDirectoryPicker)return null;let h;try{h=await showDirectoryPicker({id:"sbecho",mode:"read"})}catch(e){return null}EW.saved=h;EIDB(1,h);render();toast(`📁 ${h.name} 폴더를 연결했어요 · 다음부터는 📥 한 번`);return h}
+async function echoPull(id){let h=EW.saved;
+ try{if(h&&(await h.queryPermission({mode:"read"}))!=="granted"&&(await h.requestPermission({mode:"read"}))!=="granted")h=null}catch(e){h=null}
+ if(!h)h=await echoDir();if(!h)return;
+ const L=[];try{for await(const [n,fh] of h.entries()){if(fh.kind==="file"&&/\.(jpe?g|png|bmp)$/i.test(n))L.push(await fh.getFile())}}catch(e){toast("폴더를 열지 못했어요 · 📁 폴더를 다시 연결해 주세요");return}
+ if(!L.length){echoMsg(`📁 ${h.name} 폴더에 사진이 없어요 · 초음파에서 보고서 화면을 저장했는지 확인해 주세요`);return}
+ L.sort((a,b)=>b.lastModified-a.lastModified);const t0=L[0].lastModified,fs=L.filter(f=>t0-f.lastModified<=10*60000).slice(0,8).reverse(),ago=Math.round((Date.now()-t0)/60000);
+ echoGo(id,fs,`📥 ${h.name} · ${fs.length}장 (마지막 저장 ${ago<1?"방금":ago<120?ago+"분 전":Math.round(ago/60)+"시간 전"})${ago>=60?" · 오래된 사진이에요, 이 환축 것이 맞는지 확인":""}`)}
 function ccBox(p){const q=ccScore(p);let alb="";try{const h=labHist(pno(p)).find(x=>x.items&&Object.keys(x.items).some(k=>/^ALB$/i.test(k)));if(h){const v=parseFloat(h.items[Object.keys(h.items).find(k=>/^ALB$/i.test(k))]);if(!isNaN(v))alb=` · 최근 LIS ALB ${v} g/dL → Albumin ${v>=2?0:v>=1.5?1:v>=1.2?2:3}점`}}catch(e){}
  return `<div class="meta" style="margin:4px 0 8px">${q.n?`합계 <b>${q.t}</b>/27 · ${q.gk} (${q.g})${q.n<9?` · ${q.n}/9 항목 입력`:""}`:"아직 고른 항목 없음 · 고르지 않으면 차트에 안 들어가요"}${esc(alb)} <small>(0~3 의미 없음 · 4~5 경도 · 6~8 중등도 · 9~11 중증 · 12 이상 매우 중증)</small>${q.n?`<div style="margin-top:6px"><button type="button" class="btn-xs" data-act="ccpng" data-id="${p.id}">🖼 보호자용 이미지 저장 (ccecai.png)</button></div>`:""}</div>`}
 /* CCECAI 보호자용 결과 이미지 → ccecai.png (인투벳 차트에 올리기) */
@@ -5300,7 +5295,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   toast(`처치 ${L.length}개를 지웠어요`,{label:"되돌리기",fn:async()=>{let ok=0;L.forEach(t=>{if(trashApply("task",{pid:p.id,task:t}))ok++});toast(`${ok}개 되돌렸어요`);for(const k of ks)trashDel(await k)}})},pmx:()=>{const m=$("#pmM");if(m)m.classList.remove("open")},pmdel:()=>{const m=$("#pmM");if(m)m.classList.remove("open");if(!confirm("이 카드를 지울까요? (휴지통에 7일 보관)"))return;A.remove()},restore:()=>restore(id),
  remove:()=>{const target=find(S.room,id),rm=S.room;S.p[rm]=(S.p[rm]||[]).filter(p=>p.id!==id);delete S.drafts[id];render();save(rm);if(target)trashed("patient",`${target.name} (${target.room||""})`,{room:rm,p:target},`${target.name} 카드를 삭제했어요`);else toast("환축 카드를 삭제했어요")},
  copy:()=>{const p=find(S.room,id);if(p){copy(chartText(p),`${p.name} 차트를 복사했어요`);if(S.room==="checkup")ckSave(p)}},
- cset:()=>{S.cv[d.k]=d.v;render()},echodir:()=>echoDir(),cbgt:()=>{const f=bgF();f.has(d.k)?f.delete(d.k):f.add(d.k);S.cv.bg_f=[...f].join(",");render()},osub:()=>{S.oCat=d.c;render()},cchip:()=>{S.ck=d.k;render()},cspec:()=>{S.cw.sp=d.s;render()},
+ cset:()=>{S.cv[d.k]=d.v;render()},echodir:()=>echoDir(),echopull:()=>echoPull(id),cbgt:()=>{const f=bgF();f.has(d.k)?f.delete(d.k):f.add(d.k);S.cv.bg_f=[...f].join(",");render()},osub:()=>{S.oCat=d.c;render()},cchip:()=>{S.ck=d.k;render()},cspec:()=>{S.cw.sp=d.s;render()},
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
