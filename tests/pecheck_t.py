@@ -97,12 +97,11 @@ async def main():
         check('Eye confirmed by entering a finding', await pg.evaluate("peSt(OSC.find(c=>c.t==='Eye'),find('checkup','c9'))")=='ok', await pg.evaluate("JSON.stringify(find('checkup','c9').pe)"))
         ot=await pg.evaluate("oText(find('checkup','c9'))")
         ne=[l for l in ot.split('\n') if l.startswith('- ') and 'Ear' in l]
-        check('Not examined block lists unchecked + ne', '[Not examined]' in ot and 'Ortho' in ot.split('[Not examined]')[1] and 'Ear' in ot.split('[Not examined]')[1], ot[-200:])
-        check('PE not in Not examined', 'PE' not in ot.split('[Not examined]')[1].split(','))
+        check('no Not examined block (unchecked parts are simply left out)', '[Not examined]' not in ot and '[Ear]' not in ot and '[Eye]' in ot, ot[-200:])
         check('firebase-safe keys', await pg.evaluate("Object.keys(find('checkup','c9').peOk||{}).every(k=>!/[\\/.#$\\[\\]]/.test(k))"))
         await pg.evaluate("document.querySelector('[data-act=copy][data-id=c9]').click()");await pg.wait_for_timeout(400)
         tst=await pg.evaluate("[...document.querySelectorAll('.toast,#toast')].map(t=>t.textContent).join(' ')")
-        check('copy toast warns unchecked', 'Not examined' in tst, tst)
+        check('copy toast tells unchecked count', '차트에 안 들어갔어요' in tst, tst)
         if SHOTS:
             await pg.evaluate("S.oCat='PE';render();window.scrollTo(0,0)");await pg.wait_for_timeout(200)
             el=await pg.query_selector('.ckbar');await pg.evaluate("document.querySelector('.ckbar').scrollIntoView();window.scrollBy(0,-140)")
