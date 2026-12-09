@@ -1293,8 +1293,10 @@ const SGRP=[
  ["피부 · 귀 · 눈",["가려움","탈모","귀 긁음 · 머리 흔듦","눈곱 · 눈물","혹 발견"]],
  ["구강",["입 냄새","한쪽으로 씹음","침 흘림"]],
  ["관절 · 신경",["다리 절음","계단 · 점프 꺼림","경련 (발작)","비틀거림"]],
- ["예방 · 관리",["예방접종 최신","심장사상충 예방 중","외부기생충 예방 중","복용 중인 약 있음","영양제 급여 중","최근 사료 변경"]]];
+ ["예방 · 관리",["예방접종 최신","예방접종 안 함","심장사상충 예방 중","심장사상충 예방 안 함","외부기생충 예방 중","외부기생충 예방 안 함","복용 중인 약 있음","영양제 급여 중","최근 사료 변경"]]];
 SOAP.S=SGRP.flatMap(g=>g[1]);
+/* 했음 ↔ 안 함: 하나를 고르면 반대쪽은 풀림 */
+const SOPP={"예방접종 최신":"예방접종 안 함","심장사상충 예방 중":"심장사상충 예방 안 함","외부기생충 예방 중":"외부기생충 예방 안 함"};Object.entries({...SOPP}).forEach(([x,y])=>SOPP[y]=x);
 /* 병기·등급이 있는 평가: 칩 하나 → 눌러서 세로 목록으로 단계 고르기 (짧은 설명 포함) */
 const ASTG={
  pd:["치주질환 (AVDC 단계)",[["Periodontal disease Grade 1","치은염만 · 부착 소실 없음"],["Periodontal disease Grade 2","초기 치주염 · 부착 소실 <25%"],["Periodontal disease Grade 3","중등도 · 부착 소실 25~50%"],["Periodontal disease Grade 4","진행성 · 부착 소실 >50% · 발치 고려"]]],
@@ -3989,6 +3991,7 @@ function toggleSoapChip(id,k,val){
   toast(`${k.toUpperCase()} 소견 해제됨`);
  }else{
   items.push(val);
+  if(lk==="s"&&SOPP[val]){const j=items.indexOf(SOPP[val]);if(j>=0)items.splice(j,1)}
   p.soap[lk]=items.join(", ");
   toast(`${k.toUpperCase()} 소견 선택됨`);
  }
