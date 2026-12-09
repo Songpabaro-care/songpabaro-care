@@ -4360,7 +4360,7 @@ function archPos(list,sp){ // list: tooth numbers from midline outward -> [{n,x,
   const sg=seg.find(g=>c<=g.s+g.l)||seg[seg.length-1],u=Math.min(1,(c-sg.s)/sg.l),x=sg.x0+(sg.x1-sg.x0)*u,y=sg.y0+(sg.y1-sg.y0)*u,a=Math.atan2(sg.y1-sg.y0,sg.x1-sg.x0)*180/Math.PI;
   out.push({n:list[i],t:z[0],w,h,x,y,a})});return out}
 /* 치아 차트: 항목을 고르고 치아를 누르면 그 칸에 치아 번호가 들어감 · 우선순위 순서 · 여러 항목을 한 그림에 색으로 같이 표시 */
-const DMODES=[["tfx","Tooth fx","골절","#e5484d"],["omloc","Oral mass","종괴 위치","#f59f00"],["miss","Missing","결손","#98a2b3"],["tmob","Mobility","동요","#7c3aed"],["ppk","Perio pocket","치주낭","#0e7490"],["rdec","Retained deciduous","유치 잔존","#db2777"],["forl","Resorption (FORL)","흡수","#2563eb","cat"],["grec","Gingival recession","치은 퇴축","#65a30d"],["tdis","Discoloration","변색","#8b5e34"],["twear","Attrition / abrasion","마모","#64748b"],["text","Extraction rec.","발치 권장","#111827"]];
+const DMODES=[["tfx","Tooth fx","골절","#e5484d"],["omloc","Oral mass","종괴 위치","#f59f00"],["miss","Missing","결손","#98a2b3"],["tmob","Mobility","흔들림","#7c3aed"],["ppk","Perio pocket","치주낭","#0e7490"],["rdec","Retained deciduous","유치 잔존","#db2777"],["forl","Resorption (FORL)","흡수","#2563eb","cat"],["grec","Gingival recession","치은 퇴축","#65a30d"],["tdis","Discoloration","변색","#8b5e34"],["twear","Attrition / abrasion","마모","#64748b"],["text","Extraction rec.","발치 권장","#111827"]];
 const dmOf=p=>DMODES.filter(m=>!m[4]||p.species===m[4]);
 /* 유치는 영구치 자리 + 400 (104 → 504) · 유치가 없는 자리(1번 소구치·대구치)는 못 고름 */
 const decOf=n=>{const q=Math.floor(n/100),i=n%100;return (i<=4||(i>=6&&i<=8))?(q+4)*100+i:null};
