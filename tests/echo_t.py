@@ -71,12 +71,21 @@ TRUTH={"eAo":13.0,"eLA":20.8,"eLAAo":1.60,"eE":92.8,"eA":92.8,"eEA":1.00,"eDcT":
  "eEDV":18.5,"eESV":4.2,"eSV":14.3,"eEF":77.3,"eFS":44.0,"eIVSd":5.7,"eLVIDd":23.2,"eLVPWd":5.9,"eIVSs":5.3,"eLVIDs":13.0,"eLVPWs":9.3,
  "eLVMd":25,"eLVMs":16,"eMR":701.2,"eMRPG":196.7,"eTR":271.2,"eTRPG":29.5}
 
+def tess_ready():
+    # 글자 인식 파일: TJ 폴더가 있으면 거기서, 없으면 CDN에서 받아야 함 (인터넷 막힌 곳은 TJ 필요)
+    if os.path.exists(TJ+'tesseract.js/dist/tesseract.min.js') and os.path.exists(TJ+'@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'): return True
+    import urllib.request
+    try: urllib.request.urlopen('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',timeout=8);return True
+    except Exception: return False
+
 async def main():
     pe={"wt":"3.0","mur":"Grade IV/VI"}
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"호피","chartNo":"8454","species":"dog","breed":"말티즈","sex":"M","neu":True,"birth":"2014-03-01","pe":pe,"soap":{"s":"","o":"","a":"","p":""}},
         "c3":{"id":"c3","name":"보리","chartNo":"0012345","species":"dog","sex":"M","neu":True,"birth":"2014-03-01","pe":{"wt":"5"},"soap":{"s":"","o":"","a":"","p":""}},
         "c2":{"id":"c2","name":"나비","chartNo":"0022222","species":"cat","sex":"F","neu":True,"birth":"2018-03-01","pe":{"wt":"4.2","eLA":"19","eAo":"9.5","eIVSd":"6.8","eLVPWd":"5.5"},"soap":{"s":"","o":"","a":"","p":""}}}}}})
+    if not tess_ready():
+        print('FAIL 글자 인식(tesseract.js) 파일을 못 받음 → 사진 읽기 확인 불가. 인터넷이 막힌 곳이면: mkdir -p /tmp/tj && cd /tmp/tj && npm i tesseract.js@5.1.1 @tesseract.js-data/eng (또는 TJ=폴더/node_modules/)');print('SOME FAILED');return
     ok=True
     def check(n,c):
         nonlocal ok
