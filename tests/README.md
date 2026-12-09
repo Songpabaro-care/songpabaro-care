@@ -49,4 +49,5 @@
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
 올리기 전에 모두 `errors []`로 끝나는지 확인합니다.
+| neuro_nrf_t.py | Neuro NRF 채우기: 차트 미리보기에 Lab 단위(PLT 10^3/µL)가 Placing (tactile) 뒤에 안 붙음, Lab·Eye 단위는 그대로, 모든 탭 NRF 값이 고를 수 있는 값 — `python3 -m http.server 8123` 후 실행 |
 | prev_t.py | 🩺 검진 S 예방 · 관리: 예방접종·심장사상충·외부기생충 "안 함" 칩, 했음↔안 함 서로 풀림, 기존 기록 그대로, SOAP 복사에 들어감 — `python3 -m http.server 8123` 후 실행 |
