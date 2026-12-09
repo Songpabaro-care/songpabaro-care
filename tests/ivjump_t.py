@@ -98,7 +98,7 @@ async def main():
         check('any chart copy jumps (copy())', await pg.evaluate("__fr.length")==1)
         await pg.evaluate("__fr.length=0;copy('https://x','link',1)");await pg.wait_for_timeout(500)
         check('link copy does not jump', await pg.evaluate("__fr.length")==0)
-        await pg.evaluate("ivJump=function(){if(ivJumpOn()&&innerWidth>=1000&&/Windows/i.test(navigator.userAgent))__fr.push('JUMP')}")
+        await pg.evaluate("__fr.length=0;Object.defineProperty(navigator,'userAgent',{get:()=>'Linux Android'})")
         await pg.evaluate("copy('x','m')");await pg.wait_for_timeout(500)
         check('non-Windows device does not jump', await pg.evaluate("__fr.length")==0)
         el=await pg.query_selector('#pcb');await pg.evaluate("pcPick('h2');pcPick('h1')");await pg.wait_for_timeout(300);await el.screenshot(path='/tmp/ivjump.png')
