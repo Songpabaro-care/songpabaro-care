@@ -3,7 +3,7 @@
 #  · 시각이 지났지만 빨강 전(유예 시간)인 처치는 "곧" 대신 주황 "N분 지남" (타일·카드·처치 세트)
 #  · 손가락으로 쓰는 태블릿은 떠 있는 채팅창을 처음엔 접어 둠 · PC는 그대로 펼침
 #  · 폰 검진 칸 머리줄: 제목이 쪼개지지 않고 한 줄 · 버튼은 아래 한 줄
-#  · 좁은 폰 2칸 목록: 병명이 잘리지 않음 · 마취 시작에 카드 체중 넣기 · 처치 세트 안내는 첫 세트에만
+#  · 좁은 폰 2칸 목록: 병명이 잘리지 않음 · 마취 시작에 카드 체중 미리 넣기(잰 시각 표시) · 처치 세트 안내는 첫 세트에만
 #  · 🎤 메모 음성은 휴대폰에서만 · 아이패드·아이폰은 입력 칸 눌러도 확대 안 됨 · 어두운 화면 🧪 오더 버튼도 어둡게
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/polish_t.py [--shots]
 import json,re,asyncio,time,sys,os
@@ -98,12 +98,19 @@ async def main():
         g=await pg.evaluate("(()=>{const h=document.querySelector('header').getBoundingClientRect(),b=document.querySelector('.backbar').getBoundingClientRect();return [document.body.classList.contains('hdmin'),Math.round(b.top-h.bottom),Math.round(scrollY)]})()")
         check('폰 카드: 내려 본 채로 새로 그려도 "← 목록으로" 줄이 머리 밑에 붙음', g[0] and abs(g[1])<=2, g)
         await pg.evaluate("scrollTo(0,0)");await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(500)
-        # 마취 시작: 카드 체중
+        # 마취 시작: 카드 체중을 미리 넣고 언제 잰 체중인지 보여 줌 · 다른 환축을 열면 앞 환축 체중이 남지 않음
         await pg.evaluate("document.querySelector('[data-act=anopen][data-id=h1]').click()");await pg.wait_for_timeout(500)
+        r=await pg.evaluate("[$('#anBw').value,(document.querySelector('#an .anbwh')||{}).className||'',(document.querySelector('#an .anbwh')||{}).innerText||'',!!document.querySelector('[data-an=bwcard]')]")
+        check('마취 시작: 카드 체중 3.42kg이 미리 들어감 · 잰 시각 모르면 주황 "오늘 다시 쟀으면 고쳐 주세요"', r[0]=='3.42' and 'old' in r[1] and '고쳐 주세요' in r[2] and not r[3], r)
+        await pg.evaluate("S.anBw='';anRender()");await pg.wait_for_timeout(200)
         bt=await pg.evaluate("(document.querySelector('[data-an=bwcard]')||{}).innerText||''")
-        check('마취 시작: "카드 체중 3.42kg 넣기" 버튼', '3.42kg' in bt, bt)
+        check('체중 칸을 비우면 "카드 체중 3.42kg 넣기" 버튼', '3.42kg' in bt, bt)
         await pg.click('[data-an=bwcard]');await pg.wait_for_timeout(300)
         check('누르면 체중 칸에 들어가고 버튼은 사라짐', await pg.evaluate("$('#anBw').value==='3.42'&&!document.querySelector('[data-an=bwcard]')"))
+        await pg.fill('#anBw','9.9');await pg.evaluate("document.querySelector('#an [data-an=close]').click()");await pg.wait_for_timeout(200)
+        await pg.evaluate("find('care','h2').bwAt=Date.now();document.querySelector('[data-act=anopen][data-id=h2]')?document.querySelector('[data-act=anopen][data-id=h2]').click():anOpen('h2')");await pg.wait_for_timeout(500)
+        r=await pg.evaluate("[$('#anBw').value,(document.querySelector('#an .anbwh')||{}).className||'',(document.querySelector('#an .anbwh')||{}).innerText||'']")
+        check('다른 환축을 열면 앞 환축 체중(9.9)이 안 남고 그 환축 체중 · 오늘 잰 체중은 "오늘 HH:MM에 잰"', r[0]=='6.85' and 'old' not in r[1] and '오늘' in r[2] and '잰 카드 체중' in r[2], r)
         await pg.evaluate("document.querySelectorAll('.mask.open').forEach(m=>m.classList.remove('open'))")
         # 처치 세트 (약물 및 처치)
         await pg.evaluate("S.tkSub='rx';document.querySelector('[data-act=tkopen][data-id=h1]').click()");await pg.wait_for_timeout(600)

@@ -1,5 +1,5 @@
 # 폰 머리·탭 한 줄 + 처치 태블릿 이름 줄 (가짜 Firebase)
-#  · 폰(760px 이하): 로고 줄을 낮추고 탭을 아이콘 옆 글자 한 줄로 → 카드가 더 많이 보임 · 아이패드·PC 탭은 그대로
+#  · 폰(760px 이하): 로고 줄을 낮추고 탭을 아이콘 옆 글자 한 줄로, 카드를 보는 동안은 탭 줄을 숨김(시안 B) → 카드가 더 많이 보임 · 아이패드·PC 탭은 그대로
 #  · 처치 태블릿: 노란 체중 띠 대신 이름 줄의 체중 알약(체중 없으면 빨강), 처치하기/처치표 만들기도 이름 줄로,
 #    라운딩·약물 칸과 밥 버튼은 한 줄 → 첫 처치 세트가 위에서 바로 보임 · 폰 처치 창은 그대로
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/hdtab_t.py [--shots]
@@ -21,10 +21,18 @@ async def main():
         check('폰: 머리 높이 110px 이하 (전 190px)', t['hd']<=110, t['hd'])
         check('폰: 탭 4개가 한 줄 · 손가락 높이 36px 이상', len(t['tops'])==1 and min(t['hs'])>=36 and max(t['hs'])<=44, t)
         check('폰 390px: 탭 글자 안 잘림 · 옆으로 안 넘침', not t['cut'] and not t['over'], t['cut'])
-        await pg.evaluate("S.sel.care='h1';render();scrollTo(0,0)");await pg.wait_for_timeout(500)
-        v=await pg.evaluate("(()=>{const b=document.querySelector('.backbar').getBoundingClientRect(),f=document.querySelector('.row.stk');return Math.round((f?f.getBoundingClientRect().top:innerHeight)-b.bottom)})()")
-        check('폰 390×844: 카드가 보이는 높이 600px 이상 (전 512px)', v>=600, v)
+        await pg.evaluate("document.querySelector('.tile[data-id=h1]').click()");await pg.wait_for_timeout(500)
+        r=await pg.evaluate("(()=>{const b=document.querySelector('.backbar').getBoundingClientRect(),f=document.querySelector('.row.stk');return [getComputedStyle(document.getElementById('tabs')).display,Math.round((f?f.getBoundingClientRect().top:innerHeight)-b.bottom)]})()")
+        check('폰: 카드를 보는 동안은 탭 줄 숨김 (시안 B)', r[0]=='none', r)
+        check('폰 390×844: 카드가 보이는 높이 630px 이상 (전 512px)', r[1]>=630, r)
         if SHOTS: await pg.screenshot(path='/tmp/hdtab_phone.png')
+        for _ in range(4):
+            await pg.mouse.wheel(0,300);await pg.wait_for_timeout(500)
+        await pg.evaluate("render()");await pg.wait_for_timeout(400)
+        g=await pg.evaluate("(()=>{const h=document.querySelector('header').getBoundingClientRect(),b=document.querySelector('.backbar').getBoundingClientRect();return [Math.round(b.top-h.bottom),Math.round(scrollY)]})()")
+        check('폰 카드: 내려 보다 새로 그려도 "← 목록으로" 줄이 머리 밑에 붙음', abs(g[0])<=2 and g[1]>300, g)
+        await pg.click('.backbar .backb');await pg.wait_for_timeout(500)
+        check('"← 목록으로" 누르면 탭 줄이 다시 보임', await pg.evaluate("getComputedStyle(document.getElementById('tabs')).display!=='none'&&!document.querySelector('.backbar')"))
         await pg.set_viewport_size({'width':360,'height':740});await pg.wait_for_timeout(400)
         t=await pg.evaluate(TABS)
         check('폰 360px: 탭 한 줄 · 글자 안 잘림 · 옆으로 안 넘침', len(t['tops'])==1 and not t['cut'] and not t['over'], t)
