@@ -17,7 +17,13 @@ def setp(path,v,patch=False):
     ks=[x for x in path.split('/') if x];o=DB
     for k in ks[:-1]: o=o.setdefault(k,{})
     if v is None: o.pop(ks[-1],None)
-    elif patch: o.setdefault(ks[-1],{}).update(v)
+    elif patch:
+        t=o.setdefault(ks[-1],{})
+        for kk,vv in v.items():   # 실제 Firebase처럼 'a/b' 경로 키도 반영
+            q=t;ps=kk.split('/')
+            for x in ps[:-1]: q=q.setdefault(x,{})
+            if vv is None: q.pop(ps[-1],None)
+            else: q[ps[-1]]=vv
     else: o[ks[-1]]=v
 async def handle(route):
     r=route.request;u=r.url

@@ -283,6 +283,17 @@ details.pcc[open]>summary{margin-bottom:8px}
 .pnfaces{display:flex;gap:6px;margin:4px 0 8px}.pnfaces div{flex:1;text-align:center;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:4px 2px}
 .pnres{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:4px}.pnres.hi{background:#fde3e2}.pnres.hi>b{color:#b42318}.pnres:not(.hi)>b{color:#0f766e}
 .pnbar{position:relative;height:8px;border-radius:99px;background:#f0b3b3;margin:7px 0 4px}.pnbar i{position:absolute;left:0;top:0;bottom:0;background:#3a9d6e;border-radius:99px 0 0 99px}.pnbar em{position:absolute;top:-4px;width:4px;height:16px;background:#14201f;border-radius:2px;margin-left:-2px}
+#rcM{display:none;position:fixed;inset:0;z-index:9500;background:#2a0f12;color:#fff;overflow:auto}#rcM.open{display:block}
+.rcw{max-width:1100px;margin:0 auto;padding:14px}.rch{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}.rch>b{font-size:21px;flex:1;min-width:200px}.rcm{color:#f3b5ba;font-size:14px}
+.rcx{all:unset;cursor:pointer;border:1px solid rgba(255,255,255,.5);border-radius:10px;padding:8px 12px;font-weight:700;font-size:14px}.rcx.w{background:#fff;color:#2a0f12}
+.rcg{display:grid;grid-template-columns:1.1fr 1fr;gap:12px}@media(max-width:760px){.rcg{grid-template-columns:1fr}}.rck{background:#46171c;border-radius:16px;padding:14px}
+.rcl{font-size:13.5px;color:#f3d6d8;line-height:1.5}.rctm{font-size:78px;font-weight:800;line-height:1.05;letter-spacing:-2px}.rctm.due{color:#ffb020;font-size:52px;padding:10px 0}
+.rcbar{height:12px;background:#6b2a31;border-radius:99px;overflow:hidden;margin:8px 0}.rcbar i{display:block;height:100%;width:0;background:#ffb020}
+.rcb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.rcb button{all:unset;cursor:pointer;text-align:center;border-radius:14px;padding:14px 6px;font-size:19px;font-weight:800;background:#ffffff22}.rcb button small{display:block;font-size:12px;font-weight:600;margin-top:4px;opacity:.9}
+.rcb button.ep{background:#ffffff22}.rcb button.ep.ready{background:#ffb020;color:#2a0f12}.rcb button.ok{background:#1a9e6e}
+.rcd{width:100%;border-collapse:collapse;font-size:14px}.rcd td{padding:6px 2px;border-bottom:1px solid #5a2228}.rcd td:last-child{text-align:right;white-space:nowrap}.rcd small{color:#e7b7bb}
+.rcask{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:#46171c;border-radius:14px;padding:10px 12px;margin-bottom:12px}.rcask b{margin-right:6px}.rcask button{all:unset;cursor:pointer;background:#fff;color:#2a0f12;border-radius:10px;padding:9px 12px;font-weight:800}
+.rclg{font-size:13.5px;line-height:1.75;color:#f3d6d8;max-height:240px;overflow:auto}.rclg small{color:#c99}.rcres{font-size:18px;margin:10px 0}
 .pnsum{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
 .rsw{display:flex;gap:10px;border-radius:12px;padding:9px 12px;margin-bottom:7px;font-size:14px;line-height:1.5;background:#fff1dc}.rsw b{color:#8a5200}.rsw.r{background:#fde3e2}.rsw.r b{color:#b42318}.rsw>span{font-size:18px}
 #dckM{display:none;position:fixed;right:12px;top:12px;z-index:8500;width:min(380px,calc(100vw - 24px));background:#fff;border:2px solid #7c3aed;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px}#dckM.open{display:block}#dckM .whog{margin:6px 0}
@@ -1139,7 +1150,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 02:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 03:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2648,6 +2659,41 @@ function tDone(p,tid,o){try{tapLog(o&&o.v?"바이탈 입력":"처치 완료")}ca
  if(t.every===12){let d=bidAfter(t.due);while(d<now-GRACE)d=bidAfter(d);t.due=d}else if(t.every){let d=t.due+t.every*3600000;while(d<now-GRACE)d+=t.every*3600000;t.due=d}else t.off=true;
  if(!o.skip&&HIGH_RX.test(t.name||"")){(S.dckQ=S.dckQ||[]).push({pid:p.id,tid:t.id,lid,by,nm:txShort(t.name)});clearTimeout(S.dckT);S.dckT=setTimeout(dckRun,700)}
  if(o.quiet)return;save("care");render();toast(`${p.name} · ${txShort(t.name)} 완료${t.every?" · 다음 "+hhmm(t.due):""}`)}
+/* ---- 🫀 CPR 모드 (RECOVER 지침 흐름): 전체 화면 · 2분 주기 타이머(끝나면 소리) · 체중으로 미리 계산한 응급약 mL · 누른 시각 그대로 기록 · 여러 기기에서 같은 화면(p.rc 저장)
+   열기: 마취 기록 🚨 옆 · 환축 카드 ⋯ · 응급 호출 화면 · 끝내면 결과 고르기 → 케어 기록 + 📋 인투벳 복사 */
+const RC_CYC=120000,RC_EPI=180000;
+const rcOf=p=>p&&p.rc&&!p.rc.end?p.rc:null;
+function rcDose(p){const bw=num(p.bw)||0;return AN_EMG.map(([n,d,c,r])=>({n,d,c,r,ml:bw&&c?Math.round(bw*d/c*100)/100:null}))}
+function rcStart(id){const p=find("care",id);if(!p)return;if(!rcOf(p)){if(p.cpr==="CPR 안 함"&&!confirm(`${p.name}는 보호자가 'CPR 안 함'을 골랐어요. 그래도 시작할까요?`))return;
+  const now=Date.now();p.rc={start:now,cyc:now,ev:[{t:now,k:"start",x:"CPR 시작 · 압박 시작",by:whoBy()}]};save("care");try{callGo("emg",{pname:p.name,pid:p.id,proc:"CPR"})}catch(e){}}
+ rcOpen(id)}
+function rcOpen(id){S.rcId=id;let m=$("#rcM");if(!m){m=document.createElement("div");m.id="rcM";document.body.appendChild(m)}m.classList.add("open");rcRender();clearInterval(S.rcT);S.rcT=setInterval(rcTick,1000)}
+function rcClose(){const m=$("#rcM");if(m)m.classList.remove("open");clearInterval(S.rcT);S.rcId=null}
+const rcMS=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s2=Math.floor(ms%60000/1000);return `${m}:${String(s2).padStart(2,"0")}`};
+function rcTick(){const p=find("care",S.rcId),R=rcOf(p);if(!R){if(S.rcN!==-1){S.rcN=-1;rcRender()}return}if(S.rcN!==R.ev.length){S.rcN=R.ev.length;rcRender();return}const left=R.cyc+RC_CYC-Date.now();
+ if(left<=0&&S.rcBeep!==R.cyc){S.rcBeep=R.cyc;try{qBeep("urg")}catch(e){}if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}}
+ const t=$("#rcTm");if(t){t.textContent=left>0?rcMS(left):"맥박 확인!";t.classList.toggle("due",left<=0)}const b=$("#rcBar");if(b)b.style.width=Math.min(100,(Date.now()-R.cyc)/RC_CYC*100)+"%";
+ const e=$("#rcEl");if(e)e.textContent=rcMS(Date.now()-R.start);const ep=$("#rcEpi");if(ep){const le=[...R.ev].reverse().find(x=>x.k==="epi");ep.innerHTML=le?(Date.now()-le.t>=RC_EPI?`마지막 ${rcMS(Date.now()-le.t)} 전 · <b>지금 가능</b>`:`마지막 ${rcMS(Date.now()-le.t)} 전 · ${rcMS(RC_EPI-(Date.now()-le.t))} 뒤 가능`):"아직 안 줌 · 지금 가능";ep.parentElement.classList.toggle("ready",!le||Date.now()-le.t>=RC_EPI)}}
+function rcRender(){const m=$("#rcM"),p=find("care",S.rcId);if(!m||!p)return;const R=p.rc,D=rcDose(p),cyc=R?R.ev.filter(x=>x.k==="cyc").length+1:0;
+ if(!R||R.end){m.innerHTML=`<div class="rcw"><div class="rch"><b>🫀 CPR · ${esc(p.name)}</b><button class="rcx" data-act="rcclose">닫기</button></div>${R&&R.end?`<div class="rcres">끝남 · ${esc(R.out||"")} · ${hhmm(R.end)} (총 ${rcMS(R.end-R.start)})</div><button class="btn" style="height:54px;font-size:18px" data-act="rccopy">📋 CPR 기록 인투벳 복사</button>`:""}</div>`;return}
+ const at=R.ev.filter(x=>x.k==="atr").length;
+ m.innerHTML=`<div class="rcw"><div class="rch"><b>🚨 CPR · ${esc(p.name)} ${p.bw?esc(p.bw)+" kg":"<span style='color:#ffb020'>체중 없음</span>"}</b><span class="rcm">시작 ${hhmm(R.start)} · 경과 <b id="rcEl">${rcMS(Date.now()-R.start)}</b></span><button class="rcx" data-act="rcclose">화면 닫기</button><button class="rcx w" data-act="rcend">${S.rcAsk?"계속하기":"끝내기 · 결과 고르기"}</button></div>${S.rcAsk?`<div class="rcask"><b>CPR 결과</b>${["자발 순환 회복 (ROSC)","중단 (보호자 요청)","중단 (반응 없음)","사망"].map(o=>`<button data-act="rcout" data-v="${o}">${o}</button>`).join("")}</div>`:""}
+ <div class="rcg"><div class="rck"><div class="rcl">주기 ${cyc} · 다음 맥박 확인·압박 교대까지</div><div class="rctm" id="rcTm">${rcMS(R.cyc+RC_CYC-Date.now())}</div><div class="rcbar"><i id="rcBar"></i></div>
+  <div class="rcl">압박 100~120회/분 · 가슴 1/3~1/2 · 삽관했으면 10회/분 호흡 · 중단 없이</div>
+  <div class="rcb"><button class="ep" data-act="rcev" data-v="epi">💉 에피 줌<small id="rcEpi"></small></button><button data-act="rcev" data-v="atr">💉 아트로핀 줌<small>${at?`${at}번 줌`:"아직 안 줌"}</small></button>
+  <button data-act="rcev" data-v="cyc">🔁 맥박 없음 · 다음 주기<small>압박 교대</small></button><button data-act="rcev" data-v="def">⚡ 제세동<small>VF·무맥성 VT</small></button>
+  <button data-act="rcev" data-v="rev">💉 역전제 줌<small>날록손 등</small></button><button class="ok" data-act="rcev" data-v="rosc">❤ 맥박 돌아옴<small>ROSC</small></button></div></div>
+ <div class="rck"><div class="rcl" style="font-weight:800;color:#fff">체중으로 미리 계산한 양</div><table class="rcd">${D.map(x=>`<tr><td>${esc(x.n)} <small>${x.d} mg/kg · ${x.c} mg/mL</small></td><td><b>${x.ml!=null?x.ml+" mL":"—"}</b></td></tr>`).join("")}</table>
+  <div class="rcl" style="margin-top:6px">에피 저용량은 3~5분마다(2주기에 한 번) · 고용량은 오래 끌 때만 · 농도는 💉 마취 응급약과 같음</div>
+  <div class="rcl" style="font-weight:800;color:#fff;margin-top:10px">기록 (누른 시각 그대로)</div><div class="rclg">${[...R.ev].reverse().slice(0,14).map(x=>`<div>${hhmm(x.t)} ${esc(x.x)}${x.by?` <small>${esc(x.by)}</small>`:""}</div>`).join("")}</div>
+  <div class="row" style="gap:6px;margin-top:6px"><input class="in" id="rcMemo" maxlength="40" placeholder="메모 (예: 삽관 완료, 리듬 asystole)" style="flex:1;height:40px"><button class="btn-xs" style="height:40px" data-act="rcmemo">기록</button></div></div></div></div>`;rcTick()}
+function rcEv(k){const p=find("care",S.rcId),R=rcOf(p);if(!R)return;const now=Date.now(),D=rcDose(p),ml=n=>{const x=D.find(y=>y.n.startsWith(n));return x&&x.ml!=null?` ${x.ml} mL`:""};
+ const T={epi:`에피네프린 저용량${ml("에피네프린 (저")} IV`,atr:`아트로핀${ml("아트로핀")} IV`,cyc:"맥박 없음 · 다음 주기 · 압박 교대",def:"⚡ 제세동",rev:"역전제 투여",rosc:"❤ 맥박 돌아옴 (ROSC)"};
+ R.ev.push({t:now,k,x:T[k],by:whoBy()});if(k==="cyc"){R.cyc=now;S.rcBeep=0}if(k==="rosc"){rcFinish(p,"자발 순환 회복 (ROSC)");return}save("care");rcRender()}
+function rcFinish(p,out){const R=p.rc;if(!R)return;const now=Date.now();R.end=now;R.out=out;R.ev.push({t:now,k:"end",x:`끝 · ${out}`,by:whoBy()});
+ p.logs=p.logs||[];p.logs.unshift({id:`l${now}rc`,time:hhmm(now),d:todayStr(),at:now,text:`🫀 CPR ${hhmm(R.start)}~${hhmm(now)} (${rcMS(now-R.start)}) · ${out} · 에피 ${R.ev.filter(x=>x.k==="epi").length}회 · 아트로핀 ${R.ev.filter(x=>x.k==="atr").length}회 · 제세동 ${R.ev.filter(x=>x.k==="def").length}회`});save("care");render();rcRender();toast(`🫀 CPR 기록 끝 · ${out}`)}
+function rcTxt(p){const R=p.rc;if(!R)return "";return [`[CPR 기록] ${p.name} (${pno(p)}) ${p.bw?p.bw+"kg":""}`,`• ${hhmm(R.start)} ~ ${R.end?hhmm(R.end):"진행 중"}${R.end?` (총 ${rcMS(R.end-R.start)}) · 결과: ${R.out||""}`:""}`,...R.ev.map(x=>`• ${hhmm(x.t)} ${x.x}${x.by?" · "+x.by:""}`)].join("\n")}
+async function rcCopy(){const p=find("care",S.rcId);if(!p)return;try{await navigator.clipboard.writeText(rcTxt(p));toast("📋 CPR 기록을 복사했어요 · 인투벳에 Ctrl+V");ivAfter()}catch(e){toast("복사하지 못했어요")}}
 /* ---- 😣 통증 평가: 간단 0~4(기본) · Glasgow 단축형 CMPS-SF(개, 24점 · 걸음 빼면 20점) · Feline Grimace Scale(고양이, 10점)
    설명은 처음엔 펼침(💡 "다시 안 보기"로 접음) · 항목마다 무엇을 어떻게 보는지 한 줄 · 보기마다 점수 · 기준선 넘으면 "진통제 추가 검토" + 30분 뒤 재평가 걸기
    기준선: 간단 2 · Glasgow 6/24(5/20) · Grimace 4/10 (Reid 2007 · Evangelista 2019) — 병원 기준은 원장님 확인 */
@@ -3323,7 +3369,7 @@ function callsOn(){const C=(ST.calls&&ST.calls.v)||{},now=Date.now(),seen=new Se
 /* ---- 🚨 마취 응급 호출: 모든 기기에 빨간 전체 화면 + 반복 경보, "갑니다"로 응답 ---- */
 function sosPop(k,c){let m=$("#sosM");const fresh=!m||m.dataset.k!==k;if(!m){m=document.createElement("div");m.id="sosM";document.body.appendChild(m)}m.dataset.k=k;const acks=Object.values(c.acks||{});
  m.innerHTML=`<div class="sosb"><div style="font-size:64px">🚨</div><div class="sost">마취 응급</div><div class="sosf"><b>${esc(c.pname||"")}</b>${c.proc?" · "+esc(c.proc):""}<br>${esc(c.by||"")} · ${hhmm(c.ct||Date.now())}</div>
- ${acks.length?`<div class="sosa">가는 중: ${acks.map(a=>esc(a.by)).join(", ")}</div>`:""}<button class="btn" style="height:60px;font-size:20px;background:#fff;color:#b42318" data-act="sosgoing" data-k="${esc(k)}">✋ 갑니다</button><button class="btn gh" style="color:#fff;border-color:rgba(255,255,255,.6)" data-act="sosx" data-k="${esc(k)}">화면 닫기</button></div>`;
+ ${acks.length?`<div class="sosa">가는 중: ${acks.map(a=>esc(a.by)).join(", ")}</div>`:""}<button class="btn" style="height:60px;font-size:20px;background:#fff;color:#b42318" data-act="sosgoing" data-k="${esc(k)}">✋ 갑니다</button>${c.pid?`<button class="btn" style="height:50px;font-size:17px;background:#7a1020;border-color:#fff" data-act="rcopen" data-id="${esc(c.pid)}">🫀 CPR 화면 열기</button>`:""}<button class="btn gh" style="color:#fff;border-color:rgba(255,255,255,.6)" data-act="sosx" data-k="${esc(k)}">화면 닫기</button></div>`;
  if(fresh){clearInterval(S.sosT);const bp=()=>{try{qBeep("urg")}catch(e){}if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}};bp();S.sosT=setInterval(bp,3500);try{if(window.Notification&&Notification.permission==="granted")new Notification("🚨 마취 응급",{body:`${c.pname||""} · ${c.by||""}`,icon:"icon-192.png",tag:"sos"+k,requireInteraction:true})}catch(e){}}}
 function sosClose(){clearInterval(S.sosT);const m=$("#sosM");if(m)m.remove()}
 function sosMine(k,c){const acks=Object.values(c.acks||{});callBanner(`🚨 응급 호출 보냄${acks.length?` · <b>${acks.map(a=>esc(a.by)).join(", ")}</b> 오는 중`:" · 응답 기다리는 중"}`,"#b42318",300000,null);const b=$("#callB");if(b&&!b.querySelector("[data-act=sosoff]")){const x=document.createElement("button");x.className="btn-xs";x.style.height="30px";x.dataset.act="sosoff";x.dataset.k=k;x.textContent="응급 해제";b.insertBefore(x,b.lastChild)}}
@@ -4113,7 +4159,7 @@ function head(p,r){
  <div class="meta">${b}<span class="badge n">${esc(pno(p))}</span>${esc(p.breed||"")}${sxw(p)}${r==="care"?"":(p.owner?" · 보호자 "+esc(p.owner):"")}</div>${r==="care"?`<div class="meta" id="dxm-${p.id}">${p.dx?"병명 "+esc(p.dx):""}</div>`+alertRow(p):""}</div>
  <div class="act">${d}${lc?"":`<button class="btn-s morb" data-act="pmore" data-id="${p.id}" aria-label="더보기 (삭제)" title="더보기">⋯</button>`}</div></div>${bar}`}
 function pMore(id){const p=find(S.room,id);if(!p)return;let m=$("#pmM");if(!m){m=document.createElement("div");m.className="mask";m.id="pmM";m.innerHTML='<div class="sheet" id="pmS" style="max-width:360px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
- $("#pmS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(p.name)}</b><button class="btn gh" data-act="pmx">닫기</button></div><button class="btn" style="height:46px;background:#fff;color:#b42318;border:1.5px solid #fecdca" data-act="pmdel" data-id="${p.id}">🗑 카드 삭제</button><div class="meta">잘못 만든 카드만 지우세요. 휴지통에 7일 보관돼요. 진료가 끝난 아이는 '퇴원'을 쓰세요.</div>`;m.classList.add("open")}
+ $("#pmS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(p.name)}</b><button class="btn gh" data-act="pmx">닫기</button></div><button class="btn" style="height:46px;background:#fff;color:#b42318;border:1.5px solid #fecdca" data-act="pmdel" data-id="${p.id}">🗑 카드 삭제</button>${S.room==="care"?`<button class="btn" style="height:46px;background:#7a1020;border-color:#7a1020" data-act="rcstart" data-id="${p.id}">🫀 ${rcOf(p)?"CPR 화면 열기":"CPR 시작"}</button>${p.rc&&p.rc.end?`<button class="btn gh" data-act="rcopen" data-id="${p.id}">🫀 지난 CPR 기록 (${hhmm(p.rc.start)})</button>`:""}`:""}<div class="meta">잘못 만든 카드만 지우세요. 휴지통에 7일 보관돼요. 진료가 끝난 아이는 '퇴원'을 쓰세요.</div>`;m.classList.add("open")}
 
 function soapList(raw){
  return String(raw||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -5743,6 +5789,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  cartdel:()=>{const p=find("care",id);if(!p)return;cartOf(p).splice(+d.i,1);S.cartEd=null;tkRender()},carted:()=>{S.cartEd=S.cartEd===+d.i?null:+d.i;tkRender()},cartev:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.every=+d.v;tkRender()},cartnow:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.at=0;tkRender()},cartclr:()=>{S.cartEd=null;const p=find("care",id);if(p){S.cart[p.id]=[];tkRender()}},cartgo:()=>{const p=find("care",id);if(p)cartGo(p)},
  rsback:()=>{const m=$("#rsM");if(m)m.classList.remove("open");S.cartOpen=true;tkRender()},
  rsok:()=>{const p=find("care",S.rsP),W=S.rsW||[],r=(($("#rsWhy")||{}).value||"").trim();if(!p)return;if(W.some(w=>w.lv>1)&&!r){toast("빨간 항목이 있어요 · 이유를 한 줄 써 주세요");const i=$("#rsWhy");if(i)i.focus();return}$("#rsM").classList.remove("open");cartGo(p,{W,r})},
+ rcstart:()=>{const m=$("#pmM");if(m)m.classList.remove("open");const a=$("#an");if(a)a.classList.remove("open");rcStart(id)},rcopen:()=>{const m=$("#pmM");if(m)m.classList.remove("open");const s0=$("#sosM");if(s0)s0.remove();rcOpen(id)},rcclose:rcClose,rcev:()=>rcEv(d.v),rccopy:rcCopy,
+ rcend:()=>{S.rcAsk=!S.rcAsk;rcRender()},rcout:()=>{const p=find("care",S.rcId);S.rcAsk=false;if(p)rcFinish(p,d.v)},
+ rcmemo:()=>{const p=find("care",S.rcId),R=rcOf(p),v=(($("#rcMemo")||{}).value||"").trim();if(!R||!v)return;R.ev.push({t:Date.now(),k:"memo",x:"✏ "+v.slice(0,40),by:whoBy()});save("care");rcRender()},
  pnmode:()=>{S.pn.m=d.v;S.pn.a={};pnRender()},pnpick:()=>{S.pn.a[d.k]=d.v==="x"?null:+d.v;pnRender()},pnguide:()=>{qls("pnGuide",qls("pnGuide")==="1"?"0":"1");pnRender()},pnclose:()=>$("#pnM").classList.remove("open"),pnsave:()=>pnSave(d.v==="30"),
  dckpick:()=>dckPick(d.v||($("#dckIn")||{}).value||""),dcklater:()=>dckPick(null),
  rxcfg:rxCfgOpen,rxcfgclose:()=>{const m=$("#rxM");if(m)m.classList.remove("open")},
@@ -6048,7 +6097,7 @@ function anRender(){const p=find("care",S.anId);if(!p){$("#an").classList.remove
  const ed=S.anEdit&&S.anEdit.x===x.id?S.anEdit:null;
  const dr=["항생","진통","항콜린","유도"].map(g=>`<div class="an-dr"><b>${g}</b><div class="an-chips">${AN_D.filter(d=>d[0]===g).map(d=>`<button class="dr${S.anDrug===d[1]?" on":""}" data-an="drug" data-n="${d[1]}">${d[1]}</button>`).join("")}</div></div>`).join("")+`<div class="an-dr"><b>승압</b><div class="an-chips"><button class="dr${S.anDrug==="도부타민"?" on":""}" data-an="drug" data-n="도부타민">도부타민 CRI</button></div></div>`;
  b.innerHTML=`<div class="meta">${esc(x.proc||"시술")} · ${x.bw} kg · ASA ${esc(x.asa||"-")} · 유지 Isoflurane · 시작 ${hhmm(x.start)} · <b>${anMin(x.start)}분 경과</b></div>
- ${S.anSos&&Date.now()-S.anSos<6000?`<div class="sosarm"><b>🚨 정말 응급 호출할까요?</b><span>모든 기기에 경보가 울려요</span><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-an="soscancel">아니요</button><button class="btn" style="flex:2;height:50px;background:#d92d20;border-color:#d92d20;font-size:17px" data-an="sosgo">응급 호출</button></div></div>`:`<button class="sosbtn" data-an="sos">🚨 응급 호출</button>`}
+ ${S.anSos&&Date.now()-S.anSos<6000?`<div class="sosarm"><b>🚨 정말 응급 호출할까요?</b><span>모든 기기에 경보가 울려요</span><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-an="soscancel">아니요</button><button class="btn" style="flex:2;height:50px;background:#d92d20;border-color:#d92d20;font-size:17px" data-an="sosgo">응급 호출</button></div></div>`:`<div class="row" style="gap:6px"><button class="sosbtn" style="flex:1" data-an="sos">🚨 응급 호출</button><button class="sosbtn" style="flex:1;background:#7a1020" data-act="rcstart" data-id="${p.id}">🫀 CPR 시작</button></div>`}
  <div class="an-due${late?" late":""}">⏱ ${late?`기록할 시간이에요 (${-left+1}분 지남)`:`다음 기록까지 ${left}분`}<span style="flex:1"></span><span style="font-weight:600;font-size:12px">5분 간격</span></div>
  ${ed?`<div class="an-edit">✏ <b>${hhmm(ed.t)} 기록 고치는 중</b> · 휠로 맞추고 저장<span style="flex:1"></span><button class="btn-xs" data-an="etime">시각</button></div>`:""}
  ${vh}
