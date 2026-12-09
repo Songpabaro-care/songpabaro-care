@@ -3366,7 +3366,7 @@ async function qMerge(o){const same=x=>x&&qActive(x)&&(o.pid&&x.pid?x.pid===o.pi
 const FC={pip:null};
 const fcPref=()=>{const v=qls("fchat");return v===null?innerWidth>=761:v==="1"};
 if(qls("fchat")===null&&qls("fcmin")===null&&(innerWidth<761||matchMedia("(hover:none) and (pointer:coarse)").matches))qls("fcmin","1");
-try{const hd0=document.querySelector("header");if(hd0&&window.ResizeObserver)new ResizeObserver(()=>document.documentElement.style.setProperty("--hdrH",hd0.offsetHeight+"px")).observe(hd0)}catch(e){}
+try{const hd0=document.querySelector("header");if(hd0&&window.ResizeObserver)/* 머리를 접은 채로 머리 크기가 바뀌어도(연결 상태 글씨 등) "← 목록으로" 줄이 머리 바로 밑에 붙어 있게 */new ResizeObserver(()=>{const de=document.documentElement,tb=document.getElementById("tabs"),on=document.body.classList.contains("hdmin"),cut=on&&tb?Math.max(0,tb.offsetTop-4):0;if(on)de.style.setProperty("--hdTop",cut+"px");de.style.setProperty("--hdrH",(hd0.offsetHeight-cut)+"px")}).observe(hd0)}catch(e){}
 function fcOn(){return fcPref()&&OKD&&Q.view!=="chat"&&Q.view!=="mj"&&!((Q.view==="tx"||Q.view==="tab"||Q.view==="nurse")&&$("#scr")&&$("#scr").classList.contains("open"))}
 function fcShow(){const el=$("#fchat");if(!el)return;if(FC.pip){fcRender();return}el.style.display=fcOn()?"flex":"none";if(!fcOn())return;
  if(qls("fcmin")!=="1"){const w=+(qls("fcw")||0),hh=+(qls("fch")||0);if(w)el.style.width=Math.min(w,innerWidth-8)+"px";if(hh)el.style.height=Math.min(hh,innerHeight-8)+"px"}
@@ -3831,7 +3831,7 @@ function render(){try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peBase)}c
  if(S.room==="ord"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=ordView();return}
  if(S.room==="checkup"&&(ckWide()||(S.ckMode&&!cur))&&!isEdu()){$("#dis").innerHTML="";sb.style.display="none";if(fab)fab.style.display="none";L.className="";$("#dash").innerHTML=ckWide()?"":guideHtml("checkup");L.innerHTML=ckWide()?ckLayout(all,cur):`<div class="backbar"><button class="backb" data-act="ckmode" data-v="0">← 목록으로</button><b>🩺 진찰</b></div>${ckPanel()}`;return}
  if(cur){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";
-  {const hd=document.querySelector("header");document.documentElement.style.setProperty("--hdrH",(hd?hd.offsetHeight:64)+"px")}L.innerHTML=`<div class="backbar"><button class="backb" data-act="back">← 목록으로</button><b>${esc(cur.name)}</b></div>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
+  {const hd=document.querySelector("header"),de=document.documentElement;de.style.setProperty("--hdrH",(hd?hd.offsetHeight-(document.body.classList.contains("hdmin")?parseFloat(de.style.getPropertyValue("--hdTop"))||0:0):64)+"px")}L.innerHTML=`<div class="backbar"><button class="backb" data-act="back">← 목록으로</button><b>${esc(cur.name)}</b></div>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
  sb.style.display="";L.className="tiles";renderDash();
  let list=all;
  if(S.room==="care"&&S.filter!=="ALL")list=list.filter(p=>{const c=cat(p),sp=p.species==="cat"?"cat":"dog";return S.filter==="CHK"?ocStale(p):S.filter===c||S.filter===sp});
