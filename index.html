@@ -241,7 +241,7 @@ details.pcc[open]>summary{margin-bottom:8px}
 .pcbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 18px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(11,122,117,.22)}
 .pcbig:hover{background:var(--brand-d)}.pcbig .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff}
 .pcbig.sm{min-height:44px;font-size:15px;margin-top:8px}.pcbig.gh{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}.pcbig.gh .kbd{background:var(--card);border-color:var(--line);color:var(--mute)}.pcbig:disabled{cursor:default;font-size:15px;font-weight:700;color:var(--mute)}
-.pchint{text-align:center;margin-top:8px}
+.pchint{text-align:center;margin-top:8px}.ivj{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;white-space:nowrap}.ivj input{width:17px;height:17px;accent-color:var(--brand)}
 .pcok{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:14px 16px;font-size:15px!important;border-radius:12px;background:var(--brand-s);color:var(--ink);font-size:14px}.pcok b{color:var(--brand-d)}:root[data-theme=dark] .pcok b{color:var(--brand)}
 .pcpv{background:var(--soft);border-radius:12px;padding:6px 4px;max-height:46vh;max-height:46dvh;overflow:auto}
 .pcpd{font-size:12px;font-weight:800;color:var(--mute);padding:8px 12px 4px}
@@ -2026,7 +2026,7 @@ function vgDraw(){const V=S.vg,el=$("#vgS"),p=V&&find("care",V.id);if(!el||!p)re
   ${c?`<img class="vgimg" src="${c.toDataURL("image/png")}" alt="바이탈 그래프">`:'<div class="meta">항목을 하나 이상 골라 주세요</div>'}
   <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="vgcopy">📋 이미지 복사 (인투벳에 Ctrl+V)</button><button class="btn gh" style="flex:1" data-act="vgsave">⬇ PNG 저장</button></div>`}
 function vgName(p){return `${String(p.name||"환축").replace(/[^\w가-힣 .-]/g,"")}_${String(pno(p)).replace(/\D/g,"")}_바이탈_${todayStr().replace(/-/g,"")}.png`}
-async function vgCopy(){const V=S.vg,c=V&&V.c;if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("📋 그래프를 복사했어요 · 인투벳 창에서 Ctrl+V")}catch(e){toast("이 기기에서는 이미지 복사가 안 돼요 · PNG 저장 후 올려 주세요")}}
+async function vgCopy(){const V=S.vg,c=V&&V.c;if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("📋 그래프를 복사했어요 · 인투벳 창에서 Ctrl+V");ivAfter()}catch(e){toast("이 기기에서는 이미지 복사가 안 돼요 · PNG 저장 후 올려 주세요")}}
 function vgSave(){const V=S.vg,c=V&&V.c,p=V&&find("care",V.id);if(!c||!p)return;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=vgName(p);document.body.appendChild(a);a.click();a.remove();toast("⬇ "+a.download)}
 /* ⏱ 측정 간격 바꾸기: 칸 보기 🩺(누르기)·측정 칸 길게 누르기 · 🌙 야간(21:00~21:30) 한 화면에서 · 아침 09:00 자동 되돌림(선택) */
 const IVH=[1,2,4,6,8,12],IV_NIGHT=[21*60,21*60+30];
@@ -2789,7 +2789,7 @@ function pcCarePanel(p){const m=PCM[S.pcMode]?S.pcMode:"new",cnt={new:careRows(p
  const btn=done?pcDoneBar(p,m)+(n?`<button class="pcbig gh sm" data-act="pcagain">📋 방금 복사한 ${n}건 다시 복사</button>`:""):n?`<button class="pcbig" data-act="pccopy" data-m="${m}">📋 ${PCM[m][0]} ${n}건 복사하기<span class="kbd">Enter</span></button>`:`<button class="pcbig gh" disabled>${empty}</button>`;
  return `<div class="pcc main pcpanel"><div class="pcq">어떤 기록을 복사할까요?</div><div class="pcseg">${seg}</div>
   <div class="meta pcsub">${PCM[m][1]}${m==="new"&&p.cpAt?` · 마지막 복사 ${fmtDT(p.cpAt)}`:""}</div>
-  ${btn}${done?"":`<div class="meta pchint">복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)</div>`}
+  ${btn}${done?"":`<div class="meta pchint">${ivJumpOn()?"복사하면 인투벳 창이 앞으로 와요 · 차트 칸을 누르고 Ctrl+V · 돌아오면 다음 환축이 골라져 있어요":"복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)"}</div>`}
   ${n?`<div class="pcq" style="margin-top:14px">${done?"방금 복사한 내용":"붙여 넣을 내용"} <span class="meta">맨 위에 환축 이름·번호·병명이 함께 들어가요</span></div>${pcPrev(rows)}`:""}</div>`}
 function pcSoapPanel(p){return `<div class="pcc main pcpanel"><div class="pcq">건강검진 SOAP 차트</div>
   <button class="pcbig" data-act="pccopy" data-m="soap">📋 SOAP 전체 복사하기<span class="kbd">Enter</span></button>${pcDoneBar(p,"soap")||`<div class="meta pchint">복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)</div>`}
@@ -2819,6 +2819,7 @@ function pcRender(){const el=$("#pcb");if(!el||!S.pc)return;const its=pcItems();
  const fd=mt=>`<div class="pcg" style="margin-top:${mt}px">오늘 들어온 기록 (${feed.length})</div>${feed.slice(0,60).map(x=>`<div class="pcf" data-act="pcsel" data-id="${x.p.id}"><i>${esc(x.l.time)}</i><b>${esc(x.p.name)}</b>${esc(x.l.text||"")}</div>`).join("")||'<div class="meta">아직 없어요</div>'}`;
  const feed=[];(S.p.care||[]).forEach(p=>(p.logs||[]).forEach(l=>{if(logDate(l)===todayStr())feed.push({p,l})}));feed.sort((a,b)=>logTs(b.l)-logTs(a.l));
  el.innerHTML=`<div class="pt"><span style="font-size:20px">🖥</span><div class="sp"><b>차트 복사 보드</b> <span class="meta">환축 고르기 → 복사 → 인투벳에 Ctrl+V</span></div>
+  <label class="ivj" title="이 PC에서 앱의 모든 복사 버튼(차트 글·바이탈·그래프·보호자 그림·계산 결과 등)을 누르면 인투벳 창이 바로 앞으로 와요 · 🏥 인투벳 버튼 설치한 윈도우 PC"><input type="checkbox" data-act="ivjump" ${ivJumpOn()?"checked":""}> 복사하면 인투벳으로</label>
   <input class="in" id="pcq" style="width:190px" placeholder="🔍 이름·병실·번호" value="${esc(q)}"><button class="pccp gh" data-act="pcclose">닫기</button></div>
   <div class="col">${grp("입원·호텔",fl.filter(x=>x.r==="care"))}${grp("건강검진",fl.filter(x=>x.r==="checkup"))}${fl.length?"":'<div class="meta" style="padding:12px">환축이 없어요</div>'}
    <div class="feedL">${fd(22)}</div></div>
@@ -2829,8 +2830,18 @@ function pcPick(id){if(S.pcSel!==id){S.pcMode="new";S.pcDone=null}S.pcSel=id;con
 function pcCopy(m){const its=pcItems(),cur=its.find(x=>x.p.id===S.pcSel);if(!cur)return;
  if(cur.r==="checkup"){copy(soapChart(cur.p),`${cur.p.name} SOAP를 복사했어요`);S.pcDone={id:cur.p.id,m:"soap",nm:"SOAP",n:1};pcRender();return}
  if(m&&PCM[m])S.pcMode=m;const n=careRows(cur.p,S.pcMode).length;if(!n&&S.pcMode!=="all"){toast(S.pcMode==="new"?"마지막 복사 이후 새 기록이 없어요":"오늘 기록이 없어요");pcRender();return}
- const ids=careRows(cur.p,S.pcMode).map(l=>l.id);copyCare(cur.p,S.pcMode);S.pcDone={id:cur.p.id,m:S.pcMode,nm:PCM[S.pcMode][0],n,ids};pcRender()}
-function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id)));if(rows.length)copy(careChart(p,rows),`${p.name} ${D.nm} ${rows.length}건을 다시 복사했어요`)}
+ const ids=careRows(cur.p,S.pcMode).map(l=>l.id);copyCare(cur.p,S.pcMode);S.pcDone={id:cur.p.id,m:S.pcMode,nm:PCM[S.pcMode][0],n,ids};if(S.pcMode==="new")pcNextArm(cur.p.id);pcRender()}
+/* 복사하면 인투벳 창을 바로 앞으로 (🏥 인투벳 버튼 설치 PC의 sbintovet://go) · 기기마다 끄고 켜기 · 돌아오면 새 기록 남은 다음 환축을 미리 골라 둠 */
+const ivJumpOn=()=>qls("ivjump")!=="0";
+function ivJump(){if(!ivJumpOn()||innerWidth<1000||!/Windows/i.test(navigator.userAgent))return;const fr=document.createElement("iframe");fr.style.display="none";fr.src="sbintovet://go";document.body.appendChild(fr);setTimeout(()=>fr.remove(),4000)}
+/* 앱의 모든 '인투벳에 붙일' 복사(글·그림) 뒤에 부름 · 링크·HTML 소스 복사는 빼고 */
+const ivAfter=nj=>{if(!nj)setTimeout(ivJump,150)};
+function pcNextArm(id){S.pcNx={id,t:Date.now(),away:false}}
+addEventListener("blur",()=>{if(S.pcNx&&Date.now()-S.pcNx.t<5000)S.pcNx.away=true});
+addEventListener("focus",()=>{const X=S.pcNx;if(!X||!X.away||!S.pc){return}S.pcNx=null;if(S.pcSel!==X.id||Date.now()-X.t>30*60000)return;const cur=find("care",X.id);if(cur&&pcNew(cur))return;
+ const L=pcItems().filter(x=>x.r==="care"),i=L.findIndex(x=>x.p.id===X.id),nx=[...L.slice(i+1),...L.slice(0,Math.max(0,i))].find(x=>pcNew(x.p));
+ if(nx){pcPick(nx.p.id);const b=document.querySelector(".pcr.on");if(b)b.scrollIntoView({block:"nearest"});toast(`다음 환축: ${nx.p.name} · 새 기록 ${pcNew(nx.p)}건`)}else toast("✅ 새 기록 있는 환축을 모두 옮겼어요")});
+function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id)));if(rows.length){copy(careChart(p,rows),`${p.name} ${D.nm} ${rows.length}건을 다시 복사했어요`)}}
 const pcPref=()=>{try{return localStorage.getItem("pcboard")}catch(e){return null}};
 addEventListener("resize",()=>{const sc=qScreen();if(["chat","lab","xray","mj"].includes(sc)){if(Q.view)qRender();return}if(S.pc&&innerWidth<1000){S.pcAuto=true;pcClose()}else if(!S.pc&&OKD&&innerWidth>=1000&&sc==="clinic"&&pcPref()!=="0")pcOpen()});
 document.addEventListener("keydown",e=>{if(!S.pc)return;const tg=e.target;if(tg&&tg!==document.body&&!tg.closest("#pcb"))return;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.tagName==="SELECT")){if(e.key==="Escape")tg.blur();return}
@@ -4014,9 +4025,9 @@ function chartText(p){
  if(S.room==="checkup")return soapChart(p);
  return(p.lab||{}).result||""}
 
-function copy(t,m){
- const f=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(m)}catch(e){toast("복사하지 못했습니다")}a.remove()};
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>toast(m)).catch(f)}else{f()}
+function copy(t,m,nj){
+ const f=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");toast(m);ivAfter(nj)}catch(e){toast("복사하지 못했습니다")}a.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>{toast(m);ivAfter(nj)}).catch(f)}else{f()}
 }
 
 function pushDeleted(roomKey,entry){
@@ -4631,7 +4642,7 @@ async function ckRepDraw(){const C=S.ckr,el=$("#ckrS"),p=C&&find("checkup",C.id)
   <div class="meta">저장한 PNG 안에 오늘 검진 수치가 함께 들어가요 · 복사·저장하면 서버 PC 보관소에도 오늘 기록이 보관돼요${ckKey(p)?"":" (동물번호가 없어 보관은 안 돼요)"}</div>`;
  if(!el._ckb){ckEdBind(el);el._ckb=1}await ckRepImg()}
 async function ckRepBlob(p){const C=S.ckr;if(!C||!C.c)return null;const b=await new Promise(r=>C.c.toBlob(r,"image/png"));return pngPut(b,"sb-checkup",ckSnap(p))}
-async function ckRepCopy(){const p=S.ckr&&find("checkup",S.ckr.id);if(!p)return;clearTimeout(ckEdT);await ckRepImg();ckArcPut(p);try{const b=await new Promise(r=>S.ckr.c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("📋 안내문을 복사했어요 · 카톡·인투벳에 Ctrl+V")}catch(e){toast("이 기기에서는 이미지 복사가 안 돼요 · PNG 저장을 눌러 주세요")}}
+async function ckRepCopy(){const p=S.ckr&&find("checkup",S.ckr.id);if(!p)return;clearTimeout(ckEdT);await ckRepImg();ckArcPut(p);try{const b=await new Promise(r=>S.ckr.c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("📋 안내문을 복사했어요 · 카톡·인투벳에 Ctrl+V");ivAfter()}catch(e){toast("이 기기에서는 이미지 복사가 안 돼요 · PNG 저장을 눌러 주세요")}}
 async function ckRepSave(){const p=S.ckr&&find("checkup",S.ckr.id);if(!p)return;clearTimeout(ckEdT);await ckRepImg();ckArcPut(p);const b=await ckRepBlob(p);if(!b)return;const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=ckRepName(p);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast("⬇ "+a.download)}
 /* O → A 제안: 수의사가 눌러야 들어감 */
 /* 🧪 건강검진 Lab: 신장 4종(CREA·BUN·SDMA·PHOS) · 간 5종(ALT·AST·ALP·GGT·TBIL) · ALB·TP(+GLOB 자동) → 랩 소견 자동
@@ -4951,7 +4962,7 @@ function ccPng(p,copy){const q=ccScore(p);if(!q.n){toast("고른 항목이 없�
    클립보드 쓰기는 누른 순간에 시작해야 해서 그림 대신 "곧 나올 그림(Promise)"을 바로 넘김 */
 function svgOut(svg,W,H,name,copy){const pb=new Promise((ok,no)=>{const img=new Image(),u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));img.onload=()=>{const cv=document.createElement("canvas");cv.width=W*2;cv.height=H*2;const g=cv.getContext("2d");g.scale(2,2);g.drawImage(img,0,0);URL.revokeObjectURL(u);cv.toBlob(b=>b?ok(b):no(),"image/png")};img.onerror=()=>{URL.revokeObjectURL(u);no()};img.src=u});
  if(copy){let w;try{w=navigator.clipboard.write([new ClipboardItem({"image/png":pb})])}catch(e){w=Promise.reject(e)}
-  w.then(()=>toast("📋 그림을 복사했어요 · 인투벳 차트에서 Ctrl+V"),()=>pb.then(()=>toast("이 기기에서는 그림 복사가 안 돼요 · 🖼 저장 버튼을 써 주세요"),()=>toast("이미지를 만들지 못했어요")));return}
+  w.then(()=>{toast("📋 그림을 복사했어요 · 인투벳 차트에서 Ctrl+V");ivAfter()},()=>pb.then(()=>toast("이 기기에서는 그림 복사가 안 돼요 · 🖼 저장 버튼을 써 주세요"),()=>toast("이미지를 만들지 못했어요")));return}
  pb.then(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(name+" 저장했어요 · 인투벳 차트에 올려 주세요")},()=>toast("이미지를 만들지 못했어요"))}
 function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[],g=sexOf(p),wc=wtChg(p);
  const sxb=(v,l)=>`<button type="button" class="${(v==="neu"?g.neu:g.sx===v)?"on":""}" data-act="cksx" data-id="${id}" data-v="${v}">${l}</button>`;
@@ -5023,7 +5034,7 @@ function vitMark(p,R){const ts=Date.now(),vi=p.vimg=p.vimg||{};Object.keys(vi).f
 async function vitImgCopy(id,m){const p=find("care",id);if(!p)return;const R=vitRows(p);if(!R.length){toast("그림으로 옮길 바이탈 기록이 없어요");return}
  const c=m==="gr"?vitGrCanvas(p,R):vitTblCanvas(p,R),upd=R.some(r=>!r.nw);
  try{const b=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})])}catch(e){toast("이 기기에서는 그림 복사가 안 돼요 · ⬇ 사진 파일로 저장해 주세요");return}
- const n=vitMark(p,R);toast(`📋 바이탈 ${R.length}회를 ${m==="gr"?"그래프":"표"} 그림으로 복사${upd&&n?` (새 측정 ${n}건 추가한 업데이트)`:""} · 인투벳에 Ctrl+V${n?" · 글 복사에서는 빠져요":""}`)}
+ const n=vitMark(p,R);toast(`📋 바이탈 ${R.length}회를 ${m==="gr"?"그래프":"표"} 그림으로 복사${upd&&n?` (새 측정 ${n}건 추가한 업데이트)`:""} · 인투벳에 Ctrl+V${n?" · 글 복사에서는 빠져요":""}`);ivAfter();return true}
 function vitImgSave(id){const p=find("care",id);if(!p)return;const R=vitRows(p);if(!R.length){toast("그림으로 옮길 바이탈 기록이 없어요");return}
  const c=vitBothCanvas(p,R),a=document.createElement("a"),d=new Date();a.href=c.toDataURL("image/png");a.download=vgName(p).replace(/\.png$/,`_${pad2(d.getHours())}${pad2(d.getMinutes())}.png`);document.body.appendChild(a);a.click();a.remove();
  const n=vitMark(p,R);toast(`⬇ ${a.download} · 바이탈 ${R.length}회${n&&R.length>n?` (새 측정 ${n}건 추가)`:""}`)}
@@ -5384,7 +5395,7 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-act="remov
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id,d=b.dataset;
  const A={
  room:()=>setRoom(d.r),theme:toggleTheme,
- shareweb:async()=>{const u=location.href;if(!u||u.startsWith("file:")||u.startsWith("blob:")||u.startsWith("about:")){copy(document.documentElement.outerHTML,"웹 호스팅용 HTML 소스를 복사했어요 · 정적 호스트에 올려 바로 열 수 있어요")}else if(navigator.share){try{await navigator.share({title:document.title,url:u})}catch(err){copy(u,"웹 링크를 복사했어요")}}else{copy(u,"웹 링크를 복사했어요")}},
+ shareweb:async()=>{const u=location.href;if(!u||u.startsWith("file:")||u.startsWith("blob:")||u.startsWith("about:")){copy(document.documentElement.outerHTML,"웹 호스팅용 HTML 소스를 복사했어요 · 정적 호스트에 올려 바로 열 수 있어요",1)}else if(navigator.share){try{await navigator.share({title:document.title,url:u})}catch(err){copy(u,"웹 링크를 복사했어요",1)}}else{copy(u,"웹 링크를 복사했어요",1)}},
  filter:()=>{S.filter=S.filter===d.k&&d.k!=="ALL"?"ALL":d.k;render()},
  pull:()=>pullDo(id),photo:()=>openP("care",true),addopen:()=>openP(),pclose:closeP,psave:saveP,bulk,
  chip:()=>toggleDraftChip(id,d.c,d.v),delDraftItem:()=>removeDraftItem(id,+d.idx),clearDraft:()=>clearDraft(id),delLog:()=>deleteLog(id,d.lid),voice:()=>voice(id),
@@ -5629,7 +5640,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  trclose:()=>$("#trs").classList.remove("open"),
  trrest:async()=>{const v=(S.trash||{})[d.k];if(!v)return;if(trashApply(v.kind,v.data)){await trashDel(d.k);toast(`${TRK[v.kind]||""} 복구했어요`);trOpen()}},
  tropen:()=>{$("#qs").classList.remove("open");trOpen()},
- pcopen:pcOpen,pcclose:pcClose,pcsel:()=>pcPick(id),pccopy:()=>pcCopy(d.m),pcmode:()=>{S.pcMode=d.m;pcRender()},pcagain:pcAgain,
+ pcopen:pcOpen,pcclose:pcClose,pcsel:()=>pcPick(id),pccopy:()=>pcCopy(d.m),pcmode:()=>{S.pcMode=d.m;pcRender()},ivjump:()=>{qls("ivjump",ivJumpOn()?"0":"1");pcRender();toast(ivJumpOn()?"복사하면 인투벳 창을 앞으로 가져와요 (🏥 설치한 PC)":"복사만 하고 인투벳 창은 그대로 둬요")},pcagain:pcAgain,
  mjnum:()=>{const p=find(S.room,id),r=roomOf(p);if(!p||!r)return;const v=prompt(p.mjAt?`문진 #${p.mjNo}이 이미 연결돼 있어요.\n번호를 바꾸거나, 비우면 표시를 지웁니다.`:"보호자가 받은 문진번호 4자리를 입력하세요 (비우면 지움)",p.mjNo||"");if(v===null)return;
   const n=v.replace(/\D/g,"");if(n&&n.length!==4){toast("문진번호는 4자리 숫자예요");return}
   if(!n){delete p.mjNo;delete p.mjAt;save(r);render();toast("문진번호를 지웠어요");return}
@@ -5651,7 +5662,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  gatereq:async()=>{const n=$("#gName").value.trim();if(!n){toast("기기 이름을 입력해 주세요");return}try{const r=await devPatch({name:n.slice(0,30),t:Date.now()});if(!r.ok)throw 0;toast("승인 요청을 보냈어요");startGate()}catch(e){toast("요청하지 못했어요. 인터넷을 확인해 주세요")}},
  gateadm:async()=>{const n=$("#gName").value.trim()||"관리자 기기";if(!confirm("이 기기를 병원 관리자 기기로 등록할까요? (처음 한 번만 가능)"))return;try{let r=await fetch(`${DBH}/admins/${AU.uid}.json`,{method:"PUT",body:"true"});if(!r.ok)throw 0;r=await devPatch({name:n.slice(0,30),t:Date.now(),ok:true});if(!r.ok)throw 0;startGate()}catch(e){toast("등록하지 못했어요")}},
  gatecheck:()=>startGate(),mjclose:()=>$("#mj").classList.remove("open"),
- mjlink:()=>{const u=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"")+"munjin.html";if(u.startsWith("file:")){toast("웹에 올라간 주소에서 눌러 주세요");return}copy(u,"문진 링크를 복사했어요")},
+ mjlink:()=>{const u=location.href.replace(/[#?].*$/,"").replace(/[^\/]*$/,"")+"munjin.html";if(u.startsWith("file:")){toast("웹에 올라간 주소에서 눌러 주세요");return}copy(u,"문진 링크를 복사했어요",1)},
  mjcopy:()=>{const x=(S.mj||{})[d.k];if(x)copy(mjText(x),"문진 내용을 복사했어요")},
  mjadd:()=>{const x=(S.mj||{})[d.k],sel=$("#mjs-"+d.k),v=sel&&sel.value;if(!x)return;if(!v){toast("환축을 먼저 선택해 주세요");return}
   const pc=(S.p.care||[]).find(p=>p.id===v),pk=(S.p.checkup||[]).find(p=>p.id===v),p=pc||pk;if(!p){toast("환축을 찾지 못했어요");return}
