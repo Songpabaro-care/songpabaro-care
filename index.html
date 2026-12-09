@@ -190,7 +190,10 @@ body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));
 .ckwrap{display:grid;grid-template-columns:minmax(210px,250px) minmax(0,1fr);gap:12px;align-items:start}.ckside{position:sticky;top:calc(var(--hdrH,64px) + 8px);display:flex;flex-direction:column;gap:6px;max-height:calc(100vh - var(--hdrH,64px) - 24px);overflow:auto;padding-bottom:8px}
 .ckhd{display:flex;align-items:center;gap:6px;padding:2px 2px 4px}.ckhd b{font-size:15px}.ckhd .btn-xs{margin-left:auto}
 .ckli{display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}.ckli .ckn{font-size:14.5px}.ckli .meta{font-size:11.5px}.ckli.on{border-color:var(--brand);background:#e3f3f1;box-shadow:inset 3px 0 0 var(--brand)}.ckli.ckmk{border-style:dashed}
-.ckmain{min-width:0}.ckpanel{padding:14px}.ckph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}.ckph b{font-size:16px}.ckpanel .chips small{opacity:.7;font-size:11px}.ckcat{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.ckempty{padding:18px 4px}body.pcmode .tile{padding:8px 9px;gap:4px;border-radius:13px}body.pcmode .tile .av{width:32px;height:32px;font-size:17px}body.pcmode .tile .tn{font-size:15px}
+.ckmain{min-width:0}.ckpt{display:flex;align-items:center;gap:10px;margin:0 0 10px}.ckpt .av{width:40px;height:40px;border-radius:50%;background:#e3f3f1;display:grid;place-items:center;font-size:21px;flex:none}.ckpt b{font-size:17px}.cktg{font-size:11.5px;font-weight:700;color:var(--brand);background:#e3f3f1;border-radius:99px;padding:1px 8px}
+.ckseg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:#e9edf2;border-radius:15px;padding:5px;margin:0 0 12px}.cksb{display:flex;align-items:center;gap:10px;text-align:left;border:2.5px solid transparent;border-radius:11px;padding:9px 11px;background:transparent;font:inherit;color:#556;cursor:pointer;min-height:58px}.cksb .cki{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-size:20px;background:#dde2e8;flex:none;filter:grayscale(1);opacity:.7}.cksb b{display:block;font-size:16px;font-weight:900}.cksb small{display:block;font-size:12px;color:#889;font-weight:600;margin-top:1px}.cksb i{font-style:normal;font-size:10.5px;font-weight:800;color:#fff;border-radius:99px;padding:1px 7px;vertical-align:2px}.cksb.on{background:#fff;box-shadow:0 3px 10px rgba(0,0,0,.12)}.cksb.on .cki{filter:none;opacity:1}.cksb.on small{color:#445}
+.ckseg.q .cksb.on{border-color:#0f766e}.ckseg.q .cksb.on b{color:#0f766e}.ckseg.q .cksb.on .cki,.ckseg.q .cksb.on i{background:#0f766e}.ckseg.f .cksb.on{border-color:#3538cd}.ckseg.f .cksb.on b{color:#3538cd}.ckseg.f .cksb.on .cki,.ckseg.f .cksb.on i{background:#3538cd}.cksb:disabled{opacity:.5;cursor:default}
+.cknote{background:#eef4ff;border:1px solid #c7d2fe;color:#3538cd;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:700;margin:0 0 10px}.ckbun{font-weight:800}.ckbx{margin-left:6px;opacity:.55;font-size:11px}.ckbadd{border-style:dashed;color:#3538cd}@media(max-width:520px){.cksb small{display:none}.cksb{min-height:50px}}.ckpanel{padding:14px}.ckph{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:4px}.ckph b{font-size:16px}.ckpanel .chips small{opacity:.7;font-size:11px}.ckcat{margin-top:12px;padding-top:8px;border-top:1px solid var(--line)}.ckempty{padding:18px 4px}body.pcmode .tile{padding:8px 9px;gap:4px;border-radius:13px}body.pcmode .tile .av{width:32px;height:32px;font-size:17px}body.pcmode .tile .tn{font-size:15px}
 .tile.sp-dog{border-left:4px solid #5b8def}.tile.sp-cat{border-left:4px solid #f08a3c;background:linear-gradient(90deg,#fff6ee,var(--card) 55%)}
 :root[data-theme=dark] .tile.sp-cat{background:linear-gradient(90deg,#33241a,var(--card) 55%)}
 /* PC 보드: 복사 버튼을 왼쪽에 (우측 아래 떠 있는 채팅창에 가리지 않게) */
@@ -1104,7 +1107,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/09 22:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/09 22:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1919,12 +1922,12 @@ function chartPt(j){const nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\
  const c=all.filter(p=>{const k=ckKey(p);return k&&nums.includes(k)}),m=j.pet?c.filter(p=>p.name&&nz(p.name)===nz(j.pet)):c,u=[...new Map(m.map(p=>[ckKey(p),p])).values()];return u.length===1?u[0]:null}
 /* 🧾로 연 환축: [📋 복사할 기록 | 🩺 클릭 차트] 전환 · 마지막 고른 쪽을 기기가 기억 */
 function chartGoto(p){try{window.focus()}catch(e){}if(Q.view&&Q.temp)scrClose();S.chartPid=p.id;const r=(S.p.care||[]).some(x=>x.id===p.id)?"care":"checkup",m=qls("chartMode")||"copy";
- if(m==="ck"){S.ckMode=true;S.ckPid=p.id;S.sel.checkup=null;if(S.room!=="checkup")setRoom("checkup");else render();window.scrollTo(0,0)}
+ if(m==="ck"){S.ckMode=true;S.ckPid=ckLink(p.id);S.sel.checkup=null;if(S.room!=="checkup")setRoom("checkup");else render();window.scrollTo(0,0)}
  else{S.ckMode=false;if(innerWidth>=1000){if(!S.pc)pcOpen();pcPick(p.id)}else{S.pendSel={r,id:p.id};setRoom(r)}}
- chartSw();toast(`🧾 ${p.name} ${m==="ck"?"클릭 차트":"복사할 기록"}를 열었어요${pipHint()}`)}
+ chartSw();toast(`🧾 ${p.name} ${m==="ck"?"고른 항목 차트":"복사할 기록"}를 열었어요${pipHint()}`)}
 function chartSw(){let b=document.getElementById("chSw");const p=S.chartPid&&((S.p.care||[]).concat(S.p.checkup||[])).find(x=>x.id===S.chartPid);
  if(!p){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="chSw";document.body.appendChild(b)}const m=qls("chartMode")||"copy";
- b.innerHTML=`<span class="chn">🧾 ${esc(p.name)}</span><button type="button" class="${m==="copy"?"on":""}" data-act="chsw" data-v="copy">📋 복사할 기록</button><button type="button" class="${m==="ck"?"on":""}" data-act="chsw" data-v="ck">🩺 클릭 차트</button><button type="button" class="chx" data-act="chsx" aria-label="닫기">✕</button>`}
+ b.innerHTML=`<span class="chn">🧾 ${esc(p.name)}</span><button type="button" class="${m==="copy"?"on":""}" data-act="chsw" data-v="copy">📋 복사할 기록</button><button type="button" class="${m==="ck"?"on":""}" data-act="chsw" data-v="ck">⚡ 고른 항목</button><button type="button" class="chx" data-act="chsx" aria-label="닫기">✕</button>`}
 async function chartGo(){if(!chartBtnOn())return;const cb=(FC.pip&&FC.pip.navigator&&FC.pip.navigator.clipboard)||navigator.clipboard;S.chartPrev=null;
  try{const v=await cb.readText();if(v&&!/^SB(PLAN|MODE):/.test(v))S.chartPrev=v}catch(e){}try{await cb.writeText("SBMODE:id")}catch(e){}return planGo(true)}
 function feTabTxt(p){const n=npoOf(p),P=fePend(p);if(n&&!n.over)return `<span class="t2po">${esc(npoS(n))}</span>`;if(P.length)return `<span class="t2po" style="color:#8a5200">🍽 ${esc(P[0].food||"")} 줌 · 먹은 양 대기</span>`;
@@ -3776,7 +3779,7 @@ function render(){document.body.classList.toggle("edu",isEdu());if(Q.view==="tx"
  if(fab)fab.style.display=(S.room==="calc"||S.room==="ord"||cur)?"none":"";
  if(S.room==="calc"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=calcView();calcUpdate();return}
  if(S.room==="ord"){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";L.innerHTML=ordView();return}
- if(S.room==="checkup"&&(ckWide()||(S.ckMode&&!cur))&&!isEdu()){$("#dis").innerHTML="";sb.style.display="none";if(fab)fab.style.display="none";L.className="";$("#dash").innerHTML=ckWide()?"":guideHtml("checkup");L.innerHTML=ckWide()?ckLayout(all,cur):`<div class="backbar"><button class="backb" data-act="ckmode" data-v="0">← 목록으로</button><b>🩺 클릭 차트</b></div>${ckPanel()}`;return}
+ if(S.room==="checkup"&&(ckWide()||(S.ckMode&&!cur))&&!isEdu()){$("#dis").innerHTML="";sb.style.display="none";if(fab)fab.style.display="none";L.className="";$("#dash").innerHTML=ckWide()?"":guideHtml("checkup");L.innerHTML=ckWide()?ckLayout(all,cur):`<div class="backbar"><button class="backb" data-act="ckmode" data-v="0">← 목록으로</button><b>🩺 진찰</b></div>${ckPanel()}`;return}
  if(cur){$("#dash").innerHTML="";$("#dis").innerHTML="";sb.style.display="none";L.className="";
   {const hd=document.querySelector("header");document.documentElement.style.setProperty("--hdrH",(hd?hd.offsetHeight:64)+"px")}L.innerHTML=`<div class="backbar"><button class="backb" data-act="back">← 목록으로</button><b>${esc(cur.name)}</b></div>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
  sb.style.display="";L.className="tiles";renderDash();
@@ -3792,12 +3795,28 @@ const ckWide=()=>{const L=$("#list");return (L&&L.clientWidth?L.clientWidth:inne
 function ckCats(){let a=[];try{a=JSON.parse(qls("ckCats")||"[]")}catch(e){}return a.filter(t=>OSC.some(c=>c.t===t))}
 function ckPts(){const ck=S.p.checkup||[],cs=(S.p.care||[]).filter(p=>!ck.some(x=>x.id===p.id));return {ck,cs}}
 function ckCur(){const {ck,cs}=ckPts();return [...cs,...ck].find(p=>p.id===S.ckPid)||null}
+/* ⚡ 고른 항목 ↔ 📋 전체 검진: 같은 아이는 차트 하나 (외래·입원 환축에 검진 카드가 있으면 그 카드에 적고, 환축 카드 소견은 빈 칸에 옮겨 와요) */
+const CKB=[["피부·귀",["Ear","Skin/LN"]],["눈",["Eye"]],["치과",["Dent"]],["정형·신경",["Ortho","Neuro"]],["복부·비뇨",["Abd/UG","Urinalysis"]],["기본 PE",["PE"]]];
+function ckBun(){let a=[];try{a=JSON.parse(qls("ckBun")||"[]")}catch(e){}return Array.isArray(a)?a.filter(b=>b&&b.n&&Array.isArray(b.c)):[]}
+function peMerge(from,to){const a=from.pe||{};let n=0;to.pe=to.pe||{};Object.keys(a).forEach(k=>{if(a[k]&&!to.pe[k]){to.pe[k]=a[k];n++}});return n}
+function ckLinked(id){return (S.p.checkup||[]).find(e=>e.from===id)||null}
+function ckLink(id){if(!isCareP(id))return id;const k=ckLinked(id);if(!k)return id;const x=(S.p.care||[]).find(p=>p.id===id);if(x&&peMerge(x,k))save("checkup");return k.id}
+function ckFilled(p){const pe=p.pe||{};return OSC.filter(c=>c.t!=="PE"&&catBlock(c,p,[])).map(c=>c.t)}
+function ckSeg(p,q){const sub=q&&p?`<div class="ckpt"><span class="av">${p.species==="cat"?"🐱":"🐶"}</span><div><b>${esc(p.name||"")}</b> <span class="cktg">${isCareP(p.id)?esc(cat(p)):"검진"}</span><div class="meta">${esc(pno(p))}${p.breed?" · "+esc(p.breed):""}${p.bw?" · "+esc(p.bw)+"kg":""}</div></div></div>`:"";
+ const b=(on,v,ic,t,d)=>`<button type="button" class="cksb${on?" on":""}" data-act="ckseg" data-v="${v}" data-id="${p?p.id:""}"${p?"":" disabled"}><span class="cki">${ic}</span><span><b>${t}${on?' <i>지금</i>':""}</b><small>${d}</small></span></button>`;
+ return `${sub}<div class="ckseg${q?" q":" f"}">${b(q,"quick","⚡","고른 항목","필요한 서식만 골라 빠르게")}${b(!q,"full","📋","전체 검진","S·O·A·P 전부 · 건강검진")}</div>`}
+function ckNoteHtml(p){const n=S.ckNote;if(!n||n.id!==p.id||!n.c.length)return"";return `<div class="cknote">⚡ 고른 항목에서 적은 소견 ${n.c.length}개(${esc(n.c.join(", "))})가 O에 들어와 있어요</div>`}
+async function ckToFull(id){const c=(S.p.checkup||[]).find(x=>x.id===id);let p=c;
+ if(!c){if(!isCareP(id))return;await ckFromCare(id);p=(S.p.checkup||[]).find(x=>x.id===S.sel.checkup)}
+ else{S.ckMode=false;S.ckPid=null;S.sel.checkup=c.id}
+ if(p){const f=ckFilled(p).filter(t=>ckCats().includes(t));S.ckNote=f.length?{id:p.id,c:f}:null}render();window.scrollTo(0,0)}
+function ckToQuick(id){S.ckNote=null;S.ckMode=true;S.ckPid=id;S.sel.checkup=null;render();window.scrollTo(0,0)}
 function ckText(p){const C=ckCats().map(t=>OSC.find(c=>c.t===t)).filter(Boolean);return C.map(c=>catBlock(c,p,[])).filter(Boolean).join("\n\n")}
 function ckLi(p,on){const g=sexOf(p),n=Object.keys(p.pe||{}).filter(k=>p.pe[k]).length;
  return `<button type="button" class="ckli${on?" on":""}" data-act="sel" data-id="${p.id}"><span class="ckn">${p.species==="cat"?"🐱":"🐶"} <b>${esc(p.name||"")}</b></span><span class="meta">${esc(pno(p))}${p.breed?" · "+esc(p.breed):""}${g.sx?" · "+(g.sx==="M"?"♂":"♀")+(g.neu?"N":""):""}${p.bw?" · "+esc(p.bw)+"kg":""}</span><span class="meta">${n?`입력 ${n}칸`:"아직 입력 전"}${(p.soap||{}).a?" · A 있음":""}</span></button>`}
 function ckLayout(all,cur){
  const left=`<aside class="ckside"><div class="ckhd"><b>오늘 검진</b><span class="meta">${all.length}마리</span><button class="btn-xs" data-act="addopen">＋ 등록</button></div>
-  <button type="button" class="ckli ckmk${cur?"":" on"}" data-act="ckmode" data-v="1">🩺 <b>클릭 차트</b><span class="meta">서식만 골라 외래·입원 환축에도</span></button>
+  <button type="button" class="ckli ckmk${cur?"":" on"}" data-act="ckmode" data-v="1"><span class="ckn">⚡ <b>고른 항목</b></span><span class="meta">필요한 서식만 골라 · 외래·입원 환축에도</span></button>
   ${all.length?all.map(p=>ckLi(p,cur&&cur.id===p.id)).join(""):`<div class="meta" style="padding:10px 4px">검진 환축이 없어요 · ＋ 등록</div>`}${rcHtml()}</aside>`;
  const right=cur?`<div class="ckmain">${card(cur)}</div>`:`<div class="ckmain">${ckPanel()}</div>`;
  return `<div class="ckwrap">${left}${right}</div>`}
@@ -3812,10 +3831,13 @@ function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",
   body=C.map(c=>`<div class="ckcat"><div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(c.n||c.t)}${c.h?` · ${esc(c.h)}`:""}</span><span style="display:flex;gap:6px">${c.z?`<button class="btn-xs" data-act="penorm" data-id="${p.id}" data-c="${esc(c.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${p.id}" data-c="${esc(c.t)}">비우기</button></span></div>
    ${c.t==="Dent"?dentChart(p):""}${c.t==="CCECAI"?ccBox(p):""}${c.r.map(r=>oRow(p,r,c)).join("")}${c.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${c.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}</div>`).join("")+
    `<div class="otitle">차트에 들어갈 소견 미리보기</div><div class="pre" id="ckpv" style="font-size:12px">${esc(ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다")}</div>
-   <div class="row" style="margin-top:8px"><button class="btn" data-act="ckcopy">📋 소견 복사</button><span class="meta">${isCareP(p.id)?"이 환축 카드에 저장돼요 · 다시 열면 이어서 고칠 수 있어요":"검진 차트와 같은 칸에 저장돼요"}</span></div>`}
- return `<div class="card ckpanel"><div class="ckph"><b>🩺 클릭 차트</b><span class="meta">검진 서식을 골라 외래·입원 환축 차트에도 써요</span></div>
-  <div class="otitle">서식 고르기</div><div class="chips">${chips}</div>
-  <div class="otitle">환축</div>${pick}${p?`<div class="meta" style="margin-top:4px">${esc(p.name)} · ${esc(pno(p))}${p.species==="cat"?" · 고양이":" · 강아지"}${isCareP(p.id)?" · "+cat(p):" · 검진"}</div>`:""}
+   <div class="row" style="margin-top:8px"><button class="btn" data-act="ckcopy">📋 고른 소견 복사</button><span class="meta">${isCareP(p.id)?"이 환축 카드에 저장돼요 · 📋 전체 검진으로 넘기면 이 소견이 O에 그대로 들어가요":"검진 차트와 같은 칸에 저장돼요 · 📋 전체 검진에서도 그대로 보여요"}</span></div>`}
+ const same=(a,b)=>a.length===b.length&&a.every(t=>b.includes(t)),bun=[...CKB.map(([n,c])=>({n,c})),...ckBun().map(b=>({...b,u:1}))].map(b=>({...b,c:b.c.filter(t=>avail.some(c=>c.t===t))})).filter(b=>b.c.length);
+ const bchips=bun.map(b=>`<button type="button" class="chip ckbun${same(b.c,cats)?" sel":""}" data-act="ckbun" data-c="${esc(b.c.join("|"))}" title="${esc(b.c.join(", "))}">${esc(b.n)}${b.u?`<span class="ckbx" data-act="ckbundel" data-n="${esc(b.n)}" title="묶음 지우기">✕</span>`:""}</button>`).join("")+(cats.length&&!bun.some(b=>same(b.c,cats))?`<button type="button" class="chip ckbadd" data-act="ckbunadd">＋ 지금 고른 것 묶음으로 저장</button>`:"");
+ return `<div class="card ckpanel">${p?ckSeg(p,1):`<div class="ckph"><b>⚡ 고른 항목</b><span class="meta">필요한 서식만 골라 외래·입원 환축 차트에도 써요 · 환축을 고르면 📋 전체 검진으로도 넘길 수 있어요</span></div>`}
+  <div class="otitle">환축</div>${pick}
+  <div class="otitle">자주 쓰는 묶음</div><div class="chips">${bchips}</div>
+  <div class="otitle">서식 하나씩 고르기</div><div class="chips">${chips}</div>
   ${body}</div>`}
 
 /* ---- 🧫 요검사기(fluidlab) 결과 보기: datalab 결과지처럼 · 비어 온 칸(채뇨·색·투명도·희석)은 눌러서 고르기 · 차트 복사 ---- */
@@ -3870,7 +3892,7 @@ const GUIDE={care:["목록에서 환축을 누르면 카드가 열려요","바�
  tk:["📋 처치표 만들기: 약·처치를 눌러 🧺 담고 '처치표에 넣기'","✅ 처치하기: 시간 칸을 누르면 완료 · 늦으면 빨간색","바이탈 칸은 숫자를 휠로 · 이상값은 빨갛게 표시돼요"]};
 function guideHtml(k){if(qls("guide_"+k)==="1"||!GUIDE[k])return"";return `<div class="guide"><b>💡 처음 쓰시나요?</b><ol>${GUIDE[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ol><button type="button" data-act="guideok" data-k="${k}">알겠어요 · 다시 안 보기</button></div>`}
 function renderDash(){
- const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml()+(isEdu()?"":`<div class="sub" style="margin-top:8px"><button class="pill" data-act="ckmode" data-v="1">🩺 클릭 차트 (일반 환자도)</button></div>`);return}if(S.room!=="care"){el.innerHTML="";return}
+ const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml()+(isEdu()?"":`<div class="sub" style="margin-top:8px"><button class="pill" data-act="ckmode" data-v="1">⚡ 고른 항목 차트 (일반 환자도)</button></div>`);return}if(S.room!=="care"){el.innerHTML="";return}
  const a=S.p.care||[],n=f=>a.filter(f).length;
  const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["dog","🐶 강아지",n(p=>p.species!=="cat")],["cat","🐱 고양이",n(p=>p.species==="cat")]];
  el.innerHTML=guideHtml("care")+`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
@@ -3941,7 +3963,7 @@ function card(p){const r=S.room;let body="";
  if(r==="care"){body=careBody(p);
  }else if(r==="checkup"){
   try{autoA(p)}catch(e){}const s=p.soap||{s:"",o:"",a:"",p:""};
-  body=soapNav(p)+eduBox(p)+ckLastHtml(p)+["S","O","A","P"].map(k=>{
+  body=(isEdu()?"":ckSeg(p,0)+ckNoteHtml(p))+soapNav(p)+eduBox(p)+ckLastHtml(p)+["S","O","A","P"].map(k=>{
    const lk=k.toLowerCase();
    if(k==="O")return oBlock(p,s);
    const sxA=sexOf(p),chip=o=>o[0]==="@"?stChip(p,o.slice(1)):(k==="A"&&((/\(cat\)|FORL/.test(o)&&p.species==="dog")||(/^Mammary/.test(o)&&sxA.sx==="M")))?"":(ko=>`<button class="chip${ko?" kc":""} ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(k==="A"?aClean(o):o)}${ko?`<span class="cko">${esc(ko)}</span>`:""}</button>`)(k==="A"?koA(o):k==="P"?koP(o):"");
@@ -4234,8 +4256,9 @@ function tkOpenAt(id,anc){tkOpen(id);S.tkTab="plan";S.tkSub=null;tkRender();setT
 async function ckFromCare(id){const x=find("care",id);if(!x)return;if(S.room!=="checkup"){S.room="checkup";S.filter="ALL";S.sel.checkup=null;render();try{await load("checkup")}catch(e){}}const no=String(x.chartNo||"").replace(/\D/g,"").replace(/^0+/,"");
  let p=(S.p.checkup||[]).find(e=>e.from===x.id||(no&&String(e.chartNo||"").replace(/\D/g,"").replace(/^0+/,"")===no));
  if(!p){p={id:`p-checkup-${Date.now()}`,name:x.name,room:"",chartNo:String(x.chartNo||""),species:x.species||"dog",breed:x.breed||"",owner:x.owner||"",dx:"",from:x.id,soap:{s:"",o:"",a:"",p:""}};
-  ["bw","sex","birth","sx"].forEach(k=>{if(x[k])p[k]=x[k]});if(x.neu!==undefined)p.neu=x.neu;if(x.bw)p.pe={wt:String(x.bw)};(S.p.checkup=S.p.checkup||[]).unshift(p);save("checkup");toast(`${x.name} 건강검진 카드를 만들었어요`)}
+  ["bw","sex","birth","sx"].forEach(k=>{if(x[k])p[k]=x[k]});if(x.neu!==undefined)p.neu=x.neu;if(x.bw)p.pe={wt:String(x.bw)};peMerge(x,p);(S.p.checkup=S.p.checkup||[]).unshift(p);save("checkup");toast(`${x.name} 건강검진 카드를 만들었어요`)}
  else toast(`${x.name} 건강검진 카드를 열었어요`);
+ if(peMerge(x,p))save("checkup");
  S.ckMode=false;S.ckPid=null;S.sel.checkup=p.id;render();window.scrollTo(0,0)}
 function pullDo(id){const r=$("#fRoom").value,x=find("care",id);if(!x||r==="care")return;const cno=String(x.chartNo||"");
  if(cno&&(S.p[r]||[]).some(e=>String(e.chartNo||"").replace(/\D/g,"")===cno.replace(/\D/g,""))){toast("이미 등록된 환축이에요");return}
@@ -5363,7 +5386,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
  clog:()=>{const p=find("care",S.cw.pid);if(!p||!S.ctext)return;p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.ctext.replace(/\n/g," / ")});save("care");toast(`${p.name} 케어 기록에 추가했어요`)},
- dmode:()=>{S.dm=d.m;render()},dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},dentpngc:()=>{const p=find("checkup",id);if(p)dentPng(p,1)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),uaopen:()=>uaOpen(id),uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckmode:()=>{S.ckMode=d.v==="1";S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)}) · ${hhmm(Date.now())}]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},ccpngc:()=>{const p=find("checkup",id);if(p)ccPng(p,1)},cctrend:async()=>{const p=find("checkup",id);if(!p)return;S.ccLd=id;render();const h=await ckHistLoad(p);S.ccLd=null;render();if(!h)toast("서버 PC 보관소가 응답하지 않아 지난 검진을 못 불러왔어요")},
+ dmode:()=>{S.dm=d.m;render()},dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},dentpngc:()=>{const p=find("checkup",id);if(p)dentPng(p,1)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k),copyosub:()=>copyOsub(id,d.c),uaopen:()=>uaOpen(id),uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckseg:()=>{if(!id)return;d.v==="full"?ckToFull(id):ckToQuick(id)},ckbun:e=>{if(e&&e.target&&e.target.closest&&e.target.closest(".ckbx"))return;qls("ckCats",JSON.stringify(String(d.c||"").split("|").filter(Boolean)));render()},ckbundel:()=>{qls("ckBun",JSON.stringify(ckBun().filter(b=>b.n!==d.n)));render();toast(`'${d.n}' 묶음을 지웠어요`)},ckbunadd:()=>{const c=ckCats();if(!c.length)return;const n=(prompt(`이 묶음 이름 (${c.join(", ")})`,"")||"").trim().slice(0,12);if(!n)return;qls("ckBun",JSON.stringify([...ckBun().filter(b=>b.n!==n),{n,c}]));render();toast(`'${n}' 묶음을 저장했어요 · 이 기기에 기억돼요`)},ckmode:()=>{S.ckMode=d.v==="1";S.ckNote=null;S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)}) · ${hhmm(Date.now())}]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},ccpngc:()=>{const p=find("checkup",id);if(p)ccPng(p,1)},cctrend:async()=>{const p=find("checkup",id);if(!p)return;S.ccLd=id;render();const h=await ckHistLoad(p);S.ccLd=null;render();if(!h)toast("서버 PC 보관소가 응답하지 않아 지난 검진을 못 불러왔어요")},
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),
@@ -5628,7 +5651,7 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.id==="ocrFile"||t.id==="ocrFile2")photoOcr(t);
  else if(t.id==="fRoom"){catW();$("#ocrBox").style.display=t.value==="care"?"grid":"none"}});
 
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value||null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p)});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value?ckLink(t.value):null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p)});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.dx)return;const p=find("care",t.dataset.dx);if(!p)return;p.dx=t.value.trim();save("care");const m=$("#dxm-"+p.id);if(m)m.textContent=p.dx?"병명 "+p.dx:"";toast("병명을 저장했어요")});
 const pn=$("#ocrPanel");
 pn.addEventListener("input",e=>{const t=e.target,i=+t.dataset.ci,f=t.dataset.cf;if(isNaN(i)||!f||f==="on")return;S.cands[i][f]=t.value});
