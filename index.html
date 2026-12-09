@@ -466,8 +466,8 @@ body.tkdock .qbody.tabl{width:300px}
 .tabi.c-h{border-left-color:#f79009!important;background:#fffaf2}.tabi.c-h .tbc{background:#fdebc8;color:#93370d}
 .tabi.c-o{border-left-color:#6172f3!important}
 .txc.k-i{background:#e4f5f0}.txc.k-h{background:#ffefd6}.txc.k-o{background:#f1f3ff}
-.bwchk{display:flex;align-items:center;gap:8px;margin-top:6px;padding:8px 10px;border-radius:10px;background:#fff4d6;border:1.5px solid #f5b83d;color:#7a4a00;font-size:15px;font-weight:700}.bwchk span{flex:1;min-width:0}.bwchk .bwdf{vertical-align:middle;margin:0 6px 0 2px;height:28px}.bwchk b{font-size:18px;color:#5c3700}.bwchk small{font-weight:600;color:#8a6a2e;font-size:12px}.bwchk.no{background:#fde3e2;border-color:#f04438;color:#b42318}.bwrx{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:6px 0}
-:root[data-theme=dark] .bwchk{background:#3b2d12;border-color:#a8781f;color:#f5d48f}:root[data-theme=dark] .bwchk b{color:#ffe3a3}:root[data-theme=dark] .bwchk.no{background:#4a1c1a;border-color:#d9534f;color:#ffb4ab}.txc{grid-template-columns:minmax(0,1fr);min-width:0}.txc .txr{min-width:0}.txd{display:block;font-size:11px;font-weight:600;color:#667;line-height:1.35}:root[data-theme=dark] .txd{color:#a9b4bd}
+.bwrx{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:6px 0}
+.txc{grid-template-columns:minmax(0,1fr);min-width:0}.txc .txr{min-width:0}.txd{display:block;font-size:11px;font-weight:600;color:#667;line-height:1.35}:root[data-theme=dark] .txd{color:#a9b4bd}
 .txwrap{display:grid;gap:8px;padding:4px 2px;align-content:start;align-self:start;overflow:auto;max-height:100%}.txwrap.split{display:flex;flex-direction:column;height:100%;align-self:stretch;overflow:hidden}.txwrap.split .txsec{overflow:auto;min-height:60px;padding-right:2px}.txwrap.split #txH{flex:1 1 0}
 .txsplit{flex:0 0 9px;cursor:row-resize;background:var(--line);border-radius:5px;position:relative;touch-action:none}.txsplit:hover,.txsplit:active{background:var(--brand)}.txsplit::after{content:"⋯";position:absolute;left:50%;top:50%;transform:translate(-50%,-55%);color:#fff;font-weight:900;font-size:14px;line-height:1}
 .txsh{position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:6px;font-size:13px;font-weight:800;padding:4px 8px;margin-bottom:6px;border-radius:8px}.txsh.k-i{background:#ddf3ee;color:#0f766e}.txsh.k-h{background:#fdebc8;color:#93370d}.txsl{color:#b42318;font-size:12px}
@@ -1105,6 +1105,18 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 :root[data-theme=dark] [style*="background:#eef0fd"]{background:#2b3050!important;border-color:#454c7a!important;color:#b8c0ff!important}
 :root[data-theme=dark] [style*="background:#ecf8f1"]{background:#22372d!important;border-color:#3c5a4a!important;color:#9fd8b8!important}
 .anbwc{margin-top:6px}
+/* 폰: 머리를 낮추고 탭을 아이콘 옆 글자 한 줄로 (카드가 더 많이 보이게) */
+@media (max-width:760px){.hd{padding:6px 0;gap:8px}.logo{width:32px;height:32px;border-radius:9px}.hd h1 small{display:none}.hd h1{font-size:16px}
+ .tabs{margin:2px 0 6px;padding:3px;border-radius:12px}.tab{flex-direction:row;justify-content:center;gap:5px;padding:4px 2px;min-height:36px;font-size:12.5px}.tab .ic{width:18px;height:18px;margin:0}.tab span{font-size:0;line-height:0}}
+@media (max-width:400px){.tab{gap:3px;font-size:12px;letter-spacing:-.6px}.tab .ic{width:16px;height:16px}.tabn{margin-left:2px;padding:0 4px}}
+/* 처치 태블릿: 체중·처치하기/처치표 만들기를 이름 줄로, 라운딩·약물 칸과 밥 버튼을 한 줄로 (첫 처치 세트가 위에서 바로 보이게) */
+body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
+.bwpill{display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff4d6;border:1.5px solid #f5b83d;border-radius:99px;padding:2px 3px 2px 11px;font-weight:800;font-size:14px;color:#7a4a00;white-space:nowrap}
+.bwpill b{font-size:16px;color:#5c3700}.bwpill .btn-xs{height:30px}.bwpill.no{background:#fde3e2;border-color:#f04438;color:#b42318}
+:root[data-theme=dark] .bwpill{background:#3b2d12;border-color:#a8781f;color:#f5d48f}:root[data-theme=dark] .bwpill b{color:#ffe3a3}:root[data-theme=dark] .bwpill.no{background:#4a1c1a;border-color:#d9534f;color:#ffb4ab}
+.seg2.tkseg{flex:none;padding:2px}.seg2.tkseg button{flex:none;height:34px;padding:0 12px;font-size:13px}
+.tkline{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tkline>.seg2,.tkline>.tkjump{flex:1 1 320px;min-width:0}
+.tkline>.hbar{display:flex;gap:6px;margin:0;flex:none}.tkline>.hbar:empty{display:none}.tkline>.hbar .hb{width:auto;padding:0 12px}
 </style>
 </head>
 <body>
@@ -1137,7 +1149,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 03:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 08:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2340,7 +2352,7 @@ function rxCalc(x,bw){const d=num(x.d),c=num(x.c);if(!(bw>0)||!(d>0)||!(c>0))ret
  if(x.f==="CRI"){const mgd=bw*d,mld=mgd/c;return {mg:rxR(mgd),ml:rxR(mld),mlh:rxR(mld/24)}}const mg=bw*d;return {mg:rxR(mg),ml:rxR(mg/c)}}
 /* 체중이 바뀌면 걸린 약(mg/kg로 건 약) mL를 새 체중으로 다시 계산 · 직접 입력한 처치·수액은 그대로 */
 /* 처치 태블릿: 처치 전에 체중 확인 띠 (체중이 없으면 빨간색) */
-function bwChk(p){const at=p.bwAt?` <small>${fxWhen(p.bwAt)} 수정</small>`:"";return p.bw?`<div class="bwchk"><span>⚖ 처치 전에 체중 확인 · <b>${esc(p.bw)}kg</b> <button type="button" class="btn-xs bwdf" data-act="bwpick" data-id="${p.id}">체중 다름</button>${at}</span></div>`:`<div class="bwchk no"><span>⚖ 체중이 없어요 · 체중을 넣은 뒤 처치하세요</span><button type="button" class="btn-xs" data-act="bwpick" data-id="${p.id}">+ 체중 넣기</button></div>`}
+/* 처치 태블릿: 처치 전 체중 확인을 이름 줄의 노란 알약으로 (체중이 없으면 빨강) */function bwChk(p){const at=p.bwAt?` · ${fxWhen(p.bwAt)} 수정`:"";return p.bw?`<span class="bwpill" title="처치 전에 체중 확인${at}">⚖ <b>${esc(p.bw)}kg</b><button type="button" class="btn-xs bwdf" data-act="bwpick" data-id="${p.id}">체중 다름</button></span>`:`<span class="bwpill no">⚖ 체중 없음<button type="button" class="btn-xs" data-act="bwpick" data-id="${p.id}">+ 체중 넣기</button></span>`}
 /* 체중이 바뀌면: 걸 때 고른 수액 설정 그대로 새 체중으로 수액 속도·CRI 속도 다시 계산
    (mL/kg/h로 건 수액만 속도가 바뀜 · mL/h 직접 입력은 그대로 · 수액백에 섞은 CRI는 이미 섞었으니 자동으로 안 바꿈) */
 function fxReweigh(p,bw){const out=[],T=(p.tasks||[]).filter(t=>t&&!t.off),S0=S.fx,F0=ST.fluids,B0=S.rxBw[p.id];
@@ -2579,9 +2591,9 @@ function selTop(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e)e.
 function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${(isHotel(p)?[["jPo","💊 경구"],["jAdd","🐾 케어"],["jRx","💉 주사"],["fxBox","💧 수액"],["jList",`📋 걸린 ${n}`]]:[["jRx","💉 주사"],["jPo","💊 경구"],["fxBox","💧 수액"],["jAdd","＋ 처치"],["jList",`📋 걸린 ${n}`]]).map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
 function tkRender(){const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;$("#tk").classList.toggle("rnd",(S.tkTab||"do")==="do"&&S.tkSub==="all"&&tasksOf(p).length>0);
  if(!S.tkTab)S.tkTab=tasksOf(p).length?"do":"plan";const tab=S.tkTab;const ow=$("#tkBody .gwrap"),okey=S.gKey,osc=ow?[ow.scrollTop,ow.scrollLeft]:null;
- $("#tkBody").innerHTML=`<div class="tkhd"><div class="row" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}</small>${document.body.classList.contains("tkdock")?"":` <button type="button" class="sxb${p.bw?"":" add"}" style="vertical-align:middle" data-act="bwpick" data-id="${p.id}" title="체중 고치기">${p.bw?esc(p.bw)+"kg":"+ 체중"}</button>`}</b>${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>${document.body.classList.contains("tkdock")?bwChk(p):""}
- <div class="seg2"><button class="${tab==="do"?"on":""}" data-act="tktab" data-v="do">✅ 처치하기${tasksOf(p).length?` ${tasksOf(p).length}`:""}</button><button class="${tab==="plan"?"on":""}" data-act="tktab" data-v="plan">📋 처치표 만들기</button></div>
- ${tab==="do"?tkSubHtml(p):tkJumpHtml(p)}${tab==="do"&&cat(p)!=="외래"?`<div class="hbar" style="margin-top:6px">${feBtn(p)}${vgBtn(p)}</div>`:""}</div>
+ const dk=document.body.classList.contains("tkdock"),sg=`<div class="seg2${dk?" tkseg":""}"><button class="${tab==="do"?"on":""}" data-act="tktab" data-v="do">✅ 처치하기${tasksOf(p).length?` ${tasksOf(p).length}`:""}</button><button class="${tab==="plan"?"on":""}" data-act="tktab" data-v="plan">📋 처치표 만들기</button></div>`,hb=tab==="do"&&cat(p)!=="외래"?`<div class="hbar"${dk?"":` style="margin-top:6px"`}>${feBtn(p)}${vgBtn(p)}</div>`:"",sub=tab==="do"?tkSubHtml(p):tkJumpHtml(p);
+ $("#tkBody").innerHTML=`<div class="tkhd"><div class="row${dk?" tkrow":""}" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}</small>${dk?"":` <button type="button" class="sxb${p.bw?"":" add"}" style="vertical-align:middle" data-act="bwpick" data-id="${p.id}" title="체중 고치기">${p.bw?esc(p.bw)+"kg":"+ 체중"}</button>`}</b>${dk?bwChk(p)+sg:""}${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
+ ${dk?`<div class="tkline">${sub}${hb}</div>`:sg+sub+hb}</div>
  <div style="display:grid;gap:8px">${guideHtml("tk")}${tab==="do"?tkDoHtml(p):tkPlanHtml(p)}</div>`;
  setTimeout(tpwScroll,0);const w=$("#tkBody .gwrap");S.gKey=[S.tkId,tab,S.tkSub,S.tkDay||0].join("|");if(w){if(osc&&okey===S.gKey){w.scrollTop=osc[0];w.scrollLeft=osc[1]}else{const r=w.querySelector("tr.gnowr");if(r)w.scrollTop=Math.max(0,r.offsetTop-(w.querySelector("thead")||{offsetHeight:0}).offsetHeight-30)}}}
 /* BID(12시간마다)는 병원 고정 시각 09:30·20:30에 맞춤 */
