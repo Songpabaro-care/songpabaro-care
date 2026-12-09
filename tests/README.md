@@ -50,3 +50,4 @@
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
 올리기 전에 모두 `errors []`로 끝나는지 확인합니다.
 | prev_t.py | 🩺 검진 S 예방 · 관리: 예방접종·심장사상충·외부기생충 "안 함" 칩, 했음↔안 함 서로 풀림, 기존 기록 그대로, SOAP 복사에 들어감 — `python3 -m http.server 8123` 후 실행 |
+| skin_t.py | 🐾 피부 위치 그림: 강아지·고양이 등쪽·배쪽 그림을 누르면 번호 점 + 크기·모양 창(점 있는 숫자판, 영어 + 작은 한글), Skin mass·Lesion location·Skin condition·Alopecia 칸에 글로 자동(직접 쓴 글은 그대로), 종류 바꾸기·자리 옮기기·지우기, 림프절 ◇ 한 번 누르기, 그림 📋 복사(PNG), 폰 폭 넘침 없음 — `python3 -m http.server 8123` 후 실행 |
