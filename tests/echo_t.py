@@ -142,5 +142,9 @@ async def main():
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("!!find('checkup','c1').echoRd"): break
         check('second pull uses remembered folder (no picker)', await pg.evaluate("PICKS===1 && find('checkup','c1').pe.eLAAo==='1.60'"))
+        # ⚡ 고른 항목 화면(Echo 서식만 골라 진찰 차트에 쓰는 경우)에도 📥·📷 버튼이 보여야 함
+        await pg.evaluate("qls('ckCats',JSON.stringify(['Echo']));ckToQuick('c1')");await pg.wait_for_timeout(400)
+        check('quick panel shows echo buttons', await pg.evaluate("!!document.querySelector('.ckcat input[data-echo=c1]') && !!document.querySelector('.ckcat [data-act=echopull]')"))
+        await pg.evaluate("S.ckMode=false;qls('ckCats',null);S.ckPid=null;render()")
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())
