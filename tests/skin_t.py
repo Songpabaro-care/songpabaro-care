@@ -88,8 +88,10 @@ async def main():
                 import base64;open('/tmp/sk_png.png','wb').write(base64.b64decode((await pg.evaluate("window._d")).split(',')[1]))
             # 고양이
             await pg.evaluate("S.sel.checkup='c2';S.oCat='Skin/LN';render()");await pg.wait_for_timeout(300)
-            ears=await pg.evaluate("[...document.querySelectorAll('.sksvg[data-v=d] [data-skr^=ear]')].map(e=>e.getAttribute('d').slice(0,12))");print('cat ears',ears)
-            if not ears or not ears[0].endswith(',50L'+ears[0][1:3]) and 'L' not in ears[0]: bad.append('cat')
+            ears=await pg.evaluate("[...document.querySelectorAll('.sksvg[data-v=d] [data-skr^=ear]')].map(e=>e.getAttribute('d'))");print('cat ears',[e[:14] for e in ears])
+            mam=await pg.evaluate("document.querySelectorAll('.sksvg[data-v=v] circle[r=\"2.6\"]').length");print('cat mammary',mam)
+            # 고양이: 선 귀(세모, Q 곡선) · 유선 4쌍 / 강아지: 늘어진 귀(둥근 끝, A 호) · 유선 5쌍
+            if len(ears)!=2 or not all('Q' in e and 'A' not in e for e in ears) or mam!=8: bad.append('cat')
             if SHOT: await pg.locator('.skwrap').first.screenshot(path='/tmp/sk_cat.png')
         print('errs',errs);print('ALL OK' if not bad and not errs else 'FAIL '+str(bad))
 asyncio.run(main())
