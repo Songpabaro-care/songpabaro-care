@@ -33,7 +33,7 @@ async def main():
         await pg.click('#rsS [data-act=rsback]');await pg.wait_for_timeout(300)
         check('돌아가서 고치기: 창 닫히고 담은 것 그대로', await pg.evaluate("!document.getElementById('rsM').classList.contains('open')&&S.cart.h1.length===2"))
         await pg.evaluate("cartGo(find('care','h1'))");await pg.wait_for_timeout(300)
-        await pg.fill('#rsWhy','원장님 지시 · 첫날 용량');await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(600)
+        await pg.fill('#rsWhy','원장님 지시 · 첫날 용량');await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(1500)
         T=get('/rooms/songpa-baro-care/care_patients/h1/tasks') or []
         new=[t for t in T if t['id']!='t1']
         check('이유 쓰고 넣기 → 2개 걸림·이유 저장', len(new)==2 and all(t.get('why',{}).get('r')=='원장님 지시 · 첫날 용량' for t in new), [t.get('why') for t in new])

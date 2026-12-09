@@ -273,6 +273,17 @@ details.pcc[open]>summary{margin-bottom:8px}
 @media(min-width:1600px){body.pcmode header,body.pcmode main,body.pcmode .copy{zoom:1.12;width:calc(var(--pcw) / 1.12)}body.pcmode .wrap{max-width:calc(var(--pcw) / 1.12)}body.pcmode .fab{zoom:1.12;left:calc((var(--pcw) - 175px) / 1.12)}}
 @media(min-width:1800px){#pcb{grid-template-columns:280px minmax(0,1fr) 340px}#pcb .feedC{display:block}#pcb .feedL{display:none}}
 .alr{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.pnseg{display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px;margin:8px 0}.pnseg button{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 0;border-radius:9px;font-size:14px;font-weight:700;color:var(--mute)}.pnseg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.pnguide{background:#eef6ff;border:1px solid #c9dcf5;border-radius:12px;padding:10px 12px;font-size:13.5px;line-height:1.6;margin-bottom:8px;position:relative}.pnguide>b:first-child{color:#2b62b8}.pnguide ol{margin:4px 0;padding-left:18px}.pnguide.fold{padding:4px 10px;background:transparent;border-style:dashed}
+.pngh{all:unset;cursor:pointer;font-size:12px;font-weight:800;color:#2b62b8;display:block;text-align:right}.pnguide.fold .pngh{text-align:left}
+.pst{display:inline-block;font-style:normal;background:var(--brand-s,#dcf1ee);color:#085c58;font-size:11px;font-weight:800;border-radius:6px;padding:0 6px;margin-right:5px}
+.pnq{border:1px solid var(--line);border-radius:12px;padding:9px 10px;margin-bottom:7px}.pnq.ok{border-color:#9fd6cc}.pnqt{font-weight:800;font-size:14px}.pnqi{font-size:12.5px;color:var(--mute);margin:2px 0 6px;line-height:1.5}
+.pnos{display:flex;flex-wrap:wrap;gap:5px}.pnos.g3{display:grid;grid-template-columns:repeat(2,1fr)}.pno{all:unset;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:5px 9px;font-size:13px;line-height:1.35;background:#fff}.pno small{display:block;font-size:11px;color:var(--mute)}.pno.on{background:#0b7a75;border-color:#0b7a75;color:#fff}.pno.on small{color:#d4f1ee}.pno.sk{color:var(--mute)}
+.pnlv{all:unset;cursor:pointer;display:flex;gap:9px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13.5px;line-height:1.45;width:calc(100% - 22px)}.pnlv.on{outline:2px solid #0b7a75;background:#f0faf8}.pnlv .n{flex:none;width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:#fff}.n0{background:#3a9d6e}.n1{background:#8cb33b}.n2{background:#d99a1e}.n3{background:#e06a2a}.n4{background:#c93a3a}
+.pnfaces{display:flex;gap:6px;margin:4px 0 8px}.pnfaces div{flex:1;text-align:center;font-size:11.5px;color:var(--mute);border:1px solid var(--line);border-radius:10px;padding:4px 2px}
+.pnres{background:var(--soft);border-radius:12px;padding:10px 12px;font-size:14px;margin-top:4px}.pnres.hi{background:#fde3e2}.pnres.hi>b{color:#b42318}.pnres:not(.hi)>b{color:#0f766e}
+.pnbar{position:relative;height:8px;border-radius:99px;background:#f0b3b3;margin:7px 0 4px}.pnbar i{position:absolute;left:0;top:0;bottom:0;background:#3a9d6e;border-radius:99px 0 0 99px}.pnbar em{position:absolute;top:-4px;width:4px;height:16px;background:#14201f;border-radius:2px;margin-left:-2px}
+.pnsum{background:var(--soft);border-radius:10px;padding:8px 10px;font-size:13px;margin:6px 0}
 .rsw{display:flex;gap:10px;border-radius:12px;padding:9px 12px;margin-bottom:7px;font-size:14px;line-height:1.5;background:#fff1dc}.rsw b{color:#8a5200}.rsw.r{background:#fde3e2}.rsw.r b{color:#b42318}.rsw>span{font-size:18px}
 #dckM{display:none;position:fixed;right:12px;top:12px;z-index:8500;width:min(380px,calc(100vw - 24px));background:#fff;border:2px solid #7c3aed;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px}#dckM.open{display:block}#dckM .whog{margin:6px 0}
 .dck{background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0}
@@ -1128,7 +1139,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 02:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 02:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2014,31 +2025,44 @@ function feNpoOff(){const F=S.fd,p=F&&find("care",F.id);if(!p||!p.npo)return;con
 /* 📈 바이탈 추이 그래프: 처치 기록의 측정값(HR·RR·T·BP·BG) → 그림(PNG) · 이미지 복사해서 인투벳 창에 Ctrl+V 또는 저장 */
 const VGC={hr:"#e5484d",rr:"#3538cd",t:"#c2410c",bp:"#7c3aed",bg:"#0f766e"},VGR={dog:{hr:[60,160],rr:[10,40],t:[37.5,39.3],bp:[90,160],bg:[75,128]},cat:{hr:[120,220],rr:[20,40],t:[37.8,39.4],bp:[100,160],bg:[71,148]}};
 function vgSer(p){const S2={};(p.tasks||[]).forEach(t=>(t&&t.h||[]).forEach(h=>{if(!h||!h.v||h.skip)return;VKEYS.forEach(k=>{const x=parseFloat(h.v[k]);if(h.v[k]!=null&&!isNaN(x))(S2[k]=S2[k]||[]).push({t:h.t,v:x})})}));
- Object.keys(S2).forEach(k=>{const m=new Map();S2[k].sort((a,b)=>a.t-b.t).forEach(x=>m.set(x.t+"|"+k,x));S2[k]=[...m.values()]});return S2}
+ Object.keys(S2).forEach(k=>{const m=new Map();S2[k].sort((a,b)=>a.t-b.t).forEach(x=>m.set(x.t+"|"+k,x));S2[k]=[...m.values()]});
+ /* 😣 통증: 척도가 달라도 "점수 ÷ 그 척도의 진통제 기준선"으로 맞춰 한 줄 (1 = 기준선) */
+ const pn=pnSeries(p);if(pn.length)S2.pain=pn.map(x=>({t:x.t,v:x.n,lab:x.lab,kind:x.kind}));return S2}
 const vgBtn=p=>Object.values(vgSer(p)).some(a=>a.length)?`<button class="hb" data-act="vgopen" data-id="${p.id}">📈 바이탈</button>`:"";
 function vgOpen(id){const p=find("care",id);if(!p)return;const S2=vgSer(p);S.vg={id,h:24,k:new Set(Object.keys(S2).filter(k=>S2[k].length))};
  let m=$("#vgM");if(!m){m=document.createElement("div");m.className="mask";m.id="vgM";m.innerHTML='<div class="sheet vgsh" id="vgS"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}vgDraw();m.classList.add("open")}
-function vgCanvas(p,S2,keys,t0,t1){const sp=p.species==="cat"?"cat":"dog",W=1100,PH=190,TOP=78,L=72,Rm=28,H=TOP+keys.length*PH+36,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),F="'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif";
+function vgCanvas(p,S2,keys,t0,t1){const sp=p.species==="cat"?"cat":"dog",W=1100,PH=190,TOP=78,L=72,Rm=28,PS=keys.includes("pain")?24:0,H=TOP+keys.length*PH+36+PS,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d"),F="'Malgun Gothic','Apple SD Gothic Neo',system-ui,sans-serif";
  g.fillStyle="#fff";g.fillRect(0,0,W,H);g.fillStyle="#101418";g.font=`700 24px ${F}`;g.fillText(`바이탈 추이 · ${p.name} (${pno(p)})`,L,36);
  g.font=`14px ${F}`;g.fillStyle="#5b6670";g.fillText(`${sp==="cat"?"고양이":"강아지"}${p.bw?" · "+p.bw+"kg":""}${p.dx?" · "+p.dx:""} · ${fmtDT(t0)} ~ ${fmtDT(t1)} · 회색 띠 = 참고 범위`,L,60);
  const X=t=>L+(t-t0)/(t1-t0)*(W-L-Rm),span=(t1-t0)/36e5,step=(span<=24?3:span<=48?6:span<=96?12:24)*36e5;
  keys.forEach((k,ix)=>{const y0=TOP+ix*PH+14,ph=PH-40,pts=S2[k].filter(x=>x.t>=t0&&x.t<=t1),R=VGR[sp][k],vs=pts.map(x=>x.v).concat(R||[]);let lo=Math.min(...vs),hi=Math.max(...vs);if(lo===hi){lo-=1;hi+=1}const pad=(hi-lo)*.12;lo-=pad;hi+=pad;const Y=v=>y0+ph-(v-lo)/(hi-lo)*ph;
   g.strokeStyle="#e3e7eb";g.lineWidth=1;g.strokeRect(L,y0,W-L-Rm,ph);if(R){g.fillStyle="rgba(140,150,160,.13)";const a=Y(R[1]),b=Y(R[0]);g.fillRect(L,a,W-L-Rm,b-a)}
-  g.fillStyle=VGC[k];g.font=`700 15px ${F}`;g.fillText(`${VK[k].s}`,8,y0+16);g.font=`11px ${F}`;g.fillStyle="#889";g.fillText(VK[k].u,8,y0+32);
-  g.fillStyle="#889";g.font=`11px ${F}`;[hi-pad,lo+pad].forEach(v=>g.fillText(k==="t"?v.toFixed(1):String(Math.round(v)),L-34,Y(v)+4));
+  g.fillStyle=VGC[k]||"#0b7a75";g.font=`700 15px ${F}`;g.fillText(k==="pain"?"통증":`${VK[k].s}`,8,y0+16);g.font=`11px ${F}`;g.fillStyle="#889";g.fillText(k==="pain"?"기준선=1":VK[k].u,8,y0+32);
+  g.fillStyle="#889";g.font=`11px ${F}`;if(k!=="pain")[hi-pad,lo+pad].forEach(v=>g.fillText(k==="t"?v.toFixed(1):String(Math.round(v)),L-34,Y(v)+4));
   for(let t=Math.ceil(t0/step)*step;t<=t1;t+=step){const x=X(t),d=new Date(t);g.strokeStyle="#f0f2f4";g.beginPath();g.moveTo(x,y0);g.lineTo(x,y0+ph);g.stroke();if(ix===keys.length-1||true){g.fillStyle="#889";g.fillText(d.getHours()===0?`${d.getMonth()+1}/${d.getDate()}`:`${d.getHours()}시`,x-10,y0+ph+14)}}
   if(!pts.length){g.fillStyle="#aab";g.font=`13px ${F}`;g.fillText("이 기간 측정 없음",L+12,y0+ph/2);return}
+  if(k==="pain"){const top=Math.max(2,...pts.map(x=>x.v))*1.1,PY=v=>y0+ph-v/top*ph;g.clearRect(L+1,y0+1,W-L-Rm-2,ph-2);g.fillStyle="#fff";g.fillRect(L+1,y0+1,W-L-Rm-2,ph-2);
+   g.fillStyle="rgba(229,72,77,.10)";g.fillRect(L,y0,W-L-Rm,PY(1)-y0);g.fillStyle="rgba(58,157,110,.10)";g.fillRect(L,PY(1),W-L-Rm,y0+ph-PY(1));
+   g.setLineDash([6,4]);g.strokeStyle="#c93a3a";g.lineWidth=1.4;g.beginPath();g.moveTo(L,PY(1));g.lineTo(W-Rm,PY(1));g.stroke();g.setLineDash([]);
+   g.fillStyle="#c93a3a";g.font=`700 12px ${F}`;g.fillText("진통제 기준선",W-Rm-86,PY(1)-6);g.fillStyle="#b42318";g.font=`11px ${F}`;g.fillText("아파함",W-Rm-44,y0+14);g.fillStyle="#1a7f5a";g.fillText("편안",W-Rm-34,y0+ph-6);
+   pnRx(p).filter(x=>x.t>=t0&&x.t<=t1).forEach(x=>{const cx=X(x.t);g.setLineDash([3,3]);g.strokeStyle="#7c3aed";g.lineWidth=1.3;g.beginPath();g.moveTo(cx,y0);g.lineTo(cx,y0+ph);g.stroke();g.setLineDash([]);g.fillStyle="#7c3aed";g.font=`700 11px ${F}`;g.fillText("💉"+x.n,cx+3,y0+12)});
+   g.strokeStyle="#0b7a75";g.lineWidth=2.2;g.beginPath();pts.forEach((x,i)=>{i?g.lineTo(X(x.t),PY(x.v)):g.moveTo(X(x.t),PY(x.v))});g.stroke();
+   pts.forEach(x=>{const hi=x.v>=1,cx=X(x.t),cy=PY(x.v),c=hi?"#e5484d":"#0b7a75";g.beginPath();g.arc(cx,cy,5,0,7);g.fillStyle=x.kind==="s"?"#fff":c;g.fill();g.strokeStyle=c;g.lineWidth=2;g.stroke();if(pts.length<=30){g.fillStyle=hi?"#b42318":"#0f5f5b";g.font=`700 12px ${F}`;g.fillText(x.lab,cx-14,cy-9)}});return}
   g.strokeStyle=VGC[k];g.lineWidth=2.2;g.beginPath();pts.forEach((x,i)=>{i?g.lineTo(X(x.t),Y(x.v)):g.moveTo(X(x.t),Y(x.v))});g.stroke();
   const lab=pts.length<=36;pts.forEach(x=>{const bad=R&&(x.v<R[0]||x.v>R[1]),cx=X(x.t),cy=Y(x.v);g.beginPath();g.arc(cx,cy,bad?5:4,0,7);g.fillStyle=bad?"#e5484d":VGC[k];g.fill();g.strokeStyle="#fff";g.lineWidth=1.5;g.stroke();
    if(lab){g.fillStyle=bad?"#b42318":"#344054";g.font=`${bad?"700 ":""}12px ${F}`;g.fillText(k==="t"?x.v.toFixed(1):String(x.v),cx-10,cy-9)}})});
+ if(PS){g.fillStyle="#0f5f5b";g.font=`700 14px ${F}`;g.fillText("😣 "+pnSum(p,t0,t1),L,H-34)}
  g.fillStyle="#aab";g.font=`11px ${F}`;g.fillText(`송파바로동물병원 케어 노트 · ${fmtDT(Date.now())} 만듦`,L,H-12);return c}
+/* 통증 한 줄 요약: 처음 → 가장 높았을 때 → 지금 · 기준선 위/아래 */
+function pnSum(p,t0,t1){const A=pnSeries(p).filter(x=>x.t>=t0&&x.t<=t1);if(!A.length)return "이 기간 통증 기록 없음";const f=A[0],l=A[A.length-1],mx=A.reduce((a,b)=>b.n>a.n?b:a,f),rx=pnRx(p).filter(x=>x.t>=t0&&x.t<=t1).length;
+ const lb=x=>x.lab.replace(/^G /,"Glasgow ");return `통증 ${lb(f)}(${fmtDT(f.t)})${mx!==f&&mx!==l?` → 가장 높음 ${lb(mx)}(${hhmm(mx.t)})`:""} → 지금 ${lb(l)}(${fmtDT(l.t)}) · ${l.n>=1?"기준선 위, 진통제 검토":"기준선 아래, 편안"}${rx?` · 이 기간 진통제 ${rx}회`:""}`}
 function vgRange(p){const V=S.vg,t1=Date.now(),a=tsOf(p.id)||0;return [V.h?Math.max(t1-V.h*36e5,0):(a||t1-72*36e5),t1]}
-function vgDraw(){const V=S.vg,el=$("#vgS"),p=V&&find("care",V.id);if(!el||!p)return;const S2=vgSer(p),all=Object.keys(S2).filter(k=>S2[k].length),keys=VKEYS.filter(k=>V.k.has(k)&&all.includes(k)),[t0,t1]=vgRange(p);
+function vgDraw(){const V=S.vg,el=$("#vgS"),p=V&&find("care",V.id);if(!el||!p)return;const S2=vgSer(p),all=Object.keys(S2).filter(k=>S2[k].length),keys=[...VKEYS,"pain"].filter(k=>V.k.has(k)&&all.includes(k)),[t0,t1]=vgRange(p);
  const c=keys.length?vgCanvas(p,S2,keys,t0,t1):null;V.c=c;
  el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center"><h3 style="margin:0">📈 ${esc(p.name)} 바이탈 그래프</h3><button class="ib" data-act="vgclose" aria-label="닫기">✕</button></div>
   <div class="chips">${[[24,"24시간"],[48,"48시간"],[72,"72시간"],[0,"입원 전체"]].map(([h,l])=>`<button type="button" class="chip${V.h===h?" sel":""}" data-act="vgh" data-v="${h}">${l}</button>`).join("")}</div>
-  <div class="chips">${all.map(k=>`<button type="button" class="chip${V.k.has(k)?" sel":""}" data-act="vgk" data-v="${k}">${VK[k].s} ${S2[k].length}회</button>`).join("")}</div>
-  ${c?`<img class="vgimg" src="${c.toDataURL("image/png")}" alt="바이탈 그래프">`:'<div class="meta">항목을 하나 이상 골라 주세요</div>'}
+  <div class="chips">${all.map(k=>`<button type="button" class="chip${V.k.has(k)?" sel":""}" data-act="vgk" data-v="${k}">${k==="pain"?"😣 통증":VK[k].s} ${S2[k].length}회</button>`).join("")}</div>
+  ${c?`<img class="vgimg" src="${c.toDataURL("image/png")}" alt="바이탈 그래프">`:'<div class="meta">항목을 하나 이상 골라 주세요</div>'}${keys.includes("pain")?`<div class="pnsum">😣 ${esc(pnSum(p,t0,t1))}</div>`:""}
   <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="vgcopy">📋 이미지 복사 (인투벳에 Ctrl+V)</button><button class="btn gh" style="flex:1" data-act="vgsave">⬇ PNG 저장</button></div>`}
 function vgName(p){return `${String(p.name||"환축").replace(/[^\w가-힣 .-]/g,"")}_${String(pno(p)).replace(/\D/g,"")}_바이탈_${todayStr().replace(/-/g,"")}.png`}
 async function vgCopy(){const V=S.vg,c=V&&V.c;if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("📋 그래프를 복사했어요 · 인투벳 창에서 Ctrl+V");ivAfter()}catch(e){toast("이 기기에서는 이미지 복사가 안 돼요 · PNG 저장 후 올려 주세요")}}
@@ -2624,6 +2648,63 @@ function tDone(p,tid,o){try{tapLog(o&&o.v?"바이탈 입력":"처치 완료")}ca
  if(t.every===12){let d=bidAfter(t.due);while(d<now-GRACE)d=bidAfter(d);t.due=d}else if(t.every){let d=t.due+t.every*3600000;while(d<now-GRACE)d+=t.every*3600000;t.due=d}else t.off=true;
  if(!o.skip&&HIGH_RX.test(t.name||"")){(S.dckQ=S.dckQ||[]).push({pid:p.id,tid:t.id,lid,by,nm:txShort(t.name)});clearTimeout(S.dckT);S.dckT=setTimeout(dckRun,700)}
  if(o.quiet)return;save("care");render();toast(`${p.name} · ${txShort(t.name)} 완료${t.every?" · 다음 "+hhmm(t.due):""}`)}
+/* ---- 😣 통증 평가: 간단 0~4(기본) · Glasgow 단축형 CMPS-SF(개, 24점 · 걸음 빼면 20점) · Feline Grimace Scale(고양이, 10점)
+   설명은 처음엔 펼침(💡 "다시 안 보기"로 접음) · 항목마다 무엇을 어떻게 보는지 한 줄 · 보기마다 점수 · 기준선 넘으면 "진통제 추가 검토" + 30분 뒤 재평가 걸기
+   기준선: 간단 2 · Glasgow 6/24(5/20) · Grimace 4/10 (Reid 2007 · Evangelista 2019) — 병원 기준은 원장님 확인 */
+const PN_TH={s:2,g24:6,g20:5,f:4};
+const PN_G=[{k:"voc",s:"A",n:"소리",h:"우리 안에서 내는 소리. 짖는 게 아니라 아파서 내는 소리인지 보세요.",o:[["조용함",0],["낑낑 · 울음",1],["신음",2],["비명",3]]},
+ {k:"wnd",s:"A",n:"상처를 대하는 모습",h:"상처·아픈 곳에 관심을 얼마나 두는지 지켜보세요.",o:[["신경 안 씀",0],["쳐다봄",1],["핥음",2],["문지름",3],["물어뜯음",4]]},
+ {k:"mob",s:"B",n:"걸을 때",h:"리드줄을 걸고 우리 밖으로 몇 걸음. 못 걸으면(골절·수술 직후) '못 걸음'을 고르세요 → 20점 만점.",o:[["정상",0],["절뚝임",1],["느리거나 꺼림",2],["뻣뻣함",3],["움직이려 하지 않음",4],["못 걸음 (건너뛰기)",null]]},
+ {k:"tch",s:"C",n:"상처 주변을 눌렀을 때",h:"상처에서 5cm쯤 떨어진 곳을 손가락으로 살짝. 세게 누르지 마세요. 상처가 없으면 아파 보이는 곳 주변.",o:[["반응 없음",0],["돌아봄",1],["움찔",2],["으르렁 · 방어",3],["물려 함",4],["비명",5]]},
+ {k:"dem",s:"D",n:"전체 기분",h:"다 보고 난 뒤 전체 인상.",o:[["밝고 만족 · 활발",0],["조용함",1],["무관심 · 반응 없음",2],["불안 · 겁먹음",3],["우울 · 반응 없음",4]]},
+ {k:"pos",s:"D",n:"자세 · 편안함",h:"누워 있거나 서 있는 모양.",o:[["편안함",0],["불안정",1],["안절부절",2],["웅크림 · 긴장",3],["굳어 있음",4]]}];
+const PN_F=[{k:"ear",n:"👂 귀 위치",h:"정상은 앞을 보고 섬 → 아프면 옆으로 벌어지고 납작해져요",o:["앞으로 섬","조금 벌어짐","납작 · 옆으로"]},
+ {k:"eye",n:"👁 눈 찡그림",h:"눈이 동그랗게 열려 있는지, 가늘게 감는지",o:["동그랗게 열림","반쯤 감김","가늘게 찡그림"]},
+ {k:"muz",n:"👃 주둥이 긴장",h:"입 주변이 둥글고 편한지, 당겨져 타원형인지",o:["둥글고 편안","약간 긴장","당겨져 타원형"]},
+ {k:"whk",n:"〰 수염",h:"느슨하게 휘어 있는지, 곧게 앞으로 뻗는지",o:["느슨 · 휘어 있음","약간 곧음","곧게 앞으로"]},
+ {k:"hed",n:"🙇 머리 위치",h:"어깨선보다 위인지, 아래로 처지는지",o:["어깨선 위","어깨선 높이","어깨선 아래 · 기울어짐"]}];
+const PN_S=[["0 편안","자거나 편히 누워 있음, 만져도 괜찮음"],["1 살짝 불편","자세를 자주 바꿈, 상처 쪽을 가끔 봄"],["2 불편","웅크림, 상처를 핥음, 만지면 피함 → 자세한 척도 권함"],["3 뚜렷한 통증","낑낑·신음, 움직이기 싫어함, 만지면 으르렁"],["4 심한 통증","비명, 몸이 굳어 있음, 주변에 반응 없음"]];
+const PN_FACE=['<svg width="66" height="50" viewBox="0 0 70 52"><path d="M14 22 L18 4 L28 16 M56 22 L52 4 L42 16" stroke="#333" stroke-width="2" fill="none"/><ellipse cx="35" cy="30" rx="22" ry="18" fill="none" stroke="#333" stroke-width="2"/><circle cx="27" cy="27" r="3.5" fill="#333"/><circle cx="43" cy="27" r="3.5" fill="#333"/><path d="M33 35 l2 2 l2 -2" stroke="#333" fill="none" stroke-width="1.6"/><path d="M22 37 h-14 M22 40 h-13 M48 37 h14 M48 40 h13" stroke="#333" stroke-width="1.2"/></svg>',
+ '<svg width="66" height="50" viewBox="0 0 70 52"><path d="M14 24 L10 8 L26 17 M56 24 L60 8 L44 17" stroke="#333" stroke-width="2" fill="none"/><ellipse cx="35" cy="30" rx="22" ry="18" fill="none" stroke="#333" stroke-width="2"/><path d="M23 27 q4 -3 8 0 M39 27 q4 -3 8 0" stroke="#333" stroke-width="2.4" fill="none"/><path d="M33 36 l2 2 l2 -2" stroke="#333" fill="none" stroke-width="1.6"/><path d="M22 37 l-13 3 M22 40 l-12 5 M48 37 l13 3 M48 40 l12 5" stroke="#333" stroke-width="1.2"/></svg>',
+ '<svg width="66" height="50" viewBox="0 0 70 52"><path d="M14 26 L2 18 L22 18 M56 26 L68 18 L48 18" stroke="#c93a3a" stroke-width="2" fill="none"/><ellipse cx="35" cy="30" rx="22" ry="18" fill="none" stroke="#c93a3a" stroke-width="2"/><path d="M23 28 h8 M39 28 h8" stroke="#c93a3a" stroke-width="2.6"/><path d="M31 35 q4 4 8 0" stroke="#c93a3a" fill="none" stroke-width="2"/><path d="M22 37 l-12 -2 M22 40 l-12 0 M48 37 l12 -2 M48 40 l12 0" stroke="#c93a3a" stroke-width="1.2"/></svg>'];
+/* 기록 글 → 점수: "Glasgow 7/24" · "Grimace 5/10" · "2 불편"(간단) · "2"(예전 처치 칸) */
+function pnParse(v){v=String(v||"");let m=v.match(/Glasgow\s*(\d+)\s*\/\s*(20|24)/i);if(m){const sc=+m[1],mx=+m[2],th=mx===24?PN_TH.g24:PN_TH.g20;return {sc,mx,th,n:sc/th,lab:`G ${sc}/${mx}`,kind:"g"}}
+ m=v.match(/Grimace\s*([\d.]+)\s*\/\s*10/i);if(m){const sc=+m[1];return {sc,mx:10,th:PN_TH.f,n:sc/PN_TH.f,lab:`FGS ${sc}/10`,kind:"f"}}
+ m=v.match(/^\s*([0-4])(\s|$)/);if(m){const sc=+m[1];return {sc,mx:4,th:PN_TH.s,n:sc/PN_TH.s,lab:`간단 ${sc}`,kind:"s"}}return null}
+function pnSeries(p){const A=[];(p.tasks||[]).forEach(t=>(t&&t.h||[]).forEach(h=>{if(!h||h.skip||!h.c)return;Object.entries(h.c).forEach(([k,v])=>{if(/통증/.test(k)){const r=pnParse(v);if(r)A.push({t:h.t,...r})}})}));
+ (p.logs||[]).forEach(l=>{const tx=String(l.text||"");if(/^✓/.test(tx))return;const m=tx.match(/통증 · ([^/]+?)(?:\s\/|$)/);if(!m)return;const r=pnParse(m[1]),t=l.at||(l.d&&l.time?new Date(`${l.d}T${l.time}:00`).getTime():0);if(r&&t)A.push({t,...r})});
+ const M=new Map();A.sort((a,b)=>a.t-b.t).forEach(x=>M.set(x.t,x));return [...M.values()]}
+/* 진통제 투여 시각 (오피오이드·NSAID·진통 보조) → 그래프 💉 세로선 */
+const PN_RX=/트라마돌|부토르|부프레|메타돈|펜타닐|모르핀|하이드로모르폰|멜록시|로베나|카프로|피로콕시|케토프|가바펜|리도카인|케타민/;
+function pnRx(p){const A=[];(p.tasks||[]).forEach(t=>{if(!t||!PN_RX.test(t.name||""))return;const nm=noRt(txShort(t.name)).split(/\s/)[0];(t.h||[]).forEach(h=>{if(h&&!h.skip)A.push({t:h.t,n:nm})})});return A.sort((a,b)=>a.t-b.t)}
+function pnOpen(o){const p=find("care",o.pid);if(!p)return;const cat=p.species==="cat",last=qls("pnMode");S.pn={...o,m:o.m||(last==="s"?"s":cat?"f":"g"),a:{}};
+ let m=$("#pnM");if(!m){m=document.createElement("div");m.className="mask";m.id="pnM";m.innerHTML='<div class="sheet" id="pnS" style="max-width:460px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
+ pnRender();m.classList.add("open")}
+function pnScore(){const P=S.pn,a=P.a;if(P.m==="s")return a.s!=null?{sc:a.s,mx:4,th:PN_TH.s,done:true,txt:PN_S[a.s][0]}:{done:false};
+ if(P.m==="g"){const need=PN_G.filter(q=>!(q.k==="mob"&&a.mob===null)),done=PN_G.every(q=>a[q.k]!==undefined),sc=need.reduce((s,q)=>s+(a[q.k]||0),0),mx=a.mob===null?20:24,th=mx===24?PN_TH.g24:PN_TH.g20;return {sc,mx,th,done,txt:`Glasgow ${sc}/${mx}`,left:PN_G.filter(q=>a[q.k]===undefined).length}}
+ const sk=PN_F.filter(q=>a[q.k]===null).length,got=PN_F.filter(q=>a[q.k]!=null),raw=got.reduce((s,q)=>s+a[q.k],0),done=PN_F.every(q=>a[q.k]!==undefined)&&got.length>=3,sc=got.length?Math.round(raw/(got.length*2)*100)/10:0;
+ return {sc,mx:10,th:PN_TH.f,done,txt:`Grimace ${sc}/10`,left:PN_F.filter(q=>a[q.k]===undefined).length,sk}}
+function pnRender(){const P=S.pn,p=P&&find("care",P.pid);if(!p)return;const cat=p.species==="cat",gd=qls("pnGuide")!=="1",a=P.a,r=pnScore();
+ const tab=(k,l)=>`<button type="button" class="${P.m===k?"on":""}" data-act="pnmode" data-v="${k}">${l}</button>`;
+ const guide={s:`<b>💡 어떤 걸 쓰나요?</b><br><b>간단 0~4</b>: 처치 돌 때 빨리 보는 용도 (기본)<br><b>Glasgow</b>: 수술 뒤·통증 의심되는 개를 자세히, 진통제를 더 줄지 정할 때<br><b>Grimace</b>: 고양이 얼굴만 30초 · 고양이는 이게 더 정확해요<br><span class="meta">간단 점수가 2 이상이면 자세한 척도로 한 번 더 보세요.</span>`,
+  g:`<b>💡 이렇게 평가해요 (2~3분)</b><ol><li><i class="pst">A</i>우리 밖에서 조용히 지켜보기</li><li><i class="pst">B</i>리드줄 걸고 걸려 보기 <span class="meta">(못 걸으면 건너뛰기 → 20점 만점)</span></li><li><i class="pst">C</i>상처 주변 5cm를 손가락으로 살짝 눌러 보기</li><li><i class="pst">D</i>전체 기분·자세 고르기</li></ol><span class="meta">진정제를 맞은 직후엔 점수가 낮게 나올 수 있어요. 6점 이상(20점 만점이면 5점)이면 진통제 추가를 검토해요.</span>`,
+  f:`<b>💡 이렇게 평가해요 (30초)</b><br>만지거나 깨우지 말고 <b>얼굴만 30초</b> 보세요. 자고 있거나 밥 먹는 중이면 나중에.<br>부위마다 <b>0 정상 · 1 조금 · 2 뚜렷</b>으로 골라요. 안 보이는 부위는 '안 보임'(점수는 나머지로 환산). 4점 이상이면 진통제 추가를 검토해요.`}[P.m];
+ let body="";
+ if(P.m==="s")body=PN_S.map(([l,d],i)=>`<button type="button" class="pnlv${a.s===i?" on":""}" data-act="pnpick" data-k="s" data-v="${i}"><b class="n n${i}">${i}</b><span><b>${esc(l.slice(2))}</b> · ${esc(d)}</span></button>`).join("");
+ else if(P.m==="g")body=PN_G.map(q=>`<div class="pnq${a[q.k]!==undefined?" ok":""}"><div class="pnqt"><span><i class="pst">${q.s}</i>${esc(q.n)}</span></div><div class="pnqi">${esc(q.h)}</div><div class="pnos">${q.o.map(([l,v])=>`<button type="button" class="pno${a[q.k]===v?" on":""}" data-act="pnpick" data-k="${q.k}" data-v="${v===null?"x":v}">${esc(l)}${v!=null?`<small>${v}</small>`:""}</button>`).join("")}</div></div>`).join("");
+ else body=`<div class="pnfaces">${PN_FACE.map((f,i)=>`<div>${f}<br>${["0 편안","1 조금","2 뚜렷"][i]}</div>`).join("")}</div>`+PN_F.map(q=>`<div class="pnq${a[q.k]!==undefined?" ok":""}"><div class="pnqt"><span>${esc(q.n)}</span></div><div class="pnqi">${esc(q.h)}</div><div class="pnos g3">${q.o.map((l,v)=>`<button type="button" class="pno${a[q.k]===v?" on":""}" data-act="pnpick" data-k="${q.k}" data-v="${v}">${v} ${esc(l)}</button>`).join("")}<button type="button" class="pno sk${a[q.k]===null?" on":""}" data-act="pnpick" data-k="${q.k}" data-v="x">안 보임</button></div></div>`).join("");
+ const hi=r.done&&r.sc>=r.th,pct=r.done?Math.min(100,r.sc/r.mx*100):0;
+ const res=r.done?`<div class="pnres${hi?" hi":""}"><b>${esc(r.txt)}${P.m==="s"?"":` · ${hi?"진통제 추가를 검토해요":"괜찮은 구간이에요"}`}${P.m==="s"&&hi?" · 자세한 척도로 한 번 더 보세요":""}</b><div class="pnbar"><i style="width:${r.th/r.mx*100}%"></i><em style="left:${pct}%"></em></div><div class="meta">${P.m==="s"?"0~1 편안 · 2 이상 진통제 검토":P.m==="g"?`0~${r.th-1} 괜찮음 · ${r.th} 이상 진통제 검토 (${r.mx}점 만점)`:"0~3 괜찮음 · 4 이상 진통제 검토"} · 진통제를 준 뒤 30~60분에 다시 재면 효과를 볼 수 있어요</div></div>`:`<div class="pnres"><span class="meta">${P.m==="s"?"단계를 하나 골라 주세요":`아직 ${r.left}개 남았어요`}</span></div>`;
+ $("#pnS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:18px">😣 통증 평가 · ${esc(p.name)} ${cat?"🐱":"🐶"}</b><button class="ib" data-act="pnclose" aria-label="닫기">✕</button></div>
+ <div class="pnseg">${tab("s","간단 0~4")}${tab("g","Glasgow (개)")}${tab("f","Grimace (냥)")}</div>
+ ${(P.m==="g"&&cat)||(P.m==="f"&&!cat)?`<div class="rsw" style="margin-bottom:6px"><span>⚠</span><div>${P.m==="g"?"Glasgow 단축형은 개용이에요 · 고양이는 Grimace를 권해요":"Grimace는 고양이용이에요 · 개는 Glasgow를 권해요"}</div></div>`:""}
+ <div class="pnguide${gd?"":" fold"}">${gd?guide+`<button type="button" class="pngh" data-act="pnguide">다시 안 보기</button>`:`<button type="button" class="pngh" data-act="pnguide">💡 평가 방법 보기</button>`}</div>
+ ${body}${res}
+ <div class="row" style="gap:6px;margin-top:8px"><button class="btn gh" style="flex:1;height:46px" data-act="pnsave" data-v="0"${r.done?"":" disabled"}>기록</button><button class="btn" style="flex:2;height:46px" data-act="pnsave" data-v="30"${r.done?"":" disabled"}>기록 + 30분 뒤 재평가</button></div>
+ <div class="meta" style="margin-top:6px">기준: Glasgow CMPS-SF (Reid 2007) · Feline Grimace Scale (Evangelista 2019) · 병원 기준이 우선</div>`}
+function pnSave(re){const P=S.pn,p=P&&find("care",P.pid),r=pnScore();if(!p||!r.done)return;const txt=r.txt;qls("pnMode",P.m);$("#pnM").classList.remove("open");
+ if(P.tid)tDone(p,P.tid,{c:{"통증 점수":txt}});else{getDraft(p.id).f.pain=txt;render()}
+ if(re){tAddOne(p,"통증 평가 (재평가)",0,Date.now()+30*60000);save("care");render();toast(`${p.name} · ${txt} 기록 · 30분 뒤 재평가 걸었어요`)}else if(!P.tid)toast(`${txt} · '추가'를 누르면 기록돼요`)}
 /* ---- 👥 위험도 높은 약(인슐린·칼륨·오피오이드·헤파린) 완료 → "두 번째 확인자" 이름 한 번 (나중에 가능 · 기록 이름은 그대로) ---- */
 const HIGH_RX=/인슐린|insulin|염화칼륨|KCl|칼륨 보충|포타슘|펜타닐|모르핀|메타돈|하이드로모르폰|부토르파놀|부프레노르핀|헤파린/i;
 function dckRun(){const L=S.dckQ||[];if(!L.length)return;const x=L[0];const p=find("care",x.pid);if(!p){L.shift();return dckRun()}
@@ -2669,7 +2750,7 @@ const chCfg=()=>{const v=ST.choices&&ST.choices.v;if(!(v&&Array.isArray(v.list))
 function chFor(t){const n=t.name||"";return chCfg().find(e=>{try{return new RegExp(e.m).test(n)}catch(x){return false}})}
 const chTxt=c=>Object.entries(c).filter(([k,v])=>v).map(([k,v])=>`${k} ${v}`).join(", ");
 const chShort=c=>Object.values(c).filter(Boolean).join("/");
-function chOpen(p,t){const e=chFor(t);if(!e)return false;S.ch={pid:p.id,tid:t.id,e,c:{},memo:"",edit:false};let m=$("#chm");if(!m){m=document.createElement("div");m.className="mask";m.id="chm";m.innerHTML='<div class="sheet" id="chS" style="max-width:440px"></div>';m.addEventListener("click",x=>{if(x.target===m)chClose()});document.body.appendChild(m)}
+function chOpen(p,t){const e=chFor(t);if(!e)return false;if(/통증/.test(t.name||"")&&e.m==="통증"){pnOpen({pid:p.id,tid:t.id});return true}S.ch={pid:p.id,tid:t.id,e,c:{},memo:"",edit:false};let m=$("#chm");if(!m){m=document.createElement("div");m.className="mask";m.id="chm";m.innerHTML='<div class="sheet" id="chS" style="max-width:440px"></div>';m.addEventListener("click",x=>{if(x.target===m)chClose()});document.body.appendChild(m)}
  chRender();m.classList.add("open");return true}
 function chClose(){const m=$("#chm");if(m)m.classList.remove("open");S.ch=null}
 function chRender(){const C=S.ch,p=find("care",C.pid),t=p&&(p.tasks||[]).find(x=>x.id===C.tid);if(!t)return chClose();const e=C.e;
@@ -4208,7 +4289,7 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  <div class="g2">${vf("rr","호흡수 RR","회/분","24")}${vf("bp","수축기혈압 BP","mmHg","120")}</div>
  ${f.bp||f.cuff||p.cuff?cuffRow(id,f):""}`,
  ob=`<div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div>
- <div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>`,
+ <div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("pain","통증 평가",CARE_CHIPS["통증"])}</div>`,
  st=`<div class="g2">${sf("ment","의식",CARE_CHIPS["의식"])}${sf("dehyd","탈수",CARE_CHIPS["탈수"])}</div><div class="g2">${sf("mm","점막",CARE_CHIPS["점막"])}${sf("crt","CRT",CARE_CHIPS["CRT"])}</div>`,
  vm=`<div class="f"><label>✏ 특이사항</label><input class="in" type="text" data-dr="vomit" data-id="${id}" value="${esc(f.vomit||"")}" placeholder="예: 구토 1회 노란 거품, 보호자 면회, 산책 거부"></div>`,
  sec=t=>`<div class="csec">${t}</div>`;
@@ -4217,7 +4298,7 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
   lv=(p.logs||[]).find(l=>/(BT|HR|RR|BP) ·/.test(l.text||"")),fv=f.bt||f.hr||f.rr||f.bp,fo=f.urine||f.stool||f.appetite||f.pain||f.dehyd||f.ment||f.mm||f.crt;
  return taskStrip(p)+dx+vm+vaCard(p)+(lv?`<button type="button" class="lastv" data-act="tkmon" data-id="${id}"><span>최근 바이탈 ${esc(lv.time||"")}<i>처치표 ›</i></span><b>${esc(String(lv.text).split(" / ").filter(x=>/^(BT|HR|RR|BP) ·/.test(x)).join(" · "))}</b></button>`:"")+
  `<details class="cfold"${!hasV||fv?" open":""}><summary>🌡 바이탈 직접 입력 <span class="meta">${hasV?"처치표에 걸려 있어요 · 필요할 때만":"처치표에 바이탈 처치 없음"}</span></summary>${vit}</details>
- <details class="cfold"${!hasO||fo?" open":""}><summary>🐾 ${H?"식욕·배변·배뇨":"관찰"} 직접 입력 <span class="meta">${hasO?"처치표에 걸려 있어요 · 특이할 때만":"처치표에 관찰 처치 없음"}</span></summary>${H?`<div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div><div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("pain","통증 (0~4)",CARE_CHIPS["통증"])}</div>`:ob}${st}</details>`+`
+ <details class="cfold"${!hasO||fo?" open":""}><summary>🐾 ${H?"식욕·배변·배뇨":"관찰"} 직접 입력 <span class="meta">${hasO?"처치표에 걸려 있어요 · 특이할 때만":"처치표에 관찰 처치 없음"}</span></summary>${H?`<div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div><div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("pain","통증 평가",CARE_CHIPS["통증"])}</div>`:ob}${st}</details>`+`
  <div class="draft-box"><div class="draft-top"><span>기록될 내용 미리보기 ('추가'를 누르면 한 줄로 등록)</span><button class="btn-xs" data-act="clearDraft" data-id="${id}">비우기</button></div>
  <div class="pre" id="dpv-${id}" style="padding:8px 10px;font-size:12px">${esc(drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.")}</div></div>
  <div class="row stk"><input class="in" id="note-${id}" data-draftmemo="${id}" value="${esc(dr.memo||"")}" placeholder="메모 입력 또는 음성"><button class="btn gh" data-act="voice" data-id="${id}">🎤</button><button class="btn" data-act="note" data-id="${id}">추가</button></div>
@@ -5662,6 +5743,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  cartdel:()=>{const p=find("care",id);if(!p)return;cartOf(p).splice(+d.i,1);S.cartEd=null;tkRender()},carted:()=>{S.cartEd=S.cartEd===+d.i?null:+d.i;tkRender()},cartev:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.every=+d.v;tkRender()},cartnow:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.at=0;tkRender()},cartclr:()=>{S.cartEd=null;const p=find("care",id);if(p){S.cart[p.id]=[];tkRender()}},cartgo:()=>{const p=find("care",id);if(p)cartGo(p)},
  rsback:()=>{const m=$("#rsM");if(m)m.classList.remove("open");S.cartOpen=true;tkRender()},
  rsok:()=>{const p=find("care",S.rsP),W=S.rsW||[],r=(($("#rsWhy")||{}).value||"").trim();if(!p)return;if(W.some(w=>w.lv>1)&&!r){toast("빨간 항목이 있어요 · 이유를 한 줄 써 주세요");const i=$("#rsWhy");if(i)i.focus();return}$("#rsM").classList.remove("open");cartGo(p,{W,r})},
+ pnmode:()=>{S.pn.m=d.v;S.pn.a={};pnRender()},pnpick:()=>{S.pn.a[d.k]=d.v==="x"?null:+d.v;pnRender()},pnguide:()=>{qls("pnGuide",qls("pnGuide")==="1"?"0":"1");pnRender()},pnclose:()=>$("#pnM").classList.remove("open"),pnsave:()=>pnSave(d.v==="30"),
  dckpick:()=>dckPick(d.v||($("#dckIn")||{}).value||""),dcklater:()=>dckPick(null),
  rxcfg:rxCfgOpen,rxcfgclose:()=>{const m=$("#rxM");if(m)m.classList.remove("open")},
  rxrowadd:()=>{const L=rxCollect();L.push({n:"새 약",d:1,c:0,f:"BID",r:"IV",i:0});$("#rxRows").innerHTML=L.map((x,k)=>rxRow(x,k,false)).join("")},
@@ -5828,7 +5910,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  pemt:()=>{const W=S.wp;if(!W||!W.multi)return;const v=d.v,i=W.sel.indexOf(v);if(i>=0)W.sel.splice(i,1);else{if(W.z!==undefined)W.sel=v===W.z?[]:W.sel.filter(x=>x!==W.z);W.sel.push(v)}$("#pml").innerHTML=peMl()},
  mopen:()=>mOpen(id,d.q,d.k),msave:mSave,mlater:()=>{$("#wpM").classList.remove("open");S.mx=null},mset:()=>{const o=S.mx;if(!o)return;o[d.g]=o[d.g]===d.v&&d.g!=="un"?"":d.v;document.querySelectorAll(`#wpS [data-act=mset][data-g="${d.g}"]`).forEach(b=>b.classList.toggle("on",o[d.g]===b.dataset.v))},
  stopen:()=>stOpen(id,d.v),stsel:()=>stSel(d.v),pesel:()=>{if(S.wp&&S.wp.pe)peApply(d.v)},pecx:()=>{$("#wpM").classList.remove("open");S.wp=null},
- pemok:()=>{const W=S.wp;if(W&&W.multi)peApply(W.sel.join(", "))},lpopen:()=>lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),kpd:()=>kpKey("d",d.v),tkpd:()=>{if(TK.b.length<4){TK.b+=d.v;tkpShow()}},tkpbk:()=>{TK.b=TK.b.slice(0,-1);tkpShow()},tkpok:tkpOk,tkpx:tkpClose,tkpq:()=>tkpQ(d.v),tkpnat:()=>{const el=TK.el;tkpClose();if(el){el.dataset.nat="1";try{el.showPicker?el.showPicker():el.focus()}catch(e){el.focus()}setTimeout(()=>{delete el.dataset.nat},4000)}},kpbk:()=>kpKey("bk"),kpent:()=>kpKey("ent"),kpf:()=>kpKey("f",d.k),kpmode:()=>{qls("vtKp",kpOn()?"0":"1");if(S.vt)vitRender();else if(S.wp&&S.wp.num){const W=S.wp;peWh(W.id,W.q,W.k)}},whadj:()=>{const W=S.wp;if(!W||!W.num)return;const st=WHFINE[W.k]||PEW[W.k][2],dg=PEW[W.k][3],[a,b]=PEW[W.k];W.v=Math.min(b,Math.max(a,+(((+W.v||0)+(+d.v)*st).toFixed(dg))));const e=$("#wpVal");if(e)e.textContent=whFmt("pe_"+W.k,W.v)},
+ pemok:()=>{const W=S.wp;if(W&&W.multi)peApply(W.sel.join(", "))},lpopen:()=>d.k==="pain"?pnOpen({pid:id}):lpOpen(id,d.k),lpok:()=>lpApply(S.wp.v),wpok:()=>wpApply(S.wp.v),kpd:()=>kpKey("d",d.v),tkpd:()=>{if(TK.b.length<4){TK.b+=d.v;tkpShow()}},tkpbk:()=>{TK.b=TK.b.slice(0,-1);tkpShow()},tkpok:tkpOk,tkpx:tkpClose,tkpq:()=>tkpQ(d.v),tkpnat:()=>{const el=TK.el;tkpClose();if(el){el.dataset.nat="1";try{el.showPicker?el.showPicker():el.focus()}catch(e){el.focus()}setTimeout(()=>{delete el.dataset.nat},4000)}},kpbk:()=>kpKey("bk"),kpent:()=>kpKey("ent"),kpf:()=>kpKey("f",d.k),kpmode:()=>{qls("vtKp",kpOn()?"0":"1");if(S.vt)vitRender();else if(S.wp&&S.wp.num){const W=S.wp;peWh(W.id,W.q,W.k)}},whadj:()=>{const W=S.wp;if(!W||!W.num)return;const st=WHFINE[W.k]||PEW[W.k][2],dg=PEW[W.k][3],[a,b]=PEW[W.k];W.v=Math.min(b,Math.max(a,+(((+W.v||0)+(+d.v)*st).toFixed(dg))));const e=$("#wpVal");if(e)e.textContent=whFmt("pe_"+W.k,W.v)},
  pecuff:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};p.pe.cuff=p.pe.cuff===d.v?"":d.v;if(!p.pe.cuff)delete p.pe.cuff;document.querySelectorAll("#pecuffs .chip").forEach(b=>b.classList.toggle("sel",b.dataset.v===(p.pe.cuff||"")));save("checkup")},wpclr:()=>wpApply(""),wptap:()=>{const W=S.wp;$("#wpM").classList.remove("open");tapOpen(W.id,W.k)},
  drpick:()=>{const f=getDraft(id).f;f[d.k]=f[d.k]===d.v?"":d.v;document.querySelectorAll(`#drc-${d.k}-${id} button`).forEach(b=>b.classList.toggle("on",b.dataset.v===f[d.k]));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
  cuff:()=>{const f=getDraft(id).f;f.cuff=f.cuff===d.v?"":d.v;document.querySelectorAll(`#cuff-${id} .chip`).forEach(b=>b.classList.toggle("sel",b.dataset.v===f.cuff));const v=$("#dpv-"+id);if(v)v.textContent=drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다."},
