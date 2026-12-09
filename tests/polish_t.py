@@ -90,6 +90,14 @@ async def main():
         check('기록 지우기 버튼은 회색', await pg.evaluate("(()=>{const b=document.querySelector('.log-del');return !!b&&getComputedStyle(b).color!==getComputedStyle(document.documentElement).getPropertyValue('--bad')&&getComputedStyle(b).backgroundColor==='rgba(0, 0, 0, 0)'})()"))
         hb=await pg.evaluate("Math.round(document.querySelector('.hb').getBoundingClientRect().height)")
         check('손가락 기기: 카드 버튼 36px', hb>=36, hb)
+        # 폰 카드를 내려 본 채로 화면이 다시 그려져도(다른 기기 저장 등) "← 목록으로" 줄이 머리 바로 밑에 붙어 있음
+        await pg.set_viewport_size({'width':390,'height':520});await pg.wait_for_timeout(300)
+        for _ in range(4):
+            await pg.mouse.wheel(0,300);await pg.wait_for_timeout(600)
+        await pg.evaluate("render()");await pg.wait_for_timeout(400)
+        g=await pg.evaluate("(()=>{const h=document.querySelector('header').getBoundingClientRect(),b=document.querySelector('.backbar').getBoundingClientRect();return [document.body.classList.contains('hdmin'),Math.round(b.top-h.bottom),Math.round(scrollY)]})()")
+        check('폰 카드: 내려 본 채로 새로 그려도 "← 목록으로" 줄이 머리 밑에 붙음', g[0] and abs(g[1])<=2, g)
+        await pg.evaluate("scrollTo(0,0)");await pg.set_viewport_size({'width':390,'height':844});await pg.wait_for_timeout(500)
         # 마취 시작: 카드 체중
         await pg.evaluate("document.querySelector('[data-act=anopen][data-id=h1]').click()");await pg.wait_for_timeout(500)
         bt=await pg.evaluate("(document.querySelector('[data-an=bwcard]')||{}).innerText||''")
