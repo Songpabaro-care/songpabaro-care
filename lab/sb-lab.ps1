@@ -201,7 +201,7 @@ function Backfill {
 }
 
 # ---------- 건강검진 기록: rooms/방/ckq/번호_날짜 → checkup\번호\날짜.json (+ index.json · 추세.csv) ----------
-$CKCOLS = @('wt','bcs','mcs','crea','bun','sdma','phos','alt','ast','alp','ggt','tbil','alb','tp','glu','t4','saa','sg','bp','hr','rr','bt','vhs','vlas','dx','ddx','p')
+$CKCOLS = @('wt','bcs','mcs','crea','bun','sdma','phos','alt','ast','alp','ggt','tbil','alb','tp','glu','t4','saa','sg','bp','hr','rr','bt','vhs','vlas','e_laao','e_lvn','e_lvidd','e_fs','e_ea','e_tr','dx','ddx','p')
 function Ck-Dir([string]$no) { $d = Join-Path $CKD $no; New-Item -ItemType Directory -Force -Path $d | Out-Null; return $d }
 function Ck-Index([string]$no) {
   $f = Join-Path (Ck-Dir $no) 'index.json'; $h = @{}
