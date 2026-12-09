@@ -71,11 +71,26 @@ async def main():
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(600);await pg.evaluate("S.sel.checkup='c1';render()");await pg.wait_for_timeout(400)
         # 화면 안 채팅을 오른쪽 아래 크게 둔 상황 흉내
-        await pg.evaluate("(()=>{const el=$('#fchat');el.style.display='flex';el.classList.remove('min');el.style.left='1000px';el.style.top='250px';el.style.width='560px';el.style.height='520px'})()")
-        await pg.wait_for_timeout(1300)
-        r=await pg.evaluate("[document.body.classList.contains('fcov'),getComputedStyle(document.body).getPropertyValue('--fcPadR'),Math.round(document.querySelector('main.wrap').getBoundingClientRect().right)]");print(r)
-        check('content moves left of chat', r[0] and r[2]<=1000)
+        Q="(()=>{const q=document.querySelector('main.wrap').getBoundingClientRect();return [document.body.classList.contains('fcov'),Math.round(q.left),Math.round(q.right)]})()"
+        async def chat(l,w,t=250,h=520):
+            await pg.evaluate(f"(()=>{{const el=$('#fchat');el.style.display='flex';el.classList.remove('min');el.style.left='{l}px';el.style.top='{t}px';el.style.width='{w}px';el.style.height='{h}px'}})()");await pg.wait_for_timeout(1300)
+            return await pg.evaluate(Q)
+        # 1) PC 넓게 보기(검진 화면, 글씨 1.12배): 오른쪽 아래 큰 채팅 -> 본문 오른쪽 끝이 채팅 왼쪽(1000)에 딱 맞게
+        r=await chat(1000,560);print(r)
+        check('wide PC: content ends left of chat (zoom ok)', r[0] and 975<=r[2]<=1000)
         await pg.screenshot(path='/tmp/fcov.png')
+        # 2) 일반 화면(가운데 좁은 본문): 창이 본문을 안 가리면 그대로, 창 쪽으로 끌려가지 않음
+        await pg.evaluate("$('#fchat').classList.add('min')");await pg.wait_for_timeout(1300)
+        await pg.evaluate("document.body.classList.remove('pcmode','ckfull')");await pg.wait_for_timeout(300)
+        nat=await pg.evaluate(Q);print('natural',nat)
+        r=await chat(nat[2]+40,340);print(r)
+        check('normal: chat beside content -> no shift (not pulled toward chat)', not r[0] and r[1]==nat[1])
+        # 3) 오른쪽 창이 본문 끝을 조금 가리면 왼쪽으로 필요한 만큼만 (창 쪽으로 가지 않음)
+        r=await chat(nat[2]-100,340);print(r)
+        check('normal: right chat -> content moves left, away from chat', r[0] and r[1]<nat[1] and r[2]<=nat[2]-100 and r[2]>=nat[2]-125)
+        # 4) 왼쪽 창이 가리면 오른쪽으로 비킴
+        r=await chat(nat[1]-200,300);print(r)
+        check('normal: left chat -> content moves right, away from chat', r[0] and r[1]>=nat[1]+100 and r[1]<=nat[1]+125)
         await pg.evaluate("$('#fchat').classList.add('min')");await pg.wait_for_timeout(1300)
         check('collapsed chat -> no shift', not await pg.evaluate("document.body.classList.contains('fcov')"))
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
