@@ -1,0 +1,141 @@
+# ❤️ 건강검진 심장 초음파 탭 + 📷 Canon ECHO 보고서 사진 읽기: 자동 계산(LA/Ao·LVIDDN·FS·E/A·TR PG)·차트 O)·평가 제안 (가짜 Firebase)
+import json,re,asyncio,time,random,string,sys
+from playwright.async_api import async_playwright
+DB={};LOG=[];ARCH={'mode':'ok'};REQ=[];BADK=[]
+def get(path):
+    o=DB
+    for k in [x for x in path.split('/') if x]:
+        if not isinstance(o,dict) or k not in o: return None
+        o=o[k]
+    return o
+def setp(path,v,patch=False):
+    ks=[x for x in path.split('/') if x];o=DB
+    for k in ks[:-1]: o=o.setdefault(k,{})
+    if v is None: o.pop(ks[-1],None)
+    elif patch:
+        d=o.setdefault(ks[-1],{})
+        for kk,vv in v.items():
+            sub=[x for x in kk.split('/') if x];t=d
+            for s in sub[:-1]: t=t.setdefault(s,{})
+            if vv is None: t.pop(sub[-1],None)
+            else: t[sub[-1]]=vv
+    else: o[ks[-1]]=v
+async def handle(route):
+    r=route.request;u=r.url
+    if 'accounts:signUp' in u: return await route.fulfill(json={"localId":"UIDtest99ZZ","idToken":"T","refreshToken":"R","expiresIn":"3600"})
+    if 'securetoken' in u: return await route.fulfill(json={"user_id":"UIDtest99ZZ","id_token":"T","refresh_token":"R","expires_in":"3600"})
+    m=re.match(r'https://[^/]+firebasedatabase\.app(/.*?)\.json',u)
+    if not m: return await route.abort()
+    from urllib.parse import unquote
+    path=unquote(m.group(1));LOG.append(r.method+' '+path)
+    if path.startswith('/labx/') and ARCH['mode']=='deny':
+        return await route.fulfill(status=401,json={"error":"Permission denied"})
+    if r.method=='GET':
+        if r.headers.get('accept')=='text/event-stream':
+            return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":get(path)})+"\n\n")
+        return await route.fulfill(status=200,headers={"Content-Type":"application/json"},body=json.dumps(get(path)))
+    body=r.post_data
+    def badk(o):
+        if isinstance(o,dict):
+            return any((k!='.sv' and re.search(r'[.$#\[\]/]',k)) or badk(v) for k,v in o.items())
+        if isinstance(o,list): return any(badk(v) for v in o)
+        return False
+    if r.method in ('PUT','PATCH','POST') and body:
+        try: jb=json.loads(body)
+        except Exception: jb=None
+        if r.method=='PATCH' and isinstance(jb,dict): jb={k.replace('/','_'):v for k,v in jb.items()}
+        if badk(jb): BADK.append(path);return await route.fulfill(status=400,json={"error":"Invalid key"})
+    mm=re.match(r'/rooms/songpa-baro-care/labreq/(\w+)$',path)
+
+import os
+HERE=os.path.dirname(os.path.abspath(__file__))
+# 글자 인식(tesseract.js)은 원래 CDN에서 받음 · 인터넷이 막힌 곳에서는 TJ 폴더(npm i tesseract.js@5.1.1 @tesseract.js-data/eng)에서 대신 줌
+TJ=os.environ.get('TJ','/tmp/tj/node_modules/')
+async def tess_route(route):
+    u=route.request.url;fn=u.split('?')[0].split('/')[-1]
+    m={'tesseract.min.js':'tesseract.js/dist/tesseract.min.js','worker.min.js':'tesseract.js/dist/worker.min.js'}
+    pth=TJ+m[fn] if fn in m else TJ+'tesseract.js-core/'+fn if fn.startswith('tesseract-core') else TJ+'@tesseract.js-data/'+fn.split('.')[0]+'/4.0.0_best_int/'+fn if fn.endswith('.traineddata.gz') else None
+    if not pth or not os.path.exists(pth): return await route.continue_()
+    await route.fulfill(path=pth,headers={'Content-Type':'application/wasm' if pth.endswith('.wasm') else 'application/javascript','Access-Control-Allow-Origin':'*'})
+# 보고서 3장 정답 (사진에 보이는 값)
+TRUTH={"eAo":13.0,"eLA":20.8,"eLAAo":1.60,"eE":92.8,"eA":92.8,"eEA":1.00,"eDcT":0.102,"eMVA":7.33,"ePHT":0.030,
+ "eEDV":18.5,"eESV":4.2,"eSV":14.3,"eEF":77.3,"eFS":44.0,"eIVSd":5.7,"eLVIDd":23.2,"eLVPWd":5.9,"eIVSs":5.3,"eLVIDs":13.0,"eLVPWs":9.3,
+ "eLVMd":25,"eLVMs":16,"eMR":701.2,"eMRPG":196.7,"eTR":271.2,"eTRPG":29.5}
+
+async def main():
+    pe={"wt":"3.0","mur":"Grade IV/VI"}
+    DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
+      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"호피","chartNo":"8454","species":"dog","breed":"말티즈","sex":"M","neu":True,"birth":"2014-03-01","pe":pe,"soap":{"s":"","o":"","a":"","p":""}},
+        "c3":{"id":"c3","name":"보리","chartNo":"0012345","species":"dog","sex":"M","neu":True,"birth":"2014-03-01","pe":{"wt":"5"},"soap":{"s":"","o":"","a":"","p":""}},
+        "c2":{"id":"c2","name":"나비","chartNo":"0022222","species":"cat","sex":"F","neu":True,"birth":"2018-03-01","pe":{"wt":"4.2","eLA":"19","eAo":"9.5","eIVSd":"6.8","eLVPWd":"5.5"},"soap":{"s":"","o":"","a":"","p":""}}}}}})
+    ok=True
+    def check(n,c):
+        nonlocal ok
+        print(("PASS " if c else "FAIL ")+n);ok=ok and c
+    async with async_playwright() as p:
+        b=await p.chromium.launch(**({'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}));errs=[]
+        ctx=await b.new_context(viewport={'width':1280,'height':1000});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        await ctx.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
+        await ctx.route(re.compile(r'https://(cdn\.jsdelivr\.net|tessdata\.projectnaptha\.com)/.*(tesseract|traineddata).*'),tess_route)
+        await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
+        await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1500)
+        # 다른 환축(c3)을 고른 채로 사진을 넣어도 → 사진 속 동물번호 8454 확인 안내
+        await pg.evaluate("S.sel.checkup='c1';S.oCat='Echo';render()");await pg.wait_for_timeout(500)
+        check('echo tab + photo button', await pg.evaluate("!!document.querySelector('input[data-echo=c1]') && !!document.querySelector('[data-act=echodir]')"))
+        imgs=[os.path.join(HERE,'echo_img',x) for x in ('aortic_mitral.jpg','lv_teichholz.jpg','lvmass_vmax.jpg')]
+        await pg.set_input_files('input[data-echo=c1]',imgs)
+        for _ in range(120):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("!!find('checkup','c1').echoRd"): break
+        pe=await pg.evaluate("find('checkup','c1').pe");rd=await pg.evaluate("find('checkup','c1').echoRd")
+        wrong={k:(pe.get(k),v) for k,v in TRUTH.items() if pe.get(k) is None or abs(float(pe[k])-v)>1e-9}
+        print('read',rd,'wrong',wrong)
+        check('all 26 report values read exactly', not wrong)
+        check('no cross-check warnings', rd and rd['bad']==[])
+        check('chart number matched same patient (no warning)', rd and rd['note']=='')
+        o=await pg.evaluate("echoCalc(find('checkup','c1'))");print(o['L'])
+        check('LVIDDN from mm: 2.32/3^0.294', o['lvn']==round(2.32/3**0.294,2))
+        check('LA/Ao from report 1.6, FS 44', o['laao']==1.6 and o['fs']==44)
+        txt=await pg.evaluate("oText(find('checkup','c1'))");print(txt)
+        check('chart has report values with units', '[Echocardiography]' in txt and '- LA Diam: 20.8 mm' in txt and '- TR Vmax: 271.2 cm/s' in txt and 'LVIDDN' in txt)
+        sg=await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])");print(sg)
+        check('MMVD B2 suggested (LA/Ao 1.6 · LVIDDN 1.68 → not both) -> B1', 'MMVD ACVIM stage B1' in sg)
+        el=await pg.query_selector('.osub');await el.screenshot(path='/tmp/echo_read.png')
+        # 되돌리기
+        await pg.evaluate("document.querySelector('#toast button').click()");await pg.wait_for_timeout(300)
+        check('undo clears read values', await pg.evaluate("find('checkup','c1').pe.eLA===undefined && !find('checkup','c1').echoRd"))
+        # 다른 환축에 넣으면 안내
+        await pg.evaluate("S.sel.checkup='c3';render()");await pg.wait_for_timeout(400)
+        await pg.set_input_files('input[data-echo=c3]',imgs[:1])
+        for _ in range(60):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("!!find('checkup','c3').echoRd"): break
+        n=await pg.evaluate("find('checkup','c3').echoRd.note");print(n)
+        check('warns photo chart no is other patient', '호피' in n)
+        # 파싱: 소수점 빠짐·글자 틀림에도 자릿수로 맞춤, 계산 안 맞으면 ⚠
+        r=await pg.evaluate("echoParse(['Ao Dlam 130 mm','LA Diam 20,8 mm','LA/A0 1.70','LV MASSd 25','EDV 18.5 mL','ESV 4.2 mL','SV 14.3 mL'])");print(r)
+        check('digits fixed by report decimals', r['v']['eAo']==13.0 and r['v']['eLA']==20.8 and r['v']['eLVMd']==25)
+        check('mismatch flagged', set(r['bad'])=={'eLA','eAo','eLAAo'})
+        # 계산·제안 (직접 입력)
+        await pg.evaluate("(()=>{const p=find('checkup','c1');Object.assign(p.pe,{eLA:'24',eAo:'13',eLVIDd:'36',eTR:'380'})})()")
+        o=await pg.evaluate("echoCalc(find('checkup','c1'))")
+        check('B2 + PH from manual numbers', o['laao']==1.85 and o['lvn']>=1.7 and 'MMVD ACVIM stage B2' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])") and 'Pulmonary hypertension r/o' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])"))
+        c=await pg.evaluate("echoCalc(find('checkup','c2'))");print(c)
+        check('cat: no LVIDDN, wall 6.8 mm -> HCM r/o', 'lvn' not in c and c['wall']==6.8 and 'HCM r/o (cat)' in await pg.evaluate("aSugAll(find('checkup','c2')).map(x=>x[0])"))
+        # 📁 감시 폴더 (가짜 폴더): 연결 때 있던 사진은 건너뛰고, 새로 저장된 사진만 읽어 동물번호(8454) 환축에 채움
+        await pg.evaluate("""(()=>{const p=find('checkup','c1');['eAo','eLA','eLAAo','eE','eA','eEA','eDcT','eMVA','ePHT'].forEach(k=>delete p.pe[k]);delete p.echoRd;const c=find('checkup','c3');c.pe={wt:'5'};delete c.echoRd;S.sel.checkup='c3';render()})()""")
+        await pg.evaluate("""(async()=>{const old=new File([await (await fetch('/img/p2.jpg')).blob()],'old.jpg',{lastModified:1});
+          window.FAKEDIR={name:'ECHO',kind:'directory',files:[old],async *entries(){for(const f of this.files)yield [f.name,{kind:'file',getFile:async()=>f}]},requestPermission:async()=>'granted'};
+          window.showDirectoryPicker=async()=>FAKEDIR})()""")
+        await pg.click('[data-act=echodir]');await pg.wait_for_timeout(1500)
+        check('watch on', await pg.evaluate("!!EW.h && /감시 중/.test(document.querySelector('[data-act=echodir]').textContent)"))
+        await pg.evaluate("(async()=>{FAKEDIR.files.push(new File([await (await fetch('/img/p1.jpg')).blob()],'IMA40.jpg',{lastModified:Date.now()}))})()")
+        for _ in range(60):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("!!find('checkup','c1').echoRd"): break
+        r=await pg.evaluate("[find('checkup','c1').pe.eLAAo,find('checkup','c1').pe.eEDV,find('checkup','c1').echoRd.note,find('checkup','c3').pe.eLAAo]");print(r)
+        check('new photo read into patient 8454 (not selected one), old photo skipped', r[0]=='1.60' and r[1] is None and '8454' in r[2] and r[3] is None)
+        await pg.click('[data-act=echodir]');await pg.wait_for_timeout(300)
+        check('watch off', await pg.evaluate("!EW.h"))
+        await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
+asyncio.run(main())

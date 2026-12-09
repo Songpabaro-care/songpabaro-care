@@ -36,6 +36,7 @@
 | fq_t.py | 채팅 💬 문구: 환축 고르기·문구 넣기·편집 저장(모든 기기), 채팅 화면·항상 위 창 |
 | tk_t.py | 두 기기가 동시에 처치 추가·완료해도 안 사라짐 (`--noetag`도) |
 | txgcell_t.py | ⏰ 현황판 칸 보기: 💊 칸에 약 이름(늦음→곧→예정 2개 + "+N", 긴 이름도 +N 보임) · 💊 줄 높이 = 🩺 줄 · 펼친 칸 ⚙ 관리 접힘 · 할 처치 다 끝내면(측정 기록 포함) 저절로 접힘, 관리 펼친 동안은 그대로 — `python3 -m http.server 8123` 후 실행 |
+| echo_t.py | ❤️ 건강검진 심장 초음파 탭: Canon ECHO 보고서 사진 3장 → 26개 값 정확히 읽기(글자 인식)·보고서 안 계산 확인(⚠)·사진 속 동물번호로 환축 찾기·되돌리기 · 📁 감시 폴더(새 사진만) · LVIDDN·LA/Ao·FS·E/A·TR PG 계산 · MMVD B1/B2·HCM·폐고혈압 제안 — `python3 -m http.server 8123` 후 실행 (인터넷 막힌 곳은 `TJ=` 폴더에 tesseract.js) |
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
 올리기 전에 모두 `errors []`로 끝나는지 확인합니다.
