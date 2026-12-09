@@ -2218,8 +2218,8 @@ function nurseBoard(){const VA=(S.p.care||[]).filter(p=>vaList(p).length),R=nurs
  const grp=A=>{const G=[];A.forEach(x=>{const g=G[G.length-1];if(g&&g.p.id===x.p.id)g.L.push(x);else G.push({p:x.p,c:x.c,L:[x]})});return G};
  const sec=(t,A,c)=>A.length?`<div class="nsh ${c}">${t} <b>${A.length}</b></div>${grp(A).map(one).join("")}`:"";
  const vas=VA.length?`<div class="nsh r">⚠ 바이탈 경보 <b>${VA.length}</b></div>${VA.map(p=>`<div class="nsr late"><button type="button" class="nsp" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><span>${esc(p.bw?p.bw+"kg":"")}</span><i>처치표 ›</i></button>${vaList(p).map(x=>`<div class="nsva${x.lv>1?" r":""}"><b>${x.lv>1?"⛔":"⚠"} ${esc(x.m)}</b> <span>${esc(x.d)} · ${hhmm(x.t)}</span></div>`).join("")}</div>`).join("")}`:"";
- return `<div class="nsw${VA.length?" va":""}"><div class="nstop"><span class="nsn r${L.length?"":" z"}"><b>${L.length}</b>늦음</span><span class="nsn y${N.length?"":" z"}"><b>${N.length}</b>곧</span>${VA.length?`<span class="nsn r"><b>${VA.length}</b>⚠ 경보</span>`:""}<span class="nsn g"><b>${nd}</b>오늘 완료</span></div>
-  ${vas}${R.length?sec("⚠ 늦은 처치",L,"r")+sec("곧 할 처치 · 30분 안",N,"y")+sec("오늘 남은 처치",O,"w"):`<div class="nsempty">✓ 지금 할 처치가 없어요<small>새 처치가 걸리면 여기에 떠요</small></div>`}
+ return `<div class="nsw${VA.length?" va":""}"><div class="nstop"><span class="nsn r${L.length?"":" z"}"><b>${L.length}</b>늦음</span><span class="nsn y${N.length?"":" z"}"><b>${N.length}</b>지금</span>${VA.length?`<span class="nsn r"><b>${VA.length}</b>⚠ 경보</span>`:""}<span class="nsn g"><b>${nd}</b>오늘 완료</span></div>
+  ${vas}${R.length?sec("⚠ 늦은 처치",L,"r")+sec("지금 할 처치",N,"y")+sec("오늘 남은 처치",O,"w"):`<div class="nsempty">✓ 지금 할 처치가 없어요<small>새 처치가 걸리면 여기에 떠요</small></div>`}
   <div class="meta" style="text-align:center">줄을 한 번 누르고, 한 번 더 누르면 완료 · 측정은 숫자 넣고 기록 · 이름을 누르면 그 아이 처치표</div></div>`}
 function txBoard(){const td0=new Date();td0.setHours(0,0,0,0);
  const tmr=td0.getTime()+864e5,nxt=x=>Math.min(9e15,...x.ts.filter(t=>!t.off&&t.due).map(t=>t.due));

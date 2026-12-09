@@ -1,6 +1,6 @@
 # 12/10 편의성 다듬기 (가짜 Firebase)
 #  · 글자 인식(tesseract.js)은 첫 화면에서 안 받고, 사진 읽기를 누를 때 한 번만 받음
-#  · 시각이 지났지만 빨강 전(유예 시간)인 처치는 "곧" 대신 주황 "N분 지남" (타일·카드·처치 세트)
+#  · 시각이 지났지만 빨강 전(유예 시간)인 처치는 "곧" 대신 주황 "N분 지남" (타일·카드·처치 세트) · 간호사 폰 묶음 이름은 "지금 할 처치"
 #  · 손가락으로 쓰는 태블릿은 떠 있는 채팅창을 처음엔 접어 둠 · PC는 그대로 펼침
 #  · 폰 검진 칸 머리줄: 제목이 쪼개지지 않고 한 줄 · 버튼은 아래 한 줄
 #  · 좁은 폰 2칸 목록: 병명이 잘리지 않음 · 마취 시작에 카드 체중 미리 넣기(잰 시각 표시) · 처치 세트 안내는 첫 세트에만
@@ -119,6 +119,11 @@ async def main():
         check('지난 세트 머리에 "20분 지남"', '20분 지남' in st[3], st[3][:60])
         if SHOTS: await pg.screenshot(path='/tmp/polish_tk.png')
         await pg.evaluate("document.getElementById('tk').classList.remove('open')")
+        # 간호사 폰: 시각이 지난(유예) 처치와 곧 할 처치를 "지금 할 처치"로 묶음
+        await pg.evaluate("scrOpen('nurse')");await pg.wait_for_timeout(600)
+        r=await pg.evaluate("[[...document.querySelectorAll('#scr .nsh')].map(e=>e.innerText.replace(/\\s+/g,' ').trim()),[...document.querySelectorAll('#scr .nsn')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())]")
+        check('간호사 폰: "지금 할 처치" 묶음 · 요약 "지금" ("곧 할 처치 · 30분 안" 아님)', any(h.startswith('지금 할 처치') for h in r[0]) and not any('곧 할 처치' in h for h in r[0]) and any('지금' in x for x in r[1]), r)
+        await pg.evaluate("scrClose()");await pg.wait_for_timeout(300)
         # 폰 검진 칸 머리줄
         for w in (360,390):
             await pg.set_viewport_size({'width':w,'height':844})
