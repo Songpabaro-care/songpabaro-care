@@ -49,3 +49,4 @@
 
 실행: `cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)` 후 `python3 tests/<파일>` (Playwright + google-chrome 필요).
 올리기 전에 모두 `errors []`로 끝나는지 확인합니다.
+| neuro_nrf_t.py | Neuro NRF 채우기: 차트 미리보기에 Lab 단위(PLT 10^3/µL)가 Placing (tactile) 뒤에 안 붙음, Lab·Eye 단위는 그대로, 모든 탭 NRF 값이 고를 수 있는 값 — `python3 -m http.server 8123` 후 실행 |
