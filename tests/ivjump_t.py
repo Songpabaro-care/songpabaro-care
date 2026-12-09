@@ -1,4 +1,4 @@
-# 📋 차트 복사 보드: 복사하면 인투벳 창 앞으로(sbintovet://go) · 돌아오면 새 기록 남은 다음 환축 자동 선택 · 기기별 끄기 (가짜 Firebase)
+# 📋 모든 차트·그림 복사 → 인투벳 창 앞으로(sbintovet://go, 윈도우 PC) · 링크 복사는 제외 · 차트 복사 보드: 돌아오면 다음 환축 자동 선택 · 기기별 끄기 (가짜 Firebase)
 # 📊 바이탈 그림: 다른 환축에도 버튼, 모두 담은 뒤에도 버튼 유지, 추가 측정 → 앞 기록 합친 업데이트 그림, ⬇ 사진 파일 (가짜 Firebase)
 import json,re,asyncio,time,random,string,sys
 from playwright.async_api import async_playwright
@@ -71,17 +71,17 @@ async def main():
         nonlocal ok;print(("PASS " if c else "FAIL ")+n);ok=ok and c
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
-        ctx=await b.new_context(viewport={'width':1500,'height':900},permissions=['clipboard-read','clipboard-write']);pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        ctx=await b.new_context(viewport={'width':1500,'height':900},permissions=['clipboard-read','clipboard-write'],user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36');pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("window.__fr=[];new MutationObserver(m=>m.forEach(r=>r.addedNodes.forEach(n=>{if(n.tagName==='IFRAME')__fr.push(n.src)}))).observe(document.body,{childList:true})")
         src=await pg.evaluate("ivJump.toString()");check('real ivJump opens sbintovet://go','sbintovet://go' in src)
-        await pg.evaluate("ivJump=function(){if(ivJumpOn()&&innerWidth>=1000)__fr.push('JUMP')};pcOpen();pcPick('h1')");await pg.wait_for_timeout(400)
+        await pg.evaluate("ivJump=function(){if(ivJumpOn()&&innerWidth>=1000&&/Windows/i.test(navigator.userAgent))__fr.push('JUMP')};pcOpen();pcPick('h1')");await pg.wait_for_timeout(400)
         check('hint mentions jump','인투벳 창이 앞으로' in await pg.inner_text('.pcpanel'))
         await pg.click('.pcbig');await pg.wait_for_timeout(500)
-        check('copy triggers jump', 'JUMP' in await pg.evaluate("__fr"))
+        check('board copy jumps once', await pg.evaluate("__fr.filter(x=>x==='JUMP').length")==1)
         check('clipboard ok','세파졸린' in await pg.evaluate("navigator.clipboard.readText()"))
-        await pg.reload();await pg.wait_for_timeout(2500);await pg.evaluate("window.__fr=[];ivJump=function(){if(ivJumpOn()&&innerWidth>=1000)__fr.push('JUMP')};pcOpen();pcPick('h1')");await pg.wait_for_timeout(300)
+        await pg.reload();await pg.wait_for_timeout(2500);await pg.evaluate("window.__fr=[];ivJump=function(){if(ivJumpOn()&&innerWidth>=1000&&/Windows/i.test(navigator.userAgent))__fr.push('JUMP')};pcOpen();pcPick('h1')");await pg.wait_for_timeout(300)
         await pg.evaluate("S.pcNx={id:'h1',t:Date.now(),away:false};dispatchEvent(new Event('blur'));dispatchEvent(new Event('focus'))");await pg.wait_for_timeout(400)
         check('next patient = 두부 (skips 나비 with 0 new)', await pg.evaluate("S.pcSel")=='h3')
         await pg.click('.pcbig');await pg.wait_for_timeout(300)
@@ -94,6 +94,13 @@ async def main():
         check('toggle off saved', await pg.evaluate("localStorage.getItem('ivjump')")=='0' and not await pg.is_checked('.ivj input'))
         await pg.evaluate("pcPick('h1');S.pcMode='all'");await pg.evaluate("pcRender()");await pg.click('.pcbig');await pg.wait_for_timeout(400)
         check('no jump when off', await pg.evaluate("__fr.filter(x=>x==='JUMP').length")==0)
-        el=await pg.query_selector('#pcb');await pg.click('.ivj');await pg.evaluate("pcPick('h2');pcPick('h1')");await pg.wait_for_timeout(300);await el.screenshot(path='/tmp/ivjump.png')
+        await pg.click('.ivj');await pg.wait_for_timeout(200);await pg.evaluate("__fr.length=0;copy('마취 기록','m')");await pg.wait_for_timeout(500)
+        check('any chart copy jumps (copy())', await pg.evaluate("__fr.length")==1)
+        await pg.evaluate("__fr.length=0;copy('https://x','link',1)");await pg.wait_for_timeout(500)
+        check('link copy does not jump', await pg.evaluate("__fr.length")==0)
+        await pg.evaluate("ivJump=function(){if(ivJumpOn()&&innerWidth>=1000&&/Windows/i.test(navigator.userAgent))__fr.push('JUMP')}")
+        await pg.evaluate("copy('x','m')");await pg.wait_for_timeout(500)
+        check('non-Windows device does not jump', await pg.evaluate("__fr.length")==0)
+        el=await pg.query_selector('#pcb');await pg.evaluate("pcPick('h2');pcPick('h1')");await pg.wait_for_timeout(300);await el.screenshot(path='/tmp/ivjump.png')
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())
