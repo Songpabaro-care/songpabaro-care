@@ -273,6 +273,9 @@ details.pcc[open]>summary{margin-bottom:8px}
 @media(min-width:1600px){body.pcmode header,body.pcmode main,body.pcmode .copy{zoom:1.12;width:calc(var(--pcw) / 1.12)}body.pcmode .wrap{max-width:calc(var(--pcw) / 1.12)}body.pcmode .fab{zoom:1.12;left:calc((var(--pcw) - 175px) / 1.12)}}
 @media(min-width:1800px){#pcb{grid-template-columns:280px minmax(0,1fr) 340px}#pcb .feedC{display:block}#pcb .feedL{display:none}}
 .alr{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.rsw{display:flex;gap:10px;border-radius:12px;padding:9px 12px;margin-bottom:7px;font-size:14px;line-height:1.5;background:#fff1dc}.rsw b{color:#8a5200}.rsw.r{background:#fde3e2}.rsw.r b{color:#b42318}.rsw>span{font-size:18px}
+#dckM{display:none;position:fixed;right:12px;top:12px;z-index:8500;width:min(380px,calc(100vw - 24px));background:#fff;border:2px solid #7c3aed;border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.25);padding:12px}#dckM.open{display:block}#dckM .whog{margin:6px 0}
+.dck{background:var(--soft);border-radius:12px;padding:8px 10px;margin:6px 0}
 .vab{display:block;margin-top:3px;font-size:11px;font-weight:800;color:#8a5200;background:#fff1dc;border-radius:6px;padding:2px 5px;line-height:1.3;white-space:normal}.vab.r{color:#b42318;background:#fde3e2}.vab b{font-weight:900}
 .txg td.nm small.vab{color:#8a5200}.txg td.nm small.vab.r{color:#b42318}
 .vac{margin:8px 0;background:#fff1dc;border:1.5px solid #e6b45a;border-radius:12px;padding:9px 11px;display:grid;gap:3px;font-size:13.5px}.vac b{color:#8a5200}.vac.r{background:#fde3e2;border-color:#e58a8a}.vac.r b{color:#b42318}.vac span{color:var(--mute);font-size:12px}
@@ -1125,7 +1128,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 01:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 02:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2416,11 +2419,38 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||!t.da
  if(t.dataset.cart==="n"){const v=t.value.trim();if(v)it.name=v.slice(0,120)}else if(t.dataset.cart==="at"){if(!t.value){it.at=0}else{const [h,m]=t.value.split(":").map(Number),d=new Date();d.setHours(h,m,0,0);if(d.getTime()<Date.now()-6*36e5)d.setDate(d.getDate()+1);it.at=d.getTime()}}tkRender()});
 /* 약·처치를 고르러 가면 펼친 '고른 처치' 창을 접어서 담기 버튼을 가리지 않게 */
 function cartFold(){if(!S.cartOpen)return;S.cartOpen=false;const c=$("#jCart"),p=find("care",S.tkId);if(c&&p){const t=document.createElement("div");t.innerHTML=cartHtml(p);if(t.firstElementChild)c.replaceWith(t.firstElementChild);else c.remove()}}
-function cartGo(p){const C=cartOf(p);if(!C.length)return;if(!S.cartOpen&&C.some(i=>i.kind==="rx"||i.kind==="po")){S.cartOpen=true;tkRender();setTimeout(()=>{const c=$("#jCart");if(c)c.scrollIntoView({block:"end"})},30);toast("약 내용(mL·간격)을 확인하고 한 번 더 눌러 주세요");return}const rx=C.filter(i=>i.kind==="rx");
- if(rx.length&&!rxCfg().ok&&!confirm(`아직 원장님 확인 전인 약 기본값이에요. 맞나요?\n\n${rx.map(i=>i.name).join("\n")}`))return;
+/* ---- 💊 약 안전 확인: 처치표에 확정하기 직전에 한 번 · 막지 않고 "고치기 / 이유 쓰고 넣기" · 남긴 이유는 처치·케어 기록에 같이
+   ⛔ 빨강 = 용량이 참고 범위의 2배 초과(또는 절반 미만) · 고양이 금기약 / ⚠ 노랑 = NSAID+스테로이드 · NSAID 중복 · 약 알레르기 · MDR1 견종 · 고양이 하루 최대 */
+const MDR1_BR=/콜리|셸티|쉘티|셰틀랜드|오스트레일리안\s*셰퍼드|오시\b|올드\s*잉글리시|저먼\s*셰퍼드|롱헤어\s*휘핏|실켄\s*윈드하운드|화이트\s*셰퍼드|collie|sheltie|aussie/i,
+ MDR1_RX=/이버멕틴|아이버멕틴|로페라마이드|아세프로마진|부토르파놀|빈크리스틴|빈블라스틴|독소루비신|에모뎁사이드|밀베마이신|셀라멕틴|목시덱틴/,
+ CAT_NO=/퍼메트린|아세트아미노펜|파라세타몰|타이레놀|이부프로펜|나프록센/;
+function rxSafety(p,C){const W=[],cat=p.species==="cat",cur=tasksOf(p).filter(t=>!t.off).map(t=>t.name||""),cn=C.map(it=>it.kind==="rx"&&it.x?it.x.n+" "+it.name:it.name||""),all=[...cur,...cn];
+ C.forEach((it,i)=>{const n=cn[i],x=it.kind==="rx"?it.x:null,I=x&&RX_INFO[x.n],nm=x?x.n:noRt(txShort(it.name));
+  if(x){const rg=String(rgOf(x)||""),m=x.f!=="CRI"&&!/mcg/.test(rg)&&rg.match(/([\d.]+)(?:\s*[–-]\s*([\d.]+))?\s*mg\/kg/),d=num(x.d);if(m&&d>0){const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo;if(d>hi*2)W.push({lv:2,m:`${nm} ${d} mg/kg${(txDose(it.name).ml?` (${txDose(it.name).ml})`:"")}`,d:`참고 범위 ${lo}~${hi} mg/kg의 ${+(d/hi).toFixed(1)}배예요. 농도·소수점 확인`});else if(d<lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`참고 범위 ${lo}~${hi} mg/kg보다 많이 적어요. 농도·소수점 확인`})}
+   if(cat&&I&&I.catMax){const day=d*({SID:1,BID:2,TID:3,QID:4}[x.f]||1);if(day>I.catMax)W.push({lv:1,m:`${nm} 고양이 하루 최대 초과`,d:`하루 ${+day.toFixed(2)} mg/kg · 최대 ${I.catMax} mg/kg`})}}
+  if(cat&&CAT_NO.test(n))W.push({lv:2,m:`고양이 금기약: ${nm}`,d:"고양이는 이 약을 분해하지 못해 중독될 수 있어요"});
+  if(!cat&&MDR1_BR.test(p.breed||"")&&MDR1_RX.test(n))W.push({lv:1,m:`MDR1 견종 (${p.breed}) · ${nm}`,d:"유전자 검사 전이면 감량·대체 약 검토 (신경 증상 위험)"});
+  const al=[...(p.alerts||[])].filter(a=>/알레르기/.test(a)),pen=al.some(a=>/페니실린|베타\s*락탐|β/.test(a));
+  if(al.length&&I&&I.k.some(k=>/알레르기/.test(k))&&(pen||al.includes("약 알레르기")))W.push({lv:1,m:`약 알레르기 표시 · ${nm}`,d:`${al.join(", ")} · ${I.c}${I.k.find(k=>/알레르기/.test(k))?" ("+I.k.find(k=>/알레르기/.test(k))+")":""}`});
+  else if(al.length&&al.some(a=>{const w=a.replace(/약?\s*알레르기.*/,"").trim();return w.length>=2&&n.includes(w)}))W.push({lv:1,m:`약 알레르기 표시 · ${nm}`,d:al.join(", ")})});
+ const ns=all.filter(isNsaid),st=all.filter(isSter),inC=f=>cn.some(f);
+ if(ns.length&&st.length&&(inC(isNsaid)||inC(isSter)))W.push({lv:1,m:"NSAID + 스테로이드 함께",d:`${[...new Set([...ns,...st].map(n=>noRt(txShort(n)).split(" ")[0]))].join(" · ")} · 위장관 궤양·출혈 위험`});
+ const nsN=[...new Set(ns.map(n=>(n.match(/멜록시캄|카프로펜|로베나콕스|피로콕시브|피로콕시|케토프로펜/)||[n])[0]))];if(nsN.length>1&&inC(isNsaid))W.push({lv:1,m:"NSAID 두 가지",d:`${nsN.join(" · ")} · 같이 쓰면 안 돼요 (바꿀 땐 휴약)`});
+ return W.sort((a,b)=>b.lv-a.lv)}
+function rxSafeOpen(p,W){let m=$("#rsM");if(!m){m=document.createElement("div");m.className="mask";m.id="rsM";m.innerHTML='<div class="sheet" id="rsS" style="max-width:560px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
+ const red=W.some(w=>w.lv>1);S.rsP=p.id;S.rsW=W;
+ $("#rsS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:18px">💊 처치표에 넣기 전에 ${W.length}가지 확인해 주세요</b></div><div class="meta" style="margin:2px 0 8px">${esc(p.name)} · ${esc([p.species==="cat"?"고양이":"강아지",p.breed,p.bw?p.bw+"kg":""].filter(Boolean).join(" · "))}</div>
+ ${W.map(w=>`<div class="rsw${w.lv>1?" r":""}"><span>${w.lv>1?"⛔":"⚠"}</span><div><b>${esc(w.m)}</b><br>${esc(w.d)}</div></div>`).join("")}
+ <input class="in" id="rsWhy" maxlength="60" style="margin:8px 0" placeholder="이유 한 줄${red?" (빨간 항목이 있어 꼭 써 주세요)":" (선택)"} · 예: 원장님 지시 · 용량 확인함">
+ <div class="row" style="gap:6px"><button class="btn gh" style="flex:1;height:46px" data-act="rsback">돌아가서 고치기</button><button class="btn" style="flex:1;height:46px" data-act="rsok">${red?"이유 쓰고 넣기":"확인하고 넣기"}</button></div>
+ <div class="meta" style="margin-top:6px">남긴 이유는 처치표와 케어 기록에 같이 남아요 · 출처: ${RX_SRC} · 병원 프로토콜이 우선</div>`;m.classList.add("open");setTimeout(()=>{const i=$("#rsWhy");if(i&&!("ontouchstart" in window))i.focus()},50)}
+function cartGo(p,ok){const C=cartOf(p);if(!C.length)return;if(!S.cartOpen&&C.some(i=>i.kind==="rx"||i.kind==="po")){S.cartOpen=true;tkRender();setTimeout(()=>{const c=$("#jCart");if(c)c.scrollIntoView({block:"end"})},30);toast("약 내용(mL·간격)을 확인하고 한 번 더 눌러 주세요");return}const rx=C.filter(i=>i.kind==="rx");
+ if(!ok){const W=rxSafety(p,C);if(W.length){rxSafeOpen(p,W);return}}
+  if(rx.length&&!rxCfg().ok&&!confirm(`아직 원장님 확인 전인 약 기본값이에요. 맞나요?\n\n${rx.map(i=>i.name).join("\n")}`))return;
  const now=Date.now();
  C.forEach(it=>{const dd={getTime:()=>it.at||now};if(it.kind==="rx"){tAddOne(p,it.name,it.every,dd.getTime());const t=p.tasks[p.tasks.length-1];t.rx={n:it.x.n,d:num(it.x.d),c:num(it.x.c),f:it.x.f,i:num(it.x.i),r:it.x.r||"IV"}}else tAddOne(p,it.name,it.every,dd.getTime())});
- const bw=rxBwOf(p);if(!p.bw&&bw)p.bw=String(bw);const n=C.length;S.cart[p.id]=[];S.cartAt="";save("care");render();S.tkTab="do";tkRender();toast(`${p.name} · 처치 ${n}개를 처치표에 넣었어요`)}
+ if(ok&&ok.W){const k0=(p.tasks||[]).length-C.length;(p.tasks||[]).slice(k0).forEach(t=>{t.why={w:ok.W.map(w=>w.m).slice(0,6),r:ok.r||"",by:whoBy(),at:now}});p.logs=p.logs||[];p.logs.unshift({id:`l${now}rs`,time:hhmm(now),d:todayStr(),at:now,text:`💊 약 안전 확인: ${ok.W.map(w=>(w.lv>1?"⛔ ":"⚠ ")+w.m).join(" / ")}${ok.r?" · 이유: "+ok.r:""} · ${whoBy()}`})}
+  const bw=rxBwOf(p);if(!p.bw&&bw)p.bw=String(bw);const n=C.length;S.cart[p.id]=[];S.cartAt="";save("care");render();S.tkTab="do";tkRender();toast(`${p.name} · 처치 ${n}개를 처치표에 넣었어요`)}
 /* ---- 처치 묶음 (수술 후 기본 등) · 병원 전체에서 고칠 수 있음 ---- */
 const tbCfg=()=>{const v=ST.bundles&&ST.bundles.v;return v&&Array.isArray(v.list)?v.list:Object.entries(TTPL).map(([n,items])=>({n,items}))};
 function tbEditOpen(){let m=$("#tbM");if(!m){m=document.createElement("div");m.className="mask";m.id="tbM";m.innerHTML='<div class="sheet" id="tbS" style="max-width:460px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
@@ -2592,7 +2622,20 @@ function tDone(p,tid,o){try{tapLog(o&&o.v?"바이탈 입력":"처치 완료")}ca
  p.logs=p.logs||[];p.logs.unshift({id:lid,time:hhmm(t.due),d:t.due?dStr(new Date(t.due)):todayStr(),at,text:o.skip?`✕ ${t.name} 생략 · ${by}`:`✓ ${t.name}${vtx} · 처치: ${by}`});
  if(!o.skip){t.last={t:at,by};t.n=(t.n||0)+1}delete t.pk;
  if(t.every===12){let d=bidAfter(t.due);while(d<now-GRACE)d=bidAfter(d);t.due=d}else if(t.every){let d=t.due+t.every*3600000;while(d<now-GRACE)d+=t.every*3600000;t.due=d}else t.off=true;
+ if(!o.skip&&HIGH_RX.test(t.name||"")){(S.dckQ=S.dckQ||[]).push({pid:p.id,tid:t.id,lid,by,nm:txShort(t.name)});clearTimeout(S.dckT);S.dckT=setTimeout(dckRun,700)}
  if(o.quiet)return;save("care");render();toast(`${p.name} · ${txShort(t.name)} 완료${t.every?" · 다음 "+hhmm(t.due):""}`)}
+/* ---- 👥 위험도 높은 약(인슐린·칼륨·오피오이드·헤파린) 완료 → "두 번째 확인자" 이름 한 번 (나중에 가능 · 기록 이름은 그대로) ---- */
+const HIGH_RX=/인슐린|insulin|염화칼륨|KCl|칼륨 보충|포타슘|펜타닐|모르핀|메타돈|하이드로모르폰|부토르파놀|부프레노르핀|헤파린/i;
+function dckRun(){const L=S.dckQ||[];if(!L.length)return;const x=L[0];const p=find("care",x.pid);if(!p){L.shift();return dckRun()}
+ let m=$("#dckM");if(!m){m=document.createElement("div");m.id="dckM";m.innerHTML='<div id="dckS"></div>';document.body.appendChild(m)}
+ const recent=(qls("whoRecent")||"").split("|").filter(Boolean),N=[...new Set([...staffList(),...recent])].filter(n=>n!==x.by);
+ $("#dckS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:15px">👥 두 번째 확인자${L.length>1?` <small class="meta">${L.length}건</small>`:""}</b><button class="btn-xs" data-act="dcklater">나중에</button></div><div class="dck"><b>${esc(x.nm)} · ${esc(p.name)}</b><div class="meta">준 사람: ${esc(x.by)} · 위험도 높은 약은 한 사람이 더 확인해요 (양·환축·경로)</div></div>
+ <div class="whog">${N.map(n=>`<button type="button" data-act="dckpick" data-v="${esc(n)}">${esc(n)}</button>`).join("")||'<div class="meta">⚙에서 직원 이름을 등록하면 버튼으로 떠요</div>'}</div>
+ <div class="row" style="gap:6px"><input class="in" id="dckIn" style="flex:1;height:38px" maxlength="12" placeholder="직접 입력"><button class="btn" style="height:38px" data-act="dckpick" data-v="">확인</button></div>`;m.classList.add("open")}
+function dckPick(n){const L=S.dckQ||[],x=L.shift();const m=$("#dckM");if(!x){if(m)m.classList.remove("open");return}
+ if(n!=null){n=String(n).trim().slice(0,12);if(!n){L.unshift(x);toast("이름을 골라 주세요");return}if(n===x.by){L.unshift(x);toast("준 사람과 다른 사람이 확인해요");return}
+  const p=find("care",x.pid),t=p&&(p.tasks||[]).find(t=>t.id===x.tid),h=t&&(t.h||[]).find(h=>h.lid===x.lid),lg=p&&(p.logs||[]).find(l=>l.id===x.lid);if(h)h.ck={by:n,t:Date.now()};if(lg&&!/확인:/.test(lg.text))lg.text+=` · 확인: ${n}`;if(p){save("care");render()}toast(`👥 ${n} 님 확인 기록`)}
+ if(L.length)dckRun();else if(m)m.classList.remove("open")}
 /* ---- 주사 세트: 같은 시각에 걸린 처치를 하나씩 체크 → 마지막 체크 때 자동 완료 / 일부 빼고 '세트 완료'로 마무리 ---- */
 const rtOf=n=>(String(n||"").match(/\s(SC|IM|IV|PO)(?=\s|$)/)||[])[1]||"";
 const rtBadge=n=>{const r=rtOf(n);return r==="SC"?`<span class="rb sc">SC 피하</span>`:r==="IM"?`<span class="rb im">IM 근육</span>`:r==="PO"?`<span class="rb po">PO 경구</span>`:""};
@@ -5617,6 +5660,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  tbsave:async()=>{if(!S.adm)return;const L=[...document.querySelectorAll("#tbS [data-tb]")].map(r=>({n:r.querySelector("[data-k=n]").value.trim(),items:r.querySelector("[data-k=i]").value.split("\n").map(l=>l.split(/[,，]/)).map(([n,e])=>[String(n||"").trim(),num(e)]).filter(([n])=>n)})).filter(b=>b.n&&b.items.length);
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/bundles.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:L,by:qMe(),at:Date.now()})});if(!r.ok)throw 0;ST.bundles={v:{list:L},got:true};$("#tbM").classList.remove("open");tkRender();toast("처치 묶음을 저장했어요 · 모든 기기에 반영")}catch(e){toast("저장하지 못했어요")}},
  cartdel:()=>{const p=find("care",id);if(!p)return;cartOf(p).splice(+d.i,1);S.cartEd=null;tkRender()},carted:()=>{S.cartEd=S.cartEd===+d.i?null:+d.i;tkRender()},cartev:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.every=+d.v;tkRender()},cartnow:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.at=0;tkRender()},cartclr:()=>{S.cartEd=null;const p=find("care",id);if(p){S.cart[p.id]=[];tkRender()}},cartgo:()=>{const p=find("care",id);if(p)cartGo(p)},
+ rsback:()=>{const m=$("#rsM");if(m)m.classList.remove("open");S.cartOpen=true;tkRender()},
+ rsok:()=>{const p=find("care",S.rsP),W=S.rsW||[],r=(($("#rsWhy")||{}).value||"").trim();if(!p)return;if(W.some(w=>w.lv>1)&&!r){toast("빨간 항목이 있어요 · 이유를 한 줄 써 주세요");const i=$("#rsWhy");if(i)i.focus();return}$("#rsM").classList.remove("open");cartGo(p,{W,r})},
+ dckpick:()=>dckPick(d.v||($("#dckIn")||{}).value||""),dcklater:()=>dckPick(null),
  rxcfg:rxCfgOpen,rxcfgclose:()=>{const m=$("#rxM");if(m)m.classList.remove("open")},
  rxrowadd:()=>{const L=rxCollect();L.push({n:"새 약",d:1,c:0,f:"BID",r:"IV",i:0});$("#rxRows").innerHTML=L.map((x,k)=>rxRow(x,k,false)).join("")},
  rxrowdel:()=>{const L=rxCollect();L.splice(+d.k,1);$("#rxRows").innerHTML=L.map((x,k)=>rxRow(x,k,false)).join("")},

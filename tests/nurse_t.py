@@ -100,6 +100,8 @@ async def main():
         t8=[t for t in get('/rooms/songpa-baro-care/care_patients/h3')['tasks'] if t['id']=='t8'][0]
         check('두 번 누르면 완료 기록', bool(t8.get('h')), t8.get('h'))
         check('완료한 줄은 늦음에서 빠짐', await pg.locator('#scr .nsr.late .txr[data-t=t8]').count()==0)
+        check('인슐린 완료 → 👥 두 번째 확인자 카드', await pg.evaluate("document.getElementById('dckM').classList.contains('open')"))
+        await pg.locator('#dckM [data-act=dcklater]').tap();await pg.wait_for_timeout(300)
         # 측정: 숫자판
         await pg.locator('#scr .nsr .txr[data-t=t9]').tap();await pg.wait_for_timeout(700)
         for k in '135': await pg.keyboard.press(k)
