@@ -46,6 +46,15 @@ async def handle(route):
         if r.method=='PATCH' and isinstance(jb,dict): jb={k.replace('/','_'):v for k,v in jb.items()}
         if badk(jb): BADK.append(path);return await route.fulfill(status=400,json={"error":"Invalid key"})
     mm=re.match(r'/rooms/songpa-baro-care/labreq/(\w+)$',path)
+    if mm and r.method=='PUT' and ARCH['mode']=='ok':
+        no=mm.group(1);REQ.append(json.loads(body))
+        setp('/labx/songpa-baro-care/'+no,{"t":1,"n":0,"ck":{"2025-06-10":{"wt":5.1,"e_laao":1.32,"e_lvn":1.45,"e_tr":250},"2026-01-05":{"wt":5.4,"e_laao":1.48,"e_lvn":1.58}}})
+        return await route.fulfill(json={})
+    if r.method=='POST':
+        key='-N'+''.join(random.choice(string.ascii_letters) for _ in range(10));setp(path+'/'+key,json.loads(body));return await route.fulfill(json={'name':key})
+    v=json.loads(body) if body else None
+    setp(path,v if r.method!='DELETE' else None,patch=r.method=='PATCH')
+    return await route.fulfill(json=v)
 
 import os
 HERE=os.path.dirname(os.path.abspath(__file__))
@@ -75,7 +84,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(**({'executable_path':'/usr/bin/google-chrome'} if os.path.exists('/usr/bin/google-chrome') else {}));errs=[]
         ctx=await b.new_context(viewport={'width':1280,'height':1000});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
-        await ctx.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
+        await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await ctx.route(re.compile(r'https://(cdn\.jsdelivr\.net|tessdata\.projectnaptha\.com)/.*(tesseract|traineddata).*'),tess_route)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1500)
@@ -100,6 +109,21 @@ async def main():
         check('chart has report values with units', '[Echocardiography]' in txt and '- LA Diam: 20.8 mm' in txt and '- TR Vmax: 271.2 cm/s' in txt and 'LVIDDN' in txt)
         sg=await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])");print(sg)
         check('MMVD B2 suggested (LA/Ao 1.6 · LVIDDN 1.68 → not both) -> B1', 'MMVD ACVIM stage B1' in sg)
+        # 📈 추이: 지난 검진(서버 PC 보관소) + 오늘 → 그래프 · 검진 요약에 심장 값 저장
+        sm=await pg.evaluate("ckSum(find('checkup','c1'))");print({k:v for k,v in sm.items() if k.startswith('e_')})
+        check('checkup summary keeps echo numbers', sm.get('e_laao')==1.6 and sm.get('e_lvn')==round(2.32/3**0.294,2) and sm.get('e_tr')==271.2)
+        await pg.click('[data-act=etr][data-k=laao]')
+        for _ in range(30):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("/회 중/.test((document.getElementById('etrst')||{}).textContent||'')"): break
+        pts=await pg.evaluate("etrPts(find('checkup','c1'),'laao')");print(pts)
+        check('trend has 2 past + today', [x['v'] for x in pts]==[1.32,1.48,1.6] and pts[-1].get('now')==1)
+        check('canvas drawn', await pg.evaluate("(()=>{const c=document.getElementById('etrc');return c&&c.width>1000})()"))
+        await pg.wait_for_timeout(300);el=await pg.query_selector('#etrc');await el.screenshot(path='/tmp/echo_trend.png')
+        await pg.click('[data-act=etr][data-k=tr]');await pg.wait_for_timeout(500)
+        check('TR trend skips visits without value', [x['v'] for x in await pg.evaluate("etrPts(find('checkup','c1'),'tr')")]==[250,271.2])
+        await pg.click('[data-act=etrx]');await pg.wait_for_timeout(200)
+        check('close trend', await pg.evaluate("!document.getElementById('etrc')"))
         el=await pg.query_selector('.osub');await el.screenshot(path='/tmp/echo_read.png')
         # 되돌리기
         await pg.evaluate("document.querySelector('#toast button').click()");await pg.wait_for_timeout(300)
