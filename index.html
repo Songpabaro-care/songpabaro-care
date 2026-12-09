@@ -1109,6 +1109,10 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 @media (max-width:760px){.hd{padding:6px 0;gap:8px}.logo{width:32px;height:32px;border-radius:9px}.hd h1 small{display:none}.hd h1{font-size:16px}
  .tabs{margin:2px 0 6px;padding:3px;border-radius:12px}.tab{flex-direction:row;justify-content:center;gap:5px;padding:4px 2px;min-height:36px;font-size:12.5px}.tab .ic{width:18px;height:18px;margin:0}.tab span{font-size:0;line-height:0}}
 @media (max-width:400px){.tab{gap:3px;font-size:12px;letter-spacing:-.6px}.tab .ic{width:16px;height:16px}.tabn{margin-left:2px;padding:0 4px}}
+/* 폰: 카드를 보는 동안(← 목록으로 줄이 있을 때)은 탭 줄을 숨겨 카드를 더 넓게 · 목록으로 돌아가면 다시 보임 */
+@media (max-width:760px){body:has(#list>.backbar) #tabs{display:none}}
+/* 마취 시작: 카드 체중을 미리 넣고 언제 잰 체중인지 보여 줌 (오늘 잰 게 아니면 주황) */
+.anbwh{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mute)}.anbwh.old{color:#b54708}:root[data-theme=dark] .anbwh.old{color:#f5b45b}
 /* 처치 태블릿: 체중·처치하기/처치표 만들기를 이름 줄로, 라운딩·약물 칸과 밥 버튼을 한 줄로 (첫 처치 세트가 위에서 바로 보이게) */
 body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
 .bwpill{display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff4d6;border:1.5px solid #f5b83d;border-radius:99px;padding:2px 3px 2px 11px;font-weight:800;font-size:14px;color:#7a4a00;white-space:nowrap}
@@ -1149,7 +1153,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 08:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 09:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5914,7 +5918,8 @@ const anMin=t=>Math.max(0,Math.floor((Date.now()-t)/60000));
 const anFmt=(v,dp)=>v===undefined||v===null||v===""?"":dp===2?String(+(+v).toFixed(2)):(+v).toFixed(dp);
 const anDS=()=>{try{return JSON.parse(localStorage.getItem("anDrug")||"{}")}catch(e){return{}}};
 function anBtn(p){const x=anCur(p);if(!x&&isHotel(p))return"";if(!x)return `<button class="hb" data-act="anopen" data-id="${p.id}">💉 마취</button>`;const late=Date.now()>anDue(x);return `<button class="hb ${late?"an-late":"an-on"}" data-act="anopen" data-id="${p.id}">💉 마취 ${anMin(x.start)}분${late?" · 기록!":""}</button>`}
-function anOpen(id){S.anId=id;S.anDrug=null;S.anVals=null;anRender();$("#an").classList.add("open")}
+/* 다른 환축을 열면 시작 칸(체중·처치명·ASA·체크)을 비우고, 카드 체중이 있으면 미리 넣음 (앞 환축 체중이 남지 않게) */
+function anOpen(id){if(S.anId!==id){S.anBw=S.anProc="";S.anAsa=null;S.anE=false;S.anCk=[]}S.anId=id;S.anDrug=null;S.anVals=null;{const p=find("care",id);if(p&&p.bw&&!String(S.anBw||"").trim())S.anBw=String(p.bw)}anRender();$("#an").classList.add("open")}
 const anTyping=()=>{const a=document.activeElement;return a&&$("#an").contains(a)&&a.tagName==="INPUT"};
 function anRender(){const p=find("care",S.anId);if(!p){$("#an").classList.remove("open");return}const x=anCur(p);$("#anTitle").textContent=`💉 ${p.name} 마취 기록`;
  const b=$("#anBody");if(!x){b.innerHTML=anStartHtml(p);return}
@@ -5936,8 +5941,8 @@ function anRender(){const p=find("care",S.anId);if(!p){$("#an").classList.remove
  ${anChart(x)}<div class="an-tl">${anTable(x)}</div>
  <div class="row" style="gap:8px"><button class="btn gh" style="flex:1" data-an="copy">📋 인투벳 복사</button><button class="btn" style="flex:1;background:#c93a3a;border-color:#c93a3a" data-an="end">마취 종료</button></div>`;whBind(b)}
 setInterval(()=>{const m=$("#an");if(!m||!m.classList.contains("open")||document.hidden)return;const p=find("care",S.anId),x=p&&anCur(p);if(!x)return;const due=anDue(x);if(Date.now()>due&&S.anBeep!==due){S.anBeep=due;try{qBeep("ord")}catch(e){}if(navigator.vibrate)try{navigator.vibrate([120,80,120])}catch(e){}anRender()}},15000);
-function anStartHtml(p){const past=(p.anes||[]).slice().reverse();const ck=S.anCk||[];
- return `<div class="f"><label>체중 (kg) *</label><input class="in" id="anBw" inputmode="decimal" placeholder="예: 5.2" value="${esc(S.anBw||"")}">${p.bw&&String(S.anBw||"")!==String(p.bw)?`<button type="button" class="btn-xs anbwc" data-an="bwcard">⚖ 카드 체중 ${esc(p.bw)}kg${p.bwAt?` (${fxWhen(p.bwAt)})`:""} 넣기</button>`:""}</div>
+function anStartHtml(p){const past=(p.anes||[]).slice().reverse();const ck=S.anCk||[];const bt=p.bwAt,td=!!bt&&new Date(bt).toDateString()===new Date().toDateString();
+ return `<div class="f"><label>체중 (kg) *</label><input class="in" id="anBw" inputmode="decimal" placeholder="예: 5.2" value="${esc(S.anBw||"")}">${p.bw&&String(S.anBw||"")!==String(p.bw)?`<button type="button" class="btn-xs anbwc" data-an="bwcard">⚖ 카드 체중 ${esc(p.bw)}kg${bt?` (${fxWhen(bt)})`:""} 넣기</button>`:p.bw?`<div class="anbwh${td?"":" old"}">${td?`⚖ 오늘 ${hhmm(bt)}에 잰 카드 체중이에요`:`⚖ 카드 체중이에요${bt?` (${fxWhen(bt)})`:""} · 오늘 다시 쟀으면 고쳐 주세요`}</div>`:""}</div>
  <div class="an-sec">ASA 마취 위험도</div><div class="an-asa">${AN_ASA.map(([a,t,e])=>`<button class="${S.anAsa===a?"on":""}" data-an="asa" data-n="${a}"><b>${a}</b><span>${t}<small>${e}</small></span></button>`).join("")}<button class="${S.anE?"on":""}" data-an="asaE"><b>E</b><span>응급 수술<small>등급 뒤에 붙임 (예: IIIE)</small></span></button></div>
  <div class="f"><label>시술</label><input class="in" id="anProc" placeholder="예: 중성화" value="${esc(S.anProc||"")}"></div><div class="an-chips">${AN_PROC.map(x=>`<button data-an="proc" data-n="${x}">${x}</button>`).join("")}</div>
  <div class="an-sec">마취 전 체크</div><div class="an-chips">${AN_CK.map(c=>`<button class="${ck.includes(c)?"on":""}" data-an="ck" data-n="${c}">${ck.includes(c)?"✓ ":""}${c}</button>`).join("")}</div>
