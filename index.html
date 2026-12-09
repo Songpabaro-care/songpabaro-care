@@ -1478,7 +1478,7 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  op("vulv","Vulva / prepuce",["NRF","discharge","recessed vulva","swelling"],1),
  {sx:"M",...op("rect","Rectal / prostate",["not performed","NRF","prostatomegaly","painful","mass"],1)}],
  z:{abd:"NRF",kidp:"NRF",anal:"NRF",peri:"NRF",mam:"NRF",vulv:"NRF"}},
-{t:"Neuro",n:"Neuro",s:["LT","RT"],h:"0 normal · 1 delayed · 2 absent",r:[["knuck","Knuckling"],["wb","Wheelbarrow"],["hop","Hopping"],["plv","Placing (visual)"],["plt","Placing (tactile)"],["ept","Extensor postural thrust"],["hemi","Hemiwalking"]].map(([k,l])=>lr(k,l,G3)),
+{t:"Neuro",n:"Neuro",s:["LT","RT"],h:"0 normal · 1 delayed · 2 absent",r:[["knuck","Knuckling"],["wb","Wheelbarrow"],["hop","Hopping"],["plv","Placing (visual)"],["plt","Placing (tactile)"],["ept","Extensor postural thrust"],["hemi","Hemiwalking"]].map(([k,l])=>({...lr(k,l,G3),u:""})),
  z:{knuck:"0",wb:"0",hop:"0",plv:"0",plt:"0",ept:"0",hemi:"0"}},
 {t:"Skin/LN",n:"Skin/LN",s:["LT","RT"],r:[
  op("skin","Skin condition",["NRF","dry","greasy","scaly / dandruff","erythema","papule","pustule","crust","excoriation","hyperpigmentation","lichenification","comedone","malodor","ectoparasite"],1),
@@ -4395,7 +4395,7 @@ const CCK=["cca","ccp","ccv","ccs","ccf","ccw","ccb","cce","ccr"];
 function ccScore(p){const pe=p.pe||{},v=CCK.map(k=>/^([0-3])\b/.exec(pe[k]||"")).filter(Boolean).map(m=>+m[1]),t=v.reduce((a,b)=>a+b,0);
  const g=t<=3?"clinically insignificant":t<=5?"mild":t<=8?"moderate":t<=11?"severe":"very severe",gk=t<=3?"임상적으로 의미 없음":t<=5?"경도":t<=8?"중등도":t<=11?"중증":"매우 중증";return {n:v.length,t,g,gk}}
 function catBlock(c,p,extra){const pe=p.pe||{},ln=[];
- c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,u=OUNIT[r.k]?" "+OUNIT[r.k]:"",dv=(q,v)=>r.o?v+mDet(pe,q,v):v;
+ c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,un=r.u!==undefined?r.u:OUNIT[r.k],u=un?" "+un:"",dv=(q,v)=>r.o?v+mDet(pe,q,v):v;
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
   else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}${r.k==="bp"&&pe.cuff?` (cuff #${pe.cuff})`:""}`)});
