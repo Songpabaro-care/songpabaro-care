@@ -67,6 +67,12 @@ async def tess_route(route):
     if not pth or not os.path.exists(pth): return await route.continue_()
     await route.fulfill(path=pth,headers={'Content-Type':'application/wasm' if pth.endswith('.wasm') else 'application/javascript','Access-Control-Allow-Origin':'*'})
 # 보고서 3장 정답 (사진에 보이는 값)
+TRUTH2={'b':{"eAo":10.1,"eLA":17.2,"eLAAo":1.70,"eE":101.7,"eA":100.3,"eEA":1.01,"eDcT":0.123,"eMVA":6.11,"ePHT":0.036,
+ "eEDV":24.8,"eESV":2.1,"eSV":22.7,"eEF":91.5,"eFS":61.7,"eIVSd":7.2,"eLVIDd":26.1,"eLVPWd":5.4,"eIVSs":13.2,"eLVIDs":10.0,"eLVPWs":9.7,
+ "eLVMd":34,"eLVMs":29,"eMR":680.8,"eMRPG":185.4,"eTR":119.0,"eTRPG":5.7},
+ 'm':{"eAo":9.6,"eLA":13.0,"eLAAo":1.35,"eE":91.9,"eA":136.5,"eEA":0.67,"eDcT":0.150,"eMVA":5.00,"ePHT":0.044,
+ "eEDV":13.9,"eESV":1.1,"eSV":12.8,"eEF":92.1,"eFS":61.8,"eIVSd":6.5,"eLVIDd":20.7,"eLVPWd":6.5,"eIVSs":10.4,"eLVIDs":7.9,"eLVPWs":10.7,
+ "eLVMd":25,"eLVMs":20,"eMR":609.3,"eMRPG":148.5,"eTR":192.6,"eTRPG":14.9}}
 TRUTH={"eAo":13.0,"eLA":20.8,"eLAAo":1.60,"eE":92.8,"eA":92.8,"eEA":1.00,"eDcT":0.102,"eMVA":7.33,"ePHT":0.030,
  "eEDV":18.5,"eESV":4.2,"eSV":14.3,"eEF":77.3,"eFS":44.0,"eIVSd":5.7,"eLVIDd":23.2,"eLVPWd":5.9,"eIVSs":5.3,"eLVIDs":13.0,"eLVPWs":9.3,
  "eLVMd":25,"eLVMs":16,"eMR":701.2,"eMRPG":196.7,"eTR":271.2,"eTRPG":29.5}
@@ -83,6 +89,8 @@ async def main():
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"호피","chartNo":"8454","species":"dog","breed":"말티즈","sex":"M","neu":True,"birth":"2014-03-01","pe":pe,"soap":{"s":"","o":"","a":"","p":""}},
         "c3":{"id":"c3","name":"보리","chartNo":"0012345","species":"dog","sex":"M","neu":True,"birth":"2014-03-01","pe":{"wt":"5"},"soap":{"s":"","o":"","a":"","p":""}},
+        "c4":{"id":"c4","name":"모리","chartNo":"2496","species":"dog","sex":"M","neu":True,"birth":"2016-03-01","pe":{"wt":"4"},"soap":{"s":"","o":"","a":"","p":""}},
+        "c5":{"id":"c5","name":"베리","chartNo":"11904","species":"dog","sex":"F","neu":True,"birth":"2016-03-01","pe":{"wt":"6"},"soap":{"s":"","o":"","a":"","p":""}},
         "c2":{"id":"c2","name":"나비","chartNo":"0022222","species":"cat","sex":"F","neu":True,"birth":"2018-03-01","pe":{"wt":"4.2","eLA":"19","eAo":"9.5","eIVSd":"6.8","eLVPWd":"5.5"},"soap":{"s":"","o":"","a":"","p":""}}}}}})
     if not tess_ready():
         print('FAIL 글자 인식(tesseract.js) 파일을 못 받음 → 사진 읽기 확인 불가. 인터넷이 막힌 곳이면: mkdir -p /tmp/tj && cd /tmp/tj && npm i tesseract.js@5.1.1 @tesseract.js-data/eng (또는 TJ=폴더/node_modules/)');print('SOME FAILED');return
@@ -150,6 +158,19 @@ async def main():
             if await pg.evaluate("!!find('checkup','c3').echoRd"): break
         n=await pg.evaluate("find('checkup','c3').echoRd.note");print(n)
         check('warns photo chart no is other patient', '호피' in n)
+        # 두 번째 묶음 (2026-12-10 보고서 2마리): 값 26개씩 + 사진 속 차트번호(흰 글자) 확인
+        for who,pid,other in (('b','c5','모리'),('m','c4','베리')):
+            for src,want in ((who,''),('m' if who=='b' else 'b',other)):
+                await pg.evaluate(f"(()=>{{const p=find('checkup','{pid}');p.pe={{wt:'5'}};delete p.echoRd;S.sel.checkup='{pid}';S.oCat='Echo';render()}})()");await pg.wait_for_timeout(400)
+                await pg.set_input_files(f'input[data-echo={pid}]',[os.path.join(HERE,'echo_img2',f'{src}{i}.jpg') for i in (1,2,3)])
+                for _ in range(120):
+                    await pg.wait_for_timeout(1000)
+                    if await pg.evaluate(f"!!find('checkup','{pid}').echoRd"): break
+                pe=await pg.evaluate(f"find('checkup','{pid}').pe");rd=await pg.evaluate(f"find('checkup','{pid}').echoRd")
+                wrong={k:(pe.get(k),v) for k,v in TRUTH2[src].items() if pe.get(k) is None or abs(float(pe[k])-v)>1e-9}
+                print(src,'->',pid,'wrong',wrong,'note',rd and rd['note'])
+                check(f'set2 {src}: 26 values exact, no ⚠', not wrong and rd['bad']==[])
+                check(f'set2 {src} into {pid}: chart no '+('matches' if not want else 'warns '+want), (rd['note']=='') if not want else (want in rd['note']))
         # 파싱: 소수점 빠짐·글자 틀림에도 자릿수로 맞춤, 계산 안 맞으면 ⚠
         r=await pg.evaluate("echoParse(['Ao Dlam 130 mm','LA Diam 20,8 mm','LA/A0 1.70','LV MASSd 25','EDV 18.5 mL','ESV 4.2 mL','SV 14.3 mL'])");print(r)
         check('digits fixed by report decimals', r['v']['eAo']==13.0 and r['v']['eLA']==20.8 and r['v']['eLVMd']==25)
