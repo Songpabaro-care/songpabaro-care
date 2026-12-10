@@ -4717,7 +4717,7 @@ function copyOsub(id,catName){const p=find("checkup",id),c=OSC.find(x=>x.t===cat
 
 /* 퇴원 전 확인: 오늘 기록 중 아직 차트로 복사 안 한 게 있으면 알려 줌 */
 function disUncopied(p){const td=todayStr(),cp=+p.cpAt||0;return (p.logs||[]).filter(l=>l&&logDate(l)===td&&(logTs(l)||0)>cp).length}
-function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]);if(n&&!confirm(`${l[i].name} · 오늘 기록 ${n}건을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);S.dis.unshift({...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
+function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]);if(n&&!confirm(`${l[i].name} · 오늘 기록 ${n}건을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);try{bphKeep(x)}catch(e){}S.dis.unshift({...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
 function restore(id){const i=S.dis.findIndex(p=>p.id===id);if(i<0)return;const[x]=S.dis.splice(i,1);delete x.dischargedAt;delete x.dischargedTs;if(dup(x)){x.adm=x.adm||admOf(x);x.id="p-care-"+Date.now()}S.p.care.unshift({...x,category:cat(x)});render();save("care");saveDis();toast(`${x.name} 케어 룸으로 복원했어요`)}
 function setRoom(r){S.room=r;S.filter="ALL";S.sel[r]=null;render();load(r);if(r==="care")loadDis()}
 
@@ -6034,13 +6034,19 @@ const VTK=[["hr","심박수","회/분","#e5484d"],["rr","호흡수","회/분","#
 function vtLog(p,k,val){const v=parseFloat(val);if(isNaN(v))return;const td=todayStr(),now=Date.now();if(!p.vth||p.vth.d!==td)p.vth={d:td,a:[]};const a=p.vth.a=p.vth.a||[],L=[...a].reverse().find(o=>o.k===k);if(L&&now-L.t<120000)L.v=v;else a.push({t:now,k,v});if(a.length>60)a.splice(0,a.length-60)}
 function vtToday(p,k){const a=p.vth&&p.vth.d===todayStr()?(p.vth.a||[]).filter(o=>o.k===k).map(o=>({t:o.t,v:o.v})):[],v=parseFloat((p.pe||{})[k]);if(!isNaN(v)&&(!a.length||a[a.length-1].v!==v))a.push({t:null,v});return a}
 /* 날짜별 묶음: 지난 날은 보관 요약의 시각별 값(없으면 그날 값 하나), 오늘은 환축에 쌓은 값 */
+/* 입원 중 혈압은 퇴원해도 동물 번호별로 남김 (심박·호흡수는 입원 중일 때만 그래프에 · rooms/방/bph/번호 = {잰 시각(ms): 수축기}) */
+function bphKeep(x){const no=ckKey(x);if(!no||isEdu())return;const o={};(vgSer(x).bp||[]).forEach(h=>{if(h&&h.t&&typeof h.v==="number")o[h.t]=h.v});if(!Object.keys(o).length)return;S.bphGen=S.bphGen||{};S.bphGen[no]=(S.bphGen[no]||0)+1;S.bph[no]=Object.assign({},S.bph[no]||{},o);
+ fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/bph/${no}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).then(r=>{if(!r.ok)toast(`입원 중 혈압 보관이 거절됐어요 (${r.status}) · 원장님께 알려 주세요`)}).catch(()=>{})}
+S.bph=S.bph||{};
+function bphEnsure(p){const no=ckKey(p);if(!no||S.bph[no]!==undefined)return;const g=(S.bphGen||{})[no]||0;S.bph[no]=null;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/bph/${no}.json`).then(r=>r.ok?r.json():null).then(j=>{if(((S.bphGen||{})[no]||0)!==g)return;S.bph[no]=j&&typeof j==="object"?j:{};render()}).catch(()=>{S.bph[no]={}})}
 const vtCare=p=>(S.p.care||[]).find(x=>x.id===p.from||(ckKey(x)&&ckKey(x)===ckKey(p)));
 const vtAllOn=p=>!!vtCare(p)||S.vtAll===p.id;
 function vtDays(p,k){const all=vtAllOn(p),h=all?S.ckHist[ckKey(p)]:{};if(!h)return null;const td=todayStr(),M=new Map(),add=(d,o,now)=>{let e=M.get(d);if(!e){e={d,pts:[]};M.set(d,e)}if(now)e.now=1;e.pts.push(o)};
  Object.entries(h).forEach(([d,x])=>{if(!x||d===td)return;const r=x.vt&&x.vt[k]?Object.values(x.vt[k]).filter(o=>o&&typeof o.v==="number"):[];if(r.length)r.forEach(o=>add(d,{t:o.t,v:o.v}));else if(typeof x[k]==="number")add(d,{t:null,v:x[k]})});
  vtToday(p,k).forEach(o=>add(td,o,1));
  /* 같은 동물 번호로 입원 중인 환축의 바이탈도 같이 (속이 빈 점) */
- const cp=all?vtCare(p):null;(cp&&vgSer(cp)[k]||[]).forEach(o=>{if(o&&o.t&&typeof o.v==="number"){const d=dStr(new Date(o.t));add(d,{t:o.t,v:o.v,c:1},d===td)}});
+ const cp=all?vtCare(p):null,seen=new Set();(cp&&vgSer(cp)[k]||[]).forEach(o=>{if(o&&o.t&&typeof o.v==="number"){seen.add(String(o.t));const d=dStr(new Date(o.t));add(d,{t:o.t,v:o.v,c:1},d===td)}});
+ if(all&&k==="bp")Object.entries(S.bph[ckKey(p)]||{}).forEach(([t,v])=>{if(!seen.has(t)&&typeof v==="number"&&+t){const d=dStr(new Date(+t));add(d,{t:+t,v,c:1},d===td)}});
  const out=[...M.values()];out.forEach(e=>e.pts.sort((a,b)=>(a.t||0)-(b.t||0)));return out.sort((a,b)=>a.d<b.d?-1:1).slice(-8)}
 const vtHM=t=>{const d=new Date(t);return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 /* 날짜 칸 안에 그날 잰 값이 시간순으로 퍼짐: 1개인 날은 점 하나 · 여러 개인 날은 칸이 넓어지고 처음·마지막 시각만 작게 */
@@ -6057,7 +6063,7 @@ function vtPanels(p,W,PH,x0,y0){let n=0,g="";VTK.forEach(([k,ko,un,col])=>{const
  return {g,n}}
 function vtTrendBox(p){if(!ckKey(p))return "";
  if(S.vtLd===p.id)return `<div class="meta" style="margin:6px 0">📈 서버 PC에서 지난 검진 불러오는 중…</div>`;
- const all=vtAllOn(p),inp=!!vtCare(p),more=`<button type="button" class="btn-xs" data-act="vttrend" data-id="${p.id}">📈 지난 검진까지 보기</button>`;
+ const all=vtAllOn(p),inp=!!vtCare(p);if(all&&S.ckHist[ckKey(p)])bphEnsure(p);const more=`<button type="button" class="btn-xs" data-act="vttrend" data-id="${p.id}">📈 지난 검진까지 보기</button>`;
  if(all&&!S.ckHist[ckKey(p)])return `<div style="margin:6px 0"><button type="button" class="btn-xs" data-act="vttrend" data-id="${p.id}">📈 ${inp?"입원 포함 전체 추세 보기":"지난 검진까지 보기"} (지난 검진 불러오기)</button></div>`;
  const v=vtPanels(p,560,170,0,0);if(!v.n)return all?`<div class="meta" style="margin:6px 0">📈 지난 심박·호흡수·혈압 기록이 아직 없어요 · 오늘 차트를 복사하거나 안내문을 저장하면 보관돼서 다음 검진부터 추세가 보여요</div>`:`<div class="meta" style="margin:6px 0">📈 오늘 잰 값이 아직 1개뿐이에요 · 같은 날 여러 번 재면 시간순으로 그려져요 ${more}</div>`;
  return `<div class="cctr" style="margin:8px 0"><div class="otitle">📈 심박·호흡수·혈압 ${all?(inp?"추세 · 검진+입원 전체":"추세 · 지난 검진 포함"):"· 오늘"}${VTK.some(([k])=>(vtDays(p,k)||[]).some(d=>d.pts.some(o=>o.c)))?` <small style="font-weight:600">● 검진 · ○ 입원 중 잰 값</small>`:""}</div><svg viewBox="0 0 560 ${v.n*170}" style="width:100%;max-width:560px;height:auto;display:block" font-family="system-ui,'Malgun Gothic',sans-serif">${v.g}</svg><div style="margin-top:6px"><button type="button" class="btn-xs" data-act="vtpng" data-id="${p.id}">🖼 추세 이미지 저장 (vitals.png)</button> <button type="button" class="btn-xs" data-act="vtpngc" data-id="${p.id}">📋 이미지 복사 (차트에 Ctrl+V)</button>${all?"":" "+more}</div></div>`}
