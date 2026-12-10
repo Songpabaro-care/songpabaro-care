@@ -1272,7 +1272,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <input class="in" id="dbUrl" type="url" style="font-family:ui-monospace,monospace;font-size:12px">
   <div class="row"><button class="btn gh" data-act="dreset">기본값</button><button class="btn" style="flex:1" data-act="dsave">연결하고 동기화</button></div>
 </div></div>
-<datalist id="dl-us"><option value="NRF"><option value="mild hyperechoic"><option value="hypoechoic"><option value="mass r/o"><option value="sludge"><option value="mineralization"><option value="mild enlargement"></datalist>
+<datalist id="dl-us"><option value="NRF"><option value="mild hyperechoic"><option value="hypoechoic"><option value="suspected mass"><option value="sludge"><option value="mineralization"><option value="mild enlargement"></datalist>
 <div class="mask" id="tm"><div class="sheet" style="text-align:center">
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tapTitle">탭 측정</h3><button class="ib" data-act="tapclose" aria-label="닫기">✕</button></div>
   <div class="meta">박동·호흡을 느끼는 박자에 맞춰 아래 큰 버튼을 탭하세요. 정한 횟수가 되면 분당 수치를 자동 계산합니다.</div>
@@ -1355,7 +1355,7 @@ O:{
  ],
  "Ophthalmic · Otic":[
   "Ocular exam NRF","Conjunctival hyperemia","Chemosis","Epiphora",
-  "Cornea clear","Corneal opacity / ulcer r/o","Incipient cataract","Nuclear sclerosis",
+  "Cornea clear","Corneal opacity / suspected ulcer","Incipient cataract","Nuclear sclerosis",
   "PLR normal (direct & consensual)",
   "Ear canals clean","Left otitis externa","Right otitis externa","Bilateral otitis externa",
   "Pinna erythema / crusting","Otoscopic discharge (brown / purulent / malodorous)"
@@ -1365,24 +1365,24 @@ O:{
   "Cutaneous nodule / mass noted",
   "ROM normal in all joints",
   "MPL / LPL Grade 1","MPL / LPL Grade 2","MPL / LPL Grade 3-4","Lameness noted",
-  "Abdomen soft, non-painful on palpation","Abdominal guarding / pain","Abdominal distension / mass r/o",
+  "Abdomen soft, non-painful on palpation","Abdominal guarding / pain","Abdominal distension / suspected mass",
   "Peripheral LNs normal","Mandibular / popliteal LN enlargement"
  ],
  "Radiography (X-ray)":[
   "Thoracic radiograph NRF","Cardiac silhouette normal","Left-sided cardiomegaly suspected",
   "Dorsal elevation of trachea","Pulmonary parenchyma clear","Bronchial pattern noted","Interstitial pattern noted","Alveolar pattern noted",
-  "Pleural space clear","Abdominal radiograph NRF","Radiopaque urolith r/o","Hepatomegaly r/o","Splenomegaly r/o"
+  "Pleural space clear","Abdominal radiograph NRF","Suspected radiopaque urolith","Suspected hepatomegaly","Suspected splenomegaly"
  ],
  "Ultrasound":[
-  "Abdominal ultrasound NRF","Liver parenchymal echogenicity normal","Gallbladder sludge noted","Gallbladder mucocele r/o",
-  "Spleen normal size and echotexture","Renal corticomedullary differentiation normal","Renal pyelectasia r/o",
-  "Urinary bladder sediment noted","Bladder wall thickening r/o","No free peritoneal fluid detected"
+  "Abdominal ultrasound NRF","Liver parenchymal echogenicity normal","Gallbladder sludge noted","Suspected gallbladder mucocele",
+  "Spleen normal size and echotexture","Renal corticomedullary differentiation normal","Suspected renal pyelectasia",
+  "Urinary bladder sediment noted","Suspected bladder wall thickening","No free peritoneal fluid detected"
  ]
 },
 A:[
  "No significant abnormality detected","Periodontal disease Grade 2","Periodontal disease Grade 3",
- "Early CKD r/o (IRIS Stage 1)","Suspected degenerative mitral valve disease (MMVD)",
- "Otitis externa r/o","Dermatitis / Pyoderma r/o","Obesity / Weight management indicated"
+ "Suspected early CKD (IRIS Stage 1)","Suspected degenerative mitral valve disease (MMVD)",
+ "Suspected otitis externa","Suspected dermatitis / pyoderma","Obesity / Weight management indicated"
 ],
 P:[
  "Monitor & recheck","Recommend dental scaling / COHAT","Transition to therapeutic diet",
@@ -1409,7 +1409,7 @@ const SOPP={"예방접종 최신":"예방접종 안 함","심장사상충 예방
 const ASTG={
  pd:["치주질환 (AVDC 단계)",[["Periodontal disease Grade 1","치은염만 · 부착 소실 없음"],["Periodontal disease Grade 2","초기 치주염 · 부착 소실 <25%"],["Periodontal disease Grade 3","중등도 · 부착 소실 25~50%"],["Periodontal disease Grade 4","진행성 · 부착 소실 >50% · 발치 고려"]]],
  mmvd:["MMVD (ACVIM)",[["Suspected degenerative mitral valve disease (MMVD)","청진상 의심 · 영상 검사 전"],["MMVD ACVIM stage B1","심잡음 있음 · 심비대 기준 미달 · 투약 없이 6~12개월 재검"],["MMVD ACVIM stage B2","심비대 기준 충족 (VHS>10.5 · LA/Ao≥1.6 · LVIDDN≥1.7) · 피모벤단 시작"],["MMVD ACVIM stage C","울혈성 심부전 현재 또는 과거 · 이뇨제 포함 치료"]]],
- ckd:["CKD (IRIS)",[["Early CKD r/o (IRIS Stage 1)","CREA 정상 범위 · SDMA <18 · 요농축 저하·단백뇨 등"],["CKD IRIS Stage 2","CREA 개 1.4~2.8 · 고양이 1.6~2.8 · SDMA 18~35"],["CKD IRIS Stage 3","CREA 2.9~5.0 · SDMA 36~54 · 전신 증상 가능"],["CKD IRIS Stage 4","CREA >5.0 · SDMA >54 · 요독증 위험"]]],
+ ckd:["CKD (IRIS)",[["Suspected early CKD (IRIS Stage 1)","CREA 정상 범위 · SDMA <18 · 요농축 저하·단백뇨 등"],["CKD IRIS Stage 2","CREA 개 1.4~2.8 · 고양이 1.6~2.8 · SDMA 18~35"],["CKD IRIS Stage 3","CREA 2.9~5.0 · SDMA 36~54 · 전신 증상 가능"],["CKD IRIS Stage 4","CREA >5.0 · SDMA >54 · 요독증 위험"]]],
  mpl:["슬개골 탈구 (MPL)",[["MPL Grade 1","손으로 밀면 빠지고 놓으면 제자리"],["MPL Grade 2","굽히면 저절로 빠지고 펴면 돌아옴"],["MPL Grade 3","늘 빠져 있음 · 손으로 넣을 수 있음"],["MPL Grade 4","늘 빠져 있고 손으로도 안 들어감"]]],
  tc:["기관 허탈",[["Tracheal collapse Grade 1","내강 약 25% 감소"],["Tracheal collapse Grade 2","내강 약 50% 감소"],["Tracheal collapse Grade 3","내강 약 75% 감소"],["Tracheal collapse Grade 4","내강 90% 이상 감소 · 막이 연골에 닿음"]]],
  ob:["체형 (BCS)",[["Ideal body condition (BCS 4-5/9)","정상 · 갈비뼈 쉽게 만져지고 허리 보임"],["Underweight","BCS 1~3/9 · 갈비뼈·척추 쉽게 보임"],["Overweight","BCS 6~7/9 · 갈비뼈 만지기 어려움"],["Obesity / Weight management indicated","BCS 8~9/9 · 체중 관리 필요"]]]};
@@ -1421,15 +1421,15 @@ const AGRP=[
  ["종합",["No significant abnormality detected","Age-related changes only"]],
  ["체형",["@ob","Muscle loss (sarcopenia)"]],
  ["치과",["@pd","Retained deciduous teeth","Fractured tooth","Tooth resorption (FORL)"]],
- ["피부 · 귀 · 눈",["Otitis externa r/o","Dermatitis / Pyoderma r/o","Atopic dermatitis r/o","Nuclear sclerosis","Cataract","KCS r/o"]],
- ["심장 · 혈압",["@mmvd","Arrhythmia r/o","Systemic hypertension r/o","Pulmonary hypertension r/o","Right-sided heart failure r/o","HCM r/o (cat)"]],
- ["호흡",["@tc","Chronic bronchitis r/o"]],
- ["간 · 소화기",["Hepatopathy r/o (elevated liver enzymes)","Gallbladder sludge","Gallbladder mucocele r/o","Pancreatitis r/o","Chronic enteropathy r/o"]],
- ["신장 · 비뇨",["@ckd","Proteinuria","Crystalluria","Urolithiasis","UTI r/o"]],
- ["내분비",["Hyperadrenocorticism r/o","Hypoadrenocorticism r/o","Hypothyroidism r/o","Diabetes mellitus r/o","Hyperthyroidism r/o (cat)"]],
- ["혈액 · 전해질",["Anemia r/o","Thrombocytopenia r/o","Leukocytosis r/o","Systemic inflammation r/o (elevated CRP/SAA)","Hypercalcemia r/o","Hyperlipidemia r/o"]],
- ["관절 · 신경",["@mpl","Osteoarthritis","IVDD r/o"]],
- ["종괴",["Cutaneous / SC mass (FNA indicated)","Mammary mass r/o","Splenic mass r/o","Pulmonary nodule r/o"]]];
+ ["피부 · 귀 · 눈",["Suspected otitis externa","Suspected dermatitis / pyoderma","Suspected atopic dermatitis","Nuclear sclerosis","Cataract","Suspected KCS"]],
+ ["심장 · 혈압",["@mmvd","Suspected arrhythmia","Suspected systemic hypertension","Suspected pulmonary hypertension","Suspected right-sided heart failure","Suspected HCM (cat)"]],
+ ["호흡",["@tc","Suspected chronic bronchitis"]],
+ ["간 · 소화기",["Suspected hepatopathy (elevated liver enzymes)","Gallbladder sludge","Suspected gallbladder mucocele","Suspected pancreatitis","Suspected chronic enteropathy"]],
+ ["신장 · 비뇨",["@ckd","Proteinuria","Crystalluria","Urolithiasis","Suspected UTI"]],
+ ["내분비",["Suspected hyperadrenocorticism","Suspected hypoadrenocorticism","Suspected hypothyroidism","Suspected diabetes mellitus","Suspected hyperthyroidism (cat)"]],
+ ["혈액 · 전해질",["Suspected anemia","Suspected thrombocytopenia","Suspected leukocytosis","Suspected systemic inflammation (elevated CRP/SAA)","Suspected hypercalcemia","Suspected hyperlipidemia"]],
+ ["관절 · 신경",["@mpl","Osteoarthritis","Suspected IVDD"]],
+ ["종괴",["Cutaneous / SC mass (FNA indicated)","Suspected mammary mass","Suspected splenic mass","Suspected pulmonary nodule"]]];
 const PGRP=[
  ["재검",["Monitor & recheck", "Recheck in 1 month", "Recheck in 3 months", "Recheck in 6 months", "Annual wellness checkup"]],
  ["추가 검사",["CBC & Serum chemistry", "SDMA & Urinalysis", "UPC", "Urine culture", "T4 / fT4", "ACTH stim / LDDST", "Blood pressure measurement", "Thoracic radiographs", "Abdominal ultrasound", "Echocardiography", "FNA cytology"]],
@@ -1535,16 +1535,16 @@ const KO_O={"delayed":"느림","cauda equina":"말총","normal":"정상","hyper 
 "tense / guarding":"긴장·방어","pain · cranial":"앞쪽 통증","pain · mid":"가운데 통증","pain · caudal":"뒤쪽 통증","organomegaly":"장기 비대","mass":"종괴","fluid wave":"복수 파동","empty":"비어 있음","small":"작음","large / turgid":"크고 팽팽함","painful":"통증","enlarged":"커짐","irregular":"불규칙","asymmetric":"비대칭","full":"차 있음","impacted":"막힘","abscess / ruptured":"농양·파열","perineal hernia":"회음 탈장","perianal mass":"항문 주위 종괴","dermatitis":"피부염","nodule / mass":"결절·종괴","discharge":"분비물","inflammation":"염증","neutered":"중성화","cryptorchid LT":"왼쪽 잠복고환","cryptorchid RT":"오른쪽 잠복고환","asymmetry / mass":"비대칭·종괴","recessed vulva":"함몰 외음부","swelling":"부기","not performed":"검사 안 함","prostatomegaly":"전립선 비대",
 "dry":"건조","greasy":"기름짐","scaly / dandruff":"각질·비듬","erythema":"발적","papule":"구진","pustule":"농포","crust":"딱지","excoriation":"긁힌 상처","hyperpigmentation":"색소 침착","lichenification":"태선화 (피부 두꺼워짐)","comedone":"블랙헤드 (모공 막힘)","malodor":"악취","ectoparasite":"외부 기생충","focal":"한 곳","multifocal":"여러 곳","symmetric":"대칭","diffuse":"전반적","dull":"윤기 없음","matted":"엉킴","oily":"기름짐",
 "RL":"오른쪽 측면","LL":"왼쪽 측면","VD":"배쪽-등쪽","DV":"등쪽-배쪽","adequate":"양호","rotated":"회전됨","expiratory phase":"날숨 때 촬영","under/over-exposed":"노출 부족·과다","LA enlargement":"좌심방 확대","LV enlargement":"좌심실 확대","RA/RV enlargement":"우심 확대","generalized cardiomegaly":"전반적 심장 비대","microcardia":"작은 심장","enlarged arteries":"동맥 확장","enlarged veins":"정맥 확장","both enlarged":"둘 다 확장","small (hypovolemia)":"가늘어짐 (혈량 감소)","dorsal elevation":"등쪽 들림","deviation":"휘어짐","narrowing / hypoplasia":"좁아짐·형성 부전","None":"없음","Grade 1":"1등급","Grade 2":"2등급","Grade 3":"3등급","Grade 4":"4등급",
-"bronchial":"기관지 패턴","interstitial":"간질 패턴","bronchointerstitial":"기관지·간질 패턴","alveolar":"폐포 패턴","nodular":"결절","vascular":"혈관 패턴","pulmonary edema":"폐부종","pleural effusion":"흉수","pneumothorax":"기흉","pleural fissure lines":"흉막 열선","widened":"넓어짐","cranial mediastinal mass":"전종격 종괴","megaesophagus":"거대식도","pneumomediastinum":"종격 기종","diaphragmatic hernia r/o":"횡격막 탈장 의심","rib fracture":"갈비뼈 골절","subcutaneous emphysema":"피하 기종","spondylosis deformans":"척추 변형성 골증","narrowed disc space (IVDD r/o)":"디스크 간격 좁아짐 (디스크 의심)","hemivertebrae":"반척추","bone lysis / mass":"뼈 용해·종괴",
-"hepatomegaly":"간 비대","microhepatia":"작은 간","mineralization":"석회화","splenomegaly":"비장 비대","mass effect":"종괴 효과","gas distension":"가스 팽창","fluid-filled":"액체 저류","foreign body r/o":"이물 의심","obstructive pattern r/o":"폐색 의심","plication / gravel sign":"주름·자갈 징후","GDV r/o":"위확장염전 의심","fecal retention / constipation":"변 정체·변비","nephrolith":"신장 결석","distended":"팽창","cystolith":"방광 결석","urethral calculi":"요도 결석","not visualized":"보이지 않음","prostatic mineralization":"전립선 석회화","uterine enlargement (pyometra r/o)":"자궁 커짐 (자궁축농증 의심)","fetal skeletons":"태아 골격","loss of serosal detail (ascites r/o)":"장막 윤곽 흐림 (복수 의심)","free gas (pneumoperitoneum)":"복강 내 가스","pelvic fracture":"골반 골절",
-"diffuse hyperechoic":"전반적 고에코","diffuse hypoechoic":"전반적 저에코","heterogeneous":"불균질","nodule(s)":"결절","vascular anomaly r/o":"혈관 기형 의심","sludge (mobile)":"슬러지 (움직임)","sludge (immobile)":"슬러지 (고정)","mucocele r/o":"담낭 점액류 의심","wall thickening":"벽 두꺼워짐","cholelith":"담석","CMD decreased":"피질·수질 구분 감소","hyperechoic cortex":"피질 고에코","pyelectasia":"신우 확장","cyst":"낭종","mineralization / nephrolith":"석회화·신장 결석","renomegaly":"신장 비대","irregular shape":"모양 불규칙","loss of layering":"벽 층 구조 소실","corrugation":"주름","plication / FB r/o":"주름·이물 의심","hypomotility":"운동성 감소","hypoechoic":"저에코","hyperechoic surrounding fat":"주변 지방 고에코","cyst / pseudocyst":"낭종·가성낭종","sediment":"침전물","urolith":"결석","mass / polyp":"종괴·용종","not visualized (spayed)":"보이지 않음 (중성화)","fluid-filled (pyometra r/o)":"액체 저류 (자궁축농증 의심)","medial iliac enlarged":"내측 장골 림프절 커짐","jejunal enlarged":"공장 림프절 커짐","hepatic enlarged":"간 림프절 커짐","large":"큼",
+"bronchial":"기관지 패턴","interstitial":"간질 패턴","bronchointerstitial":"기관지·간질 패턴","alveolar":"폐포 패턴","nodular":"결절","vascular":"혈관 패턴","pulmonary edema":"폐부종","pleural effusion":"흉수","pneumothorax":"기흉","pleural fissure lines":"흉막 열선","widened":"넓어짐","cranial mediastinal mass":"전종격 종괴","megaesophagus":"거대식도","pneumomediastinum":"종격 기종","suspected diaphragmatic hernia":"횡격막 탈장 의심","rib fracture":"갈비뼈 골절","subcutaneous emphysema":"피하 기종","spondylosis deformans":"척추 변형성 골증","narrowed disc space (suspected IVDD)":"디스크 간격 좁아짐 (디스크 의심)","hemivertebrae":"반척추","bone lysis / mass":"뼈 용해·종괴",
+"hepatomegaly":"간 비대","microhepatia":"작은 간","mineralization":"석회화","splenomegaly":"비장 비대","mass effect":"종괴 효과","gas distension":"가스 팽창","fluid-filled":"액체 저류","suspected foreign body":"이물 의심","suspected obstructive pattern":"폐색 의심","plication / gravel sign":"주름·자갈 징후","suspected GDV":"위확장염전 의심","fecal retention / constipation":"변 정체·변비","nephrolith":"신장 결석","distended":"팽창","cystolith":"방광 결석","urethral calculi":"요도 결석","not visualized":"보이지 않음","prostatic mineralization":"전립선 석회화","uterine enlargement (suspected pyometra)":"자궁 커짐 (자궁축농증 의심)","fetal skeletons":"태아 골격","loss of serosal detail (suspected ascites)":"장막 윤곽 흐림 (복수 의심)","free gas (pneumoperitoneum)":"복강 내 가스","pelvic fracture":"골반 골절",
+"diffuse hyperechoic":"전반적 고에코","diffuse hypoechoic":"전반적 저에코","heterogeneous":"불균질","nodule(s)":"결절","suspected vascular anomaly":"혈관 기형 의심","sludge (mobile)":"슬러지 (움직임)","sludge (immobile)":"슬러지 (고정)","suspected mucocele":"담낭 점액류 의심","wall thickening":"벽 두꺼워짐","cholelith":"담석","CMD decreased":"피질·수질 구분 감소","hyperechoic cortex":"피질 고에코","pyelectasia":"신우 확장","cyst":"낭종","mineralization / nephrolith":"석회화·신장 결석","renomegaly":"신장 비대","irregular shape":"모양 불규칙","loss of layering":"벽 층 구조 소실","corrugation":"주름","plication / suspected FB":"주름·이물 의심","hypomotility":"운동성 감소","hypoechoic":"저에코","hyperechoic surrounding fat":"주변 지방 고에코","cyst / pseudocyst":"낭종·가성낭종","sediment":"침전물","urolith":"결석","mass / polyp":"종괴·용종","not visualized (spayed)":"보이지 않음 (중성화)","fluid-filled (suspected pyometra)":"액체 저류 (자궁축농증 의심)","medial iliac enlarged":"내측 장골 림프절 커짐","jejunal enlarged":"공장 림프절 커짐","hepatic enlarged":"간 림프절 커짐","large":"큼",
 "No":"없음","Yes":"있음","Struvite":"스트루바이트","Ca oxalate dihydrate":"칼슘 옥살레이트 (이수화물)","Ca oxalate monohydrate":"칼슘 옥살레이트 (일수화물)","Ammonium biurate / Urate":"요산암모늄","Cystine":"시스틴","Ca phosphate":"인산칼슘","Bilirubin":"빌리루빈","Amorphous":"무정형",
 "0/5":"정상 보행","1/5":"거의 티 안 남 · 간헐적","2/5":"약간 절음 · 체중은 실음","3/5":"걸을 때 확연히 절음","4/5":"발끝만 닿음 · 체중 거의 안 실음","5/5":"다리를 들고 다님 · 체중 안 실음",
 "G1":"손으로 밀면 빠지지만 놓으면 바로 제자리","G2":"저절로 빠졌다 들어감 · 손으로 넣을 수 있음","G3":"대부분 빠져 있음 · 넣어도 다시 빠짐","G4":"항상 빠져 있음 · 손으로도 안 들어감",
 "+":"있음 · 양성","-":"없음 · 음성","LF":"왼쪽 앞다리","RF":"오른쪽 앞다리","LH":"왼쪽 뒷다리","RH":"오른쪽 뒷다리"};
 /* 심장 초음파 한글 */
 Object.assign(KO_L,{"Ao Diam":"대동맥 직경","LA Diam":"좌심방 직경","LA/Ao":"좌심방/대동맥 비","E Vel":"E파 속도","A Vel":"A파 속도","E/A":"E/A 비","DcT":"E파 감속 시간","MVArea PHT":"승모판 면적 (PHT)","PHT":"압력 반감 시간","EDV":"이완기말 용적","ESV":"수축기말 용적","SV":"1회 박출량","EF":"박출률","FS":"단축률","IVSTd":"심실중격 (이완기)","LVIDd":"좌심실 내경 (이완기)","LVPWTd":"좌심실 후벽 (이완기)","IVSTs":"심실중격 (수축기)","LVIDs":"좌심실 내경 (수축기)","LVPWTs":"좌심실 후벽 (수축기)","LV MASSd":"좌심실 질량 (이완기)","LV MASSs":"좌심실 질량 (수축기)","MR Vmax":"승모판 역류 최고 속도","MR PG":"승모판 역류 압력차","TR Vmax":"삼첨판 역류 최고 속도","TR PG":"삼첨판 역류 압력차","Mitral valve":"승모판(이첨판)","Mitral regurgitation":"승모판 역류","Tricuspid valve / TR":"삼첨판 · 역류","LV systolic function":"좌심실 수축 기능","LV wall":"좌심실 벽","Pericardial effusion":"심낭 삼출","LA smoke / thrombus":"좌심방 연기·혈전"});
-Object.assign(KO_O,{"thickened":"판막 두꺼워짐","prolapse":"판막 탈출","chordae rupture r/o":"건삭 파열 의심","trivial":"아주 약간","mild TR":"경도 역류","moderate TR":"중등도 역류","severe TR":"중증 역류","hyperdynamic":"과수축","decreased":"수축력 저하","concentric hypertrophy":"동심성 비대","focal / asymmetric hypertrophy":"국소·비대칭 비대","thin wall":"벽 얇아짐","tamponade":"심장 눌림 (탬포네이드)","spontaneous echo contrast":"연기 모양 (혈전 위험)","thrombus":"혈전"});
+Object.assign(KO_O,{"thickened":"판막 두꺼워짐","prolapse":"판막 탈출","suspected chordae rupture":"건삭 파열 의심","trivial":"아주 약간","mild TR":"경도 역류","moderate TR":"중등도 역류","severe TR":"중증 역류","hyperdynamic":"과수축","decreased":"수축력 저하","concentric hypertrophy":"동심성 비대","focal / asymmetric hypertrophy":"국소·비대칭 비대","thin wall":"벽 얇아짐","tamponade":"심장 눌림 (탬포네이드)","spontaneous echo contrast":"연기 모양 (혈전 위험)","thrombus":"혈전"});
 const koL=l=>KO_L[l]||KO_L[String(l).trim()]||"",koO=o=>KO_O[o]||"";
 const LABR={crea:[0.4,1.4,0.8,1.8],bun:[9.2,29.2,17.6,32.8],sdma:[0,14,0,14],phos:[1.9,5.0,2.6,6.0],alt:[17,78,22,84],ast:[17,44,18,51],alp:[47,254,38,165],ggt:[5,14,1,10],tbil:[0.1,0.5,0.1,0.4],alb:[2.6,4.0,2.3,3.5],tp:[5.0,7.2,5.7,7.8],glob:[1.6,3.7,2.7,5.2],glu:[75,128,71,148],t4:[1.3,2.9,0.6,3.7],tcho:[111,312,89,176],tg:[30,133,17,104],amyl:[200,1400,200,1900],lip:[10,160,0,30],cpk:[49,166,87,309],ca:[9.3,12.1,8.8,11.9],na:[141,152,147,156],k:[3.8,5.0,3.4,4.6],cl:[102,117,107,120],ica:[1.16,1.47,1.11,1.46],wbc:[6.0,17.0,5.5,19.5],rbc:[5.5,8.5,4.6,10.0],hgb:[11,19,9.3,15.3],hct:[39,56,28,49],plt:[117,460,100,514],crp:[0,9,null,null],saa:[null,null,0,5],cort:[1.0,6.0,1.0,6.0]};
 const labRg=(k,cat)=>{const r=LABR[k];if(!r)return null;const x=cat?[r[2],r[3]]:[r[0],r[1]];return x[0]==null&&x[1]==null?null:[x[0]??0,x[1]]};
@@ -1561,14 +1561,14 @@ op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 {hd:"기타",...op("nose","Nose / pharynx",["NRF","nasal discharge","sneezing","stertor","stridor","cough on tracheal palpation"],1)},
 {sp:"cat",...op("thy","Thyroid palpation (cat ≥7y)",["not palpable","palpable LT","palpable RT","palpable both"]),d:{"not palpable":"촉지 안 됨 (정상)","palpable LT":"좌측 촉지 · T4 확인","palpable RT":"우측 촉지 · T4 확인","palpable both":"양측 촉지 · T4 확인"}},
 {...op("pscore","Pain score (CSU 0~4)",["0","1","2","3","4"]),d:{"0":"통증 없음","1":"경미","2":"경도~중등도","3":"중등도~심함","4":"심함"}}],
- x:["Tachypnea","Panting / Open-mouth breathing","Abdominal distension / mass r/o"],
+ x:["Tachypnea","Panting / Open-mouth breathing","Abdominal distension / suspected mass"],
  z:{wtc:"stable",mcs:"NRF",ment:"BAR",mm:"pink",turg:"NRF",crt:"<1.5sec",mur:"No murmur",pulse:"strong & synchronous",lung:"Clear",nose:"NRF",pscore:"0"}},
 {t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["NRF","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["NRF","incipient","immature","mature","hypermature"])],
  x:["Chemosis","Epiphora","Nuclear sclerosis"],
  z:{menace:"+",plr:"+",pupil:"NRF",dazzle:"+",palp:"+",fluo:"-",ulcer:"-",eros:"-",perf:"-",conj:"-",scl:"-",cat:"NRF"}},
 {t:"Ear",n:"Ear",s:["LT","RT"],r:[["yw","Yellow earwax"],["br","Brown earwax"],["er","Erythema"],["ed","Edema"],["di","Ear discharge"],["bl","Bleeding"],["ma","Mass"]].map(([k,l])=>lr(k,l,PM)),
  z:{yw:"-",br:"-",er:"-",ed:"-",di:"-",bl:"-",ma:"-"}},
-{t:"Dent",n:"Dent",r:[{...op("calc","Calculus grade",["1","2","3"]),d:{"1":"가벼움 · 치아 면 1/3 미만, 잇몸선 따라 얇게","2":"중간 · 치아 면 1/3~2/3, 잇몸 밑 치석 조금","3":"심함 · 치아 면 2/3 이상 덮음, 잇몸 밑 치석 많음"}},{...op("ging","Gingival grade",["1","2","3"]),d:{"1":"가벼움 · 잇몸 가장자리만 살짝 붉음, 출혈 없음","2":"중간 · 붉고 부음, 탐침하면 출혈","3":"심함 · 많이 붉고 부음·궤양, 저절로 출혈"}},tx("omloc","Oral mass · near tooth #","차트에서 선택 또는 직접 입력"),tx("omass","Oral mass · size","e.g. 1.2 x 0.8 cm"),{...op("omdesc","Oral mass · description",["gingival-based","pedunculated","broad-based","pigmented","non-pigmented","ulcerated","bleeding","firm","soft / friable","tooth displacement / bone involvement suspected","r/o gingival hyperplasia","r/o epulis","r/o melanoma","r/o SCC","r/o fibrosarcoma","r/o papilloma"],1),d:{"gingival-based":"잇몸에서 자람","pedunculated":"목(줄기) 있는 혹","broad-based":"바닥이 넓게 붙음","pigmented":"검게 착색","non-pigmented":"착색 없음","ulcerated":"표면 궤양","bleeding":"출혈","firm":"단단함","soft / friable":"무르고 잘 부서짐","tooth displacement / bone involvement suspected":"치아 밀림 · 뼈 침범 의심","r/o gingival hyperplasia":"잇몸 증식 의심","r/o epulis":"에풀리스(치은종) 의심","r/o melanoma":"흑색종 의심","r/o SCC":"편평상피암 의심","r/o fibrosarcoma":"섬유육종 의심","r/o papilloma":"유두종 의심"}},tx("tfx","Tooth fx · tooth #","차트에서 선택 또는 직접 입력"),
+{t:"Dent",n:"Dent",r:[{...op("calc","Calculus grade",["1","2","3"]),d:{"1":"가벼움 · 치아 면 1/3 미만, 잇몸선 따라 얇게","2":"중간 · 치아 면 1/3~2/3, 잇몸 밑 치석 조금","3":"심함 · 치아 면 2/3 이상 덮음, 잇몸 밑 치석 많음"}},{...op("ging","Gingival grade",["1","2","3"]),d:{"1":"가벼움 · 잇몸 가장자리만 살짝 붉음, 출혈 없음","2":"중간 · 붉고 부음, 탐침하면 출혈","3":"심함 · 많이 붉고 부음·궤양, 저절로 출혈"}},tx("omloc","Oral mass · near tooth #","차트에서 선택 또는 직접 입력"),tx("omass","Oral mass · size","e.g. 1.2 x 0.8 cm"),{...op("omdesc","Oral mass · description",["gingival-based","pedunculated","broad-based","pigmented","non-pigmented","ulcerated","bleeding","firm","soft / friable","tooth displacement / bone involvement suspected","suspected gingival hyperplasia","suspected epulis","suspected melanoma","suspected SCC","suspected fibrosarcoma","suspected papilloma"],1),d:{"gingival-based":"잇몸에서 자람","pedunculated":"목(줄기) 있는 혹","broad-based":"바닥이 넓게 붙음","pigmented":"검게 착색","non-pigmented":"착색 없음","ulcerated":"표면 궤양","bleeding":"출혈","firm":"단단함","soft / friable":"무르고 잘 부서짐","tooth displacement / bone involvement suspected":"치아 밀림 · 뼈 침범 의심","suspected gingival hyperplasia":"잇몸 증식 의심","suspected epulis":"에풀리스(치은종) 의심","suspected melanoma":"흑색종 의심","suspected SCC":"편평상피암 의심","suspected fibrosarcoma":"섬유육종 의심","suspected papilloma":"유두종 의심"}},tx("tfx","Tooth fx · tooth #","차트에서 선택 또는 직접 입력"),
 op("hal","Halitosis",["none","mild","severe"]),
 op("oral","Oral mucosa",["NRF","gingival recession","stomatitis","ulcer","pale"],1),
 tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 604…)"),tx("miss","Missing teeth","차트에서 선택"),{...tx("forl","Tooth resorption (FORL) · tooth #","차트에서 선택"),sp:"cat"},tx("tmob","Tooth mobility · tooth #","차트에서 선택"),tx("ppk","Periodontal pocket / attachment loss · tooth #","차트에서 선택"),tx("grec","Gingival recession · tooth #","차트에서 선택"),tx("tdis","Tooth discoloration · tooth #","차트에서 선택"),tx("twear","Attrition / abrasion · tooth #","차트에서 선택"),tx("text","Extraction recommended · tooth #","차트에서 선택")],z:{hal:"none",oral:"NRF"},x:["Tooth discoloration","Tooth mobility / Periodontal pocket"]},
@@ -1614,12 +1614,12 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  op("xpv","Pulmonary vessels",["NRF","enlarged arteries","enlarged veins","both enlarged","small (hypovolemia)"],1),
  op("xtr","Trachea",["NRF","dorsal elevation","deviation","narrowing / hypoplasia"],1),
  {...op("xtc","Tracheal collapse grade",["None","Grade 1","Grade 2","Grade 3","Grade 4"]),d:{"None":"허탈 없음","Grade 1":"기관 내강 약 25% 감소 · 연골 거의 정상, 배측 막이 약간 늘어짐","Grade 2":"내강 약 50% 감소 · 연골 약간 납작, 배측 막 늘어짐","Grade 3":"내강 약 75% 감소 · 연골 거의 납작, 배측 막 크게 늘어짐","Grade 4":"내강 90% 이상 감소 · 연골 완전히 납작/함입, 배측 막이 복측 연골에 닿음"}},
- {...op("xlp","Lung pattern",["NRF","bronchial","interstitial","bronchointerstitial","alveolar","nodular","vascular","pulmonary edema"],1),d:{"bronchial":"도넛·기찻길 · 기관지염·천식","interstitial":"뿌연 음영 · 노령 변화·초기 부종","alveolar":"공기기관지조영 · 폐렴·부종·출혈","nodular":"결절 · 전이 종양·진균 r/o","pulmonary edema":"심인성이면 폐문 주위(개)·불규칙(고양이)"}},
+ {...op("xlp","Lung pattern",["NRF","bronchial","interstitial","bronchointerstitial","alveolar","nodular","vascular","pulmonary edema"],1),d:{"bronchial":"도넛·기찻길 · 기관지염·천식","interstitial":"뿌연 음영 · 노령 변화·초기 부종","alveolar":"공기기관지조영 · 폐렴·부종·출혈","nodular":"결절 · 전이 종양·진균 의심","pulmonary edema":"심인성이면 폐문 주위(개)·불규칙(고양이)"}},
  tx("xlpl","Lung pattern location","e.g. caudodorsal, R middle lobe"),
  op("xt","Pleural space",["NRF","pleural effusion","pneumothorax","pleural fissure lines"],1),
  op("xmed","Mediastinum / esophagus",["NRF","widened","cranial mediastinal mass","megaesophagus","pneumomediastinum"],1),
- op("xdia","Diaphragm / thoracic wall",["NRF","diaphragmatic hernia r/o","rib fracture","subcutaneous emphysema"],1),
- op("xsk","Spine / bones",["NRF","spondylosis deformans","narrowed disc space (IVDD r/o)","hemivertebrae","bone lysis / mass"],1),
+ op("xdia","Diaphragm / thoracic wall",["NRF","suspected diaphragmatic hernia","rib fracture","subcutaneous emphysema"],1),
+ op("xsk","Spine / bones",["NRF","spondylosis deformans","narrowed disc space (suspected IVDD)","hemivertebrae","bone lysis / mass"],1),
  tx("xtm","Thoracic mass / nodule","location / size"),
  {...tx("xtn","추가 의견 · Comment","판독 의견, 비교 영상, 권장 검사 (예: 1개월 뒤 재촬영)"),ta:1}],
  z:{xtq:"adequate",xcs:"NRF",xpv:"NRF",xtr:"NRF",xtc:"None",xlp:"NRF",xt:"NRF",xmed:"NRF",xdia:"NRF",xsk:"NRF"}},
@@ -1627,28 +1627,28 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  op("xav","Views",["RL","LL","VD"],1),
  op("xliv","Liver",["NRF","hepatomegaly","microhepatia","mineralization"],1),
  op("xsp","Spleen",["NRF","splenomegaly","mass effect"],1),
- {...op("xgi","Stomach / GI",["NRF","gas distension","fluid-filled","foreign body r/o","obstructive pattern r/o","plication / gravel sign","GDV r/o","fecal retention / constipation"],1),d:{"obstructive pattern r/o":"소장 직경 > L5 몸통 높이 1.6배(개) · 두 집단 장","plication / gravel sign":"선형 이물 · 이물 앞 자갈 음영","GDV r/o":"위 확장·염전 · 응급"}},
+ {...op("xgi","Stomach / GI",["NRF","gas distension","fluid-filled","suspected foreign body","suspected obstructive pattern","plication / gravel sign","suspected GDV","fecal retention / constipation"],1),d:{"suspected obstructive pattern":"소장 직경 > L5 몸통 높이 1.6배(개) · 두 집단 장","plication / gravel sign":"선형 이물 · 이물 앞 자갈 음영","suspected GDV":"위 확장·염전 · 응급"}},
  op("xki","Kidney",["NRF","enlarged","small","irregular","nephrolith"],1),
  op("xub","Urinary bladder",["NRF","distended","cystolith","urethral calculi","not visualized"],1),
- op("xrep","Prostate / uterus",["NRF","prostatomegaly","prostatic mineralization","uterine enlargement (pyometra r/o)","fetal skeletons"],1),
+ op("xrep","Prostate / uterus",["NRF","prostatomegaly","prostatic mineralization","uterine enlargement (suspected pyometra)","fetal skeletons"],1),
  tx("xfet","Fetal count / size","e.g. 4, skull mineralized"),
- op("xa","Peritoneal cavity",["NRF","loss of serosal detail (ascites r/o)","mass effect","free gas (pneumoperitoneum)"],1),
- op("xask","Spine / pelvis",["NRF","spondylosis deformans","narrowed disc space (IVDD r/o)","pelvic fracture","bone lysis / mass"],1),
+ op("xa","Peritoneal cavity",["NRF","loss of serosal detail (suspected ascites)","mass effect","free gas (pneumoperitoneum)"],1),
+ op("xask","Spine / pelvis",["NRF","spondylosis deformans","narrowed disc space (suspected IVDD)","pelvic fracture","bone lysis / mass"],1),
  tx("xam","Abdominal mass","location / size"),
  {...tx("xan","추가 의견 · Comment","판독 의견, 비교 영상, 권장 검사 (예: 복부 초음파 권장)"),ta:1}],
  z:{xliv:"NRF",xsp:"NRF",xgi:"NRF",xki:"NRF",xub:"NRF",xrep:"NRF",xa:"NRF",xask:"NRF"}},
 {t:"US",n:"US",h:"장기별로 눌러서 고르기 · 여러 개 가능",r:[
- op("liver","Liver",["NRF","hepatomegaly","microhepatia","diffuse hyperechoic","diffuse hypoechoic","heterogeneous","nodule(s)","mass","vascular anomaly r/o"],1),
- op("gb","GB",["NRF","sludge (mobile)","sludge (immobile)","mucocele r/o","wall thickening","cholelith","distended"],1),
+ op("liver","Liver",["NRF","hepatomegaly","microhepatia","diffuse hyperechoic","diffuse hypoechoic","heterogeneous","nodule(s)","mass","suspected vascular anomaly"],1),
+ op("gb","GB",["NRF","sludge (mobile)","sludge (immobile)","suspected mucocele","wall thickening","cholelith","distended"],1),
  op("spl","Spleen",["NRF","splenomegaly","nodule(s)","mass","heterogeneous"],1),
  {...lr("kid","Kidney",["NRF","CMD decreased","hyperechoic cortex","pyelectasia","cyst","mineralization / nephrolith","small","renomegaly","mass"]),m:1,s:["RT","LT"]},
  {...lr("adr","Adrenal gland",["NRF","enlarged","small","nodule / mass","irregular shape"]),m:1,s:["RT","LT"]},
  lr("adrw","Adrenal width (caudal pole)","","소형견 <6.0 mm",["RT","LT"]),
- op("stom","Stomach",["NRF","wall thickening","loss of layering","foreign body r/o","fluid-filled","gas distension"],1),
- op("int","Intestine",["NRF","wall thickening","loss of layering","corrugation","plication / FB r/o","hypomotility"],1),
+ op("stom","Stomach",["NRF","wall thickening","loss of layering","suspected foreign body","fluid-filled","gas distension"],1),
+ op("int","Intestine",["NRF","wall thickening","loss of layering","corrugation","plication / suspected FB","hypomotility"],1),
  op("panc","Pancreas",["NRF","hypoechoic","hyperechoic surrounding fat","enlarged","cyst / pseudocyst"],1),
  op("ub","Urinary bladder",["NRF","sediment","urolith","wall thickening","mass / polyp"],1),
- op("ut","Uterus / prostate",["not visualized (spayed)","NRF","enlarged","fluid-filled (pyometra r/o)","cyst"],1),
+ op("ut","Uterus / prostate",["not visualized (spayed)","NRF","enlarged","fluid-filled (suspected pyometra)","cyst"],1),
  op("usln","LN",["NRF","medial iliac enlarged","jejunal enlarged","hepatic enlarged"],1),
  op("pfl","Peritoneal fluid",["none","small","moderate","large"]),
  {...tx("usc","추가 의견 · Comment","판독 의견, 비교, 권장 검사 (예: FNA 권장)"),ta:1}],
@@ -1661,11 +1661,11 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  nm("eIVSd","IVSTd","mm"),nm("eLVIDd","LVIDd","mm"),nm("eLVPWd","LVPWTd","mm"),nm("eIVSs","IVSTs","mm"),nm("eLVIDs","LVIDs","mm"),nm("eLVPWs","LVPWTs","mm"),
  {...nm("eLVMd","LV MASSd","g"),hd:"LV Mass (M) · AV Cube"},nm("eLVMs","LV MASSs","g"),
  {...nm("eMR","MR Vmax","cm/s"),hd:"Vmax"},nm("eMRPG","MR PG","mmHg"),nm("eTR","TR Vmax","cm/s · 340 넘으면 폐고혈압 의심"),nm("eTRPG","TR PG","mmHg"),
- {...op("emv","Mitral valve",["NRF","thickened","prolapse","chordae rupture r/o"],1),hd:"판막 · 기능 · 기타"},
+ {...op("emv","Mitral valve",["NRF","thickened","prolapse","suspected chordae rupture"],1),hd:"판막 · 기능 · 기타"},
  op("emr","Mitral regurgitation",["none","trivial","mild","moderate","severe"]),
  op("etv","Tricuspid valve / TR",["NRF","thickened","mild TR","moderate TR","severe TR"],1),
  op("elvf","LV systolic function",["NRF","hyperdynamic","decreased"]),
- {...op("elvw","LV wall",["NRF","concentric hypertrophy","focal / asymmetric hypertrophy","thin wall"],1),d:{"concentric hypertrophy":"동심성 비대 · 고양이 HCM r/o","focal / asymmetric hypertrophy":"국소·비대칭 비대"}},
+ {...op("elvw","LV wall",["NRF","concentric hypertrophy","focal / asymmetric hypertrophy","thin wall"],1),d:{"concentric hypertrophy":"동심성 비대 · 고양이 HCM 의심","focal / asymmetric hypertrophy":"국소·비대칭 비대"}},
  op("epe","Pericardial effusion",["none","small","moderate","large","tamponade"]),
  {...op("esec","LA smoke / thrombus",["none","spontaneous echo contrast","thrombus"]),sp:"cat"},
  {...tx("ecc","추가 의견 · Comment","판독 의견, 비교, 권장 (예: 6개월 뒤 재검)"),ta:1}],
@@ -1835,13 +1835,13 @@ function cacheSave(n,list){try{localStorage.setItem(CK(n),JSON.stringify({t:Date
 function cacheLoad(n){try{const x=JSON.parse(localStorage.getItem(CK(n))||"null");return x&&Array.isArray(x.d)?x:null}catch(e){return null}}
 const hm=t=>new Date(t).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
 function useCache(names){let any=false;S.live=S.live||{};S.cached=S.cached||{};
- names.forEach(n=>{const st=ST[PK[n]];if(S.live[n]||(st&&st.got))return;const c=cacheLoad(n);if(!c)return;S.cached[n]=true;S.cachedAt=c.t;setL(n,c.d.map(clone));SO[n]={};any=true});
+ names.forEach(n=>{const st=ST[PK[n]];if(S.live[n]||(st&&st.got))return;const c=cacheLoad(n);if(!c)return;S.cached[n]=true;S.cachedAt=c.t;setL(n,c.d.map(x=>{const y=clone(x);if(n==="checkup"||n==="care")roMig(y);return y}));SO[n]={};any=true});
  if(any){const s=$("#sync");if(s){s.classList.add("off");$("#syncTxt").textContent="오프라인 · 마지막 동기화 "+hm(S.cachedAt)+" · 보기 전용"}render()}}
 function ingest(n,v,enrich){
  S.live=S.live||{};S.cached=S.cached||{};const fc=S.cached[n];S.cached[n]=false;S.live[n]=true;
  /* 서버 열쇠(key)와 카드 id가 다른 옛 데이터(배열 저장 등)도 지울 수 있게 열쇠를 기억 */
  const ent=!v?[]:Array.isArray(v)?v.map((x,k)=>[String(k),x]):Object.entries(v),sk=SK[n]={};
- const incoming=[],iseen=new Map(),ghost=[];ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;if((n==="checkup"||n==="care")&&!x.name&&!x.chartNo){ghost.push(x.id||k);return}const i=clone(enrich?{...x,category:cat(x)}:x);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
+ const incoming=[],iseen=new Map(),ghost=[];ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;if((n==="checkup"||n==="care")&&!x.name&&!x.chartNo){ghost.push(x.id||k);return}const i=clone(enrich?{...x,category:cat(x)}:x);if(n==="checkup"||n==="care")roMig(i);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
  const loc=new Map((fc?[]:getL(n)).map(p=>[p.id,p])),old=SO[n]||{},pd=PD[n]||(PD[n]=new Set()),out=[],seen=new Set();
  incoming.forEach(i=>{seen.add(i.id);if(pd.has(i.id))return;
   const l=loc.get(i.id),b=old[i.id];
@@ -1858,7 +1858,7 @@ function ingest(n,v,enrich){
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
 var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
-const save=r=>{try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(keyFix)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peStamp)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(p=>{if(p&&p.pe&&p.peSig)peSnap(p)})}catch(e){}if(r==="checkup")try{(S.p.checkup||[]).forEach(autoA)}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
+const save=r=>{try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(roMig)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(keyFix)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peStamp)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(p=>{if(p&&p.pe&&p.peSig)peSnap(p)})}catch(e){}if(r==="checkup")try{(S.p.checkup||[]).forEach(autoA)}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
 const saveDis=()=>sync("dis");
 /* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
 const noOwner=a=>(a||[]).forEach(p=>{if(p&&"owner" in p)delete p.owner});
@@ -2387,16 +2387,16 @@ const EDU_CASES=[
   model:{a:["MMVD ACVIM stage B2","CKD IRIS Stage 2"],p:["Thoracic radiographs","Echocardiography","Start cardiac medication (pimobendan)","SDMA & Urinalysis","UPC","Blood pressure measurement","Recheck in 1 month"],note:"VHS>10.5·VLAS≥2.5와 Grade III 심잡음 → 심비대 기준 충족(B2), 피모벤단 시작 근거. 단, 기침·운동 불내성에 호흡수 32 → 폐부종(울혈성 심부전, stage C)부터 배제해야 하므로 흉부 방사선이 먼저. 집에서 잘 때 호흡수 세기(>30이면 내원) 교육. CREA 2.2·SDMA 24·요비중 1.018 → IRIS 2단계 의심이지만 1회 측정이라 수화 상태에서 재측정·UPC·혈압으로 하위 단계 확인. 이뇨제를 쓰게 되면 신수치 재확인. (ACVIM 2019 · IRIS 2023)"}},
  {id:"edu-2",name:"[연습] 나비",species:"cat",breed:"코숏",sx:"M",neu:true,bw:"3.1",chartNo:"9002",story:"14세 중성화 수컷. 밥은 전보다 더 먹는데 살이 빠져요. 가끔 토하고 밤에 울어요.",
   pe:{wt:"3.1",bcs:"3/9",mcs:"mild loss",ment:"BAR",hr:"240",thy:"palpable LT",mur:"Grade II/VI",t4:"7.8",crea:"1.3",bp:"175"},
-  model:{a:["Hyperthyroidism r/o (cat)","Underweight","Muscle loss (sarcopenia)","Systemic hypertension r/o"],p:["Start antithyroid therapy (methimazole)","Blood pressure measurement","SDMA & Urinalysis","Echocardiography","Recheck in 1 month"],note:"다식+체중 감소+갑상선 촉지+T4 7.8(기준 4.0 초과) → 갑상선 항진증으로 진단 가능, 추가 T4 검사보다 치료 시작. 치료로 T4가 떨어지면 GFR도 떨어져 숨은 CKD가 드러날 수 있으니 시작 전 SDMA·요비중, 2~4주 뒤 T4·신수치 재검. 빈맥·심잡음은 갑상선성 심근병증 감별로 심장 초음파. 혈압 175는 조용한 환경에서 재측정 후 지속되면 치료·안저 검사."}},
+  model:{a:["Suspected hyperthyroidism (cat)","Underweight","Muscle loss (sarcopenia)","Suspected systemic hypertension"],p:["Start antithyroid therapy (methimazole)","Blood pressure measurement","SDMA & Urinalysis","Echocardiography","Recheck in 1 month"],note:"다식+체중 감소+갑상선 촉지+T4 7.8(기준 4.0 초과) → 갑상선 항진증으로 진단 가능, 추가 T4 검사보다 치료 시작. 치료로 T4가 떨어지면 GFR도 떨어져 숨은 CKD가 드러날 수 있으니 시작 전 SDMA·요비중, 2~4주 뒤 T4·신수치 재검. 빈맥·심잡음은 갑상선성 심근병증 감별로 심장 초음파. 혈압 175는 조용한 환경에서 재측정 후 지속되면 치료·안저 검사."}},
  {id:"edu-3",name:"[연습] 콩이",species:"dog",breed:"포메라니안",sx:"M",neu:true,bw:"5.8",chartNo:"9003",story:"7세 중성화 수컷. 살이 많이 쪘고 흥분하면 거위 소리 기침을 해요. 가끔 뒷다리를 들고 걸어요. 입 냄새가 심해요.",
   pe:{wt:"5.8",bcs:"8/9",calc:"2",ging:"2",hal:"severe",mpl_a:"G2",mpl_b:"G1",xtc:"Grade 2",nose:"cough on tracheal palpation",lung:"Clear"},
   model:{a:["Obesity / Weight management indicated","Periodontal disease Grade 2","MPL Grade 2","Tracheal collapse Grade 2"],p:["Weight management plan","Transition to therapeutic diet","Recommend dental scaling / COHAT","Joint supplement","Recheck in 3 months"],note:"비만이 기관 허탈·슬개골 증상을 모두 악화시켜 체중 감량이 1순위 치료. 치주 2단계는 마취 스케일링 대상이지만 기관 허탈 환자는 마취·삽관 계획을 함께 세워야 함. MPL은 등급이 높은 쪽(Grade 2) 기준. 기관 허탈 등급은 방사선 한 장으로는 과소평가될 수 있어(흡기·호기에 따라 변함) 확진·정확한 등급은 투시나 기관지 내시경. (AVDC 치주 단계)"}},
  {id:"edu-4",name:"[연습] 몽이",species:"dog",breed:"비숑",sx:"F",neu:false,bw:"6.5",chartNo:"9004",story:"10세 중성화 안 한 암컷. 배를 만지다 젖에 콩알만 한 혹을 발견했어요. 한 달 전보다 커진 것 같아요.",
   pe:{wt:"6.5",bcs:"5/9",mam:"nodule / mass",mam_m:"LM4, 1.2 x 1.0 cm, firm, mobile",lnin_a:"NRF",lnin_b:"NRF",lung:"Clear",xlp:"NRF"},
-  model:{a:["Mammary mass r/o","Ideal body condition (BCS 4-5/9)"],p:["FNA cytology","Thoracic radiographs","CBC & Serum chemistry","Mass removal / excisional biopsy","Spay / neuter"],note:"미중성화 노령 암컷의 커지는 유선 종괴는 악성 가능성을 전제로 접근. FNA는 유선 종양의 양성·악성 구분엔 한계가 있지만 비만세포종·지방종 같은 다른 종괴 배제와 국소 림프절 평가에 유용. 수술 전 흉부 방사선(3방향)으로 폐 전이 확인, 마취 전 혈액검사. 확진은 절제 생검(조직검사). 중성화 동시 시행은 병원 방침·보호자와 상의."}},
+  model:{a:["Suspected mammary mass","Ideal body condition (BCS 4-5/9)"],p:["FNA cytology","Thoracic radiographs","CBC & Serum chemistry","Mass removal / excisional biopsy","Spay / neuter"],note:"미중성화 노령 암컷의 커지는 유선 종괴는 악성 가능성을 전제로 접근. FNA는 유선 종양의 양성·악성 구분엔 한계가 있지만 비만세포종·지방종 같은 다른 종괴 배제와 국소 림프절 평가에 유용. 수술 전 흉부 방사선(3방향)으로 폐 전이 확인, 마취 전 혈액검사. 확진은 절제 생검(조직검사). 중성화 동시 시행은 병원 방침·보호자와 상의."}},
  {id:"edu-5",name:"[연습] 두부",species:"dog",breed:"시츄",sx:"F",neu:true,bw:"7.2",chartNo:"9005",story:"9세 중성화 암컷. 물을 엄청 마시고 배가 볼록해졌어요. 털이 얇아지고 숨을 헐떡여요.",
   pe:{wt:"7.2",bcs:"6/9",abd:"tense / guarding",alop:"symmetric",skin:"NRF",adrw_a:"7.5",adrw_b:"7.2",alp:"820",alt:"140",sg:"1.008",liver:"hepatomegaly"},
-  model:{a:["Hyperadrenocorticism r/o","Hepatopathy r/o (elevated liver enzymes)"],p:["ACTH stim / LDDST","UPC","Urine culture","Blood pressure measurement","Recheck in 1 month"],note:"다음다뇨·복부 팽만·대칭성 탈모·헐떡임 + ALP 크게 상승 + 양측 부신 6mm 초과 → 쿠싱 의심. 확진은 LDDST(또는 ACTH 자극). 동반 문제인 단백뇨·고혈압 확인. 간비대·ALP 상승은 스테로이드 간병증 가능. 요비중이 낮고 면역이 떨어져 증상 없는 방광염이 흔하니 요배양(방광천자). 양측 부신이 커진 모양은 뇌하수체성(PDH)을 시사. 아픈 상태에선 검사가 거짓 양성이 나올 수 있어 컨디션이 안정됐을 때 LDDST."}}];
+  model:{a:["Suspected hyperadrenocorticism","Suspected hepatopathy (elevated liver enzymes)"],p:["ACTH stim / LDDST","UPC","Urine culture","Blood pressure measurement","Recheck in 1 month"],note:"다음다뇨·복부 팽만·대칭성 탈모·헐떡임 + ALP 크게 상승 + 양측 부신 6mm 초과 → 쿠싱 의심. 확진은 LDDST(또는 ACTH 자극). 동반 문제인 단백뇨·고혈압 확인. 간비대·ALP 상승은 스테로이드 간병증 가능. 요비중이 낮고 면역이 떨어져 증상 없는 방광염이 흔하니 요배양(방광천자). 양측 부신이 커진 모양은 뇌하수체성(PDH)을 시사. 아픈 상태에선 검사가 거짓 양성이 나올 수 있어 컨디션이 안정됐을 때 LDDST."}}];
 async function eduSeed(){if(!isEdu()){toast("연습 방에서만 넣을 수 있어요");return}const R=`${base()}/rooms/${encodeURIComponent(S.code)}/checkup_patients`;
  let ok=0,st=0;for(const c of EDU_CASES){const {model,story,...b}=c;const pe={...b.pe};const o={...b,pe,story,model,soap:{s:"",o:"",a:"",p:""},sub:false};try{const r=await fetch(`${R}/${c.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});if(r.ok)ok++;else st=r.status}catch(e){st=st||-1}}
  if(ok)setTimeout(()=>load("checkup"),300);toast(ok===EDU_CASES.length?"가상 증례 5개를 넣었어요 · 이미 있던 것은 처음 상태로":st===401||st===403?"연습 방 저장 권한이 없어요 · Firebase 규칙에 연습 방을 추가해야 해요":`넣지 못했어요 (${ok}/${EDU_CASES.length}) · 연결을 확인해 주세요`)}
@@ -4467,7 +4467,7 @@ function card(p){const r=S.room;let body="";
    if(k==="O")return oBlock(p,s);
    const sxA=sexOf(p),chip=o=>o[0]==="@"?stChip(p,o.slice(1)):(k==="A"&&((/\(cat\)|FORL/.test(o)&&p.species==="dog")||(/^Mammary/.test(o)&&sxA.sx==="M")))?"":(ko=>`<button class="chip${ko?" kc":""} ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(k==="A"?aClean(o):o)}${ko?`<span class="cko">${esc(ko)}</span>`:""}</button>`)(k==="A"?koA(o):k==="P"?koP(o):"");
    if(k!=="S"&&SGRPS[k])return `<div class="grp">${soapH(p,k)}${k==="A"?aPills(p)+aSugHtml(p):""}<div class="sgrp">${SGRPS[k].map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
-   <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder="${k==="A"?"평가 직접 입력 (예: Mild azotemia r/o)":"계획 직접 입력 (예: Recheck SDMA in 1 month)"}"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
+   <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder="${k==="A"?"평가 직접 입력 (예: Suspected mild azotemia)":"계획 직접 입력 (예: Recheck SDMA in 1 month)"}"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
    if(k==="S")return `<div class="grp">${soapH(p,"S")}<div class="sgrp">${SGRP.map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
    <div class="row"><input class="in" id="soap-s-${p.id}" data-soap="s" data-id="${p.id}" value="${esc(s.s||"")}" placeholder="보호자 말 그대로 적기 (예: 3일 전부터 밥을 반만 먹어요)"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="s" aria-label="S 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="s">비우기</button></div></div>`;
    return `<div class="grp"><div class="soapk">${SOAPN[k]}</div><div class="chips">${SOAP[k].map(o=>`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
@@ -5221,7 +5221,7 @@ const KO_P={"Monitor & recheck":"경과 관찰 후 재검","Recheck in 1 month":
  "Start cardiac medication (pimobendan)":"심장약 시작","Start antithyroid therapy (methimazole)":"갑상선약 시작","Start insulin therapy":"인슐린 치료 시작","Allergy management (oclacitinib / lokivetmab)":"알레르기 관리 약","Antiemetic & GI support":"구토 · 위장 관리 약","Phosphate binder & renal support":"인 흡착제 · 신장 보조","SC fluid at home":"집에서 피하 수액","Antibiotics (culture-based)":"항생제 (배양 결과에 맞춰)",
  "Hospitalization & IV fluid therapy":"입원 · 수액 치료","Dental extraction under GA":"마취 후 발치","Mass removal / excisional biopsy":"종괴 제거 · 조직 검사","Cystotomy (urolith removal)":"방광 결석 제거 수술","Spay / neuter":"중성화 수술","MPL surgery consult":"슬개골 수술 상담","Sedated procedure (FNA / ear flush)":"진정 후 처치 (세포 검사 · 귀 세척)","Blood glucose curve":"혈당 곡선 검사",
  "Vaccination update":"예방접종","Heartworm prevention":"심장사상충 예방","Flea & tick prevention":"외부 기생충 예방","Client education provided":"보호자 교육 완료","24h emergency visit if signs worsen":"증상이 나빠지면 24시간 바로 내원","CT / MRI referral":"CT · MRI 의뢰","Referral to specialist":"전문 진료 의뢰"};
-function koA(v){const c=aClean(v);if(KO_A[c])return KO_A[c];let m;
+let KO_AL=null;function koA(v){const c=aClean(v);if(KO_A[v])return KO_A[v];if(KO_A[c])return KO_A[c];KO_AL=KO_AL||Object.fromEntries(Object.entries(KO_A).map(([k,x])=>[k.toLowerCase(),x]));if(KO_AL[c.toLowerCase()])return KO_AL[c.toLowerCase()];let m;
  if((m=/^Periodontal disease Grade (\d)/.exec(c)))return `치주질환 ${m[1]}단계`;if((m=/^MMVD ACVIM stage (\w+)/.exec(c)))return `이첨판 폐쇄부전증 ${m[1]}단계`;if((m=/^CKD IRIS Stage (\d)/.exec(c)))return `만성 신장병 ${m[1]}단계`;
  if((m=/^MPL Grade (\d)/.exec(c)))return `슬개골 탈구 ${m[1]}기`;if((m=/^Tracheal collapse Grade (\d)/.exec(c)))return `기관 허탈 ${m[1]}단계`;return ""}
 const koP=v=>KO_P[v]||"";
@@ -5431,48 +5431,48 @@ function aSugAll(p){const pe=p.pe||{},cat=p.species==="cat",out=[],add=(v,why)=>
  const mg=(String(pe.mur||"").match(/Grade (I{1,3}|IV|V|VI)\//)||[])[1],mn={I:1,II:2,III:3,IV:4,V:5,VI:6}[mg]||0,vhs=num("vhs"),vlas=num("vlas");
  const ec=echoCalc(p),eB2=ec.laao>=1.6&&ec.lvn>=1.7,eHas=!!(ec.laao||ec.lvn);
  if(mn&&!cat){if(mn>=3&&eHas)add(eB2?"MMVD ACVIM stage B2":"MMVD ACVIM stage B1",`심잡음 ${mg}/VI · 심초음파 LA/Ao ${ec.laao||"-"} · LVIDDN ${ec.lvn||"-"}`);else if(mn>=3&&((vhs&&vhs>10.5)||(vlas&&vlas>=2.5)))add("MMVD ACVIM stage B2",`심잡음 ${mg}/VI · VHS ${vhs||"-"}`);else add(vhs||vlas||eHas?"MMVD ACVIM stage B1":"Suspected degenerative mitral valve disease (MMVD)",`심잡음 ${mg}/VI`)}
- if(cat&&(mn||ec.wall>=6||ec.laao>=1.6))add("HCM r/o (cat)",[mn?`심잡음 ${mg}/VI`:"",ec.wall>=6?`LV 벽 ${ec.wall} mm`:"",ec.laao>=1.6?`LA/Ao ${ec.laao}`:""].filter(Boolean).join(" · "));
- if(ec.tr>340)add("Pulmonary hypertension r/o",`TR ${ec.tr} cm/s · PG ${ec.trg} mmHg`);
- if(has("aus",/arrhythmia/i)||has("pulse",/deficit/))add("Arrhythmia r/o","리듬·맥박 이상");
- if(num("bp")>=160)add("Systemic hypertension r/o",`BP ${num("bp")}`);
+ if(cat&&(mn||ec.wall>=6||ec.laao>=1.6))add("Suspected HCM (cat)",[mn?`심잡음 ${mg}/VI`:"",ec.wall>=6?`LV 벽 ${ec.wall} mm`:"",ec.laao>=1.6?`LA/Ao ${ec.laao}`:""].filter(Boolean).join(" · "));
+ if(ec.tr>340)add("Suspected pulmonary hypertension",`TR ${ec.tr} cm/s · PG ${ec.trg} mmHg`);
+ if(has("aus",/arrhythmia/i)||has("pulse",/deficit/))add("Suspected arrhythmia","리듬·맥박 이상");
+ if(num("bp")>=160)add("Suspected systemic hypertension",`BP ${num("bp")}`);
  const tg=(String(pe.xtc||"").match(/Grade (\d)/)||[])[1];if(tg)add("Tracheal collapse Grade "+tg,"방사선 허탈 등급");
  const g=Math.max(+pe.calc||0,+pe.ging||0);if(g)add("Periodontal disease Grade "+g,`치석 ${pe.calc||"-"} · 치은 ${pe.ging||"-"}`);
  if(pe.forl)add("Tooth resorption (FORL)","FORL 기록");if(pe.tfx)add("Fractured tooth","치아 파절 기록");if(pe.rdec)add("Retained deciduous teeth","유치 잔존 기록");
  const ml=Math.max(...[pe.mpl_a,pe.mpl_b].map(v=>+(String(v||"").match(/G(\d)/)||[])[1]||0));if(ml)add("MPL Grade "+ml,"슬개골 검사");
  const b=+(String(pe.bcs||"").match(/^(\d)/)||[])[1]||0;if(b===4||b===5)add("Ideal body condition (BCS 4-5/9)",`BCS ${b}/9`);else if(b&&b<=3)add("Underweight",`BCS ${b}/9`);else if(b>=8)add("Obesity / Weight management indicated",`BCS ${b}/9`);else if(b>=6)add("Overweight",`BCS ${b}/9`);
  if(has("mcs",/loss/))add("Muscle loss (sarcopenia)",pe.mcs);
- if(/\+/.test(both("er")+both("di")+both("ed")))add("Otitis externa r/o","귀 발적·분비물");
- if(has("skin",/erythema|papule|pustule|crust|excoriation/)||/moderate|severe/.test(pe.prur||""))add("Dermatitis / Pyoderma r/o","피부 소견");
+ if(/\+/.test(both("er")+both("di")+both("ed")))add("Suspected otitis externa","귀 발적·분비물");
+ if(has("skin",/erythema|papule|pustule|crust|excoriation/)||/moderate|severe/.test(pe.prur||""))add("Suspected dermatitis / pyoderma","피부 소견");
  if(/incipient|immature|mature/.test(both("cat")))add("Cataract","수정체 소견");
- if(/hypo|hyper|cyst|mineral|small|renomegaly|CMD/.test(both("kid"))||has("kidp",/small|irregular/))add("Early CKD r/o (IRIS Stage 1)","신장 영상·촉진");
+ if(/hypo|hyper|cyst|mineral|small|renomegaly|CMD/.test(both("kid"))||has("kidp",/small|irregular/))add("Suspected early CKD (IRIS Stage 1)","신장 영상·촉진");
  const cr=num("crea"),sd=num("sdma");if(cr!=null||sd!=null){const st=(cr!=null&&cr>5)||(sd!=null&&sd>54)?4:(cr!=null&&cr>=2.9)||(sd!=null&&sd>=36)?3:(cr!=null&&cr>=(cat?1.6:1.4))||(sd!=null&&sd>=18)?2:(sd!=null&&sd>=14)?1:0;
-  if(st)add(st===1?"Early CKD r/o (IRIS Stage 1)":"CKD IRIS Stage "+st,`CREA ${cr??"-"} · SDMA ${sd??"-"} · 1회 측정 · 수화 후 재측정 필요`)}
- if((num("alt")||0)>(cat?130:100)*2||(num("alp")||0)>(cat?111:212)*2)add("Hepatopathy r/o (elevated liver enzymes)",`ALT ${pe.alt||"-"} · ALP ${pe.alp||"-"}`);
- if((num("glu")||0)>=(cat?300:250))add("Diabetes mellitus r/o",`GLU ${pe.glu}`);
- const t4=num("t4");if(t4!=null){if(cat&&t4>4)add("Hyperthyroidism r/o (cat)",`T4 ${t4}`);if(!cat&&t4<1)add("Hypothyroidism r/o",`T4 ${t4}`)}
- if(cat&&has("thy",/palpable (LT|RT|both)/))add("Hyperthyroidism r/o (cat)","갑상선 촉지");
- if(Math.max(+(pe.adrw_a||0),+(pe.adrw_b||0))>6)add("Hyperadrenocorticism r/o",`부신 ${pe.adrw_a||"-"}/${pe.adrw_b||"-"}mm`);
- if(has("gb",/sludge/))add("Gallbladder sludge","GB 초음파");if(has("gb",/mucocele/))add("Gallbladder mucocele r/o","GB 초음파");
+  if(st)add(st===1?"Suspected early CKD (IRIS Stage 1)":"CKD IRIS Stage "+st,`CREA ${cr??"-"} · SDMA ${sd??"-"} · 1회 측정 · 수화 후 재측정 필요`)}
+ if((num("alt")||0)>(cat?130:100)*2||(num("alp")||0)>(cat?111:212)*2)add("Suspected hepatopathy (elevated liver enzymes)",`ALT ${pe.alt||"-"} · ALP ${pe.alp||"-"}`);
+ if((num("glu")||0)>=(cat?300:250))add("Suspected diabetes mellitus",`GLU ${pe.glu}`);
+ const t4=num("t4");if(t4!=null){if(cat&&t4>4)add("Suspected hyperthyroidism (cat)",`T4 ${t4}`);if(!cat&&t4<1)add("Suspected hypothyroidism",`T4 ${t4}`)}
+ if(cat&&has("thy",/palpable (LT|RT|both)/))add("Suspected hyperthyroidism (cat)","갑상선 촉지");
+ if(Math.max(+(pe.adrw_a||0),+(pe.adrw_b||0))>6)add("Suspected hyperadrenocorticism",`부신 ${pe.adrw_a||"-"}/${pe.adrw_b||"-"}mm`);
+ if(has("gb",/sludge/))add("Gallbladder sludge","GB 초음파");if(has("gb",/mucocele/))add("Suspected gallbladder mucocele","GB 초음파");
  if(has("crys",/Struvite|oxalate|Urate|Cystine|phosphate/))add("Crystalluria",pe.crys);
  if(has("ub",/urolith/)||has("xub",/calculi|cystolith/)||has("xki",/nephrolith/))add("Urolithiasis","영상 결석");
- if(has("mam",/nodule|mass/))add("Mammary mass r/o",pe.mamloc||"유선 결절");
+ if(has("mam",/nodule|mass/))add("Suspected mammary mass",pe.mamloc||"유선 결절");
  if(pe.smass)add("Cutaneous / SC mass (FNA indicated)",pe.smass);
- if(has("xlp",/nodular/)||pe.xtm)add("Pulmonary nodule r/o","흉부 방사선");
- if(has("xsp",/mass/)||has("spl",/nodule|mass/))add("Splenic mass r/o","비장 영상");
- if(has("xlp",/bronchial/))add("Chronic bronchitis r/o","기관지 패턴");
- if(has("abd",/pain/)&&has("panc",/hypo|hyperechoic surrounding/))add("Pancreatitis r/o","복통 · 췌장 초음파");
+ if(has("xlp",/nodular/)||pe.xtm)add("Suspected pulmonary nodule","흉부 방사선");
+ if(has("xsp",/mass/)||has("spl",/nodule|mass/))add("Suspected splenic mass","비장 영상");
+ if(has("xlp",/bronchial/))add("Suspected chronic bronchitis","기관지 패턴");
+ if(has("abd",/pain/)&&has("panc",/hypo|hyperechoic surrounding/))add("Suspected pancreatitis","복통 · 췌장 초음파");
  /* 혈액 수치: 근거가 분명한 것만 제안 (확정은 수의사) */
  const R=k=>labRg(k,cat),over=(k,f)=>{const v=num(k),r=R(k);return v!=null&&r&&v>r[1]*f},under=(k,f)=>{const v=num(k),r=R(k);return v!=null&&r&&v<r[0]*f},yg=ageY(p)!=null&&ageY(p)<1;
- if(under("hct",1))add("Anemia r/o",`HCT ${pe.hct}%${num("hgb")!=null?" · HGB "+pe.hgb:""}`);
- if(num("plt")!=null&&num("plt")<(cat?50:100))add("Thrombocytopenia r/o",`PLT ${pe.plt}${cat?" · 응집 여부 도말 확인":" · 도말로 응집 확인"}`);
- if(over("wbc",1.25))add("Leukocytosis r/o",`WBC ${pe.wbc}${cat?" · 흥분성 증가 가능":""} · 분획 필요`);
- if(!cat&&over("crp",2))add("Systemic inflammation r/o (elevated CRP/SAA)",`CRP ${pe.crp} mg/L`);if(cat&&over("saa",2))add("Systemic inflammation r/o (elevated CRP/SAA)",`SAA ${pe.saa} µg/mL`);
- const na=num("na"),kk=num("k");if(!cat&&na!=null&&kk&&na/kk<27&&!(num("cort")>2))add("Hypoadrenocorticism r/o",`Na/K ${(na/kk).toFixed(1)}${num("cort")!=null?" · 코르티솔 "+pe.cort:""} · ACTH 자극으로 확인`);
- if(over("ica",1)||(!yg&&num("ica")==null&&over("ca",1.04)))add("Hypercalcemia r/o",`${num("ica")!=null?"iCa "+pe.ica:"Ca "+pe.ca+" · iCa 확인"}`);
- if(over("tg",1.5)||over("tcho",1.2))add("Hyperlipidemia r/o",`TCHO ${pe.tcho||"-"} · TG ${pe.tg||"-"} · 공복 재검`);
- if(over("lip",2))add("Pancreatitis r/o",`LIP ${pe.lip} · ${cat?"fPL":"cPL"}·초음파로 확인`);
- if(!cat&&over("alp",2)&&over("tcho",1))add("Hyperadrenocorticism r/o",`ALP ${pe.alp} · TCHO ${pe.tcho}${num("sg")!=null&&num("sg")<1.020?" · USG "+pe.sg:""}`);
- if(!cat&&num("t4")!=null&&num("t4")<1&&over("tcho",1))add("Hypothyroidism r/o",`T4 ${pe.t4} · TCHO ${pe.tcho}`);
+ if(under("hct",1))add("Suspected anemia",`HCT ${pe.hct}%${num("hgb")!=null?" · HGB "+pe.hgb:""}`);
+ if(num("plt")!=null&&num("plt")<(cat?50:100))add("Suspected thrombocytopenia",`PLT ${pe.plt}${cat?" · 응집 여부 도말 확인":" · 도말로 응집 확인"}`);
+ if(over("wbc",1.25))add("Suspected leukocytosis",`WBC ${pe.wbc}${cat?" · 흥분성 증가 가능":""} · 분획 필요`);
+ if(!cat&&over("crp",2))add("Suspected systemic inflammation (elevated CRP/SAA)",`CRP ${pe.crp} mg/L`);if(cat&&over("saa",2))add("Suspected systemic inflammation (elevated CRP/SAA)",`SAA ${pe.saa} µg/mL`);
+ const na=num("na"),kk=num("k");if(!cat&&na!=null&&kk&&na/kk<27&&!(num("cort")>2))add("Suspected hypoadrenocorticism",`Na/K ${(na/kk).toFixed(1)}${num("cort")!=null?" · 코르티솔 "+pe.cort:""} · ACTH 자극으로 확인`);
+ if(over("ica",1)||(!yg&&num("ica")==null&&over("ca",1.04)))add("Suspected hypercalcemia",`${num("ica")!=null?"iCa "+pe.ica:"Ca "+pe.ca+" · iCa 확인"}`);
+ if(over("tg",1.5)||over("tcho",1.2))add("Suspected hyperlipidemia",`TCHO ${pe.tcho||"-"} · TG ${pe.tg||"-"} · 공복 재검`);
+ if(over("lip",2))add("Suspected pancreatitis",`LIP ${pe.lip} · ${cat?"fPL":"cPL"}·초음파로 확인`);
+ if(!cat&&over("alp",2)&&over("tcho",1))add("Suspected hyperadrenocorticism",`ALP ${pe.alp} · TCHO ${pe.tcho}${num("sg")!=null&&num("sg")<1.020?" · USG "+pe.sg:""}`);
+ if(!cat&&num("t4")!=null&&num("t4")<1&&over("tcho",1))add("Suspected hypothyroidism",`T4 ${pe.t4} · TCHO ${pe.tcho}`);
  return out.filter(([v])=>v)}
 function aSug(p){const a=soapList((p.soap||{}).a);return aSugAll(p).filter(([v])=>!a.includes(v))}
 /* 🤖 기록 = 진단인 것만 평가(A)에 자동으로 넣기 · 해석이 필요한 건 제안만 · 뺀 건 이 검진에서 다시 안 넣음 · 근거가 사라지면 자동 항목도 빠짐 */
@@ -5483,11 +5483,17 @@ function autoA(p){if(!p||!p.pe)return false;p.soap=p.soap||{s:"",o:"",a:"",p:""}
  cur.filter(v=>!want.includes(v)).forEach(v=>{A=A.filter(x=>x!==v)});cur=cur.filter(v=>want.includes(v));
  want.forEach(v=>{if(!A.includes(v)){A.push(v);cur.push(v)}});
  const na=A.join(", "),ch=na!==(s.a||"")||JSON.stringify(cur)!==JSON.stringify(auto)||no.size!==(Array.isArray(s.aNo)?s.aNo.length:0);if(ch){s.a=na;s.aAuto=cur;s.aNo=[...no]}return ch}
-/* 평가(A) Dx / DDx: 이름에 붙은 r/o는 떼고 표시 · 기본값 = r/o 붙은 것·💡 제안에서 고른 것은 DDx, 나머지(🤖 자동·직접 고른 것)는 Dx · 배지를 누르면 바뀜 */
-const aClean=v=>String(v).replace(/\s*\br\/o\b\s*/i," ").replace(/\s{2,}/g," ").trim();
+/* 평가(A) Dx / DDx: 이름 앞의 Suspected(옛 기록의 r/o)는 떼고 표시 · 기본값 = Suspected·r/o 붙은 것·💡 제안에서 고른 것은 DDx, 나머지(🤖 자동·직접 고른 것)는 Dx · 배지를 누르면 바뀜 */
+const aClean=v=>{const c=String(v).replace(/\s*\br\/o\b\s*/i," ").replace(/^\s*suspected\s+/i,"").replace(/\s{2,}/g," ").trim();return c.charAt(0).toUpperCase()+c.slice(1)};
 /* Firebase 키에는 . $ # [ ] / 를 못 씀 → 평가 이름(r/o 등)을 키로 쓸 때 바꿔서 저장 (안 바꾸면 환축 저장 전체가 거절됨) */
 const fk=v=>String(v).replace(/[.$#\[\]\/%]/g,c=>"%"+c.charCodeAt(0).toString(16).toUpperCase());
 const fkFix=o=>{if(!o||typeof o!=="object")return;Object.keys(o).forEach(k=>{if(/[.$#\[\]\/]/.test(k)){const n=fk(k);if(o[n]===undefined)o[n]=o[k];delete o[k]}})};
+/* r/o → suspected (2026-12): 예전에 저장된 r/o 문구(평가·소견 선택값·Dx/DDx 배지·결과지 고치기)를 새 문구로 바꿔 읽음 · 쉼표로 나뉜 항목이 통째로 같을 때만 (직접 쓴 글은 그대로) */
+const RO_NEW={"Abdominal distension / mass r/o":"Abdominal distension / suspected mass","Anemia r/o":"Suspected anemia","Arrhythmia r/o":"Suspected arrhythmia","Atopic dermatitis r/o":"Suspected atopic dermatitis","Bladder wall thickening r/o":"Suspected bladder wall thickening","Chronic bronchitis r/o":"Suspected chronic bronchitis","Chronic enteropathy r/o":"Suspected chronic enteropathy","Corneal opacity / ulcer r/o":"Corneal opacity / suspected ulcer","Dermatitis / Pyoderma r/o":"Suspected dermatitis / pyoderma","Diabetes mellitus r/o":"Suspected diabetes mellitus","Early CKD r/o (IRIS Stage 1)":"Suspected early CKD (IRIS Stage 1)","GDV r/o":"suspected GDV","Gallbladder mucocele r/o":"Suspected gallbladder mucocele","HCM r/o (cat)":"Suspected HCM (cat)","Hepatomegaly r/o":"Suspected hepatomegaly","Hepatopathy r/o (elevated liver enzymes)":"Suspected hepatopathy (elevated liver enzymes)","Hyperadrenocorticism r/o":"Suspected hyperadrenocorticism","Hypercalcemia r/o":"Suspected hypercalcemia","Hyperlipidemia r/o":"Suspected hyperlipidemia","Hyperthyroidism r/o (cat)":"Suspected hyperthyroidism (cat)","Hypoadrenocorticism r/o":"Suspected hypoadrenocorticism","Hypothyroidism r/o":"Suspected hypothyroidism","IVDD r/o":"Suspected IVDD","KCS r/o":"Suspected KCS","Leukocytosis r/o":"Suspected leukocytosis","Mammary mass r/o":"Suspected mammary mass","Otitis externa r/o":"Suspected otitis externa","Pancreatitis r/o":"Suspected pancreatitis","Pulmonary hypertension r/o":"Suspected pulmonary hypertension","Pulmonary nodule r/o":"Suspected pulmonary nodule","Radiopaque urolith r/o":"Suspected radiopaque urolith","Renal pyelectasia r/o":"Suspected renal pyelectasia","Right-sided heart failure r/o":"Suspected right-sided heart failure","Splenic mass r/o":"Suspected splenic mass","Splenomegaly r/o":"Suspected splenomegaly","Systemic hypertension r/o":"Suspected systemic hypertension","Systemic inflammation r/o (elevated CRP/SAA)":"Suspected systemic inflammation (elevated CRP/SAA)","Thrombocytopenia r/o":"Suspected thrombocytopenia","UTI r/o":"Suspected UTI","chordae rupture r/o":"suspected chordae rupture","diaphragmatic hernia r/o":"suspected diaphragmatic hernia","fluid-filled (pyometra r/o)":"fluid-filled (suspected pyometra)","foreign body r/o":"suspected foreign body","loss of serosal detail (ascites r/o)":"loss of serosal detail (suspected ascites)","mass r/o":"suspected mass","mucocele r/o":"suspected mucocele","narrowed disc space (IVDD r/o)":"narrowed disc space (suspected IVDD)","obstructive pattern r/o":"suspected obstructive pattern","plication / FB r/o":"plication / suspected FB","r/o SCC":"suspected SCC","r/o epulis":"suspected epulis","r/o fibrosarcoma":"suspected fibrosarcoma","r/o gingival hyperplasia":"suspected gingival hyperplasia","r/o melanoma":"suspected melanoma","r/o papilloma":"suspected papilloma","uterine enlargement (pyometra r/o)":"uterine enlargement (suspected pyometra)","vascular anomaly r/o":"suspected vascular anomaly"};
+const roFix=v=>typeof v==="string"&&RO_NEW[v.trim()]||v,roItems=t=>typeof t==="string"&&t.includes("r/o")?t.split(/(,\s*)/).map(roFix).join(""):t;
+function roKeys(o,pf){if(!o||typeof o!=="object")return;Object.keys(o).forEach(k=>{if(!/r(\/|%2F)o/.test(k))return;let d=k.replace(/%([0-9A-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16))),p="";if(pf&&d.startsWith(pf)){p=pf;d=d.slice(pf.length)}const n=RO_NEW[d];if(!n)return;const nk=fk(p+n);if(o[nk]===undefined)o[nk]=o[k];delete o[k]})}
+function roMig(p){if(!p||typeof p!=="object")return;const s=p.soap;if(s&&typeof s==="object"){["a","o"].forEach(k=>{if(typeof s[k]==="string")s[k]=roItems(s[k])});["aAuto","aNo"].forEach(k=>{if(Array.isArray(s[k]))s[k]=s[k].map(roFix)});roKeys(s.ax,"")}
+ if(p.pe&&typeof p.pe==="object")Object.keys(p.pe).forEach(k=>{p.pe[k]=roItems(p.pe[k])});if(p.rep){roKeys(p.rep.hide,"a|");roKeys(p.rep.txt,"a|")}}
 /* ✓ 부위 확인: 확인함(정상 확인·소견 입력) · 안 봄 · 미확인 — NRF는 누군가 본 정상일 때만 */
 const PE_MUST=["bt","hr","rr","mur","lung"],PE_NOSIG=new Set(["wt","wtc"]),PE_MUSTN={bt:"체온",hr:"심박",rr:"호흡",mur:"심음",lung:"폐음"};
 function hsh(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h.toString(36)}
@@ -5534,7 +5540,7 @@ function grBox(p,c){const G=GR.filter(g=>g.c===c.t);if(!G.length)return"";const 
   return `<div class="grc"><div class="grh"><b>📈 ${g.t}</b><span class="meta">${g.u} · ${P.length}번</span><button type="button" class="btn-xs" data-act="grcp" data-id="${p.id}" data-g="${g.id}" style="margin-left:auto">한 줄 복사</button></div>${grSvg(g,P)}<div class="meta grl">${esc(grLine(g,P))}</div></div>`}).join("");
  return `<div class="grw"><div class="grt"><b>📈 ${esc(c.t)} 그래프</b><span class="meta">${S.ckHist&&ckKey(p)&&S.ckHist[ckKey(p)]?"지난 검진 보관소 + ":""}날짜별 기록 + 오늘</span><button type="button" class="btn-xs" data-act="gro" data-id="${p.id}" data-c="${esc(c.t)}" style="margin-left:auto">접기</button></div><div class="grg">${box}</div></div>`}
 function keyFix(p){if(!p)return;if(p.soap&&p.soap.ax)fkFix(p.soap.ax);if(p.rep){fkFix(p.rep.hide);fkFix(p.rep.txt)}}
-const axOf=(s,v)=>(s&&s.ax&&(s.ax[fk(v)]||s.ax[v]))||(/\br\/o\b/i.test(v)?"DDx":"Dx");
+const axOf=(s,v)=>(s&&s.ax&&(s.ax[fk(v)]||s.ax[v]))||(/\br\/o\b|^\s*suspected\b/i.test(v)?"DDx":"Dx");
 function aSec(s){const L=splitItems((s||{}).a,SOAP.A),dx=L.filter(v=>axOf(s,v)==="Dx"),dd=L.filter(v=>axOf(s,v)==="DDx");if(!L.length)return "A)\n-";
  return "A)"+(dx.length?"\n[Dx]\n"+dx.map(v=>"- "+aClean(v)).join("\n"):"")+(dd.length?"\n[DDx]\n"+dd.map(v=>"- "+aClean(v)).join("\n"):"")}
 function aPills(p){const s=p.soap||{},L=splitItems(s.a,SOAP.A);const hint=qls("aHintOff")==="1"?"":`<div class="ahint"><span>배지를 누르면 <b class="dx">Dx</b> 진단 ↔ <b class="dd">DDx</b> 감별 필요 · 🤖 자동은 Dx, 💡 제안은 DDx로 들어가요</span><button type="button" data-act="ahintx" aria-label="설명 숨기기">✕</button></div>`;
@@ -5611,7 +5617,7 @@ function echoCalc(p){const pe=p.pe||{},f=k=>{const v=parseFloat(pe[k]);return is
  o.fs=f("eFS")||(d&&s&&s<d?+((d-s)/d*100).toFixed(1):null);if(o.fs)ad(`FS ${o.fs}%${o.fs<(cat?30:25)?" (수축력 저하 가능)":o.fs>(cat?60:50)?" (과수축)":""}`,!f("eFS"));
  o.ea=f("eEA")||(e&&a?+(e/a).toFixed(2):null);if(o.ea)ad(`E/A ${o.ea}${o.ea<1?" (<1 이완 장애 가능)":o.ea>2?" (>2 제한성 패턴·좌심방압 상승 가능)":""}`,!f("eEA"));
  if(tr){o.tr=tr;o.trg=f("eTRPG")||+(4*Math.pow(tr/100,2)).toFixed(1);ad(`TR ${tr} cm/s · PG ${o.trg} mmHg${tr>340?" (폐고혈압 의심)":""}`,!f("eTRPG")||tr>340)}
- if(cat&&w){o.wall=w;ad(`최대 LV 벽 두께 ${w} mm${w>=6?" (≥6 mm 비대 · HCM r/o)":""}`,1)}
+ if(cat&&w){o.wall=w;ad(`최대 LV 벽 두께 ${w} mm${w>=6?" (≥6 mm 비대 · suspected HCM)":""}`,1)}
  if(!cat&&o.laao&&o.lvn)ad(o.laao>=1.6&&o.lvn>=1.7?"ACVIM B2 심비대 기준 충족 (LA/Ao≥1.6 · LVIDDN≥1.7) · 심잡음 3/6 이상이면 피모벤단 권장":"ACVIM B2 심비대 기준 미달",1);
  return o}
 function echoBox(p){const o=echoCalc(p),cat=p.species==="cat";return `<div class="meta" style="margin:4px 0 8px"><b>❤️ 자동 계산 <small>차트 O)에 같이 들어가요</small></b>${o.L.length?o.L.map(x=>`<div class="lfl">• ${esc(x)}</div>`).join(""):`<div>LA·Ao, LVIDd·LVIDs, E·A를 넣으면 여기에 계산돼요${cat?"":" · LVIDDN은 PE 체중(없으면 환축 체중)으로 계산"}</div>`}</div>`}
