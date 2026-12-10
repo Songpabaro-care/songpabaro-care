@@ -73,7 +73,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':1280,'height':1000});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
-        await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1500)
+        await pg.evaluate("ckPre=()=>{};setRoom('checkup')");await pg.wait_for_timeout(1500)
         await pg.evaluate("S.sel.checkup='c1';render()");await pg.wait_for_timeout(400)
         bar=await pg.evaluate("(document.querySelector('.ckrep')||{}).innerText||''");print('bar:',bar.replace('\n',' | '))
         check('report bar with progress', '안내문' in bar and '체중' in bar)
@@ -130,7 +130,7 @@ async def main():
         check('labKey maps', await pg.evaluate("[labKey('Na'),labKey('K'),labKey('iCa'),labKey('Ca'),labKey('TCHO-P'),labKey('v-LIP'),labKey('HCT'),labKey('CRE-PIII')].join()")=='na,k,ica,ca,tcho,lip,hct,crea')
         m2=await (await b.new_context(viewport={'width':420,'height':900})).new_page();m2.on('pageerror',lambda e:errs.append(str(e)));await m2.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await m2.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await m2.wait_for_timeout(3000)
-        await m2.evaluate("setRoom('checkup')");await m2.wait_for_timeout(1200);await m2.evaluate("S.sel.checkup='c1';render()");await m2.wait_for_timeout(500)
+        await m2.evaluate("ckPre=()=>{};setRoom('checkup')");await m2.wait_for_timeout(1200);await m2.evaluate("S.sel.checkup='c1';render()");await m2.wait_for_timeout(500)
         for k in 'AP':
             el=await m2.query_selector('#sec-%s-c1'%k)
             g=await el.evaluate_handle('e=>e.closest(".grp")');await g.as_element().screenshot(path='/tmp/ap_%s.png'%k)

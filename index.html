@@ -1841,7 +1841,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
 function rsRoute(seg,path,data,patch){
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if(seg==="ckh"&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"&&S.room==="checkup"&&S.oCat==="Lab")softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -4045,6 +4045,7 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const tr=v("trash");if(tr)del("trash",o(tr,(k,x)=>x&&(x.t||0)>now-7*864e5));
  const li=v("lis");if(li){if(li.acks)del("lis/acks",o(li.acks,k=>+k>now-864e5));if(li.un)del("lis/un",o(li.un,(k,x)=>x&&(x.t||0)>now-864e5))}
  const ck=v("ckh");if(ck)del("ckh",o(ck,(k,x)=>x&&(x.t||0)>now-430*864e5));
+ const rl=v("rcl");if(rl)del("rcl",o(rl,(k,x)=>x&&x.rc&&Date.parse(x.rc)>now-60*864e5));
  const cq=v("ckq");if(cq)del("ckq",o(cq,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const gc=v("gc");if(gc)del("gc",o(gc,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const rk=v("rechecks");if(rk)del("rechecks",o(rk,(k,x)=>x&&!(x.st==="왔음"&&(x.stAt||0)<now-30*864e5)&&!(x.d&&new Date(x.d).getTime()<now-90*864e5)));
@@ -4447,7 +4448,7 @@ function uaFill(p,x){const it=x.items||{},pe=p.pe=p.pe||{};const sg=uaN(it.USG);
  const c=[uaN(it["U-STR"])>0&&"Struvite",uaN(it["U-CaOx"])>0&&"Ca oxalate dihydrate",uaN(it["U-결정기타"])>0&&"Amorphous"].filter(Boolean);pe.crys=c.length?c.join(", "):"None";return 3}
 
 /* 검진 재검 예정: 검진 복사 때 P의 "Recheck in N months"로 날짜가 남음 · 지난 날짜~다음 30일 */
-function rcHtml(){const v=ST.ckh&&ST.ckh.v||{},now=new Date(),d0=new Date(now.getTime()-30*864e5).toISOString().slice(0,10),d1=new Date(now.getTime()+30*864e5).toISOString().slice(0,10),td=todayStr();
+function rcHtml(){const v=Object.assign({},ST.ckh&&ST.ckh.v||{},ST.rcl&&ST.rcl.v||{}),now=new Date(),d0=new Date(now.getTime()-30*864e5).toISOString().slice(0,10),d1=new Date(now.getTime()+30*864e5).toISOString().slice(0,10),td=todayStr();
  const L=Object.entries(v).filter(([,x])=>x&&x.rc&&x.rc>=d0&&x.rc<=d1).sort((a,b)=>a[1].rc<b[1].rc?-1:1);if(!L.length)return"";
  return `<details class="rcbox"${S.rcOpen?" open":""}><summary>📅 재검 예정 <b>${L.length}</b> <span class="meta">지난 30일 ~ 다음 30일 · 검진 복사할 때 P의 재검 기간으로 계산</span></summary>${L.map(([k,x])=>`<div class="rci${x.rc<td?" past":""}"><b>${esc(x.rc.slice(5).replace("-","/"))}</b> ${esc(x.nm||"")} <span class="meta">#${esc(k)} · 지난 검진 ${esc(x.d||"")}${x.rc<td?" · 날짜 지남":""}</span></div>`).join("")}</details>`}
 /* 처음 쓰는 기기에 한 번만: 방마다 3줄 사용법 (닫으면 다시 안 뜸) */
@@ -4838,7 +4839,7 @@ function tkOpenAt(id,anc){tkOpen(id);S.tkTab="plan";S.tkSub=null;tkRender();setT
 async function ckFromCare(id){const x=find("care",id);if(!x)return;if(S.room!=="checkup"){S.room="checkup";S.filter="ALL";S.sel.checkup=null;render();try{await load("checkup")}catch(e){}}const no=String(x.chartNo||"").replace(/\D/g,"").replace(/^0+/,"");
  let p=(S.p.checkup||[]).find(e=>e.from===x.id||(no&&String(e.chartNo||"").replace(/\D/g,"").replace(/^0+/,"")===no));
  if(!p){p={id:`p-checkup-${Date.now()}`,name:x.name,room:"",chartNo:String(x.chartNo||""),species:x.species||"dog",breed:x.breed||"",owner:x.owner||"",dx:"",from:x.id,soap:{s:"",o:"",a:"",p:""}};
-  ["bw","sex","birth","sx"].forEach(k=>{if(x[k])p[k]=x[k]});if(x.neu!==undefined)p.neu=x.neu;if(x.bw)p.pe={wt:String(x.bw)};peMerge(x,p);(S.p.checkup=S.p.checkup||[]).unshift(p);save("checkup");toast(`${x.name} 건강검진 카드를 만들었어요`)}
+  ["bw","sex","birth","sx"].forEach(k=>{if(x[k])p[k]=x[k]});if(x.neu!==undefined)p.neu=x.neu;if(x.bw)p.pe={wt:String(x.bw)};peMerge(x,p);(S.p.checkup=S.p.checkup||[]).unshift(p);save("checkup");ckPre(p);toast(`${x.name} 건강검진 카드를 만들었어요`)}
  else toast(`${x.name} 건강검진 카드를 열었어요`);
  if(peMerge(x,p))save("checkup");
  S.ckMode=false;S.ckPid=null;S.sel.checkup=p.id;render();window.scrollTo(0,0)}
@@ -4847,7 +4848,7 @@ function pullDo(id){const r=$("#fRoom").value,x=find("care",id);if(!x||r==="care
  const p={id:`p-${r}-${Date.now()}`,name:x.name,room:"",chartNo:cno,species:x.species||"dog",breed:x.breed||"",owner:x.owner||"",dx:"",from:x.id};
  ["bw","sex","birth","sx"].forEach(k=>{if(x[k])p[k]=x[k]});if(x.neu!==undefined)p.neu=x.neu;if(r==="checkup")p.soap={s:"",o:"",a:"",p:""};else p.lab={bw:+x.bw||0,hco3:0,ocrText:"",result:""};
  if(x.bw&&r==="checkup")p.pe={wt:String(x.bw)};
- (S.p[r]=S.p[r]||[]).unshift(p);S.pullQ="";closeP();setRoom(r);save(r);toast(`${x.name} 불러왔어요`)}
+ (S.p[r]=S.p[r]||[]).unshift(p);S.pullQ="";closeP();setRoom(r);save(r);if(r==="checkup")ckPre(p);toast(`${x.name} 불러왔어요`)}
 const catW=()=>{pullRender();const c=$("#fRoom").value==="care";$("#fCatW").style.display=c?"block":"none";$("#fOwL").textContent=c?"병명":"보호자명";$("#fOw").placeholder=c?"예: 급성 췌장염":"예: 최유진"};
 function openP(room,cam){S.mjPending=null;S.cands=[];["fName","fRm","fBr","fOw","fMj"].forEach(i=>$("#"+i).value="");S.fRoomTxt="";$("#fRoom").value=room||S.room;$("#fCat").value="입원";$("#fSp").value="dog";catW();
  $("#ocrBox").style.display=$("#fRoom").value==="care"?"grid":"none";$("#ocrMsg").style.display="none";$("#ocrPrev").style.display="none";$("#ocrPanel").style.display="none";$("#pm").classList.add("open");if(cam)setTimeout(()=>$("#ocrFile").click(),150)}
@@ -4858,7 +4859,7 @@ function saveP(){const r=$("#fRoom").value,name=$("#fName").value.trim(),cno=$("
  const p={id:`p-${r}-${Date.now()}`,name,room,chartNo:cno,species:$("#fSp").value,breed:$("#fBr").value.trim(),owner:r==="care"?"":owner,dx:r==="care"?owner:""};
  if(r==="care"){p.category=$("#fCat").value;p.logs=[];p.adm=todayStr()}else if(r==="checkup")p.soap={s:"",o:"",a:"",p:""};else p.lab={bw:0,hco3:0,ocrText:"",result:""};
  if(mj&&r!=="lab_fluid")p.mjNo=mj;else if(r==="care"&&S.mjPending)p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:S.mjPending});
- (S.p[r]=S.p[r]||[]).unshift(p);closeP();setRoom(r);save(r);toast(`${name} 등록 완료`);if(p.mjNo)mjAttach(p,r,true)}
+ (S.p[r]=S.p[r]||[]).unshift(p);closeP();setRoom(r);save(r);if(r==="checkup")ckPre(p);toast(`${name} 등록 완료`);if(p.mjNo)mjAttach(p,r,true)}
 
 /* ---- 검사·수액: 칼륨 교정 / 수혈 계산 ---- */
 /* 병원에서 자주 쓰는 수액: 플라즈마라이트 · 0.9% 생리식염수 · 하트만 (K·Na mEq/L) */
@@ -5449,14 +5450,25 @@ function sexOf(p){let sx=p.sx,neu=p.neu;const t=String(p.sex||"");if(!sx){if(/fe
 function rowHid(p,r){const g=sexOf(p);if(r.sp&&p.species&&p.species!==r.sp)return true;if(r.sx&&g.sx&&g.sx!==r.sx)return true;if(r.intact&&g.neu)return true;return false}
 /* 지난 검진: 복사할 때 환축번호별 마지막 검진 요약을 남김 (방 데이터라 작게: 날짜·체중·A·P만) */
 const ckKey=p=>String(p.chartNo||"").replace(/\D/g,"").replace(/^0+/,"");
-const ckLast=p=>{const k=ckKey(p),h=ST.ckh&&ST.ckh.v&&k?ST.ckh.v[k]:null;return h&&h.d!==todayStr()?h:(h&&h.prev)||null};
-function ckSave(p){const k=ckKey(p);if(!k)return;const pe=p.pe||{},s=p.soap||{},cur=ST.ckh&&ST.ckh.v&&ST.ckh.v[k],prev=cur&&cur.d!==todayStr()?{d:cur.d,wt:cur.wt||"",a:cur.a||"",p:cur.p||""}:(cur&&cur.prev)||null;
- const o={d:todayStr(),t:Date.now(),nm:String(p.name||"").slice(0,20),wt:pe.wt||"",a:String(s.a||"").slice(0,300),p:String(s.p||"").slice(0,300)};if(prev)o.prev=prev;
- {const m=String(s.p||"").match(/Recheck in (\d+) months?|Annual wellness checkup/);if(m){const dt=new Date();dt.setMonth(dt.getMonth()+(m[1]?+m[1]:12));o.rc=dt.toISOString().slice(0,10)}}
- fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/ckh/${k}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(()=>{});try{ckArcPut(p)}catch(e){}}
+/* 지난 검진 요약은 서버 PC 보관소(S.ckHist)에서 받아 씀 · 아직 방에 남은 옛 ckh는 보관소에 없을 때만 대신 보여 줌 */
+const ckLast=p=>{const k=ckKey(p);if(!k)return null;const H=S.ckHist&&S.ckHist[k],td=todayStr();
+ if(H){const d=Object.keys(H).filter(x=>x<td&&H[x]&&typeof H[x]==="object").sort().pop();if(d){const x=H[d];return {d,wt:x.wt||"",a:x.a!=null?String(x.a):[x.dx,x.ddx].filter(Boolean).join(", "),p:x.p||""}}}
+ const h=ST.ckh&&ST.ckh.v?ST.ckh.v[k]:null;return h&&h.d!==td?h:(h&&h.prev)||null};
+/* 다음 검진·재검 날짜: P의 "Recheck in N months" · "Annual wellness checkup" */
+function ckRcOf(p){const m=String((p.soap||{}).p||"").match(/Recheck in (\d+) months?|Annual wellness checkup/);if(!m)return"";const dt=new Date();dt.setMonth(dt.getMonth()+(m[1]?+m[1]:12));return dt.toISOString().slice(0,10)}
+/* 📅 재검 예정 작은 목록(방 rcl/번호): 번호·이름·재검일만 · 지난 검진 요약 전체는 방에 두지 않음 */
+function rclPut(p,k){const rc=ckRcOf(p),u=`${base()}/rooms/${encodeURIComponent(S.code)}/rcl/${k}.json`;
+ if(rc){const o={nm:String(p.name||"").slice(0,20),rc,d:todayStr(),t:Date.now()};ST.rcl=ST.rcl||{v:null};ST.rcl.v=ST.rcl.v||{};ST.rcl.v[k]=o;fetch(u,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)}).catch(()=>{})}
+ else{if(ST.rcl&&ST.rcl.v)delete ST.rcl.v[k];fetch(u,{method:"DELETE"}).catch(()=>{})}}
+/* 검진 카드를 만들 때 · 열 때 지난 검진을 미리 받아 둠 (서버 PC 왕복 5~10초를 카드가 필요하기 전에 끝냄) */
+S.ckPre=S.ckPre||{};
+function ckPre(p){if(!p||isEdu())return;const k=ckKey(p);if(!k||S.ckHist[k]||S.ckArcOff||Date.now()-(S.ckPre[k]||0)<12e4)return;S.ckPre[k]=Date.now();
+ ckHistLoad(p,true).then(h=>{if(h&&S.room==="checkup"&&!typing())render()}).catch(()=>{})}
+function ckSave(p){const k=ckKey(p);if(!k)return;
+ try{rclPut(p,k)}catch(e){}try{ckArcPut(p)}catch(e){}}
 function wtChg(p){const L=ckLast(p),w=+(p.pe||{}).wt;if(!L||!+L.wt||!w)return null;return {last:+L.wt,d:L.d,pct:(w-+L.wt)/+L.wt*100}}
 const wtcOf=pc=>pc<=-10?"loss >10%":pc<=-5?"loss >5%":pc>=5?"gain >5%":"stable";
-function ckLastHtml(p){const L=ckLast(p);if(!L)return"";return `<div class="cklast"><b>📂 지난 검진 ${esc(L.d)}</b>${L.wt?` · 체중 ${esc(L.wt)}kg`:""}${L.a?`<div><span>A</span>${esc(L.a)}</div>`:""}${L.p?`<div><span>P</span>${esc(L.p)}</div>`:""}</div>`}
+function ckLastHtml(p){const L=ckLast(p);if(!L){const k=ckKey(p);if(!isEdu()&&k&&!S.ckHist[k]){ckPre(p);if(S.ckInfl&&S.ckInfl[k])return `<div class="cklast meta">🗄 지난 검진 찾는 중…</div>`}return""}return `<div class="cklast"><b>📂 지난 검진 ${esc(L.d)}</b>${L.wt?` · 체중 ${esc(L.wt)}kg`:""}${L.a?`<div><span>A</span>${esc(L.a)}</div>`:""}${L.p?`<div><span>P</span>${esc(L.p)}</div>`:""}</div>`}
 /* ===== 📄 보호자 건강검진 안내문 (PNG · 검진 데이터를 파일 안에 함께 저장) + 서버 PC 보관소로 보내기 =====
    보이는 건 한글 안내문 그림, PNG 안(iTXt "sb-checkup")에는 검진 원본 JSON → 나중에 다시 읽어 수치를 쓸 수 있음
    보관: rooms/방/ckq/번호_날짜 에 잠깐 올리면 서버 PC 보관소가 C:\songpabaro-lab\checkup\번호\날짜.json 으로 가져가고 지움
@@ -5486,7 +5498,7 @@ function ckSum(p){const pe=p.pe||{},s=p.soap||{},o={};CKSUM.forEach(k=>{const v=
  {const q=ccScore(p);if(q.n){o.ccecai=q.t;o.ccn=q.n}}
  {const a=p.vth&&p.vth.d===todayStr()?p.vth.a||[]:[],vt={};a.forEach(x=>{(vt[x.k]=vt[x.k]||[]).push({t:x.t,v:x.v})});if(Object.keys(vt).length)o.vt=vt}["pscore","iop_a","iop_b","mpl_a","mpl_b"].forEach(k=>{const v=grV(k,pe[k]);if(v!==null)o[k]=v});
  Object.assign(o,echoSum(p));
- if(s.p)o.p=String(s.p).slice(0,300);return o}
+ if(s.p)o.p=String(s.p).slice(0,300);if(s.a)o.a=String(s.a).slice(0,300);{const rc=ckRcOf(p);if(rc)o.rc=rc}return o}
 function ckSnap(p){keyFix(p);const s=p.soap||{},g=sexOf(p);return {v:1,no:ckKey(p),d:todayStr(),t:Date.now(),nm:String(p.name||"").slice(0,30),sp:p.species||"",breed:String(p.breed||"").slice(0,40),sx:g.sx,neu:g.neu,birth:p.birth||"",pe:clone(p.pe||{}),soap:{s:s.s||"",o:s.o||"",a:s.a||"",p:s.p||""},ax:s.ax?clone(s.ax):null,rep:p.rep&&p.rep.d===todayStr()?clone(p.rep):null,sum:ckSum(p)}}
 /* 서버 PC 보관소로: 같은 날 다시 보내면 덮어씀 */
 function ckArcPut(p){const k=ckKey(p);if(!k||isEdu())return;const o=ckSnap(p);if(!Object.keys(o.pe).length&&!o.soap.a&&!o.soap.p)return;
@@ -5584,7 +5596,8 @@ function ckDentImg(p){const {ms,sets}=dentSets(p);if(!ms.some(m=>sets[m[0]].size
  return new Promise(r=>{const im=new Image(),u=URL.createObjectURL(new Blob([svg],{type:"image/svg+xml;charset=utf-8"}));im.onload=()=>{URL.revokeObjectURL(u);r(im)};im.onerror=()=>{URL.revokeObjectURL(u);r(null)};im.src=u})}
 /* 지난 검진 불러오기: 서버 PC 보관소에 요청 (결과지 📈와 같은 길) · 한 번 받은 건 이 화면 동안 기억 */
 S.ckHist=S.ckHist||{};
-async function ckHistLoad(p,quiet){const no=ckKey(p);if(!no)return null;if(S.ckHist[no])return S.ckHist[no];if(S.ckArcOff&&quiet)return null;
+function ckHistLoad(p,quiet){const no=ckKey(p);if(!no)return Promise.resolve(null);if(S.ckHist[no])return Promise.resolve(S.ckHist[no]);S.ckInfl=S.ckInfl||{};return S.ckInfl[no]||(S.ckInfl[no]=ckHistLoad0(p,quiet).finally(()=>{delete S.ckInfl[no]}))}
+async function ckHistLoad0(p,quiet){const no=ckKey(p);if(!no)return null;if(S.ckHist[no])return S.ckHist[no];if(S.ckArcOff&&quiet)return null;
  const R=`${base()}/rooms/${encodeURIComponent(S.code)}/labreq/${encodeURIComponent(no)}.json`,X=`${base()}/labx/${encodeURIComponent(S.code)}/${encodeURIComponent(no)}.json`;
  try{try{await fetch(X,{method:"DELETE"})}catch(e){}const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"검진",ck:1})});if(!r.ok)return null;
   let got=null;for(let i=0;i<10&&!got;i++){await new Promise(z=>setTimeout(z,2000));if(S.ckr&&S.ckr.id===p.id){S.ckr.st=`🗄 서버 PC에서 지난 검진 찾는 중… ${(i+1)*2}초`;ckRepStat()}const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
