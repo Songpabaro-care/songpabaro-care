@@ -43,7 +43,18 @@ async def main():
         bad+=[] if len(d)>20000 else ['clip']
         async with pg.expect_download() as dl: await pg.click('[data-act="vtpng"]')
         fn=(await dl.value).suggested_filename;print('download',fn);bad+=[] if fn=='vitals.png' else ['download']
-        await pg.evaluate("S.ckHist['12345']={};S.p.care=[];find('checkup','c1').pe={};find('checkup','c1').vth=null;render()")
+        # 퇴원: 입원 중 혈압은 동물 번호별로 보관 · 퇴원 뒤에도 혈압은 이어지고 심박은 입원 중 값이 빠짐
+        pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()))
+        await pg.evaluate("""(()=>{const T=s=>new Date(s).getTime(),d=new Date(Date.now()-864e5),y=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          const p=find('checkup','c1');p.pe={hr:'128',bp:'150'};p.vth=null;S.vtAll='c1';S.bph={};
+          S.ckHist['12345']={'2026-03-02':{hr:155,bp:170},'2026-06-11':{hr:148,bp:165}};
+          S.p.care=[{id:'k1',name:'초코',chartNo:'12345',species:'dog',tasks:[{h:[{t:T(y+'T08:00:00'),v:{hr:'150',bp:'160'}},{t:T(y+'T20:00:00'),v:{hr:'138',bp:'152'}}]}]}];discharge('k1')})()""");await pg.wait_for_timeout(1200)
+        bph=get('/rooms/songpa-baro-care/bph/12345') or {};print('bph',bph);bad+=[] if sorted(bph.values())==[152,160] else ['bph keep']
+        await pg.evaluate("S.sel.checkup='c1';S.oCat='PE';render()");await pg.wait_for_timeout(1500)
+        c=await pg.evaluate("""(()=>{const sv=[...document.querySelectorAll('.cctr svg')][0];const out={};[...document.querySelectorAll('.cctr svg')].forEach(svg=>{});const ps=[...document.querySelectorAll('.cctr svg polyline')].map(p=>p.getAttribute('points').trim().split(' ').length);const hol=[...document.querySelectorAll('.cctr svg circle')].filter(x=>x.getAttribute('fill')==='#fff').length;return [ps,hol]})()""");print('after discharge',c)
+        # 심박: 지난 검진 2 + 오늘 1 = 3 (입원 값 없음) · 혈압: 지난 검진 2 + 입원 2(속 빈 점, 보관분) + 오늘 1 = 5
+        bad+=[] if c==[[3,5],2] else ['after discharge']
+        await pg.evaluate("S.ckHist['12345']={};S.bph={'12345':{}};S.vtAll=null;S.p.care=[];find('checkup','c1').pe={};find('checkup','c1').vth=null;render()")
         em=await pg.evaluate("[...document.querySelectorAll('.meta')].map(x=>x.innerText).find(t=>t.includes('📈'))") or ''
         bad+=[] if '오늘 잰 값이 아직 1개뿐' in em else ['empty today']
         await pg.evaluate("S.vtAll='c1';render()");await pg.wait_for_timeout(300)
