@@ -115,7 +115,12 @@ async def main():
         check('LVIDDN from mm: 2.32/3^0.294', o['lvn']==round(2.32/3**0.294,2))
         check('LA/Ao from report 1.6, FS 44', o['laao']==1.6 and o['fs']==44)
         txt=await pg.evaluate("oText(find('checkup','c1'))");print(txt)
-        check('chart has report values with units', '[Echocardiography]' in txt and '- LA Diam: 20.8 mm' in txt and '- TR Vmax: 271.2 cm/s' in txt and 'LVIDDN' in txt)
+        check('chart is clinic format only (no raw 26 lines)', txt.count('심장초음파')==1 and 'LA/AO(<1.6) : 1.60' in txt and 'LVIDD : 23.2' in txt and 'MR Vmax : 7.01' in txt and 'TR Vmax : 2.71' in txt and 'LA Diam' not in txt and 'EDV' not in txt)
+        # 원내 차트 예시 그대로 (자동: 진단·역류·STAGE / 고르기: MV·역류면적·Follow up)
+        ex=await pg.evaluate("""(()=>{const p={id:'x',name:'t',species:'dog',pe:{wt:'7.4',eLAAo:'1.35',eLVIDd:'20.7',eE:'91.0',eA:'136.0',eMR:'609.0',eTR:'192.0',eMV:'MR with prolapse',eRa:'25~50%',eFu:'3달'}};return echoChart(p)})()""");print(ex)
+        check('matches clinic example exactly', ex=='심장초음파\nMMVD\nMMVD : MR, TR\nLA/AO(<1.6) : 1.35\nLVIDD : 20.7\nLVIDDN : 1.15\nLVIDDN(<1.7) : <1.7(정상)\nE    A : 91 136\nMV : MR with prolapse\nLV 역류면적 : 25~50%\nMR Vmax : 6.09\nTR Vmax : 1.92\nSTAGE : B1\nFollow up : 3달')
+        ex2=await pg.evaluate("""(()=>{const p={id:'x',name:'t',species:'dog',pe:{wt:'3',eLAAo:'1.85',eLVIDd:'36',eMR:'500',eSt:'C',eDx:'MMVD'}};return echoChart(p)})()""")
+        check('picked stage wins over auto', 'STAGE : C' in ex2 and 'LVIDDN(<1.7) : ≥1.7(확대)' in ex2)
         sg=await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])");print(sg)
         check('MMVD B2 suggested (LA/Ao 1.6 · LVIDDN 1.68 → not both) -> B1', 'MMVD ACVIM stage B1' in sg)
         # 📈 추이: 지난 검진(서버 PC 보관소) + 오늘 → 그래프 · 검진 요약에 심장 값 저장
