@@ -45,17 +45,17 @@ async def main():
             sg=await pg.evaluate("(document.querySelector('.nvsug')||{}).innerText||''");print('suggest',sg.replace(chr(10),' | '))
             if 'T3–L3' not in sg: bad.append('suggest')
             await tap('[data-nv="sug"]')
-            # 척추 통증: T3-L3 두 번 누르면 다시 none, 한 번 더 → T3-L3
-            await tap('.nvsvg [data-nv="seg"][data-s="T3-L3"]');await tap('.nvsvg [data-nv="seg"][data-s="T3-L3"]')
+            # 척추 통증: 뼈 하나씩 · T12 두 번 누르면 다시 none, T12·T13·L1 → T12-L1
+            await tap('.nvrul [data-i="18"]');await tap('.nvrul [data-i="18"]')
             v=await pg.evaluate("find('checkup','c1').pe.nvpain");print('pain toggled',v)
             if v!='none': bad.append('paintoggle')
-            await tap('.nvsvg [data-nv="seg"][data-s="T3-L3"]')
-            # 병변 위치 모드: C1-C5 더하기 → 순서대로
-            await tap('[data-nv="mode"][data-m="loc"]');await tap('.nvsvg [data-nv="seg"][data-s="C1-C5"]')
+            await tap('.nvrul [data-i="18"]');await tap('.nvrul [data-i="19"]');await tap('.nvsvg [data-nv="vt"][data-i="20"]')
+            # 병변 위치 모드: C2 더하기 → 순서대로
+            await tap('[data-nv="mode"][data-m="loc"]');await tap('.nvrul [data-i="1"]')
             pe=await pg.evaluate("find('checkup','c1').pe");got={k:pe.get(k) for k in ['nvprp_a','nvprp_b','nvpat_a','nvwt_a','nvpain','nvloc']};print(got)
-            if got!={'nvprp_a':'2','nvprp_b':'1','nvpat_a':'hyper ↑','nvwt_a':'normal','nvpain':'T3-L3','nvloc':'C1-C5, T3-L3'}: bad.append('values')
+            if got!={'nvprp_a':'2','nvprp_b':'1','nvpat_a':'hyper ↑','nvwt_a':'normal','nvpain':'T12-L1','nvloc':'C2, T3-L3'}: bad.append('values')
             ot=await pg.evaluate("oText(find('checkup','c1'))");print(ot.split('[Neuro]')[1][:600] if '[Neuro]' in ot else ot[:300])
-            for line in ['Postural reactions · pelvic limbs: LT 2 / RT 1','Patellar: LT hyper ↑','Spinal pain: T3-L3','Neurolocalization: C1-C5, T3-L3']:
+            for line in ['Postural reactions · pelvic limbs: LT 2 / RT 1','Patellar: LT hyper ↑','Spinal pain: T12-L1','Neurolocalization: C2, T3-L3']:
                 if line not in ot: bad.append('otext:'+line)
             ab=await pg.evaluate("peAbn(OSC.find(c=>c.t==='Neuro'),find('checkup','c1'))");print('abn count',ab)
             if ab<4: bad.append('abn')
