@@ -71,12 +71,21 @@ TRUTH={"eAo":13.0,"eLA":20.8,"eLAAo":1.60,"eE":92.8,"eA":92.8,"eEA":1.00,"eDcT":
  "eEDV":18.5,"eESV":4.2,"eSV":14.3,"eEF":77.3,"eFS":44.0,"eIVSd":5.7,"eLVIDd":23.2,"eLVPWd":5.9,"eIVSs":5.3,"eLVIDs":13.0,"eLVPWs":9.3,
  "eLVMd":25,"eLVMs":16,"eMR":701.2,"eMRPG":196.7,"eTR":271.2,"eTRPG":29.5}
 
+def tess_ready():
+    # 글자 인식 파일: TJ 폴더가 있으면 거기서, 없으면 CDN에서 받아야 함 (인터넷 막힌 곳은 TJ 필요)
+    if os.path.exists(TJ+'tesseract.js/dist/tesseract.min.js') and os.path.exists(TJ+'@tesseract.js-data/eng/4.0.0_best_int/eng.traineddata.gz'): return True
+    import urllib.request
+    try: urllib.request.urlopen('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js',timeout=8);return True
+    except Exception: return False
+
 async def main():
     pe={"wt":"3.0","mur":"Grade IV/VI"}
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"호피","chartNo":"8454","species":"dog","breed":"말티즈","sex":"M","neu":True,"birth":"2014-03-01","pe":pe,"soap":{"s":"","o":"","a":"","p":""}},
         "c3":{"id":"c3","name":"보리","chartNo":"0012345","species":"dog","sex":"M","neu":True,"birth":"2014-03-01","pe":{"wt":"5"},"soap":{"s":"","o":"","a":"","p":""}},
         "c2":{"id":"c2","name":"나비","chartNo":"0022222","species":"cat","sex":"F","neu":True,"birth":"2018-03-01","pe":{"wt":"4.2","eLA":"19","eAo":"9.5","eIVSd":"6.8","eLVPWd":"5.5"},"soap":{"s":"","o":"","a":"","p":""}}}}}})
+    if not tess_ready():
+        print('FAIL 글자 인식(tesseract.js) 파일을 못 받음 → 사진 읽기 확인 불가. 인터넷이 막힌 곳이면: mkdir -p /tmp/tj && cd /tmp/tj && npm i tesseract.js@5.1.1 @tesseract.js-data/eng (또는 TJ=폴더/node_modules/)');print('SOME FAILED');return
     ok=True
     def check(n,c):
         nonlocal ok
@@ -106,7 +115,12 @@ async def main():
         check('LVIDDN from mm: 2.32/3^0.294', o['lvn']==round(2.32/3**0.294,2))
         check('LA/Ao from report 1.6, FS 44', o['laao']==1.6 and o['fs']==44)
         txt=await pg.evaluate("oText(find('checkup','c1'))");print(txt)
-        check('chart has report values with units', '[Echocardiography]' in txt and '- LA Diam: 20.8 mm' in txt and '- TR Vmax: 271.2 cm/s' in txt and 'LVIDDN' in txt)
+        check('chart is clinic format only (no raw 26 lines)', txt.count('심장초음파')==1 and 'LA/AO(<1.6) : 1.60' in txt and 'LVIDD : 23.2' in txt and 'MR Vmax : 7.01' in txt and 'TR Vmax : 2.71' in txt and 'LA Diam' not in txt and 'EDV' not in txt)
+        # 원내 차트 예시 그대로 (자동: 진단·역류·STAGE / 고르기: MV·역류면적·Follow up)
+        ex=await pg.evaluate("""(()=>{const p={id:'x',name:'t',species:'dog',pe:{wt:'7.4',eLAAo:'1.35',eLVIDd:'20.7',eE:'91.0',eA:'136.0',eMR:'609.0',eTR:'192.0',eMV:'MR with prolapse',eRa:'25~50%',eFu:'3달'}};return echoChart(p)})()""");print(ex)
+        check('matches clinic example exactly', ex=='심장초음파\nMMVD\nMMVD : MR, TR\nLA/AO(<1.6) : 1.35\nLVIDD : 20.7\nLVIDDN : 1.15\nLVIDDN(<1.7) : <1.7(정상)\nE    A : 91 136\nMV : MR with prolapse\nLV 역류면적 : 25~50%\nMR Vmax : 6.09\nTR Vmax : 1.92\nSTAGE : B1\nFollow up : 3달')
+        ex2=await pg.evaluate("""(()=>{const p={id:'x',name:'t',species:'dog',pe:{wt:'3',eLAAo:'1.85',eLVIDd:'36',eMR:'500',eSt:'C',eDx:'MMVD'}};return echoChart(p)})()""")
+        check('picked stage wins over auto', 'STAGE : C' in ex2 and 'LVIDDN(<1.7) : ≥1.7(확대)' in ex2)
         sg=await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])");print(sg)
         check('MMVD B2 suggested (LA/Ao 1.6 · LVIDDN 1.68 → not both) -> B1', 'MMVD ACVIM stage B1' in sg)
         # 📈 추이: 지난 검진(서버 PC 보관소) + 오늘 → 그래프 · 검진 요약에 심장 값 저장
