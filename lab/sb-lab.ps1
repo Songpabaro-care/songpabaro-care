@@ -244,6 +244,42 @@ function Handle-Checkups {
   }
 }
 
+# ---------- 방에 남은 옛 지난 검진 요약(rooms/방/ckh) → 보관소 index.json 으로 옮기고 방에서 지움 · 재검 작은 목록(rcl)으로 ----------
+function Migrate-Ckh {
+  $sh = Get-J "rooms/$ROOM/ckh" 'shallow=true'
+  if (-not ($sh -is [System.Collections.IDictionary]) -or $sh.Count -eq 0) { return }
+  $all = Get-J "rooms/$ROOM/ckh"
+  if (-not ($all -is [System.Collections.IDictionary])) { return }
+  $today = (Get-Date).ToString('yyyy-MM-dd'); $minRc = (Get-Date).AddDays(-60).ToString('yyyy-MM-dd')
+  $rcl = Get-J "rooms/$ROOM/rcl"; if (-not ($rcl -is [System.Collections.IDictionary])) { $rcl = @{} }
+  $moved = 0
+  foreach ($k in @($all.Keys)) {
+    try {
+      $x = $all[$k]; $no = NoKey $k
+      if (-not $no -or -not ($x -is [System.Collections.IDictionary])) { Send-J 'Delete' "rooms/$ROOM/ckh/$k" '' | Out-Null; continue }
+      $idx = Ck-Index $no; $ch = $false
+      $items = @(@{ d = "$($x['d'])"; src = $x })
+      if ($x.ContainsKey('prev') -and $x['prev'] -is [System.Collections.IDictionary]) { $items += @{ d = "$($x['prev']['d'])"; src = $x['prev'] } }
+      foreach ($it in $items) {
+        if ($it.d -notmatch '^\d{4}-\d{2}-\d{2}$' -or $idx.ContainsKey($it.d)) { continue }
+        $e = @{ nm = "$($x['nm'])" }
+        $w = 0.0; if ([double]::TryParse("$($it.src['wt'])", [ref]$w) -and $w -gt 0) { $e['wt'] = $w }
+        if ($it.src.ContainsKey('a') -and "$($it.src['a'])") { $e['a'] = "$($it.src['a'])" }
+        if ($it.src.ContainsKey('p') -and "$($it.src['p'])") { $e['p'] = "$($it.src['p'])" }
+        if ($it.src -eq $x -and $x.ContainsKey('rc') -and "$($x['rc'])") { $e['rc'] = "$($x['rc'])" }
+        $idx[$it.d] = $e; $ch = $true
+      }
+      if ($ch) { Write-Atomic (Join-Path (Ck-Dir $no) 'index.json') ($JS.Serialize($idx)); try { Ck-Csv $no $idx } catch {} }
+      $rc = if ($x.ContainsKey('rc')) { "$($x['rc'])" } else { '' }
+      if ($rc -match '^\d{4}-\d{2}-\d{2}$' -and $rc -ge $minRc -and -not $rcl.ContainsKey($no)) {
+        Send-J 'Put' "rooms/$ROOM/rcl/$no" ($JS.Serialize(@{ nm = "$($x['nm'])"; rc = $rc; d = "$($x['d'])"; t = (NowMs) })) | Out-Null
+      }
+      Send-J 'Delete' "rooms/$ROOM/ckh/$k" '' | Out-Null; $moved++
+    } catch { Log "⚠ #$k 옛 검진 요약 옮기기 실패 (다음에 다시): $(ErrTxt $_)" }
+  }
+  if ($moved) { Log "🗂 방에 있던 옛 지난 검진 요약 $moved 마리를 보관소로 옮기고 방에서 지웠어요" }
+}
+
 # ---------- 케어 노트 요청 처리: rooms/방/labreq/번호 → labx/방/번호 ----------
 $script:SENT = @{}
 function Handle-Requests {
@@ -253,7 +289,8 @@ function Handle-Requests {
     $no = NoKey $rk
     try {
       $out = @{}
-      if ($no) {
+      $ckOnly = ($req[$rk] -is [System.Collections.IDictionary]) -and $req[$rk].ContainsKey('ck') -and $req[$rk]['ck']
+      if ($no -and -not $ckOnly) {
         $h = Load-Pet $no
         $cut = (NowMs) - [int64]$KEEP_DAYS * 86400000
         $keys = @($h.Keys | Where-Object { [int64]$h[$_]['t'] -ge $cut } | Sort-Object { [int64]$h[$_]['t'] } -Descending | Select-Object -First $MAX_SEND)
@@ -319,6 +356,7 @@ while ($true) {
 Log "승인됨 (코드 $code)"
 try { Send-J 'Delete' "labx/$ROOM" '' | Out-Null } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
+try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
 
 # ---------- 반복 ----------
 $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
@@ -337,6 +375,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Daily-Backup; Try-Update }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
   Start-Sleep -Seconds 5
 }
