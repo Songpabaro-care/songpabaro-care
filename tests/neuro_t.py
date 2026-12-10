@@ -28,7 +28,7 @@ async def main():
                 continue
             # 빈 발 = 검사 칸 값(0) 점선
             d=await pg.evaluate("[...document.querySelectorAll('.nvsvg [data-nv=paw] text')].map(t=>t.textContent).join('')");print('paws derived',d)
-            if d!='0000': bad.append('derived')
+            if d!='✓✓✓✓': bad.append('derived')
             async def tap(sel):
                 await pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})",sel);await pg.wait_for_timeout(80)
                 bb=await pg.locator(sel).first.bounding_box()
@@ -51,11 +51,11 @@ async def main():
             if v!='none': bad.append('paintoggle')
             await tap('.nvrul [data-i="18"]');await tap('.nvrul [data-i="19"]');await tap('.nvsvg [data-nv="vt"][data-i="20"]')
             # 병변 위치 모드: C2 더하기 → 순서대로
-            await tap('[data-nv="mode"][data-m="loc"]');await tap('.nvrul [data-i="1"]')
-            pe=await pg.evaluate("find('checkup','c1').pe");got={k:pe.get(k) for k in ['nvprp_a','nvprp_b','nvpat_a','nvwt_a','nvpain','nvloc']};print(got)
-            if got!={'nvprp_a':'2','nvprp_b':'1','nvpat_a':'hyper ↑','nvwt_a':'normal','nvpain':'T12-L1','nvloc':'C2, T3-L3'}: bad.append('values')
+            await tap('[data-nv="mode"][data-m="loc"]');await tap('.nvrul [data-i="1"]');await tap('.nvsvg [data-nv="cs"][data-s="C1-C5"]')
+            pe=await pg.evaluate("find('checkup','c1').pe");got={k:pe.get(k) for k in ['nvprp_a','nvprp_b','nvpat_a','nvwt_a','nvpain','nvloc','nvlv']};print(got)
+            if got!={'nvprp_a':'absent','nvprp_b':'delayed','nvpat_a':'hyper ↑','nvwt_a':'normal','nvpain':'T12-L1','nvloc':'C1-C5, T3-L3','nvlv':'C2'}: bad.append('values')
             ot=await pg.evaluate("oText(find('checkup','c1'))");print(ot.split('[Neuro]')[1][:600] if '[Neuro]' in ot else ot[:300])
-            for line in ['Postural reactions · pelvic limbs: LT 2 / RT 1','Patellar: LT hyper ↑','Spinal pain: T12-L1','Neurolocalization: C2, T3-L3']:
+            for line in ['Postural reactions · pelvic limbs: LT absent / RT delayed','Patellar: LT hyper ↑','Spinal pain: T12-L1','Neurolocalization: C1-C5, T3-L3','Lesion level (vertebral): C2']:
                 if line not in ot: bad.append('otext:'+line)
             ab=await pg.evaluate("peAbn(OSC.find(c=>c.t==='Neuro'),find('checkup','c1'))");print('abn count',ab)
             if ab<4: bad.append('abn')
@@ -67,7 +67,7 @@ async def main():
             await pg.evaluate("navigator.clipboard.writeText('x')");await tap('[data-nv="png"][data-c="1"]');await pg.wait_for_timeout(1500)
             r=await pg.evaluate("""(async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');return [it[0].types,b.size]})()""");print('clip',r)
             if not(r[0]==['image/png'] and r[1]>20000): bad.append('clip')
-            ko=await pg.evaluate("['왼쪽 2 없음 · 오른쪽 1 느림','걸을 수 있는 마비','단단하고 짜기 어려움 (UMN)','왼쪽 있음 · 오른쪽 있음'].map(t=>(window._nvsvg||'').includes(t))");print('png ko',ko)
+            ko=await pg.evaluate("['왼쪽 없음 · 오른쪽 느림','걸을 수 있는 마비','단단하고 짜기 어려움 (UMN)','왼쪽 있음 · 오른쪽 있음'].map(t=>(window._nvsvg||'').includes(t))");print('png ko',ko)
             if not all(ko): bad.append('pngko')
             if SHOT:
                 await pg.evaluate("""(async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const fr=new FileReader();window._d=await new Promise(r=>{fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})})()""")
