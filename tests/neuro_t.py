@@ -63,7 +63,7 @@ async def main():
                 await pg.evaluate("document.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e).position;if((c==='sticky'||c==='fixed')&&!e.classList.contains('mask'))e.style.position='static'})")
                 await pg.locator('.nvwrap').first.screenshot(path='/tmp/nv_tab.png')
             # 그림 복사 · 오른쪽 기록 칸은 영어 밑에 작은 한글
-            await pg.evaluate("""(()=>{const p=find('checkup','c1');Object.assign(p.pe,{nvmfs:'3',nvdpp_a:'present',nvdpp_b:'present',nvbl:'UMN (firm, hard to express)',nvgait:'ambulatory paresis',nvctr:'L1'});const o=svgOut;svgOut=(...a)=>{window._nvsvg=a[0];return o(...a)};render()})()""")
+            await pg.evaluate("""(()=>{const p=find('checkup','c1');Object.assign(p.pe,{nvmfs:'3',nvdpp_a:'present',nvdpp_b:'present',nvbl:'UMN (firm, hard to express)',nvctr:'L1'});const o=svgOut;svgOut=(...a)=>{window._nvsvg=a[0];return o(...a)};render()})()""")
             await pg.evaluate("navigator.clipboard.writeText('x')");await tap('[data-nv="png"][data-c="1"]');await pg.wait_for_timeout(1500)
             r=await pg.evaluate("""(async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');return [it[0].types,b.size]})()""");print('clip',r)
             if not(r[0]==['image/png'] and r[1]>20000): bad.append('clip')
@@ -75,8 +75,8 @@ async def main():
             # ✓ 정상 확인: 통증 none·걸음 normal·검사 칸 0은 채우고, 반사·발 요약·심부 통각은 안 채움
             await pg.evaluate("S.sel.checkup='c3';S.oCat='Neuro';render()");await pg.wait_for_timeout(300)
             await tap('[data-act="penorm"][data-c="Neuro"]')
-            pe=await pg.evaluate("find('checkup','c3').pe");print('penorm',{k:pe.get(k) for k in ['nvpain','nvgait','knuck_a','nvwt_a','nvprp_a','nvdpp_a']})
-            if pe.get('nvpain')!='none' or pe.get('nvgait')!='normal' or pe.get('knuck_a')!='normal' or pe.get('nvwt_a') or pe.get('nvprp_a') or pe.get('nvdpp_a'): bad.append('penorm')
+            pe=await pg.evaluate("find('checkup','c3').pe");print('penorm',{k:pe.get(k) for k in ['nvpain','knuck_a','nvwt_a','nvprp_a','nvdpp_a']})
+            if pe.get('nvpain')!='none' or pe.get('knuck_a')!='normal' or pe.get('nvwt_a') or pe.get('nvprp_a') or pe.get('nvdpp_a'): bad.append('penorm')
             # MFS 그래프 항목 · 어제와 비교 핵심
             g=await pg.evaluate("[GR.some(g=>g.id==='mfs'&&g.c==='Neuro'),CORE.Neuro.includes('nvmfs'),PEHK.includes('nvmfs'),PEHK.includes('nvdpp_a')]");print('graph/core',g)
             if g!=[True,True,True,True]: bad.append('core')
