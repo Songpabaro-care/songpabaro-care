@@ -1222,6 +1222,14 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
 .seg2.tkseg{flex:none;padding:2px}.seg2.tkseg button{flex:none;height:34px;padding:0 12px;font-size:13px}
 .tkline{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}.tkline>.seg2,.tkline>.tkjump{flex:1 1 320px;min-width:0}
 .tkline>.hbar{display:flex;gap:6px;margin:0;flex:none}.tkline>.hbar:empty{display:none}.tkline>.hbar .hb{width:auto;padding:0 12px}
+/* 차트 칸 구분: 영어(차트 기준 용어)는 진하고 크게, 한글 풀이는 바로 아래 작고 연하게, 칸마다 옅은 경계선·여백, 항목 이름은 왼쪽 칸에 고정 */
+.prow{padding:7px 0;border-top:1px solid var(--line)}.prow:first-child,.phd+.prow,.pepg+.prow{border-top:0}
+.prow>label{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:8px;border-right:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+.prow>label .kol{font-size:11px;font-weight:500;color:var(--mute);margin-top:2px;letter-spacing:-.1px}
+.prow>label small{color:var(--mute);font-size:11px}
+.card[data-r="checkup"] .prow>label{color:var(--ink);font-size:13.5px}
+:root[data-theme=dark] .card[data-r="checkup"] .prow>label{color:var(--ink)}
+:root[data-theme=dark] .prow>label .kol{color:#8da09d}
 </style>
 </head>
 <body>
