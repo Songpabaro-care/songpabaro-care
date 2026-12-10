@@ -1254,7 +1254,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 23:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 23:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5090,8 +5090,8 @@ function occMarks(p,png){const sp=p.species==="cat"?"cat":"dog",pos=occPos(sp),i
   s+=`<g class="omk${inn?" in":""}"${png?"":` data-act="dom" data-id="${id}" data-i="${i}"`}><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" style="${inn?"fill:#fff4d6;stroke:#f59f00;stroke-dasharray:2 1.5;stroke-width:1.4":"fill:#f59f00;stroke:#9a5b00;stroke-width:1"}"/><text x="${f1(x)}" y="${f1(y+2.4)}" style="font-size:7px;font-weight:800;fill:${inn?"#9a5b00":"#fff"};text-anchor:middle;font-family:sans-serif">${i+1}</text></g>`});
  return s}
 /* 종괴 · 치주 소견 → 기존 칸(차트 문구)에 같이 채움 */
-const SIDE_KO=(n,s)=>{const up=Math.floor(n/100)<=2,i=n%100;return s==="l"?(up?"안쪽(입천장 쪽)":"안쪽(혀 쪽)"):(i<=4?"바깥쪽(입술 쪽)":"바깥쪽(볼 쪽)")};
-const SIDE_EN=(n,s)=>{const up=Math.floor(n/100)<=2,i=n%100;return s==="l"?(up?"palatal":"lingual"):(i<=4?"labial":"buccal")};
+const SIDE_KO=(n,s)=>s==="l"?"치아의 내측 잇몸":"치아의 외측 잇몸";
+const SIDE_EN=(n,s)=>s==="l"?"inner side":"outer side";
 function dSyncOm(p){const pe=p.pe=p.pe||{},a=dOmsR(p);pe.omloc=a.map(m=>m.n2?`${m.n}-${m.n2} interdental ${SIDE_EN(m.n,m.s)}`:`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", ");pe.omass=a.map(m=>m.w||m.h?`#${a.indexOf(m)+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", ");pe.omdesc=[...new Set(a.flatMap(m=>m.d||[]))].join(", ")}
 const perioEn=(n,P)=>`${n} `+[P.bl?`${DBLK[P.bl][1]}, ${P.blt==="v"?"vertical":"horizontal"} bone loss ${DBLK[P.bl][0]}`:"",P.fu?`furcation F${P.fu}`:"",P.pa?"periapical lucency":"",P.gr?`gingival recession ${P.gr} mm`:"",P.pd?`probing depth ${P.pd} mm`:""].filter(Boolean).join(", ");
 const perioKo=P=>[P.bl?`뼈 소실 ${DBLK[P.bl][0]} ${P.blt==="v"?"수직":"수평"}`:"",P.fu?`분지부 노출 F${P.fu}`:"",P.pa?"뿌리 끝 병변":"",P.gr?`잇몸 퇴축 ${P.gr}mm`:"",P.pd?`치주낭 ${P.pd}mm`:""].filter(Boolean).join(" · ");
@@ -5143,7 +5143,7 @@ function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",ms=dmOf
  return `<div class="dwrap"><div class="dchart"><div class="dpic"><div class="otitle">치아 차트 · ${sp==="cat"?"고양이 30본":"강아지 42본"} (Triadan) · 위에서 본 모습</div>
  ${gone.size?`<div class="dgone">지난 검진에서 발치한 치아 <b>${[...gone].sort((a,b)=>a-b).join(", ")}</b>는 없는 치아로 보여요 · 남은 치아 ${(sp==="cat"?30:42)-gone.size}개</div>`:""}
  <svg class="dsvg" viewBox="0 0 ${W} 340" role="group" aria-label="치아 차트">${DDEFS}<text class="dlb" x="${CX}" y="10" text-anchor="middle">위턱 · 우측(R) ◀ ▶ 좌측(L)</text><text class="dlb" x="${CX}" y="338" text-anchor="middle">아래턱</text><line class="dml" x1="${CX}" y1="${UY-6}" x2="${CX}" y2="${LY+6}"/>${occGum(p)}${g}${mode==="omloc"?occGuide(p):""}${occMarks(p)}<circle class="oghl" r="11" cx="0" cy="0"/></svg>
- <div class="dcap">잇몸을 누르면 종괴 위치를 적어요 · 치아 바깥쪽 = 입술·볼 쪽, 안쪽 = 입천장·혀 쪽 · 치아와 치아 사이(점선 경계)도 구분돼요 · 마우스를 올리면 잡히는 자리가 보여요</div></div>
+ <div class="dcap">잇몸을 누르면 종괴 위치를 적어요 · 치아의 외측(입술·볼 쪽) · 내측(입천장·혀 쪽) 잇몸 · 치아와 치아 사이(점선 경계)도 구분돼요 · 마우스를 올리면 잡히는 자리가 보여요</div></div>
  <div class="dside"><div class="dmodes">${ms.map(btn).join("")}</div>
  <div class="dhint" style="--dc:${cm[3]}"><i></i><b>${esc(cm[1])}</b> · 치아를 누르면 들어가고 다시 누르면 빠져요${mode==="rdec"?" (유치 번호로 저장 · 104 → 504)":mode==="omloc"?" · 잇몸을 눌러도 돼요 (치아 사이도 가능)":""}</div>
  </div><div class="dbot"><div class="dlat"><div class="otitle">옆에서 펼친 모습 · 가운데가 앞니 <button type="button" class="drtb${ro?" on":""}" data-act="droottog">${ro?"뿌리 보이는 중":"뿌리 보기"}</button></div>
@@ -5151,7 +5151,7 @@ function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",ms=dmOf
  <div class="dlgd"><span><i class="lg1">?</i>결손 (이유 모름)</span><span><i class="lg2">✕</i>오늘 발치함</span><span><i class="lg3"></i><s>지난번 발치</s></span><span><i class="lg4"></i>뿌리 쪽 누르면 뼈 소실 등</span></div></div>
  ${fc?`<div class="dsel">방금 누른 치아 <b>${fc}</b> · ${DQN[Math.floor(fc/100)]} ${DTNM(fc,sp)} · 뿌리 ${rootN(sp,fc)}개${on.length?" · "+on.map(m=>m[2]).join(", "):""}</div>`:""}
  ${PR.length?`<div class="dlist"><div class="otitle">잇몸 · 뿌리 소견 ${PR.length}개 · 눌러서 고치기</div>${PR.map(([n,P])=>`<button type="button" class="dpr" data-act="droot" data-id="${id}" data-n="${n}"><i>${P.bl?DBLK[P.bl][1]:"–"}</i><span><b>${n} ${DTNM(+n,sp)}</b><small>${esc(perioKo(P))}</small></span></button>`).join("")}</div>`:""}
- ${oms.length?`<div class="dlist"><div class="otitle">구강 종괴 ${oms.length}개 · 눌러서 고치기</div>${oms.map((m,i)=>`<button type="button" class="dor" data-act="dom" data-id="${id}" data-i="${i}"><i>${i+1}</i><span><b>${m.n2?`${m.n}–${m.n2} 사이`:`${m.n} ${DTNM(m.n,sp)}`} · ${SIDE_KO(m.n,m.s)} 잇몸</b><small>${m.w||m.h?`${esc(m.w||"?")} x ${esc(m.h||"?")} cm`:"크기 안 적음"}${(m.d||[]).length?" · "+esc(m.d.map(omdKo).join(", ")):""}</small></span></button>`).join("")}</div>`:""}
+ ${oms.length?`<div class="dlist"><div class="otitle">구강 종괴 ${oms.length}개 · 눌러서 고치기</div>${oms.map((m,i)=>`<button type="button" class="dor" data-act="dom" data-id="${id}" data-i="${i}"><i>${i+1}</i><span><b>${m.n2?`${m.n}–${m.n2} 사이`:`${m.n} ${DTNM(m.n,sp)}`} · ${SIDE_KO(m.n,m.s)}</b><small>${m.w||m.h?`${esc(m.w||"?")} x ${esc(m.h||"?")} cm`:"크기 안 적음"}${(m.d||[]).length?" · "+esc(m.d.map(omdKo).join(", ")):""}</small></span></button>`).join("")}</div>`:""}
  ${ms.some(m=>sets[m[0]].size)||PR.length?`<div class="dpngs"><button type="button" class="btn-xs dpng" data-act="dentpng" data-id="${id}">🖼 보호자용 치아 그림 저장 (dental.png)</button><button type="button" class="btn-xs dpng" data-act="dentpngc" data-id="${id}">📋 치아 그림 복사 (차트에 Ctrl+V)</button></div>`:""}
  </div></div></div>`}
 /* 보호자 설명용 치아 그림 → dental.png (인투벳 차트에 올리기) */
@@ -6497,7 +6497,7 @@ function mapTipAt(t,e){if(!t||!t.closest)return null;let b;
  if((b=t.closest('[data-nv="paw"]'))){const k=b.dataset.k,lt=k.endsWith("_a"),fore=k.startsWith("nvprt");return [`${lt?"LT":"RT"} ${fore?"thoracic":"pelvic"} limb · postural reaction`,`${lt?"왼쪽":"오른쪽"} ${fore?"앞발":"뒷발"} 자세 반응 · 누를 때마다 normal → delayed → absent`]}
  if((b=t.closest('[data-nv="rfx"]'))){const k=b.dataset.k,lt=k.endsWith("_a"),r=OSC.find(c=>c.t==="Neuro").r.find(x=>x.k===k.slice(0,-2));return r?[`${lt?"LT":"RT"} ${r.l}`,`${lt?"왼쪽":"오른쪽"} ${koL(r.l)}`]:null}
  if((b=t.closest('[data-act="tooth"],[data-act="dgone"]'))&&b.dataset.n)return toothName(b.dataset.n);
- if((b=t.closest('.ogum'))){const sv=b.ownerSVGElement,p=find("checkup",b.dataset.id);if(!p||!sv)return null;const g=dGumHit(sv,e,p),q=dGumXY(p,g),hl=sv.querySelector('.oghl');if(hl&&q){hl.setAttribute('cx',q.x);hl.setAttribute('cy',q.y);hl.classList.add('on')}const nm=g.n2?`${g.n}–${g.n2} 사이`:`${g.n} ${DTNM(g.n,p.species==='cat'?'cat':'dog')}`;return [`${nm} · ${SIDE_KO(g.n,g.s)} 잇몸`,`${DQN[Math.floor(g.n/100)]} · 누르면 구강 종괴 위치로 기록`]}
+ if((b=t.closest('.ogum'))){const sv=b.ownerSVGElement,p=find("checkup",b.dataset.id);if(!p||!sv)return null;const g=dGumHit(sv,e,p),q=dGumXY(p,g),hl=sv.querySelector('.oghl');if(hl&&q){hl.setAttribute('cx',q.x);hl.setAttribute('cy',q.y);hl.classList.add('on')}const nm=g.n2?`${g.n}–${g.n2} 사이`:`${g.n} ${DTNM(g.n,p.species==='cat'?'cat':'dog')}`;return [`${nm} · ${SIDE_KO(g.n,g.s)}`,`${DQN[Math.floor(g.n/100)]} · 누르면 구강 종괴 위치로 기록`]}
  if((b=t.closest('[data-act="droot"]'))&&b.dataset.n){const r=toothName(b.dataset.n);return [r[0]+" root",r[1]+" 뿌리 · 누르면 뼈 소실·분지부·뿌리 끝 입력"]}
  if((b=t.closest('[data-act="dgum"]'))&&b.dataset.n){const r=toothName(b.dataset.n);return [r[0]+" gingiva",r[1]+" 옆 잇몸 · 누르면 종괴 입력"]}
  return null}

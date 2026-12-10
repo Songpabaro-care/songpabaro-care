@@ -33,7 +33,7 @@ async def main():
         await pg.evaluate("""(()=>{const p=find('checkup','c1');dOmOpen(p,{i:-1,m:{n:106,n2:107,s:'b',w:'',h:'',d:[]}})})()""");await pg.wait_for_timeout(200)
         await pg.evaluate("document.querySelector('[data-act=domx][data-v=save]').click()");await pg.wait_for_timeout(300)
         ol=await pg.evaluate("find('checkup','c1').pe.omloc");print(ol)
-        if ol!='106-107 interdental buccal' or await pg.evaluate("dOms(find('checkup','c1')).length")!=1: bad.append('omloc')
+        if ol!='106-107 interdental outer side' or await pg.evaluate("dOms(find('checkup','c1')).length")!=1: bad.append('omloc')
         # 말풍선
         await pg.evaluate("S.oCat='Skin/LN';render()");await pg.wait_for_timeout(400)
         bb=await pg.evaluate("(()=>{const r=document.querySelector('.sksvg[data-v=d]').getBoundingClientRect();return [r.x,r.y,r.width,r.height]})()")
