@@ -1943,7 +1943,7 @@ async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
   if(LGNOET)g=await fetch(u,{cache:"no-store"});
   if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),m=lgMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
-  let x;try{x=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
+  let x;try{x=await fetch(u+"?print=silent",{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
   if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status);
   if(x.ok){if(et)return m;
    /* ETag을 못 쓰는 환경: 잠깐 뒤 다시 읽어 내 변경이 살아 있는지 확인, 덮였으면 다시 합쳐 저장 */
@@ -1967,7 +1967,7 @@ async function tkWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
   if(LGNOET)g=await fetch(u,{cache:"no-store"});
   if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),m=tkMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
-  let x;try{x=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
+  let x;try{x=await fetch(u+"?print=silent",{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
   if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status);
   if(x.ok){if(et)return m;
    await new Promise(r=>setTimeout(r,250+Math.random()*350));const v=await fetch(u,{cache:"no-store"});if(!v.ok)return m;
@@ -1978,7 +1978,7 @@ async function tkWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
 async function soapWrite(key,id,x){const u=url(key+"/"+encodeURIComponent(id)+"/"+x.k),B=soapList(x.base),L=soapList(x.loc),add=L.filter(v=>!B.includes(v)),rm=B.filter(v=>!L.includes(v));
  for(let i=0;i<6;i++){let g;if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}if(LGNOET)g=await fetch(u,{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),cur=soapList(String((await g.json())||"")),m=[...cur.filter(v=>!rm.includes(v)),...add.filter(v=>!cur.includes(v))].join(", "),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
-  const w=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(m)});if(w.ok)return m;if(w.status!==412)throw new Error("HTTP "+w.status);await new Promise(r=>setTimeout(r,80+Math.random()*200))}
+  const w=await fetch(u+"?print=silent",{method:"PUT",headers:h,body:JSON.stringify(m)});if(w.ok)return m;if(w.status!==412)throw new Error("HTTP "+w.status);await new Promise(r=>setTimeout(r,80+Math.random()*200))}
  throw new Error("soap conflict")}
 async function syncNow(n){
  const key=PK[n],cur=getL(n),old=SO[n]||(SO[n]={}),pd=PD[n]||(PD[n]=new Set()),ops=[],ids=new Set(cur.map(p=>p.id));
@@ -2001,7 +2001,7 @@ async function syncNow(n){
   if(o.tk){const m=await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nt=clone(tkMerge(m,o.tk.loc,lv.tasks||[]));if(sj(nt)!==sj(lv.tasks||[])){if(nt.length)lv.tasks=nt;else delete lv.tasks;LGCH=true}}}
   if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
-  for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k)),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
+  for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
   if(!x.ok)throw new Error("HTTP "+x.status)}}
   if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true}}));
  QT[key]=Date.now()+1200;if(LGCH)softRender();

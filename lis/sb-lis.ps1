@@ -260,13 +260,16 @@ function ErrTxt($er) {
 }
 function JsonStr([string]$s) { ($s | ConvertTo-Json -Compress) }
 
-# 1시간마다 케어 노트 전체 백업 (서버 PC · 읽기만 함) · 최근 7일은 1시간 단위, 그 전은 하루 1개씩 30일 보관
+# 2시간마다 케어 노트 전체 백업 (서버 PC · 읽기만 함) · 최근 7일은 파일 그대로, 그 전은 하루 1개씩 30일 보관
 $script:lastBk = [datetime]::MinValue
 function Try-Backup {
   try {
     $bd = Join-Path $DIR 'backup'; New-Item -ItemType Directory -Force -Path $bd | Out-Null
     $f = Join-Path $bd ('care-' + (Get-Date -Format 'yyyy-MM-dd_HH') + '.json')
     if (Test-Path $f) { return }
+    # 2시간에 한 번만 받음 (방 전체를 통째로 받는 요청이라 트래픽이 큼) · 직전 백업이 2시간 안이면 건너뜀
+    $lastF = Get-ChildItem $bd -Filter 'care-*.json' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+    if ($lastF -and ((Get-Date) - $lastF.LastWriteTime).TotalMinutes -lt 115) { return }
     $tmp = "$f.part"
     Invoke-WebRequest -UseBasicParsing -Uri "$DB/rooms/$ROOM.json?auth=$(Get-Tok)" -OutFile $tmp
     if ((Get-Item $tmp).Length -lt 100) { Remove-Item $tmp -Force; return }
