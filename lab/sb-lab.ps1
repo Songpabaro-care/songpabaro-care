@@ -5,6 +5,7 @@
 #  3) 케어 노트에서 '📈 이전 기록 불러오기'를 누르면, 그 동물번호 기록만 올려 줍니다. (누른 기기만 받음, 하루 뒤 정리)
 #  4) 건강검진 기록: 케어 노트가 검진을 복사·안내문 저장할 때 잠깐 올린 기록(rooms/방/ckq)을 가져와
 #     C:\songpabaro-lab\checkup\동물번호\날짜.json 으로 보관하고 올린 칸은 지웁니다. (추세: 같은 폴더 index.json · 추세.csv)
+#  4-2) 퇴원 기록 전체: 케어 노트가 퇴원 때 잠깐 올린 기록(rooms/방/disq)을 C:\songpabaro-lab\discharge 에 14일 보관하고 방에서 지웁니다. (복원할 때 요청하면 올려 줌)
 #  5) 한 시간마다 새 버전이 있으면 스스로 받아 다시 시작합니다.
 # 인투벳·LIS 프로그램과 그 DB에는 아무것도 하지 않습니다. 지금 돌고 있는 LIS 프로그램(sb-lis.ps1)과도 따로 돕니다.
 param([switch]$Diag, [switch]$Bg)
@@ -20,12 +21,14 @@ $HOME_DIR = 'C:\songpabaro-lab'
 $DATA = Join-Path $HOME_DIR 'data'
 $BKD  = Join-Path $HOME_DIR 'data-backup'
 $CKD  = Join-Path $HOME_DIR 'checkup'
+$DISD = Join-Path $HOME_DIR 'discharge'
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
 New-Item -ItemType Directory -Force -Path $DATA | Out-Null
 New-Item -ItemType Directory -Force -Path $BKD | Out-Null
 New-Item -ItemType Directory -Force -Path $CKD | Out-Null
+New-Item -ItemType Directory -Force -Path $DISD | Out-Null
 $AUTHF = Join-Path $DIR 'auth.json'
 $LOGF  = Join-Path $DIR 'log.txt'
 $SELF  = $MyInvocation.MyCommand.Path
@@ -280,12 +283,41 @@ function Migrate-Ckh {
   if ($moved) { Log "🗂 방에 있던 옛 지난 검진 요약 $moved 마리를 보관소로 옮기고 방에서 지웠어요" }
 }
 
+# ---------- 퇴원 기록 전체: rooms/방/disq/ID → discharge\ID.json (방에는 요약만 남김 · 복원 때 labreq dis-ID 로 올려 줌 · 14일 보관) ----------
+function SafeId([string]$v) { return ($v -replace '[^\w-]', '') }
+function Handle-Discharges {
+  $q = Get-J "rooms/$ROOM/disq"
+  if (-not ($q -is [System.Collections.IDictionary])) { return }
+  foreach ($k in @($q.Keys)) {
+    try {
+      $x = $q[$k]; $id = SafeId "$k"
+      if (-not $id -or -not ($x -is [System.Collections.IDictionary])) { Send-J 'Delete' "rooms/$ROOM/disq/$k" '' | Out-Null; continue }
+      Write-Atomic (Join-Path $DISD ($id + '.json')) ($JS.Serialize($x))
+      Send-J 'Delete' "rooms/$ROOM/disq/$k" '' | Out-Null
+      Log "🏥 퇴원 기록 보관 · $($x['name']) ($id)"
+    } catch { Log "⚠ 퇴원 기록 $k 보관 실패 (다음에 다시): $(ErrTxt $_)" }
+  }
+}
+function Clean-Discharges {
+  try { Get-ChildItem $DISD -Filter '*.json' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue } catch {}
+}
+
 # ---------- 케어 노트 요청 처리: rooms/방/labreq/번호 → labx/방/번호 ----------
 $script:SENT = @{}
 function Handle-Requests {
   $req = Get-J "rooms/$ROOM/labreq"
   if (-not ($req -is [System.Collections.IDictionary])) { return }
   foreach ($rk in @($req.Keys)) {
+    if ("$rk" -like 'dis-*') {
+      try {
+        $id = SafeId ("$rk".Substring(4)); $f = Join-Path $DISD ($id + '.json'); $body = @{ t = @{ '.sv' = 'timestamp' } }
+        if ($id -and (Test-Path $f)) { $body['rec'] = $JS.DeserializeObject([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)) }
+        Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
+        Log "📤 퇴원 기록 $id $(if ($body.ContainsKey('rec')) { '올림' } else { '없음' })"
+      } catch { Log "⚠ 퇴원 기록 요청 처리 실패: $(ErrTxt $_)" }
+      try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
+      continue
+    }
     $no = NoKey $rk
     try {
       $out = @{}
@@ -366,6 +398,7 @@ while ($true) {
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
+    try { Handle-Discharges } catch { Log "⚠ 퇴원 기록 확인 실패: $(ErrTxt $_)" }
     try { Handle-Checkups } catch { Log "⚠ 검진 기록 확인 실패: $(ErrTxt $_)" }
     try {
       $ev = Get-J "rooms/$ROOM/lis/ev/t"
@@ -375,6 +408,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
   Start-Sleep -Seconds 5
 }

@@ -4046,6 +4046,7 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const li=v("lis");if(li){if(li.acks)del("lis/acks",o(li.acks,k=>+k>now-864e5));if(li.un)del("lis/un",o(li.un,(k,x)=>x&&(x.t||0)>now-864e5))}
  const ck=v("ckh");if(ck)del("ckh",o(ck,(k,x)=>x&&(x.t||0)>now-430*864e5));
  const rl=v("rcl");if(rl)del("rcl",o(rl,(k,x)=>x&&x.rc&&Date.parse(x.rc)>now-60*864e5));
+ const dq=v("disq");if(dq)del("disq",o(dq,(k,x)=>x&&(x.dischargedTs||0)>now-3*864e5));
  const cq=v("ckq");if(cq)del("ckq",o(cq,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const gc=v("gc");if(gc)del("gc",o(gc,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const rk=v("rechecks");if(rk)del("rechecks",o(rk,(k,x)=>x&&!(x.st==="왔음"&&(x.stAt||0)<now-30*864e5)&&!(x.d&&new Date(x.d).getTime()<now-90*864e5)));
@@ -4718,8 +4719,26 @@ function copyOsub(id,catName){const p=find("checkup",id),c=OSC.find(x=>x.t===cat
 
 /* 퇴원 전 확인: 오늘 기록 중 아직 차트로 복사 안 한 게 있으면 알려 줌 */
 function disUncopied(p){const td=todayStr(),cp=+p.cpAt||0;return (p.logs||[]).filter(l=>l&&logDate(l)===td&&(logTs(l)||0)>cp).length}
-function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]);if(n&&!confirm(`${l[i].name} · 오늘 기록 ${n}건을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);try{bphKeep(x)}catch(e){}S.dis.unshift({...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
-function restore(id){const i=S.dis.findIndex(p=>p.id===id);if(i<0)return;const[x]=S.dis.splice(i,1);delete x.dischargedAt;delete x.dischargedTs;if(dup(x)){x.adm=x.adm||admOf(x);x.id="p-care-"+Date.now()}S.p.care.unshift({...x,category:cat(x)});render();save("care");saveDis();toast(`${x.name} 케어 룸으로 복원했어요`)}
+function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]);if(n&&!confirm(`${l[i].name} · 오늘 기록 ${n}건을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);try{bphKeep(x)}catch(e){}const full={...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()};S.disFull=S.disFull||{};S.disFull[x.id]=full;S.dis.unshift(disSlim(full));
+ disArc(full).then(ok=>{if(ok)return;const j=S.dis.findIndex(d=>d.id===x.id);if(j>=0){S.dis[j]=full;saveDis()}});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
+function restore(id){const d=S.dis.find(p=>p.id===id);if(!d)return;
+ if(!d.slim){restoreDo(id,null);return}
+ if(S.disBusy&&S.disBusy[id])return;S.disBusy=S.disBusy||{};S.disBusy[id]=1;toast(`${d.name} 퇴원 기록 받는 중… (서버 PC)`);
+ disFull(d).then(full=>{delete S.disBusy[id];if(!full){toast("서버 PC에서 퇴원 기록을 받지 못했어요 · 서버 PC가 켜져 있는지 확인하고 다시 눌러 주세요 (퇴원 명단은 그대로예요)");return}restoreDo(id,full)}).catch(()=>{delete S.disBusy[id]})}
+function restoreDo(id,full){const i=S.dis.findIndex(p=>p.id===id);if(i<0)return;const x0=S.dis.splice(i,1)[0],x=full?{...full}:x0;delete x.dischargedAt;delete x.dischargedTs;delete x.slim;if(dup(x)){x.adm=x.adm||admOf(x);x.id="p-care-"+Date.now()}S.p.care.unshift({...x,category:cat(x)});if(S.disFull)delete S.disFull[id];render();save("care");saveDis();toast(`${x.name} 케어 룸으로 복원했어요`)}
+/* 퇴원 명단에는 요약만(방은 모든 기기가 받음) · 기록 전체는 서버 PC 보관소가 가져가 두고, 복원할 때만 받음(labreq dis-ID → labx).
+   서버 PC가 아직 안 가져갔으면 방의 disq에서 · 서버 PC에 못 올리면 전체를 명단에 그대로 둠 */
+const DIS_KEEP_FIELDS=["id","name","species","breed","sx","neu","sex","birth","bw","chartNo","room","dx","category","adm","dischargedAt","dischargedTs"];
+function disSlim(x){const o={slim:1};DIS_KEEP_FIELDS.forEach(k=>{if(x[k]!==undefined&&x[k]!==null&&x[k]!=="")o[k]=x[k]});return o}
+function disArc(x){if(isEdu())return Promise.resolve(false);const y={...x};delete y.owner;
+ return fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/disq/${encodeURIComponent(x.id)}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(y)}).then(r=>r.ok).catch(()=>false)}
+async function disFull(d){const id=d.id;if(S.disFull&&S.disFull[id])return S.disFull[id];
+ const q=ST.disq&&ST.disq.v&&ST.disq.v[id];if(q&&typeof q==="object")return q;
+ if(!/^[\w-]{1,60}$/.test(id))return null;
+ const R=`${base()}/rooms/${encodeURIComponent(S.code)}/labreq/dis-${id}.json`,X=`${base()}/labx/${encodeURIComponent(S.code)}/dis-${id}.json`;
+ try{try{await fetch(X,{method:"DELETE"})}catch(e){}const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"퇴원 복원",dis:1})});if(!r.ok)return null;
+  for(let i=0;i<24;i++){await new Promise(z=>setTimeout(z,2000));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.t==="number"){try{await fetch(X,{method:"DELETE"})}catch(e){}return j.rec&&typeof j.rec==="object"?j.rec:null}}}
+  try{await fetch(R,{method:"DELETE"})}catch(e){}return null}catch(e){return null}}
 function setRoom(r){S.room=r;S.filter="ALL";S.sel[r]=null;render();load(r);if(r==="care")loadDis()}
 
 /* 글자 인식(tesseract.js)은 사진 읽기를 누를 때만 불러와요 · 외부 서버가 느려도 첫 화면은 바로 떠요 */
