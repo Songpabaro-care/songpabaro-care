@@ -28,7 +28,7 @@ async def main():
                 continue
             # 빈 발 = 검사 칸 값(0) 점선
             d=await pg.evaluate("[...document.querySelectorAll('.nvsvg [data-nv=paw] text')].map(t=>t.textContent).join('')");print('paws derived',d)
-            if d!='2222': bad.append('derived')  # 예전 기록 0(정상) → 표준 2로 자동 변환
+            if d!='✓✓✓✓': bad.append('derived')  # 예전 기록 0(정상) → normal 단어로 자동 변환
             async def tap(sel):
                 await pg.evaluate("s=>document.querySelector(s).scrollIntoView({block:'center'})",sel);await pg.wait_for_timeout(80)
                 bb=await pg.locator(sel).first.bounding_box()
@@ -38,7 +38,7 @@ async def main():
                 if ib and 'data-nv="seg"' in sel: await pg.mouse.click(ib['x']+12,ib['y']+ib['height']/2)
                 else: await pg.locator(sel).first.click()
                 await pg.wait_for_timeout(250)
-            # 왼쪽 뒷발 두 번(0→1→2), 오른쪽 뒷발 한 번(0→1)
+            # 왼쪽 뒷발 두 번(normal→delayed→absent), 오른쪽 뒷발 한 번(0→1)
             await tap('.nvsvg [data-k="nvprp_a"]');await tap('.nvsvg [data-k="nvprp_a"]');await tap('.nvsvg [data-k="nvprp_b"]')
             # 무릎 반사 왼쪽 두 번(정상→항진), 굴곡 반사 앞다리 왼쪽 한 번(정상)
             await tap('.nvsvg [data-k="nvpat_a"]');await tap('.nvsvg [data-k="nvpat_a"]');await tap('.nvsvg [data-k="nvwt_a"]')
@@ -46,16 +46,16 @@ async def main():
             if 'T3–L3' not in sg: bad.append('suggest')
             await tap('[data-nv="sug"]')
             # 척추 통증: 뼈 하나씩 · T12 두 번 누르면 다시 none, T12·T13·L1 → T12-L1
-            await tap('.nvrul [data-i="18"]');await tap('.nvrul [data-i="18"]')
+            await tap('.nvsvg [data-nv="vt"][data-i="18"]');await tap('.nvsvg [data-nv="vt"][data-i="18"]')
             v=await pg.evaluate("find('checkup','c1').pe.nvpain");print('pain toggled',v)
             if v!='none': bad.append('paintoggle')
-            await tap('.nvrul [data-i="18"]');await tap('.nvrul [data-i="19"]');await tap('.nvsvg [data-nv="vt"][data-i="20"]')
-            # 병변 위치 모드: C2 더하기 → 순서대로
-            await tap('[data-nv="mode"][data-m="loc"]');await tap('.nvrul [data-i="1"]');await tap('.nvsvg [data-nv="cs"][data-s="C1-C5"]')
-            pe=await pg.evaluate("find('checkup','c1').pe");got={k:pe.get(k) for k in ['nvprp_a','nvprp_b','nvpat_a','nvwt_a','nvpain','nvloc','nvlv']};print(got)
-            if got!={'nvprp_a':'0','nvprp_b':'1','nvpat_a':'hyper ↑','nvwt_a':'normal','nvpain':'T12-L1','nvloc':'C1-C5, T3-L3','nvlv':'C2'}: bad.append('values')
+            await tap('.nvsvg [data-nv="vt"][data-i="18"]');await tap('.nvsvg [data-nv="vt"][data-i="19"]');await tap('.nvsvg [data-nv="vt"][data-i="20"]')
+            # 병변 위치(척수 분절) 괄호 누르기 · 뼈 C2도 같은 칸(척추 통증)에 합쳐짐
+            await tap('.nvsvg [data-nv="vt"][data-i="1"]');await tap('.nvsvg [data-nv="cs"][data-s="C1-C5"]')
+            pe=await pg.evaluate("find('checkup','c1').pe");got={k:pe.get(k) for k in ['nvprp_a','nvprp_b','nvpat_a','nvwt_a','nvpain','nvloc']};print(got)
+            if got!={'nvprp_a':'absent','nvprp_b':'delayed','nvpat_a':'hyper ↑','nvwt_a':'normal','nvpain':'C2, T12-L1','nvloc':'C1-C5, T3-L3'}: bad.append('values')
             ot=await pg.evaluate("oText(find('checkup','c1'))");print(ot.split('[Neuro]')[1][:600] if '[Neuro]' in ot else ot[:300])
-            for line in ['Postural reactions · pelvic limbs: LT 0 / RT 1','Patellar: LT hyper ↑','Spinal pain: T12-L1','Neurolocalization: C1-C5, T3-L3','Lesion level (vertebral): C2']:
+            for line in ['Postural reactions · pelvic limbs: LT absent / RT delayed','Patellar: LT hyper ↑','Spinal pain: C2, T12-L1','Neurolocalization: C1-C5, T3-L3']:
                 if line not in ot: bad.append('otext:'+line)
             ab=await pg.evaluate("peAbn(OSC.find(c=>c.t==='Neuro'),find('checkup','c1'))");print('abn count',ab)
             if ab<4: bad.append('abn')
@@ -63,11 +63,11 @@ async def main():
                 await pg.evaluate("document.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e).position;if((c==='sticky'||c==='fixed')&&!e.classList.contains('mask'))e.style.position='static'})")
                 await pg.locator('.nvwrap').first.screenshot(path='/tmp/nv_tab.png')
             # 그림 복사 · 오른쪽 기록 칸은 영어 밑에 작은 한글
-            await pg.evaluate("""(()=>{const p=find('checkup','c1');Object.assign(p.pe,{nvmfs:'3',nvdpp_a:'present',nvdpp_b:'present',nvbl:'UMN (firm, hard to express)',nvgait:'ambulatory paresis',nvctr:'L1'});const o=svgOut;svgOut=(...a)=>{window._nvsvg=a[0];return o(...a)};render()})()""")
+            await pg.evaluate("""(()=>{const p=find('checkup','c1');Object.assign(p.pe,{nvmfs:'3',nvdpp_a:'present',nvdpp_b:'present',nvbl:'UMN (firm, hard to express)',nvctr:'L1'});const o=svgOut;svgOut=(...a)=>{window._nvsvg=a[0];return o(...a)};render()})()""")
             await pg.evaluate("navigator.clipboard.writeText('x')");await tap('[data-nv="png"][data-c="1"]');await pg.wait_for_timeout(1500)
             r=await pg.evaluate("""(async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');return [it[0].types,b.size]})()""");print('clip',r)
             if not(r[0]==['image/png'] and r[1]>20000): bad.append('clip')
-            ko=await pg.evaluate("['왼쪽 0 없음 · 오른쪽 1 감소','걸을 수 있는 마비','단단하고 짜기 어려움 (UMN)','왼쪽 있음 · 오른쪽 있음'].map(t=>(window._nvsvg||'').includes(t))");print('png ko',ko)
+            ko=await pg.evaluate("['왼쪽 없음 · 오른쪽 느림','걸을 수 있는 마비','단단하고 짜기 어려움 (UMN)','왼쪽 있음 · 오른쪽 있음'].map(t=>(window._nvsvg||'').includes(t))");print('png ko',ko)
             if not all(ko): bad.append('pngko')
             if SHOT:
                 await pg.evaluate("""(async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const fr=new FileReader();window._d=await new Promise(r=>{fr.onload=()=>r(fr.result);fr.readAsDataURL(b)})})()""")
@@ -75,8 +75,8 @@ async def main():
             # ✓ 정상 확인: 통증 none·걸음 normal·검사 칸 0은 채우고, 반사·발 요약·심부 통각은 안 채움
             await pg.evaluate("S.sel.checkup='c3';S.oCat='Neuro';render()");await pg.wait_for_timeout(300)
             await tap('[data-act="penorm"][data-c="Neuro"]')
-            pe=await pg.evaluate("find('checkup','c3').pe");print('penorm',{k:pe.get(k) for k in ['nvpain','nvgait','knuck_a','nvwt_a','nvprp_a','nvdpp_a']})
-            if pe.get('nvpain')!='none' or pe.get('nvgait')!='normal' or pe.get('knuck_a')!='2' or pe.get('nvwt_a') or pe.get('nvprp_a') or pe.get('nvdpp_a'): bad.append('penorm')
+            pe=await pg.evaluate("find('checkup','c3').pe");print('penorm',{k:pe.get(k) for k in ['nvpain','knuck_a','nvwt_a','nvprp_a','nvdpp_a']})
+            if pe.get('nvpain')!='none' or pe.get('knuck_a')!='normal' or pe.get('nvwt_a') or pe.get('nvprp_a') or pe.get('nvdpp_a'): bad.append('penorm')
             # MFS 그래프 항목 · 어제와 비교 핵심
             g=await pg.evaluate("[GR.some(g=>g.id==='mfs'&&g.c==='Neuro'),CORE.Neuro.includes('nvmfs'),PEHK.includes('nvmfs'),PEHK.includes('nvdpp_a')]");print('graph/core',g)
             if g!=[True,True,True,True]: bad.append('core')

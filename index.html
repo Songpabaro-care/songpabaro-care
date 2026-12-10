@@ -78,13 +78,13 @@ main{padding-top:16px;display:grid;gap:14px}
 .dt.fx path{fill:#e5484d;stroke:#c92a2f}.dt.fx text{fill:#fff}.dt.ms path{stroke:#f59f00;stroke-width:2.6}.dt.ms:not(.fx) path{fill:#fff3d6}.dt.ms:not(.fx) text{fill:#8a5a00}
 .dml{stroke:#c9d2d1;stroke-dasharray:3 3}.dlb{font-size:8px;fill:#8a9695;font-weight:700}.dmode{display:flex;gap:6px;margin-top:6px}
 .dwrap{container-type:inline-size}.dchart{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"side" "pic" "bot";gap:10px}.dpic{grid-area:pic;min-width:0}.dside{grid-area:side;min-width:0;display:flex;flex-direction:column;gap:6px}.dbot{grid-area:bot;min-width:0;display:flex;flex-direction:column;gap:8px}.dpic .dsvg{max-height:min(62vh,560px);width:auto;max-width:100%;margin:4px auto 0}
-.dchart .dmodes{flex-direction:row;flex-wrap:wrap;gap:4px}.dchart .dmodes .dmb{padding:4px 8px;border-radius:99px;font-size:12px}.dchart .dmodes .dmb span{font-size:12px}.dchart .dmodes .dmb span small{display:none}.dchart .dhint{flex-wrap:wrap;font-size:12px}
+.dchart .dmodes{flex-direction:row;flex-wrap:wrap;gap:4px}.dchart .dmodes .dmb{padding:4px 8px;border-radius:99px;font-size:12px}.dchart .dmodes .dmb span{font-size:12px}.dchart .dmodes .dmb span small{display:inline;font-size:10.5px;margin-left:2px}.dchart .dhint{flex-wrap:wrap;font-size:12px}
 @container (min-width:560px){.dchart{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"pic side" "bot bot";align-items:start}.dpic .dsvg{width:100%;max-height:calc(100vh - 160px);max-height:calc(100dvh - 160px)}}
 @container (min-width:900px){.dchart{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);grid-template-areas:"pic side" "pic bot";grid-template-rows:auto 1fr}.dpic{position:sticky;top:calc(var(--hdrH,64px) + 90px)}}
 .lsvg{width:100%;height:auto;display:block;background:var(--soft);border-radius:14px;touch-action:manipulation;margin:0 auto;max-width:820px}.dsx .dfull{display:none}.dsx .dhalf{display:block;margin-top:6px}.dsx .dhalf:first-of-type{margin-top:0}@container (min-width:560px){.dsx .dfull{display:block}.dsx .dhalf{display:none}}
 .lt{cursor:pointer}.lt .hit,.ghit,.rhit{fill:transparent}.ghit,.ogum{cursor:copy}.rhit{cursor:cell}.rhit:hover{fill:#b4532a14}.lt path{stroke-linejoin:round}.lt circle{pointer-events:none;stroke:#fff;stroke-width:.6}
 .tl{font-size:6.6px;font-weight:700;fill:#7d8b8a;text-anchor:middle;pointer-events:none}.rdg{fill:none;stroke:#fff;stroke-width:.8;opacity:.9;stroke-linecap:round;pointer-events:none}.cej{fill:none;stroke:#d9c9a6;stroke-width:.6;pointer-events:none}
-.gb,.gg{fill:#f4bcc4;pointer-events:none}.ogum{fill:none;stroke:#f7cfd4;stroke-linecap:round;stroke-linejoin:round}.rts{pointer-events:none}.rt{fill:#efe6d244;stroke:#9eaaa9;stroke-width:.7;stroke-dasharray:2 1.6}.rt3{fill:none;stroke:#b9c3c2;stroke-width:.6;stroke-dasharray:1.2 1.6}.rts.on .rt{stroke:var(--rc);fill:none}.rts.ex .rt{stroke:#475467;stroke-width:.9;fill:#47546714}
+.gb,.gg{fill:#f4bcc4;pointer-events:none}.oguide .ogl{fill:none;stroke:#b4532a;stroke-width:.7;stroke-dasharray:1.6 1.6;opacity:.55}.oguide .ogc{fill:none;stroke:#7a8a89;stroke-width:.6;stroke-dasharray:3 2.5;opacity:.5}.oghl{fill:#f59f0033;stroke:#f59f00;stroke-width:1.2;stroke-dasharray:2 1.5;pointer-events:none;opacity:0}.oghl.on{opacity:1}.ogum{fill:none;stroke:#f7cfd4;stroke-linecap:round;stroke-linejoin:round}.rts{pointer-events:none}.rt{fill:#efe6d244;stroke:#9eaaa9;stroke-width:.7;stroke-dasharray:2 1.6}.rt3{fill:none;stroke:#b9c3c2;stroke-width:.6;stroke-dasharray:1.2 1.6}.rts.on .rt{stroke:var(--rc);fill:none}.rts.ex .rt{stroke:#475467;stroke-width:.9;fill:#47546714}
 .lt.mi path{stroke-dasharray:2.5 2}.xm{stroke:#475467;stroke-width:1.4;stroke-linecap:round;fill:none;pointer-events:none}.qm{font-size:7px;font-weight:800;fill:#98a2b3;text-anchor:middle;pointer-events:none}.gone{cursor:not-allowed}.gone path{fill:none!important;stroke:#c9d1d0!important;stroke-width:.7!important;stroke-dasharray:1 2;pointer-events:all}.tl.gone{fill:#c3cbca;text-decoration:line-through}
 .pbl{fill:#b4532a2e;pointer-events:none}.pbll{stroke:#b4532a;stroke-width:1;fill:none}.pgr{fill:var(--soft)}.ppd{stroke:#0e7490;stroke-width:1.6;stroke-linecap:round}.ppa{fill:#dc262622;stroke:#dc2626;stroke-width:.9;stroke-dasharray:1.6 1.2}
 .omk,.pdb{cursor:pointer}.omk circle{fill:#f59f00;stroke:#9a5b00;stroke-width:1}.omk.in circle{fill:#fff4d6;stroke:#f59f00;stroke-dasharray:2 1.5;stroke-width:1.4}.omk text{font-size:7px;font-weight:800;fill:#fff;text-anchor:middle;pointer-events:none}.omk.in text{fill:#9a5b00}.fring{fill:none;stroke:#101828;stroke-width:1.2;stroke-dasharray:3 2.5;pointer-events:none}
@@ -105,9 +105,16 @@ main{padding-top:16px;display:grid;gap:14px}
 .nvrul{display:grid;gap:4px;margin-top:6px}.nvrr{display:grid;grid-template-columns:40px 1fr;gap:4px;align-items:center}.nvrh{display:grid;line-height:1.1}.nvrh b{font-size:13px}.nvrh small{font-size:10.5px;color:var(--mute)}.nvrc{display:flex;flex-wrap:wrap;gap:2px}.nvc{min-width:27px;height:29px;padding:0 3px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}.nvc.pn{background:#d92d20;border-color:#912018;color:#fff}.nvc.lc{box-shadow:inset 0 0 0 2px #7c3aed;border-color:#7c3aed}.nvc.pn.lc{box-shadow:inset 0 0 0 2px #e9d7fe}
 .nvsug{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 11px;border-radius:11px;background:#f4ebff;border:1px solid #d9d6fe;color:#42307d}.nvsug>div{flex:1 1 190px;display:grid;gap:2px;min-width:0}.nvsug small{color:#6941c6;font-size:12px}.nvsug .btn-xs{flex:none}
 [data-theme=dark] .nvsug{background:#2a2140;border-color:#4a3a78;color:#e9d7fe}[data-theme=dark] .nvsvg text.nvl{fill:#c5ccd6}[data-theme=dark] .nvsvg text.nvl.pn{fill:#fda29b}[data-theme=dark] .nvsvg text.nvl.lc{fill:#c4b5fd}[data-theme=dark] .nvsug small{color:#c4b5fd}
-.nvlg{display:grid;gap:5px;font-size:12px;color:var(--mute);line-height:1.5}.nvlg b{color:var(--ink)}
+.nvlg{display:grid;gap:5px;font-size:12px;color:var(--mute);line-height:1.5}.nvhow{border:1px solid var(--line);border-radius:11px;padding:0 10px;font-size:12px}.nvhow>summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}.nvhl{display:grid;gap:7px;padding-bottom:10px;line-height:1.5;color:var(--mute)}.nvhl b{color:var(--ink)}.nvhl span{display:block}.nvlg b{color:var(--ink)}
 .nvd{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-weight:800;font-size:11px;margin:0 2px}
 .skwrap{container-type:inline-size;display:grid;gap:8px;margin:4px 0 10px}
+/* 그림 ↔ 검사 칸 나란히 (넓은 칸) */
+.figsp{container-type:inline-size}.figL,.figR{min-width:0}
+@container (min-width:560px){.fs-Neuro>.fsin{display:grid;grid-template-columns:minmax(260px,46%) minmax(0,1fr);gap:14px;align-items:start}.fs-Neuro .figRest{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;align-items:start}.fs-Neuro .figRest>.phd{grid-column:1/-1}}
+.figRh{font-size:12.5px;font-weight:800;color:#0f766e;margin:2px 0 4px}.nvintro{display:grid;gap:5px;font-size:12.5px;line-height:1.55;color:var(--ink);border:1px solid var(--line);border-radius:12px;background:var(--soft,#f6f8f8);padding:10px 12px}.nvintro .meta{font-size:11.5px}.nvbts{display:flex;flex-wrap:wrap;gap:6px}.figRest>.phd,.figR>.phd{margin-top:8px}
+@container (min-width:560px){.fs-Skin>.fsin{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,44%);gap:14px;align-items:start}}
+@container (min-width:960px){.fs-Dent>.fsin{display:grid;grid-template-columns:minmax(520px,58%) minmax(0,1fr);gap:16px;align-items:start}}
+.figR>.prow:first-child,.figR>.phd:first-child{margin-top:4px}
 .skmodes{display:flex;gap:6px;flex-wrap:wrap}.skmb{display:flex;align-items:center;gap:7px;padding:8px 11px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
 .skmb i{width:11px;height:11px;border-radius:50%;background:var(--dc);flex:none}.skmb small{color:var(--mute);font-weight:600}.skmb em{font-style:normal;background:var(--dc);color:#fff;border-radius:99px;padding:0 7px;font-size:12px;font-weight:800}
 .skmb.on{border-color:var(--dc);box-shadow:inset 0 0 0 2px var(--dc)}
@@ -116,7 +123,8 @@ main{padding-top:16px;display:grid;gap:14px}
 @container (min-width:640px){.skbox{grid-template-columns:minmax(300px,1.2fr) minmax(220px,1fr);align-items:start}}
 .skvt{font-size:12.5px;font-weight:800;text-align:center}.skvs{font-size:11px;color:var(--mute);text-align:center}
 .sksvg{width:100%;height:auto;display:block;touch-action:manipulation;user-select:none;-webkit-user-select:none}
-.sksvg .sksil{fill:var(--card);cursor:crosshair}.sksvg .skink{fill:#3f4a49}[data-theme=dark] .sksvg .skink{fill:#c5ccd6}
+.sksvg .sksil{fill:var(--card);cursor:crosshair}.sksvg .skzl{fill:none;stroke:#6b7c7b;stroke-width:.6;stroke-dasharray:1.8 1.4;opacity:.75}.sksvg .skzh{fill:#0f8a7e;opacity:.13}[data-theme=dark] .sksvg .skzl{stroke:#9aa8a7;opacity:.5}[data-theme=dark] .sksvg .skzh{fill:#5eead4;opacity:.16}
+.maptip{position:fixed;z-index:90;pointer-events:none;background:#1d2939;color:#fff;border-radius:9px;padding:6px 9px;font-size:13px;font-weight:700;line-height:1.3;box-shadow:0 4px 14px rgba(0,0,0,.18);max-width:280px;opacity:0;transition:opacity .08s}.maptip.on{opacity:.96}.maptip small{display:block;font-size:11.5px;font-weight:500;color:#cbd5e1}.sksvg .skink{fill:#3f4a49}[data-theme=dark] .sksvg .skink{fill:#c5ccd6}
 .sksvg .skmk,.sksvg .skln{cursor:pointer}
 .skside{display:grid;gap:6px;align-content:start}.sklnh{font-size:11.5px;color:var(--mute)}.sklnh b{color:#7c3aed}
 .skli{display:grid;grid-template-columns:24px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:11px;background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
@@ -224,6 +232,7 @@ body.pcmode .wrap{max-width:var(--pcw);margin:0}
 body.pcmode .fab{right:auto;left:calc(var(--pcw) - 160px)}
 body.pcmode .mask{right:auto;width:var(--pcw)}
 body.pcmode #toast{left:calc(var(--pcw) + (100vw - var(--pcw)) / 2)}
+body.pcmode.ckfull #toast,body.scron #toast{left:50%}/* 전체 폭(--pcw:100vw)일 때 안내 문구가 화면 오른쪽 끝으로 밀리던 것 */
 #pcsplit{display:none;position:fixed;top:0;bottom:0;left:calc(var(--pcw,560px) - 5px);width:10px;z-index:32;cursor:col-resize;touch-action:none}#pcsplit::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#c8ccd8}#pcsplit:hover::after,#pcsplit.on::after{background:var(--brand)}body.pcmode #pcsplit{display:block}body.pcdrag{user-select:none;cursor:col-resize}
 body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}
 .uaimg img{display:block;width:100%;max-height:260px;object-fit:contain;background:#eee;border-radius:10px;cursor:zoom-in}.uaimg img.big{max-height:none;cursor:zoom-out}.uaimg .meta{display:block;margin-top:3px}
@@ -704,8 +713,12 @@ details.cfold,details.hfold{border:1px solid var(--line,#e4e7ec);border-radius:1
 .cfold[open]{padding-bottom:10px;display:grid;gap:10px}.hfold[open]{padding-bottom:10px}.hfold>summary{scroll-margin-top:136px}.cfold>summary::-webkit-details-marker,.hfold>summary::-webkit-details-marker{display:none}
 .sgrp{display:grid;gap:8px}.sgr{display:grid;grid-template-columns:78px minmax(0,1fr);gap:6px;align-items:start}.sgr>span{font-size:12px;font-weight:800;color:#475467;padding-top:7px}
 @media(max-width:420px){.sgr{grid-template-columns:1fr}.sgr>span{padding-top:0}}
-#wpS .pml{max-height:min(58vh,520px)}#wpS>.row:first-child b:first-child{font-size:17px!important}
+#wpS .pml{max-height:min(58vh,520px)}.pehow{display:block;margin-top:6px;padding:7px 9px;border-radius:9px;background:#f2f4f7;color:#475467;font-size:12px;font-weight:500;line-height:1.5}[data-theme=dark] .pehow{background:#26302f;color:#c5ccd6}#wpS>.row:first-child b:first-child{font-size:17px!important}
 .pmi{font-size:15.5px;line-height:1.3;min-height:50px}.pmi small{font-size:12.5px;line-height:1.35}.pmi.one .ck{border-radius:50%;font-size:10px}
+/* 넓은 화면(PC·태블릿): 고를 게 많은 창은 옆으로 넓혀 2~3줄로 · 스크롤 없이 한눈에 (폰은 그대로 한 줄) */
+@media(min-width:700px) and (min-height:520px){.sheet:has(>.pml>.pmi:nth-child(7)){max-width:640px!important}.sheet:has(>.pml>.pmi:nth-child(13)){max-width:880px!important}
+ .pml:has(>.pmi:nth-child(7)){grid-template-columns:repeat(2,minmax(0,1fr));max-height:min(72vh,640px)!important}.pml:has(>.pmi:nth-child(13)){grid-template-columns:repeat(3,minmax(0,1fr))}
+ .pml .pmi{min-height:44px;padding:8px 11px}}
 .pta{height:auto;min-height:78px;padding:10px 12px;line-height:1.45;resize:vertical;font:inherit;font-size:14.5px}
 .soaph{display:flex;align-items:center;gap:10px;padding:4px 0 2px;scroll-margin-top:calc(var(--hdrH,64px) + 112px)}.soaph span{font-size:17px;font-weight:900;color:var(--ink)}.soaph small{font-size:12px;font-weight:600;color:#98a2b3;margin-left:6px}.soaph i{font-style:normal;margin-left:auto;background:#eef0ff;color:#4655c9;font-weight:800;font-size:12px;border-radius:99px;padding:2px 9px}
 .sl{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;color:#fff;font-weight:900;font-size:15px;flex:none}.sl.sS{background:#4655c9}.sl.sO{background:#0f766e}.sl.sA{background:#b54708}.sl.sP{background:#7a5af8}
@@ -1241,7 +1254,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 18:15</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 23:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1527,14 +1540,14 @@ async function mjLoad(){const box=Q.view==="mj"&&$("#mjScr")&&!$("#mj").classLis
 function seed(){return{care:[],checkup:[],lab_fluid:[]}}
 
 /* 🇰🇷 신체검사 영어 항목 밑 작은 한글 (화면용) · 보호자용 그림에도 씀 · 영어 원문은 차트 그대로 */
-const KO_L={"Lesion level (vertebral)":"병변 척추 위치 (통증·영상 기준)","Perineal reflex":"회음 반사","Schiff-Sherrington posture":"쉬프-셰링턴 자세 (앞다리 뻗침)","Postural reactions · thoracic limbs":"자세 반응 · 앞다리","Postural reactions · pelvic limbs":"자세 반응 · 뒷다리","Withdrawal · thoracic":"굴곡(회피) 반사 · 앞다리","Patellar":"무릎(슬개) 반사","Withdrawal · pelvic":"굴곡(회피) 반사 · 뒷다리","Spinal pain":"척추 통증","Neurolocalization":"병변 위치 (추정)","Gait":"걸음걸이","MFS (modified Frankel)":"척수 기능 점수 (MFS)","Deep pain (pelvic)":"심부 통각 · 뒷다리","Cutaneous trunci cut-off":"피부근 반사가 끊기는 곳","Bladder":"방광 기능","Body weight":"체중","Weight change (vs last visit)":"체중 변화 (지난 방문 대비)","MCS (muscle condition)":"근육 상태","Mentation":"의식·활력","Mucous membrane":"점막 색","Skin turgor":"피부 탄력 (탈수)","CRT":"모세혈관 재충만 시간","BCS":"체형 점수","Body temp °C":"체온","Blood pressure sys":"수축기 혈압","Heart rate":"심박수","Respiratory rate":"호흡수","Heart murmur (grade)":"심잡음 (등급)","Cardiac rhythm / thrill":"심장 리듬 · 진전","Femoral pulse":"대퇴 맥박","Lung sounds":"폐음","Nose / pharynx":"코 · 인두","Thyroid palpation (cat ≥7y)":"갑상선 촉진 (7세 이상 고양이)","Pain score (CSU 0~4)":"통증 점수",
+const KO_L={"Perineal reflex":"회음 반사","Schiff-Sherrington posture":"쉬프-셰링턴 자세 (앞다리 뻗침)","Postural reactions · thoracic limbs":"자세 반응 · 앞다리","Postural reactions · pelvic limbs":"자세 반응 · 뒷다리","Withdrawal · thoracic":"굴곡(회피) 반사 · 앞다리","Patellar":"무릎(슬개) 반사","Withdrawal · pelvic":"굴곡(회피) 반사 · 뒷다리","Spinal pain":"척추 통증 · 병변 위치 (뼈)","Neurolocalization":"병변 위치 (추정)","Gait":"걸음걸이","MFS (modified Frankel)":"척수 기능 점수 (MFS)","Deep pain (pelvic)":"심부 통각 · 뒷다리","Cutaneous trunci cut-off":"피부근 반사가 끊기는 곳","Bladder":"방광 기능","Body weight":"체중","Weight change (vs last visit)":"체중 변화 (지난 방문 대비)","MCS (muscle condition)":"근육 상태","Mentation":"의식·활력","Mucous membrane":"점막 색","Skin turgor":"피부 탄력 (탈수)","CRT":"모세혈관 재충만 시간","BCS":"체형 점수","Body temp °C":"체온","Blood pressure sys":"수축기 혈압","Heart rate":"심박수","Respiratory rate":"호흡수","Heart murmur (grade)":"심잡음 (등급)","Cardiac rhythm / thrill":"심장 리듬 · 진전","Femoral pulse":"대퇴 맥박","Lung sounds":"폐음","Nose / pharynx":"코 · 인두","Thyroid palpation (cat ≥7y)":"갑상선 촉진 (7세 이상 고양이)","Pain score (CSU 0~4)":"통증 점수",
 "Menace":"위협 반응","PLR":"동공 대광 반사","Pupil size & symmetry":"동공 크기·대칭","Dazzle reflex":"눈부심 반사","Palpebral reflex":"눈꺼풀 반사","IOP":"안압","Fluorescent":"형광 염색","Schirmer tear test":"눈물량 검사","Corneal ulcer":"각막 궤양","Corneal erosion":"각막 미란","Corneal perforation":"각막 천공","Conjunctival hyperemia":"결막 충혈","Scleral congestion":"공막 충혈","Cataract":"백내장",
 "Yellow earwax":"노란 귀지","Brown earwax":"갈색 귀지","Erythema":"발적","Edema":"부종","Ear discharge":"귀 분비물","Bleeding":"출혈","Mass":"종괴",
 "Calculus grade":"치석 등급","Gingival grade":"치은염 등급","Oral mass · near tooth #":"구강 종괴 · 치아 번호","Oral mass · size":"구강 종괴 · 크기","Oral mass · description":"구강 종괴 · 모양","Tooth fx · tooth #":"치아 파절","Halitosis":"구취","Oral mucosa":"구강 점막","Retained deciduous teeth":"유치 잔존","Missing teeth":"결손 치아","Tooth resorption (FORL) · tooth #":"치아 흡수","Tooth mobility · tooth #":"치아 흔들림","Periodontal pocket / attachment loss · tooth #":"치주낭 · 부착 소실","Gingival recession · tooth #":"잇몸 퇴축","Tooth discoloration · tooth #":"치아 변색","Attrition / abrasion · tooth #":"치아 마모","Extraction recommended · tooth #":"발치 권장","Extracted · tooth #":"발치함","Periodontal / bone findings":"잇몸 · 뼈 소견 (뼈 소실 · 분지부 · 뿌리 끝)",
 "Lameness":"파행 (절뚝임)","Lameness limb":"파행 다리","Patellar luxation (MPL)":"슬개골 내측 탈구","Cranial drawer / tibial thrust":"전방 전위 검사 (십자인대)","Hip extension test (pain)":"고관절 신전 통증","Joint pain / crepitus":"관절 통증 · 마찰음","Radiograph (limb)":"다리 방사선","Musculoskeletal":"근골격 메모",
 "Abdominal palpation":"복부 촉진","Abdominal mass · location / size":"복부 종괴 · 위치·크기","Urinary bladder (palp)":"방광 촉진","Kidneys (palp, cat)":"신장 촉진 (고양이)","Anal sacs":"항문낭","Perineum":"회음부","Mammary glands":"유선","Mammary mass · gland / size":"유선 종괴 · 위치·크기","Testes":"고환","Vulva / prepuce":"외음부 · 포피","Rectal / prostate":"직장 · 전립선",
-"Knuckling":"발등 딛기 반응","Wheelbarrow":"손수레 반응","Hopping":"깡충 반응","Placing (visual)":"시각 착지 반응","Placing (tactile)":"촉각 착지 반응","Extensor postural thrust":"신전 자세 반응","Hemiwalking":"반측 보행",
-"Skin condition":"피부 상태","Alopecia":"탈모","Coat quality":"털 상태","Pruritus":"가려움","Lesion location":"병변 위치","Skin mass / lump":"피부 종괴","LN · Mandibular":"하악 림프절","LN · Prescapular":"견갑전 림프절","LN · Axillary":"겨드랑이 림프절","LN · Inguinal":"서혜 림프절","LN · Popliteal":"오금 림프절",
+"Proprioceptive positioning · thoracic":"고유자세반응 · 앞다리 (발등 뒤집기, CP)","Proprioceptive positioning · pelvic":"고유자세반응 · 뒷다리 (발등 뒤집기, CP)","Hopping · thoracic":"깡충 반응 · 앞다리","Hopping · pelvic":"깡충 반응 · 뒷다리","Wheelbarrow":"손수레 반응 · 앞다리","Placing (visual)":"시각 착지 반응 · 앞다리","Placing (tactile)":"촉각 착지 반응 · 앞다리","Extensor postural thrust":"신전 자세 반응 · 뒷다리","Hemiwalking":"반측 보행 · 앞·뒷다리",
+"Skin condition":"피부 상태","Alopecia":"탈모","Coat quality":"털 상태","Pruritus":"가려움","Lesion location":"병변 위치","Skin mass / lump":"피부 종괴","LN · Mandibular":"하악 림프절","LN · Superficial cervical (prescapular)":"천경부 (전견갑) 림프절","LN · Axillary":"액와 (겨드랑이) 림프절","LN · Superficial inguinal":"천서혜 (표재서혜) 림프절","LN · Popliteal":"슬와 (오금) 림프절","LN · Prescapular":"천경부 (전견갑) 림프절","LN · Inguinal":"천서혜 (표재서혜) 림프절",
 "Views":"촬영 방향","Study quality":"촬영 상태","VHS":"척추 심장 크기","VLAS":"좌심방 크기 지표","Cardiac silhouette":"심장 윤곽","Pulmonary vessels":"폐혈관","Trachea":"기관","Tracheal collapse grade":"기관 허탈 등급","Lung pattern":"폐 음영 패턴","Lung pattern location":"폐 병변 위치","Pleural space":"흉막강","Mediastinum / esophagus":"종격 · 식도","Diaphragm / thoracic wall":"횡격막 · 흉벽","Spine / bones":"척추 · 뼈","Thoracic mass / nodule":"흉부 종괴 · 결절",
 "Liver":"간","Spleen":"비장","Stomach / GI":"위 · 장","Kidney":"신장","Urinary bladder":"방광","Prostate / uterus":"전립선 · 자궁","Fetal count / size":"태아 수 · 크기","Peritoneal cavity":"복강","Spine / pelvis":"척추 · 골반","Abdominal mass":"복부 종괴",
 "GB":"담낭","Adrenal gland":"부신","Adrenal width (caudal pole)":"부신 두께 (후극)","Stomach":"위","Intestine":"장","Pancreas":"췌장","Uterus / prostate":"자궁 · 전립선","LN":"림프절","Peritoneal fluid":"복수",
@@ -1560,11 +1573,42 @@ const KO_O={"delayed":"느림","cauda equina":"말총","normal":"정상","hyper 
 Object.assign(KO_L,{"진단":"","역류 (MR, TR)":"","MV":"승모판","LV 역류면적":"","STAGE":"ACVIM 단계","Follow up":"재검","Ao Diam":"대동맥 직경","LA Diam":"좌심방 직경","LA/Ao":"좌심방/대동맥 비","E Vel":"E파 속도","A Vel":"A파 속도","E/A":"E/A 비","DcT":"E파 감속 시간","MVArea PHT":"승모판 면적 (PHT)","PHT":"압력 반감 시간","EDV":"이완기말 용적","ESV":"수축기말 용적","SV":"1회 박출량","EF":"박출률","FS":"단축률","IVSTd":"심실중격 (이완기)","LVIDd":"좌심실 내경 (이완기)","LVPWTd":"좌심실 후벽 (이완기)","IVSTs":"심실중격 (수축기)","LVIDs":"좌심실 내경 (수축기)","LVPWTs":"좌심실 후벽 (수축기)","LV MASSd":"좌심실 질량 (이완기)","LV MASSs":"좌심실 질량 (수축기)","MR Vmax":"승모판 역류 최고 속도","MR PG":"승모판 역류 압력차","TR Vmax":"삼첨판 역류 최고 속도","TR PG":"삼첨판 역류 압력차","Mitral valve":"승모판(이첨판)","Mitral regurgitation":"승모판 역류","Tricuspid valve / TR":"삼첨판 · 역류","LV systolic function":"좌심실 수축 기능","LV wall":"좌심실 벽","Pericardial effusion":"심낭 삼출","LA smoke / thrombus":"좌심방 연기·혈전"});
 Object.assign(KO_O,{"thickened":"판막 두꺼워짐","prolapse":"판막 탈출","suspected chordae rupture":"건삭 파열 의심","trivial":"아주 약간","mild TR":"경도 역류","moderate TR":"중등도 역류","severe TR":"중증 역류","hyperdynamic":"과수축","decreased":"수축력 저하","concentric hypertrophy":"동심성 비대","focal / asymmetric hypertrophy":"국소·비대칭 비대","thin wall":"벽 얇아짐","tamponade":"심장 눌림 (탬포네이드)","spontaneous echo contrast":"연기 모양 (혈전 위험)","thrombus":"혈전"});
 const koL=l=>KO_L[l]||KO_L[String(l).trim()]||"",koO=o=>KO_O[o]||"";
+/* 🔎 검사 방법 (고르는 창 맨 위 + 신경 칸 '검사 방법' 접기) · 반응·반사궁은 표준 신경학적 검사 기준 */
+const PEHOW={
+ knuck:"Proprioceptive positioning (CP, knuckling test) · thoracic · 서 있는 상태에서 앞발을 뒤집어 발등이 바닥에 닿게 놓음 → 1–2초 안에 발바닥으로 되돌리면 normal, 늦으면 delayed, 그대로 두면 absent · 체중을 받쳐 주고 하며 좌우 비교",
+ knuckp:"Proprioceptive positioning (CP, knuckling test) · pelvic · 뒷발을 뒤집어 발등이 바닥에 닿게 놓음 → 바로 되돌리면 normal · 몸을 받쳐 주고 하며 좌우 비교",
+ wb:"Wheelbarrowing · 뒷다리를 들어 앞다리로만 서게 하고 앞으로 밀기 → 앞다리가 고르게 번갈아 딛는지 (고개를 들어 시야를 막으면 더 예민)",
+ hop:"Hopping · thoracic · 한 앞다리만 땅에 닿게 하고 체중을 실은 채 옆으로 밀기 → 다리가 몸 밑으로 바로 따라 딛으면 normal · 가장 예민한 자세 반응",
+ hopp:"Hopping · pelvic · 한 뒷다리만 땅에 닿게 하고 옆으로 밀기 → 바로 따라 딛으면 normal",
+ plv:"Visual placing · 눈을 뜬 채 안아서 테이블 가장자리로 가까이 → 닿기 전에 앞발을 들어 테이블 위에 올리면 정상 (시각 경로 + 운동)",
+ plt:"Tactile placing · 눈을 가린 채 안아서 앞발 등을 테이블 가장자리에 닿게 → 발을 들어 테이블 위에 올리면 정상 (고유감각 · 촉각)",
+ ept:"Extensor postural thrust · 겨드랑이를 잡고 들어 올렸다가 뒷다리부터 바닥에 내림 → 뒷다리를 뻗어 딛고 뒤로 몇 걸음 걸으면 정상",
+ hemi:"Hemiwalking · 한쪽 앞·뒷다리를 함께 들고 반대쪽 두 다리로 옆으로 걷게 밀기 → 두 다리가 따라 딛으면 정상",
+ nvprt:"Postural reactions (thoracic limbs) · 앞다리 자세 반응 종합 (세부 검사 중 가장 나쁜 값) · 그림의 앞발을 눌러도 같은 칸",
+ nvprp:"Postural reactions (pelvic limbs) · 뒷다리 자세 반응 종합 (세부 검사 중 가장 나쁜 값) · 그림의 뒷발을 눌러도 같은 칸",
+ nvwt:"Withdrawal (flexor) reflex, thoracic · 옆으로 눕혀 앞발가락 사이를 집기 → 어깨·팔꿈치·손목을 모두 굽혀 다리를 빼면 정상 · 반사궁 C6–T2 · 고개 돌림·울음은 통각(Deep pain)이지 반사가 아님",
+ nvpat:"Patellar reflex · 옆으로 눕혀 무릎을 살짝 굽힌 채 슬개인대를 반사 망치로 두드리기 → 무릎이 한 번 펴지면 정상 · 반사궁 L4–L6 (대퇴신경) · 계속 떨리면 clonus",
+ nvwp:"Withdrawal (flexor) reflex, pelvic · 옆으로 눕혀 뒷발가락 사이를 집기 → 고관절·무릎·발목을 모두 굽혀 빼면 정상 · 반사궁 L6–S1 (좌골신경)",
+ nvpain:"Spinal pain · lesion site (vertebral) · 척추 가시돌기를 머리→꼬리 방향으로 하나씩 누르고, 목은 굽히기·돌리기 → 움찔·긴장·울음이 있는 자리 = 통증이자 병변 의심 위치 (그림에서 뼈를 눌러 표시 · 영상으로 확인된 병변 뼈도 같은 곳에 표시)",
+ nvloc:"Neurolocalization · 척수 분절 기준 병변 위치 (UMN/LMN 반사 패턴으로 추정) · 그림 오른쪽 괄호를 눌러 고름",
+ nvmfs:"Modified Frankel score (Olby 2000) · 걸음(Gait)과 심부 통각을 한 점수로 묶음: 5 정상 · 4 척추 통증만 · 3 걸을 수 있는 마비 · 2 못 걷는 마비 · 1 완전 마비+심부 통각 있음 · 0 완전 마비+심부 통각 없음 · 걸음은 미끄럽지 않은 바닥에서 걷기·돌기를 관찰하고, 심부 통각은 아래 Deep pain 칸으로 확인",
+ nvdpp:"Deep pain perception · 발가락뼈(발톱 뿌리)를 겸자로 세게 집기 → 고개 돌림·울음·물려고 함 같은 의식 반응이 있으면 present · 다리만 빼는 것은 반사라서 통각 아님",
+ nvctr:"Cutaneous trunci (panniculus) reflex · 엎드린 자세에서 척추 양옆 피부를 꼬리→머리 방향으로 한 마디씩 집기 → 피부가 씰룩 움직이기 시작하는 척추 높이를 적음 (병변은 대개 그보다 1–2마디 머리 쪽)",
+ nvbl:"Bladder · 방광을 만져 크기·긴장도 확인, 살살 눌러 짜 보기 → 단단하고 안 짜지면 UMN, 말랑하고 쉽게 새면 LMN",
+ nvper:"Perineal reflex · 항문 주위 피부를 집거나 건드리기 → 항문 조임 + 꼬리 내림이면 정상 · 반사궁 S1–S3 (음부신경)",
+ nvss:"Schiff-Sherrington posture · 앞다리는 뻗어 굳고(신전) 뒷다리는 마비 · 급성 T3–L3 중증 병변에서 보이며 예후 판정용은 아님",
+ lnmd:"Mandibular LN (submandibular) · 위치: 하악각(턱뼈 모서리) 복측, 악하선(침샘) 앞쪽 · 촉진: 개·고양이 모두 정상에서도 쉽게 만져짐 · 뒤쪽의 악하선과 감별",
+ lnps:"Superficial cervical LN (prescapular) · 위치: 견갑골(어깨뼈) 앞 가장자리 앞쪽, 목 기저부 옆 · 촉진: 개·고양이 모두 정상에서도 비교적 잘 만져짐",
+ lnax:"Axillary LN · 위치: 겨드랑이 안쪽, 상완골 근위부 뒤 흉벽 · 촉진: 정상 크기에서는 잘 안 만져짐, 커지면(림프절병증) 만져짐",
+ lnin:"Superficial inguinal LN · 위치: 사타구니, 복벽 뒤쪽 (유선 뒤 · 음경 기저부 옆) · 촉진: 개는 정상에서도 만져질 수 있음, 고양이는 서혜부 지방에 묻혀 커졌을 때 주로 만져짐",
+ lnpo:"Popliteal LN · 위치: 뒷다리 무릎(슬관절) 뒤, 비복근 사이 오목한 곳 · 촉진: 개·고양이 모두 가장 확실하게 만져지는 림프절 · 양쪽 비교"};
+const G3D={"normal":"정상 · 바로 정확히 반응","delayed":"느림 · 늦거나 불완전하게 반응","absent":"없음 · 반응하지 않음"};
+const VKO={C:"경추",T:"흉추",L:"요추",S:"천추"},vKo=v=>{const m=/^([CTLS])(\d+)$/.exec(v||"");return m?`${VKO[m[1]]} ${m[2]}번`:""};
 const LABR={crea:[0.4,1.4,0.8,1.8],bun:[9.2,29.2,17.6,32.8],sdma:[0,14,0,14],phos:[1.9,5.0,2.6,6.0],alt:[17,78,22,84],ast:[17,44,18,51],alp:[47,254,38,165],ggt:[5,14,1,10],tbil:[0.1,0.5,0.1,0.4],alb:[2.6,4.0,2.3,3.5],tp:[5.0,7.2,5.7,7.8],glob:[1.6,3.7,2.7,5.2],glu:[75,128,71,148],t4:[1.3,2.9,0.6,3.7],tcho:[111,312,89,176],tg:[30,133,17,104],amyl:[200,1400,200,1900],lip:[10,160,0,30],cpk:[49,166,87,309],ca:[9.3,12.1,8.8,11.9],na:[141,152,147,156],k:[3.8,5.0,3.4,4.6],cl:[102,117,107,120],ica:[1.16,1.47,1.11,1.46],wbc:[6.0,17.0,5.5,19.5],rbc:[5.5,8.5,4.6,10.0],hgb:[11,19,9.3,15.3],hct:[39,56,28,49],plt:[117,460,100,514],crp:[0,9,null,null],saa:[null,null,0,5],cort:[1.0,6.0,1.0,6.0]};
 const labRg=(k,cat)=>{const r=LABR[k];if(!r)return null;const x=cat?[r[2],r[3]]:[r[0],r[1]];return x[0]==null&&x[1]==null?null:[x[0]??0,x[1]]};
 const labHint=k=>p=>{const c=p.species==="cat",r=labRg(k,c);return r?`${c?"cat":"dog"} ${r[0]}~${r[1]}`:""};
 const op=(k,l,o,m)=>({k,l,o,m}),nm=(k,l,n)=>({k,l,n}),tx=(k,l,ph,dl)=>({k,l,ph,dl}),lr=(k,l,o,n,s)=>({k,l,lr:1,o,n,s});
-const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["2","1","0"];
+const PM=["+","-"],PM3=["-","mild","moderate","severe"],G3=["normal","delayed","absent"];
 const OSC=[
 {t:"PE",n:"PE",r:[{...nm("wt","Body weight","kg"),hd:"일반 · 체형"},{...op("wtc","Weight change (vs last visit)",["stable","gain >5%","loss >5%","loss >10%"]),d:{"stable":"지난 방문과 비슷","gain >5%":"5% 이상 증가","loss >5%":"5% 이상 감소 · 원인 확인","loss >10%":"10% 이상 감소 · 정밀검사 권장"}},
 {...op("mcs","MCS (muscle condition)",["NRF","mild loss","moderate loss","severe loss"]),d:{"NRF":"척추·견갑·두개·장골 근육 정상","mild loss":"경도 소실","moderate loss":"중등도 소실","severe loss":"심한 소실 · 근감소/악액질"}},
@@ -1600,17 +1644,16 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  op("vulv","Vulva / prepuce",["NRF","discharge","recessed vulva","swelling"],1),
  {sx:"M",...op("rect","Rectal / prostate",["not performed","NRF","prostatomegaly","painful","mass"],1)}],
  z:{abd:"NRF",kidp:"NRF",anal:"NRF",peri:"NRF",mam:"NRF",vulv:"NRF"}},
-{t:"Neuro",n:"Neuro",s:["LT","RT"],h:"2 normal · 1 decreased · 0 absent (표준 점수)",r:[...[["knuck","Knuckling"],["wb","Wheelbarrow"],["hop","Hopping"],["plv","Placing (visual)"],["plt","Placing (tactile)"],["ept","Extensor postural thrust"],["hemi","Hemiwalking"]].map(([k,l])=>({...lr(k,l,G3),u:""})),
- {...lr("nvprt","Postural reactions · thoracic limbs",G3),u:"",hd:"🧭 척추 · 반사 · 병변 위치 (위 신경 그림으로 입력)"},{...lr("nvprp","Postural reactions · pelvic limbs",G3),u:""},
+{t:"Neuro",n:"Neuro",s:["LT","RT"],h:"normal 정상 · delayed 느림 · absent 없음",r:[...[["knuck","Proprioceptive positioning · thoracic","🐾 자세 반응 세부 검사 · 앞다리 (thoracic) — 위 그림 앞발의 점선 값은 이 중 가장 나쁜 값"],["hop","Hopping · thoracic"],["wb","Wheelbarrow"],["plv","Placing (visual)"],["plt","Placing (tactile)"],["knuckp","Proprioceptive positioning · pelvic","🐾 자세 반응 세부 검사 · 뒷다리 (pelvic) — 위 그림 뒷발의 점선 값은 이 중 가장 나쁜 값"],["hopp","Hopping · pelvic"],["ept","Extensor postural thrust"],["hemi","Hemiwalking"]].map(([k,l,hd])=>({...lr(k,l,G3),u:"",...(hd?{hd}:{})})),
+ {...lr("nvprt","Postural reactions · thoracic limbs",G3),u:""},{...lr("nvprp","Postural reactions · pelvic limbs",G3),u:""},
  lr("nvwt","Withdrawal · thoracic",["normal","hypo ↓","absent"]),lr("nvpat","Patellar",["normal","hyper ↑","hypo ↓","absent","clonus"]),lr("nvwp","Withdrawal · pelvic",["normal","hypo ↓","absent"]),
- op("nvpain","Spinal pain",["none","C1-C5","C6-T2","T3-L3","L4-S3"],1),op("nvloc","Neurolocalization",["C1-C5","C6-T2","T3-L3","L4-S3","multifocal","peripheral (LMN)","intracranial"],1),op("nvlv","Lesion level (vertebral)",["C1-C5","C6-T2","T3-L3","L4-S3"],1),
- op("nvgait","Gait",["normal","ataxia","ambulatory paresis","non-ambulatory paresis","plegia"],1),
- {...op("nvmfs","MFS (modified Frankel)",["5","4","3","2","1","0"]),d:{"5":"척추 통증만 · 걸음 정상","4":"걸을 수 있음 · 뒷다리 약함·비틀거림","3":"못 걸음 · 뒷다리 움직임은 있음","2":"뒷다리 마비 · 통각 있음","1":"뒷다리 마비 · 표재 통각 없음, 심부 통각 있음","0":"뒷다리 마비 · 심부 통각 없음"}},
+ op("nvpain","Spinal pain",["none","C1-C5","C6-T2","T3-L3","L4-S3"],1),op("nvloc","Neurolocalization",["C1-C5","C6-T2","T3-L3","L4-S3","multifocal","peripheral (LMN)","intracranial"],1),
+ {...op("nvmfs","MFS (modified Frankel)",["5","4","3","2","1","0"]),d:{"5":"정상 · 걸음·자세 정상, 척추 통증 없음","4":"척추 통증만 · 걷기·자세 이상 없음","3":"걸을 수 있는 마비 · 비틀거림 (ambulatory paraparesis)","2":"못 걷는 마비 · 다리 움직임은 있음 (non-ambulatory paraparesis)","1":"완전 마비 · 심부 통각 있음 (paraplegia, deep pain +)","0":"완전 마비 · 심부 통각 없음 (deep pain −, 예후 나쁨)"}},
  lr("nvdpp","Deep pain (pelvic)",["present","absent"]),op("nvctr","Cutaneous trunci cut-off",["normal","T10","T11","T12","T13","L1","L2","L3","L4","L5"]),
  op("nvbl","Bladder",["normal","UMN (firm, hard to express)","LMN (flaccid, easy to express)","retention"]),op("nvper","Perineal reflex",["normal","hypo ↓","absent"]),op("nvss","Schiff-Sherrington posture",["absent","present"])],
- z:{knuck:"2",wb:"2",hop:"2",plv:"2",plt:"2",ept:"2",hemi:"2",nvpain:"none",nvgait:"normal"},
+ z:{knuck:"normal",knuckp:"normal",hopp:"normal",wb:"normal",hop:"normal",plv:"normal",plt:"normal",ept:"normal",hemi:"normal",nvpain:"none"},
  /* nz: 정상값이지만 '✓ 정상 확인'으로 자동으로 채우지는 않는 항목 (안 한 검사를 한 것처럼 적지 않게) · 이상 표시에만 씀 */
- nz:{nvprt:"2",nvprp:"2",nvper:"normal",nvss:"absent",nvwt:"normal",nvpat:"normal",nvwp:"normal",nvdpp:"present",nvctr:"normal",nvbl:"normal"}},
+ nz:{nvprt:"normal",nvprp:"normal",nvper:"normal",nvss:"absent",nvwt:"normal",nvpat:"normal",nvwp:"normal",nvdpp:"present",nvctr:"normal",nvbl:"normal"}},
 {t:"Skin/LN",n:"Skin/LN",s:["LT","RT"],r:[
  op("skin","Skin condition",["NRF","dry","greasy","scaly / dandruff","erythema","papule","pustule","crust","excoriation","hyperpigmentation","lichenification","comedone","malodor","ectoparasite"],1),
  op("alop","Alopecia",["none","focal","multifocal","symmetric","diffuse"],1),
@@ -1618,7 +1661,7 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
  op("prur","Pruritus",["none","mild","moderate","severe"]),
  tx("lesion","Lesion location","e.g. face, ventral abdomen"),
  tx("smass","Skin mass / lump","location / size"),
- lr("lnmd","LN · Mandibular",["NRF","enlarged"]),lr("lnps","LN · Prescapular",["NRF","enlarged"]),lr("lnax","LN · Axillary",["NRF","enlarged"]),lr("lnin","LN · Inguinal",["NRF","enlarged"]),lr("lnpo","LN · Popliteal",["NRF","enlarged"])],
+ lr("lnmd","LN · Mandibular",["NRF","enlarged"]),lr("lnps","LN · Superficial cervical (prescapular)",["NRF","enlarged"]),lr("lnax","LN · Axillary",["NRF","enlarged"]),lr("lnin","LN · Superficial inguinal",["NRF","enlarged"]),lr("lnpo","LN · Popliteal",["NRF","enlarged"])],
  z:{skin:"NRF",alop:"none",coat:"NRF",prur:"none",lnmd:"NRF",lnps:"NRF",lnax:"NRF",lnin:"NRF",lnpo:"NRF"}},
 {t:"XR Thorax",n:"X-ray · Thorax",h:"촬영 확인 → 심장 → 기도 → 폐 → 흉막·종격 → 뼈 순서",r:[
  op("xtv","Views",["RL","LL","VD","DV"],1),
@@ -4333,7 +4376,7 @@ function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",
  else{const C=cats.map(t=>OSC.find(c=>c.t===t)).filter(c=>c&&!(c.sp&&p.species&&p.species!==c.sp));
   body=ckChgBar(p,C)+C.map(c=>`<div class="ckcat"><div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(c.n||c.t)}${c.h?` · ${esc(c.h)}`:""}</span><span style="display:flex;gap:6px">${c.z?`<button class="btn-xs pok" data-act="penorm" data-id="${p.id}" data-c="${esc(c.t)}">✓ 정상 확인</button>`:""}${GR.some(g=>g.c===c.t)&&!(S.grO||{})[p.id+"|"+c.t]?grBox(p,c):""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${p.id}" data-c="${esc(c.t)}">비우기</button></span></div>${(S.grO||{})[p.id+"|"+c.t]?grBox(p,c):""}
    ${ckStale(c,p)?`<div class="ckold">📅 ${peAt(c,p)?mdOf(peAt(c,p))+" 기록":"지난 기록"} · 오늘 아직 확인 안 함<button class="btn-xs pok" data-act="pesame" data-id="${p.id}" data-c="${esc(c.t)}">✓ 어제와 같음</button></div>`:""}
-   ${c.t==="Dent"?dentChart(p):""}${c.t==="Skin/LN"?skinChart(p):""}${c.t==="Neuro"?neuroChart(p):""}${c.t==="Echo"?echoTools(p):""}${c.t==="CCECAI"?ccBox(p):""}${ckRows(p,c)}${c.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${c.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}</div>`).join("")+
+   ${c.t==="Echo"?echoTools(p):""}${c.t==="CCECAI"?ccBox(p):""}${figSplit(p,c,ckRows(p,c),f=>ckRows(p,{...c,r:c.r.filter(f)}))}${c.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${c.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}</div>`).join("")+
    `<div class="otitle">차트에 들어갈 소견 미리보기</div><div class="pre" id="ckpv" style="font-size:12px">${esc(ckText(p)||"고른 서식에서 소견을 누르면 여기에 정리됩니다")}</div>
    <div class="row" style="margin-top:8px"><button class="btn" data-act="ckcopy">📋 고른 소견 복사</button><span class="meta">${isCareP(p.id)?"이 환축 카드에 저장돼요 · 📋 전체 검진으로 넘기면 이 소견이 O에 그대로 들어가요":"검진 차트와 같은 칸에 저장돼요 · 📋 전체 검진에서도 그대로 보여요"}</span></div>`}
  const same=(a,b)=>a.length===b.length&&a.every(t=>b.includes(t)),bun=[...CKB.map(([n,c])=>({n,c})),...ckBun().map(b=>({...b,u:1}))].map(b=>({...b,c:b.c.filter(t=>avail.some(c=>c.t===t))})).filter(b=>b.c.length);
@@ -4502,9 +4545,10 @@ function renderDis(){const el=$("#dis");if(S.room!=="care"){el.innerHTML="";retu
 
 /* ---- Actions & Handlers ---- */
 const isCareP=id=>(S.p.care||[]).some(p=>p.id===id);
-/* 자세 반응 점수를 표준(2 정상 · 1 감소 · 0 없음)으로 바꾸면서 예전 기록(0 정상)을 한 번만 뒤집음 · p.ps2 = 바꾼 표시 */
-const PSK=["knuck","wb","hop","plv","plt","ept","hemi"];
-function ps2Fix(p){if(!p||p.ps2)return;const fl=o=>{if(!o)return;[...PSK,"nvprt","nvprp"].forEach(k=>["_a","_b"].forEach(s=>{const v=o[k+s],w=["absent","delayed","normal"].indexOf(v);if(w>=0)o[k+s]=String(w);else if(/^[012]$/.test(v||""))o[k+s]=String(2-+v)}))};fl(p.pe);Object.values(p.peH||{}).forEach(fl);p.ps2=1}
+/* 자세 반응 기록은 단어(normal · delayed · absent)로 · 숫자 방향(0 정상 ↔ 2 정상) 혼동을 없앰
+   예전 숫자 기록을 한 번만 바꿈: ps2 표시가 없으면 예전 방식(0 정상 · 1 느림 · 2 없음), 있으면 표준(2 정상 · 1 감소 · 0 없음) · p.ps3 = 바꾼 표시 */
+const PSK=["knuck","knuckp","wb","hop","hopp","plv","plt","ept","hemi"];
+function ps2Fix(p){if(!p)return;if(!p.nv4){const mg=o=>{if(!o)return;["_a","_b"].forEach(x=>{[["knuck","knuckp"],["hop","hopp"]].forEach(([a,b])=>{if(o[a+x]&&!o[b+x])o[b+x]=o[a+x]})});if(o.nvlv){try{const E=nvExp((o.nvpain&&o.nvpain!=="none"?o.nvpain+", ":"")+o.nvlv),v=nvCmp(E.set,E.other);if(v)o.nvpain=v}catch(e){}delete o.nvlv}};if(p.ps3){mg(p.pe);Object.values(p.peH||{}).forEach(mg);p.nv4=1}}if(p.ps3)return;const old=!p.ps2,fl=o=>{if(!o)return;[...PSK,"nvprt","nvprp"].forEach(k=>["_a","_b"].forEach(s=>{const v=o[k+s];if(/^[012]$/.test(v||""))o[k+s]=(old?["normal","delayed","absent"]:["absent","delayed","normal"])[+v]}))};fl(p.pe);Object.values(p.peH||{}).forEach(fl);p.ps2=1;p.ps3=1;ps2Fix(p)}
 const rowsOf=r=>{const a=S.p[r]||[];a.forEach(ps2Fix);if(r==="lab_fluid")(S.p.care||[]).forEach(ps2Fix);if(r!=="lab_fluid")return a;const ids=new Set(a.map(p=>p.id));return[...(S.p.care||[]).filter(p=>!ids.has(p.id)),...a]};
 const find=(r,id)=>{const x=rowsOf(r).find(p=>p.id===id)||(r==="checkup"?(S.p.care||[]).find(p=>p.id===id):undefined);ps2Fix(x);return x};
 /* 클릭 차트로 외래·입원 환축 소견을 쓰는 중이면 그 환축 카드(care)에 저장 */
@@ -5025,7 +5069,7 @@ function stripG(p,mode,focus,half,png){const sp=p.species==="cat"?"cat":"dog",id
   if(!png)hit+=`<rect class="rhit" data-act="droot" data-id="${id}" data-n="${n}" x="${f1(cx-gw/2)}" y="${f1(up?G-Math.max(rl,10)-4:G+9)}" width="${f1(gw)}" height="${f1(Math.max(5,Math.max(rl,10)-5))}"/><rect class="ghit" data-act="dgum" data-id="${id}" data-n="${n}" x="${f1(cx-gw/2)}" y="${f1(up?G-9:G)}" width="${f1(gw)}" height="9"/>`;
   lab+=`<text class="tl" x="${f1(cx)}" y="${f1(ty)}" style="${top&&!mi?`fill:${top[3]}`:""}">${n}</text>`});
  const band=`<rect class="gb" x="4" y="${f1(UG-7)}" width="${W-8}" height="7" rx="3.5"/><rect class="gb" x="4" y="${f1(LG)}" width="${W-8}" height="7" rx="3.5"/>`;
- const om=dOms(p).map((m,i)=>{const t=T[m.n];if(!t)return "";const r=omR(m)*.8,y=t.up?t.G-3.5:t.G+3.5;return `<g class="omk${m.s==="l"?" in":""}"${png?"":` data-act="dom" data-id="${id}" data-i="${i}"`}><circle cx="${f1(t.cx)}" cy="${f1(y)}" r="${f1(r)}"/><text x="${f1(t.cx)}" y="${f1(y+2.4)}">${i+1}</text></g>`}).join("");
+ const om=dOms(p).map((m,i)=>{const t=T[m.n];if(!t)return "";const u=m.n2&&T[m.n2],cx=u?(t.cx+u.cx)/2:t.cx,r=omR(m)*.8,y=t.up?t.G-3.5:t.G+3.5;return `<g class="omk${m.s==="l"?" in":""}"${png?"":` data-act="dom" data-id="${id}" data-i="${i}"`}><circle cx="${f1(cx)}" cy="${f1(y)}" r="${f1(r)}"/><text x="${f1(cx)}" y="${f1(y+2.4)}">${i+1}</text></g>`}).join("");
  const vb=half==="R"?`0 0 ${CX+8} ${f1(H)}`:half==="L"?`${CX-8} 0 ${CX+8} ${f1(H)}`:`0 0 ${W} ${f1(H)}`;
  return {H,svg:`<svg class="lsvg${half?" dhalf":" dfull"}" viewBox="${vb}"${png?` x="0" y="0"`:""} role="group" aria-label="옆에서 펼친 치아 그림">${DDEFS}<text class="dlb" x="8" y="9">오른쪽(R)</text><text class="dlb" x="${W-8}" y="9" text-anchor="end">왼쪽(L)</text><line class="dml" x1="${CX}" y1="${f1(UG-14)}" x2="${CX}" y2="${f1(LG+14)}"/>${roots}${band}${teeth}${gum}${per}${hit}${lab}${om}</svg>`}}
 /* 위에서 본 그림: 치아 위치 · 잇몸 띠 · 종괴 · 치주 표시 */
@@ -5033,16 +5077,22 @@ function occPos(sp){const W=340,CX=W/2,UY=22,LY=318,o=[];[[1,true,false],[2,true
 const DJC=up=>[170,up?120:220];
 function occGum(p,png){const sp=p.species==="cat"?"cat":"dog",pos=occPos(sp);return [1,2,4,3].map(q=>`<polyline class="ogum"${png?' style="fill:none;stroke:#f7cfd4;stroke-linecap:round;stroke-linejoin:round;stroke-width:'+(sp==="cat"?44:46)+'"':` data-act="dogum" data-id="${p.id}" style="stroke-width:${sp==="cat"?44:46}"`} points="${pos.filter(o=>o.q===q).map(o=>`${f1(o.X)},${f1(o.Y)}`).join(" ")}"/>`).join("")}
 const DBLK={1:["<25%","PD2"],2:["25–50%","PD3"],3:[">50%","PD4"]};
+/* 🧭 종괴 위치 모드: 치아 사이 경계선(옅게) + 바깥/안쪽 구분선 · 눌렀을 때 어디가 잡힐지 같은 구획을 보여 줌 */
+function occGuide(p){const sp=p.species==="cat"?"cat":"dog",pos=occPos(sp),gone=dGone(p),P=n=>pos.find(o=>o.n===n&&!gone.has(n));let l="",c="";
+ [1,2,4,3].forEach(q=>{const arr=teethOf(sp,q).map(P).filter(Boolean);const pts=arr.map(o=>`${f1(o.X)},${f1(o.Y)}`);if(pts.length>1)c+=`M${pts.join("L")}`;
+  for(let i=0;i<arr.length-1;i++){const a=arr[i],b=arr[i+1],mx=(a.X+b.X)/2,my=(a.Y+b.Y)/2,dx=b.X-a.X,dy=b.Y-a.Y,L=Math.hypot(dx,dy)||1,nx=-dy/L*23,ny=dx/L*23;l+=`M${f1(mx-nx)},${f1(my-ny)}L${f1(mx+nx)},${f1(my+ny)}`}});
+ [[1,2],[4,3]].forEach(([qa,qb])=>{const a=P(qa*100+teethOf(sp,qa)[0]%100),b=P(qb*100+teethOf(sp,qb)[0]%100);if(a&&b){const mx=(a.X+b.X)/2,my=(a.Y+b.Y)/2,dx=b.X-a.X,dy=b.Y-a.Y,L=Math.hypot(dx,dy)||1,nx=-dy/L*23,ny=dx/L*23;l+=`M${f1(mx-nx)},${f1(my-ny)}L${f1(mx+nx)},${f1(my+ny)}`}});
+ return `<g class="oguide" pointer-events="none"><path d="${c}" class="ogc"/><path d="${l}" class="ogl"/></g>`}
 function occMarks(p,png){const sp=p.species==="cat"?"cat":"dog",pos=occPos(sp),id=p.id;let s="";
  Object.entries(dPerio(p)).filter(([,P])=>!perioEmpty(P)).forEach(([n,P])=>{const t=pos.find(o=>o.n===+n);if(!t)return;const[cx,cy]=DJC(t.up),dx=t.X-cx,dy=t.Y-cy,L=Math.hypot(dx,dy),d=t.r+7,x=t.X-dx/L*d,y=t.Y-dy/L*d,lb=P.bl?DBLK[P.bl][1]:P.fu?"F"+P.fu:P.pa?"PA":P.pd?"PD":"GR";
   s+=`<g class="pdb"${png?"":` data-act="droot" data-id="${id}" data-n="${n}"`}><rect x="${f1(x-7.5)}" y="${f1(y-4.5)}" width="15" height="9" rx="3" style="fill:#b4532a"/><text x="${f1(x)}" y="${f1(y+2.1)}" style="font-size:6px;font-weight:800;fill:#fff;text-anchor:middle;font-family:sans-serif">${lb}</text></g>`});
- dOms(p).forEach((m,i)=>{const t=pos.find(o=>o.n===+m.n);if(!t)return;const[cx,cy]=DJC(t.up),dx=t.X-cx,dy=t.Y-cy,L=Math.hypot(dx,dy),sg=m.s==="l"?-1:1,d=t.r+8,x=t.X+sg*dx/L*d,y=t.Y+sg*dy/L*d,r=omR(m),inn=m.s==="l";
+ dOms(p).forEach((m,i)=>{const q=dGumXY(p,m);if(!q)return;const x=q.x,y=q.y,r=omR(m),inn=m.s==="l";
   s+=`<g class="omk${inn?" in":""}"${png?"":` data-act="dom" data-id="${id}" data-i="${i}"`}><circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}" style="${inn?"fill:#fff4d6;stroke:#f59f00;stroke-dasharray:2 1.5;stroke-width:1.4":"fill:#f59f00;stroke:#9a5b00;stroke-width:1"}"/><text x="${f1(x)}" y="${f1(y+2.4)}" style="font-size:7px;font-weight:800;fill:${inn?"#9a5b00":"#fff"};text-anchor:middle;font-family:sans-serif">${i+1}</text></g>`});
  return s}
 /* 종괴 · 치주 소견 → 기존 칸(차트 문구)에 같이 채움 */
 const SIDE_KO=(n,s)=>{const up=Math.floor(n/100)<=2,i=n%100;return s==="l"?(up?"안쪽(입천장 쪽)":"안쪽(혀 쪽)"):(i<=4?"바깥쪽(입술 쪽)":"바깥쪽(볼 쪽)")};
 const SIDE_EN=(n,s)=>{const up=Math.floor(n/100)<=2,i=n%100;return s==="l"?(up?"palatal":"lingual"):(i<=4?"labial":"buccal")};
-function dSyncOm(p){const pe=p.pe=p.pe||{},a=dOmsR(p);pe.omloc=a.map(m=>`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", ");pe.omass=a.map(m=>m.w||m.h?`#${a.indexOf(m)+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", ");pe.omdesc=[...new Set(a.flatMap(m=>m.d||[]))].join(", ")}
+function dSyncOm(p){const pe=p.pe=p.pe||{},a=dOmsR(p);pe.omloc=a.map(m=>m.n2?`${m.n}-${m.n2} interdental ${SIDE_EN(m.n,m.s)}`:`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", ");pe.omass=a.map(m=>m.w||m.h?`#${a.indexOf(m)+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", ");pe.omdesc=[...new Set(a.flatMap(m=>m.d||[]))].join(", ")}
 const perioEn=(n,P)=>`${n} `+[P.bl?`${DBLK[P.bl][1]}, ${P.blt==="v"?"vertical":"horizontal"} bone loss ${DBLK[P.bl][0]}`:"",P.fu?`furcation F${P.fu}`:"",P.pa?"periapical lucency":"",P.gr?`gingival recession ${P.gr} mm`:"",P.pd?`probing depth ${P.pd} mm`:""].filter(Boolean).join(", ");
 const perioKo=P=>[P.bl?`뼈 소실 ${DBLK[P.bl][0]} ${P.blt==="v"?"수직":"수평"}`:"",P.fu?`분지부 노출 F${P.fu}`:"",P.pa?"뿌리 끝 병변":"",P.gr?`잇몸 퇴축 ${P.gr}mm`:"",P.pd?`치주낭 ${P.pd}mm`:""].filter(Boolean).join(" · ");
 function dSyncPerio(p){const pe=p.pe=p.pe||{},E=Object.entries(dPerioR(p)).filter(([,P])=>!perioEmpty(P)).sort((a,b)=>a[0]-b[0]);pe.dperio=E.map(([n,P])=>perioEn(n,P)).join("; ")}
@@ -5054,7 +5104,8 @@ const omdKo=k=>((OSC.find(c=>c.t==="Dent")||{r:[]}).r.find(x=>x.k==="omdesc")||{
 function dSheet(html){let m=$("#dmM");if(!m){m=document.createElement("div");m.className="mask";m.id="dmM";m.innerHTML='<div class="sheet dsh" id="dmS"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}$("#dmS").innerHTML=html;m.classList.add("open")}
 const dSheetClose=()=>{const m=$("#dmM");if(m)m.classList.remove("open")};
 function dOmOpen(p,o){S.dOm={id:p.id,...o};const m=o.m,sp=p.species;
- dSheet(`<h3>구강 종괴 ${o.i>=0?"#"+(o.i+1):"새로 기록"}</h3><div class="dloc">${m.n} ${DTNM(m.n,sp)} 부근 · ${DQN[Math.floor(m.n/100)]}</div>
+ dSheet(`<h3>구강 종괴 ${o.i>=0?"#"+(o.i+1):"새로 기록"}</h3><div class="dloc">${m.n2?`${m.n}–${m.n2} 치아 사이`:`${m.n} ${DTNM(m.n,sp)} 부근`} · ${DQN[Math.floor(m.n/100)]}</div>
+ <label class="dlbl">어느 치아 쪽</label><div class="dopts"><button type="button" data-act="domat" data-v="" class="${m.n2?"":"on"}">${m.n} ${DTNM(m.n,sp)}</button>${dNb(sp==="cat"?"cat":"dog",m.n).map(u=>`<button type="button" data-act="domat" data-v="${u}" class="${m.n2===u?"on":""}">${m.n}–${u} 사이</button>`).join("")}</div>
  <label class="dlbl">어느 쪽 잇몸</label><div class="dopts">${["b","l"].map(s=>`<button type="button" data-act="domside" data-v="${s}" class="${m.s===s?"on":""}">${SIDE_KO(m.n,s)}</button>`).join("")}</div>
  <label class="dlbl">크기 (cm)</label><div class="dsz"><input id="domw" class="in" inputmode="decimal" placeholder="가로" value="${esc(m.w||"")}"> x <input id="domh" class="in" inputmode="decimal" placeholder="세로" value="${esc(m.h||"")}"> cm</div>
  <div class="dopts">${["0.3","0.5","1","1.5","2","3"].map(v=>`<button type="button" data-act="domq" data-v="${v}">${v} cm</button>`).join("")}</div>
@@ -5070,8 +5121,17 @@ function dPerioOpen(p,n,keep){const P=keep||{...(dPerio(p)[n]||{})};S.dPe={id:p.
  <label class="dlbl">잇몸 퇴축 · 치주낭 깊이</label><div class="dsz">퇴축 <input id="dpgr" class="in" inputmode="decimal" value="${esc(P.gr||"")}"> mm &nbsp; 치주낭 <input id="dppd" class="in" inputmode="decimal" value="${esc(P.pd||"")}"> mm</div>
  <div class="dhelp">뼈 소실은 치과 방사선에서 뿌리 길이 대비 비율이에요 (AVDC 치주 단계 PD2~4). 정상 치주낭은 고양이 0.5mm 이하, 강아지 3mm 이하예요.</div>
  <div class="dbt">${dPerio(p)[n]?`<button type="button" class="ddel" data-act="dpx" data-v="del">지우기</button>`:""}<button type="button" data-act="dpx" data-v="close">닫기</button><button type="button" class="dpri" data-act="dpx" data-v="save">저장</button></div>`)}
-function dGumHit(svg,e,p){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(svg.getScreenCTM().inverse()),gone=dGone(p),pos=occPos(p.species==="cat"?"cat":"dog").filter(o=>!gone.has(o.n));
- const t=pos.reduce((a,o)=>Math.hypot(o.X-q.x,o.Y-q.y)<Math.hypot(a.X-q.x,a.Y-q.y)?o:a),[cx,cy]=DJC(t.up);return {n:t.n,s:Math.hypot(q.x-cx,q.y-cy)>Math.hypot(t.X-cx,t.Y-cy)?"b":"l"}}
+/* 이웃 치아: 같은 사분면에서 앞·뒤 번호, 맨 앞 앞니는 반대쪽 같은 앞니(정중선 건너) */
+function dNb(sp,n){const q=Math.floor(n/100),arr=teethOf(sp,q),k=arr.indexOf(n),L=[];if(k>0)L.push(arr[k-1]);else if(k===0)L.push(({1:2,2:1,4:3,3:4})[q]*100+arr[0]%100);if(k>=0&&k<arr.length-1)L.push(arr[k+1]);return L}
+/* 누른 자리 → 가장 가까운 치아 · 이웃 쪽으로 1/3 넘게 치우치면 '두 치아 사이' · 바깥(입술·볼)/안쪽(혀·입천장) */
+function dGumAt(p,q){const sp=p.species==="cat"?"cat":"dog",gone=dGone(p),all=occPos(sp),pos=all.filter(o=>!gone.has(o.n));
+ const t=pos.reduce((a,o)=>Math.hypot(o.X-q.x,o.Y-q.y)<Math.hypot(a.X-q.x,a.Y-q.y)?o:a),[cx,cy]=DJC(t.up),r={n:t.n,s:Math.hypot(q.x-cx,q.y-cy)>Math.hypot(t.X-cx,t.Y-cy)?"b":"l"};
+ let best=null;dNb(sp,t.n).forEach(m=>{const u=pos.find(o=>o.n===m);if(!u)return;const ax=u.X-t.X,ay=u.Y-t.Y,L2=ax*ax+ay*ay,sc=L2?((q.x-t.X)*ax+(q.y-t.Y)*ay)/L2:0;if(sc>.34&&(!best||sc>best.sc))best={n:m,sc}});
+ if(best)r.n2=best.n;return r}
+function dGumHit(svg,e,p){const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return dGumAt(p,pt.matrixTransform(svg.getScreenCTM().inverse()))}
+/* 종괴 표시 자리 (두 치아 사이면 가운데) */
+function dGumXY(p,m,off){const pos=occPos(p.species==="cat"?"cat":"dog"),t=pos.find(o=>o.n===+m.n);if(!t)return null;const u=m.n2?pos.find(o=>o.n===+m.n2):null,X=u?(t.X+u.X)/2:t.X,Y=u?(t.Y+u.Y)/2:t.Y,[cx,cy]=DJC(t.up),dx=X-cx,dy=Y-cy,L=Math.hypot(dx,dy)||1,sg=m.s==="l"?-1:1,d=(off==null?t.r+8:off);return {x:X+sg*dx/L*d,y:Y+sg*dy/L*d,X,Y,t}}
+const dLocKo=m=>m.n2?`${m.n}–${m.n2} 사이`:`${m.n}`;
 document.addEventListener("click",e=>{if(e.target&&e.target.closest&&e.target.closest(".ogum"))S.dEv={clientX:e.clientX,clientY:e.clientY}},true);
 /* 치아 차트 화면 */
 function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",ms=dmOf(p),mode=ms.some(m=>m[0]===S.dm)?S.dm:"tfx",id=p.id,sets=dentSets(p).sets,W=340,CX=W/2,UY=22,LY=318,g=dentG(p,mode,false);
@@ -5082,16 +5142,16 @@ function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",ms=dmOf
  const sx=[stripG(p,mode,fc),stripG(p,mode,fc,"R"),stripG(p,mode,fc,"L")].map(x=>x.svg).join("");
  return `<div class="dwrap"><div class="dchart"><div class="dpic"><div class="otitle">치아 차트 · ${sp==="cat"?"고양이 30본":"강아지 42본"} (Triadan) · 위에서 본 모습</div>
  ${gone.size?`<div class="dgone">지난 검진에서 발치한 치아 <b>${[...gone].sort((a,b)=>a-b).join(", ")}</b>는 없는 치아로 보여요 · 남은 치아 ${(sp==="cat"?30:42)-gone.size}개</div>`:""}
- <svg class="dsvg" viewBox="0 0 ${W} 340" role="group" aria-label="치아 차트">${DDEFS}<text class="dlb" x="${CX}" y="10" text-anchor="middle">위턱 · 우측(R) ◀ ▶ 좌측(L)</text><text class="dlb" x="${CX}" y="338" text-anchor="middle">아래턱</text><line class="dml" x1="${CX}" y1="${UY-6}" x2="${CX}" y2="${LY+6}"/>${occGum(p)}${g}${occMarks(p)}</svg>
- <div class="dcap">바깥 잇몸 = 볼·입술 쪽 · 안쪽 잇몸 = 입천장·혀 쪽 · 잇몸을 누르면 종괴를 적어요</div></div>
+ <svg class="dsvg" viewBox="0 0 ${W} 340" role="group" aria-label="치아 차트">${DDEFS}<text class="dlb" x="${CX}" y="10" text-anchor="middle">위턱 · 우측(R) ◀ ▶ 좌측(L)</text><text class="dlb" x="${CX}" y="338" text-anchor="middle">아래턱</text><line class="dml" x1="${CX}" y1="${UY-6}" x2="${CX}" y2="${LY+6}"/>${occGum(p)}${g}${mode==="omloc"?occGuide(p):""}${occMarks(p)}<circle class="oghl" r="11" cx="0" cy="0"/></svg>
+ <div class="dcap">잇몸을 누르면 종괴 위치를 적어요 · 치아 바깥쪽 = 입술·볼 쪽, 안쪽 = 입천장·혀 쪽 · 치아와 치아 사이(점선 경계)도 구분돼요 · 마우스를 올리면 잡히는 자리가 보여요</div></div>
  <div class="dside"><div class="dmodes">${ms.map(btn).join("")}</div>
- <div class="dhint" style="--dc:${cm[3]}"><i></i><b>${esc(cm[1])}</b> · 치아를 누르면 들어가고 다시 누르면 빠져요${mode==="rdec"?" (유치 번호로 저장 · 104 → 504)":mode==="omloc"?" · 잇몸을 눌러도 돼요":""}</div>
+ <div class="dhint" style="--dc:${cm[3]}"><i></i><b>${esc(cm[1])}</b> · 치아를 누르면 들어가고 다시 누르면 빠져요${mode==="rdec"?" (유치 번호로 저장 · 104 → 504)":mode==="omloc"?" · 잇몸을 눌러도 돼요 (치아 사이도 가능)":""}</div>
  </div><div class="dbot"><div class="dlat"><div class="otitle">옆에서 펼친 모습 · 가운데가 앞니 <button type="button" class="drtb${ro?" on":""}" data-act="droottog">${ro?"뿌리 보이는 중":"뿌리 보기"}</button></div>
  <div class="dsx">${sx}</div>
  <div class="dlgd"><span><i class="lg1">?</i>결손 (이유 모름)</span><span><i class="lg2">✕</i>오늘 발치함</span><span><i class="lg3"></i><s>지난번 발치</s></span><span><i class="lg4"></i>뿌리 쪽 누르면 뼈 소실 등</span></div></div>
  ${fc?`<div class="dsel">방금 누른 치아 <b>${fc}</b> · ${DQN[Math.floor(fc/100)]} ${DTNM(fc,sp)} · 뿌리 ${rootN(sp,fc)}개${on.length?" · "+on.map(m=>m[2]).join(", "):""}</div>`:""}
  ${PR.length?`<div class="dlist"><div class="otitle">잇몸 · 뿌리 소견 ${PR.length}개 · 눌러서 고치기</div>${PR.map(([n,P])=>`<button type="button" class="dpr" data-act="droot" data-id="${id}" data-n="${n}"><i>${P.bl?DBLK[P.bl][1]:"–"}</i><span><b>${n} ${DTNM(+n,sp)}</b><small>${esc(perioKo(P))}</small></span></button>`).join("")}</div>`:""}
- ${oms.length?`<div class="dlist"><div class="otitle">구강 종괴 ${oms.length}개 · 눌러서 고치기</div>${oms.map((m,i)=>`<button type="button" class="dor" data-act="dom" data-id="${id}" data-i="${i}"><i>${i+1}</i><span><b>${m.n} ${DTNM(m.n,sp)} · ${SIDE_KO(m.n,m.s)} 잇몸</b><small>${m.w||m.h?`${esc(m.w||"?")} x ${esc(m.h||"?")} cm`:"크기 안 적음"}${(m.d||[]).length?" · "+esc(m.d.map(omdKo).join(", ")):""}</small></span></button>`).join("")}</div>`:""}
+ ${oms.length?`<div class="dlist"><div class="otitle">구강 종괴 ${oms.length}개 · 눌러서 고치기</div>${oms.map((m,i)=>`<button type="button" class="dor" data-act="dom" data-id="${id}" data-i="${i}"><i>${i+1}</i><span><b>${m.n2?`${m.n}–${m.n2} 사이`:`${m.n} ${DTNM(m.n,sp)}`} · ${SIDE_KO(m.n,m.s)} 잇몸</b><small>${m.w||m.h?`${esc(m.w||"?")} x ${esc(m.h||"?")} cm`:"크기 안 적음"}${(m.d||[]).length?" · "+esc(m.d.map(omdKo).join(", ")):""}</small></span></button>`).join("")}</div>`:""}
  ${ms.some(m=>sets[m[0]].size)||PR.length?`<div class="dpngs"><button type="button" class="btn-xs dpng" data-act="dentpng" data-id="${id}">🖼 보호자용 치아 그림 저장 (dental.png)</button><button type="button" class="btn-xs dpng" data-act="dentpngc" data-id="${id}">📋 치아 그림 복사 (차트에 Ctrl+V)</button></div>`:""}
  </div></div></div>`}
 /* 보호자 설명용 치아 그림 → dental.png (인투벳 차트에 올리기) */
@@ -5134,10 +5194,23 @@ function skRegions(sp,v){const D=v==="d",R=[],S=s=>(s<0)===D?"LT":"RT",K=l=>l===
  lv.forEach(([c,sd],i)=>{add("c"+i,c[0],c[1]);for(const s of[-1,1]){const l=S(s);add("s"+i+s,K(l)+sd[0],l+" "+sd[1])}});
  return R}
 const skSp=p=>p&&p.species==="cat"?"cat":"dog";
+/* 🗺 부위 구획: 누른 자리를 부위로 나누는 skZone을 2단위 칸으로 훑어 경계선(옅은 점선)과 구획 모양을 만듦 · 그림마다 한 번만 계산
+   선은 문서 맨 아래 숨은 SVG에 한 번만 두고 그림에서는 <use>로 씀 (다시 그릴 때마다 긴 선을 새로 넣지 않게) */
+const SKZC={};
+function skZoneMap(sp,v){const key=sp+v;if(SKZC[key])return SKZC[key];const st=2,nx=100,ny=205,G=[];
+ for(let j=0;j<ny;j++){const r=[];for(let i=0;i<nx;i++)r.push(skZone(sp,v,i*st+1,j*st+1));G.push(r)}
+ let ln="";for(let i=0;i<nx-1;i++){let j0=-1;for(let j=0;j<=ny;j++){const d=j<ny&&G[j][i]!==G[j][i+1];if(d&&j0<0)j0=j;if(!d&&j0>=0){ln+=`M${(i+1)*st},${j0*st}V${j*st}`;j0=-1}}}
+ for(let j=0;j<ny-1;j++){let i0=-1;for(let i=0;i<=nx;i++){const d=i<nx&&G[j][i]!==G[j+1][i];if(d&&i0<0)i0=i;if(!d&&i0>=0){ln+=`M${i0*st},${(j+1)*st}H${i*st}`;i0=-1}}}
+ const ar={};for(let j=0;j<ny;j++){let i0=0;for(let i=1;i<=nx;i++){if(i===nx||G[j][i]!==G[j][i0]){const z=G[j][i0];ar[z]=(ar[z]||"")+`M${i0*st},${j*st}h${(i-i0)*st}v${st}h${-(i-i0)*st}z`;i0=i}}}
+ return SKZC[key]={G,ln,ar}}
+function skZoneDefs(){let d=document.getElementById("skzdefs");if(!d){d=document.createElementNS("http://www.w3.org/2000/svg","svg");d.id="skzdefs";d.setAttribute("width","0");d.setAttribute("height","0");d.style.position="absolute";d.setAttribute("aria-hidden","true");d.innerHTML="<defs></defs>";document.body.appendChild(d)}return d.firstChild}
+function skZoneG(sp,v){const key=sp+v,id="skz-"+key;try{if(!document.getElementById(id)){const M=skZoneMap(sp,v),df=skZoneDefs();df.insertAdjacentHTML("beforeend",`<clipPath id="skc-${key}"><path d="${SKART[key].s}"/></clipPath><path id="${id}" d="${M.ln}"/>`)}}catch(e){return""}
+ return `<g clip-path="url(#skc-${key})" pointer-events="none"><use href="#${id}" class="skzl"/><path class="skzh" d=""/></g>`}
+const skZoneAt=(sp,v,x,y)=>{const M=skZoneMap(sp,v),i=Math.floor(x/2),j=Math.floor(y/2);return M.G[j]&&M.G[j][i]!==undefined?M.G[j][i]:skZone(sp,v,x,y)};
 function skList(p){try{const a=JSON.parse((p.pe||{}).skm||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
 /* 그림 한 장 (SVG 안쪽) · png=true면 클릭 속성 없이 */
 function skG(p,v,png){const sp=skSp(p),D=v==="d",A=SKART[sp+v];
- let g=`<path class="sksil" d="${A.s}" fill="${png?"#fbfcfc":"#fff"}"${png?"":' data-skr="auto"'}/><path class="skink" d="${A.i}" fill="#3f4a49" pointer-events="none"/>`;
+ let g=`<path class="sksil" d="${A.s}" fill="${png?"#fbfcfc":"#fff"}"${png?"":' data-skr="auto"'}/>${png?"":skZoneG(sp,v)}<path class="skink" d="${A.i}" fill="#3f4a49" pointer-events="none"/>`;
  if(!D)SKMAM[sp].forEach(([y,dx])=>{for(const s of[-1,1])g+=`<circle cx="${SKCX+s*dx}" cy="${y}" r="2.4" fill="none" stroke="#b8c2c1" stroke-width="1" pointer-events="none"/>`});
  g+=`<text x="4" y="205" class="sklr" pointer-events="none" font-size="14" font-weight="800" fill="#98a2b3">${D?"L":"R"}</text><text x="196" y="205" class="sklr" pointer-events="none" text-anchor="end" font-size="14" font-weight="800" fill="#98a2b3">${D?"R":"L"}</text>`;
  g+=skLnG(p,v,png);
@@ -5146,7 +5219,7 @@ function skG(p,v,png){const sp=skSp(p),D=v==="d",A=SKART[sp+v];
   g+=`<g class="skmk${S.skMv&&S.skMv.n===m.n&&!png?" mv":""}"${at}>${ar}<circle cx="${m.x}" cy="${m.y}" r="8.5" fill="${c}" stroke="#fff" stroke-width="1.8"/><text x="${m.x}" y="${m.y+3.6}" text-anchor="middle" font-size="10.5" font-weight="800" fill="#fff">${m.n}</text></g>`});
  return g}
 /* 림프절: 몸 그림 위 점을 한 번 누를 때마다 NRF → enlarged → NRF (lnXX_a = LT, _b = RT) */
-const SKLN=[["lnmd","하악","v",{dog:[94,21],cat:[90,22]}],["lnps","견갑전","d",{dog:[140,30],cat:[118,30]}],["lnax","겨드랑이","v",{dog:[172,30],cat:[150,30]}],["lnin","서혜","v",{dog:[296,24],cat:[280,22]}],["lnpo","오금","d",{dog:[336,34],cat:[322,30]}]];
+const SKLN=[["lnmd","하악","v",{dog:[94,21],cat:[90,22]}],["lnps","천경부(전견갑)","d",{dog:[120,30],cat:[106,30]}],["lnax","액와","v",{dog:[172,30],cat:[150,30]}],["lnin","천서혜","v",{dog:[296,24],cat:[280,22]}],["lnpo","슬와","d",{dog:[336,34],cat:[322,30]}]];
 function skLnG(p,v,png){const pe=p.pe||{},D=v==="d";let g="";const sp=skSp(p);SKLN.filter(l=>l[2]===v).forEach(([k,ko,,pos])=>{const[y,dx]=pos[sp];for(const s of[-1,1]){const lt=(s<0)===D,q=k+(lt?"_a":"_b"),val=pe[q]||"",en=val==="enlarged",x=SKCX+s*dx;
   if(png&&!en)continue;
   g+=`<g class="skln${en?" en":val?" ok":""}"${png?"":` data-sk="ln" data-id="${p.id}" data-q="${q}"`}><circle cx="${x}" cy="${y}" r="11" fill="transparent"/><rect x="${x-5}" y="${y-5}" width="10" height="10" rx="2" transform="rotate(45 ${x} ${y})" fill="${en?"#7c3aed":val?"#d1fadf":"#fff"}" stroke="${en?"#7c3aed":val?"#12b76a":"#98a2b3"}" stroke-width="1.4"/></g>`}});return g}
@@ -5202,7 +5275,7 @@ function skKey(op,v){const X=S.skx;if(!X)return;const o=X.o,k=X.f;
 function skPng(p,copy){const ms=skList(p);if(!ms.length){toast("찍은 곳이 없어요");return}const sp=skSp(p),W=1000,d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
  const wrap=t=>{const out=[];let cur="";String(t).split(", ").forEach(w=>{const n=cur?cur+", "+w:w;if(n.length>46&&cur){out.push(cur+",");cur=w}else cur=n});if(cur)out.push(cur);return out};
  let y=150,rows="";ms.forEach(m=>{const ls=wrap(skLine(m).replace(/^alopecia /,""));rows+=`<circle cx="568" cy="${y+8}" r="12" fill="${SKT[m.t][0]}"/><text x="568" y="${y+13}" text-anchor="middle" font-size="13" font-weight="800" fill="#fff">${m.n}</text><text x="590" y="${y+14}" font-size="18" font-weight="800" fill="#1d2939">${esc(SKT[m.t][1])}<tspan font-size="13" font-weight="600" fill="#98a2b3">  ${esc(SKT[m.t][2])} · ${esc(m.ko)}</tspan></text>`+ls.map((l,i)=>`<text x="590" y="${y+37+i*19}" font-size="14" fill="#475467">${esc(l)}</text>`).join("");y+=44+ls.length*19});
- const pe=p.pe||{},LNE={lnmd:"mandibular",lnps:"prescapular",lnax:"axillary",lnin:"inguinal",lnpo:"popliteal"},enl=SKLN.flatMap(([k,ko])=>[["_a","왼쪽","LT"],["_b","오른쪽","RT"]].filter(([x])=>pe[k+x]==="enlarged").map(([,l,e])=>[e+" "+LNE[k],l+" "+ko]));
+ const pe=p.pe||{},LNE={lnmd:"mandibular",lnps:"superficial cervical (prescapular)",lnax:"axillary",lnin:"superficial inguinal",lnpo:"popliteal"},enl=SKLN.flatMap(([k,ko])=>[["_a","왼쪽","LT"],["_b","오른쪽","RT"]].filter(([x])=>pe[k+x]==="enlarged").map(([,l,e])=>[e+" "+LNE[k],l+" "+ko]));
  if(enl.length){rows+=`<rect x="562" y="${y-4}" width="12" height="12" rx="2" transform="rotate(45 568 ${y+2})" fill="#7c3aed"/><text x="590" y="${y+8}" font-size="16" font-weight="800" fill="#1d2939">LN enlarged: <tspan font-weight="600" fill="#475467">${esc(enl.map(x=>x[0]).join(", "))}</tspan></text><text x="590" y="${y+28}" font-size="13" fill="#98a2b3">림프절 커짐 · ${esc(enl.map(x=>x[1]).join(", "))}</text>`;y+=54}
  const H=Math.max(680,y+70);
  const vw=(v,x,ti)=>`<text x="${x+110}" y="138" text-anchor="middle" font-size="15" font-weight="800" fill="#344054">${ti}</text><svg x="${x}" y="146" width="220" height="451" viewBox="0 0 200 410">${skG(p,v,true)}</svg>`;
@@ -5231,7 +5304,7 @@ document.addEventListener("keydown",e=>{if(!S.skx||!$("#skM")||!$("#skM").classL
  if(/^[0-9.]$/.test(e.key)){e.preventDefault();skKey("d",e.key)}else if(e.key==="Backspace"){e.preventDefault();skKey("bk")}else if(e.key==="Enter"||e.key==="Tab"){e.preventDefault();skKey("ent")}else if(e.key==="Escape")skClose(1)});
 /* 🧭 신경 그림: 위에서 본 몸 + 척추 4구간(C1–C5 · C6–T2 · T3–L3 · L4–S3)
    척추 누르기 = 통증 / 병변 위치(모드) · 발 누르기 = 자세 반응 0→1→2 · W/P 배지 누르기 = 반사 정상→(↑)→↓→없음
-   발이 비어 있으면 위 검사 칸(Knuckling·Hopping…)의 좌우 값에서 가져와 점선으로 보여 줌 · 국소화 추정은 참고용 */
+   발이 비어 있으면 세부 검사 칸(Proprioceptive positioning·Hopping…)의 좌우 값에서 가져와 점선으로 보여 줌 · 국소화 추정은 참고용 */
 const NVSEG=[["C1-C5",100,146],["C6-T2",148,180],["T3-L3",182,274],["L4-S3",276,330]];
 const NVCYC={nvwt:["normal","hypo ↓","absent"],nvwp:["normal","hypo ↓","absent"],nvpat:["normal","hyper ↑","hypo ↓","absent"]};
 const NVSYM={"normal":"","hyper ↑":"↑","hypo ↓":"↓","absent":"0","clonus":"↑↑"};
@@ -5255,8 +5328,8 @@ const nvSegOf=(i,sp)=>{const c=NVCORD[sp||"dog"].find(([,a,b])=>i>=a&&i<=b)[0];r
 const nvKoTok=t=>{const m=t.split("-").map(x=>/^[CTLS]\d+$/.test(x)?NVVKO[x[0]]+" "+x.slice(1)+"번":null);return m.every(Boolean)?m.join("–"):""};
 const nvSide=s=>s<0?"_a":"_b";
 /* 발이 비어 있으면 같은 쪽 검사 칸 중 가장 나쁜 값 (앞다리: wheelbarrow 포함 · 뒷다리: EPT 포함) */
-function nvDerived(pe,k,sfx){const ks=["knuck","hop","plv","plt","hemi",k==="nvprt"?"wb":"ept"],v=ks.map(x=>pe[x+sfx]).filter(x=>/^[012]$/.test(x||""));return v.length?String(Math.min(...v.map(Number))):""}
-const NVPW=["absent","delayed","normal"];
+const NVPW=["absent","delayed","normal"],nvNum=v=>{const w=NVPW.indexOf(v);return w>=0?w:/^[012]$/.test(v||"")?+v:-1};
+function nvDerived(pe,k,sfx){const ks=k==="nvprt"?["knuck","hop","plv","plt","hemi","wb"]:["knuckp","hopp","hemi","ept"],v=ks.map(x=>nvNum(pe[x+sfx])).filter(x=>x>=0);return v.length?String(Math.min(...v)):""}
 function nvPaw(pe,k,sfx){const v=pe[k+sfx]||"",w=NVPW.indexOf(v);return w>=0?{v:String(w),own:1}:/^[012]$/.test(v)?{v,own:1}:{v:nvDerived(pe,k,sfx),own:0}}
 /* 국소화 추정 (UMN/LMN 규칙) · 참고용 */
 function nvSuggest(p){const pe=p.pe||{},bad=(k,s)=>{const v=nvPaw(pe,k,s).v;return v!==""&&+v<2},lmn=k=>["_a","_b"].some(s=>/hypo|absent/.test(pe[k+s]||""));
@@ -5273,7 +5346,7 @@ function nvG(p,png){const sp=skSp(p),cat=sp==="cat",pe=p.pe||{},id=p.id,pain=soa
  let g=`<path class="sksil" d="${A.s}" fill="${png?"#fbfcfc":"#fff"}"/><path class="skink" d="${A.i}" fill="#3f4a49" pointer-events="none"/>`;
  g+=`<text x="4" y="205" font-size="14" font-weight="800" fill="#98a2b3" pointer-events="none">L</text><text x="196" y="205" text-anchor="end" font-size="14" font-weight="800" fill="#98a2b3" pointer-events="none">R</text>`;
  /* 척추 */
- const PS=nvExp(pe.nvpain).set,LS=nvExp(pe.nvlv).set,NL=soapList(pe.nvloc),Y0=G.seg[0][1],Y1=G.seg[3][2],K=G.vt,vy=i=>i<=7?K[0]+(K[1]-K[0])*i/7:i<=20?K[1]+(K[2]-K[1])*(i-7)/13:K[2]+(K[3]-K[2])*(i-20)/10,vh=Math.min((K[1]-K[0])/7,(K[2]-K[1])/13,(K[3]-K[2])/10)-1.2,dk=png?"#fbfcfc":"var(--card)";
+ const PS=nvExp(pe.nvpain).set,LS=new Set(),NL=soapList(pe.nvloc),Y0=G.seg[0][1],Y1=G.seg[3][2],K=G.vt,vy=i=>i<=7?K[0]+(K[1]-K[0])*i/7:i<=20?K[1]+(K[2]-K[1])*(i-7)/13:K[2]+(K[3]-K[2])*(i-20)/10,vh=Math.min((K[1]-K[0])/7,(K[2]-K[1])/13,(K[3]-K[2])/10)-1.2,dk=png?"#fbfcfc":"var(--card)";
  /* 오른쪽: 신경 구간 괄호 (C1–C5 · C6–T2 · T3–L3 · L4–S3) */
  NVCORD[sp].forEach(([n,a,b])=>{const ya=vy(a)+1,yb=vy(b+1)-1,ce=n==="cauda equina",on=!ce&&NL.includes(n);
   g+=`<g class="nvcs"${png||ce?"":` data-nv="cs" data-id="${id}" data-s="${n}"`}><rect x="${SKCX+8}" y="${ya}" width="42" height="${yb-ya}" fill="transparent"/><path d="M${SKCX+9},${ya}h3V${yb}h-3" fill="none" stroke="${on?"#7c3aed":"#b8c2c1"}" stroke-width="${on?1.6:1}"/>${on?`<rect x="${SKCX+13}" y="${(ya+yb)/2-6}" width="${ce?28:30}" height="11" rx="3" fill="#ede4ff"/>`:""}<text class="nvl${on?" lc":""}" x="${SKCX+15}" y="${(ya+yb)/2+2.5}" font-size="${ce?5.5:7}" font-weight="800" fill="${on?"#7c3aed":"#98a2b3"}" paint-order="stroke" stroke="${dk}" stroke-width="2.5">${ce?"말총 CE":n.replace("-","–")}</text></g>`});
@@ -5283,24 +5356,26 @@ function nvG(p,png){const sp=skSp(p),cat=sp==="cat",pe=p.pe||{},id=p.id,pain=soa
  /* 다리: 발(자세 반응) + 반사 배지 */
  for(const s of[-1,1]){const sfx=nvSide(s);
   G.limb.forEach(([nm,k,pw,lb,rf])=>{const x=SKCX+s*pw[0],y=pw[1],P=nvPaw(pe,k,sfx),col=NVPC[P.v];
-   g+=`<g class="nvpaw"${png?"":` data-nv="paw" data-id="${id}" data-k="${k}${sfx}"`}><circle cx="${x}" cy="${y}" r="15" fill="transparent"/><circle cx="${x}" cy="${y}" r="10.5" fill="${col?col[0]:png?"#fff":"var(--card)"}" stroke="${col?col[1]:"#98a2b3"}" stroke-width="${P.own?2:1.4}"${P.own?"":' stroke-dasharray="3 2"'}/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col?col[1]:"#98a2b3"}">${P.v===""?"?":P.v}</text></g>`;
+   g+=`<g class="nvpaw"${png?"":` data-nv="paw" data-id="${id}" data-k="${k}${sfx}"`}><circle cx="${x}" cy="${y}" r="15" fill="transparent"/><circle cx="${x}" cy="${y}" r="10.5" fill="${col?col[0]:png?"#fff":"var(--card)"}" stroke="${col?col[1]:"#98a2b3"}" stroke-width="${P.own?2:1.4}"${P.own?"":' stroke-dasharray="3 2"'}/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11.5" font-weight="800" fill="${col?col[1]:"#98a2b3"}">${P.v===""?"?":["✕","↓","✓"][+P.v]}</text></g>`;
    const lab=(s<0?"L":"R")+(k==="nvprt"?"F":"H");g+=`<text x="${SKCX+s*lb[0]}" y="${lb[1]}" text-anchor="middle" font-size="8" font-weight="800" fill="#98a2b3" pointer-events="none">${lab}</text>`;
    rf.forEach(([rk,L,bdx,by])=>{const bx=SKCX+s*bdx,v=pe[rk+sfx]||"",cc=NVRC[v];
     g+=`<g class="nvrf"${png?"":` data-nv="rfx" data-id="${id}" data-k="${rk}${sfx}"`}><rect x="${bx-16}" y="${by-12}" width="32" height="24" fill="transparent"/><rect x="${bx-12}" y="${by-8}" width="24" height="16" rx="5" fill="${cc?cc[0]:png?"#fff":"var(--card)"}" stroke="${cc?cc[1]:"#98a2b3"}" stroke-width="1.3"${cc?"":' stroke-dasharray="3 2"'}/><text x="${bx}" y="${by+3.8}" text-anchor="middle" font-size="9.5" font-weight="800" fill="${cc?cc[1]:"#98a2b3"}">${L}${v?NVSYM[v]:"?"}</text></g>`})})}
  return g}
-function nvRuler(p){const pe=p.pe||{},PS=nvExp(pe.nvpain).set,LS=nvExp(pe.nvlv).set;
- return `<div class="nvrul">${NVVR.map(([L,ko,a,b])=>`<div class="nvrr"><span class="nvrh"><b>${L}</b><small>${ko}</small></span><span class="nvrc">${NVV.slice(a,b).map((n,k)=>{const i=a+k;return `<button type="button" class="nvc${PS.has(i)?" pn":""}${LS.has(i)?" lc":""}" data-nv="vt" data-id="${p.id}" data-i="${i}">${n.slice(1)}</button>`}).join("")}</span></div>`).join("")}</div>`}
-function neuroChart(p){const m=S.nvm==="loc"?"loc":"pain",id=p.id,sg=nvSuggest(p),loc=soapList((p.pe||{}).nvloc);
- const mb=(k,ic,ko,en,c)=>`<button type="button" class="skmb${m===k?" on":""}" data-nv="mode" data-m="${k}" style="--dc:${c}"><i></i><span><b>${ic} ${ko}</b> <small>${en}</small></span></button>`;
+/* 📖 신경 검사 방법 · 반사궁 (접어 둠, 한 번 펼치면 이 기기에서 기억) */
+function nvHowBox(){const c=OSC.find(x=>x.t==="Neuro"),L=c.r.filter(r=>PEHOW[r.k]).map(r=>{const t=PEHOW[r.k],i=t.indexOf(" · ");return `<div><b>${esc(r.l)}</b> <small>${esc(koL(r.l))}</small><span>${esc(i>0?t.slice(i+3):t)}</span></div>`}).join("");
+ let o="";try{o=localStorage.getItem("nvhow")==="1"?" open":""}catch(e){}
+ return `<details class="nvhow"${o} ontoggle="try{localStorage.setItem('nvhow',this.open?'1':'0')}catch(e){}"><summary>📖 신경 검사 방법 · 반사궁</summary><div class="nvhl">${L}</div></details>`}
+function neuroChart(p){const id=p.id,sg=nvSuggest(p);
  return `<div class="skwrap nvwrap"><div class="otitle">🧭 신경 그림 (${skSp(p)==="cat"?"고양이":"강아지"}) · 척추 · 자세 반응 · 반사</div>
- <div class="skmodes">${mb("pain","⚡","척추 통증","Spinal pain","#d92d20")}${mb("loc","🎯","병변 뼈","Lesion level","#7c3aed")}</div>
- <div class="skhint" style="--dc:${m==="loc"?"#7c3aed":"#d92d20"}"><i></i><span>척추뼈 점·번호(C1–S3)를 누르면 그 뼈에 <b>${m==="loc"?"병변 (영상·촉진 기준)":"통증"}</b> · 오른쪽 괄호(척수 분절)를 누르면 <b>Neurolocalization</b> · 발을 누르면 자세 반응 2→1→0 · <b>W</b>·<b>P</b>는 반사</span></div>
- <div class="skbox"><div class="nvview"><div class="skvt">위에서 본 모습</div><div class="skvs">왼쪽이 L · 등뼈 = 척추</div><svg class="sksvg nvsvg" viewBox="0 0 200 410" data-id="${id}" role="group" aria-label="신경 그림">${nvG(p)}</svg>${nvRuler(p)}</div>
- <div class="skside">${sg?`<div class="nvsug"><div><b>🧭 추정: <span style="white-space:nowrap">${sg.loc.replace("-","–")}${esc(sg.side)}</span></b><small>${esc(sg.why)} · 참고용</small></div>${soapList((p.pe||{}).nvloc).includes(sg.loc)?`<span class="meta">✓ 표시됨</span>`:`<button type="button" class="btn-xs" data-nv="sug" data-id="${id}" data-s="${sg.loc}">🎯 Neurolocalization에 표시</button>`}</div>`:""}
- <div class="nvlg"><div><b>발</b> 자세 반응 (표준 점수): <span class="nvd" style="--c:#12b76a">2</span> normal 정상 <span class="nvd" style="--c:#f79009">1</span> decreased 감소 <span class="nvd" style="--c:#d92d20">0</span> absent 없음 · 점선 = 위 검사 칸에서 가져온 값</div>
- <div><b>W</b> 굴곡(회피) 반사 · <b>P</b> 무릎 반사: 누를 때마다 정상 → ${"<b>↑</b> 항진 (P만) → "}<b>↓</b> 감소 → <b>0</b> 없음</div>
- <div><b style="color:#d92d20">빨강</b> 척추 통증 · <b style="color:#7c3aed">보라 테두리</b> 병변 뼈 · 괄호 = 척수 분절 위치(척수는 뼈보다 앞쪽, 개는 L6–L7에서 끝나고 뒤는 말총) · 이어진 3개 이상은 T12-L1처럼, 2개는 T12, T13으로 (디스크 자리와 헷갈리지 않게)</div></div>
- <button type="button" class="btn-xs dpng" data-nv="png" data-c="1" data-id="${id}">📋 신경 그림 복사 (차트에 Ctrl+V)</button><button type="button" class="btn-xs dpng" data-nv="png" data-id="${id}">🖼 신경 그림 저장 (neuro.png)</button></div></div></div>`}
+ <div class="nvintro"><b>이렇게 쓰세요</b>
+  <div>① <b style="color:#d92d20">척추뼈 (그림 가운데 점)</b> — 누르면 <b>통증이 있거나 병변이 의심되는 뼈</b>로 표시돼요 (빨강 · 다시 누르면 해제). 통증과 병변 뼈는 따로 나누지 않고 한 곳에 적어요. 차트에는 이어진 뼈를 <b>T12-L1</b>처럼 묶어서 써져요.</div>
+  <div>② <b style="color:#7c3aed">오른쪽 괄호 (C1–C5 · C6–T2 · T3–L3 · L4–S3)</b> — 척수 분절 기준 <b>Neurolocalization</b>. 척수는 뼈보다 앞쪽에서 끝나서(개 L6–L7, 이후는 말총) 뼈 번호와 달라요.</div>
+  <div>③ <b>발</b> — 누를 때마다 자세 반응 <span class="nvd" style="--c:#12b76a">✓</span> normal 정상 → <span class="nvd" style="--c:#f79009">↓</span> delayed 느림 → <span class="nvd" style="--c:#d92d20">✕</span> absent 없음. 점선 = 아래 세부 검사(Proprioceptive positioning 등) 중 가장 나쁜 값을 가져온 것.</div>
+  <div>④ <b>W</b> 굴곡(회피) 반사 · <b>P</b> 무릎(슬개) 반사 — 누를 때마다 정상 → <b>↑</b> 항진(P만) → <b>↓</b> 감소 → <b>0</b> 없음.</div>
+  <div class="meta">그림은 위에서 본 모습이라 왼쪽이 아이의 왼쪽(L)이에요 · 병변 위치 추정은 참고용</div></div>
+ <div class="nvview"><div class="skvt">위에서 본 모습</div><div class="skvs">왼쪽이 L · 등뼈 = 척추</div><svg class="sksvg nvsvg" viewBox="0 0 200 410" data-id="${id}" role="group" aria-label="신경 그림">${nvG(p)}</svg></div>
+ ${sg?`<div class="nvsug"><div><b>🧭 추정: <span style="white-space:nowrap">${sg.loc.replace("-","–")}${esc(sg.side)}</span></b><small>${esc(sg.why)} · 참고용</small></div>${soapList((p.pe||{}).nvloc).includes(sg.loc)?`<span class="meta">✓ 표시됨</span>`:`<button type="button" class="btn-xs" data-nv="sug" data-id="${id}" data-s="${sg.loc}">🎯 Neurolocalization에 표시</button>`}</div>`:""}
+ ${nvHowBox()}<div class="nvbts"><button type="button" class="btn-xs dpng" data-nv="png" data-c="1" data-id="${id}">📋 신경 그림 복사 (차트에 Ctrl+V)</button><button type="button" class="btn-xs dpng" data-nv="png" data-id="${id}">🖼 신경 그림 저장 (neuro.png)</button></div></div>`}
 function nvPng(p,copy){const pe=p.pe||{},sp=skSp(p),W=1000,d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,sg=nvSuggest(p);
  const PR=["없음","감소","정상"],one=(r,x)=>(r.d&&r.d[x])||(/^nvpr/.test(r.k)&&PR[+x]?x+" "+PR[+x]:koO(x)||nvKoTok(x)||x),kv=(r,v)=>!v?"—":koO(v)||String(v).split(", ").map(x=>one(r,x)).join(", ");
  const row=(r,c)=>{const sd=r.s||c.s||["LT","RT"],v=r.lr?[pe[r.k+"_a"],pe[r.k+"_b"]]:[pe[r.k]];if(!v.some(Boolean))return null;
@@ -5318,16 +5393,15 @@ function nvPng(p,copy){const pe=p.pe||{},sp=skSp(p),W=1000,d=new Date(),ds=`${d.
  <text x="40" y="84" font-size="17" fill="#475467">${esc(p.name||"")}${pno(p)?" · #"+esc(pno(p)):""} · ${sp==="cat"?"고양이":"강아지"} · ${ds} · 송파바로동물병원</text>
  <svg x="40" y="110" width="440" height="${Math.min(902,H-170)}" viewBox="0 0 200 410">${nvG(p,true)}</svg>
  <text x="560" y="120" font-size="15" font-weight="700" fill="#98a2b3">Findings · 기록</text>${rows}
- <text x="40" y="${H-44}" font-size="13" fill="#667085">Paw = postural reaction (2 normal · 1 decreased · 0 absent) · W withdrawal · P patellar (↑ hyper · ↓ hypo · 0 absent) · red = spinal pain · purple = lesion level · bracket = cord segments</text>
+ <text x="40" y="${H-44}" font-size="13" fill="#667085">Paw = postural reaction (✓ normal · ↓ delayed · ✕ absent) · W withdrawal · P patellar (↑ hyper · ↓ hypo · 0 absent) · red = spinal pain / lesion site (vertebrae) · purple bracket = neurolocalization (cord segments)</text>
  <text x="40" y="${H-22}" font-size="13" fill="#98a2b3">위에서 본 모습이라 그림 왼쪽이 아이의 왼쪽(L)이에요</text></svg>`;
  svgOut(svg,W,H,"neuro.png",copy)}
 document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;const b=t.closest("[data-nv]");if(!b)return;const a=b.dataset.nv,d=b.dataset;
- if(a==="mode"){S.nvm=d.m;render();return}
  const p=find("checkup",d.id);if(!p)return;p.pe=p.pe||{};const pe=p.pe;
  if(a==="png"){nvPng(p,d.c==="1");return}
- if(a==="vt"){const f=S.nvm==="loc"?"nvlv":"nvpain",E=nvExp(pe[f]),i=+d.i;if(E.set.has(i))E.set.delete(i);else E.set.add(i);const v=nvCmp(E.set,E.other);if(v)pe[f]=v;else if(f==="nvpain")pe[f]="none";else delete pe[f]}
+ if(a==="vt"){const f="nvpain",E=nvExp(pe[f]),i=+d.i;if(E.set.has(i))E.set.delete(i);else E.set.add(i);const v=nvCmp(E.set,E.other);if(v)pe[f]=v;else if(f==="nvpain")pe[f]="none";else delete pe[f]}
  else if(a==="cs"){const cur=soapList(pe.nvloc);const i=cur.indexOf(d.s);if(i>=0)cur.splice(i,1);else cur.push(d.s);const o=NVSEG.map(x=>x[0]),ix=x=>{const j=o.indexOf(x);return j<0?99:j};cur.sort((x,y)=>ix(x)-ix(y));if(cur.length)pe.nvloc=cur.join(", ");else delete pe.nvloc}
- else if(a==="paw"){const k=d.k.slice(0,-2),sfx=d.k.slice(-2),cur=nvPaw(pe,k,sfx).v,o=["2","1","0"];pe[d.k]=o[(o.indexOf(cur)+1)%3]}
+ else if(a==="paw"){const k=d.k.slice(0,-2),sfx=d.k.slice(-2),cur=nvPaw(pe,k,sfx).v,o=["2","1","0"];pe[d.k]=NVPW[+o[(o.indexOf(cur)+1)%3]]}
  else if(a==="rfx"){const k=d.k.slice(0,-2),o=NVCYC[k],cur=pe[d.k]||"";pe[d.k]=o[(o.indexOf(cur)+1)%o.length]}
  else if(a==="sug"){const cur=soapList(pe.nvloc);if(!cur.includes(d.s))cur.push(d.s);pe.nvloc=cur.join(", ");toast(`병변 위치에 ${d.s} 표시했어요`)}
  else return;
@@ -5680,7 +5754,7 @@ const mdOf=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()}`};
 function peProg(p){const E=exTabs(p),ok=E.filter(c=>peSt(c,p)!=="no"),rest=E.filter(c=>peSt(c,p)==="no"),mm=peMustMiss(p);
  return `<div class="pepg${rest.length?"":" done"}"><span>신체검사 확인 <b>${ok.length}/${E.length}</b></span>${rest.length?`<span class="meta">남은 곳</span>${rest.map(c=>`<button type="button" class="pepc" data-act="osub" data-id="${p.id}" data-c="${esc(c.t)}">${esc(OTK[c.t]||c.t)}</button>`).join("")}`:`<span class="meta">✓ 다 봤어요</span>`}${mm.length?`<span class="pemust">필수 미입력: ${mm.join(", ")}</span>`:""}</div>`}
 /* 📅 어제와 비교 + 📈 그래프: 날짜별 기록(peH)에 핵심·그래프 항목만 하루 한 장 */
-const CORE={PE:["ment","mm","crt","bt","hr","rr","lung","mur","pscore"],Neuro:["nvmfs","nvdpp","nvprt","nvprp","nvpain","knuck","wb","hop","plv","plt","ept","hemi"]};
+const CORE={PE:["ment","mm","crt","bt","hr","rr","lung","mur","pscore"],Neuro:["nvmfs","nvdpp","nvprt","nvprp","nvpain","knuck","knuckp","wb","hop","hopp","plv","plt","ept","hemi"]};
 const GR=[{id:"mpl",c:"Ortho",t:"슬개골 탈구 등급",s:"MPL",u:"Grade 0~IV · 좌/우",ser:[["mpl_a","LT","#3538cd"],["mpl_b","RT","#e5484d"]],g:1,lo:0,hi:4},
  {id:"iop",c:"Eye",t:"안압 IOP",s:"IOP",u:"mmHg · OS/OD",ser:[["iop_a","OS","#3538cd"],["iop_b","OD","#e5484d"]],band:[10,25]},
  {id:"wt",c:"PE",t:"체중",s:"BW",u:"kg",ser:[["wt","","#0f766e"]]},{id:"bt",c:"PE",t:"체온",s:"BT",u:"°C",ser:[["bt","","#b54708"]],band:[37.5,39.5]},
@@ -5729,15 +5803,15 @@ function peWh(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return
  ${k==="bp"?(cu=>`<div class="f"><label style="font-size:13px;font-weight:800">BP 커프 번호 <small class="meta">다시 누르면 해제</small></label><div class="cuffs" id="pecuffs">${CUFFS.map(c=>`<button type="button" class="chip ${cu===c?"sel":""}" data-act="pecuff" data-id="${id}" data-v="${c}">#${c}</button>`).join("")}</div></div>`)(pe.cuff||""):""}
  <div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="wpok">확인</button></div>${kp?"":`<div class="meta">위아래로 밀어서 맞추고, 숫자를 누르면 그 값으로 가요</div>`}`;m.classList.add("open");whBind($("#wpS"))}
 function peOpen(id,q,k){const p=find("checkup",id),[c,r]=peRow(k);if(!p||!r)return;const pe=p.pe||{},cur=pe[q]||"",side=q.endsWith("_a")?(r.s||c.s)[0]:q.endsWith("_b")?(r.s||c.s)[1]:"";const m=peSheet(),z=(c.z||{})[k];
- const head=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${side?" · "+esc(side):""}${koL(r.l)?`<small style="display:block;font-size:12px;color:#667;font-weight:600">${esc(koL(r.l))}</small>`:""}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${r.m?"":esc(cur)}</b></div>`;
+ const head=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(r.l)}${side?" · "+esc(side):""}${koL(r.l)?`<small style="display:block;font-size:12px;color:#667;font-weight:600">${esc(koL(r.l))}</small>`:""}${PEHOW[k]?`<small class="pehow">🔎 ${esc(PEHOW[k])}</small>`:""}</b><b id="wpVal" style="font-size:15px;color:#0f766e">${r.m?"":esc(cur)}</b></div>`;
  if(r.m){S.wp={pe:1,multi:1,id,q,k,sel:soapList(cur),z};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${peMl()}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn" style="flex:2;height:46px" data-act="pemok">확인</button></div><div class="meta">여러 개 고를 수 있어요${z!==undefined?` · ${esc(z)}를 고르면 나머지는 빠져요`:""}</div>`}
- else{S.wp={pe:1,list:1,id,q,k,v:cur};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${r.o.map(String).map(o=>{const on=o===cur,d=r.d&&r.d[o]||(o===z?"정상":koO(o));return `<button type="button" class="pmi one${on?" on":""}" data-act="pesel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`}
+ else{S.wp={pe:1,list:1,id,q,k,v:cur};$("#wpS").innerHTML=head+`<div class="pml" id="pml">${r.o.map(String).map(o=>{const on=o===cur,d=r.d&&r.d[o]||(r.o===G3?G3D[o]:"")||(o===z?"정상":koO(o)||vKo(o));return `<button type="button" class="pmi one${on?" on":""}" data-act="pesel" data-v="${esc(o)}"><span class="ck">${on?"●":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="wpclr">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div><div class="meta">하나를 누르면 바로 들어가요</div>`}
  m.classList.add("open");whBind($("#wpS"));const on=$("#pml .pmi.on");if(on)setTimeout(()=>on.scrollIntoView({block:"center"}),0)}
 /* 🐾 파행 다리: 위에서 본 강아지 그림에서 다리를 눌러 고르기 (머리가 위 · 그림 왼쪽 = 왼쪽 다리) */
 function limbFig(sel){const L=[["LF",58,58,"왼앞"],["RF",142,58,"오른앞"],["LH",58,172,"왼뒤"],["RH",142,172,"오른뒤"]];
  return `<div class="limbfig"><svg viewBox="0 0 200 230" width="200" height="230" aria-label="다리 고르기"><circle cx="100" cy="24" r="18" fill="#e7ecef" stroke="#98a2b3"/><ellipse cx="100" cy="115" rx="40" ry="78" fill="#eef2f4" stroke="#98a2b3"/><path d="M100 193 q6 22 0 32" stroke="#98a2b3" stroke-width="4" fill="none"/><text x="100" y="29" text-anchor="middle" font-size="11" fill="#667">머리</text>
  ${L.map(([k,x,y,t])=>{const on=sel.includes(k);return `<g data-act="pemt" data-v="${k}" style="cursor:pointer"><rect x="${x-24}" y="${y-22}" width="48" height="44" rx="12" fill="${on?"#0f766e":"#fff"}" stroke="${on?"#0f766e":"#98a2b3"}" stroke-width="2"/><text x="${x}" y="${y-2}" text-anchor="middle" font-size="13" font-weight="800" fill="${on?"#fff":"#101418"}">${k}</text><text x="${x}" y="${y+14}" text-anchor="middle" font-size="10" fill="${on?"#e6fffa":"#667"}">${t}</text></g>`}).join("")}</svg><div class="meta">그림에서 다리를 누르거나 아래 목록에서 골라요 · 여러 개 가능</div></div>`}
-function peMl(){const W=S.wp,[c,r]=peRow(W.k),z=W.z;return (W.k==="lameloc"?limbFig(W.sel):"")+r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o]||(o===z?"정상":koO(o));return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
+function peMl(){const W=S.wp,[c,r]=peRow(W.k),z=W.z;return (W.k==="lameloc"?limbFig(W.sel):"")+r.o.map(o=>{const on=W.sel.includes(o),d=r.d&&r.d[o]||(r.o===G3?G3D[o]:"")||(o===z?"정상":koO(o)||vKo(o));return `<button type="button" class="pmi${on?" on":""}" data-act="pemt" data-v="${esc(o)}"><span class="ck">${on?"✓":""}</span><span>${esc(o)}${d?`<small>${esc(d)}</small>`:""}</span></button>`}).join("")}
 /* 다시 그려도 보던 칸이 화면에서 제자리에 있게: 그리기 전 위치를 재고, 그린 뒤(팝업 닫힘 처리 후) 차이만큼 되돌림 */
 function renderKeep(sel){const el=sel&&document.querySelector(sel),t0=el?el.getBoundingClientRect().top:null;render();if(t0==null)return;
  const fix=()=>{const e=document.querySelector(sel);if(!e)return;const d=e.getBoundingClientRect().top-t0;if(Math.abs(d)>2)window.scrollBy(0,d)};setTimeout(fix,30);setTimeout(fix,120)}
@@ -5970,6 +6044,12 @@ function svgOut(svg,W,H,name,copy){const pb=new Promise((ok,no)=>{const img=new 
  if(copy){let w;try{w=navigator.clipboard.write([new ClipboardItem({"image/png":pb})])}catch(e){w=Promise.reject(e)}
   w.then(()=>{toast("📋 그림을 복사했어요 · 인투벳 차트에서 Ctrl+V");ivAfter()},()=>pb.then(()=>toast("이 기기에서는 그림 복사가 안 돼요 · 🖼 저장 버튼을 써 주세요"),()=>toast("이미지를 만들지 못했어요")));return}
  pb.then(bl=>{const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast(name+" 저장했어요 · 인투벳 차트에 올려 주세요")},()=>toast("이미지를 만들지 못했어요"))}
+/* 그림(치아·피부·신경) + 검사 칸: 넓은 칸(PC·태블릿)에서는 나란히, 좁으면(폰) 그림 아래로 */
+const FIGF={Neuro:p=>neuroChart(p)};
+const NVFIG=new Set(["nvpain","nvloc","nvprt","nvprp","nvwt","nvpat","nvwp"]);
+function figSplit(p,c,rows,mk){if(c.t==="Dent")return dentChart(p)+rows;if(c.t==="Skin/LN")return skinChart(p)+rows;const f=FIGF[c.t];if(!f)return rows;
+ if(c.t==="Neuro"&&mk)return `<div class="figsp fs-Neuro"><div class="fsin"><div class="figL">${f(p)}</div><div class="figR"><div class="figRh">👉 그림에 표시되는 소견 — 누르거나 여기서 직접 고르세요</div>${mk(r=>NVFIG.has(r.k))}</div></div><div class="figRest">${mk(r=>!NVFIG.has(r.k))}</div></div>`;
+ return `<div class="figsp fs-${c.t==="Skin/LN"?"Skin":c.t}"><div class="fsin"><div class="figL">${f(p)}</div><div class="figR">${rows}</div></div></div>`}
 function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs=cur.x||[],g=sexOf(p),wc=wtChg(p);
  const sxb=(v,l)=>`<button type="button" class="${(v==="neu"?g.neu:g.sx===v)?"on":""}" data-act="cksx" data-id="${id}" data-v="${v}">${l}</button>`;
  return `<div class="grp">${soapH(p,"O")}
@@ -5978,8 +6058,8 @@ function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs
  <div class="osub"><div class="otabs"><button class="otab abn${S.oCat==="__abn"?" on":""}" data-act="osub" data-id="${id}" data-c="__abn">⚠ 이상만${(()=>{const n=OSC.reduce((a,c)=>a+peAbn(c,p),0);return n?`<i class="oab">${n}</i>`:""})()}</button>${oscOf(p).map(c=>`<button class="otab ${c===cur?"on":""}${EXAM_TABS.includes(c.t)?" st-"+peSt(c,p):""}" data-act="osub" data-id="${id}" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?`<small class="otk">${OTK[c.t]}</small>`:""}${(()=>{const n=peAbn(c,p);return n?`<i class="oab">${n}</i>`:""})()}</button>`).join("")}</div>
  ${S.oCat==="__abn"?`<div class="otitle">⚠ 이상 소견 모아 보기 · NRF와 다른 값만 · 여기서 바로 고칠 수 있어요</div>${abnView(p)}</div>`:`
  <div class="subcopy" style="border:0;padding:0"><span class="otitle">▾ ${esc(cur.t)}${cur.h?` · ${esc(cur.h)}`:""}</span><span style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">${EXAM_TABS.includes(cur.t)?`${(st=>st==="ok"&&peAt(cur,p)?`<span class="meta pest">✓ ${hhmm(peAt(cur,p))} 확인</span>`:st==="ne"?`<span class="meta pest">— 안 봄</span>`:`<span class="meta pest no">미확인</span>`)(peSt(cur,p))}${GR.some(g=>g.c===cur.t)&&!(S.grO||{})[id+"|"+cur.t]?grBox(p,cur):""}<button class="btn-xs pok" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">✓ 정상 확인</button><button class="btn-xs" data-act="pene" data-id="${id}" data-c="${esc(cur.t)}">${peSt(cur,p)==="ne"?"안 봄 취소":"— 안 봄"}</button>`:cur.z?`<button class="btn-xs" data-act="penorm" data-id="${id}" data-c="${esc(cur.t)}">NRF 채우기</button>`:""}<button class="btn-xs" style="color:var(--bad)" data-act="peclr" data-id="${id}" data-c="${esc(cur.t)}">비우기</button></span></div>
- ${(S.grO||{})[id+"|"+cur.t]?grBox(p,cur):""}${cur.t==="Dent"?dentChart(p):""}${cur.t==="Skin/LN"?skinChart(p):""}${cur.t==="Neuro"?neuroChart(p):""}${cur.t==="Echo"?echoTools(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}${cur.t==="Urinalysis"?uaInline(p):""}
- ${cur.r.map(r=>oRow(p,r,cur)).join("")}${cur.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${cur.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}
+ ${(S.grO||{})[id+"|"+cur.t]?grBox(p,cur):""}${cur.t==="Echo"?echoTools(p):""}${cur.t==="Lab"?labBox(p):""}${cur.t==="CCECAI"?ccBox(p):""}${cur.t==="Urinalysis"?uaInline(p):""}
+ ${figSplit(p,cur,cur.r.map(r=>oRow(p,r,cur)).join(""),f=>cur.r.filter(f).map(r=>oRow(p,r,cur)).join(""))}${cur.t==="Echo"?`<div id="echobx">${echoBox(p)}</div>`:""}${cur.t==="Lab"?`<div id="lfbx">${labFindBox(p)}</div>`:""}
  ${xs.length?`<div class="otitle">추가 소견 선택</div><div class="chips">${xs.map(o=>`<button class="chip ${isSoapSelected(p,"O",o)?"sel":""}" data-act="soap" data-id="${id}" data-k="O" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>`:""}
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
  `}
@@ -6401,6 +6481,44 @@ document.addEventListener("click",e=>{const b=e.target.closest('[data-act="remov
   if(S.sel&&S.sel[S.room]){S.sel[S.room]=null;render();window.scrollTo(0,S.y||0);return}
   if(own>0){ign=1;history.go(-own);own=0}
   toast("뒤로 한 번 더 누르면 나가요")})})();
+/* 💬 그림 말풍선: 피부·신경·치아 그림 위에서 마우스를 따라다니며 그 자리 이름 · 터치는 누른 순간 잠깐 */
+const TQ={1:"위 오른쪽",2:"위 왼쪽",3:"아래 왼쪽",4:"아래 오른쪽",5:"위 오른쪽 유치",6:"위 왼쪽 유치",7:"아래 왼쪽 유치",8:"아래 오른쪽 유치"};
+function toothName(n){n=+n;const q=Math.floor(n/100),t=n%100,dec=q>=5;let en,ko;
+ if(t<=3){en="I"+t;ko=["","가운데","중간","가장자리"][t]+" 앞니"}else if(t===4){en="C";ko="송곳니"}else if(t<=8){en="P"+(t-4);ko=["","첫째","둘째","셋째","넷째"][t-4]+" 앞어금니 (소구치)"}else{en="M"+(t-8);ko=["","첫째","둘째","셋째"][t-8]+" 어금니 (대구치)"}
+ if(dec)en=en.toLowerCase();return [`${n} · ${TQ[q]||""} ${en}`,ko+(n===108||n===208?" · 열육치":n===409||n===309?" · 열육치":"")]}
+const NVSEGT={"C1-C5":["C1–C5 spinal cord segments","목 척수 · 네 다리 UMN"],"C6-T2":["C6–T2 (brachial intumescence)","목·가슴 경계 · 앞다리 LMN, 뒷다리 UMN"],"T3-L3":["T3–L3","등·허리 척수 · 앞다리 정상, 뒷다리 UMN"],"L4-S3":["L4–S3 (lumbosacral intumescence)","허리·엉치 척수 · 뒷다리 LMN"]};
+function mapTipAt(t,e){if(!t||!t.closest)return null;let b;
+ if((b=t.closest('[data-sk="mk"]'))&&b.closest("svg")){const p=find("checkup",b.dataset.id),m=p&&skList(p).find(x=>String(x.n)===b.dataset.n);return m?[`#${m.n} ${m.en||""}`,m.ko||""]:null}
+ if((b=t.closest('[data-sk="ln"]'))){const k=b.dataset.q.slice(0,-2),r=(OSC.find(c=>c.t==="Skin/LN").r||[]).find(x=>x.k===k);return r?[`${b.dataset.q.endsWith("_a")?"LT":"RT"} ${r.l.replace(/^LN · /,"")} LN`,`${b.dataset.q.endsWith("_a")?"왼쪽":"오른쪽"} ${koL(r.l)} · 누르면 커짐 ↔ 정상`]:null}
+ if((b=t.closest("[data-skr]"))){const sv=b.ownerSVGElement,p=find("checkup",sv.dataset.id);if(!p)return null;const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse()),sp=skSp(p),v=sv.dataset.v,z=skZone(sp,v,q.x,q.y),r=skRegions(sp,v).find(x=>x.id===z);
+  const h=sv.querySelector(".skzh");if(h){const d=skZoneMap(sp,v).ar[z]||"";if(h.getAttribute("d")!==d)h.setAttribute("d",d)}return r?[r.en,r.ko]:null}
+ if((b=t.closest('[data-nv="vt"]'))){const n=NVV[+b.dataset.i];return n?[n,vKo(n)]:null}
+ if((b=t.closest('[data-nv="cs"]'))){return NVSEGT[b.dataset.s]||[b.dataset.s,"척수 분절"]}
+ if((b=t.closest('[data-nv="paw"]'))){const k=b.dataset.k,lt=k.endsWith("_a"),fore=k.startsWith("nvprt");return [`${lt?"LT":"RT"} ${fore?"thoracic":"pelvic"} limb · postural reaction`,`${lt?"왼쪽":"오른쪽"} ${fore?"앞발":"뒷발"} 자세 반응 · 누를 때마다 normal → delayed → absent`]}
+ if((b=t.closest('[data-nv="rfx"]'))){const k=b.dataset.k,lt=k.endsWith("_a"),r=OSC.find(c=>c.t==="Neuro").r.find(x=>x.k===k.slice(0,-2));return r?[`${lt?"LT":"RT"} ${r.l}`,`${lt?"왼쪽":"오른쪽"} ${koL(r.l)}`]:null}
+ if((b=t.closest('[data-act="tooth"],[data-act="dgone"]'))&&b.dataset.n)return toothName(b.dataset.n);
+ if((b=t.closest('.ogum'))){const sv=b.ownerSVGElement,p=find("checkup",b.dataset.id);if(!p||!sv)return null;const g=dGumHit(sv,e,p),q=dGumXY(p,g),hl=sv.querySelector('.oghl');if(hl&&q){hl.setAttribute('cx',q.x);hl.setAttribute('cy',q.y);hl.classList.add('on')}const nm=g.n2?`${g.n}–${g.n2} 사이`:`${g.n} ${DTNM(g.n,p.species==='cat'?'cat':'dog')}`;return [`${nm} · ${SIDE_KO(g.n,g.s)} 잇몸`,`${DQN[Math.floor(g.n/100)]} · 누르면 구강 종괴 위치로 기록`]}
+ if((b=t.closest('[data-act="droot"]'))&&b.dataset.n){const r=toothName(b.dataset.n);return [r[0]+" root",r[1]+" 뿌리 · 누르면 뼈 소실·분지부·뿌리 끝 입력"]}
+ if((b=t.closest('[data-act="dgum"]'))&&b.dataset.n){const r=toothName(b.dataset.n);return [r[0]+" gingiva",r[1]+" 옆 잇몸 · 누르면 종괴 입력"]}
+ return null}
+(function(){let tip=null,hide=0,lastH=null;const el=()=>{if(!tip){tip=document.createElement("div");tip.className="maptip";document.body.appendChild(tip)}return tip};
+ const clearH=()=>{if(lastH&&lastH.isConnected)lastH.setAttribute("d","");lastH=null};
+ const show=(r,e)=>{const d=el();const h=`${esc(r[0])}${r[1]?`<small>${esc(r[1])}</small>`:""}`;if(d.innerHTML!==h)d.innerHTML=h;const w=d.offsetWidth,hh=d.offsetHeight;let x=e.clientX+16,y=e.clientY+18;if(x+w>innerWidth-6)x=e.clientX-w-12;if(y+hh>innerHeight-6)y=e.clientY-hh-12;d.style.left=x+"px";d.style.top=y+"px";d.classList.add("on")};
+ const off=()=>{if(tip)tip.classList.remove("on");clearH();document.querySelectorAll(".oghl.on").forEach(x=>x.classList.remove("on"))};
+ document.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return;document.querySelectorAll(".oghl.on").forEach(x=>x.classList.remove("on"));const t=e.target,inMap=t&&t.closest&&t.closest(".sksvg,.dsvg,.lsvg,.nvrul");if(!inMap){off();return}
+  const r=mapTipAt(t,e);const h=t.closest&&t.closest("svg")&&t.closest("svg").querySelector(".skzh");if(lastH&&lastH!==h)clearH();if(h&&t.closest("[data-skr]"))lastH=h;else if(h)h.setAttribute("d","");
+  if(r)show(r,e);else if(tip)tip.classList.remove("on")},{passive:true});
+ document.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")return;const t=e.target;if(!t||!t.closest||!t.closest(".sksvg,.dsvg,.lsvg,.nvrul"))return;const r=mapTipAt(t,e);if(!r)return;show(r,e);clearTimeout(hide);hide=setTimeout(off,1400)},{passive:true});
+ addEventListener("scroll",()=>{if(tip&&tip.classList.contains("on"))off()},{passive:true,capture:true})})();
+/* ⎋ ESC: 맨 위 팝업만 닫기 (뒤의 화면·PC 차트판은 그대로) · 팝업이 없을 때만 원래 ESC 동작 */
+addEventListener("keydown",e=>{if(e.key!=="Escape"||e.isComposing)return;
+ const ms=[...document.querySelectorAll(".mask.open")].filter(x=>!(x.id==="tk"&&document.body.classList.contains("tkdock")));if(!ms.length)return;
+ const z=x=>parseInt(getComputedStyle(x).zIndex)||0;let m=ms[0];ms.forEach(x=>{if(z(x)>=z(m))m=x});
+ e.preventDefault();e.stopImmediatePropagation();
+ if(m.id==="tkpM"){tkpClose();return}
+ if(m.id==="skM"){skClose(1);return}
+ const c=m.querySelector('[data-act$="close"],[data-an="close"],[data-act="pecx"],[data-act="mlater"]');if(c)c.click();else m.classList.remove("open");
+ if(S.wp&&!document.querySelector("#wpM.open"))S.wp=null;const a=document.activeElement;if(a&&m.contains(a))a.blur()},true);
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(!b)return;const a=b.dataset.act,id=b.dataset.id,d=b.dataset;
  const A={
  room:()=>setRoom(d.r),theme:toggleTheme,
@@ -6443,8 +6561,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  dmode:()=>{S.dm=d.m;render()},dgone:()=>toast(`${d.n}은 지난 검진에서 발치한 치아예요`),
  droottog:()=>{qls("dRoot",dRootOn()?"0":"1");render()},
  dgum:()=>{const p=find("checkup",id);if(p)dOmOpen(p,{i:-1,m:{n:+d.n,s:"b",w:"",h:"",d:[]}})},
- dogum:()=>{const p=find("checkup",id),e=S.dEv;if(!p||!e)return;const g=dGumHit(b.ownerSVGElement||b.closest("svg"),e,p);dOmOpen(p,{i:-1,m:{n:g.n,s:g.s,w:"",h:"",d:[]}})},
+ dogum:()=>{const p=find("checkup",id),e=S.dEv;if(!p||!e)return;const g=dGumHit(b.ownerSVGElement||b.closest("svg"),e,p);dOmOpen(p,{i:-1,m:{n:g.n,...(g.n2?{n2:g.n2}:{}),s:g.s,w:"",h:"",d:[]}})},
  dom:()=>{const p=find("checkup",id),m=p&&dOms(p)[+d.i];if(m)dOmOpen(p,{i:+d.i,m:{...m,d:[...(m.d||[])]}})},
+ domat:()=>{const o=S.dOm;if(!o)return;o.m.w=($("#domw")||{}).value||o.m.w;o.m.h=($("#domh")||{}).value||o.m.h;if(d.v)o.m.n2=+d.v;else delete o.m.n2;const p=find("checkup",o.id);if(p)dOmOpen(p,o)},
  domside:()=>{const o=S.dOm;if(!o)return;o.m.w=($("#domw")||{}).value||o.m.w;o.m.h=($("#domh")||{}).value||o.m.h;o.m.s=d.v;const p=find("checkup",o.id);if(p)dOmOpen(p,o)},
  domq:()=>{const w=$("#domw"),h=$("#domh");if(!w||!h)return;if(!w.value)w.value=d.v;else h.value=d.v},
  domd:()=>{const o=S.dOm;if(!o)return;const a=o.m.d=o.m.d||[],i=a.indexOf(d.v);if(i>=0)a.splice(i,1);else a.push(d.v);b.classList.toggle("on")},
