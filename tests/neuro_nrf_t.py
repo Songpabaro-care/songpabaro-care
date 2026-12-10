@@ -21,7 +21,7 @@ async def main():
       nonlocal ok
       print(("✓ " if c else "✗ ")+m);ok=ok and c
     chk("10^3" not in r['neuro'] and "µL" not in r['neuro'],"Neuro 차트에 단위 안 붙음")
-    chk("- Placing (tactile): LT 0 / RT 0" in r['neuro'],"Placing (tactile) 줄 정상")
+    chk("- Placing (tactile): LT 2 / RT 2" in r['neuro'],"Placing (tactile) 줄 정상")
     chk("PLT: 250 10^3/µL" in r['lab'],"Lab PLT 단위는 그대로")
     chk("IOP: OS 15 / OD 16 mmHg" in r['eye'],"Eye IOP 단위는 그대로")
     chk(not r['badz'],"모든 탭 NRF 값이 고를 수 있는 값")
