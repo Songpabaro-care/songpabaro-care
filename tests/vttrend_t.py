@@ -11,7 +11,7 @@ async def main():
         pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
-        await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1200)
+        await pg.evaluate("ckPre=()=>{};setRoom('checkup')");await pg.wait_for_timeout(1200)
         await pg.evaluate("S.sel.checkup='c1';S.oCat='PE';render()");await pg.wait_for_timeout(400)
         bad+=[] if await pg.evaluate("!!document.querySelector('[data-act=vttrend]')") else ['no load button']
         # 오늘: 값 넣을 때마다 시각과 함께 쌓임 (앞 두 번은 몇 시간 전 기록, 세 번째는 지금)
