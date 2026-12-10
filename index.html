@@ -1227,6 +1227,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
 .prow>label{align-self:stretch;display:flex;flex-direction:column;justify-content:center;padding-right:8px;border-right:1px solid var(--line);color:var(--ink);font-size:13.5px;font-weight:800;line-height:1.25;overflow-wrap:anywhere}
 .prow>label .kol{font-size:11px;font-weight:500;color:var(--mute);margin-top:2px;letter-spacing:-.1px}
 .prow>label small{color:var(--mute);font-size:11px}
+.cphint{margin:4px 0 2px;font-size:11.5px;line-height:1.4}.cphint b{color:var(--ink);font-weight:700}
 .card[data-r="checkup"] .prow>label{color:var(--ink);font-size:13.5px}
 :root[data-theme=dark] .card[data-r="checkup"] .prow>label{color:var(--ink)}
 :root[data-theme=dark] .prow>label .kol{color:#8da09d}
@@ -2226,7 +2227,7 @@ function vgDraw(){const V=S.vg,el=$("#vgS"),p=V&&find("care",V.id);if(!el||!p)re
   <div class="chips">${[[24,"24시간"],[48,"48시간"],[72,"72시간"],[0,"입원 전체"]].map(([h,l])=>`<button type="button" class="chip${V.h===h?" sel":""}" data-act="vgh" data-v="${h}">${l}</button>`).join("")}</div>
   <div class="chips">${all.map(k=>`<button type="button" class="chip${V.k.has(k)?" sel":""}" data-act="vgk" data-v="${k}">${k==="pain"?"😣 통증":VK[k].s} ${S2[k].length}회</button>`).join("")}</div>
   ${c?`<img class="vgimg" src="${c.toDataURL("image/png")}" alt="바이탈 그래프">`:'<div class="meta">항목을 하나 이상 골라 주세요</div>'}${keys.includes("pain")?`<div class="pnsum">😣 ${esc(pnSum(p,t0,t1))}</div>`:""}
-  <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="vgcopy">📋 이미지 복사 (인투벳에 Ctrl+V)</button><button class="btn gh" style="flex:1" data-act="vgsave">⬇ PNG 저장</button></div>`}
+  <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="vgcopy">📋 이미지 복사 (인투벳에 Ctrl+V)</button><button class="btn gh" style="flex:1" data-act="vgsave">⬇ PNG 저장</button></div><div class="meta cphint">📎 인투벳 창을 열고 <b>파일 올리는 곳</b>에 Ctrl+V</div>`}
 function vgName(p){return `${String(p.name||"환축").replace(/[^\w가-힣 .-]/g,"")}_${String(pno(p)).replace(/\D/g,"")}_바이탈_${todayStr().replace(/-/g,"")}.png`}
 async function vgCopy(){const V=S.vg,c=V&&V.c;if(!c)return;try{const b=await new Promise(r=>c.toBlob(r,"image/png"));await navigator.clipboard.write([new ClipboardItem({"image/png":b})]);toast("📋 그래프를 복사했어요 · 인투벳 창에서 Ctrl+V");ivAfter()}catch(e){toast("이 기기에서는 이미지 복사가 안 돼요 · PNG 저장 후 올려 주세요")}}
 function vgSave(){const V=S.vg,c=V&&V.c,p=V&&find("care",V.id);if(!c||!p)return;const a=document.createElement("a");a.href=c.toDataURL("image/png");a.download=vgName(p);document.body.appendChild(a);a.click();a.remove();toast("⬇ "+a.download)}
@@ -5160,7 +5161,7 @@ function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",ms=dmOf
  ${fc?`<div class="dsel">방금 누른 치아 <b>${fc}</b> · ${DQN[Math.floor(fc/100)]} ${DTNM(fc,sp)} · 뿌리 ${rootN(sp,fc)}개${on.length?" · "+on.map(m=>m[2]).join(", "):""}</div>`:""}
  ${PR.length?`<div class="dlist"><div class="otitle">잇몸 · 뿌리 소견 ${PR.length}개 · 눌러서 고치기</div>${PR.map(([n,P])=>`<button type="button" class="dpr" data-act="droot" data-id="${id}" data-n="${n}"><i>${P.bl?DBLK[P.bl][1]:"–"}</i><span><b>${n} ${DTNM(+n,sp)}</b><small>${esc(perioKo(P))}</small></span></button>`).join("")}</div>`:""}
  ${oms.length?`<div class="dlist"><div class="otitle">구강 종괴 ${oms.length}개 · 눌러서 고치기</div>${oms.map((m,i)=>`<button type="button" class="dor" data-act="dom" data-id="${id}" data-i="${i}"><i>${i+1}</i><span><b>${m.n2?`${m.n}–${m.n2} 사이`:`${m.n} ${DTNM(m.n,sp)}`} · ${SIDE_KO(m.n,m.s)}</b><small>${m.w||m.h?`${esc(m.w||"?")} x ${esc(m.h||"?")} cm`:"크기 안 적음"}${(m.d||[]).length?" · "+esc(m.d.map(omdKo).join(", ")):""}</small></span></button>`).join("")}</div>`:""}
- ${ms.some(m=>sets[m[0]].size)||PR.length?`<div class="dpngs"><button type="button" class="btn-xs dpng" data-act="dentpng" data-id="${id}">🖼 보호자용 치아 그림 저장 (dental.png)</button><button type="button" class="btn-xs dpng" data-act="dentpngc" data-id="${id}">📋 치아 그림 복사 (차트에 Ctrl+V)</button></div>`:""}
+ ${ms.some(m=>sets[m[0]].size)||PR.length?`<div class="dpngs"><button type="button" class="btn-xs dpng" data-act="dentpng" data-id="${id}">🖼 보호자용 치아 그림 저장 (dental.png)</button><button type="button" class="btn-xs dpng" data-act="dentpngc" data-id="${id}">📋 치아 그림 복사 (차트에 Ctrl+V)</button></div><div class="meta cphint">📎 인투벳 창을 열고 <b>파일 올리는 곳</b>에 Ctrl+V</div>`:""}
  </div></div></div>`}
 /* 보호자 설명용 치아 그림 → dental.png (인투벳 차트에 올리기) */
 const DGKO={tfx:["치아 골절","깨진 치아 · 신경이 드러났는지에 따라 치료가 달라요"],omloc:["구강 종괴","혹(덩어리)이 있는 위치"],miss:["결손","빠졌거나 보이지 않는 치아"],tmob:["흔들림","잇몸과 뼈가 약해져 흔들리는 치아"],ppk:["치주낭","잇몸과 치아 사이가 깊어진 곳 (치주염)"],rdec:["유치 잔존","빠지지 않고 남아 있는 아기 이빨"],forl:["치아 흡수","치아가 안쪽부터 녹아내리는 병 (고양이에게 흔함)"],grec:["잇몸 퇴축","잇몸이 내려가 뿌리가 드러난 곳"],tdis:["변색","색이 변한 치아 · 신경 손상 가능"],twear:["마모","닳아 있는 치아"],text:["발치 권장","빼는 것을 권하는 치아"],ext:["발치함","오늘 뺀 치아 · 다음부터는 없는 치아로 보여요"]};
@@ -5383,7 +5384,7 @@ function neuroChart(p){const id=p.id,sg=nvSuggest(p);
   <div class="meta">그림은 위에서 본 모습이라 왼쪽이 아이의 왼쪽(L)이에요 · 병변 위치 추정은 참고용</div></div>
  <div class="nvview"><div class="skvt">위에서 본 모습</div><div class="skvs">왼쪽이 L · 등뼈 = 척추</div><svg class="sksvg nvsvg" viewBox="0 0 200 410" data-id="${id}" role="group" aria-label="신경 그림">${nvG(p)}</svg></div>
  ${sg?`<div class="nvsug"><div><b>🧭 추정: <span style="white-space:nowrap">${sg.loc.replace("-","–")}${esc(sg.side)}</span></b><small>${esc(sg.why)} · 참고용</small></div>${soapList((p.pe||{}).nvloc).includes(sg.loc)?`<span class="meta">✓ 표시됨</span>`:`<button type="button" class="btn-xs" data-nv="sug" data-id="${id}" data-s="${sg.loc}">🎯 Neurolocalization에 표시</button>`}</div>`:""}
- ${nvHowBox()}<div class="nvbts"><button type="button" class="btn-xs dpng" data-nv="png" data-c="1" data-id="${id}">📋 신경 그림 복사 (차트에 Ctrl+V)</button><button type="button" class="btn-xs dpng" data-nv="png" data-id="${id}">🖼 신경 그림 저장 (neuro.png)</button></div></div>`}
+ ${nvHowBox()}<div class="nvbts"><button type="button" class="btn-xs dpng" data-nv="png" data-c="1" data-id="${id}">📋 신경 그림 복사 (차트에 Ctrl+V)</button><button type="button" class="btn-xs dpng" data-nv="png" data-id="${id}">🖼 신경 그림 저장 (neuro.png)</button></div><div class="meta cphint">📎 인투벳 창을 열고 <b>파일 올리는 곳</b>에 Ctrl+V</div></div>`}
 function nvPng(p,copy){const pe=p.pe||{},sp=skSp(p),W=1000,d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`,sg=nvSuggest(p);
  const PR=["없음","감소","정상"],one=(r,x)=>(r.d&&r.d[x])||(/^nvpr/.test(r.k)&&PR[+x]?x+" "+PR[+x]:koO(x)||nvKoTok(x)||x),kv=(r,v)=>!v?"—":koO(v)||String(v).split(", ").map(x=>one(r,x)).join(", ");
  const row=(r,c)=>{const sd=r.s||c.s||["LT","RT"],v=r.lr?[pe[r.k+"_a"],pe[r.k+"_b"]]:[pe[r.k]];if(!v.some(Boolean))return null;
@@ -5611,7 +5612,7 @@ async function ckRepDraw(){const C=S.ckr,el=$("#ckrS"),p=C&&find("checkup",C.id)
   <div class="meta" id="ckrSt">${esc(C.st||"")}</div>
   <img class="vgimg" id="ckrImg" alt="검진 안내문" style="max-height:58vh;object-fit:contain;object-position:top">
   ${ckEdHtml(p)}
-  <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="ckrcopy">📋 이미지 복사</button><button class="btn gh" style="flex:1" data-act="ckrsave">⬇ PNG 저장</button>${ckKey(p)&&!S.ckHist[ckKey(p)]?`<button class="btn gh" data-act="ckrhist">🗄 지난 검진</button>`:""}<button class="btn gh" data-act="rkset" data-id="${p.id}">📅 재검</button></div>
+  <div class="row" style="gap:6px"><button class="btn" style="flex:1" data-act="ckrcopy">📋 이미지 복사</button><button class="btn gh" style="flex:1" data-act="ckrsave">⬇ PNG 저장</button>${ckKey(p)&&!S.ckHist[ckKey(p)]?`<button class="btn gh" data-act="ckrhist">🗄 지난 검진</button>`:""}<button class="btn gh" data-act="rkset" data-id="${p.id}">📅 재검</button></div><div class="meta cphint">📎 인투벳 창을 열고 <b>파일 올리는 곳</b>에 Ctrl+V</div>
   <div class="meta">저장한 PNG 안에 오늘 검진 수치가 함께 들어가요 · 복사·저장하면 서버 PC 보관소에도 오늘 기록이 보관돼요${ckKey(p)?"":" (동물번호가 없어 보관은 안 돼요)"}</div>`;
  if(!el._ckb){ckEdBind(el);el._ckb=1}await ckRepImg()}
 async function ckRepBlob(p){const C=S.ckr;if(!C||!C.c)return null;const b=await new Promise(r=>C.c.toBlob(r,"image/png"));return pngPut(b,"sb-checkup",ckSnap(p))}
@@ -5965,7 +5966,7 @@ function etrPts(p,k){const h=S.ckHist[ckKey(p)]||{},L=Object.entries(h).filter((
 function etrBox(p){const E=S.etr&&S.etr.id===p.id?S.etr:null;
  return `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="meta">📈 추이</span>${ETR.map(([k,l])=>`<button type="button" class="btn-xs${E&&E.k===k?" on":""}" data-act="etr" data-id="${p.id}" data-k="${k}">${esc(l)}</button>`).join("")}</div>
   ${E?`<div style="display:grid;gap:6px;margin-top:6px"><div class="meta" id="etrst">${esc(E.st||"")}</div><canvas id="etrc" style="width:100%;max-width:760px;border:1px solid var(--line);border-radius:10px;background:#fff"></canvas>
-  <div class="row" style="gap:6px"><button type="button" class="btn sky" data-act="etrcopy">📋 그래프 복사 (인투벳 Ctrl+V)</button><button type="button" class="btn gh" data-act="etrsave">⬇ 사진 저장</button><button type="button" class="btn-xs" data-act="etrx">닫기</button></div></div>`:""}`}
+  <div class="row" style="gap:6px"><button type="button" class="btn sky" data-act="etrcopy">📋 그래프 복사 (인투벳 Ctrl+V)</button><button type="button" class="btn gh" data-act="etrsave">⬇ 사진 저장</button><button type="button" class="btn-xs" data-act="etrx">닫기</button></div><div class="meta cphint">📎 인투벳 창을 열고 <b>파일 올리는 곳</b>에 Ctrl+V</div></div>`:""}`}
 function etrDraw(){const E=S.etr,p=E&&find("checkup",E.id),cv=$("#etrc");if(!p||!cv)return;const [k,lab,u,ref,refL]=ETR.find(x=>x[0]===E.k),P=etrPts(p,k),Z=2,W=760,H=380;
  cv.width=W*Z;cv.height=H*Z;const g=cv.getContext("2d");g.scale(Z,Z);g.fillStyle="#fff";g.fillRect(0,0,W,H);const F="Pretendard,'Apple SD Gothic Neo','Malgun Gothic',sans-serif",ink="#14201f",sub="#667085",grid="#e7ecef",col="#0c7fb0";
  g.fillStyle=ink;g.font=`800 18px ${F}`;g.fillText(`❤️ ${p.name} · ${lab}${u?` (${u})`:""} 추이`,20,32);g.font=`500 12px ${F}`;g.fillStyle=sub;g.fillText(`${pno(p)} · ${p.species==="cat"?"고양이":"강아지"} · 심장 초음파 · ${P.length}회`,20,52);
