@@ -5045,8 +5045,12 @@ const DDEFS=`<defs><linearGradient id="enL" x1="0" y1="0" x2="0" y2="1"><stop of
 /* 그림 파일(보호자용)에 같이 넣는 모양 */
 const DSTYLE=`.lt path{stroke-linejoin:round}.lt text,.tl{font-size:6.6px;font-weight:700;fill:#7d8b8a;text-anchor:middle;font-family:sans-serif}.rdg{fill:none;stroke:#fff;stroke-width:.8;opacity:.9}.cej{fill:none;stroke:#d9c9a6;stroke-width:.6}.gb,.gg{fill:#f4bcc4}.rt{fill:#efe6d244;stroke:#9eaaa9;stroke-width:.7;stroke-dasharray:2 1.6}.rt3{fill:none;stroke:#b9c3c2;stroke-width:.6;stroke-dasharray:1.2 1.6}.rts.on .rt{stroke:var(--rc);fill:none}.rts.ex .rt{stroke:#475467;stroke-width:.9;fill:#47546714}.lt.mi path{stroke-dasharray:2.5 2}.xm{stroke:#475467;stroke-width:1.4;stroke-linecap:round;fill:none}.qm{font-size:7px;font-weight:800;fill:#98a2b3;text-anchor:middle}.gone path{fill:none!important;stroke:#c9d1d0!important;stroke-width:.7!important;stroke-dasharray:1 2}.tl.gone{fill:#c3cbca;text-decoration:line-through}.pbl{fill:#b4532a2e}.pbll{stroke:#b4532a;stroke-width:1;fill:none}.pgr{fill:#f5f8f7}.ppd{stroke:#0e7490;stroke-width:1.6;stroke-linecap:round}.ppa{fill:#dc262622;stroke:#dc2626;stroke-width:.9;stroke-dasharray:1.6 1.2}.omk circle{fill:#f59f00;stroke:#9a5b00;stroke-width:1}.omk.in circle{fill:#fff4d6;stroke:#f59f00;stroke-dasharray:2 1.5;stroke-width:1.4}.omk text{font-size:7px;font-weight:800;fill:#fff;text-anchor:middle;font-family:sans-serif}.omk.in text{fill:#9a5b00}.dml{stroke:#c9d2d1;stroke-dasharray:3 3}.dlb{font-size:8px;fill:#8a9695;font-weight:700;font-family:sans-serif}.fring{fill:none;stroke:#101828;stroke-width:1.2;stroke-dasharray:3 2.5}.hit,.rhit,.ghit{fill:none}`;
 const omR=m=>{const s=Math.max(+m.w||0,+m.h||0);return Math.max(4,Math.min(11,3.5+s*3.2))};
-const dOms=p=>Object.values((p.pe||{}).oms||{}).filter(m=>m&&m.n);
-const dPerio=p=>(p.pe||{}).perio||{};
+/* 그림 종괴·치주 자료는 글 칸(omloc·dperio)에 남은 치아만 보여요 → 칸을 비우거나 지우면 그림 표시도 같이 사라짐 */
+const dTn=v=>new Set(String(v||"").match(/\b\d{3}\b/g)||[]);
+const dOmsR=p=>Object.values((p.pe||{}).oms||{}).filter(m=>m&&m.n);
+const dOms=p=>{const pe=p.pe||{},k=dTn(pe.omloc),ds=String(pe.omdesc||""),sz=!!String(pe.omass||"").trim();return dOmsR(p).filter(m=>k.has(String(m.n))).map(m=>({...m,d:(m.d||[]).filter(x=>ds.includes(x)),...(sz?{}:{w:"",h:""})}))};
+const dPerioR=p=>(p.pe||{}).perio||{};
+const dPerio=p=>{const k=dTn((p.pe||{}).dperio),R=dPerioR(p);return Object.fromEntries(Object.entries(R).filter(([n])=>k.has(String(n))))};
 const perioEmpty=P=>!P||!(P.bl||P.fu||P.pa||P.gr||P.pd);
 /* 지난 검진에서 발치한 치아 (서버 PC 보관소의 지난 검진 요약 ext) → 이번 검진에서는 없는 치아 */
 function dGone(p){const h=S.ckHist&&ckKey(p)&&S.ckHist[ckKey(p)],g=new Set(),td=todayStr();if(h)Object.entries(h).forEach(([d,x])=>{if(d<td&&x&&x.ext)tList(x.ext).forEach(n=>g.add(+n))});return g}
@@ -5087,10 +5091,10 @@ function occMarks(p,png){const sp=p.species==="cat"?"cat":"dog",pos=occPos(sp),i
 /* 종괴 · 치주 소견 → 기존 칸(차트 문구)에 같이 채움 */
 const SIDE_KO=(n,s)=>{const up=Math.floor(n/100)<=2,i=n%100;return s==="l"?(up?"안쪽(입천장 쪽)":"안쪽(혀 쪽)"):(i<=4?"바깥쪽(입술 쪽)":"바깥쪽(볼 쪽)")};
 const SIDE_EN=(n,s)=>{const up=Math.floor(n/100)<=2,i=n%100;return s==="l"?(up?"palatal":"lingual"):(i<=4?"labial":"buccal")};
-function dSyncOm(p){const pe=p.pe=p.pe||{},a=dOms(p);pe.omloc=a.map(m=>m.n2?`${m.n}-${m.n2} interdental ${SIDE_EN(m.n,m.s)}`:`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", ");pe.omass=a.map(m=>m.w||m.h?`#${a.indexOf(m)+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", ");pe.omdesc=[...new Set(a.flatMap(m=>m.d||[]))].join(", ")}
+function dSyncOm(p){const pe=p.pe=p.pe||{},a=dOmsR(p);pe.omloc=a.map(m=>m.n2?`${m.n}-${m.n2} interdental ${SIDE_EN(m.n,m.s)}`:`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", ");pe.omass=a.map(m=>m.w||m.h?`#${a.indexOf(m)+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", ");pe.omdesc=[...new Set(a.flatMap(m=>m.d||[]))].join(", ")}
 const perioEn=(n,P)=>`${n} `+[P.bl?`${DBLK[P.bl][1]}, ${P.blt==="v"?"vertical":"horizontal"} bone loss ${DBLK[P.bl][0]}`:"",P.fu?`furcation F${P.fu}`:"",P.pa?"periapical lucency":"",P.gr?`gingival recession ${P.gr} mm`:"",P.pd?`probing depth ${P.pd} mm`:""].filter(Boolean).join(", ");
 const perioKo=P=>[P.bl?`뼈 소실 ${DBLK[P.bl][0]} ${P.blt==="v"?"수직":"수평"}`:"",P.fu?`분지부 노출 F${P.fu}`:"",P.pa?"뿌리 끝 병변":"",P.gr?`잇몸 퇴축 ${P.gr}mm`:"",P.pd?`치주낭 ${P.pd}mm`:""].filter(Boolean).join(" · ");
-function dSyncPerio(p){const pe=p.pe=p.pe||{},E=Object.entries(dPerio(p)).filter(([,P])=>!perioEmpty(P)).sort((a,b)=>a[0]-b[0]);pe.dperio=E.map(([n,P])=>perioEn(n,P)).join("; ")}
+function dSyncPerio(p){const pe=p.pe=p.pe||{},E=Object.entries(dPerioR(p)).filter(([,P])=>!perioEmpty(P)).sort((a,b)=>a[0]-b[0]);pe.dperio=E.map(([n,P])=>perioEn(n,P)).join("; ")}
 const dAdd=(pe,k,n,on)=>{const a=tList(pe[k]).filter(x=>x!==String(n));if(on)a.push(String(n));a.sort((x,y)=>x-y);pe[k]=a.join(", ")};
 const OMD_KO={"gingival-based":"잇몸에서 자람","pedunculated":"목 있는 혹","broad-based":"바닥이 넓게 붙음","pigmented":"검게 착색","non-pigmented":"착색 없음","ulcerated":"표면 궤양","bleeding":"출혈","firm":"단단함","soft / friable":"무르고 잘 부서짐","tooth displacement / bone involvement suspected":"치아 밀림 · 뼈 침범 의심"};
 const OMD=()=>{const r=(OSC.find(c=>c.t==="Dent")||{r:[]}).r.find(x=>x.k==="omdesc");return r?r.o:Object.keys(OMD_KO)};
@@ -6850,7 +6854,7 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.id==="ocrFile"||t.id==="ocrFile2")photoOcr(t);
  else if(t.id==="fRoom"){catW();$("#ocrBox").style.display=t.value==="care"?"grid":"none"}});
 
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value?ckLink(t.value):null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p)});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value?ckLink(t.value):null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p);if(/^(omloc|omass|omdesc|dperio)$/.test(t.dataset.pe))renderKeep(`[data-pe="${t.dataset.pe}"][data-id="${p.id}"]`)});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.dx)return;const p=find("care",t.dataset.dx);if(!p)return;p.dx=t.value.trim();save("care");const m=$("#dxm-"+p.id);if(m)m.textContent=p.dx?"병명 "+p.dx:"";toast("병명을 저장했어요")});
 const pn=$("#ocrPanel");
 pn.addEventListener("input",e=>{const t=e.target,i=+t.dataset.ci,f=t.dataset.cf;if(isNaN(i)||!f||f==="on")return;S.cands[i][f]=t.value});
