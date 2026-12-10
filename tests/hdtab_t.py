@@ -1,11 +1,12 @@
 # 폰 머리·탭 한 줄 + 처치 태블릿 이름 줄 (가짜 Firebase)
 #  · 폰(760px 이하): 로고 줄을 낮추고 탭을 아이콘 옆 글자 한 줄로, 카드를 보는 동안은 탭 줄을 숨김(시안 B) → 카드가 더 많이 보임 · 아이패드·PC 탭은 그대로
+#  · 환축 케어 맨 위 숫자 칸: 강아지·고양이 대신 ⚠ 지남(누르면 그 환축만) · 📷 사진 찍어 등록 버튼 뺌(🔄 인투링크로 맞추기는 그대로)
 #  · 처치 태블릿: 노란 체중 띠 대신 이름 줄의 체중 알약(체중 없으면 빨강), 처치하기/처치표 만들기도 이름 줄로,
 #    라운딩·약물 칸과 밥 버튼은 한 줄 → 첫 처치 세트가 위에서 바로 보임 · 폰 처치 창은 그대로
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/hdtab_t.py [--shots]
 import json,re,asyncio,time,sys,os
 exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'polish_t.py'),encoding='utf-8').read().split('async def main(')[0])
-DB['rooms']['songpa-baro-care']['care_patients']['h3']={"id":"h3","name":"까불이","species":"cat","category":"입원","logs":[],"tasks":[T(9,"경구약 PO (SID)",30,24)]}
+DB['rooms']['songpa-baro-care']['care_patients']['h3']={"id":"h3","name":"까불이","species":"cat","category":"입원","logs":[],"tasks":[T(9,"경구약 PO (SID)",30,24),T(10,"세파졸린 IV",-90,12)]}
 async def tabOpen(pg,pid):
     await pg.evaluate("scrOpen('tab')");await pg.wait_for_timeout(600)
     await pg.evaluate(f"document.querySelector('[data-act=tabsel][data-id={pid}]').click()");await pg.wait_for_timeout(700)
@@ -21,6 +22,15 @@ async def main():
         check('폰: 머리 높이 110px 이하 (전 190px)', t['hd']<=110, t['hd'])
         check('폰: 탭 4개가 한 줄 · 손가락 높이 36px 이상', len(t['tops'])==1 and min(t['hs'])>=36 and max(t['hs'])<=44, t)
         check('폰 390px: 탭 글자 안 잘림 · 옆으로 안 넘침', not t['cut'] and not t['over'], t['cut'])
+        # 맨 위 숫자 칸: 강아지·고양이 대신 ⚠ 지남 · 📷 사진 찍어 등록 버튼 뺌 (🔄 인투링크로 맞추기는 그대로)
+        r=await pg.evaluate("(()=>{const S2=[...document.querySelectorAll('#dash .stat')];const L=S2.find(b=>b.dataset.k==='LATE');return [S2.map(b=>b.querySelector('small').innerText),L?[L.querySelector('b').innerText,L.classList.contains('late')]:null,[...document.querySelectorAll('#dash .pill')].map(b=>b.innerText.trim())]})()")
+        check('숫자 칸: 전체·입원·호텔·외래·⚠ 지남 (강아지·고양이 뺌) · 지남 1마리는 빨강', r[0]==['전체','입원','호텔','외래','⚠ 지남'] and r[1]==['1',True], r[:2])
+        check('📷 사진 찍어 등록 버튼 뺌 · 🔄 인투링크로 맞추기는 그대로', not any('사진' in x for x in r[2]) and any('인투링크로 맞추기' in x for x in r[2]), r[2])
+        await pg.click('#dash .stat[data-k=LATE]');await pg.wait_for_timeout(400)
+        r=await pg.evaluate("[[...document.querySelectorAll('#list .tile')].map(t=>t.dataset.id),document.querySelector('#dash .stat[data-k=LATE]').classList.contains('on')]")
+        check('⚠ 지남을 누르면 늦은 처치가 있는 환축만 (까불이)', r[0]==['h3'] and r[1], r)
+        await pg.click('#dash .stat[data-k=LATE]');await pg.wait_for_timeout(400)
+        check('한 번 더 누르면 전체로', await pg.evaluate("document.querySelectorAll('#list .tile').length")==3)
         await pg.evaluate("document.querySelector('.tile[data-id=h1]').click()");await pg.wait_for_timeout(500)
         r=await pg.evaluate("(()=>{const b=document.querySelector('.backbar').getBoundingClientRect(),f=document.querySelector('.row.stk');return [getComputedStyle(document.getElementById('tabs')).display,Math.round((f?f.getBoundingClientRect().top:innerHeight)-b.bottom)]})()")
         check('폰: 카드를 보는 동안은 탭 줄 숨김 (시안 B)', r[0]=='none', r)
