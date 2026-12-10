@@ -35,7 +35,7 @@ async def main():
             await pg.click('#skS [data-sk="kent"]')
             await pg.keyboard.type('1');await pg.click('#skS [data-sk="set"][data-v="caudal"]');await pg.click('#skS [data-sk="set"][data-v="soft"]');await pg.click('#skS [data-sk="set"][data-v="mobile"]')
             if SHOT: await pg.locator('#skS').screenshot(path='/tmp/sk_sheet.png')
-            await pg.click('#skS [data-sk="set"][data-v="r/o lipoma"]')
+            await pg.click('#skS [data-sk="set"][data-v="suspected lipoma"]')
             # 위치 직접 쓰기 열고 쓴 다음 칩 눌러도 글이 남는지
             await pg.click('#skS details.skdt summary');await pg.fill('#skLoc','LT lateral thorax');await pg.click('#skS [data-sk="set"][data-v="FNA done"]')
             v=await pg.input_value('#skLoc');print('loc kept',v)
@@ -56,7 +56,7 @@ async def main():
             # 림프절: 등쪽 왼쪽 견갑전 한 번
             await pg.locator('.sksvg[data-v="d"] [data-q="lnps_a"]').first.click();await pg.wait_for_timeout(300)
             pe=await pg.evaluate("find('checkup','c1').pe");print({k:pe.get(k) for k in ['smass','lesion','skin','alop','lnps_a']})
-            if pe.get('smass')!='#1 LT lateral thorax, caudal, 1.5 x 1 cm, soft, mobile, r/o lipoma, FNA done': bad.append('smass')
+            if pe.get('smass')!='#1 LT lateral thorax, caudal, 1.5 x 1 cm, soft, mobile, suspected lipoma, FNA done': bad.append('smass')
             if not (pe.get('lesion','').startswith('face, 직접 씀; #2 ventral abdomen: erythema, papule; #3 alopecia RT gluteal') and 'bilateral symmetric' in pe['lesion']): bad.append('lesion')
             if pe.get('skin')!='erythema, papule' or pe.get('alop')!='symmetric' or pe.get('lnps_a')!='enlarged': bad.append('fields')
             pv=await pg.evaluate("oText(find('checkup','c1'))");print(pv)
