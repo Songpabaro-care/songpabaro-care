@@ -1,10 +1,10 @@
-# 검진 바이탈 추세: 지난 검진 보관 요약의 심박·호흡수·혈압 + 오늘 값 → 앱 그래프·vitals.png 저장·📋 복사, 지난 기록 없으면 안내
+# 검진 바이탈 추세: 날짜 칸 안에 시각별 점(1개면 1점) · 입원 중 바이탈 합침(속 빈 점) · 값 넣을 때 시각과 함께 쌓임(2분 안 재입력은 고침) · vitals.png 저장·복사 · 기록 없으면 안내
 import asyncio,re,sys,base64
 src=open('tests/ckrep_t.py',encoding='utf-8').read().split('async def main(')[0];exec(src)
 async def main():
     bad=[]
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"폰","ok":True}},
-      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"12345","species":"dog","sex":"M","pe":{"hr":"128","rr":"32","bp":"150"}}}}}})
+      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"12345","species":"dog","sex":"M","pe":{}}}}}})
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
         ctx=await b.new_context(viewport={'width':1280,'height':1100},device_scale_factor=2,permissions=['clipboard-read','clipboard-write'])
@@ -13,11 +13,23 @@ async def main():
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1200)
         await pg.evaluate("S.sel.checkup='c1';S.oCat='PE';render()");await pg.wait_for_timeout(400)
-        sm=await pg.evaluate("ckSum(find('checkup','c1'))");print('sum',sm)
-        bad+=[] if (sm.get('hr'),sm.get('rr'),sm.get('bp'))==(128,32,150) else ['sum']
         bad+=[] if await pg.evaluate("!!document.querySelector('[data-act=vttrend]')") else ['no load button']
-        await pg.evaluate("""S.ckHist['12345']={'2026-03-02':{hr:160,rr:48,bp:170},'2026-06-11':{hr:148,rr:40,bp:165},'2026-09-28':{hr:140,wt:5},'2026-10-30':{hr:132,rr:34,bp:155}};render()""");await pg.wait_for_timeout(400)
-        bad+=[] if await pg.evaluate("document.querySelectorAll('.cctr svg polyline').length")==3 else ['3 panels']
+        # 오늘: 값 넣을 때마다 시각과 함께 쌓임 (앞 두 번은 몇 시간 전 기록, 세 번째는 지금)
+        await pg.evaluate("document.querySelector('[data-act=pewh][data-k=hr]').click()");await pg.wait_for_timeout(400)
+        r=await pg.evaluate("""(()=>{const p=find('checkup','c1'),n=Date.now();p.pe={};p.vth={d:todayStr(),a:[{t:n-4*36e5,k:'hr',v:140},{t:n-1*36e5,k:'hr',v:132}]};
+          const go=v=>{S.wp={pe:1,num:1,id:'c1',q:'hr',k:'hr',rk:'pe_hr',v};peApply(String(v))};go(128);const a=p.vth.a.length;go(129);return [a,p.vth.a.length,p.vth.a[p.vth.a.length-1].v,JSON.stringify(ckSum(p).vt.hr.length)]})()""")
+        print('log',r);bad+=[] if r==[3,3,129,'3'] else ['log']
+        # 지난 검진(시각별 · 1개짜리 날) + 입원 중 바이탈
+        await pg.evaluate("""(()=>{const T=s=>new Date(s).getTime();
+          S.ckHist['12345']={'2026-03-02':{hr:155,vt:{hr:[{t:T('2026-03-02T09:10:00'),v:160},{t:T('2026-03-02T15:30:00'),v:150}]}},'2026-06-11':{hr:148},'2026-09-28':{hr:140,wt:5}};
+          const d=new Date(Date.now()-864e5);const y=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+          S.p.care=[{id:'k1',name:'초코',chartNo:'12345',tasks:[{h:[{t:T(y+'T08:00:00'),v:{hr:'150',rr:'40'}},{t:T(y+'T20:00:00'),v:{hr:'138',rr:'36'}}]}]}];render()})()""");await pg.wait_for_timeout(500)
+        n=await pg.evaluate("document.querySelectorAll('.cctr svg polyline').length");print('panels',n)
+        # 심박: 03-02 2점 + 06-11 1 + 09-28 1 + 입원 2(속 빈) + 오늘 3 = 9
+        c=await pg.evaluate("(()=>{const pl=document.querySelector('.cctr svg polyline');const cs=[...document.querySelectorAll('.cctr svg circle')].slice(0,9);return [pl.getAttribute('points').trim().split(' ').length,cs.length,cs.filter(x=>x.getAttribute('fill')==='#fff').length]})()""")
+        print('hr pts/circles/hollow',c);bad+=[] if c==[9,9,2] else ['hr points']
+        tm=await pg.evaluate("[...document.querySelectorAll('.cctr svg text')].map(t=>t.textContent).filter(t=>/^\\d\\d:\\d\\d$/.test(t))");print('times',tm)
+        bad+=[] if '09:10' in tm and '15:30' in tm else ['time labels']
         el=await pg.query_selector('.cctr');await el.scroll_into_view_if_needed();await pg.wait_for_timeout(200)
         await el.screenshot(path='/tmp/vt_app.png')
         await pg.evaluate("navigator.clipboard.writeText('x')");await pg.click('[data-act="vtpngc"]');await pg.wait_for_timeout(1500)
@@ -26,7 +38,7 @@ async def main():
         bad+=[] if len(d)>20000 else ['clip']
         async with pg.expect_download() as dl: await pg.click('[data-act="vtpng"]')
         fn=(await dl.value).suggested_filename;print('download',fn);bad+=[] if fn=='vitals.png' else ['download']
-        await pg.evaluate("S.ckHist['12345']={};render()")
+        await pg.evaluate("S.ckHist['12345']={};S.p.care=[];find('checkup','c1').pe={};find('checkup','c1').vth=null;render()")
         em=await pg.evaluate("[...document.querySelectorAll('.meta')].map(x=>x.innerText).find(t=>t.includes('📈'))") or ''
         bad+=[] if '아직 없어요' in em else ['empty']
         print('errs',errs);print('ALL OK' if not bad and not errs else 'FAIL '+str(bad))
