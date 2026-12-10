@@ -1149,6 +1149,10 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 @media (max-width:760px){body:has(#list>.backbar) #tabs{display:none}}
 /* 마취 시작: 카드 체중을 미리 넣고 언제 잰 체중인지 보여 줌 (오늘 잰 게 아니면 주황) */
 .anbwh{margin-top:6px;font-size:12.5px;font-weight:700;color:var(--mute)}.anbwh.old{color:#b54708}:root[data-theme=dark] .anbwh.old{color:#f5b45b}
+/* 환축 케어 맨 위 숫자 칸: 강아지·고양이 대신 ⚠ 지남 (늦은 처치가 있으면 빨강) */
+.stats{grid-template-columns:repeat(5,1fr)}.stat.late{border-color:#f04438;background:#fde3e2}.stat.late b,.stat.late small{color:#b42318}.stat.late small{font-weight:700}
+.stat.late.on{background:#b42318;border-color:#b42318}.stat.late.on b,.stat.late.on small{color:#fff}
+:root[data-theme=dark] .stat.late{background:#4a1c1a;border-color:#d9534f}:root[data-theme=dark] .stat.late b,:root[data-theme=dark] .stat.late small{color:#ffb4ab}:root[data-theme=dark] .stat.late.on{background:#b42318}:root[data-theme=dark] .stat.late.on b,:root[data-theme=dark] .stat.late.on small{color:#fff}
 /* 처치 태블릿: 체중·처치하기/처치표 만들기를 이름 줄로, 라운딩·약물 칸과 밥 버튼을 한 줄로 (첫 처치 세트가 위에서 바로 보이게) */
 body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
 .bwpill{display:inline-flex;align-items:center;gap:6px;flex:none;background:#fff4d6;border:1.5px solid #f5b83d;border-radius:99px;padding:2px 3px 2px 11px;font-weight:800;font-size:14px;color:#7a4a00;white-space:nowrap}
@@ -1189,7 +1193,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 09:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 09:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4198,7 +4202,7 @@ function render(){try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peBase)}c
   {const hd=document.querySelector("header"),de=document.documentElement;de.style.setProperty("--hdrH",(hd?hd.offsetHeight-(document.body.classList.contains("hdmin")?parseFloat(de.style.getPropertyValue("--hdTop"))||0:0):64)+"px")}L.innerHTML=`<div class="backbar"><button class="backb" data-act="back">← 목록으로</button><b>${esc(cur.name)}</b></div>`+card(cur);if(S.room==="lab_fluid")labFill(cur);return}
  sb.style.display="";L.className="tiles";renderDash();
  let list=all;
- if(S.room==="care"&&S.filter!=="ALL")list=list.filter(p=>{const c=cat(p),sp=p.species==="cat"?"cat":"dog";return S.filter==="CHK"?ocStale(p):S.filter===c||S.filter===sp});
+ if(S.room==="care"&&S.filter!=="ALL")list=list.filter(p=>{const c=cat(p),sp=p.species==="cat"?"cat":"dog";return S.filter==="CHK"?ocStale(p):S.filter==="LATE"?hasLate(p):S.filter===c||S.filter===sp});
  if(S.room==="care"){const rk={"외래":0,"입원":1,"호텔":2},rt=p=>+((String(p.id).match(/(\d{13})/)||[])[1]||0)||Date.parse(p.adm||"")||0;list=[...list].sort((a,b)=>(rk[cat(a)]??1)-(rk[cat(b)]??1)||rt(b)-rt(a))}
  L.innerHTML=list.length?list.map(tile).join(""):isEdu()&&S.room==="checkup"?`<div class="card empty" style="padding:30px 16px;grid-column:1/-1"><div style="font-size:30px">🎓</div><b>연습 증례가 아직 없어요</b><div class="meta" style="margin:4px 0 10px">가상 증례 5개를 넣고 바로 연습할 수 있어요</div><button class="btn" data-act="eduseed">📚 가상 증례 5개 넣기</button></div>`:`<div class="card empty" style="padding:36px 16px;grid-column:1/-1"><div style="font-size:30px">🐾</div><b>해당하는 환축이 없습니다</b><div class="meta">오른쪽 아래 '환축 등록'으로 추가하세요.</div></div>`;
  renderDis();applyQ();
@@ -4320,12 +4324,14 @@ const GUIDE={care:["목록에서 환축을 누르면 카드가 열려요","바�
  checkup:["＋ 환축 등록 → 🔁 외래·입원 환축 불러오기로 시작","S 보호자 말 → O 부위마다 '✓ 정상 확인' · 이상한 곳만 고르기 · 안 본 곳은 '— 안 봄' → ⚠ 이상만으로 확인","A 💡 제안 확인 → P 고르기 → 아래 📋 IntoVet SOAP 전체 복사"],
  tk:["📋 처치표 만들기: 약·처치를 눌러 🧺 담고 '처치표에 넣기'","✅ 처치하기: 시간 칸을 누르면 완료 · 늦으면 빨간색","바이탈 칸은 숫자를 휠로 · 이상값은 빨갛게 표시돼요"]};
 function guideHtml(k){if(qls("guide_"+k)==="1"||!GUIDE[k])return"";return `<div class="guide"><b>💡 처음 쓰시나요?</b><ol>${GUIDE[k].map(x=>`<li>${esc(x)}</li>`).join("")}</ol><button type="button" data-act="guideok" data-k="${k}">알겠어요 · 다시 안 보기</button></div>`}
+/* ⚠ 지남: 빨갛게 늦은 처치가 있는 환축 (타일의 "⚠ 처치 N건 지남"과 같은 기준) */
+function hasLate(p){return tasksOf(p).some(t=>tStat(t).c==="late")}
 function renderDash(){
  const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml()+(isEdu()?"":`<div class="sub" style="margin-top:8px"><button class="pill" data-act="ckmode" data-v="1">⚡ 고른 항목 차트 (일반 환자도)</button></div>`);return}if(S.room!=="care"){el.innerHTML="";return}
  const a=S.p.care||[],n=f=>a.filter(f).length;
- const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["dog","🐶 강아지",n(p=>p.species!=="cat")],["cat","🐱 고양이",n(p=>p.species==="cat")]];
- el.innerHTML=guideHtml("care")+`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
- `<div class="sub" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="pill" data-act="photo">📷 사진 찍어 등록</button><button class="pill" data-act="ilreq">🔄 인투링크로 맞추기${ilWait()?` · ${ilWait()}분 뒤`:""}</button>${ocN()?`<button class="pill" style="border-color:#f0c36d;background:${S.filter==="CHK"?"#f0c36d":"#fff8e6"};color:#8a5200" data-act="filter" data-k="CHK">❓ 확인 필요 ${ocN()}</button>`:""}</div>`;
+ const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["LATE","⚠ 지남",n(hasLate)]];
+ el.innerHTML=guideHtml("care")+`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}${k==="LATE"&&v?" late":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
+ `<div class="sub" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="pill" data-act="ilreq">🔄 인투링크로 맞추기${ilWait()?` · ${ilWait()}분 뒤`:""}</button>${ocN()?`<button class="pill" style="border-color:#f0c36d;background:${S.filter==="CHK"?"#f0c36d":"#fff8e6"};color:#8a5200" data-act="filter" data-k="CHK">❓ 확인 필요 ${ocN()}</button>`:""}</div>`;
 }
 
 function qOrdBtn(p){const n=Object.values(Q.ords).filter(o=>o&&o.pid===p.id&&qActive(o)).length;return `<button class="hb${n?" on":""}" style="${n?"border-color:#c7cdf6;background:#eef0fd;color:#4655c9":""}" data-act="qord" data-id="${p.id}">🧪 오더${n?`<i>${n}</i>`:""}</button>`}
