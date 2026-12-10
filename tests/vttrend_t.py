@@ -1,4 +1,4 @@
-# 검진 바이탈 추세: 날짜 칸 안에 시각별 점(1개면 1점) · 입원 중 바이탈 합침(속 빈 점) · 값 넣을 때 시각과 함께 쌓임(2분 안 재입력은 고침) · vitals.png 저장·복사 · 기록 없으면 안내
+# 검진 바이탈 추세: 검진만이면 오늘 것만(지난 검진까지 보기로 펼침) · 입원으로 이어지면(같은 동물 번호) 지난 검진+입원 전부 · 날짜 칸 안에 시각별 점(1개면 1점) · 값 넣을 때 시각과 함께 쌓임(2분 안 재입력은 고침) · vitals.png 저장·복사 · 기록 없으면 안내
 import asyncio,re,sys,base64
 src=open('tests/ckrep_t.py',encoding='utf-8').read().split('async def main(')[0];exec(src)
 async def main():
@@ -19,15 +19,20 @@ async def main():
         r=await pg.evaluate("""(()=>{const p=find('checkup','c1'),n=Date.now();p.pe={};p.vth={d:todayStr(),a:[{t:n-4*36e5,k:'hr',v:140},{t:n-1*36e5,k:'hr',v:132}]};
           const go=v=>{S.wp={pe:1,num:1,id:'c1',q:'hr',k:'hr',rk:'pe_hr',v};peApply(String(v))};go(128);const a=p.vth.a.length;go(129);return [a,p.vth.a.length,p.vth.a[p.vth.a.length-1].v,JSON.stringify(ckSum(p).vt.hr.length)]})()""")
         print('log',r);bad+=[] if r==[3,3,129,'3'] else ['log']
-        # 지난 검진(시각별 · 1개짜리 날) + 입원 중 바이탈
-        await pg.evaluate("""(()=>{const T=s=>new Date(s).getTime();
-          S.ckHist['12345']={'2026-03-02':{hr:155,vt:{hr:[{t:T('2026-03-02T09:10:00'),v:160},{t:T('2026-03-02T15:30:00'),v:150}]}},'2026-06-11':{hr:148},'2026-09-28':{hr:140,wt:5}};
-          const d=new Date(Date.now()-864e5);const y=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+        # 지난 검진(시각별 · 1개짜리 날) 기록이 있어도, 검진만이면 오늘 것만
+        await pg.evaluate("""(()=>{const T=s=>new Date(s).getTime();S.p.care=[];
+          S.ckHist['12345']={'2026-03-02':{hr:155,vt:{hr:[{t:T('2026-03-02T09:10:00'),v:160},{t:T('2026-03-02T15:30:00'),v:150}]}},'2026-06-11':{hr:148},'2026-09-28':{hr:140,wt:5}};render()})()""");await pg.wait_for_timeout(500)
+        a=await pg.evaluate("(()=>{const pl=document.querySelectorAll('.cctr svg polyline');return [pl.length,pl[0].getAttribute('points').trim().split(' ').length,(document.querySelector('.cctr .otitle')||{}).innerText||'',!!document.querySelector('.cctr [data-act=vttrend]')]})()")
+        print('today only',a);bad+=[] if a[0]==1 and a[1]==3 and '오늘' in a[2] and a[3] else ['today only']
+        # 지난 검진까지 보기 → 지난 검진 포함 (심박: 03-02 2점 + 06-11 1 + 09-28 1 + 오늘 3 = 7)
+        await pg.evaluate("document.querySelector('.cctr [data-act=vttrend]').click()");await pg.wait_for_timeout(800)
+        a=await pg.evaluate("(()=>{const pl=document.querySelector('.cctr svg polyline');return [pl.getAttribute('points').trim().split(' ').length,[...document.querySelectorAll('.cctr svg circle')].filter(x=>x.getAttribute('fill')==='#fff').length]})()")
+        print('with past',a);bad+=[] if a==[7,0] else ['with past']
+        # 입원으로 이어지면(같은 동물 번호 입원 환축이 있으면) 지난 검진+입원 전부: +입원 2(속 빈 점) = 9
+        await pg.evaluate("""(()=>{const T=s=>new Date(s).getTime(),d=new Date(Date.now()-864e5),y=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');S.vtAll=null;
           S.p.care=[{id:'k1',name:'초코',chartNo:'12345',tasks:[{h:[{t:T(y+'T08:00:00'),v:{hr:'150',rr:'40'}},{t:T(y+'T20:00:00'),v:{hr:'138',rr:'36'}}]}]}];render()})()""");await pg.wait_for_timeout(500)
-        n=await pg.evaluate("document.querySelectorAll('.cctr svg polyline').length");print('panels',n)
-        # 심박: 03-02 2점 + 06-11 1 + 09-28 1 + 입원 2(속 빈) + 오늘 3 = 9
-        c=await pg.evaluate("(()=>{const pl=document.querySelector('.cctr svg polyline');const cs=[...document.querySelectorAll('.cctr svg circle')].slice(0,9);return [pl.getAttribute('points').trim().split(' ').length,cs.length,cs.filter(x=>x.getAttribute('fill')==='#fff').length]})()""")
-        print('hr pts/circles/hollow',c);bad+=[] if c==[9,9,2] else ['hr points']
+        c=await pg.evaluate("(()=>{const pl=document.querySelector('.cctr svg polyline');const cs=[...document.querySelectorAll('.cctr svg circle')].slice(0,9);return [document.querySelectorAll('.cctr svg polyline').length,pl.getAttribute('points').trim().split(' ').length,cs.filter(x=>x.getAttribute('fill')==='#fff').length]})()""")
+        print('inpatient',c);bad+=[] if c==[2,9,2] else ['inpatient']
         tm=await pg.evaluate("[...document.querySelectorAll('.cctr svg text')].map(t=>t.textContent).filter(t=>/^\\d\\d:\\d\\d$/.test(t))");print('times',tm)
         bad+=[] if '09:10' in tm and '15:30' in tm else ['time labels']
         el=await pg.query_selector('.cctr');await el.scroll_into_view_if_needed();await pg.wait_for_timeout(200)
@@ -40,6 +45,9 @@ async def main():
         fn=(await dl.value).suggested_filename;print('download',fn);bad+=[] if fn=='vitals.png' else ['download']
         await pg.evaluate("S.ckHist['12345']={};S.p.care=[];find('checkup','c1').pe={};find('checkup','c1').vth=null;render()")
         em=await pg.evaluate("[...document.querySelectorAll('.meta')].map(x=>x.innerText).find(t=>t.includes('📈'))") or ''
-        bad+=[] if '아직 없어요' in em else ['empty']
+        bad+=[] if '오늘 잰 값이 아직 1개뿐' in em else ['empty today']
+        await pg.evaluate("S.vtAll='c1';render()");await pg.wait_for_timeout(300)
+        em=await pg.evaluate("[...document.querySelectorAll('.meta')].map(x=>x.innerText).find(t=>t.includes('📈'))") or ''
+        bad+=[] if '아직 없어요' in em else ['empty past']
         print('errs',errs);print('ALL OK' if not bad and not errs else 'FAIL '+str(bad))
 asyncio.run(main())
