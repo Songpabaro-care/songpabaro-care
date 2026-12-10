@@ -147,6 +147,8 @@ async def main():
         check('ko for suspected item', await pg.evaluate("koA('Suspected dermatitis / pyoderma')")=='피부염 · 농피증' and await pg.evaluate("koA('Suspected degenerative mitral valve disease (MMVD)')")=='이첨판 폐쇄부전증 의심')
         mp=await pg.evaluate("(()=>{const p={pe:{omdesc:'pigmented, r/o melanoma',xab:'foreign body r/o',note:'free text r/o melanoma'},soap:{a:'Otitis externa r/o, my own r/o note',aAuto:['KCS r/o'],ax:{'IVDD r%2Fo':'Dx'}},rep:{hide:{'a%7CAnemia r%2Fo':1}}};roMig(p);return p})()");print(mp)
         check('roMig pe/soap/ax/rep', mp['pe']['omdesc']=='pigmented, suspected melanoma' and mp['pe']['xab']=='suspected foreign body' and mp['pe']['note']=='free text r/o melanoma' and mp['soap']['a']=='Suspected otitis externa, my own r/o note' and mp['soap']['aAuto']==['Suspected KCS'] and mp['soap']['ax']=={'Suspected IVDD':'Dx'} and list(mp['rep']['hide'])==[await pg.evaluate("fk('a|Suspected anemia')")])
+        sk=await pg.evaluate("(()=>{const p={pe:{skm:JSON.stringify([{n:1,t:'m',ro:['r/o lipoma','r/o MCT']}]),smass:'#1 firm · r/o lipoma'}};roMig(p);return p.pe})()");print(sk)
+        check('skin map r/o migrated', 'r/o' not in sk['skm'] and 'suspected lipoma' in sk['skm'] and sk['smass']=='#1 firm · suspected lipoma' and await pg.evaluate("SKF.m.flatMap(x=>x[2]).filter(v=>/\\br\\/o\\b/.test(v))")==[])
         check('no r/o option left in exam tabs', await pg.evaluate("OSC.flatMap(c=>c.r).flatMap(r=>r.o||[]).filter(o=>/\\br\\/o\\b/.test(o))")==[])
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())
