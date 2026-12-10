@@ -1227,7 +1227,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 15:05</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/10 15:15</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5060,8 +5060,8 @@ const NVRC={"normal":["#ecfdf3","#12b76a"],"hyper ↑":["#f4ebff","#7c3aed"],"cl
 const NVPC={"0":["#ecfdf3","#12b76a"],"1":["#fff4e5","#f79009"],"2":["#fee4e2","#d92d20"]};
 /* 다리: [이름, 자세 반응 칸, 쪽(-1 = 그림 왼쪽 = LT), 발 중심, 반사 배지들 [칸, 글자, 다리 위 위치(0~1)]] · 등쪽 모습이라 그림 왼쪽이 왼쪽(LT) */
 /* 위에서 본 그림(원장님 선 그림) 위 자리: 발 [dx,y], 이름 [dx,y], 반사 배지 [키,글자,dx,y] */
-const NVGEO={dog:{seg:[["C1-C5",80,150],["C6-T2",152,182],["T3-L3",184,262],["L4-S3",264,298]],limb:[["앞다리","nvprt",[75,80],[75,57],[["nvwt","W",59,112]]],["뒷다리","nvprp",[65,392],[42,404],[["nvpat","P",45,328],["nvwp","W",57,362]]]]},
- cat:{seg:[["C1-C5",66,128],["C6-T2",130,158],["T3-L3",160,248],["L4-S3",250,284]],limb:[["앞다리","nvprt",[83,57],[83,36],[["nvwt","W",60,90]]],["뒷다리","nvprp",[75,365],[50,380],[["nvpat","P",48,318],["nvwp","W",60,343]]]]}};
+const NVGEO={dog:{vt:[82,140,235,300],seg:[["C1-C5",82,150],["C6-T2",152,182],["T3-L3",184,262],["L4-S3",264,298]],limb:[["앞다리","nvprt",[75,80],[75,57],[["nvwt","W",59,112]]],["뒷다리","nvprp",[65,392],[42,404],[["nvpat","P",45,328],["nvwp","W",57,362]]]]},
+ cat:{vt:[66,125,215,284],seg:[["C1-C5",66,128],["C6-T2",130,158],["T3-L3",160,248],["L4-S3",250,284]],limb:[["앞다리","nvprt",[83,57],[83,36],[["nvwt","W",60,90]]],["뒷다리","nvprp",[75,365],[50,380],[["nvpat","P",48,318],["nvwp","W",60,343]]]]}};
 const NVLIMB=NVGEO.dog.limb;
 /* 척추뼈 하나하나: C1–C7 · T1–T13 · L1–L7 · S1–S3 (값은 "T12-L1, C2"처럼 이어진 뼈는 묶어서) */
 const NVV=[...[1,2,3,4,5,6,7].map(n=>"C"+n),...Array.from({length:13},(_,i)=>"T"+(i+1)),...[1,2,3,4,5,6,7].map(n=>"L"+n),"S1","S2","S3"];
@@ -5091,13 +5091,13 @@ function nvG(p,png){const sp=skSp(p),cat=sp==="cat",pe=p.pe||{},id=p.id,pain=soa
  let g=`<path class="sksil" d="${A.s}" fill="${png?"#fbfcfc":"#fff"}"/><path class="skink" d="${A.i}" fill="#3f4a49" pointer-events="none"/>`;
  g+=`<text x="4" y="205" font-size="14" font-weight="800" fill="#98a2b3" pointer-events="none">L</text><text x="196" y="205" text-anchor="end" font-size="14" font-weight="800" fill="#98a2b3" pointer-events="none">R</text>`;
  /* 척추 */
- const PS=nvExp(pe.nvpain).set,LS=nvExp(pe.nvloc).set,Y0=G.seg[0][1],Y1=G.seg[3][2],VW=NVV.map(n=>({C:1.35,T:.9,L:1.15,S:.8})[n[0]]),VT=VW.reduce((a,b)=>a+b,0),VC=VW.reduce((a,w,i)=>(a.push(a[i]+w),a),[0]),vy=i=>Y0+(Y1-Y0)*VC[i]/VT,dk=png?"#fbfcfc":"var(--card)";
+ const PS=nvExp(pe.nvpain).set,LS=nvExp(pe.nvloc).set,Y0=G.seg[0][1],Y1=G.seg[3][2],K=G.vt,vy=i=>i<=7?K[0]+(K[1]-K[0])*i/7:i<=20?K[1]+(K[2]-K[1])*(i-7)/13:K[2]+(K[3]-K[2])*(i-20)/10,vh=Math.min((K[1]-K[0])/7,(K[2]-K[1])/13,(K[3]-K[2])/10)-1.2,dk=png?"#fbfcfc":"var(--card)";
  /* 오른쪽: 신경 구간 괄호 (C1–C5 · C6–T2 · T3–L3 · L4–S3) */
  G.seg.forEach(([n])=>{const[a,b]=n.split("-").map(x=>NVV.indexOf(x)),ya=vy(a)+1,yb=vy(b+1)-1,on=[...Array(b-a+1).keys()].some(k=>PS.has(a+k)||LS.has(a+k));
   g+=`<path d="M${SKCX+9},${ya}h3V${yb}h-3" fill="none" stroke="${on?"#7c3aed":"#b8c2c1"}" stroke-width="1" pointer-events="none"/><text class="nvl${on?" lc":""}" x="${SKCX+15}" y="${(ya+yb)/2+2.5}" font-size="7" font-weight="800" fill="${on?"#7c3aed":"#98a2b3"}" paint-order="stroke" stroke="${dk}" stroke-width="2.5" pointer-events="none">${n.replace("-","–")}</text>`});
  /* 척추뼈 하나하나 */
  NVV.forEach((n,i)=>{const y=vy(i),ph=vy(i+1)-y,pn=PS.has(i),lc=LS.has(i),ed=n==="C1"||n==="T1"||n==="L1"||n==="S1"||n==="C7"||n==="T13"||n==="L7";
-  g+=`<g class="nvvt"${png?"":` data-nv="vt" data-id="${id}" data-i="${i}"`}><rect x="${SKCX-20}" y="${y}" width="28" height="${ph}" fill="transparent"/><rect x="${SKCX-5}" y="${y+.6}" width="10" height="${ph-1.2}" rx="2" fill="${pn?"#d92d20":lc?"#ede4ff":"#d0d5dd"}" stroke="${lc?"#7c3aed":pn?"#912018":"#98a2b3"}" stroke-width="${lc?1.6:.7}"/>${pn||lc||ed?`<text class="nvl${lc?" lc":pn?" pn":""}" x="${SKCX-8}" y="${y+ph/2+2}" text-anchor="end" font-size="${pn||lc?6:5}" font-weight="800" fill="${lc?"#7c3aed":pn?"#b42318":"#98a2b3"}" paint-order="stroke" stroke="${dk}" stroke-width="2" pointer-events="none">${n}</text>`:""}</g>`});
+  g+=`<g class="nvvt"${png?"":` data-nv="vt" data-id="${id}" data-i="${i}"`}><rect x="${SKCX-20}" y="${y}" width="28" height="${ph}" fill="transparent"/><rect x="${SKCX-5}" y="${y+(ph-vh)/2}" width="10" height="${vh}" rx="2" fill="${pn?"#d92d20":lc?"#ede4ff":"#d0d5dd"}" stroke="${lc?"#7c3aed":pn?"#912018":"#98a2b3"}" stroke-width="${lc?1.6:.7}"/>${pn||lc||ed?`<text class="nvl${lc?" lc":pn?" pn":""}" x="${SKCX-8}" y="${y+ph/2+2}" text-anchor="end" font-size="${pn||lc?6:5}" font-weight="800" fill="${lc?"#7c3aed":pn?"#b42318":"#98a2b3"}" paint-order="stroke" stroke="${dk}" stroke-width="2" pointer-events="none">${n}</text>`:""}</g>`});
  /* 다리: 발(자세 반응) + 반사 배지 */
  for(const s of[-1,1]){const sfx=nvSide(s);
   G.limb.forEach(([nm,k,pw,lb,rf])=>{const x=SKCX+s*pw[0],y=pw[1],P=nvPaw(pe,k,sfx),col=NVPC[P.v];
