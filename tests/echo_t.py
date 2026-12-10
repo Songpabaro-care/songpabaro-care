@@ -143,9 +143,9 @@ async def main():
         # 계산·제안 (직접 입력)
         await pg.evaluate("(()=>{const p=find('checkup','c1');Object.assign(p.pe,{eLA:'24',eAo:'13',eLVIDd:'36',eTR:'380'})})()")
         o=await pg.evaluate("echoCalc(find('checkup','c1'))")
-        check('B2 + PH from manual numbers', o['laao']==1.85 and o['lvn']>=1.7 and 'MMVD ACVIM stage B2' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])") and 'Pulmonary hypertension r/o' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])"))
+        check('B2 + PH from manual numbers', o['laao']==1.85 and o['lvn']>=1.7 and 'MMVD ACVIM stage B2' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])") and 'Suspected pulmonary hypertension' in await pg.evaluate("aSugAll(find('checkup','c1')).map(x=>x[0])"))
         c=await pg.evaluate("echoCalc(find('checkup','c2'))");print(c)
-        check('cat: no LVIDDN, wall 6.8 mm -> HCM r/o', 'lvn' not in c and c['wall']==6.8 and 'HCM r/o (cat)' in await pg.evaluate("aSugAll(find('checkup','c2')).map(x=>x[0])"))
+        check('cat: no LVIDDN, wall 6.8 mm -> HCM r/o', 'lvn' not in c and c['wall']==6.8 and 'Suspected HCM (cat)' in await pg.evaluate("aSugAll(find('checkup','c2')).map(x=>x[0])"))
         # 📥 초음파 사진 가져오기: 처음엔 폴더 연결 → 방금 저장된 묶음(10분 안)만 읽어 지금 보는 환축에 채움 · 오래된 사진(묶음 밖)은 안 읽음
         await pg.evaluate("""(()=>{const p=find('checkup','c1');p.pe={wt:'3.0'};delete p.echoRd;S.sel.checkup='c1';S.oCat='Echo';render()})()""")
         await pg.evaluate("""(async()=>{const now=Date.now(),mk=async(n,nm,t)=>new File([await (await fetch('/img/'+n+'.jpg')).blob()],nm,{lastModified:t});
