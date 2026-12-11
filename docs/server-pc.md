@@ -30,3 +30,5 @@
   - 예: PR #55에서 값을 `[string]`·Dictionary로 바꿨는데도 `JavaScriptSerializer`가 `PSParameterizedProperty 순환 참조` 오류를 냈어요. PowerShell이 객체를 감싸서 생기는 일이라, 사진 응답은 JSON 글자를 직접 이어 붙이는 방식으로 바꾸는 중이에요(PR #56).
 - 스크립트를 고치면 머지 후 최대 1시간 뒤 서버 PC에 적용돼요. 로그에서 새 문구가 뜨는지 코드맨에게 확인을 부탁하세요.
 - `lab/songpabaro-lab.zip`, `songpabaro-lab-setup.bat`은 설치용 묶음이에요. 스크립트를 바꿀 때 zip도 갱신해야 하는지는 (확인 필요).
+
+- 시작할 때 `labx/<방>`을 지우되 사진 올린 칸(`dpu`)은 남겨요(재시작 순간 올라온 사진 보호). 자동 업데이트는 받은 파일의 문법을 검사하고 오류면 건너뛰어요.
