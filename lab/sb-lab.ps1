@@ -24,6 +24,8 @@ $BKD  = Join-Path $HOME_DIR 'data-backup'
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
 $PHD  = Join-Path $HOME_DIR 'photo'
+# 병원 PC들이 공유 드라이브로 열어 보게 하려면 %APPDATA%\songpabaro-lab\photo-dir.txt 에 사진 폴더 경로 한 줄을 적어요 (예: 공유 폴더 안의 새 폴더). 이 폴더 안의 .jpg 만 24시간 뒤 지워요.
+try { $pdf = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (Test-Path $pdf) { $pl = ([IO.File]::ReadAllText($pdf, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1); if ($pl) { $PHD = $pl.Trim() } } } catch {}
 $PH_HOURS = 24   # 사진 임시 보관 시간
 $PH_MAX   = 8    # 한 번에 올려 줄 최대 장수
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
@@ -309,6 +311,13 @@ function Clean-Discharges {
 
 # ---------- 환축 사진: labx/방/dpu/ID (방 밖) 또는 rooms/방/dpq/ID → photo\번호\ID.jpg · 24시간 뒤 자동 삭제 (환자 사진이라 백업·zip에는 넣지 않음) ----------
 $script:PHERR = [datetime]::MinValue
+# 사진 폴더 이름: 이름_번호 (이름이 없으면 번호만) · 파일 이름: 날짜_시각_순번_ID.jpg → 파일 목록에서 이름·시간 순으로 정렬됨
+function PhName([string]$v) { $t = ("$v" -replace '[\\/:*?"<>|_\s\.]', ''); if ($t.Length -gt 20) { $t = $t.Substring(0, 20) }; return $t }
+function PhDirs([string]$no) {
+  if (-not $no -or -not (Test-Path $PHD)) { return @() }
+  return @(Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $no -or $_.Name -match ('_' + [regex]::Escape($no) + '$') })
+}
+function PhId([string]$base) { $p = $base -split '_', 4; if ($p.Count -eq 4) { return $p[3] }; return $base }
 function Handle-Photos {
   foreach ($src in @("labx/$ROOM/dpu", "rooms/$ROOM/dpq")) {
     $q = $null
@@ -323,8 +332,13 @@ function Handle-Photos {
           if ($id -and $no -and ($x['j'] -is [string]) -and $x['j'].Length -lt 6000000) { try { $b = [Convert]::FromBase64String($x['j']) } catch {} }
         }
         if ($b -and $b.Length -gt 3 -and $b[0] -eq 0xFF -and $b[1] -eq 0xD8) {
-          $d = Join-Path $PHD $no; New-Item -ItemType Directory -Force -Path $d | Out-Null
-          $f = Join-Path $d ($id + '.jpg'); $tmp = "$f.tmp"
+          $nm = PhName "$($x['nm'])"; $dn = if ($nm) { $nm + '_' + $no } else { $no }
+          $old = @(PhDirs $no | Select-Object -First 1)
+          $d = if ($old.Count -gt 0 -and $old[0].Name -eq $dn) { $old[0].FullName } else { Join-Path $PHD $dn }
+          New-Item -ItemType Directory -Force -Path $d | Out-Null
+          $tt = Get-Date; try { $tms = [int64]$x['t']; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+          $sq = 0; try { $sq = [int]$x['s'] } catch {}
+          $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
           [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
           Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"
         } else { Log "⚠ 사진 $k 형식이 맞지 않아 지워요" }
@@ -335,7 +349,7 @@ function Handle-Photos {
 }
 function Clean-Photos {
   try {
-    Get-ChildItem $PHD -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue
+    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue }
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } | Remove-Item -Force -ErrorAction SilentlyContinue
   } catch {}
 }
@@ -360,12 +374,12 @@ function Handle-Requests {
       try {
         $no = NoKey ("$rk".Substring(3)); $parts = New-Object 'System.Collections.Generic.List[string]'
         if ($no) {
-          $d = Join-Path $PHD $no
-          if (Test-Path $d) {
-            $fs = @(Get-ChildItem $d -Filter '*.jpg' | Where-Object { $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } | Sort-Object LastWriteTime | Select-Object -Last $PH_MAX)
+          $dirs = @(PhDirs $no)
+          if ($dirs.Count -gt 0) {
+            $fs = @($dirs | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.jpg' -and $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } } | Sort-Object Name | Select-Object -Last $PH_MAX)
             # JavaScriptSerializer 는 PowerShell 이 감싼 객체를 만나면 'PSParameterizedProperty 순환 참조'로 실패해서, 이 응답은 JSON 글자를 직접 이어 붙여 만듦 (id 는 영문·숫자·-_ 만, 값은 base64 라 따옴표 처리가 필요 없음)
             foreach ($pf in $fs) {
-              $pid3 = SafeId "$($pf.BaseName)"
+              $pid3 = SafeId (PhId "$($pf.BaseName)")
               $pt = ([DateTimeOffset]$pf.LastWriteTime).ToUnixTimeMilliseconds().ToString([Globalization.CultureInfo]::InvariantCulture)
               $pj = [Convert]::ToBase64String([IO.File]::ReadAllBytes($pf.FullName))
               $parts.Add('{"id":"' + $pid3 + '","t":' + $pt + ',"j":"' + $pj + '"}')
@@ -384,7 +398,7 @@ function Handle-Requests {
     if ("$rk" -like 'dpd-*') {
       try {
         $pid2 = SafeId ("$rk".Substring(4))
-        if ($pid2) { Get-ChildItem $PHD -Recurse -File -Filter ($pid2 + '.jpg') -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Log "🗑 사진 $pid2 지움" }
+        if ($pid2) { Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.jpg' -and (PhId $_.BaseName) -eq $pid2 } | Remove-Item -Force -ErrorAction SilentlyContinue }; Log "🗑 사진 $pid2 지움" }
       } catch { Log "⚠ 사진 지우기 실패: $(ErrTxt $_)" }
       try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
       continue
