@@ -6,6 +6,7 @@
 #  4) 건강검진 기록: 케어 노트가 검진을 복사·안내문 저장할 때 잠깐 올린 기록(rooms/방/ckq)을 가져와
 #     C:\songpabaro-lab\checkup\동물번호\날짜.json 으로 보관하고 올린 칸은 지웁니다. (추세: 같은 폴더 index.json · 추세.csv)
 #  4-2) 퇴원 기록 전체: 케어 노트가 퇴원 때 잠깐 올린 기록(rooms/방/disq)을 C:\songpabaro-lab\discharge 에 14일 보관하고 방에서 지웁니다. (복원할 때 요청하면 올려 줌)
+#  4-3) 환축 사진: 폰·태블릿이 줄여서 올린 사진(labx/방/dpu 또는 rooms/방/dpq)을 C:\songpabaro-lab\photo\번호\ID.jpg 로 24시간만 임시 보관하고 올린 칸은 지웁니다. (다른 PC가 요청하면 labx 로 올려 줌)
 #  5) 한 시간마다 새 버전이 있으면 스스로 받아 다시 시작합니다.
 # 인투벳·LIS 프로그램과 그 DB에는 아무것도 하지 않습니다. 지금 돌고 있는 LIS 프로그램(sb-lis.ps1)과도 따로 돕니다.
 param([switch]$Diag, [switch]$Bg)
@@ -22,6 +23,9 @@ $DATA = Join-Path $HOME_DIR 'data'
 $BKD  = Join-Path $HOME_DIR 'data-backup'
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
+$PHD  = Join-Path $HOME_DIR 'photo'
+$PH_HOURS = 24   # 사진 임시 보관 시간
+$PH_MAX   = 8    # 한 번에 올려 줄 최대 장수
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -29,6 +33,7 @@ New-Item -ItemType Directory -Force -Path $DATA | Out-Null
 New-Item -ItemType Directory -Force -Path $BKD | Out-Null
 New-Item -ItemType Directory -Force -Path $CKD | Out-Null
 New-Item -ItemType Directory -Force -Path $DISD | Out-Null
+New-Item -ItemType Directory -Force -Path $PHD | Out-Null
 $AUTHF = Join-Path $DIR 'auth.json'
 $LOGF  = Join-Path $DIR 'log.txt'
 $SELF  = $MyInvocation.MyCommand.Path
@@ -302,6 +307,39 @@ function Clean-Discharges {
   try { Get-ChildItem $DISD -Filter '*.json' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue } catch {}
 }
 
+# ---------- 환축 사진: labx/방/dpu/ID (방 밖) 또는 rooms/방/dpq/ID → photo\번호\ID.jpg · 24시간 뒤 자동 삭제 (환자 사진이라 백업·zip에는 넣지 않음) ----------
+$script:PHERR = [datetime]::MinValue
+function Handle-Photos {
+  foreach ($src in @("labx/$ROOM/dpu", "rooms/$ROOM/dpq")) {
+    $q = $null
+    try { $q = Get-J $src } catch { if (((Get-Date) - $script:PHERR).TotalMinutes -ge 10) { $script:PHERR = Get-Date; Log "⚠ 사진 칸 확인 실패 ($src): $(ErrTxt $_)" }; continue }
+    if (-not ($q -is [System.Collections.IDictionary])) { continue }
+    foreach ($k in @($q.Keys)) {
+      $keep = $false
+      try {
+        $x = $q[$k]; $id = SafeId "$k"; $no = ''; $b = $null
+        if ($x -is [System.Collections.IDictionary]) {
+          $no = NoKey "$($x['no'])"
+          if ($id -and $no -and ($x['j'] -is [string]) -and $x['j'].Length -lt 6000000) { try { $b = [Convert]::FromBase64String($x['j']) } catch {} }
+        }
+        if ($b -and $b.Length -gt 3 -and $b[0] -eq 0xFF -and $b[1] -eq 0xD8) {
+          $d = Join-Path $PHD $no; New-Item -ItemType Directory -Force -Path $d | Out-Null
+          $f = Join-Path $d ($id + '.jpg'); $tmp = "$f.tmp"
+          [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+          Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"
+        } else { Log "⚠ 사진 $k 형식이 맞지 않아 지워요" }
+      } catch { Log "⚠ 사진 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
+      if (-not $keep) { try { Send-J 'Delete' "$src/$k" '' | Out-Null } catch { Log "⚠ 사진 칸 지우기 실패: $(ErrTxt $_)" } }
+    }
+  }
+}
+function Clean-Photos {
+  try {
+    Get-ChildItem $PHD -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue
+    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } | Remove-Item -Force -ErrorAction SilentlyContinue
+  } catch {}
+}
+
 # ---------- 케어 노트 요청 처리: rooms/방/labreq/번호 → labx/방/번호 ----------
 $script:SENT = @{}
 function Handle-Requests {
@@ -315,6 +353,32 @@ function Handle-Requests {
         Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
         Log "📤 퇴원 기록 $id $(if ($body.ContainsKey('rec')) { '올림' } else { '없음' })"
       } catch { Log "⚠ 퇴원 기록 요청 처리 실패: $(ErrTxt $_)" }
+      try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
+      continue
+    }
+    if ("$rk" -like 'dp-*') {
+      try {
+        $no = NoKey ("$rk".Substring(3)); $arr = @()
+        if ($no) {
+          $d = Join-Path $PHD $no
+          if (Test-Path $d) {
+            $fs = @(Get-ChildItem $d -Filter '*.jpg' | Where-Object { $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } | Sort-Object LastWriteTime | Select-Object -Last $PH_MAX)
+            foreach ($pf in $fs) { $arr += @{ id = $pf.BaseName; t = ([DateTimeOffset]$pf.LastWriteTime).ToUnixTimeMilliseconds(); j = [Convert]::ToBase64String([IO.File]::ReadAllBytes($pf.FullName)) } }
+          }
+        }
+        $body = @{ t = @{ '.sv' = 'timestamp' }; n = $arr.Count }
+        if ($arr.Count -gt 0) { $body['p'] = $arr }
+        Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
+        Log "📤 #$no 사진 $($arr.Count)장 올림"
+      } catch { Log "⚠ 사진 요청 처리 실패: $(ErrTxt $_)" }
+      try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
+      continue
+    }
+    if ("$rk" -like 'dpd-*') {
+      try {
+        $pid2 = SafeId ("$rk".Substring(4))
+        if ($pid2) { Get-ChildItem $PHD -Recurse -File -Filter ($pid2 + '.jpg') -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Log "🗑 사진 $pid2 지움" }
+      } catch { Log "⚠ 사진 지우기 실패: $(ErrTxt $_)" }
       try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
       continue
     }
@@ -389,12 +453,14 @@ Log "승인됨 (코드 $code)"
 try { Send-J 'Delete' "labx/$ROOM" '' | Out-Null } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
+Clean-Photos
 
 # ---------- 반복 ----------
 $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
 try { Merge-Labv (Get-J "rooms/$ROOM/labv") '시작' | Out-Null; $lastFull = Get-Date } catch { Log "⚠ 수치 받기 실패: $(ErrTxt $_)" }
 Log "✔ 준비 완료 · 결과가 들어오면 자동으로 보관하고, 케어 노트 요청을 기다려요"
 while ($true) {
+  try { Handle-Photos } catch { Log "⚠ 사진 확인 실패: $(ErrTxt $_)" }
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
@@ -408,6 +474,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Photos; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
   Start-Sleep -Seconds 5
 }
