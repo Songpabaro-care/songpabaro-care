@@ -9,7 +9,7 @@
 | `checkup` | 건강검진 기록 `번호\날짜.json`, `index.json`, `추세.csv` |
 | `data-backup` | 하루 한 번 보관소 백업 zip(30일 보관, 혈액+검진) |
 | `discharge` | 퇴원 기록 전체 14일 보관 |
-| `photo` | 환축 사진 `번호\ID.jpg`, **24시간 뒤 자동 삭제**. 환자 사진이라 백업·zip에 넣지 않음 |
+| `photo` | 환축 사진 `이름_번호\날짜_시각_순번_ID.jpg`(이름 없으면 `번호\`), **24시간 뒤 자동 삭제**(이 폴더 안 .jpg·.tmp만). `%APPDATA%\songpabaro-lab\photo-dir.txt` 첫 줄에 경로를 쓰면 그 폴더로 바뀌어요(공유 폴더 안 새 폴더 권장). 환자 사진이라 백업·zip에 넣지 않음 |
 | `run.bat` / `stop.bat` | 켜기 / 끄기 (다시 켜기는 `install.bat`) |
 
 로그: `%APPDATA%\songpabaro-lab\log.txt` (진단은 `lab/diag.bat`). 승인 정보(`auth.json`)도 `%APPDATA%\songpabaro-lab\`에 있어요 — 비밀이므로 저장소·채팅에 올리지 마세요.

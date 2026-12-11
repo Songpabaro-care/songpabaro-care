@@ -5726,12 +5726,12 @@ async function phShrink(f){let bm;try{bm=await createImageBitmap(f,{imageOrienta
  const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));if(!b)throw new Error("jpeg");return {d:await phRead(b),w,h,kb:Math.round(b.size/1024)}}
 async function phAdd(p,files,room){const L=phList(p),add=[];
  for(const f of files){if(f.type&&!/^image\//.test(f.type))continue;if(L.length>=PHMAX){toast(`사진은 한 환축에 ${PHMAX}장까지예요`);break}
-  try{const s=await phShrink(f),it={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:s.d,w:s.w,h:s.h,kb:s.kb,t:Date.now(),use:false,st:"new"};L.push(it);add.push(it);phDraw()}catch(e){toast("사진을 읽지 못했어요")}}
+  try{const s=await phShrink(f),it={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:s.d,w:s.w,h:s.h,kb:s.kb,t:Date.now(),s:add.length+1,use:false,st:"new"};L.push(it);add.push(it);phDraw()}catch(e){toast("사진을 읽지 못했어요")}}
  await Promise.all(add.map(it=>phSend(p,it,room)))}
 async function phSend(p,it,room){const no=ckKey(p);
  if(!no||isEdu()||!S.code||!navigator.onLine){it.st="loc";phDraw();return}
  it.st="up";phDraw();
- const body=JSON.stringify({t:Date.now(),no,id:it.id,j:it.d.split(",")[1]}),H={"Content-Type":"application/json"},
+ const body=JSON.stringify({t:it.t||Date.now(),s:it.s||1,nm:String(p.name||"").slice(0,20),no,id:it.id,j:it.d.split(",")[1]}),H={"Content-Type":"application/json"},
   U={out:`${base()}/labx/${phEnc(S.code)}/dpu/${it.id}.json`,room:`${base()}/rooms/${phEnc(S.code)}/dpq/${it.id}.json`},
   put=async u=>{try{const r=await fetch(u,{method:"PUT",headers:H,body});return r.ok?200:r.status}catch(e){return 0}};
  let w=null,c1=0,c2=0;if(PH.mode!=="room"){c1=await put(U.out);if(c1===200){w="out";PH.mode="out"}}
@@ -5792,6 +5792,7 @@ function phDraw(){const m=$("#phM");if(!m||!m.classList.contains("open"))return;
  <div class="g2"><button class="btn ind" data-act="phsavedl"${n?"":" disabled"}>💾 고른 ${n||""}장 파일로 저장 (다운로드 폴더)</button>${window.showDirectoryPicker?`<button class="btn gh" data-act="phsavedir"${n?"":" disabled"}>📁 폴더를 골라 저장</button>`:"<span></span>"}</div>
  ${L.length>1?`<button class="btn gh" data-act="phall" style="width:100%">${n===L.length?"☐ 전체 선택 해제":"☑ 전체 선택"} · 사진을 눌러도 골라져요</button>`:""}
  <button class="btn gh" data-act="phpull"${PH.pull||!no?" disabled":""} style="width:100%">${PH.pull?"⏳ 서버 PC에서 찾는 중…":"📥 서버 PC에서 받기 (다른 기기에서 찍은 사진)"}</button>
+ <div class="meta" style="font-size:11px">💡 서버 PC 공유 폴더에는 「${esc(String(p.name||"").replace(/[\\\/:*?"<>|_\s.]/g,"").slice(0,20))}_${esc(no||"")}」 폴더로 날짜·시각 순서로 24시간 보관돼요</div>
  ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${L.map(x=>`<div style="border:1.5px solid ${x.use?"var(--brand,#0e7c66)":"var(--line)"};border-radius:12px;padding:6px;display:grid;gap:4px;min-width:0;opacity:${x.use?1:.55}">
   <div data-act="phuse" data-pid="${x.id}" style="position:relative;cursor:pointer"><img src="${x.d}" alt="사진 (눌러서 선택)" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block">${x.use?`<span style="position:absolute;top:6px;left:6px;background:var(--brand,#0e7c66);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px">${L.filter(y=>y.use).indexOf(x)+1}</span>`:""}</div>
   <div class="meta" style="font-size:11px;overflow-wrap:anywhere;word-break:keep-all">${SL[x.st]||""} · ${x.kb}KB${x.st==='bad'&&x.why?`<br><b style="color:var(--bad,#b42318)">${esc(x.why)}</b>`:""}</div>
