@@ -68,7 +68,7 @@ async function ilRun(req) {
       } catch (e) { /* 못 읽으면 그 줄은 그대로 둠 (지우지 않음) */ }
     }
     await rsSet('ilLearn', d.learn || {});
-    await rsSet('ilSnap', { id: req.id, t: now, d: { items: d.items, unknown: d.unknown, nOpd: d.nOpd, nInp: d.nInp } });
+    await rsSet('ilSnap', { id: req.id, t: now, d: { items: d.items, unknown: d.unknown, oldInp: d.oldInp || [], nOpd: d.nOpd, nInp: d.nInp } });
   }
   res.n = { opd: d.nOpd, inp: d.nInp, unknown: d.unknown.length };
   res.unknown = d.unknown.map(u => `${u.kind} · ${u.pet || '(이름 없음)'}`);
@@ -108,14 +108,17 @@ async function ilRun(req) {
   const seenK = new Set(d.items.map(it => it.psno));
   const unkOpd = (d.unknown || []).filter(u => u.kind === '외래').length, unkInp = (d.unknown || []).length - unkOpd;
   const inpCards = cards.filter(c => (c.category || '외래') !== '외래').length;
-  const inpOK = !unkInp && !(!d.nInp && inpCards >= 2), opdOK = !unkOpd;
+  const inpOK = !unkInp && !(!d.nInp && inpCards >= 2), opdOK = !unkOpd && !unkInp;   // 입원·호텔 줄 번호를 못 찾았으면 '외래에서 막 옮겨간 아이'일 수 있어 외래 정리도 미룸
+  const hideNm = new Set([...(d.unknown || []), ...(d.oldInp || [])].filter(u => u.kind !== '외래').map(u => String(u.pet || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '')).filter(Boolean));
   if (!inpOK) res.lines.push(`⚠ 인투링크 입원·호텔 중 번호를 못 찾은 줄이 있어서 입원·호텔 카드는 빼지 않았어요`);
-  if (!opdOK) res.lines.push(`⚠ 인투링크 외래 중 번호를 못 찾은 줄이 있어서 외래 카드는 빼지 않았어요`);
+  if (!opdOK && !unkOpd) res.lines.push(`⚠ 인투링크 입원·호텔 중 번호를 못 찾은 줄이 있어서 외래 카드 정리도 미뤘어요`);
+  if (unkOpd) res.lines.push(`⚠ 인투링크 외래 중 번호를 못 찾은 줄이 있어서 외래 카드는 빼지 않았어요`);
   for (const c of cards) {
     const k = digits(c.chartNo); if (!k || seenK.has(k)) continue;
     const cat = c.category || '외래';
     if (cat === '외래') {
       if (!opdOK) { notIn++; continue; }
+      if (hideNm.has(String(c.name || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''))) { res.lines.push(`⏳ 그대로 둠 · ${nm(c)} · 인투링크 입원·호텔에 같은 이름이 있어요 (번호 확인 전)`); continue; }
       if (!c.auto) { res.lines.push(`✋ 그대로 둠 · 직접 등록한 외래 · ${nm(c)}`); continue; }
       if (!hasRec(c) && !hasOrd(c)) A.push([`🗑 정리 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 없음 · 최근 지운 항목에 보관)`, trashDel(c, '인투링크 대기에 없음')]);
       else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 있음)`, toDis(c, '인투링크 대기에 없음')]);
