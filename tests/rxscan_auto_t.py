@@ -41,6 +41,7 @@ async def main():
         ok('드래그 없이 자동으로 읽음',r['n']>=10 and not r['crop'],r['n'])
         ok('체중 4.65 계산',abs((r['bw'] or 0)-4.65)<.06,r['bw'])
         ok('RX 줄을 찾아 처방 표 상자 표시',bool(r['box']) and r['box']['a'] and r['th'])
+        if os.path.exists(os.environ.get('SAMPLE2','/tmp/tt/sample2.png')): pass
         ok('Tx 줄(위쪽)은 안 읽음',not any('Chemistry' in n or '진찰' in n for n in r['names']))
         h=await pg.evaluate("()=>document.querySelector('#fcRxP .rxs-o').innerText")
         ok('결과 화면에 영역 다시 고르기',('영역 다시 고르기' in h) and ('안 읽었어요' in h))
