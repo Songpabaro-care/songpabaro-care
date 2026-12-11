@@ -2,13 +2,14 @@
 # `python3 -m http.server 8123` 후 실행
 import asyncio,re,sys,json,base64
 src=open('tests/ckrep_t.py',encoding='utf-8').read().split('async def main(')[0];exec(src)
-SRV={'on':True,'files':{}}   # 서버 PC 흉내: files[번호]={id:{t,j}}
+SRV={'on':True,'files':{}};DENYROOM={'on':False}   # 서버 PC 흉내: files[번호]={id:{t,j}}
 async def handle2(route):
     r=route.request;u=r.url
     m=re.match(r'https://[^/]+firebasedatabase\.app(/.*?)\.json',u)
     if m:
         from urllib.parse import unquote
         path=unquote(m.group(1))
+        if DENYROOM['on'] and re.match(r'/rooms/songpa-baro-care/dpq/',path) and r.method=='PUT': return await route.fulfill(status=401,json={'error':'Permission denied'})
         mm=re.match(r'/(labx|rooms)/songpa-baro-care/(dpu|dpq)/(\w+)$',path)
         if mm and r.method=='PUT' and not (mm.group(1)=='labx' and ARCH['mode']=='deny'):
             x=json.loads(r.post_data);LOG.append('PHOTO-PUT '+path)
@@ -64,6 +65,11 @@ async def main():
         await pg.evaluate("async f=>{PH.mode=null;const p=find('checkup','c1');await phAdd(p,[f[0]],'checkup')}",f2);await pg.wait_for_timeout(300)
         check('fallback to room dpq when labx denied',any('/rooms/songpa-baro-care/dpq/' in x for x in LOG[PH_BEFORE:]) and await pg.evaluate("phList(find('checkup','c1')).length===3 && phList(find('checkup','c1'))[2].st==='ok'"))
         ARCH['mode']='ok'
+        # 규칙이 labx·dpq 모두 막으면 원인 안내
+        ARCH['mode']='deny';DENYROOM['on']=True
+        await pg.evaluate("async f=>{PH.mode=null;const p=find('checkup','c1');const n=phList(p).length;await phAdd(p,[f[0]],'checkup');window._w=phList(p)[n]}",f2);await pg.wait_for_timeout(300)
+        check('rules denied → reason shown',await pg.evaluate("_w.st==='bad'&&_w.why.includes('규칙')&&$('#phS').innerText.includes('규칙')"))
+        DENYROOM['on']=False;ARCH['mode']='ok'
         # 서버 PC 꺼짐 → 안내 + 남은 칸 지움
         SRV['on']=False;PH_BEFORE=len(LOG)
         await pg.evaluate("PH.mode=null;PH.tries=3")
