@@ -449,7 +449,8 @@ body.fcov main.wrap{margin-right:var(--fcMR,0px)!important;margin-left:var(--fcM
 .pcc.vimg{border:1px dashed #99f6e0;background:#f0fdf9}.pcc.vimg .hd2{flex-wrap:wrap}.pcc.vimg pre{max-height:120px;overflow:auto}.pcc.vimg.upd{border-style:solid;border-color:#f5c451;background:#fffbeb}.pcc.vimg .vnew{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#f59e0b;color:#fff;font-size:11.5px;font-weight:800}:root[data-theme=dark] .pcc.vimg.upd{background:#2a2410;border-color:#a16207}:root[data-theme=dark] .pcc.vimg{background:#0b2a26;border-color:#115e59}
 .whcols{display:grid;grid-template-columns:repeat(auto-fit,minmax(80px,1fr));gap:8px}.whc{display:grid;gap:2px;justify-items:center;padding:6px 2px;border-radius:12px;background:var(--soft)}.whc>b{font-size:13.5px}.whc>small{font-size:11px;color:#98a2b3}.whc .whw{width:100%}
 .wbtn.sel{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:15px;white-space:nowrap;overflow:hidden}.wbtn.sel i{font-style:normal;color:#98a2b3;font-size:12px;flex:none}
-.wbtn{text-align:left;font-size:17px;font-weight:800;cursor:pointer;color:var(--ink)}.wbtn.empty{color:#98a2b3;font-weight:500}.wbtn.out{border-color:#f04438;color:#b42318}
+.wbtn{text-align:left;font-size:17px;font-weight:800;cursor:pointer;color:var(--ink)}.wbtn.empty{color:#98a2b3;font-weight:500}
+:root:not([data-theme=dark]) .wbtn.empty{color:#667085}/* 안 고른 칸 글자 대비 4.5:1 이상 */.wbtn.out{border-color:#f04438;color:#b42318}
 .hch{display:flex;flex-wrap:wrap;gap:6px;max-width:100%;min-width:0;padding:2px 0 4px}.hch::-webkit-scrollbar{display:none}
 .hch button{flex:none;font-family:inherit;cursor:pointer;scroll-snap-align:start;white-space:nowrap}.hch button.on{background:#0f8a7e;color:#fff;border-color:#0f8a7e}
 .backbar{position:sticky;top:var(--hdrH,64px);z-index:15;display:flex;align-items:center;gap:10px;padding:8px 0;background:var(--bg);margin-bottom:-4px}.backbar b{font-size:15px}
@@ -734,7 +735,7 @@ details.cfold,details.hfold{border:1px solid var(--line,#e4e7ec);border-radius:1
 .card[data-r="checkup"] .chips .chip{font-size:13.5px}
 @media(max-width:420px){.card[data-r="checkup"] .prow{grid-template-columns:118px 1fr}}
 .chip.stc{border:1.5px solid #f79009!important;background:#fffaeb!important;color:#93370d!important;font-weight:800;gap:6px}.chip.stc b{font-size:11px;color:#dc6803;margin-left:2px}
-.chip.stc em{font-style:normal;font-size:10.5px;font-weight:800;background:#f79009;color:#fff;border-radius:6px;padding:1px 5px;margin-right:4px}
+.chip.stc em{font-style:normal;font-size:10.5px;font-weight:800;background:#b54708;color:#fff;border-radius:6px;padding:1px 5px;margin-right:4px}
 .chip.stc.sel{background:#dc6803!important;border-color:#dc6803!important;color:#fff!important}.chip.stc.sel em{background:#fff;color:#dc6803}.chip.stc.sel b{color:#fff}
 .ckbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:2px 0 4px}.ckx{flex:1;min-width:190px}.ckall{height:40px;padding:0 14px;font-size:14px;background:#0f766e;flex:1;min-width:150px}
 .ckw{margin:-2px 0 4px;font-size:13px}.cklast{border:1px solid #d0d5dd;background:#f9fafb;border-radius:12px;padding:9px 12px;font-size:13px;display:grid;gap:3px}.cklast span{display:inline-block;width:18px;font-weight:900;color:#98a2b3}
@@ -4783,11 +4784,11 @@ function card(p){const r=S.room;let body="";
    if(k==="O")return oBlock(p,s);
    const sxA=sexOf(p),chip=o=>o[0]==="@"?stChip(p,o.slice(1)):(k==="A"&&((/\(cat\)|FORL/.test(o)&&p.species==="dog")||(/^Mammary/.test(o)&&sxA.sx==="M")))?"":(ko=>`<button class="chip${ko?" kc":""} ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(k==="A"?aClean(o):o)}${ko?`<span class="cko">${esc(ko)}</span>`:""}</button>`)(k==="A"?koA(o):k==="P"?koP(o):"");
    if(k!=="S"&&SGRPS[k])return `<div class="grp">${soapH(p,k)}${k==="A"?aPills(p)+aSugHtml(p):""}<div class="sgrp">${SGRPS[k].map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
-   <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder="${k==="A"?"평가 직접 입력 (예: Suspected mild azotemia)":"계획 직접 입력 (예: Recheck SDMA in 1 month)"}"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
+   <div class="row"><input class="in" aria-label="${k==="A"?"평가 직접 입력":"계획 직접 입력"}" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder="${k==="A"?"평가 직접 입력 (예: Suspected mild azotemia)":"계획 직접 입력 (예: Recheck SDMA in 1 month)"}"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
    if(k==="S")return `<div class="grp">${soapH(p,"S")}<div class="sgrp">${SGRP.map(([g,L])=>`<div class="sgr"><span>${g}</span><div class="chips">${L.map(chip).join("")}</div></div>`).join("")}</div>
-   <div class="row"><input class="in" id="soap-s-${p.id}" data-soap="s" data-id="${p.id}" value="${esc(s.s||"")}" placeholder="보호자 말 그대로 적기 (예: 3일 전부터 밥을 반만 먹어요)"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="s" aria-label="S 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="s">비우기</button></div></div>`;
+   <div class="row"><input class="in" aria-label="보호자 진술 직접 입력" id="soap-s-${p.id}" data-soap="s" data-id="${p.id}" value="${esc(s.s||"")}" placeholder="보호자 말 그대로 적기 (예: 3일 전부터 밥을 반만 먹어요)"><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="s" aria-label="S 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="s">비우기</button></div></div>`;
    return `<div class="grp"><div class="soapk">${SOAPN[k]}</div><div class="chips">${SOAP[k].map(o=>`<button class="chip ${isSoapSelected(p,k,o)?"sel":""}" data-act="soap" data-id="${p.id}" data-k="${k}" data-v="${esc(o)}">${esc(o)}</button>`).join("")}</div>
-   <div class="row"><input class="in" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder=""><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
+   <div class="row"><input class="in" aria-label="${k} 직접 입력" id="soap-${lk}-${p.id}" data-soap="${lk}" data-id="${p.id}" value="${esc(s[lk]||"")}" placeholder=""><button class="btn gh" data-act="soapvoice" data-id="${p.id}" data-k="${lk}" aria-label="${k} 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${p.id}" data-k="${lk}">비우기</button></div></div>`;
   }).join("")+
   recoverSectionHtml("checkup",p.id)+
   ckRepBar(p)+`<div class="ckcopy"><button class="btn ind w" data-act="copy" data-id="${p.id}">📋 IntoVet SOAP 차트 전체 복사</button></div>`;
@@ -6494,7 +6495,7 @@ function oBlock(p,s){const cur=oscOf(p).find(c=>c.t===S.oCat)||OSC[0],id=p.id,xs
  <div class="subcopy"><span class="meta">${esc(cur.t)} 소견만 바로 복사</span><button class="btn-xs" data-act="copyosub" data-id="${id}" data-c="${esc(cur.t)}">복사</button></div></div>
  `}
  <div class="otitle">차트에 들어갈 O 미리보기</div><div class="pre" id="pv-${id}" style="font-size:12px">${esc(oText(p)||"입력한 검진 소견이 여기에 정리됩니다")}</div>
- <div class="row"><input class="in" id="soap-o-${id}" data-soap="o" data-id="${id}" value="${esc(s.o||"")}" placeholder="O 기타 소견 (직접 입력·음성)"><button class="btn gh" data-act="soapvoice" data-id="${id}" data-k="o" aria-label="O 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${id}" data-k="o">비우기</button></div></div>`}
+ <div class="row"><input class="in" aria-label="O 기타 소견 직접 입력" id="soap-o-${id}" data-soap="o" data-id="${id}" value="${esc(s.o||"")}" placeholder="O 기타 소견 (직접 입력·음성)"><button class="btn gh" data-act="soapvoice" data-id="${id}" data-k="o" aria-label="O 음성 녹음">🎤</button><button type="button" class="btn gh" data-act="clearSoap" data-id="${id}" data-k="o">비우기</button></div></div>`}
 
 /* ---- 탭 측정: 심박수/호흡수 ---- */
 const TP={id:null,k:null,ts:[],n:20,val:null};
