@@ -200,6 +200,8 @@ body.scrlock{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 .tapres{font-size:26px;font-weight:800;color:var(--brand)}
 .logd{font-size:11.5px;font-weight:800;color:var(--mute);border-top:1px dashed var(--line);padding-top:6px;margin-top:2px}.log>.logd:first-child{border-top:0;padding-top:0;margin-top:0}.tile{cursor:pointer}
 .copy{text-align:center;font-size:11.5px;color:var(--mute);padding:8px 16px 0;font-weight:500}
+#dis{padding-right:150px}/* 오른쪽 아래 떠 있는 환축 등록 버튼이 퇴원 안내 글을 가리지 않게 */
+:root:not([data-theme=dark]) .badge{color:var(--brand-d)}/* 연한 배경 위 글자 대비 4.5:1 이상 */
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;text-align:center}
 #toast.show{opacity:1}
 .searchbar .in{height:44px;border-radius:14px;background:var(--card)}
@@ -1332,7 +1334,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <div id="tkBody"></div>
 </div></div>
 <div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcRx" title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
- <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fq" id="fcRxP" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
+ <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fq" id="fcRxP" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" aria-label="메시지 입력" placeholder="메시지 입력"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
 <div class="mask" id="trs"><div class="sheet">
