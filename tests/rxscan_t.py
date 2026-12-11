@@ -67,7 +67,7 @@ async def main():
         await pg.click('#fcRx');await pg.wait_for_timeout(300)
         ok('패널 열림',await pg.evaluate("()=>!document.getElementById('fcRxP').hidden"))
         # 글자 인식 결과(가짜) → 분석
-        TXT="SAMe 200mg mg/kg 10 13.95 30 2 60 PO 0 0 배종현\nFamotidine 10mg mg/kg 5 13.95 30 2 60 PO 0 0\nMetoclopramide 3.84mg mg/kg 0.2 14.53 30 2 60 PO\nbiodistase 50mg mg/kg 2.5 13.95 30 2 60 PO"
+        TXT="SAMe 200mg mg/kg 10 13.95 30 2 60 PO 0 0 배종현\nFamotidine 10mg mg/kg 5 139.5 30 2 60 PO 0 0\nMetoclopramide 3.84mg mg/kg 0.2 14.53 30 2 60 PO\nbiodistase 50mg mg/kg 2.5 13.95 30 2 60 PO"
         await pg.evaluate("t=>rxsAnalyze(t)",TXT);await pg.wait_for_timeout(200)
         h=await pg.evaluate("()=>document.querySelector('#fcRxP .rxs-o').innerText")
         ok('체중을 총량 칸으로 계산(4.65)',RXSC_OK(h,'4.65'),h[:80])
@@ -80,6 +80,15 @@ async def main():
         ok('고양이 트라마돌 4mg/kg 경고(기준 1~2)',('트라마돌' in h2) and ('많아요' in h2 or '배' in h2),h2[:60])
         ok('정제 단위: 10mg 1정 ÷ 4kg = 2.5mg/kg 파모티딘 경고',('2.5 mg/kg' in h2))
         ok('고위험약(부토르파놀·인슐린) 이중확인 표시',h2.count('고위험약')>=2,h2.count('고위험약'))
+        # 소수점 복원: 총량 칸의 점이 전부 빠져 읽혀도(1.105→1105) 총량=용량×체중×횟수×일수÷함량 으로 복원
+        T2="\n".join(["Sildenafil 100mg mg/kg 3 1105 7 2 14 PO","*Pimobendan 10mg mg/kg 0.35 1289 7 2 14 PO","Spironolactone 25mg mg/kg 1.85 2725 7 2 14 PO","Theophylline 200mg mg/kg 15 2761 7 2 14 PO","Torsemide 2.5mg mg/kg 1.9 27983 7 2 14 PO","Amlodipine Smg mg/kg 0.2 1473 7 2 14 PO","Benazepril 10mg mg/kg 0.25 092 7 2 14 PO","Famotidine 10mg mg/kg 0.5 1841 7 2 14 PO","Metoclopramide 3.84mg mg/kg 0.2 1918 7 2 14 PO","Sevelamer 800mg mg/kg 30 1381 7 2 14 PO"])
+        r=await pg.evaluate("t=>{RXSC.man=false;const rows=rxsParse(t);return {bw:rxsBw(rows),tot:rows.map(r=>r.tot),st:rows.map(r=>r.st)}}",T2)
+        ok('총량 소수점 복원·체중 2.63',r['bw']==2.63 and r['tot'][:5]==[1.105,1.289,2.725,2.761,27.983] and r['tot'][6]==0.92,r)
+        ok('Smg → 5mg',r['st'][5]==5)
+        r=await pg.evaluate("t=>{const rows=rxsParse(t+'\\nFamotidine 10mg mg/kg 5 1.841 7 2 14 PO');const f=rows[rows.length-1];return {d:f.d,fix:f.fixD}}",T2)
+        ok('총량에 점이 있고 용량 점이 빠지면 용량 보정(5→0.5)',r['d']==0.5 and bool(r['fix']),r)
+        r=await pg.evaluate("t=>{const rows=rxsParse(t.replace('mg/kg 1.9 27983','mg/kg 19 27983'));const j=rows.map(x=>rxsJudge(x,2.63,false)).find(x=>x.name==='토르세미드');return {lv:j.lv,msg:j.msg}}",T2)
+        ok('용량 점이 빠져 읽히면 ⛔/⚠ + 점이 빠졌을 수도 안내',r['lv']>=1 and '점이 빠졌을 수도' in r['msg'],r)
         # 잘라내기: 개인정보 영역(위쪽)은 글자 인식으로 안 넘어감
         await pg.evaluate("""()=>{window.__sent=null;rxsRead=async cv=>{window.__sent=[cv.width,cv.height,cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data.slice(0,4).join()]};
           const c=document.createElement('canvas');c.width=1000;c.height=500;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,250);g.fillStyle='#000';g.fillRect(0,250,1000,250);rxsCrop(c)}""")
