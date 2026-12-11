@@ -1,0 +1,107 @@
+# 📷 환축 사진(카드·치과 공용): 줄이기 → 서버 PC 임시 보관(labx dpu / 막히면 방 dpq) → 방에는 {t,n}만 · 다른 PC에서 받기 · 복사 이미지(사진만 / 치아 그림 아래) · 서버 PC 꺼짐 안내
+# `python3 -m http.server 8123` 후 실행
+import asyncio,re,sys,json,base64
+src=open('tests/ckrep_t.py',encoding='utf-8').read().split('async def main(')[0];exec(src)
+SRV={'on':True,'files':{}}   # 서버 PC 흉내: files[번호]={id:{t,j}}
+async def handle2(route):
+    r=route.request;u=r.url
+    m=re.match(r'https://[^/]+firebasedatabase\.app(/.*?)\.json',u)
+    if m:
+        from urllib.parse import unquote
+        path=unquote(m.group(1))
+        mm=re.match(r'/(labx|rooms)/songpa-baro-care/(dpu|dpq)/(\w+)$',path)
+        if mm and r.method=='PUT' and not (mm.group(1)=='labx' and ARCH['mode']=='deny'):
+            x=json.loads(r.post_data);LOG.append('PHOTO-PUT '+path)
+            if SRV['on']:   # 서버 PC가 가져가고 지움
+                SRV['files'].setdefault(x['no'],{})[x['id']]={'t':x['t'],'j':x['j']}
+                return await route.fulfill(json=x)
+        mq=re.match(r'/rooms/songpa-baro-care/labreq/dp-(\d+)$',path)
+        if mq and r.method=='PUT':
+            fs=SRV['files'].get(mq.group(1),{});arr=[{'id':k,'t':v['t'],'j':v['j']} for k,v in fs.items()]
+            setp('/labx/songpa-baro-care/dp-'+mq.group(1),{'t':1,'n':len(arr),'p':arr} if arr else {'t':1,'n':0});LOG.append('PULL '+path)
+            return await route.fulfill(json={})
+        if path.startswith('/rooms/songpa-baro-care/labreq/dpd-') and r.method=='PUT':
+            LOG.append('DEL '+path);return await route.fulfill(json={})
+    return await handle(route)
+MK="""async()=>{const mk=(w,h,c)=>new Promise(r=>{const k=document.createElement('canvas');k.width=w;k.height=h;const g=k.getContext('2d');g.fillStyle=c;g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font='80px sans-serif';g.fillText(c,50,150);k.toBlob(b=>r(new File([b],'a.jpg',{type:'image/jpeg'})),'image/jpeg',.9)});
+ return [await mk(3200,2400,'#c33'),await mk(2400,3200,'#38c')]}"""
+async def main():
+    DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"폰","ok":True}},
+      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"0012345","species":"dog","sex":"M","pe":{"tfx":"204","miss":"105"}}},
+      "care_patients":{"h1":{"id":"h1","name":"보리","chartNo":"0012345","species":"dog","cat":"입원"}}}}})
+    ok=True
+    def check(n,c):
+        nonlocal ok
+        print(("PASS " if c else "FAIL ")+n)
+        if not c: ok=False
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
+        ctx=await b.new_context(viewport={'width':1180,'height':900},permissions=['clipboard-read','clipboard-write'])
+        pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
+        await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1000)
+        await pg.evaluate("S.sel.checkup='c1';S.oCat='Dent';render()");await pg.wait_for_timeout(300)
+        check('dental tab has photo button',await pg.evaluate("!!document.querySelector('[data-act=\"phopen\"][data-id=\"c1\"]')"))
+        await pg.evaluate("PH.gap=100;PH.tries=20;PH.ptries=6")
+        files=await pg.evaluate_handle(MK)
+        await pg.evaluate("phOpen('checkup','c1')")
+        check('sheet opens',await pg.evaluate("$('#phM').classList.contains('open')"))
+        # 큰 사진 → 줄이기 + 업로드(방 밖 labx)
+        await pg.evaluate("async f=>{const p=find('checkup','c1');await phAdd(p,[...f],'checkup')}",files);await pg.wait_for_timeout(500)
+        L=await pg.evaluate("phList(find('checkup','c1')).map(x=>({w:x.w,h:x.h,st:x.st,kb:x.kb}))")
+        check('shrunk to long edge 1600',L[0]['w']==1600 and L[0]['h']==1200 and L[1]['w']==1200 and L[1]['h']==1600)
+        check('both stored on server PC (st ok)',[x['st'] for x in L]==['ok','ok'] and len(SRV['files'].get('12345',{}))==2)
+        check('uploaded outside room (labx), not dpq',any(x.startswith('PHOTO-PUT /labx/') for x in LOG) and not any('/dpq/' in x for x in LOG))
+        check('room has only tiny ref p.ph',await pg.evaluate("(()=>{const q=find('checkup','c1').ph;return q&&q.n===2&&q.t>0})()"))
+        await pg.wait_for_timeout(800)
+        room=json.dumps(DB['rooms'])
+        check('no photo bytes in room data','data:image' not in room and '/9j/' not in room and 'dpq' not in room)
+        check('photo size small-ish',all(x['kb']<600 for x in L))
+        # 규칙이 labx 쓰기를 막으면 방 안 dpq로
+        ARCH['mode']='deny';PH_BEFORE=len(LOG)
+        f2=await pg.evaluate_handle(MK)
+        await pg.evaluate("async f=>{PH.mode=null;const p=find('checkup','c1');await phAdd(p,[f[0]],'checkup')}",f2);await pg.wait_for_timeout(300)
+        check('fallback to room dpq when labx denied',any('/rooms/songpa-baro-care/dpq/' in x for x in LOG[PH_BEFORE:]) and await pg.evaluate("phList(find('checkup','c1')).length===3 && phList(find('checkup','c1'))[2].st==='ok'"))
+        ARCH['mode']='ok'
+        # 서버 PC 꺼짐 → 안내 + 남은 칸 지움
+        SRV['on']=False;PH_BEFORE=len(LOG)
+        await pg.evaluate("PH.mode=null;PH.tries=3")
+        await pg.evaluate("async f=>{const p=find('checkup','c1');phList(p).length=0;await phAdd(p,[f[0]],'checkup')}",f2);await pg.wait_for_timeout(300)
+        check('server off → bad + toast',await pg.evaluate("phList(find('checkup','c1'))[0].st==='bad'") and '서버 PC' in await pg.evaluate("$('#toast').textContent"))
+        check('pending upload removed',any(x.startswith('DELETE /labx/songpa-baro-care/dpu/') for x in LOG[PH_BEFORE:]))
+        SRV['on']=True
+        # 다시 보내기
+        await pg.evaluate("async()=>{const p=find('checkup','c1');await phSend(p,phList(p)[0],'checkup')}");await pg.wait_for_timeout(300)
+        check('retry works',await pg.evaluate("phList(find('checkup','c1'))[0].st==='ok'"))
+        # 다른 PC에서 받기
+        pg2=await ctx.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)))
+        await pg2.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        await pg2.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg2.wait_for_timeout(3500)
+        await pg2.evaluate("setRoom('checkup')");await pg2.wait_for_timeout(1000);await pg2.evaluate("setRoom('care')");await pg2.wait_for_timeout(1000)
+        await pg2.wait_for_timeout(500)
+        bt=await pg2.evaluate("phBtn(find('care','h1'))")
+        check('care card shows count from same-chart checkup card','<i>' in bt)
+        await pg2.evaluate("PH.gap=100;PH.ptries=8;phOpen('care','h1')")
+        await pg2.evaluate("async()=>{await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
+        n2=await pg2.evaluate("phList(find('care','h1')).length")
+        check('pulled photos on other device',n2>=1)
+        check('pull request used labreq dp-번호',any(x.startswith('PULL ') for x in LOG))
+        # 복사 이미지: 환축 카드 = 사진만
+        await pg2.evaluate("PH.cols=2;phOut(find('care','h1'),1)");await pg2.wait_for_timeout(1500)
+        dims=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
+        check('card copy image = photos only (1800 wide)',dims[0]==1800 and dims[1]>400)
+        # 치과 탭: 치아 그림 + 사진
+        await pg.evaluate("PH.cols=2");await pg.evaluate("dentPng(find('checkup','c1'),1)");await pg.wait_for_timeout(3000)
+        d1=await pg.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
+        await pg.evaluate("phList(find('checkup','c1')).forEach(x=>x.use=false)");await pg.evaluate("dentPng(find('checkup','c1'),1)");await pg.wait_for_timeout(3000)
+        d0=await pg.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
+        check('dental image gets taller with photos, same width',d1[0]==d0[0]==1800 and d1[1]>d0[1]+300)
+        # 지우기 → 서버 PC 사본도 지우라고 요청
+        await pg.evaluate("async()=>{const p=find('checkup','c1');phDel(p,phList(p)[0].id,'checkup')}");await pg.wait_for_timeout(300)
+        check('delete asks server PC to delete',any(x.startswith('DEL /rooms/songpa-baro-care/labreq/dpd-') for x in LOG))
+        check('no page errors',not errs)
+        if errs: print(errs[:3])
+        await b.close()
+    print('ALL PASS' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
+asyncio.run(main())
