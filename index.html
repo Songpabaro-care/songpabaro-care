@@ -4057,7 +4057,19 @@ async function rxsScreen(){try{const st=await navigator.mediaDevices.getDisplayM
 async function rxsFile(f){if(!f)return;try{const b=await rxsBmp(f),c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);rxsEntry(c)}catch(e){rxsMsg("사진을 열지 못했어요")}}
 /* 영역 정하기: ① 저장해 둔 SOAP 영역이 이 화면 크기에 맞으면 자동 ② 처방 표만 찍은 작은 캡처면 통째로 ③ 아니면 드래그로 고르기(한 번 고르면 저장) */
 function rxsSaved(){try{return JSON.parse(qls("rxsSel")||"null")}catch(e){return null}}
+/* 글자를 읽지 않고 색으로 SOAP 패널 찾기: 패널 제목줄(밝은 파란색 띠)의 아래쪽 끝 = 환자 이름·전화가 있는 줄·제목줄(이름 들어 있음) 바로 아래 · 좌우는 패널 사이 세로 경계선(진한 파란 줄) · 아래는 그 경계선이 끝나는 곳
+   → 이 사각형(SOAP 내용)만 글자 인식에 보냄 · 못 찾으면(색·배치가 다르면) 아무것도 안 읽고 드래그로 */
+function rxsFindSoap(src){try{const W=src.width,H=src.height;if(W<900||H<500)return null;const g=src.getContext("2d",{willReadFrequently:true}).getImageData(0,0,W,H).data,near=(i,c,t)=>Math.abs(g[i]-c[0])<=t&&Math.abs(g[i+1]-c[1])<=t&&Math.abs(g[i+2]-c[2])<=t,BAR=[184,207,233],EDGE=[118,153,199];
+ const cov=y=>{let n=0;const o=y*W*4;for(let x=0;x<W;x+=2)if(near(o+x*4,BAR,10))n++;return n*2};let yb=-1,y=0;for(;y<H*.6;y++)if(cov(y)>=W*.3)break;
+ if(y>=H*.6)return null;while(y+1<H&&cov(y+1)>=W*.3)y++;yb=y;if(yb<30)return null;
+ const y0=yb+8,y1=Math.min(H-1,Math.round(yb+H*.3)),cols=[];for(let x=0;x<W;x++){let n=0,t=0;for(let y=y0;y<=y1;y+=3){t++;if(near((y*W+x)*4,EDGE,8))n++}cols.push(n/t>=.95)}
+ const strips=[];for(let x=0;x<W;x++)if(cols[x]){let e=x;while(e+1<W&&cols[e+1])e++;strips.push([x,e]);x=e}
+ for(let i=0;i+1<strips.length;i++){const l=strips[i],r=strips[i+1],x0=l[1]+1,x1=r[0]-1;if(x1-x0<W*.12)continue;
+  let yb2=y1;const xc=r[0]+1;while(yb2+1<H&&near(((yb2+1)*W+xc)*4,EDGE,8))yb2++;
+  const top=yb+3,bot=yb2-1;if(bot-top<H*.2)continue;return{x:x0,y:top,w:x1-x0+1,h:bot-top+1}}
+ return null}catch(e){return null}}
 function rxsEntry(src){const sv=rxsSaved(),near=(a,b)=>b>0&&Math.abs(a-b)/b<.03;
+ {const f=rxsFindSoap(src);if(f){RXSC.soap=f;rxsMsg("SOAP 패널을 색으로 찾아 그 안만 읽는 중…");rxsCut(src,f);return}}
  if(sv&&near(src.width,sv.sw)&&near(src.height,sv.sh)){rxsMsg("저장해 둔 SOAP 영역을 자동으로 읽는 중…");rxsCut(src,{x:sv.fx*src.width,y:sv.fy*src.height,w:sv.fw*src.width,h:sv.fh*src.height});return}
  if(src.width<=1300&&src.height<=1000){rxsMsg("캡처한 표를 읽는 중…");rxsCut(src,{x:0,y:0,w:src.width,h:src.height});return}
  rxsCrop(src)}
