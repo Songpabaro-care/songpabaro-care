@@ -1,0 +1,48 @@
+# 송파바로 케어 노트 — Claude 인수인계 (먼저 읽기)
+
+다른 계정의 새 Claude도 이 파일과 `docs/` 문서만 읽으면 이어서 작업할 수 있게 쓴 문서예요.
+"(확인 필요)"는 저장소만으로 확인하지 못한 내용이니 코드맨에게 물어보세요.
+
+## 일하는 방식 (가장 중요)
+- 사용자 **코드맨**은 개발자가 아니라 **수의사 팀 운영자**예요. 쉬운 한국어, 짧은 설명, 전문용어 최소로 답하세요.
+- **머지는 코드맨이 "머지"라고 말했을 때만** 해요. PR은 올리되 스스로 머지하지 않아요.
+- 변경은 PR로 올려요. PR 제목 앞에 이모지·한글 요약, 본문에 "왜 / 무엇을 / 테스트 / 효과"를 적는 게 지금까지의 방식이에요.
+- 확인하지 못한 것(특히 서버 PC에서 실제로 도는 것)은 "확인 못 했다"고 솔직히 쓰세요. 머지 뒤 서버 PC 로그에서 볼 문구를 PR에 적어 주면 코드맨이 확인해요.
+- **절대 넣지 말 것**: 환자 정보(이름·전화·보호자), 비밀번호·토큰·Firebase 키·인증 파일, 실제 인투벳 캡처. 테스트 샘플도 저장소 밖에 둬요.
+
+## 한눈에 보는 구조
+| 무엇 | 어디 |
+|---|---|
+| 앱 본체 | `index.html` 한 파일(약 1.4MB, JS·CSS 모두 안에). GitHub Pages(`songpabaro-care.github.io/songpabaro-care/`)로 배포, `sw.js`가 앱 캐시 |
+| 다른 화면 | `chat.html`, `munjin.html`(문진), `report.html`(보호자 결과지) |
+| 데이터 | Firebase Realtime DB 한 방(`rooms/<방>`), REST + SSE로 접속(SDK 안 씀). 방 밖 임시 칸 `labx/<방>`도 씀 |
+| 서버 PC 보관소 | `lab/sb-lab.ps1` (검사·검진·퇴원·사진 보관). 설치는 `lab/install.bat`, 설명은 `lab/설명.txt` |
+| LIS 프로그램 | `lis/sb-lis.ps1` (검사 장비 결과를 방에 올리고 방 전체 백업) |
+| 인투벳 쪽 | `intovet/` (PowerShell·C# 도구), `intolink/ext/` (크롬 확장 프로그램: 인투링크 화면에서 입원·호텔·외래 명단을 읽어 케어 노트와 맞춤. `correct.js`=🔄 맞추기, `realsync.js`=3분 자동 연동) |
+| PC 자동 시작 | `startup/songpabaro-care-startup.bat` (크롬으로 앱을 띄우는 바로가기 설치) |
+| 테스트 | `tests/*_t.py`, 목록과 설명은 `tests/README.md` |
+
+배포: main에 머지되면 GitHub Pages가 새 버전을 내놓아요. 앱은 새 버전이 뜨면 배너로 알려요. **서버 PC 프로그램도 github.io에서 1시간마다 스스로 새 `sb-lab.ps1`을 받아 다시 시작**해요(그래서 머지 뒤 최대 1시간 걸려요).
+
+## 테스트 실행
+```
+mkdir -p /tmp/srv && cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)
+python3 tests/<파일>_t.py
+```
+- Playwright + 크롬이 필요하고, 가짜 Firebase(메모리)를 써서 실제 DB에는 안 닿아요. 끝에 `errors []`가 나와야 해요.
+- 일부 테스트는 저장소 폴더에서 서버를 띄우는 것(`tests/README.md`의 "python3 -m http.server 8123 후 실행" 표시)이에요.
+- 글자 인식(echo_t, rxscan_auto_t)은 `tesseract.js`가 필요해요. 인터넷이 막히면 `tests/README.md`의 npm 안내를 따르세요.
+- `rxscan_real_t.py`는 실제 인투벳 캡처(환자 정보)라 저장소 밖 `RXS_SAMPLES` 폴더가 있어야 해요. 없으면 돌릴 수 없어요.
+- **원래 실패하던 테스트**: PR 43 작성 시점에 이 변경과 무관하게 `labcalc_t`, `tabscroll_t`, `an_t`, `rpt_t`가 이미 같은 모양으로 실패했어요. 지금도 그런지는 (확인 필요) — 바꾸기 전에 먼저 한 번 돌려 기준선을 잡으세요.
+- 서버 PC 프로그램(`.ps1`)은 서버 PC의 **Windows PowerShell 5.1**에서 돌아가요. 여기(리눅스)에선 PowerShell 7로 문법 검사만 가능하고 5.1 동작은 못 확인해요. PR #56처럼 5.1에서만 생기는 문제가 있으니 JSON·객체 처리는 단순한 문자열 이어붙이기를 선호해요.
+
+## 더 자세한 문서
+- `docs/traffic.md` — 트래픽 점검 결과, 방 데이터 줄이기(PR 43~45), 방에 두면 안 되는 것
+- `docs/server-pc.md` — 서버 PC 구성, 폴더, 로그, 백업, 한계
+- `docs/features.md` — 처방 용량 스캐너, 환축 사진의 설계와 개인정보 규칙
+- `docs/status.md` — 알려진 문제와 앞으로 할 일
+
+## 새 Claude 계정에서 시작하는 법
+1. 이 저장소를 연결하고 `CLAUDE.md`와 `docs/`를 읽게 해요.
+2. 프로젝트 메모(이전 계정의 대화 기억)는 따로 넘어오지 않아요. 필요한 사실은 이 문서에 있어요.
+3. 일을 시작하기 전에 열린 PR(`gh api repos/songpabaro-care/songpabaro-care/pulls`)을 확인해요.
