@@ -74,6 +74,12 @@ async def main():
         ok('파모티딘 5mg/kg 경고',('파모티딘' in h) and ('5배' in h))
         ok('기준 없는 약은 못 봤다고 표시',('biodistase' in h) and ('못 봤어요' in h))
         ok('정상 약은 정상 표시',('SAMe' in h))
+        # 고양이·병원 설정·정제 단위·고위험약
+        await pg.evaluate("t=>{RXSC.man=true;RXSC.bw=4;RXSC.cat=true;rxsAnalyze(t)}","Tramadol 50mg mg/kg 4 3 30 2 60 PO\nEnrofloxacin 50mg mg/kg 5 3 30 2 60 PO\nFamotidine 10mg tab 1 3 30 2 60 PO\nButorphanol 10mg/mL mg/kg 0.2 1 1 1 1 IV\nInsulin 4 U")
+        h2=await pg.evaluate("()=>document.querySelector('#fcRxP .rxs-o').innerText")
+        ok('고양이 트라마돌 4mg/kg 경고(기준 1~2)',('트라마돌' in h2) and ('많아요' in h2 or '배' in h2),h2[:60])
+        ok('정제 단위: 10mg 1정 ÷ 4kg = 2.5mg/kg 파모티딘 경고',('2.5 mg/kg' in h2))
+        ok('고위험약(부토르파놀·인슐린) 이중확인 표시',h2.count('고위험약')>=2,h2.count('고위험약'))
         # 잘라내기: 개인정보 영역(위쪽)은 글자 인식으로 안 넘어감
         await pg.evaluate("""()=>{window.__sent=null;rxsRead=async cv=>{window.__sent=[cv.width,cv.height,cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data.slice(0,4).join()]};
           const c=document.createElement('canvas');c.width=1000;c.height=500;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,250);g.fillStyle='#000';g.fillRect(0,250,1000,250);rxsCrop(c)}""")
