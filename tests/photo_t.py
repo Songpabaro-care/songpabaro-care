@@ -112,6 +112,27 @@ async def main():
         o1=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);const x=phList(find('care','h1'))[0];return [m.width,m.height,x.w,x.h,!!x.cp]}""")
         check('one-by-one copy keeps shrunk size (1600 long edge)',o1[0]==o1[2] and o1[1]==o1[3] and max(o1[0],o1[1])==1600 and o1[4])
         check('one-by-one button on each photo',await pg2.evaluate("document.querySelectorAll('#phS [data-act=phone]').length===phList(find('care','h1')).length"))
+        # ▶ 다음 사진 복사: 고른 사진을 한 장씩 차례로
+        await pg2.evaluate("async()=>{const p=find('care','h1');const L=phList(p);L.forEach(x=>{x.cp=false;x.use=true});phDraw()}")
+        nn=await pg2.evaluate("phList(find('care','h1')).length")
+        seq=[]
+        for i in range(nn+1):
+            lab=await pg2.evaluate("(document.querySelector('#phS [data-act=phnext]')||{}).textContent||''")
+            await pg2.evaluate("document.querySelector('#phS [data-act=phnext]').click()");await pg2.wait_for_timeout(700)
+            seq.append((lab,await pg2.evaluate("phList(find('care','h1')).filter(x=>x.cp).length")))
+        check('next-copy label counts k/n then done',f'(1/{nn})' in seq[0][0] and ('모두 복사함' in seq[nn][0] if nn>0 else True))
+        check('next-copy marks one more each press, wraps after all',[c for _,c in seq[:nn]]==list(range(1,nn+1)) and seq[nn][1]==1)
+        await pg2.evaluate("async()=>{const p=find('care','h1');phList(p).forEach((x,i)=>{x.cp=false;x.use=i===0});phDraw()}")
+        check('only chosen photos in sequence (1 chosen → 1/1)','(1/1)' in await pg2.evaluate("document.querySelector('#phS [data-act=phnext]').textContent"))
+        await pg2.evaluate("phList(find('care','h1')).forEach(x=>x.use=true)")
+        # 클립보드에는 image/png 하나만(글자가 같이 들어가면 인투벳이 글을 붙임) · 붙이는 곳 안내 · 전체 선택
+        ty=await pg2.evaluate("async()=>{const it=await navigator.clipboard.read();return it[0].types}")
+        check('clipboard has only image/png',ty==['image/png'])
+        await pg2.evaluate("phOne(find('care','h1'),phList(find('care','h1'))[0].id)");await pg2.wait_for_timeout(600)
+        check('toast tells where to paste (file drop area, not text box)','파일 올리는 곳' in await pg2.evaluate("$('#toast').textContent"))
+        check('sheet shows paste place hint','글씨 입력창이 아니에요' in await pg2.evaluate("$('#phS').innerText"))
+        await pg2.evaluate("document.querySelector('#phS [data-act=phall]').click()")
+        check('select-all toggles off then on',await pg2.evaluate("phList(find('care','h1')).every(x=>!x.use)") and (await pg2.evaluate("document.querySelector('#phS [data-act=phall]').click();phList(find('care','h1')).every(x=>x.use)")))
         # 치과 탭: 치아 그림 + 사진
         await pg.evaluate("PH.cols=2");await pg.evaluate("dentPng(find('checkup','c1'),1)");await pg.wait_for_timeout(3000)
         d1=await pg.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
