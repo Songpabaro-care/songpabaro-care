@@ -88,7 +88,7 @@ async def main():
         r=await pg.evaluate("t=>{const rows=rxsParse(t+'\\nFamotidine 10mg mg/kg 5 1.841 7 2 14 PO');const f=rows[rows.length-1];return {d:f.d,fix:f.fixD}}",T2)
         ok('총량에 점이 있고 용량 점이 빠지면 용량 보정(5→0.5)',r['d']==0.5 and bool(r['fix']),r)
         r=await pg.evaluate("t=>{const rows=rxsParse(t.replace('mg/kg 1.9 27983','mg/kg 19 27983'));const j=rows.map(x=>rxsJudge(x,2.63,false)).find(x=>x.name==='토르세미드');return {lv:j.lv,msg:j.msg}}",T2)
-        ok('용량 점이 빠져 읽히면 ⛔/⚠ + 점이 빠졌을 수도 안내',r['lv']>=1 and '점이 빠졌을 수도' in r['msg'],r)
+        ok('용량·총량 점이 둘 다 빠져 읽히면 ⛔/⚠ + 1.9 또는 19 둘 다 안내',r['lv']>=1 and '1.9 또는 19' in r['msg'],r)
         # 닫으면 새로 시작 (결과·체중·고양이 선택·읽은 글자 비움) → 다시 열어 또 쓸 수 있음
         await pg.evaluate("()=>{RXSC.man=true;RXSC.bw=9;RXSC.cat=true;rxsAnalyze('Famotidine 10mg mg/kg 5 139.5 30 2 60 PO')}");await pg.wait_for_timeout(200)
         await pg.click('#fcRxP [data-r=x]');await pg.wait_for_timeout(200)
@@ -109,6 +109,22 @@ async def main():
         sent=await pg.evaluate("()=>window.__sent")
         ok('드래그한 아래쪽(검정)만 넘어감, 위쪽(흰색) 안 넘어감',bool(sent) and sent[2].startswith('0,0,0'),sent)
         await pg.screenshot(path='/tmp/rxs.png')
+        # 색으로 SOAP 찾기: 화면 공유 영상처럼 얇은 왼쪽 경계선 색이 번져도, 옆 모니터에 비슷한 파란 띠가 있어도 맨 왼쪽 SOAP 패널을 고름 (Laboratory 패널 아님)
+        r=await pg.evaluate("""()=>{const mk=(W,ox,decoy)=>{const c=document.createElement('canvas');c.width=W;c.height=1080;const g=c.getContext('2d');g.fillStyle='rgb(240,240,240)';g.fillRect(0,0,W,1080);
+            const f=(col,x,y,w,h)=>{g.fillStyle=col;g.fillRect(ox+x,y,w,h)};
+            if(decoy){g.fillStyle='rgb(186,205,230)';g.fillRect(200,229,700,21)}
+            f('rgb(184,207,233)',3,229,774,21);f('rgb(184,207,233)',783,229,374,21);f('rgb(184,207,233)',1163,229,240,21);
+            f('rgb(21,74,147)',8,234,190,11);f('rgb(21,74,147)',790,234,190,11);
+            f('rgb(130,151,174)',1,229,2,780);f('rgb(118,153,199)',777,229,4,780);f('rgb(118,153,199)',1157,229,4,380);
+            f('rgb(0,0,0)',60,700,500,14);return rxsFindSoap(c)};return [mk(1920,0,false),mk(3840,1920,true)]}""")
+        a,b2=r
+        ok('색으로 SOAP 찾기: 왼쪽 경계선이 번져도 SOAP(맨 왼쪽)을 고름',bool(a) and a['x']<=8 and 760<=a['w']<=780 and 250<=a['y']<=258 and a['y']+a['h']>=990,a)
+        ok('옆 모니터에 비슷한 파란 띠가 있어도 SOAP을 고름',bool(b2) and 1920<=b2['x']<=1928 and 760<=b2['w']<=780,b2)
+        # SOAP에 진료 기록이 여러 개 쌓여 있으면 RX 줄부터 다음 기록 머리줄 전까지만
+        r=await pg.evaluate("""()=>{const L=['[초진] 2026-12-05 13:18 문석준 재진','Tx/Rx Unit Qty','RX','Famotidine 10mg mg/kg 0.5 1.92 6 2 12 PO','Tramadol 50mg mgkg 2 1.536 6 2 12 PO','[초진] 2026-12-05 13:14 이호종','RX','Cephalexin 500mg mg/kg 20 1.536 6 2 12 PO'].map(t=>({t,b:null}));const P=rxsPick(L);return {a:P.a,k:P.kept.map(l=>l.t),n:rxsParse(P.kept.map(l=>l.t).join('\\n')).length}}""")
+        ok('여러 기록 중 첫 RX 묶음만 읽음(다음 기록 처방 안 섞임)·mgkg도 읽음',r['a']==2 and r['n']==2 and not any('Cephalexin' in x for x in r['k']),r)
+        r=await pg.evaluate("""()=>{const L=['RX','검사-혈액 회 1','[재진] 2026-11-27 18:13 문석준','RX','Cephalexin 500mg mg/kg 20 1.536 6 2 12 PO','Famotidine 10mg mg/kg 0.5 1.92 6 2 12 PO'].map(t=>({t,b:null}));const P=rxsPick(L);return {a:P.a,n:rxsParse(P.kept.map(l=>l.t).join('\\n')).length}}""")
+        ok('첫 RX 묶음에 처방 줄이 없으면 다음 RX 묶음',r['a']==3 and r['n']==2,r)
         print('\n'.join(LOG));print('errors',errs);await b.close()
 def RXSC_OK(h,w): return w in h
 try:
