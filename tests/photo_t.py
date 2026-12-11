@@ -17,6 +17,8 @@ async def handle2(route):
                 SRV['files'].setdefault(x['no'],{})[x['id']]={'t':x['t'],'j':x['j']}
                 return await route.fulfill(json=x)
         mq=re.match(r'/rooms/songpa-baro-care/labreq/dp-(\d+)$',path)
+        if mq and r.method=='PUT' and SRV.get('mode')=='drop': setp(path,{'t':1});return await route.fulfill(json={})
+        if mq and r.method=='PUT' and SRV.get('mode')=='eat': return await route.fulfill(json={})
         if mq and r.method=='PUT':
             fs=SRV['files'].get(mq.group(1),{});arr=[{'id':k,'t':v['t'],'j':v['j']} for k,v in fs.items()]
             setp('/labx/songpa-baro-care/dp-'+mq.group(1),{'t':1,'n':len(arr),'p':arr} if arr else {'t':1,'n':0});LOG.append('PULL '+path)
@@ -92,6 +94,14 @@ async def main():
         await pg2.evaluate("async()=>{await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
         n2=await pg2.evaluate("phList(find('care','h1')).length")
         check('pulled photos on other device',n2>=1)
+        # 서버 PC가 요청을 지우고도 응답 안 한 경우 / 요청을 못 본 경우 안내가 다름
+        SRV['mode']='drop'
+        await pg2.evaluate("async()=>{PH.ptries=2;await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
+        check('pull timeout (request not seen) says old version/off',('못 봤어요' in await pg2.evaluate("$('#toast').textContent")))
+        SRV['mode']='eat'
+        await pg2.evaluate("async()=>{PH.ptries=2;await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
+        check('pull timeout (request eaten, no reply) points to server log',('사진 요청 처리 실패' in await pg2.evaluate("$('#toast').textContent")))
+        SRV['mode']=None
         check('pull request used labreq dp-번호',any(x.startswith('PULL ') for x in LOG))
         # 복사 이미지: 환축 카드 = 사진만
         await pg2.evaluate("PH.cols=2;phOut(find('care','h1'),1)");await pg2.wait_for_timeout(1500)

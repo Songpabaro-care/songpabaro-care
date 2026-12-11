@@ -5745,7 +5745,9 @@ async function phPull(p){const no=ckKey(p);if(!no){toast("환축 번호가 있�
  try{try{await fetch(X,{method:"DELETE"})}catch(e){}
   const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"사진"})});if(!r.ok)throw new Error("req");
   let got=null;for(let i=0;i<PH.ptries&&!got;i++){await new Promise(z=>setTimeout(z,PH.gap));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
-  if(!got){try{await fetch(R,{method:"DELETE"})}catch(e){}toast("⚠ 서버 PC 보관소가 응답하지 않아요 (꺼져 있나요?)");return}
+  if(!got){let seen=true;try{const q=await fetch(R+"?shallow=true");if(q.ok)seen=(await q.json())!==null}catch(e){}
+   try{await fetch(R,{method:"DELETE"})}catch(e){}
+   toast(seen?"⚠ 서버 PC가 요청을 아직 못 봤어요 · 꺼져 있거나 프로그램이 옛 버전일 수 있어요 (1시간마다 자동 업데이트)":"⚠ 서버 PC가 요청은 받았는데 사진을 올리지 못했어요 · 서버 PC 로그의 '사진 요청 처리 실패' 줄을 확인해 주세요");return}
   try{await fetch(X,{method:"DELETE"})}catch(e){}
   const L=phList(p);let add=0;for(const x of (got.p||[])){if(!x||!x.j||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id)||L.length>=PHMAX)continue;
    const d="data:image/jpeg;base64,"+x.j,z=await phDim(d);L.push({id:String(x.id),d,w:z[0],h:z[1],kb:Math.round(x.j.length*.75/1024),t:x.t||Date.now(),use:true,st:"ok"});add++}
