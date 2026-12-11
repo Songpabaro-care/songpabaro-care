@@ -83,6 +83,10 @@ function Try-Update {
     $txt = [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)
     if ($txt -notmatch '\[SB-LAB\]') { return }
     if ((Get-FileHash $tmp -Algorithm SHA256).Hash -eq (Get-FileHash $SELF -Algorithm SHA256).Hash) { return }
+    # 받은 파일에 문법 오류가 있으면 덮어쓰지 않음 (깨진 파일로 바뀌면 프로그램이 다시 못 켜지므로)
+    $perr = $null; $ptok = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr)
+    if ($perr -and $perr.Count -gt 0) { Log "⚠ 새 버전에 문법 오류가 있어 업데이트를 건너뛰어요: $($perr[0].Message)"; return }
     Copy-Item $tmp $SELF -Force
     Log '새 버전을 받았어요 · 다시 시작합니다'
     Restart-Self
@@ -457,7 +461,11 @@ while ($true) {
   Start-Sleep -Seconds 10
 }
 Log "승인됨 (코드 $code)"
-try { Send-J 'Delete' "labx/$ROOM" '' | Out-Null } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
+# 예전에 올린 기록만 지움 · 사진 올린 칸(dpu)은 아직 안 가져간 사진이 있을 수 있어 남겨 둠 (다시 시작하는 순간 올린 사진이 사라지지 않게)
+try {
+  $lx = Get-J "labx/$ROOM" 'shallow=true'
+  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
+} catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
 Clean-Photos

@@ -5750,7 +5750,7 @@ async function phPull(p){const no=ckKey(p);if(!no){toast("환축 번호가 있�
    try{await fetch(R,{method:"DELETE"})}catch(e){}
    toast(seen?"⚠ 서버 PC가 요청을 아직 못 봤어요 · 꺼져 있거나 프로그램이 옛 버전일 수 있어요 (1시간마다 자동 업데이트)":"⚠ 서버 PC가 요청은 받았는데 사진을 올리지 못했어요 · 서버 PC 로그의 '사진 요청 처리 실패' 줄을 확인해 주세요");return}
   try{await fetch(X,{method:"DELETE"})}catch(e){}
-  const L=phList(p);let add=0;for(const x of (got.p||[])){if(!x||!x.j||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id)||L.length>=PHMAX)continue;
+  const L=phList(p);let add=0;for(const x of (got.p||[])){if(!x||typeof x.j!=="string"||!/^[A-Za-z0-9+\/=]+$/.test(x.j)||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id)||L.length>=PHMAX)continue;
    const d="data:image/jpeg;base64,"+x.j,z=await phDim(d);L.push({id:String(x.id),d,w:z[0],h:z[1],kb:Math.round(x.j.length*.75/1024),t:x.t||Date.now(),use:false,st:"ok"});add++}
   toast(got.n?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
  catch(e){toast("서버 PC에서 받지 못했어요")}finally{PH.pull=0;phDraw()}}

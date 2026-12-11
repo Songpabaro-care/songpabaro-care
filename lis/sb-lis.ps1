@@ -177,6 +177,10 @@ function Try-Update {
     $txt = [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)
     if ($txt -notmatch '\[SB-LIS\]') { return }
     if ((Get-FileHash $tmp -Algorithm SHA256).Hash -eq (Get-FileHash $SELF -Algorithm SHA256).Hash) { return }
+    # 받은 파일에 문법 오류가 있으면 덮어쓰지 않음 (깨진 파일로 바뀌면 프로그램이 다시 못 켜지므로)
+    $perr = $null; $ptok = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr)
+    if ($perr -and $perr.Count -gt 0) { Log "⚠ 새 버전에 문법 오류가 있어 업데이트를 건너뛰어요: $($perr[0].Message)"; return }
     Copy-Item $tmp $SELF -Force
     Log '새 버전을 받았어요 · 다시 시작합니다'
     Restart-Self
