@@ -89,6 +89,15 @@ async def main():
         ok('총량에 점이 있고 용량 점이 빠지면 용량 보정(5→0.5)',r['d']==0.5 and bool(r['fix']),r)
         r=await pg.evaluate("t=>{const rows=rxsParse(t.replace('mg/kg 1.9 27983','mg/kg 19 27983'));const j=rows.map(x=>rxsJudge(x,2.63,false)).find(x=>x.name==='토르세미드');return {lv:j.lv,msg:j.msg}}",T2)
         ok('용량 점이 빠져 읽히면 ⛔/⚠ + 점이 빠졌을 수도 안내',r['lv']>=1 and '점이 빠졌을 수도' in r['msg'],r)
+        # 닫으면 새로 시작 (결과·체중·고양이 선택·읽은 글자 비움) → 다시 열어 또 쓸 수 있음
+        await pg.evaluate("()=>{RXSC.man=true;RXSC.bw=9;RXSC.cat=true;rxsAnalyze('Famotidine 10mg mg/kg 5 139.5 30 2 60 PO')}");await pg.wait_for_timeout(200)
+        await pg.click('#fcRxP [data-r=x]');await pg.wait_for_timeout(200)
+        ok('닫으면 패널 숨김',await pg.evaluate("()=>document.getElementById('fcRxP').hidden"))
+        await pg.click('#fcRx');await pg.wait_for_timeout(300)
+        s0=await pg.evaluate("()=>({rows:RXSC.rows.length,bw:RXSC.bw,cat:RXSC.cat,man:!!RXSC.man,txt:RXSC.txt,out:document.querySelector('#fcRxP .rxs-o').innerHTML,bwv:document.querySelector('#fcRxP [data-r=bw]').value,sp:document.querySelector('#fcRxP [data-r=sp]').value})")
+        ok('다시 열면 비어 있음(결과·체중·종 선택 초기화)',s0['rows']==0 and s0['bw']==0 and not s0['cat'] and not s0['man'] and s0['txt']=='' and s0['out']=='' and s0['bwv']=='' and s0['sp']=='dog',s0)
+        await pg.evaluate("t=>rxsAnalyze(t)",TXT);await pg.wait_for_timeout(200)
+        ok('다시 읽어도 됨(체중 자동 4.65)',await pg.evaluate("()=>RXSC.bw")==4.65)
         # 잘라내기: 개인정보 영역(위쪽)은 글자 인식으로 안 넘어감
         await pg.evaluate("""()=>{window.__sent=null;rxsRead=async cv=>{window.__sent=[cv.width,cv.height,cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data.slice(0,4).join()]};
           const c=document.createElement('canvas');c.width=1000;c.height=500;const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,1000,250);g.fillStyle='#000';g.fillRect(0,250,1000,250);rxsCrop(c)}""")
