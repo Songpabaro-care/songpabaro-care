@@ -4082,11 +4082,14 @@ const RXST={st:null,v:null};
 function rxsLive(){return !!(RXST.st&&RXST.st.getVideoTracks().some(t=>t.readyState==="live"))}
 function rxsStop(){if(RXST.st)RXST.st.getTracks().forEach(t=>{t.onended=null;t.stop()});if(RXST.v){RXST.v.pause();RXST.v.srcObject=null}RXST.st=RXST.v=null;rxsLiveUi()}
 function rxsLiveUi(){const p=rxsPanel();if(!p)return;const on=rxsLive(),b=p.querySelector('[data-r=scr]'),l=p.querySelector(".rxs-live");if(b)b.textContent=on?"📸 지금 화면 찍기":"🖥 화면에서 가져오기";if(l)l.hidden=!on}
-async function rxsGrab(){const v=RXST.v;await v.play();await new Promise(r=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(()=>r()):setTimeout(r,250));await new Promise(r=>setTimeout(r,120));
+/* 한 장면 찍기: ① 트랙에서 바로 한 장면(ImageCapture.grabFrame) — 크롬 창이 인투벳 뒤에 가려져 있거나 최소화돼도 됨(항상 위 채팅창에서 누를 때) ② 안 되면 영상으로 (가려진 창에선 화면 갱신 신호가 안 올 수 있어 최대 0.5초만 기다림) */
+async function rxsGrab(){const tr=RXST.st&&RXST.st.getVideoTracks()[0];
+ if(tr&&window.ImageCapture){try{const bm=await Promise.race([new ImageCapture(tr).grabFrame(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),3000))]),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;c.getContext("2d").drawImage(bm,0,0);bm.close&&bm.close();if(c.width)return c}catch(e){}}
+ const v=RXST.v;await v.play();await Promise.race([new Promise(r=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(()=>r()):setTimeout(r,250)),new Promise(r=>setTimeout(r,500))]);await new Promise(r=>setTimeout(r,120));
  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);v.pause();return c}
 async function rxsScreen(){try{if(!rxsLive()){rxsStop();
    const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");
-   v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>{rxsStop()});rxsLiveUi();await new Promise(r=>setTimeout(r,250))}
+   v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>{rxsStop();rxsMsg("화면 공유가 끊겼어요 (브라우저에서 공유 중지 또는 새로고침) · 다음에 🖥를 누르면 인투벳 모니터를 한 번 더 골라 주세요")});rxsLiveUi();await new Promise(r=>setTimeout(r,250))}
   const c=await rxsGrab();if(!c.width)throw new Error("empty");rxsEntry(c)}catch(e){if(!rxsLive())rxsStop();rxsMsg("화면을 가져오지 못했어요 · 🖼로 캡처 사진을 골라도 돼요")}}
 addEventListener("pagehide",()=>{if(RXST.st)rxsStop()});
 async function rxsFile(f){if(!f)return;try{const b=await rxsBmp(f),c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);rxsEntry(c)}catch(e){rxsMsg("사진을 열지 못했어요")}}
