@@ -7171,6 +7171,9 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.id==="ocrFile"||t.id==="ocrFile2")photoOcr(t);
  else if(t.id==="fRoom"){catW();$("#ocrBox").style.display=t.value==="care"?"grid":"none"}});
 
+/* 소견 칸에 글을 쓰고 키보드를 안 닫은 채 📋 복사 등을 누르면(특히 아이폰·아이패드는 버튼이 칸을 안 벗어나게 함) change가 아직 안 와서 방금 쓴 글이 빠졌음 → 누르는 순간 쓰던 칸을 먼저 반영 */
+function flushPe(e){const t=document.activeElement;if(!t||!t.dataset||!t.dataset.pe||(e&&e.target===t))return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};const v=t.value.trim();if((p.pe[t.dataset.pe]||"")===v)return;p.pe[t.dataset.pe]=v;save("checkup");updPv(p)}
+["pointerdown","touchstart","click"].forEach(n=>document.addEventListener(n,flushPe,true));
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value?ckLink(t.value):null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p);if(/^(omloc|omass|omdesc|dperio)$/.test(t.dataset.pe))renderKeep(`[data-pe="${t.dataset.pe}"][data-id="${p.id}"]`)});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.dx)return;const p=find("care",t.dataset.dx);if(!p)return;p.dx=t.value.trim();save("care");const m=$("#dxm-"+p.id);if(m)m.textContent=p.dx?"병명 "+p.dx:"";toast("병명을 저장했어요")});
 const pn=$("#ocrPanel");
