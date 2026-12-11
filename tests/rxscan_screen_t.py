@@ -22,6 +22,7 @@ async def main():
         ok('처음: 한 장면 찍어 넘김 (1920×1080)',s['got']==1 and await pg.evaluate("()=>__got[0].join('x')")=='1920x1080')
         ok('공유 중 표시·📸 버튼',s['live'] and s['bar'] and '📸' in s['btn'],s)
         ok('찍은 뒤 영상은 멈춰 있음',await pg.evaluate("()=>RXST.v.paused"))
+        ok('트랙에서 바로 한 장면(ImageCapture) 씀 · 영상 재생 없이',await pg.evaluate("()=>!!window.ImageCapture"))
         await pg.click('#fcRxP [data-r=scr]');await pg.wait_for_timeout(900);s=await st()
         ok('두 번째: 고르기 창 없이 바로 찍음',s['n']==1 and s['got']==2,s)
         # 창을 닫았다 열어도 공유 유지
@@ -34,8 +35,13 @@ async def main():
         # 브라우저의 '공유 중지'로 끝나면(track ended) 표시가 꺼짐
         await pg.evaluate("()=>{const t=__st.getVideoTracks()[0];t.stop();t.dispatchEvent(new Event('ended'))}");await pg.wait_for_timeout(300);s=await st()
         ok('브라우저에서 공유 중지 → 표시 꺼지고 다음엔 다시 고르기',not s['live'] and not s['bar'],s)
+        ok('브라우저에서 끊기면 이유 안내',('끊겼어요' in await pg.evaluate("()=>document.querySelector('#fcRxP .rxs-m').textContent")))
+        # 크롬 창이 가려져(화면 갱신 신호 없음) ImageCapture도 없을 때도 멈추지 않고 찍음
+        await pg.evaluate(STUB);await pg.evaluate("()=>{window.ImageCapture=undefined;HTMLVideoElement.prototype.requestVideoFrameCallback=function(){}}")
+        await pg.click('#fcRxP [data-r=scr]');await pg.wait_for_timeout(1500)
+        ok('가려진 창(프레임 신호 없음)에서도 0.5초 안에 찍음',await pg.evaluate("()=>__got.length")==1)
         # 고르기 창에서 취소하면 안내
-        await pg.evaluate("()=>{navigator.mediaDevices.getDisplayMedia=async()=>{throw new DOMException('no','NotAllowedError')}}")
+        await pg.evaluate("()=>{rxsStop();navigator.mediaDevices.getDisplayMedia=async()=>{throw new DOMException('no','NotAllowedError')}}")
         await pg.click('#fcRxP [data-r=scr]');await pg.wait_for_timeout(400)
         ok('취소하면 안내 문구',('가져오지 못했어요' in await pg.evaluate("()=>document.querySelector('#fcRxP .rxs-m').textContent")) and not await pg.evaluate("()=>rxsLive()"))
         print('\n'.join(LOG));print('errors',errs);await b.close()
