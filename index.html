@@ -4570,7 +4570,8 @@ function render(){try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peBase)}c
 const ckWide=()=>{const L=$("#list");return (L&&L.clientWidth?L.clientWidth:innerWidth)>=820};
 function ckCats(){let a=[];try{a=JSON.parse(qls("ckCats")||"[]")}catch(e){}return a.filter(t=>OSC.some(c=>c.t===t))}
 function ckPts(){const ck=S.p.checkup||[],cs=(S.p.care||[]).filter(p=>!ck.some(x=>x.id===p.id));return {ck,cs}}
-function ckCur(){const {ck,cs}=ckPts();return [...cs,...ck].find(p=>p.id===S.ckPid)||null}
+/* 검진 카드가 나중에 도착해도(방 처음 열 때 늦게 불러옴) 같은 환축의 검진 카드로 바로 옮겨 치과 등 이미 쓴 소견이 보이게 */
+function ckCur(){if(S.ckPid&&isCareP(S.ckPid)&&ckLinked(S.ckPid))S.ckPid=ckLink(S.ckPid);const {ck,cs}=ckPts();return [...cs,...ck].find(p=>p.id===S.ckPid)||null}
 /* ⚡ 고른 항목 ↔ 📋 전체 검진: 같은 아이는 차트 하나 (외래·입원 환축에 검진 카드가 있으면 그 카드에 적고, 환축 카드 소견은 빈 칸에 옮겨 와요) */
 const CKB=[["피부·귀",["Ear","Skin/LN"]],["눈",["Eye"]],["치과",["Dent"]],["정형·신경",["Ortho","Neuro"]],["복부·비뇨",["Abd/UG","Urinalysis"]],["기본 PE",["PE"]]];
 function ckBun(){let a=[];try{a=JSON.parse(qls("ckBun")||"[]")}catch(e){}return Array.isArray(a)?a.filter(b=>b&&b.n&&Array.isArray(b.c)):[]}
@@ -7171,6 +7172,9 @@ document.addEventListener("change",e=>{const t=e.target;
  else if(t.id==="ocrFile"||t.id==="ocrFile2")photoOcr(t);
  else if(t.id==="fRoom"){catW();$("#ocrBox").style.display=t.value==="care"?"grid":"none"}});
 
+/* 소견 칸에 글을 쓰고 키보드를 안 닫은 채 📋 복사 등을 누르면(특히 아이폰·아이패드는 버튼이 칸을 안 벗어나게 함) change가 아직 안 와서 방금 쓴 글이 빠졌음 → 누르는 순간 쓰던 칸을 먼저 반영 */
+function flushPe(e){const t=document.activeElement;if(!t||!t.dataset||!t.dataset.pe||(e&&e.target===t))return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};const v=t.value.trim();if((p.pe[t.dataset.pe]||"")===v)return;p.pe[t.dataset.pe]=v;save("checkup");updPv(p)}
+["pointerdown","touchstart","click"].forEach(n=>document.addEventListener(n,flushPe,true));
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="ckPt"){S.ckPid=t.value?ckLink(t.value):null;render();return}if(!t.dataset||!t.dataset.pe)return;const p=find("checkup",t.dataset.id);if(!p)return;p.pe=p.pe||{};p.pe[t.dataset.pe]=t.value.trim();save("checkup");updPv(p);if(/^(omloc|omass|omdesc|dperio)$/.test(t.dataset.pe))renderKeep(`[data-pe="${t.dataset.pe}"][data-id="${p.id}"]`)});
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.dx)return;const p=find("care",t.dataset.dx);if(!p)return;p.dx=t.value.trim();save("care");const m=$("#dxm-"+p.id);if(m)m.textContent=p.dx?"병명 "+p.dx:"";toast("병명을 저장했어요")});
 const pn=$("#ocrPanel");
