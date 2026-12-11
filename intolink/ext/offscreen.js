@@ -102,7 +102,9 @@ async function collectWait(q = {}) {
   if (w._login) { res.err.push('인투링크 로그인 필요 · 접수실 크롬에서 인투링크에 다시 로그인해 주세요'); return res; }
   if (!w.getElementById('waitListTable') && !w.getElementById('fixedWaitTab2Tab2') && !w.getElementById('fixedWaitTab2Tab3')) { res.err.push('진료대기 화면 모양이 예전과 달라요 · 아무것도 바꾸지 않았어요'); return res; }
   const opd = [...w.querySelectorAll('#waitListTable tr')].filter(r => r.querySelector('td')).map(r => { const c = cells(r); return { kind: '외래', owner: c[0], pet: c[1], time: c[2], vet: c[3], room: c[4], all: c.join(' '), cl: clues(r) }; }).filter(o => String(o.time || '').startsWith(ymd));
-  const inp = [...readInner(w.getElementById('fixedWaitTab2Tab2'), '입원'), ...readInner(w.getElementById('fixedWaitTab2Tab3'), '호텔')].filter(o => !o.old);
+  const inpAll = [...readInner(w.getElementById('fixedWaitTab2Tab2'), '입원'), ...readInner(w.getElementById('fixedWaitTab2Tab3'), '호텔')];
+  const inp = inpAll.filter(o => !o.old);
+  res.oldInp = inpAll.filter(o => o.old).map(o => ({ kind: o.kind, pet: String(o.pet || '').slice(0, 30) }));   // 입원일 계산이 안 맞아 빠진 줄: 이름만 남겨 외래 카드 정리에서 보호
   res.nOpd = opd.length; res.nInp = inp.length;
   const pets = q.pets || [], K = new Set(pets.map(p => String(p.psno)));
   const nn = x => nz(x).replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '');
