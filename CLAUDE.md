@@ -34,7 +34,7 @@ python3 tests/<파일>_t.py
 - 글자 인식(echo_t, rxscan_auto_t)은 `tesseract.js`가 필요해요. 인터넷이 막히면 `tests/README.md`의 npm 안내를 따르세요.
 - `rxscan_real_t.py`는 실제 인투벳 캡처(환자 정보)라 저장소 밖 `RXS_SAMPLES` 폴더가 있어야 해요. 없으면 돌릴 수 없어요.
 - **원래 실패하던 테스트**: PR 43 작성 시점에 이 변경과 무관하게 `labcalc_t`, `tabscroll_t`, `an_t`, `rpt_t`가 이미 같은 모양으로 실패했어요. 지금도 그런지는 (확인 필요) — 바꾸기 전에 먼저 한 번 돌려 기준선을 잡으세요.
-- 서버 PC 프로그램(`.ps1`)은 서버 PC의 **Windows PowerShell 5.1**에서 돌아가요. 여기(리눅스)에선 PowerShell 7로 문법 검사(`node`처럼 `--check` 대신 파싱)만 가능하고 5.1 동작은 못 확인해요. PR #56처럼 5.1에서만 생기는 문제가 있으니 JSON·객체 처리는 단순한 문자열 이어붙이기를 선호해요.
+- 서버 PC 프로그램(`.ps1`)은 서버 PC의 **Windows PowerShell 5.1**에서 돌아가요. 여기(리눅스)에선 PowerShell 7로 문법 검사만 가능하고 5.1 동작은 못 확인해요. PR #56처럼 5.1에서만 생기는 문제가 있으니 JSON·객체 처리는 단순한 문자열 이어붙이기를 선호해요.
 
 ## 더 자세한 문서
 - `docs/traffic.md` — 트래픽 점검 결과, 방 데이터 줄이기(PR 43~45), 방에 두면 안 되는 것
