@@ -358,25 +358,25 @@ function Handle-Requests {
     }
     if ("$rk" -like 'dp-*') {
       try {
-        $no = NoKey ("$rk".Substring(3)); $arr = New-Object System.Collections.ArrayList
+        $no = NoKey ("$rk".Substring(3)); $parts = New-Object 'System.Collections.Generic.List[string]'
         if ($no) {
           $d = Join-Path $PHD $no
           if (Test-Path $d) {
             $fs = @(Get-ChildItem $d -Filter '*.jpg' | Where-Object { $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } | Sort-Object LastWriteTime | Select-Object -Last $PH_MAX)
-            # JavaScriptSerializer 는 PowerShell 이 감싼 객체(파일 정보의 BaseName 등)를 만나면 순환 참조 오류가 나서, 값을 모두 순수 문자열·숫자로 바꿔 넣음
+            # JavaScriptSerializer 는 PowerShell 이 감싼 객체를 만나면 'PSParameterizedProperty 순환 참조'로 실패해서, 이 응답은 JSON 글자를 직접 이어 붙여 만듦 (id 는 영문·숫자·-_ 만, 값은 base64 라 따옴표 처리가 필요 없음)
             foreach ($pf in $fs) {
-              $pid3 = [string]("$($pf.BaseName)"); $pt = [int64]([DateTimeOffset]$pf.LastWriteTime).ToUnixTimeMilliseconds(); $pj = [string]([Convert]::ToBase64String([IO.File]::ReadAllBytes($pf.FullName)))
-              $one = New-Object 'System.Collections.Generic.Dictionary[string,object]'; $one['id'] = $pid3; $one['t'] = $pt; $one['j'] = $pj
-              $arr.Add($one) | Out-Null
+              $pid3 = SafeId "$($pf.BaseName)"
+              $pt = ([DateTimeOffset]$pf.LastWriteTime).ToUnixTimeMilliseconds().ToString([Globalization.CultureInfo]::InvariantCulture)
+              $pj = [Convert]::ToBase64String([IO.File]::ReadAllBytes($pf.FullName))
+              $parts.Add('{"id":"' + $pid3 + '","t":' + $pt + ',"j":"' + $pj + '"}')
             }
           }
         }
-        $body = New-Object 'System.Collections.Generic.Dictionary[string,object]'
-        $tsv = New-Object 'System.Collections.Generic.Dictionary[string,object]'; $tsv['.sv'] = 'timestamp'
-        $body['t'] = $tsv; $body['n'] = [int]$arr.Count
-        if ($arr.Count -gt 0) { $body['p'] = $arr.ToArray() }
-        Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
-        Log "📤 #$no 사진 $($arr.Count)장 올림"
+        $pjson = '{"t":{".sv":"timestamp"},"n":' + $parts.Count.ToString([Globalization.CultureInfo]::InvariantCulture)
+        if ($parts.Count -gt 0) { $pjson += ',"p":[' + ($parts -join ',') + ']' }
+        $pjson += '}'
+        Send-J 'Put' "labx/$ROOM/$rk" $pjson | Out-Null; $script:SENT["$rk"] = Get-Date
+        Log "📤 #$no 사진 $($parts.Count)장 올림"
       } catch { Log "⚠ 사진 요청 처리 실패: $(ErrTxt $_)" }
       try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
       continue
