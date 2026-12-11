@@ -26,6 +26,7 @@ $DISD = Join-Path $HOME_DIR 'discharge'
 $PHD  = Join-Path $HOME_DIR 'photo'
 $PH_HOURS = 24   # 사진 임시 보관 시간
 $PH_MAX   = 8    # 한 번에 올려 줄 최대 장수
+$PH_SHARE = '\\192.168.0.200\Public\환축사진'   # 병원 공용 폴더(인투벳 이미지 추가에서 바로 열기용) · 사진을 여기에도 복사하고 24시간 뒤 지움 · 안 쓰려면 빈 글자('')로
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -312,7 +313,7 @@ function Clean-Discharges {
 }
 
 # ---------- 환축 사진: labx/방/dpu/ID (방 밖) 또는 rooms/방/dpq/ID → photo\번호\ID.jpg · 24시간 뒤 자동 삭제 (환자 사진이라 백업·zip에는 넣지 않음) ----------
-$script:PHERR = [datetime]::MinValue
+$script:PHERR = [datetime]::MinValue; $script:SHERR = [datetime]::MinValue
 function Handle-Photos {
   foreach ($src in @("labx/$ROOM/dpu", "rooms/$ROOM/dpq")) {
     $q = $null
@@ -331,6 +332,12 @@ function Handle-Photos {
           $f = Join-Path $d ($id + '.jpg'); $tmp = "$f.tmp"
           [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
           Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"
+          if ($PH_SHARE) {
+            try {
+              New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null
+              Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($no + '_' + (Get-Date -Format 'yyMMdd-HHmmss') + '_' + $id + '.jpg')) -Force
+            } catch { if (((Get-Date) - $script:SHERR).TotalMinutes -ge 30) { $script:SHERR = Get-Date; Log "⚠ 공용 폴더에 사진 복사 실패 ($PH_SHARE): $($_.Exception.Message)" } }
+          }
         } else { Log "⚠ 사진 $k 형식이 맞지 않아 지워요" }
       } catch { Log "⚠ 사진 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
       if (-not $keep) { try { Send-J 'Delete' "$src/$k" '' | Out-Null } catch { Log "⚠ 사진 칸 지우기 실패: $(ErrTxt $_)" } }
@@ -338,6 +345,7 @@ function Handle-Photos {
   }
 }
 function Clean-Photos {
+  if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -Filter '*.jpg' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
   try {
     Get-ChildItem $PHD -Recurse -File -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } | Remove-Item -Force -ErrorAction SilentlyContinue
@@ -388,7 +396,7 @@ function Handle-Requests {
     if ("$rk" -like 'dpd-*') {
       try {
         $pid2 = SafeId ("$rk".Substring(4))
-        if ($pid2) { Get-ChildItem $PHD -Recurse -File -Filter ($pid2 + '.jpg') -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; Log "🗑 사진 $pid2 지움" }
+        if ($pid2) { Get-ChildItem $PHD -Recurse -File -Filter ($pid2 + '.jpg') -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue; if ($PH_SHARE -and (Test-Path $PH_SHARE)) { Get-ChildItem $PH_SHARE -File -Filter ('*_' + $pid2 + '.jpg') -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue }; Log "🗑 사진 $pid2 지움" }
       } catch { Log "⚠ 사진 지우기 실패: $(ErrTxt $_)" }
       try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
       continue
