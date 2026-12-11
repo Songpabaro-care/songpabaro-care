@@ -358,16 +358,23 @@ function Handle-Requests {
     }
     if ("$rk" -like 'dp-*') {
       try {
-        $no = NoKey ("$rk".Substring(3)); $arr = @()
+        $no = NoKey ("$rk".Substring(3)); $arr = New-Object System.Collections.ArrayList
         if ($no) {
           $d = Join-Path $PHD $no
           if (Test-Path $d) {
             $fs = @(Get-ChildItem $d -Filter '*.jpg' | Where-Object { $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } | Sort-Object LastWriteTime | Select-Object -Last $PH_MAX)
-            foreach ($pf in $fs) { $arr += @{ id = $pf.BaseName; t = ([DateTimeOffset]$pf.LastWriteTime).ToUnixTimeMilliseconds(); j = [Convert]::ToBase64String([IO.File]::ReadAllBytes($pf.FullName)) } }
+            # JavaScriptSerializer 는 PowerShell 이 감싼 객체(파일 정보의 BaseName 등)를 만나면 순환 참조 오류가 나서, 값을 모두 순수 문자열·숫자로 바꿔 넣음
+            foreach ($pf in $fs) {
+              $pid3 = [string]("$($pf.BaseName)"); $pt = [int64]([DateTimeOffset]$pf.LastWriteTime).ToUnixTimeMilliseconds(); $pj = [string]([Convert]::ToBase64String([IO.File]::ReadAllBytes($pf.FullName)))
+              $one = New-Object 'System.Collections.Generic.Dictionary[string,object]'; $one['id'] = $pid3; $one['t'] = $pt; $one['j'] = $pj
+              $arr.Add($one) | Out-Null
+            }
           }
         }
-        $body = @{ t = @{ '.sv' = 'timestamp' }; n = $arr.Count }
-        if ($arr.Count -gt 0) { $body['p'] = $arr }
+        $body = New-Object 'System.Collections.Generic.Dictionary[string,object]'
+        $tsv = New-Object 'System.Collections.Generic.Dictionary[string,object]'; $tsv['.sv'] = 'timestamp'
+        $body['t'] = $tsv; $body['n'] = [int]$arr.Count
+        if ($arr.Count -gt 0) { $body['p'] = $arr.ToArray() }
         Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
         Log "📤 #$no 사진 $($arr.Count)장 올림"
       } catch { Log "⚠ 사진 요청 처리 실패: $(ErrTxt $_)" }

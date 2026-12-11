@@ -5732,12 +5732,13 @@ async function phSend(p,it,room){const no=ckKey(p);
  it.st="up";phDraw();
  const body=JSON.stringify({t:Date.now(),no,id:it.id,j:it.d.split(",")[1]}),H={"Content-Type":"application/json"},
   U={out:`${base()}/labx/${phEnc(S.code)}/dpu/${it.id}.json`,room:`${base()}/rooms/${phEnc(S.code)}/dpq/${it.id}.json`},
-  put=async u=>{try{return (await fetch(u,{method:"PUT",headers:H,body})).ok}catch(e){return false}};
- let w=null;if(PH.mode!=="room"&&await put(U.out)){w="out";PH.mode="out"}else if(await put(U.room)){w="room";PH.mode="room"}
- if(!w){it.st="bad";phDraw();toast("⚠ 사진을 서버 PC로 보내지 못했어요 · 이 기기에서는 계속 쓸 수 있어요");return}
+  put=async u=>{try{const r=await fetch(u,{method:"PUT",headers:H,body});return r.ok?200:r.status}catch(e){return 0}};
+ let w=null,c1=0,c2=0;if(PH.mode!=="room"){c1=await put(U.out);if(c1===200){w="out";PH.mode="out"}}
+ if(!w){c2=await put(U.room);if(c2===200){w="room";PH.mode="room"}}
+ if(!w){const dn=c1===401||c1===403||c2===401||c2===403;it.why=dn?`Firebase 규칙이 사진 칸 쓰기를 막았어요 (오류 ${c2||c1})`:(c1===0&&c2===0?"인터넷 연결이 불안정해요":`사진 칸에 쓰지 못했어요 (오류 ${c2||c1})`);it.st="bad";phDraw();toast("⚠ "+it.why+" · 원장님께 알려 주세요");return}
  let ok=false;for(let i=0;i<PH.tries&&!ok;i++){await new Promise(z=>setTimeout(z,PH.gap));try{const r=await fetch(U[w]+"?shallow=true");if(r.ok)ok=(await r.json())===null}catch(e){}}
- if(!ok){try{await fetch(U[w],{method:"DELETE"})}catch(e){}it.st="bad";phDraw();toast("⚠ 서버 PC 보관소가 응답하지 않아요 (꺼져 있나요?) · 사진은 이 기기에만 있어요 · 켜진 뒤 '다시 보내기'");return}
- it.st="ok";const q=find(room,p.id);if(q){q.ph={t:Date.now(),n:phList(q).filter(x=>x.st==="ok").length};save(room)}phDraw()}
+ if(!ok){try{await fetch(U[w],{method:"DELETE"})}catch(e){}it.why="사진은 보냈는데 서버 PC가 가져가지 않았어요 · 서버 PC가 꺼져 있거나 아직 새 버전이 아닐 수 있어요(한 시간마다 자동 업데이트)";it.st="bad";phDraw();toast("⚠ "+it.why);return}
+ it.st="ok";it.why="";const q=find(room,p.id);if(q){q.ph={t:Date.now(),n:phList(q).filter(x=>x.st==="ok").length};save(room)}phDraw()}
 async function phPull(p){const no=ckKey(p);if(!no){toast("환축 번호가 있어야 서버 PC에서 받을 수 있어요");return}
  if(isEdu()){toast("교육용 방에서는 서버 PC를 쓰지 않아요");return}
  const R=`${base()}/rooms/${phEnc(S.code)}/labreq/dp-${no}.json`,X=`${base()}/labx/${phEnc(S.code)}/dp-${no}.json`;PH.pull=1;phDraw();
@@ -5775,10 +5776,10 @@ function phDraw(){const m=$("#phM");if(!m||!m.classList.contains("open"))return;
  <label class="btn gh" style="display:grid;place-items:center;cursor:pointer">🖼 앨범에서 (여러 장)<input type="file" accept="image/*" multiple data-ph="add" hidden></label></div>
  <div class="g2"><button class="btn ind" data-act="phcopy"${n?"":" disabled"}>📋 사진 복사 (차트에 Ctrl+V)</button><button class="btn gh" data-act="phsave"${n?"":" disabled"}>💾 사진 저장</button></div>
  <div class="g2"><button class="btn gh" data-act="phpull"${PH.pull||!no?" disabled":""}>${PH.pull?"⏳ 서버 PC에서 찾는 중…":"📥 서버 PC에서 받기 (다른 기기에서 찍은 사진)"}</button><button class="btn gh" data-act="phcols">${PH.cols===1?"▭ 한 줄에 1장":"▦ 한 줄에 2장"} · 눌러서 바꾸기</button></div>
- ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${L.map(x=>`<div style="border:1.5px solid ${x.use?"var(--brand,#0e7c66)":"var(--line)"};border-radius:12px;padding:6px;display:grid;gap:4px;opacity:${x.use?1:.55}">
+ ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${L.map(x=>`<div style="border:1.5px solid ${x.use?"var(--brand,#0e7c66)":"var(--line)"};border-radius:12px;padding:6px;display:grid;gap:4px;min-width:0;opacity:${x.use?1:.55}">
   <img src="${x.d}" alt="사진" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px">
-  <div class="meta" style="font-size:11px">${SL[x.st]||""} · ${x.kb}KB</div>
-  <div class="row" style="gap:4px"><button class="btn-xs" data-act="phuse" data-pid="${x.id}">${x.use?"✔ 복사에 넣음":"＋ 넣기"}</button><button class="btn-xs" data-act="phdel" data-pid="${x.id}" aria-label="사진 지우기">🗑</button>${x.st==="bad"&&no?`<button class="btn-xs" data-act="phretry" data-pid="${x.id}">📤 다시 보내기</button>`:""}</div></div>`).join("")}</div>`:`<div class="meta">아직 사진이 없어요 · 위 버튼으로 찍거나 고르세요</div>`}
+  <div class="meta" style="font-size:11px;overflow-wrap:anywhere;word-break:keep-all">${SL[x.st]||""} · ${x.kb}KB${x.st==='bad'&&x.why?`<br><b style="color:var(--bad,#b42318)">${esc(x.why)}</b>`:""}</div>
+  <div class="row" style="gap:4px;flex-wrap:wrap"><button class="btn-xs" data-act="phuse" data-pid="${x.id}">${x.use?"✔ 복사에 넣음":"＋ 넣기"}</button><button class="btn-xs" data-act="phdel" data-pid="${x.id}" aria-label="사진 지우기">🗑</button>${x.st==="bad"&&no?`<button class="btn-xs" data-act="phretry" data-pid="${x.id}">📤 다시 보내기</button>`:""}</div></div>`).join("")}</div>`:`<div class="meta">아직 사진이 없어요 · 위 버튼으로 찍거나 고르세요</div>`}
  <div class="meta">🔒 사진은 방(클라우드)에 저장되지 않아요. 서버 PC에 24시간만 두고 자동으로 지워요.${no?"":" · 환축 번호가 없어서 이 기기에서만 쓸 수 있어요."} 새로고침하면 이 기기에 있던 사진은 사라져요(서버 PC에서 다시 받을 수 있어요).</div>`}
 
 /* 탭마다 이상 소견 개수 (NRF·정상값과 다른 선택, 종괴·병변 같은 글 입력) */
