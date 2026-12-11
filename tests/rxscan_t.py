@@ -125,6 +125,10 @@ async def main():
         ok('여러 기록 중 첫 RX 묶음만 읽음(다음 기록 처방 안 섞임)·mgkg도 읽음',r['a']==2 and r['n']==2 and not any('Cephalexin' in x for x in r['k']),r)
         r=await pg.evaluate("""()=>{const L=['RX','검사-혈액 회 1','[재진] 2026-11-27 18:13 문석준','RX','Cephalexin 500mg mg/kg 20 1.536 6 2 12 PO','Famotidine 10mg mg/kg 0.5 1.92 6 2 12 PO'].map(t=>({t,b:null}));const P=rxsPick(L);return {a:P.a,n:rxsParse(P.kept.map(l=>l.t).join('\\n')).length}}""")
         ok('첫 RX 묶음에 처방 줄이 없으면 다음 RX 묶음',r['a']==3 and r['n']==2,r)
+        # 처방 총량이 다른 체중(5.33) 기준이면 차트 체중(5.05)을 넣었을 때 알려 줌 (5% 차이도) · 주사 줄은 경로 SC 표시
+        await pg.evaluate("()=>{const p=document.getElementById('fcRxP');if(p.hidden)document.getElementById('fcRx').click()}");await pg.wait_for_timeout(200)
+        r=await pg.evaluate("""()=>{RXSC.txt='Cephalexin 500mg mg/kg 30 4.477 7 2 14 PO\\nFamotidine 10mg mg/kg 0.5 3.731 7 2 14 PO\\nPrednisolone, prednisone (PDS) Inj. mg/kg 0.5 0 1 1 1 sC';RXSC.man=true;RXSC.bw=5.05;rxsAnalyze(RXSC.txt);return {auto:RXSC.auto,h:document.querySelector('#fcRxP .rxs-o').innerText}}""")
+        ok('처방 총량 체중 5.33 ≠ 입력 5.05 경고·주사 SC 표시',r['auto']==5.33 and '5.33kg 기준' in r['h'] and ' SC' in r['h'],r['h'][:300])
         # 결과가 길어 아래로 스크롤해도 제목줄·✕는 위에 붙어 있어 바로 닫을 수 있음
         await pg.evaluate("()=>{const p=document.getElementById('fcRxP');if(p.hidden)document.getElementById('fcRx').click()}");await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{const p=document.getElementById('fcRxP');p.querySelector('.rxs-o').innerHTML='<div style=\"height:1600px\">긴 결과</div>';p.scrollTop=99999}");await pg.wait_for_timeout(300)
