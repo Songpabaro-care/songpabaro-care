@@ -1,5 +1,6 @@
 # 💊 처방 스캐너 실제 화면 회귀 테스트: 받은 인투벳 캡처 3장 × (원본 두 모니터 · 한 모니터 · 화면 공유 영상처럼 압축) → SOAP 패널 찾기·읽은 줄·용량·체중·판정
-# 준비: /tmp/tt 에서  npm i tesseract.js@5.1.1 @tesseract.js-data/eng  · 샘플은 환자 정보가 있어 저장소에 넣지 않음 → RXS_SAMPLES 폴더(기본 /tmp/tt/samples)에 s1.png s2.png s3.png
+# 준비: /tmp/tt 에서  npm i tesseract.js@5.1.1 @tesseract.js-data/eng  · 샘플은 환자 정보가 있어 저장소에 넣지 않음 → RXS_SAMPLES 폴더(기본 /tmp/tt/samples)에 s1.png ~ s4.png
+#   s4 = Cephalexin 등 5줄 + 주사 1줄(처방 총량 5.33kg 기준)
 #   s1 = Pimobendan 등 12줄(4.65kg) · s2 = Sildenafil 등 11줄(2.63kg) · s3 = Famotidine 등 4줄(3.2kg, SOAP에 사진이 길게 있고 Rx가 아래쪽 · 예전엔 Laboratory 패널을 잡던 화면)
 import re,asyncio,os,sys,io,base64,json
 sys.argv=[sys.argv[0]]
@@ -11,7 +12,9 @@ D=os.environ.get('RXS_SAMPLES','/tmp/tt/samples')
 # 정답 (화면에서 직접 읽은 값) · 이름: 용량 mg/kg
 TRUTH={'s1':(4.65,{'SAMe':10,'피모벤단':.25,'테오필린':10,'레보티록신':.02,'실리마린':7,'우루소데옥시콜산':10,'enav':.02,'트릴로스탄':1,'가바펜틴':5,'파모티딘':.5,'메토클로프라마이드':.2,'distase':2.5}),
        's2':(2.63,{'실데나필':3,'피모벤단':.35,'스피로노락톤':1.85,'테오필린':15,'토르세미드':1.9,'암로디핀':.2,'베나제프릴':.25,'파모티딘':.5,'메토클로프라마이드':.2,'distase':2.5,'세벨라머':30}),
-       's3':(3.2,{'파모티딘':.5,'트라마돌':2,'펜톡시필린':10,'세팔렉신':20})}
+       's3':(3.2,{'파모티딘':.5,'트라마돌':2,'펜톡시필린':10,'세팔렉신':20}),
+       # s4: 차트 체중은 5.05kg이지만 처방 총량은 5.33kg 기준으로 계산돼 있음(표의 총량 칸이 정답) · 마지막 줄은 주사(총량 0, SC)
+       's4':(5.33,{'세팔렉신':30,'파모티딘':.5,'프레드니솔론':.5,'클로르페니라민':.2,'케토코나졸':10})}
 def variants(f):
     im=Image.open(f).convert('RGB');W,H=im.size;out=[('원본',im)]
     if W>=3000: im=im.crop((W-1920,H-1080,W,H));out.append(('한 모니터',im))
@@ -49,7 +52,8 @@ async def main():
                     if abs(x['d']-v)>1e-6 and not (x['amb']): bad.append(f"{w} {x['d']}≠{v}")
                 sp=r['soap'] or {}
                 okp=bool(sp) and sp['w']>=700*(im.size[0]/1920 if im.size[0]<3000 else 1)
-                ok(f"{k} {vn}: SOAP 패널·{len(want)}줄·체중 {bw}",okp and not bad and abs((r['bw'] or 0)-bw)<.06 and len(r['rows'])==len(want),{'soap':sp,'bw':r['bw'],'n':len(r['rows']),'bad':bad})
+                nrow={'s4':6}.get(k,len(want))
+                ok(f"{k} {vn}: SOAP 패널·{nrow}줄·체중 {bw}",okp and not bad and abs((r['bw'] or 0)-bw)<.06 and len(r['rows'])==nrow,{'soap':sp,'bw':r['bw'],'n':len(r['rows']),'bad':bad})
                 rows_out.append((k,vn,r))
         print('\n'.join(LOG));print('errors',errs)
         for k,vn,r in rows_out:
