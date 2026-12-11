@@ -107,6 +107,11 @@ async def main():
         await pg2.evaluate("PH.cols=2;phOut(find('care','h1'),1)");await pg2.wait_for_timeout(1500)
         dims=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
         check('card copy image = photos only (1800 wide)',dims[0]==1800 and dims[1]>400)
+        # 한 장씩 복사: 사진 1장 = 줄인 크기 그대로
+        await pg2.evaluate("async()=>{const p=find('care','h1');phOne(p,phList(p)[0].id)}");await pg2.wait_for_timeout(800)
+        o1=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);const x=phList(find('care','h1'))[0];return [m.width,m.height,x.w,x.h,!!x.cp]}""")
+        check('one-by-one copy keeps shrunk size (1600 long edge)',o1[0]==o1[2] and o1[1]==o1[3] and max(o1[0],o1[1])==1600 and o1[4])
+        check('one-by-one button on each photo',await pg2.evaluate("document.querySelectorAll('#phS [data-act=phone]').length===phList(find('care','h1')).length"))
         # 치과 탭: 치아 그림 + 사진
         await pg.evaluate("PH.cols=2");await pg.evaluate("dentPng(find('checkup','c1'),1)");await pg.wait_for_timeout(3000)
         d1=await pg.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
