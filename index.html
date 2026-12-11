@@ -670,6 +670,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #fchat .fm .b{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:4px 9px;white-space:pre-wrap;word-break:keep-all}#fchat .fm .r.me .b{background:var(--brand);border-color:var(--brand);color:#fff}
 #fchat .fi{display:flex;gap:6px;padding:7px;border-top:1px solid var(--line);overflow:hidden;position:relative}#fchat .fi>:not(textarea):not(button),.qcomp>:not(textarea):not(button){display:none!important}#fchat .fi button,.qcomp button{flex:none}#fchat .fi textarea{flex:1;min-width:0;background-image:none!important;min-height:34px;max-height:80px;border-radius:9px;border:1px solid var(--line);background:var(--soft);padding:7px 9px;resize:none;font:inherit;color:inherit}
 #fchat .fi button{border:0;border-radius:9px;background:var(--brand);color:#fff;font-weight:800;padding:0 12px;cursor:pointer}#fchat .fi button.fqb{background:var(--soft);color:var(--ink);border:1px solid var(--line);font-weight:700;padding:0 9px}#fchat .fi button{min-height:34px;align-self:flex-end}#fchat .fb{position:relative}#fchat .fq{position:absolute;left:0;right:0;top:0;bottom:49px;max-height:none;z-index:4;border-top:0;border-bottom:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.05)}
+#fchat #fcRxP{font-size:13px}#fchat #fcRxP .rxsb{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .fq{border-top:1px solid var(--line);background:var(--card);padding:8px 9px;display:grid;gap:7px;max-height:min(60vh,420px);overflow:auto;font-size:13.5px}.fq[hidden]{display:none!important}
 .fqh{display:flex;align-items:center;gap:6px}
 .fqcall{display:grid;grid-template-columns:1fr 1fr;gap:6px}.fqk{font:inherit;font-size:13.5px;font-weight:800;min-height:40px;white-space:nowrap;border-radius:12px;border:0;color:#fff;cursor:pointer;padding:6px 8px}.fqk.cl{background:#1f6fb2}.fqk.wt{background:#b54708}.fqk.arm{background:#b42318}.fqh b{font-size:13px}.fqh .meta{flex:1;font-size:12px}.fqx{margin-left:auto;border:0;background:transparent;font-size:15px;cursor:pointer;color:var(--mute);height:28px;width:28px}
@@ -1330,8 +1331,8 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tkTitle">⏰ 처치 스케줄</h3><button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
   <div id="tkBody"></div>
 </div></div>
-<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
- <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
+<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcRx" title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
+ <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fq" id="fcRxP" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" placeholder="메시지 입력 · Enter 보내기"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
 <div class="mask" id="trs"><div class="sheet">
@@ -3938,6 +3939,114 @@ function fcInit(){const el=$("#fchat"),h=$("#fcH");
  if(window.ResizeObserver){let rt;new ResizeObserver(()=>{if(FC.pip||el.classList.contains("min")||el.style.display==="none")return;clearTimeout(rt);rt=setTimeout(()=>{qls("fcw",String(Math.round(el.offsetWidth)));qls("fch",String(Math.round(el.offsetHeight)));fcPlace(parseFloat(el.style.left)||0,parseFloat(el.style.top)||0)},300)}).observe(el)}
  addEventListener("resize",()=>{if(!FC.pip&&el.style.display!=="none")fcPlace(parseFloat(el.style.left)||0,parseFloat(el.style.top)||0)})}
 fcInit();
+/* ---- 💊 처방 용량 스캐너: 인투벳 SOAP 처방(Rx) 표만 잘라 읽고 → 기본 용량을 벗어난 약에 경고
+   개인정보: 화면 전체는 글자 인식에 쓰지 않음 · 사용자가 드래그한 Rx 표 영역만 이 기기 안에서 읽음 · 사진·글자는 저장·전송 안 함(채팅 공유는 약·용량 줄만, 누를 때만)
+   체중은 이름 칸이 아니라 Rx 표의 총량 칸으로 거꾸로 계산 (총량 = 용량 × 체중 × 횟수 × 일수 ÷ 함량) ---- */
+/* 병원 기본 범위(한 번 투여량 mg/kg) · 일반 문헌 기준 · 병원 프로토콜이 우선 · hi2=고양이 상한 · day=하루 최대 · po=경구일 때 범위 */
+const RXS=[
+ ["세파졸린",["cefazolin","세파졸린"],20,30],["파모티딘",["famotidine","파모티딘","pepcid"],.5,1],["트라마돌",["tramadol","트라마돌"],2,5,{cat:2}],
+ ["아목시실린·클라불란산",["amoxicillin","clavulan","augmentin","아목시실린","클라불란산","오구멘틴"],12.5,25],["세포탁심",["cefotaxime","세포탁심"],20,40],
+ ["메트로니다졸",["metronidazole","메트로니다졸"],10,15,{day:60}],["메토클로프라마이드",["metoclopramide","메토클로프라마이드","macperan"],.2,.5],
+ ["암피실린",["ampicillin","암피실린"],20,30],["멜록시캄",["meloxicam","멜록시캄"],.05,.2],["마로피탄트",["maropitant","cerenia","세레니아","마로피탄트"],1,2,{po:[2,8]}],
+ ["온단세트론",["ondansetron","온단세트론"],.1,1],["엔로플록사신",["enrofloxacin","baytril","엔로플록사신"],5,20,{cat:5}],["부토르파놀",["butorphanol","부토르파놀"],.1,.4],
+ ["덱사메타손",["dexamethasone","덱사메타손"],.05,.2],["프레드니솔론",["prednisolone","프레드니솔론","pds"],.25,2],["카프로펜",["carprofen","rimadyl","카프로펜"],2.2,4.4],
+ ["가바펜틴",["gabapentin","가바펜틴"],3,20],["트릴로스탄",["trilostane","vetoryl","트릴로스탄"],.5,3],["피모벤단",["pimobendan","피모벤단","vetmedin"],.15,.35],
+ ["테오필린",["theophylline","테오필린"],5,20],["레보티록신",["levothyroxine","thyroxine","레보티록신"],.01,.04],["SAMe",["same","s-adenosyl"],5,20],
+ ["실리마린",["silymarin","실리마린"],5,25],["우루소데옥시콜산",["usda","udca","ursodeoxy","ursodiol","우루사"],5,15],["푸로세미드",["furosemide","lasix","푸로세미드","푸로세마이드"],1,4],
+ ["에날라프릴",["enalapril","에날라프릴"],.25,.5],["베나제프릴",["benazepril","베나제프릴"],.25,.5],["스피로노락톤",["spironolactone","스피로노락톤"],1,2],
+ ["암로디핀",["amlodipine","암로디핀"],.05,.25],["실데나필",["sildenafil","실데나필"],1,2],["오메프라졸",["omeprazole","오메프라졸"],.5,1],
+ ["사이클로스포린",["cyclosporine","ciclosporin","사이클로스포린","atopica"],5,10],["페노바르비탈",["phenobarbital","페노바르비탈"],2,5],["레비티라세탐",["levetiracetam","레비티라세탐","keppra"],10,30],
+ ["클린다마이신",["clindamycin","클린다마이신"],5,11],["독시사이클린",["doxycycline","독시사이클린"],5,10],["세팔렉신",["cephalexin","cefalexin","세팔렉신"],10,30]];
+const RXS_CATNO=/퍼메트린|아세트아미노펜|파라세타몰|타이레놀|이부프로펜|나프록센|permethrin|acetaminophen|paracetamol|ibuprofen|naproxen/i;
+function rxsFind(nm){const c=String(nm||"").toLowerCase().replace(/[^a-z가-힣0-9]/g,"");if(!c)return null;let best=null,bl=0;
+ RXS.forEach(r=>r[1].forEach(a=>{const k=a.toLowerCase().replace(/[^a-z가-힣0-9]/g,"");if(k.length>bl&&(k.length>=4?c.includes(k):new RegExp("(^|[^a-z])"+k+"([^a-z]|$)").test(String(nm).toLowerCase()))){best=r;bl=k.length}}));
+ if(best)return best;
+ for(const tk of String(nm).toLowerCase().match(/[a-z]{6,}/g)||[])for(const r of RXS)for(const a of r[1])if(/^[a-z]{6,}$/.test(a)&&Math.abs(a.length-tk.length)<=1&&lev(a,tk)<=(a.length>=9?2:1))return r;
+ return null}
+/* Rx 표 글자 → 줄마다 {name, st(함량 mg), unit, d(용량), tot, days, fq, route} · 이름 칸 구조: 약이름 함량 | 단위 | 용량 | 총량 | 일수 | 횟수 | 총횟수 | 경로 */
+function rxsParse(text){const rows=[];
+ const T=String(text||"").replace(/[｜|]/g," ").replace(/(\d),(\d)/g,"$1.$2").replace(/m\s*g\s*[\/l]\s*k\s*[gq9]/gi,"mg/kg");
+ T.split(/\r?\n/).map(s=>s.replace(/\s+/g," ").trim()).filter(Boolean).forEach(L=>{
+  const m=L.match(/(?:^|\s)(mg\/kg|mcg\/kg|ug\/kg|ml\/kg|mg|mcg|ml)(?:\s+(sid|bid|tid|qid))?\s+(\d+(?:\.\d+)?)(?=\s|$)/i);if(!m)return;
+  let name=L.slice(0,m.index).replace(/^[*\s•·]+/,"").replace(/^(sid|bid|tid|qid)\s+/i,"").trim();if((name.match(/[A-Za-z가-힣]/g)||[]).length<3)return;
+  const d=parseFloat(m[3]);if(!(d>0))return;
+  const st=(name.match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b/gi)||[]).pop(),stv=st?parseFloat(st)*(/mcg/i.test(st)?.001:/\dg\b/i.test(st)?1000:1):0;
+  const nums=(L.slice(m.index+m[0].length).match(/\d+(?:\.\d+)?/g)||[]).map(Number),kw=(m[2]||(L.match(/\b(sid|bid|tid|qid)\b/i)||[])[1]||"").toLowerCase();
+  const fq=nums[2]>=1&&nums[2]<=6&&Number.isInteger(nums[2])?nums[2]:({sid:1,bid:2,tid:3,qid:4}[kw]||0),route=(L.match(/\b(PO|IV|SC|IM|IP)\b/)||[])[1]||"";
+  rows.push({line:L,name,st:stv,unit:m[1].toLowerCase(),d,tot:nums[0]||0,days:nums[1]||0,fq,route})});
+ return rows}
+/* 총량 칸으로 거꾸로 계산한 체중(kg) · 정제 줄 여러 개의 중앙값 */
+function rxsBw(rows){const a=rows.filter(r=>r.unit==="mg/kg"&&r.st>0&&r.tot>0&&r.days>0&&r.fq>0).map(r=>r.tot*r.st/(r.d*r.fq*r.days)).filter(x=>x>.3&&x<120).sort((x,y)=>x-y);return a.length?Math.round(a[a.length>>1]*100)/100:0}
+/* 판정: lv 0 정상 · 1 ⚠ 확인 · 2 ⛔ 큰 차이 · -1 기준 없어 못 봄 */
+function rxsJudge(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:-1,msg:"기준 범위가 없어 못 봤어요 · 직접 확인",rg:""};
+ let d=0;if(r.unit==="mg/kg")d=r.d;else if(r.unit==="mcg/kg"||r.unit==="ug/kg")d=r.d/1000;else if(r.unit==="mg"&&bw>0)d=r.d/bw;else if(r.unit==="mg"){o.msg="mg로 적혀 있어요 · 체중을 넣어 주세요";return o}else{o.msg="mL·용량 단위라 못 봤어요 · 직접 확인";return o}
+ o.d=d;o.dd=+d.toPrecision(3);
+ if(cat&&RXS_CATNO.test(r.name)){o.lv=2;o.msg="고양이 금기약이에요";return o}
+ if(!R)return o;let lo=R[2],hi=R[3];const X=R[4]||{};if(X.po&&/PO/i.test(r.route)){lo=X.po[0];hi=X.po[1]}if(cat&&X.cat)hi=X.cat;
+ o.rg=`${lo}~${hi} mg/kg`;const day=r.fq?d*r.fq:0;
+ if(d>hi*2){o.lv=2;o.msg=`기준 상한의 ${+(d/hi).toFixed(1)}배예요 · 소수점·단위 확인`}else if(d>hi*1.001){o.lv=1;o.msg=`기준 ${o.rg}보다 많아요`}
+ else if(d<lo/2){o.lv=1;o.msg=`기준 ${o.rg}보다 많이 적어요 · 소수점 확인`}else{o.lv=0;o.msg=d<lo*.999?`기준 ${o.rg}보다 약간 적어요`:`기준 ${o.rg} 안`}
+ if(X.day&&day>X.day){o.lv=2;o.msg=`하루 ${+day.toFixed(1)} mg/kg · 하루 최대 ${X.day}`}
+ return o}
+const RXSC={bw:0,cat:false,rows:[],txt:"",img:null,sel:null,sc:1};
+function rxsPanel(){return document.getElementById("fcRxP")||(FC.pip&&FC.pip.document.getElementById("fcRxP"))}
+function rxsMsg(t){const p=rxsPanel(),m=p&&p.querySelector(".rxs-m");if(m){m.textContent=t||"";m.style.display=t?"block":"none"}}
+function rxsShell(){const p=rxsPanel();if(!p)return;
+ p.innerHTML=`<div class="fqh"><b>💊 처방 용량 스캔</b><span class="meta">SOAP 처방(Rx) 표만 읽어요</span><button class="fqx" data-r="x" title="닫기">✕</button></div>
+ <div class="rxsb"><button class="fqc" data-r="scr">🖥 화면에서 가져오기</button><label class="fqc" style="display:inline-flex;align-items:center;cursor:pointer">🖼 사진·캡처 고르기<input type="file" accept="image/*" hidden data-r="file"></label></div>
+ <div class="rxsb"><span class="meta">체중</span><input class="in" data-r="bw" inputmode="decimal" style="width:64px;height:32px" placeholder="자동"><span class="meta">kg</span><select class="in" data-r="sp" style="height:32px;width:88px"><option value="dog">강아지</option><option value="cat">고양이</option></select></div>
+ <div class="meta">🔒 환자 이름·보호자·전화가 있는 곳은 읽지 않아요 · 드래그한 Rx 표만 이 기기에서 읽고, 사진은 저장·전송하지 않아요</div>
+ <div class="rxs-m meta" style="display:none;font-weight:700"></div><div class="rxs-c"></div><div class="rxs-o"></div>`;
+ const bw=p.querySelector('[data-r=bw]'),sp=p.querySelector('[data-r=sp]');sp.value=RXSC.cat?"cat":"dog";if(RXSC.bw)bw.value=RXSC.bw;
+ bw.oninput=()=>{RXSC.bw=parseFloat(bw.value)||0;RXSC.man=!!RXSC.bw;rxsShow()};sp.onchange=()=>{RXSC.cat=sp.value==="cat";rxsShow()}}
+function rxsOpen(){const p=rxsPanel();if(!p)return;const q=(FC.pip?FC.pip.document:document).getElementById("fcQ");if(q)q.hidden=true;
+ if(!p.hidden){p.hidden=true;return}p.hidden=false;rxsShell();if(RXSC.rows.length)rxsShow()}
+async function rxsBmp(blob){try{return await createImageBitmap(blob,{imageOrientation:"from-image"})}catch(e){return await createImageBitmap(blob)}}
+async function rxsScreen(){try{const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"window"},audio:false}),v=document.createElement("video");v.srcObject=st;v.muted=true;await v.play();await new Promise(r=>setTimeout(r,350));
+  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);st.getTracks().forEach(t=>t.stop());v.srcObject=null;rxsCrop(c)}catch(e){rxsMsg("화면을 가져오지 못했어요 · 🖼로 캡처 사진을 골라도 돼요")}}
+async function rxsFile(f){if(!f)return;try{const b=await rxsBmp(f),c=document.createElement("canvas");c.width=b.width;c.height=b.height;c.getContext("2d").drawImage(b,0,0);rxsCrop(c)}catch(e){rxsMsg("사진을 열지 못했어요")}}
+/* 잘라내기 단계: 사진 전체는 화면에 보이기만 하고, 드래그한 상자만 글자 인식으로 보냄 */
+function rxsCrop(src){RXSC.img=src;const old=document.getElementById("rxsCrop");if(old)old.remove();try{window.focus()}catch(e){}
+ const ov=document.createElement("div");ov.id="rxsCrop";ov.style.cssText="position:fixed;inset:0;z-index:9700;background:rgba(8,16,15,.94);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;color:#fff;font:inherit";
+ const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 처방(Rx) 표만 드래그로 감싸 주세요 · 환자 이름·보호자·전화 칸은 빼 주세요 (감싼 곳만 읽어요)";
+ const wrap=document.createElement("div");wrap.style.cssText="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%";
+ const sc=Math.min((innerWidth-20)/src.width,(innerHeight-110)/src.height,1),pv=document.createElement("canvas");pv.width=Math.max(1,Math.round(src.width*sc));pv.height=Math.max(1,Math.round(src.height*sc));pv.style.cssText="max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#000;border-radius:6px";
+ const g=pv.getContext("2d");let a=null,s=RXSC.sel&&RXSC.sel.sw===src.width&&RXSC.sel.sh===src.height?{x:RXSC.sel.x*sc,y:RXSC.sel.y*sc,w:RXSC.sel.w*sc,h:RXSC.sel.h*sc}:null;
+ const draw=()=>{g.drawImage(src,0,0,pv.width,pv.height);if(s){g.fillStyle="rgba(0,0,0,.6)";g.fillRect(0,0,pv.width,pv.height);g.drawImage(src,s.x/sc,s.y/sc,s.w/sc,s.h/sc,s.x,s.y,s.w,s.h);g.strokeStyle="#12b76a";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h)}};draw();
+ const pt=e=>{const r=pv.getBoundingClientRect();return{x:Math.max(0,Math.min(pv.width,(e.clientX-r.left)*pv.width/r.width)),y:Math.max(0,Math.min(pv.height,(e.clientY-r.top)*pv.height/r.height))}};
+ pv.onpointerdown=e=>{a=pt(e);pv.setPointerCapture(e.pointerId)};pv.onpointermove=e=>{if(!a)return;const b=pt(e);s={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)};draw()};pv.onpointerup=()=>{a=null};
+ wrap.appendChild(pv);const row=document.createElement("div");row.style.cssText="display:flex;gap:10px";
+ const go=document.createElement("button"),no=document.createElement("button"),bs="height:42px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer";go.style.cssText=bs+";background:#12b76a;color:#fff";no.style.cssText=bs+";background:#475467;color:#fff";go.textContent="② 이 영역만 읽기";no.textContent="취소";row.append(go,no);ov.append(hint,wrap,row);document.body.appendChild(ov);
+ const close=()=>{ov.remove();RXSC.img=null};no.onclick=close;
+ go.onclick=()=>{if(!s||s.w<30||s.h<20){hint.textContent="먼저 처방 표를 드래그로 감싸 주세요";return}const r={x:s.x/sc,y:s.y/sc,w:s.w/sc,h:s.h/sc};RXSC.sel={...r,sw:src.width,sh:src.height};const c=document.createElement("canvas");
+  const k=r.w<1400?Math.min(3,1400/r.w):1;c.width=Math.round(r.w*k);c.height=Math.round(r.h*k);const x=c.getContext("2d");x.filter="grayscale(1) contrast(1.3)";x.imageSmoothingQuality="high";x.drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+  close();rxsRead(c)}}
+let RXW=null;
+async function rxsRead(cv){rxsMsg("글자 인식 도구를 불러오는 중…");
+ try{await tessLoad();if(!RXW)RXW=Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")rxsMsg(`처방 표 읽는 중… ${Math.round(m.progress*100)}%`)}});const w=await RXW;let rows=[],txt="";
+  for(const psm of ["6","4"]){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1",user_defined_dpi:"300"});txt=String((await w.recognize(cv)).data.text||"");rows=rxsParse(txt);if(rows.length)break}
+  cv.width=cv.height=1;RXSC.txt=txt;rxsAnalyze(txt);rxsMsg(RXSC.rows.length?"":"처방 줄을 못 찾았어요 · 표만 더 크게 감싸서 다시 해 보세요")}
+ catch(e){rxsMsg("글자 인식 도구를 못 불러왔어요 · 인터넷 연결 확인")}}
+function rxsAnalyze(txt){RXSC.rows=rxsParse(txt);const auto=rxsBw(RXSC.rows);RXSC.auto=auto;if(!RXSC.man&&auto)RXSC.bw=auto;const p=rxsPanel(),b=p&&p.querySelector('[data-r=bw]');if(b)b.value=RXSC.bw||"";rxsShow()}
+function rxsShow(){const p=rxsPanel();if(!p)return;const el=p.querySelector(".rxs-o");if(!el)return;const rows=RXSC.rows;if(!rows.length){el.innerHTML="";return}
+ const J=rows.map(r=>rxsJudge(r,RXSC.bw,RXSC.cat)).sort((a,b)=>b.lv-a.lv),n2=J.filter(j=>j.lv===2).length,n1=J.filter(j=>j.lv===1).length,ok=J.filter(j=>j.lv===0).length,na=J.filter(j=>j.lv<0).length;RXSC.J=J;
+ const ic=lv=>lv===2?"⛔":lv===1?"⚠":lv===0?"✅":"➖",col=lv=>lv===2?"#b42318":lv===1?"#b54708":lv===0?"#067647":"var(--mute)";
+ let h=`<div style="font-weight:800;margin:4px 0;color:${n2?"#b42318":n1?"#b54708":"#067647"}">${n2+n1?`${n2?`⛔ ${n2} `:""}${n1?`⚠ ${n1} `:""}기본 용량을 벗어난 약이 있어요`:"✅ 읽은 약은 모두 기본 용량 안이에요"}${ok?` <span class="meta">· 정상 ${ok}`:""}${na?` · 못 본 ${na}`:""}${ok||na?"</span>":""}</div>`;
+ if(RXSC.auto&&RXSC.man&&Math.abs(RXSC.auto-RXSC.bw)/RXSC.auto>.1)h+=`<div class="meta" style="color:#b42318;font-weight:700">⚠ 표의 총량으로 계산한 체중은 ${RXSC.auto}kg인데 입력한 체중은 ${RXSC.bw}kg이에요 · 인투벳 체중 확인</div>`;
+ else if(RXSC.auto&&!RXSC.man)h+=`<div class="meta">체중 ${RXSC.auto}kg (표의 총량 칸으로 계산)</div>`;else if(!RXSC.bw)h+=`<div class="meta" style="color:#b54708">체중을 입력하면 mg로 적힌 줄도 볼 수 있어요</div>`;
+ h+=J.map(j=>`<div style="display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);color:${col(j.lv)}"><span>${ic(j.lv)}</span><span style="flex:1;min-width:0"><b>${esc(j.name)}</b> ${j.r.st?esc(String(j.r.st))+"mg":""} · ${j.dd!=null?`${j.dd} mg/kg`:esc(j.r.d+" "+j.r.unit)}${j.r.fq?` ×${j.r.fq}회`:""}<small style="display:block;font-size:12px">${esc(j.msg)}</small></span></div>`).join("");
+ h+=`<div class="rxsb" style="margin-top:6px">${n1+n2?'<button class="fqc" data-r="share">💬 경고를 채팅에 올리기</button>':""}<button class="fqc" data-r="txt">읽은 글자 보기·고치기</button></div><div class="rxs-t" hidden><textarea class="in" style="width:100%;height:110px;font-size:12px"></textarea><button class="fqc" data-r="re">다시 분석</button></div><div class="meta">참고 범위는 일반 문헌 기준이에요 · 병원 프로토콜이 우선 · 글자 인식이 틀릴 수 있어 줄을 꼭 눈으로 확인하세요</div>`;
+ el.innerHTML=h;const t=el.querySelector("textarea");if(t)t.value=RXSC.txt}
+function rxsClick(e){const t=e.target.closest&&e.target.closest("[data-r]");if(!t)return;const k=t.dataset.r,p=rxsPanel();
+ if(k==="x"){p.hidden=true;RXSC.img=null}else if(k==="scr")rxsScreen();
+ else if(k==="txt"){const b=p.querySelector(".rxs-t");if(b)b.hidden=!b.hidden}
+ else if(k==="re"){const ta=p.querySelector(".rxs-t textarea");RXSC.txt=ta.value;rxsAnalyze(RXSC.txt)}
+ else if(k==="share"){const L=(RXSC.J||[]).filter(j=>j.lv>0).map(j=>`${j.lv===2?"⛔":"⚠"} ${j.name} ${j.dd} mg/kg${j.r.fq?` ×${j.r.fq}`:""} · ${j.msg}`);if(!L.length)return;
+  qPost(QCH(),{text:("💊 처방 용량 확인 필요\n"+L.join("\n")).slice(0,1000)}).then(()=>toast("채팅에 올렸어요")).catch(()=>toast("보내지 못했어요"))}}
+function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElementById("fcRx");if(!p||!b)return;b.onclick=e=>{e.stopPropagation();rxsOpen()};p.addEventListener("click",rxsClick);{const q=document.getElementById("fcQB"),o=q&&q.onclick;if(q)q.onclick=ev=>{p.hidden=true;if(o)o(ev)}}
+ p.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.r==="file"){rxsFile(t.files&&t.files[0]);t.value=""}});
+ document.addEventListener("paste",e=>{if(p.hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();e.stopPropagation();rxsFile(it.getAsFile())}},true)}
+rxsInit();
 /* ---- 이 기기 설정 ---- */
 const QSCR=[["auto","자동","넓은 화면이면 진료실, 폰이면 케어 노트"],["clinic","진료실","왼쪽 케어 노트 + 오른쪽 차트 복사 보드 · 환축 화면에서 바로 오더"],["chat","채팅·오더 모니터","왼쪽 채팅 + 오른쪽 전체 오더 보드"],["lab","검사실","혈액·요·분변·기타 오더만 · 서버 PC 옆에 띄우기"],["xray","영상실","X-ray·초음파 오더만"],["mj","문진 접수","왼쪽 채팅 + 오른쪽 사전 문진 목록 · 새 문진 오면 알림"],["tx","처치 현황판","입원·호텔 처치표가 다 됐는지 한눈에 · 처치실·간호 스테이션 모니터용"],["tab","처치 태블릿","가로 태블릿 · 왼쪽 입원·호텔 목록, 오른쪽 처치표 크게 · 처치대·입원실용"],["nurse","간호사 폰","지금 할 처치가 늦은 순서로 · 눌러서 바로 완료"],["basic","케어 노트만","케어 노트만"]];
 /* ⚙ 이 기기 용도: 한 번 고르면 기본 화면 · PC 설치 파일 · 알림음 · 공용 기기를 같이 맞춤 (그 뒤 하나씩 바꿔도 됨)
