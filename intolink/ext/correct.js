@@ -103,6 +103,17 @@ async function ilRun(req) {
       else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: it.kind, catBy: 'intolink', catAt: Date.now() })]);
     }
   }
+  // 번호는 못 찾았지만 이름이 같은 외래 카드가 딱 하나면 → 같은 카드(기록 유지)를 호텔·입원으로 옮기자고 제안 (미리보기에서 확인 후 반영)
+  const nmK = x => String(x || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '');
+  const moved = new Set();
+  for (const u of (d.unknown || []).filter(u => u.kind !== '외래')) {
+    const key = nmK(u.pet); if (!key) continue;
+    const same = cards.filter(c => nmK(c.name) === key);
+    if (same.length !== 1) continue;
+    const c = same[0]; if (moved.has(c.id) || (c.category || '외래') !== '외래' || c.catBy === 'manual') continue;
+    moved.add(c.id);
+    A.push([`🏥 ${nm(c)} · 외래 → ${u.kind} (이름이 같아 같은 카드로 봄 · 번호는 못 찾음 · 확인해 주세요)`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: u.kind, room: u.room || c.room || '', catBy: 'intolink', catAt: Date.now() })]);
+  }
   // 인투링크 목록 = 현황. 단, 그 구역(외래 / 입원·호텔)의 인투링크 줄을 '전부' 번호로 찾았을 때만 목록에 없는 카드를 정리
   // (한 줄이라도 번호를 못 찾으면 그게 그 카드일 수 있어서 그 구역은 아무것도 빼지 않음)
   const seenK = new Set(d.items.map(it => it.psno));
