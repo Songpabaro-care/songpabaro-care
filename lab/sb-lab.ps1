@@ -463,11 +463,12 @@ try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTx
 Clean-Photos
 
 # ---------- 반복 ----------
-$lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
+$lastPh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
 try { Merge-Labv (Get-J "rooms/$ROOM/labv") '시작' | Out-Null; $lastFull = Get-Date } catch { Log "⚠ 수치 받기 실패: $(ErrTxt $_)" }
 Log "✔ 준비 완료 · 결과가 들어오면 자동으로 보관하고, 케어 노트 요청을 기다려요"
 while ($true) {
-  try { Handle-Photos } catch { Log "⚠ 사진 확인 실패: $(ErrTxt $_)" }
+  # 요청(받기)은 2초마다, 사진 올린 칸은 4초마다 확인 (빈 칸이면 응답이 몇 글자라 트래픽은 거의 안 늘어요)
+  if (((Get-Date) - $lastPh).TotalSeconds -ge 4) { $lastPh = Get-Date; try { Handle-Photos } catch { Log "⚠ 사진 확인 실패: $(ErrTxt $_)" } }
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
@@ -482,5 +483,5 @@ while ($true) {
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
   if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Photos; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
-  Start-Sleep -Seconds 5
+  Start-Sleep -Seconds 2
 }
