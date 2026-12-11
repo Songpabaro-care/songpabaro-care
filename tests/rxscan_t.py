@@ -125,6 +125,14 @@ async def main():
         ok('여러 기록 중 첫 RX 묶음만 읽음(다음 기록 처방 안 섞임)·mgkg도 읽음',r['a']==2 and r['n']==2 and not any('Cephalexin' in x for x in r['k']),r)
         r=await pg.evaluate("""()=>{const L=['RX','검사-혈액 회 1','[재진] 2026-11-27 18:13 문석준','RX','Cephalexin 500mg mg/kg 20 1.536 6 2 12 PO','Famotidine 10mg mg/kg 0.5 1.92 6 2 12 PO'].map(t=>({t,b:null}));const P=rxsPick(L);return {a:P.a,n:rxsParse(P.kept.map(l=>l.t).join('\\n')).length}}""")
         ok('첫 RX 묶음에 처방 줄이 없으면 다음 RX 묶음',r['a']==3 and r['n']==2,r)
+        # 결과가 길어 아래로 스크롤해도 제목줄·✕는 위에 붙어 있어 바로 닫을 수 있음
+        await pg.evaluate("()=>{const p=document.getElementById('fcRxP');if(p.hidden)document.getElementById('fcRx').click()}");await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>{const p=document.getElementById('fcRxP');p.querySelector('.rxs-o').innerHTML='<div style=\"height:1600px\">긴 결과</div>';p.scrollTop=99999}");await pg.wait_for_timeout(300)
+        r=await pg.evaluate("()=>{const p=document.getElementById('fcRxP'),x=p.querySelector('[data-r=x]'),a=p.getBoundingClientRect(),c=x.getBoundingClientRect(),e=document.elementFromPoint(c.x+c.width/2,c.y+c.height/2);return {st:p.scrollTop,top:Math.round(c.top-a.top),hit:e===x}}")
+        ok('스크롤해도 ✕ 닫기가 위에 보이고 눌림',r['st']>500 and 0<=r['top']<=12 and r['hit'],r)
+        await pg.screenshot(path='/tmp/rxs_sticky.png')
+        await pg.click('#fcRxP [data-r=x]');await pg.wait_for_timeout(200)
+        ok('스크롤한 채로 ✕ 누르면 닫힘',await pg.evaluate("()=>document.getElementById('fcRxP').hidden"))
         print('\n'.join(LOG));print('errors',errs);await b.close()
 def RXSC_OK(h,w): return w in h
 try:
