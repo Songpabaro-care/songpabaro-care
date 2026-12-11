@@ -103,10 +103,9 @@ async def main():
         check('pull timeout (request eaten, no reply) points to server log',('사진 요청 처리 실패' in await pg2.evaluate("$('#toast').textContent")))
         SRV['mode']=None
         check('pull request used labreq dp-번호',any(x.startswith('PULL ') for x in LOG))
-        # 복사 이미지: 환축 카드 = 사진만
-        await pg2.evaluate("PH.cols=2;phOut(find('care','h1'),1)");await pg2.wait_for_timeout(1500)
-        dims=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
-        check('card copy image = photos only (1800 wide)',dims[0]==1800 and dims[1]>400)
+        check('pulled photos start unselected',await pg2.evaluate("phList(find('care','h1')).every(x=>!x.use)"))
+        check('nothing selected → next button asks to pick',('눌러' in await pg2.evaluate("document.querySelector('#phS [data-act=phnext]').textContent")))
+        await pg2.evaluate("phList(find('care','h1')).forEach(x=>x.use=true)")
         # 한 장씩 복사: 사진 1장 = 줄인 크기 그대로
         await pg2.evaluate("async()=>{const p=find('care','h1');phOne(p,phList(p)[0].id)}");await pg2.wait_for_timeout(800)
         o1=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);const x=phList(find('care','h1'))[0];return [m.width,m.height,x.w,x.h,!!x.cp]}""")
@@ -133,12 +132,27 @@ async def main():
         check('sheet shows paste place hint','글씨 입력창이 아니에요' in await pg2.evaluate("$('#phS').innerText"))
         await pg2.evaluate("document.querySelector('#phS [data-act=phall]').click()")
         check('select-all toggles off then on',await pg2.evaluate("phList(find('care','h1')).every(x=>!x.use)") and (await pg2.evaluate("document.querySelector('#phS [data-act=phall]').click();phList(find('care','h1')).every(x=>x.use)")))
-        # 치과 탭: 치아 그림 + 사진
-        await pg.evaluate("PH.cols=2");await pg.evaluate("dentPng(find('checkup','c1'),1)");await pg.wait_for_timeout(3000)
-        d1=await pg.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
-        await pg.evaluate("phList(find('checkup','c1')).forEach(x=>x.use=false)");await pg.evaluate("dentPng(find('checkup','c1'),1)");await pg.wait_for_timeout(3000)
-        d0=await pg.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
-        check('dental image gets taller with photos, same width',d1[0]==d0[0]==1800 and d1[1]>d0[1]+300)
+        # 합쳐 복사는 없어짐 · 치과 그림에 사진 안 붙음 · 선택한 사진을 낱장 JPG로 저장(다운로드 / 폴더)
+        check('no merge-copy button left',await pg2.evaluate("!document.querySelector('#phS [data-act=phcopy],#phS [data-act=phcols]') && typeof phOut==='undefined' && typeof phBlock==='undefined'"))
+        d0=await pg.evaluate("""async()=>{const p=find('checkup','c1');phList(p).forEach(x=>x.use=true);dentPng(p,1);await new Promise(r=>setTimeout(r,3000));const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
+        d00=await pg.evaluate("""async()=>{const p=find('checkup','c1');phList(p).forEach(x=>x.use=false);dentPng(p,1);await new Promise(r=>setTimeout(r,3000));const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);return [m.width,m.height]}""")
+        check('dental image same with or without selected photos (no merge)',d0==d00 and d0[0]==1800)
+        await pg2.evaluate("phList(find('care','h1')).forEach((x,i)=>x.use=i<2);phDraw()")
+        async def dl(sel):
+            names=[]
+            pg2.on('download',lambda d:names.append(d.suggested_filename))
+            await pg2.evaluate("document.querySelector('%s').click()"%sel);await pg2.wait_for_timeout(1800)
+            return names
+        names=await dl('#phS [data-act=phsavedl]')
+        check('save 2 selected → 2 separate jpg downloads (_01,_02)',len(names)==2 and names[0].endswith('_01.jpg') and names[1].endswith('_02.jpg') and all(n.endswith('.jpg') for n in names))
+        await pg2.evaluate("""window.__w=[];window.showDirectoryPicker=async()=>({getFileHandle:async(n)=>({createWritable:async()=>({write:async b=>{window.__w.push([n,b.size,b.type])},close:async()=>{}})})});phDraw()""")
+        check('folder-save button appears when picker exists',await pg2.evaluate("!!document.querySelector('#phS [data-act=phsavedir]')"))
+        await pg2.evaluate("document.querySelector('#phS [data-act=phsavedir]').click()");await pg2.wait_for_timeout(800)
+        wr=await pg2.evaluate("window.__w")
+        check('folder-save writes 2 jpg files, each a separate file',len(wr)==2 and wr[0][0]!=wr[1][0] and all(w[2]=='image/jpeg' and w[1]>1000 for w in wr))
+        await pg2.evaluate("phList(find('care','h1')).forEach(x=>x.use=false);phDraw();phSaveSel(find('care','h1'),false)");await pg2.wait_for_timeout(300)
+        check('save with none selected asks to pick first','고르세요' in await pg2.evaluate("$('#toast').textContent"))
+        check('sheet explains multi-select in Intovet 이미지 추가','이미지 추가' in await pg2.evaluate("$('#phS').innerText"))
         # 지우기 → 서버 PC 사본도 지우라고 요청
         await pg.evaluate("async()=>{const p=find('checkup','c1');phDel(p,phList(p)[0].id,'checkup')}");await pg.wait_for_timeout(300)
         check('delete asks server PC to delete',any(x.startswith('DEL /rooms/songpa-baro-care/labreq/dpd-') for x in LOG))
