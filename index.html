@@ -1950,6 +1950,7 @@ function lgMerge(srv,base,loc){srv=Array.isArray(srv)?srv.filter(Boolean):(srv&&
  loc.forEach(l=>{const k=lgK(l);if(!bm.has(k)&&!have.has(k)){out.push(clone(l));have.add(k)}});
  return out.map((l,i)=>[l,i]).sort((x,y)=>(lgT(y[0])-lgT(x[0]))||(x[1]-y[1])).map(x=>x[0])}
 let LGNOET=false,LGCH=false;
+const errTx=async r=>{try{const t=String(await r.text()).replace(/\s+/g," ").slice(0,70);return t?" · 서버 말: "+t:""}catch(e){return ""}};
 async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(id)+"/logs");
  for(let i=0;i<5;i++){let g;
   if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}
@@ -1957,7 +1958,7 @@ async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
   if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),m=lgMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
   let x;try{x=await fetch(u+"?print=silent",{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
-  if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status);
+  if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status+await errTx(x));
   if(x.ok){if(et)return m;
    /* ETag을 못 쓰는 환경: 잠깐 뒤 다시 읽어 내 변경이 살아 있는지 확인, 덮였으면 다시 합쳐 저장 */
    await new Promise(r=>setTimeout(r,250+Math.random()*350));const v=await fetch(u,{cache:"no-store"});if(!v.ok)return m;
@@ -1981,7 +1982,7 @@ async function tkWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
   if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),m=tkMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
   let x;try{x=await fetch(u+"?print=silent",{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
-  if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status);
+  if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status+await errTx(x));
   if(x.ok){if(et)return m;
    await new Promise(r=>setTimeout(r,250+Math.random()*350));const v=await fetch(u,{cache:"no-store"});if(!v.ok)return m;
    const ck=new Set(tkArr(await v.json()).map(t=>t.id)),bk=new Set(tkArr(base).map(t=>t.id)),lk=new Set(tkArr(loc).map(t=>t.id));
@@ -2015,8 +2016,8 @@ async function syncNow(n){
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nt=clone(tkMerge(m,o.tk.loc,lv.tasks||[]));if(sj(nt)!==sj(lv.tasks||[])){if(nt.length)lv.tasks=nt;else delete lv.tasks;LGCH=true}}}
   if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
   o.st="카드 본문("+o.m+")";for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
-  if(!x.ok)throw new Error("HTTP "+x.status)}}
-  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,80),t:Date.now(),id:o.id}}}));
+  if(!x.ok)throw new Error("HTTP "+x.status+await errTx(x))}}
+  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,140),t:Date.now(),id:o.id}}}));
  QT[key]=Date.now()+1200;if(LGCH)softRender();
  if(!fail)pendUpd(n);
  if(fail){DIRTY.add(n);badge(false);clearTimeout(RETRY);RETRY=setTimeout(retryAll,6000)}else{DIRTY.delete(n);if(!DIRTY.size)badge(true)}}
