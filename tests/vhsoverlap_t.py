@@ -17,9 +17,13 @@ async def main():
         await c(60,100);await c(400,100)            # T4
         await c(200,250);await c(400,300)           # 장축
         await c(200,250);await c(400,300)           # 단축 (장축 점과 정확히 겹침)
-        await c(200,250);await c(400,300)           # VLAS (겹침)
+        await c(400,330)                            # VLAS: 끝점만 (시작은 장축 시작점 공유)
         n=await pg.evaluate('({l:__vhs.P.long.length,s:__vhs.P.short.length,v:__vhs.P.vlas.length})');print(n)
         if n!={'l':2,'s':2,'v':2}:bad.append('겹친 점이 안 찍힘 %s'%n)
+        v=await pg.evaluate('__vhs.P.vlas');print(v)
+        if abs(v[0][0]-200)>1 or abs(v[1][0]-400)>1:bad.append('VLAS 시작점 공유 이상 %s'%v)
+        await pg.keyboard.press('Backspace');await pg.wait_for_timeout(100)
+        if await pg.evaluate('__vhs.P.vlas.length')!=0:bad.append('되돌리기가 VLAS를 한 번에 못 지움')
         # 모든 단계가 찼으면 겹친 점은 끌어서 옮길 수 있어야 함(맨 위 단계가 잡힘)
         await b.close()
     print('bad',bad,'errors',errs)
