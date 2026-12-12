@@ -5785,7 +5785,9 @@ function phOpen(room,id){const p=find(room,id);if(!p)return;PH.cur={room,id};let
  if(!m){m=document.createElement("div");m.className="mask";m.id="phM";m.innerHTML='<div class="sheet" id="phS" style="max-width:560px"></div>';
   m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});
   m.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.ph!=="add")return;const q=phCurP(),fs=[...t.files];t.value="";if(q&&fs.length)phAdd(q,fs,PH.cur.room)});document.body.appendChild(m)}
- m.classList.add("open");phDraw()}
+ m.classList.add("open");phDraw();
+ /* 폰·태블릿(터치 기기): 📷를 누르면 바로 카메라가 켜지고, 찍으면 곧장 서버 PC로 올라가요. 취소하면 이 창이 그대로 보여요 */
+ try{if(matchMedia("(pointer:coarse)").matches){const i=m.querySelector('input[capture][data-ph="add"]');if(i)i.click()}}catch(e){}}
 function phDraw(){const m=$("#phM");if(!m||!m.classList.contains("open"))return;const p=phCurP();if(!p)return;const L=phList(p),no=ckKey(p),n=L.filter(x=>x.use).length;
  const SL={new:"⏳ 준비 중",up:"⏳ 서버 PC로 보내는 중",ok:"✓ 서버 PC에 임시 보관(24시간)",bad:"⚠ 못 보냄 · 이 기기에만 있어요",loc:"이 기기에만 있어요"};
  const sc=$("#phS"),sy=sc.scrollTop;
