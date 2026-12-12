@@ -12,8 +12,8 @@
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
 .wrap{max-width:1200px;margin:0 auto;padding:10px}
 h1{font-size:17px;margin:2px 0 8px}
-.grid{display:grid;grid-template-columns:1fr 310px;gap:10px}
-@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:10px}.grid>*{min-width:0}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
 .card h2{font-size:13px;margin:0 0 6px;color:var(--brand)}
 button,select,input{font:inherit;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
@@ -112,6 +112,7 @@ const STEPS_Q=[
  {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#f5c542",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."},
  {k:"seed",t:"척추 경계 (선택, 최대 8개)",c:"#ffffff",min:0,max:8,h:"척추 사이(추간판) 경계를 T4 쪽부터 차례로, 칸을 건너뛰지 말고 찍으세요(최대 8개). 장축·단축이 닿는 곳까지 찍을수록 정확해요. 찍은 구간은 그 점 그대로 쓰고, 안 찍은 구간만 앱이 같은 간격으로 이어 가요."}
 ];
+const TP=new Map();let pinch=null;
 let STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
 let full=null,base=null,crop=null,mode="crop",z=1,cur=0,drag=null,P=newP(),stream=null,dirH=null,lastRes=null;
 const saved=()=>{try{return JSON.parse(localStorage.getItem("sb_vhs_crop")||"null")}catch(e){return null}};
@@ -205,12 +206,17 @@ function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textCont
 /* 마우스·터치 */
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]}
 function hit(p){const cs=STEPS[cur];let best=null,bd=((mode==="measure"&&cs&&P[cs.k].length<cs.max)?6:12)/z;/* 점을 더 찍을 수 있는 단계에서는 잡는 범위를 줄여, 가까이 이어 찍을 때 앞 점이 잡히지 않게 *//* 지금 단계에 점을 더 찍을 수 있으면, 다른 단계 점 위에 겹쳐도 새 점을 찍어요 */for(const s of STEPS){if(mode==="measure"&&cs&&s!==cs&&cs.min>0&&P[cs.k].length<cs.max)continue;P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}})}return best}
-cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;const p=pos(e);cv.setPointerCapture(e.pointerId);
+/* 두 손가락: 벌리면 확대, 모으면 축소, 같이 움직이면 사진 옮기기 */
+function pinchStart(){const a=[...TP.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();drag=null;$("lp").style.display="none";pinch={d,z:z,ix:(m[0]-r.left+stage.scrollLeft)/z,iy:(m[1]-r.top+stage.scrollTop)/z}}
+function pinchMove(){const a=[...TP.values()];if(a.length<2||!pinch)return;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();z=Math.min(6,Math.max(.1,pinch.z*d/pinch.d));redraw();stage.scrollLeft=pinch.ix*z-(m[0]-r.left);stage.scrollTop=pinch.iy*z-(m[1]-r.top)}
+function tpEnd(e){if(e.pointerType==="mouse")return;TP.delete(e.pointerId);if(TP.size<2&&pinch){pinch=null;drag=null;$("lp").style.display="none"}}
+cv.addEventListener("pointerup",tpEnd);cv.addEventListener("pointercancel",tpEnd);
+cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType!=="mouse"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);cv.setPointerCapture(e.pointerId);
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
  const h=hit(p);if(h){drag={h};sel=h;loupe(e);return}
  if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
 function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
-cv.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}
+cv.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
  else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
 cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.p;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.h)$("lp").style.display="none";if(drag.rect){const r=drag.rect;drag=null;
@@ -267,7 +273,7 @@ function autoRun(){if(!quick||!base){return}BD=autoBoundaries();AT=BD;if(!BD){ms
  msg(`🪜 자동 눈금: 척추 한 칸 약 ${BD.period}px · 눈금 ${BD.B.length-1}칸 (신뢰도 ${BD.conf.toFixed(2)}) · 눈금이 실제 척추 사이와 맞는지 꼭 확인하고, 틀리면 숫자를 직접 고치세요.`);redraw();ui();sen()}
 $("bAuto").onclick=autoRun;
 /* 🔍 돋보기: 점을 찍을 곳 주변을 4배로 */
-function loupe(e){const L=$("lp");if(!loupeOn||mode!=="measure"||!base||!e){L.style.display="none";return}const p=drag&&drag.pend?drag.p:pos(e),r=18.75,k=150/(r*2),g=L.getContext("2d");
+function loupe(e){const L=$("lp");if(pinch||(TP.size>1)){L.style.display="none";return}if(!loupeOn||mode!=="measure"||!base||!e){L.style.display="none";return}const p=drag&&drag.pend?drag.p:pos(e),r=18.75,k=150/(r*2),g=L.getContext("2d");
  g.save();g.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";g.fillStyle="#000";g.fillRect(0,0,150,150);g.imageSmoothingQuality="high";g.drawImage(base,p[0]-r,p[1]-r,r*2,r*2,0,0,150,150);g.restore();
  /* 이미 찍은 점과 선도 같이 보여서, 어디에 이어 찍는지 바로 보이게 */
  const tx=q=>[(q[0]-p[0])*k+75,(q[1]-p[1])*k+75];STEPS.forEach(st=>{const pts=P[st.k].map(tx);g.strokeStyle=g.fillStyle=st.c;g.lineWidth=1.5;if(pts.length>1){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}pts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()})});
@@ -313,7 +319,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  P=newP();cur=0;$("nA").value="";$("nB").value="";$("nL").value="";redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>
