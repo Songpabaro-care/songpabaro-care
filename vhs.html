@@ -21,6 +21,9 @@ button.pri{background:var(--brand);border-color:var(--brand);color:var(--onbrand
 button.on{background:var(--brand2);border-color:var(--brand);font-weight:600}
 button:disabled{opacity:.45;cursor:default}
 .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+#fixDock{position:sticky;top:8px;height:0;z-index:8;text-align:right;padding-right:8px;pointer-events:none}
+#fixFab{pointer-events:auto;box-shadow:0 2px 12px rgba(0,0,0,.6);border:2px solid #fff;background:#161b18;color:#fff;font-weight:700;font-size:15px;padding:10px 16px;border-radius:999px}#fixFab[hidden]{display:none}#fixFab.on{background:#1f7a52}
+#fixFab.pulse{animation:fp 1.1s ease-out 2}@keyframes fp{0%{box-shadow:0 0 0 0 rgba(255,255,255,.7)}100%{box-shadow:0 0 0 18px rgba(255,255,255,0)}}@media(prefers-reduced-motion:reduce){#fixFab.pulse{animation:none}}
 #stage{height:68vh;min-height:360px;overflow:auto;background:#000;border-radius:10px;border:1px solid var(--line);position:relative}
 #cv{display:block;touch-action:none;cursor:crosshair}
 #empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#aab;padding:20px;pointer-events:none}
@@ -76,13 +79,13 @@ body{padding-bottom:78px}
    </div>
    <div class="hint" id="modeHint" style="display:none"></div>
    <div class="hint" id="msg" style="margin-top:0">영상을 가져오세요.</div>
-   <div id="stage"><canvas id="cv"></canvas><canvas id="lp" width="150" height="150" style="position:fixed;display:none;z-index:50;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
+   <div id="stage"><div id="fixDock"><button id="fixFab" hidden></button></div><canvas id="cv"></canvas><canvas id="lp" width="150" height="150" style="position:fixed;display:none;z-index:50;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
    <details class="more"><summary>더 보기 (자르기 · 밝기 · 대비 · 단축키)</summary>
     <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button>
      <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
      <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label></div>
     <div class="row"><label><input type="checkbox" id="cThin"> 선·점 얇게</label><label><input type="checkbox" id="cSnap" checked> 짧은 축을 긴 축에 수직으로 맞추기</label></div>
-    <div class="hint kbd">단축키: H 누르는 동안 선 숨김 · 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기 · Backspace 지우기</div>
+    <div class="hint kbd">단축키: H 누르는 동안 선 숨김 · F 눈금 고치기 켜기/끄기 · 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기 · Backspace 지우기</div>
     <div class="hint">점은 끌어서 고칠 수 있어요(마우스 우클릭은 지우기). 두 손가락: 벌리면 확대, 같이 움직이면 이동.</div>
    </details>
   </div>
@@ -228,6 +231,8 @@ function condTxt(){const o=[];const v=$("cIn").value;if(v==="ok")o.push("흡기 
 /* 눈금이 켜져 있으면 장축·단축·VLAS 점 길이에서 척추 수를 자동으로 채움 (직접 고친 칸은 그대로 둠) */
 function autoFill(){if(!quick)return;[["nA","long"],["nB","short"],["nL","vlas"]].forEach(([id,k])=>{const e=$(id),pts=P[k];if(e.dataset.man==="1")return;if(AT&&BD&&pts.length===2){const u=bUnits(dist(pts[0],pts[1]));if(u!=null)e.value=(Math.round(u*10)/10).toFixed(1)}else if(pts.length<2)e.value=""})}
 ["nA","nB","nL"].forEach(id=>$(id).addEventListener("input",()=>{$(id).dataset.man=$(id).value===""?"":"1"}));
+function toggleFix(){const si=STEPS.findIndex(x=>x.k==="seed");if(!quick||si<0)return;if(cur===si){cur=fixBack!=null?fixBack:1;fixBack=null;msg(STEPS[cur].h)}else{fixBack=cur;cur=si;msg(STEPS[si].h)}$("fixFab").classList.remove("pulse");redraw();ui()}
+$("fixFab").onclick=toggleFix;
 function ui(){autoFill();$("qin").style.display=quick?"block":"none";$("modeHint").textContent=quick?"T4 앞 끝과 방향만 찍고, 겹쳐 그린 선 아래 척추 수를 세어 입력해요.":"척추 경계를 차례로 찍으면 척추 칸 수를 자동 계산해요.";
  $("bModeQ").className=quick?"on":"";$("bModeP").className=quick?"":"on";
  const r=lastRes=calc(),sp=$("sp").value;
@@ -240,7 +245,8 @@ function ui(){autoFill();$("qin").style.display=quick?"block":"none";$("modeHint
   b.onclick=()=>{fixBack=null;cur=i;msg(s.h);redraw();ui()};d.appendChild(b);$("steps").appendChild(d)});
  if(quick&&AT&&mode==="measure"){const si=STEPS.findIndex(x=>x.k==="seed"),inFix=cur===si,d=document.createElement("div");d.className="step";const b=document.createElement("button");b.className="fix"+(inFix?" on":"");b.style.setProperty("--c","#fff");
   b.textContent=inFix?"✔ 눈금 완료 → 측정으로":"🪜 눈금 고치기"+(P.seed.length?" ("+P.seed.length+")":"");
-  b.onclick=()=>{if(cur===si){cur=fixBack!=null?fixBack:1;fixBack=null;msg(STEPS[cur].h)}else{fixBack=cur;cur=si;msg(STEPS[si].h)}redraw();ui()};d.appendChild(b);$("steps").appendChild(d)}
+  b.onclick=toggleFix;d.appendChild(b);$("steps").appendChild(d)}
+ {const fb=$("fixFab"),show=quick&&AT&&mode==="measure",si2=STEPS.findIndex(x=>x.k==="seed"),inFix=cur===si2;fb.hidden=!show;if(show){fb.className=inFix?"on":(fb.className.indexOf("pulse")>=0?"pulse":"");fb.textContent=inFix?"✔ 눈금 완료 ("+P.seed.length+"/8)":"🪜 눈금이 안 맞아요"}}
  const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건";if(typeof sen==="function")sen()}
 /* 마우스·터치 */
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]}
@@ -258,7 +264,7 @@ cv.addEventListener("pointerdown",e=>{lastPT=e.pointerType;if(!full||e.button!==
  if(h&&room){drag={h,newp:p,sx:e.clientX,sy:e.clientY,moved:false};sel=h;loupe(e);return}/* 마우스·펜: 클릭이면 새 점, 끌면 그 점 옮기기 */
  if(h){drag={h};sel=h;loupe(e);return}
  if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
-function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){if(quick&&s.k==="short"&&P.short.length===1&&P.long.length===2&&$("cSnap").checked){const a=P.long[0],b=P.long[1],L=dist(a,b);if(L>5){const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],s0=P.short[0],t=(p[0]-s0[0])*n[0]+(p[1]-s0[1])*n[1];p=[s0[0]+n[0]*t,s0[1]+n[1]*t]}}P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}if(s.k==="seed"&&P.seed.length>=s.max&&fixBack!=null){cur=fixBack;fixBack=null;msg("🪜 경계 "+s.max+"개 완료. 이어서: "+STEPS[cur].h)}if(quick&&s.k==="t4"&&P.t4.length>=2&&!AT&&base){AT=BD=autoBoundaries();if(AT)msg("🪜 눈금을 자동으로 그렸어요 (신뢰도 "+AT.conf.toFixed(2)+"). 척추 사이와 안 맞으면 위의 [🪜 눈금 고치기]를 눌러 척추 사이를 차례로 찍으세요(휜 곳도 그대로 따라가요). 맞으면 계속: "+STEPS[cur].h)}redraw();ui()}}
+function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){if(quick&&s.k==="short"&&P.short.length===1&&P.long.length===2&&$("cSnap").checked){const a=P.long[0],b=P.long[1],L=dist(a,b);if(L>5){const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],s0=P.short[0],t=(p[0]-s0[0])*n[0]+(p[1]-s0[1])*n[1];p=[s0[0]+n[0]*t,s0[1]+n[1]*t]}}P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}if(s.k==="seed"&&P.seed.length>=s.max&&fixBack!=null){cur=fixBack;fixBack=null;msg("🪜 경계 "+s.max+"개 완료. 이어서: "+STEPS[cur].h)}if(quick&&s.k==="t4"&&P.t4.length>=2&&!AT&&base){AT=BD=autoBoundaries();if(AT){$("fixFab").classList.add("pulse")}if(AT)msg("🪜 눈금 자동 표시(신뢰도 "+AT.conf.toFixed(2)+"). 안 맞으면 사진 위 [눈금이 안 맞아요]. 맞으면 이어서: "+STEPS[cur].h)}redraw();ui()}}
 cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}if(drag.newp&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
  else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
@@ -275,6 +281,7 @@ $("cSnap").onchange=()=>{redraw()};["cIn","cRot","cUn"].forEach(i=>$(i).addEvent
 addEventListener("keyup",e=>{if(e.key.toLowerCase()==="h")peek(false)});
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
  if(e.key.toLowerCase()==="h"&&!e.ctrlKey&&!e.repeat){peek(true);return}
+ if(e.key.toLowerCase()==="f"&&!e.ctrlKey&&!e.repeat&&AT){toggleFix();return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
  if(/^[1-6]$/.test(e.key)&&!e.ctrlKey&&mode==="measure"){cur=+e.key-1;msg(STEPS[cur].h);redraw();ui();return}
  if(e.key.toLowerCase()==="l"&&!e.ctrlKey){loupeOn=!loupeOn;msg(loupeOn?"돋보기 켬":"돋보기 끔");return}

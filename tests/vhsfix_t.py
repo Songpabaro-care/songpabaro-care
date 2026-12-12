@@ -19,7 +19,9 @@ async def main():
         C=lambda k:(100+k*34,100+(100+k*34-100)**2/600)
         await c(*C(-0.5));await c(*C(2.5))                      # T4 + 방향
         if await pg.locator('#steps button.fix').count()!=1:bad.append('눈금 고치기 버튼 없음')
-        await pg.click('#steps button.fix');await pg.wait_for_timeout(100)
+        vis=await pg.evaluate('(()=>{const f=document.getElementById("fixFab");const r=f.getBoundingClientRect(),s=document.getElementById("stage").getBoundingClientRect();return !f.hidden&&r.width>40&&r.top>=s.top&&r.right<=s.right+1})()')
+        if not vis:bad.append('사진 위 떠 있는 고치기 버튼이 안 보임')
+        await pg.click('#fixFab');await pg.wait_for_timeout(100)
         on=await pg.inner_text('#steps button.on');print('고치기 중 선택 칩:',on)
         if '경계' not in on:bad.append('고치기를 눌러도 경계 단계가 안 됨 %s'%on)
         seeds=[C(k+0.5) for k in range(7)]
@@ -28,7 +30,7 @@ async def main():
         d=await pg.evaluate('''(S)=>{let w=0;S.forEach(q=>{let m=1e9;for(let i=0;i<40;i++){const t=__vhs.tick(i);if(!t)break;m=Math.min(m,Math.hypot(t[0]-q[0],t[1]-q[1]))}w=Math.max(w,m)});return w}''',[list(q) for q in seeds])
         print('경계 점과 눈금 최대 거리',round(d,2))
         if d>1.5:bad.append('눈금이 찍은 경계를 안 지남 %s'%d)
-        await pg.click('#steps button.fix');await pg.wait_for_timeout(100)
+        await pg.keyboard.press('f');await pg.wait_for_timeout(100)
         on=await pg.inner_text('#steps button.on');print('완료 후 선택 칩:',on)
         if '장축' not in on:bad.append('눈금 완료 뒤 장축으로 안 돌아감 %s'%on)
     print('bad',bad,'errors',errs)
