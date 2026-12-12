@@ -61,7 +61,7 @@ label.sl input{flex:1;padding:0}
    </div>
    <div id="stage"><canvas id="cv"></canvas><canvas id="lp" width="150" height="150" style="position:fixed;display:none;z-index:50;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
    <div class="hint" id="msg" style="margin-top:6px">영상을 가져오세요.</div>
-   <div class="hint">단축키: 1~4 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기</div>
+   <div class="hint">단축키: 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기</div>
   </div>
  </div>
  <div>
@@ -105,12 +105,12 @@ const STEPS_P=[
 ];
 const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],seed:[],vsh:false});
 const STEPS_Q=[
- {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝. 둘째 점: 척추를 따라 아래쪽 척추 위. 척추가 휘었으면 5단계에서 길 점을, 눈금이 안 맞으면 6단계에서 척추 경계 2~3개를 찍으세요."},
+ {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝. 둘째 점: 척추를 따라 아래쪽 척추 위. 척추가 휘었으면 5단계에서 길 점을, 눈금이 안 맞으면 6단계에서 연속 척추 경계 2~3개를 찍으세요."},
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (끝점만, 개만)",c:"#7ee081",min:2,max:2,h:"시작점은 장축 시작점을 같이 써요(필요하면 끌어서 옮기세요). 좌심방 뒤쪽 끝 한 점만 찍으세요."},
  {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#f5c542",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."},
- {k:"seed",t:"척추 경계 2~3개 (선택, 눈금 기준)",c:"#ffffff",min:0,max:3,h:"T4 바로 다음 척추 사이 경계를 차례로 2~3개 찍으세요(T4→T5 사이, T5→T6 사이…). 앱이 이 간격을 한 칸 길이로 삼아 나머지 눈금을 이어 가요."}
+ {k:"seed",t:"연속 척추 경계 2~3개 (선택, 눈금 기준)",c:"#ffffff",min:0,max:3,h:"척추 사이 경계를 이어서 2~3개 찍으세요(어디서 시작해도 돼요, 연속된 칸이어야 해요). 앱이 점 사이 간격을 한 칸 길이로 삼아 T4까지와 그 뒤 눈금을 이어 가요."}
 ];
 let STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
 let full=null,base=null,crop=null,mode="crop",z=1,cur=0,drag=null,P=newP(),stream=null,dirH=null,lastRes=null;
@@ -252,7 +252,7 @@ function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(
  const N=Math.min(900,Math.floor(Math.max(pa.tot,300)));const f=[];for(let i=0;i<N;i++){const e=atP(pa,i);let s0=0,c=0;for(let j=-5;j<=5;j++){const v=px(e.p[0]+e.q[0]*j,e.p[1]+e.q[1]*j);if(v!=null){s0+=v;c++}}if(!c)break;f.push(s0/c)}
  const M=f.length;if(M<80)return null;const sm=f.map((_,i)=>{let s0=0,c=0;for(let k=-1;k<=1;k++)if(f[i+k]!=null){s0+=f[i+k];c++}return s0/c}),f2=sm.map((v,i)=>{let s0=0,c=0;for(let k=-25;k<=25;k++)if(sm[i+k]!=null){s0+=sm[i+k];c++}return v-s0/c});
  const seeds=P.seed.map(q=>{let bs=0,bd=1e9;for(let i=0;i<M;i++){const d=dist(atP(pa,i).p,q);if(d<bd){bd=d;bs=i}}return bs}).sort((a,b)=>a-b).filter((v,i,a)=>v>8&&(i===0||v-a[i-1]>8));
- let p,best,B,prev;if(seeds.length){B=[0,...seeds];prev=seeds[seeds.length-1];p=Math.max(10,Math.round(prev/seeds.length));best=1}else{
+ let p,best,B,prev;if(seeds.length){/* 연속한 경계 2개 이상이면 점 사이 간격이 한 칸 길이. 첫 경계가 T4에서 멀면 그 사이를 같은 간격으로 채워요 */let pp=seeds[0];if(seeds.length>1){let g=0;for(let i=1;i<seeds.length;i++)g+=seeds[i]-seeds[i-1];pp=g/(seeds.length-1)}p=Math.max(10,Math.round(pp));const n0=Math.max(1,Math.round(seeds[0]/p));B=[0];for(let k=1;k<n0;k++)B.push(Math.round(seeds[0]*k/n0));B.push(...seeds);prev=seeds[seeds.length-1];best=1}else{
  let e0=0;for(let i=0;i<M;i++)e0+=f2[i]*f2[i];if(!e0)return null;const lmax=Math.min(110,M>>1),R=[];best=-1;let bl=0;for(let l=10;l<=lmax;l++){let s0=0;for(let i=0;i+l<M;i++)s0+=f2[i]*f2[i+l];const r=s0/e0*M/(M-l);R[l]=r;if(r>best){best=r;bl=l}}
  p=bl;for(let l=10;l<bl;l++){if(R[l]>=.85*best&&R[l]>R[l-1]&&R[l]>=R[l+1]){p=l;break}}
  B=[0];prev=0}
