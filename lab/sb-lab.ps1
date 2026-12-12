@@ -323,6 +323,45 @@ function PhDirs([string]$no) {
   return @(Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $no -or $_.Name -match ('_' + [regex]::Escape($no) + '$') })
 }
 function PhId([string]$base) { $p = $base -split '_', 4; if ($p.Count -eq 4) { return $p[3] }; return $base }
+$script:PHLAST = $null; $script:PHLASTERR = ''; $script:WATCH = ''; $script:STARTED = Get-Date
+# 자동 재시작 예약 작업(10분마다 꺼졌는지 확인)이 없으면 만들어 봐요 · 결과 글자는 점검 화면에 보여요 (이 컴퓨터 권한으로 못 만들면 install.bat 을 관리자로 실행)
+function Ensure-Watch {
+  $ep = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+  try {
+    $o = (& schtasks /query /tn 'SongpaBaro LAB watch' 2>&1 | Out-String)
+    if ($LASTEXITCODE -eq 0) { return 'ok' }
+    $vb = Join-Path $HOME_DIR 'watch.vbs'
+    if (-not (Test-Path $vb)) { return 'fail: watch.vbs 없음 (install.bat 다시 실행)' }
+    $o = (& schtasks /create /f /sc minute /mo 10 /tn 'SongpaBaro LAB watch' /tr ('wscript.exe "' + $vb + '"') 2>&1 | Out-String)
+    if ($LASTEXITCODE -eq 0) { return 'created' }
+    $o = ($o -replace '\s+', ' ').Trim(); if ($o.Length -gt 120) { $o = $o.Substring(0, 120) }
+    return 'fail: ' + $o
+  } catch { return 'fail: ' + $_.Exception.Message } finally { $ErrorActionPreference = $ep }
+}
+function Check-Watch {
+  $w = Ensure-Watch
+  if ($w -ne $script:WATCH) { if ($w -eq 'created') { Log '🛡 자동 재시작 예약 작업을 만들었어요' } elseif ($w -ne 'ok') { Log "⚠ 자동 재시작 예약 작업이 없어요 ($w) · install.bat 을 마우스 오른쪽 → 관리자 권한으로 실행" } }
+  $script:WATCH = $w
+}
+# 사진 보관 점검 응답: 글자(JSON)를 직접 이어 붙여 만듦 (PowerShell 5.1 의 객체 직렬화 문제를 피하려고)
+function St-Q([string]$v) { return $JS.Serialize([string]$v) }
+function Handle-StatusReq {
+  $n = 0; $nl = ''; $sz = 0
+  try { $fs = @(Get-ChildItem $PHD -Recurse -File -Filter '*.jpg' -ErrorAction SilentlyContinue); $n = $fs.Count; $sz = [int](($fs | Measure-Object Length -Sum).Sum / 1MB); if ($n -gt 0) { $nl = ($fs | Sort-Object LastWriteTime | Select-Object -Last 1).LastWriteTime.ToString('MM-dd HH:mm') } } catch {}
+  $sh = 'off'
+  if ($PH_SHARE) {
+    try {
+      New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null
+      $tf = Join-Path $PH_SHARE '.sb-test.tmp'; [IO.File]::WriteAllText($tf, 'x'); Remove-Item $tf -Force
+      $sh = 'ok'
+    } catch { $sh = 'fail: ' + $_.Exception.Message; if ($sh.Length -gt 120) { $sh = $sh.Substring(0, 120) } }
+  }
+  $fg = -1; try { $fg = [int]((Get-PSDrive -Name ($PHD.Substring(0, 1))).Free / 1GB) } catch {}
+  $last = if ($script:PHLAST) { $script:PHLAST.ToString('MM-dd HH:mm') } else { '' }
+  $up = [int]((Get-Date) - $script:STARTED).TotalMinutes
+  $vr = ''; try { $vr = (Get-Item $SELF).LastWriteTime.ToString('MM-dd HH:mm') } catch {}
+  return '{"t":{".sv":"timestamp"},"n":' + $n + ',"mb":' + $sz + ',"newest":' + (St-Q $nl) + ',"last":' + (St-Q $last) + ',"lerr":' + (St-Q $script:PHLASTERR) + ',"share":' + (St-Q $sh) + ',"shp":' + (St-Q $PH_SHARE) + ',"free":' + $fg + ',"watch":' + (St-Q $script:WATCH) + ',"up":' + $up + ',"ver":' + (St-Q $vr) + ',"hrs":' + $PH_HOURS + '}'
+}
 function Handle-Photos {
   foreach ($src in @("labx/$ROOM/dpu", "rooms/$ROOM/dpq")) {
     $q = $null
@@ -345,7 +384,7 @@ function Handle-Photos {
           $sq = 0; try { $sq = [int]$x['s'] } catch {}
           $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
           [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
-          Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"
+          Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"; $script:PHLAST = Get-Date; $script:PHLASTERR = ''
           if ($PH_SHARE) {
             try {
               New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null
@@ -353,7 +392,7 @@ function Handle-Photos {
             } catch { if (((Get-Date) - $script:SHERR).TotalMinutes -ge 30) { $script:SHERR = Get-Date; Log "⚠ 공용 폴더에 사진 복사 실패 ($PH_SHARE): $($_.Exception.Message)" } }
           }
         } else { Log "⚠ 사진 $k 형식이 맞지 않아 지워요" }
-      } catch { Log "⚠ 사진 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
+      } catch { $script:PHLASTERR = "$(Get-Date -Format 'MM-dd HH:mm') $(ErrTxt $_)"; Log "⚠ 사진 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
       if (-not $keep) { try { Send-J 'Delete' "$src/$k" '' | Out-Null } catch { Log "⚠ 사진 칸 지우기 실패: $(ErrTxt $_)" } }
     }
   }
@@ -379,6 +418,14 @@ function Handle-Requests {
         Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
         Log "📤 퇴원 기록 $id $(if ($body.ContainsKey('rec')) { '올림' } else { '없음' })"
       } catch { Log "⚠ 퇴원 기록 요청 처리 실패: $(ErrTxt $_)" }
+      try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
+      continue
+    }
+    if ("$rk" -like 'st-*') {
+      try {
+        $sj = Handle-StatusReq
+        Send-J 'Put' "labx/$ROOM/$rk" $sj | Out-Null; $script:SENT["$rk"] = Get-Date
+      } catch { Log "⚠ 사진 점검 요청 처리 실패: $(ErrTxt $_)" }
       try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
       continue
     }
@@ -490,7 +537,7 @@ try {
 } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
-Clean-Photos
+Clean-Photos; Check-Watch
 
 # ---------- 반복 ----------
 $lastPh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
@@ -512,6 +559,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Photos; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Photos; Check-Watch; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
   Start-Sleep -Seconds 2
 }
