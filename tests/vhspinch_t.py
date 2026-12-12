@@ -35,6 +35,10 @@ async def main():
         await t('touchStart',[(cx,cy)]);await t('touchEnd',[]);await pg.wait_for_timeout(200)
         n=await pg.evaluate('__vhs.P.t4.length');print('확대 후 점',n)
         if n!=1:bad.append('확대 후 점이 안 찍힘 %s'%n)
+        # 확대 한도: 캔버스가 너무 커지면 폰에서 사진이 사라지므로 일정 크기 이하여야 함
+        for _ in range(20):await pg.click('#bZp')
+        cw=await pg.evaluate('[document.getElementById("cv").width,document.getElementById("cv").height]');print('최대 확대 캔버스',cw)
+        if cw[0]*cw[1]>9.5e6 or max(cw)>7100:bad.append('확대 한도 초과 %s'%cw)
         await b.close()
     print('bad',bad,'errors',errs)
 asyncio.run(main())

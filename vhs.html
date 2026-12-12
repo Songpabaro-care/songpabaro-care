@@ -109,7 +109,7 @@ const STEPS_Q=[
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (끝점만, 개만)",c:"#7ee081",min:2,max:2,h:"시작점은 장축 시작점을 같이 써요(필요하면 끌어서 옮기세요). 좌심방 뒤쪽 끝 한 점만 찍으세요."},
- {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#f5c542",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."},
+ {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#ff9f43",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."},
  {k:"seed",t:"척추 경계 (선택, 최대 8개)",c:"#ffffff",min:0,max:8,h:"척추 사이(추간판) 경계를 T4 쪽부터 차례로, 칸을 건너뛰지 말고 찍으세요(최대 8개). 장축·단축이 닿는 곳까지 찍을수록 정확해요. 찍은 구간은 그 점 그대로 쓰고, 안 찍은 구간만 앱이 같은 간격으로 이어 가요."}
 ];
 const TP=new Map();let pinch=null;
@@ -152,6 +152,7 @@ async function clipAuto(){if(Date.now()-tookAt<4000)return;if(document.hidden||!
    loadBlob(b);msg("📋 클립보드의 캡처 영상을 불러왔어요. 환축번호를 넣고 점을 찍으세요.");return}}catch(e){}}
 addEventListener("focus",clipAuto);document.addEventListener("visibilitychange",clipAuto);setTimeout(clipAuto,400);
 /* 화면 맞춤·그리기 */
+function zMax(){const b=mode==="crop"?full:base;if(!b)return 4;return Math.max(.1,Math.min(6,Math.sqrt(9e6/(b.width*b.height)),7000/Math.max(b.width,b.height)))}
 function fit(){const b=mode==="crop"?full:base;if(!b)return;z=Math.min(1.6,Math.max(.1,(stage.clientWidth-4)/b.width))}
 function redraw(){const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.round(b.width*z);cv.height=Math.round(b.height*z);
  ctx.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";ctx.drawImage(b,0,0,cv.width,cv.height);ctx.filter="none";
@@ -208,7 +209,7 @@ function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(
 function hit(p){const cs=STEPS[cur];let best=null,bd=((mode==="measure"&&cs&&P[cs.k].length<cs.max)?10:12)/z;/* 점을 더 찍을 수 있는 단계에서는 잡는 범위를 줄여, 가까이 이어 찍을 때 앞 점이 잡히지 않게 *//* 지금 단계에 점을 더 찍을 수 있으면, 다른 단계 점 위에 겹쳐도 새 점을 찍어요 */for(const s of STEPS){if(mode==="measure"&&cs&&s!==cs&&cs.min>0&&P[cs.k].length<cs.max)continue;P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}})}return best}
 /* 두 손가락: 벌리면 확대, 모으면 축소, 같이 움직이면 사진 옮기기 */
 function pinchStart(){const a=[...TP.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();drag=null;$("lp").style.display="none";pinch={d,z:z,ix:(m[0]-r.left+stage.scrollLeft)/z,iy:(m[1]-r.top+stage.scrollTop)/z}}
-function pinchMove(){const a=[...TP.values()];if(a.length<2||!pinch)return;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();z=Math.min(6,Math.max(.1,pinch.z*d/pinch.d));redraw();stage.scrollLeft=pinch.ix*z-(m[0]-r.left);stage.scrollTop=pinch.iy*z-(m[1]-r.top)}
+function pinchMove(){const a=[...TP.values()];if(a.length<2||!pinch)return;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();z=Math.min(zMax(),Math.max(.1,pinch.z*d/pinch.d));redraw();stage.scrollLeft=pinch.ix*z-(m[0]-r.left);stage.scrollTop=pinch.iy*z-(m[1]-r.top)}
 function tpEnd(e){if(e.pointerType!=="touch")return;TP.delete(e.pointerId);if(TP.size<2&&pinch){pinch=null;drag=null;$("lp").style.display="none"}}
 cv.addEventListener("pointerup",tpEnd);cv.addEventListener("pointercancel",tpEnd);
 cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType==="touch"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);cv.setPointerCapture(e.pointerId);
@@ -235,7 +236,7 @@ addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName=
  if(e.key.startsWith("Arrow")&&sel&&P[sel.k]&&P[sel.k][sel.i]){e.preventDefault();const st=e.shiftKey?5:1,q=P[sel.k][sel.i];if(e.key==="ArrowLeft")q[0]-=st;else if(e.key==="ArrowRight")q[0]+=st;else if(e.key==="ArrowUp")q[1]-=st;else q[1]+=st;if(AT&&(sel.k==="t4"||sel.k==="path"||sel.k==="seed"))AT=BD=autoBoundaries();redraw();ui();return}
  if(e.key==="Backspace"){e.preventDefault();undo()}else if(e.key==="Enter"){if(e.ctrlKey&&!$("bOk").disabled)confirmSave();else if(cur<STEPS.length-1){cur++;msg(STEPS[cur].h);redraw();ui()}}});
 $("bCrop").onclick=()=>{if(!full)return;mode="crop";drag=null;fit();redraw();msg("영상 부분만 드래그해서 자르세요.")};
-$("bZp").onclick=()=>{z=Math.min(4,z*1.25);redraw()};$("bZm").onclick=()=>{z=Math.max(.1,z/1.25);redraw()};$("bFit").onclick=()=>{fit();redraw()};
+$("bZp").onclick=()=>{z=Math.min(zMax(),z*1.25);redraw()};$("bZm").onclick=()=>{z=Math.max(.1,z/1.25);redraw()};$("bFit").onclick=()=>{fit();redraw()};
 function setMode(q){AT=BD=null;quick=q;STEPS=q?STEPS_Q:STEPS_P;cur=0;P=newP();redraw();ui();msg(STEPS[0].h)}
 $("bModeQ").onclick=()=>setMode(true);$("bModeP").onclick=()=>setMode(false);
 $("nA").oninput=$("nB").oninput=$("nL").oninput=ui;
@@ -281,7 +282,7 @@ function loupe(e){const L=$("lp");if(pinch||(TP.size>1)){L.style.display="none";
  /* 이미 찍은 점과 선도 같이 보여서, 어디에 이어 찍는지 바로 보이게 */
  const tx=q=>[(q[0]-p[0])*k+75,(q[1]-p[1])*k+75];STEPS.forEach(st=>{const pts=P[st.k].map(tx);g.strokeStyle=g.fillStyle=st.c;g.lineWidth=1.5;if(pts.length>1){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}pts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()})});
  if(AT&&quick){g.strokeStyle="#fff";g.lineWidth=1.5;AT.B.forEach(pos2=>{const a=atP(AT.pa,pos2),c=tx(a.p);g.beginPath();g.moveTo(c[0]+a.q[0]*14*k/ (1),c[1]+a.q[1]*14*k);g.lineTo(c[0]-a.q[0]*14*k,c[1]-a.q[1]*14*k);g.stroke()})}
- g.strokeStyle="#ff4d4d";g.lineWidth=1;g.beginPath();g.moveTo(75,55);g.lineTo(75,95);g.moveTo(55,75);g.lineTo(95,75);g.stroke();
+ const cc=(STEPS[cur]&&STEPS[cur].c)||"#ff4d4d";L.style.borderColor=cc;g.strokeStyle=cc;g.lineWidth=1.5;g.beginPath();g.moveTo(75,55);g.lineTo(75,95);g.moveTo(55,75);g.lineTo(95,75);g.stroke();
  const touch=e.pointerType==="touch";let x,y;if(touch){x=e.clientX-75;y=e.clientY-250;if(y<4)y=e.clientY+70}else{x=e.clientX+26;y=e.clientY-176;if(y<4)y=e.clientY+26}
  L.style.left=Math.max(4,Math.min(innerWidth-154,x))+"px";L.style.top=y+"px";L.style.display="block"}
 cv.addEventListener("pointermove",loupe);cv.addEventListener("pointerleave",()=>{$("lp").style.display="none"});
