@@ -20,6 +20,7 @@ async def main():
         if mode!='measure': bad.append('자르기 뒤 측정 모드 아님 '+mode)
         z=await pg.evaluate('__vhs.z');box=await pg.locator('#cv').bounding_box()
         async def click(x,y):await pg.mouse.click(box['x']+x*z,box['y']+y*z)
+        await pg.click('#bModeP')   # 정밀 방식(척추 경계점) 먼저 확인
         # 척추 경계 9점: 간격 40px
         for i in range(8): await click(60,50+40*i)
         await pg.keyboard.press('Enter')
@@ -48,6 +49,19 @@ async def main():
         await pg.keyboard.press('Enter');await click(200,100);await click(200,300);await click(120,200);await click(280,200)
         w=await pg.inner_text('#wn')
         if '추정' not in w: bad.append('점 부족 경고 없음: '+w)
+        # 빠른 방식: T4 앞 끝 + 방향 → 겹침선, 척추 수는 사람이 입력
+        await pg.click('#bModeQ')
+        await click(60,50);await click(60,250)
+        await click(200,100);await click(200,300);await click(120,200);await click(280,200);await click(300,60);await click(300,144)
+        await pg.fill('#nV','10.1');await pg.fill('#nL','1.5');await pg.wait_for_timeout(200)
+        v=await pg.inner_text('#oV');l=await pg.inner_text('#oL')
+        if v!='10.1' or l!='1.5': bad.append('빠른 방식 값 '+v+' '+l)
+        async with pg.expect_download() as d: await pg.click('#bOk')
+        dn=await d.value;m=json.load(open(await dn.path()))
+        if m.get('mode')!='t4count' or m['counts']!={'vhs':10.1,'vlas':1.5} or len(m['points']['t4'])!=2: bad.append('빠른 방식 저장 내용 이상')
+        # 점 없이 숫자만 입력하면 확정 불가
+        await pg.fill('#nV','9');await pg.wait_for_timeout(100)
+        if not await pg.is_disabled('#bOk'): bad.append('점 없이 숫자만으로 확정됨')
         # 새 영상: 저장한 자르기가 기억돼 바로 측정 모드
         await pg.set_input_files('#file','/tmp/vhs_fake.png');await pg.wait_for_timeout(300)
         if await pg.evaluate('__vhs.mode')!='measure': bad.append('저장한 자르기 영역이 안 쓰임')
