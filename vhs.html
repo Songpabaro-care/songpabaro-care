@@ -103,13 +103,14 @@ const STEPS_P=[
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (2점, 개만)",c:"#7ee081",min:2,max:2,h:"기관 분기부(용골) 아래에서 좌심방 뒤쪽 끝(후대정맥과 만나는 곳)까지."}
 ];
-const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],vsh:false});
+const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],seed:[],vsh:false});
 const STEPS_Q=[
- {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝. 둘째 점: 척추를 따라 아래쪽 척추 위. 척추가 휘었으면 5단계에서 길 점을 더 찍으세요."},
+ {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝. 둘째 점: 척추를 따라 아래쪽 척추 위. 척추가 휘었으면 5단계에서 길 점을, 눈금이 안 맞으면 6단계에서 척추 경계 2~3개를 찍으세요."},
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (끝점만, 개만)",c:"#7ee081",min:2,max:2,h:"시작점은 장축 시작점을 같이 써요(필요하면 끌어서 옮기세요). 좌심방 뒤쪽 끝 한 점만 찍으세요."},
- {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#f5c542",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."}
+ {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#f5c542",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."},
+ {k:"seed",t:"척추 경계 2~3개 (선택, 눈금 기준)",c:"#ffffff",min:0,max:3,h:"T4 바로 다음 척추 사이 경계를 차례로 2~3개 찍으세요(T4→T5 사이, T5→T6 사이…). 앱이 이 간격을 한 칸 길이로 삼아 나머지 눈금을 이어 가요."}
 ];
 let STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
 let full=null,base=null,crop=null,mode="crop",z=1,cur=0,drag=null,P=newP(),stream=null,dirH=null,lastRes=null;
@@ -208,10 +209,10 @@ cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;const p=pos(
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
  const h=hit(p);if(h){drag={h};sel=h;loupe(e);return}
  if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
-function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&s.k==="path")AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
+function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
 cv.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
- else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path")){AT=BD=autoBoundaries()}redraw();ui()}});
+ else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
 cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.p;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.h)$("lp").style.display="none";if(drag.rect){const r=drag.rect;drag=null;
   if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
  else drag=null});
@@ -220,9 +221,9 @@ function undo(){const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.
 $("bUndo").onclick=undo;$("bClear").onclick=()=>{P=newP();cur=0;AT=BD=null;redraw();ui()};
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
- if(/^[1-5]$/.test(e.key)&&!e.ctrlKey&&mode==="measure"){cur=+e.key-1;msg(STEPS[cur].h);redraw();ui();return}
+ if(/^[1-6]$/.test(e.key)&&!e.ctrlKey&&mode==="measure"){cur=+e.key-1;msg(STEPS[cur].h);redraw();ui();return}
  if(e.key.toLowerCase()==="l"&&!e.ctrlKey){loupeOn=!loupeOn;msg(loupeOn?"돋보기 켬":"돋보기 끔");return}
- if(e.key.startsWith("Arrow")&&sel&&P[sel.k]&&P[sel.k][sel.i]){e.preventDefault();const st=e.shiftKey?5:1,q=P[sel.k][sel.i];if(e.key==="ArrowLeft")q[0]-=st;else if(e.key==="ArrowRight")q[0]+=st;else if(e.key==="ArrowUp")q[1]-=st;else q[1]+=st;if(AT&&(sel.k==="t4"||sel.k==="path"))AT=BD=autoBoundaries();redraw();ui();return}
+ if(e.key.startsWith("Arrow")&&sel&&P[sel.k]&&P[sel.k][sel.i]){e.preventDefault();const st=e.shiftKey?5:1,q=P[sel.k][sel.i];if(e.key==="ArrowLeft")q[0]-=st;else if(e.key==="ArrowRight")q[0]+=st;else if(e.key==="ArrowUp")q[1]-=st;else q[1]+=st;if(AT&&(sel.k==="t4"||sel.k==="path"||sel.k==="seed"))AT=BD=autoBoundaries();redraw();ui();return}
  if(e.key==="Backspace"){e.preventDefault();undo()}else if(e.key==="Enter"){if(e.ctrlKey&&!$("bOk").disabled)confirmSave();else if(cur<STEPS.length-1){cur++;msg(STEPS[cur].h);redraw();ui()}}});
 $("bCrop").onclick=()=>{if(!full)return;mode="crop";drag=null;fit();redraw();msg("영상 부분만 드래그해서 자르세요.")};
 $("bZp").onclick=()=>{z=Math.min(4,z*1.25);redraw()};$("bZm").onclick=()=>{z=Math.max(.1,z/1.25);redraw()};$("bFit").onclick=()=>{fit();redraw()};
@@ -250,9 +251,12 @@ function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(
  const px=(x,y)=>{const ix=Math.round(x),iy=Math.round(y);if(ix<0||iy<0||ix>=W||iy>=H)return null;const i=(iy*W+ix)*4;return dt[i]*.3+dt[i+1]*.59+dt[i+2]*.11};
  const N=Math.min(900,Math.floor(Math.max(pa.tot,300)));const f=[];for(let i=0;i<N;i++){const e=atP(pa,i);let s0=0,c=0;for(let j=-5;j<=5;j++){const v=px(e.p[0]+e.q[0]*j,e.p[1]+e.q[1]*j);if(v!=null){s0+=v;c++}}if(!c)break;f.push(s0/c)}
  const M=f.length;if(M<80)return null;const sm=f.map((_,i)=>{let s0=0,c=0;for(let k=-1;k<=1;k++)if(f[i+k]!=null){s0+=f[i+k];c++}return s0/c}),f2=sm.map((v,i)=>{let s0=0,c=0;for(let k=-25;k<=25;k++)if(sm[i+k]!=null){s0+=sm[i+k];c++}return v-s0/c});
- let e0=0;for(let i=0;i<M;i++)e0+=f2[i]*f2[i];if(!e0)return null;const lmax=Math.min(110,M>>1),R=[];let best=-1,bl=0;for(let l=10;l<=lmax;l++){let s0=0;for(let i=0;i+l<M;i++)s0+=f2[i]*f2[i+l];const r=s0/e0*M/(M-l);R[l]=r;if(r>best){best=r;bl=l}}
- let p=bl;for(let l=10;l<bl;l++){if(R[l]>=.85*best&&R[l]>R[l-1]&&R[l]>=R[l+1]){p=l;break}}
- const B=[0];let prev=0;while(prev+p*1.25<M){const lo=Math.round(prev+p*.75),hi=Math.round(prev+p*1.25);let mi=-1,mv=1e9,mean=0;for(let i=lo;i<=hi;i++){mean+=f2[i]/(hi-lo+1);if(f2[i]<mv){mv=f2[i];mi=i}}const pos=mean-mv>2?mi:Math.round(prev+p);B.push(pos);prev=pos}
+ const seeds=P.seed.map(q=>{let bs=0,bd=1e9;for(let i=0;i<M;i++){const d=dist(atP(pa,i).p,q);if(d<bd){bd=d;bs=i}}return bs}).sort((a,b)=>a-b).filter((v,i,a)=>v>8&&(i===0||v-a[i-1]>8));
+ let p,best,B,prev;if(seeds.length){B=[0,...seeds];prev=seeds[seeds.length-1];p=Math.max(10,Math.round(prev/seeds.length));best=1}else{
+ let e0=0;for(let i=0;i<M;i++)e0+=f2[i]*f2[i];if(!e0)return null;const lmax=Math.min(110,M>>1),R=[];best=-1;let bl=0;for(let l=10;l<=lmax;l++){let s0=0;for(let i=0;i+l<M;i++)s0+=f2[i]*f2[i+l];const r=s0/e0*M/(M-l);R[l]=r;if(r>best){best=r;bl=l}}
+ p=bl;for(let l=10;l<bl;l++){if(R[l]>=.85*best&&R[l]>R[l-1]&&R[l]>=R[l+1]){p=l;break}}
+ B=[0];prev=0}
+ while(prev+p*1.25<M){const lo=Math.round(prev+p*.75),hi=Math.round(prev+p*1.25);let mi=-1,mv=1e9,mean=0;for(let i=lo;i<=hi;i++){mean+=f2[i]/(hi-lo+1);if(f2[i]<mv){mv=f2[i];mi=i}}const pos=mean-mv>2?mi:Math.round(prev+p);B.push(pos);prev=pos}
  return{pa,B,period:p,conf:best}}
 function bUnits(L){const B=BD.B;if(!B||B.length<2)return null;for(let i=0;i<B.length-1;i++){if(L<=B[i+1])return i+(L-B[i])/(B[i+1]-B[i])}const l=B[B.length-1]-B[B.length-2];return B.length-1+(L-B[B.length-1])/l}
 function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2;ctx.strokeStyle="#ffffff";ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";
@@ -296,7 +300,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w};
+  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w};
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
    await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
