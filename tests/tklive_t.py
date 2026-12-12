@@ -128,14 +128,14 @@ async def main():
         # 5) 연달아 빠르게 (한 기기가 저장 중일 때 다른 기기 변경이 들어오는 경우)
         for i in range(5):
             await asyncio.gather(A.evaluate(add,f'A{i}'),B.evaluate(add,f'B{i}'))
-            await A.wait_for_timeout(1200)
+            await A.wait_for_function("(n)=>S.p.care.find(x=>x.id==='h1').tasks.some(t=>t&&t.name===n)",arg=f'B{i}',timeout=8000)
+            await B.wait_for_function("(n)=>S.p.care.find(x=>x.id==='h1').tasks.some(t=>t&&t.name===n)",arg=f'A{i}',timeout=8000)
             await asyncio.gather(B.evaluate(done,f'A{i}'),A.evaluate(done,f'B{i}'))
             await A.wait_for_timeout(150)
         va,vb=await both(6000)
         srv={x['name']:x for x in tasks()}
-        for i in range(1):
+        for i in range(5):
             for nm in [f'A{i}',f'B{i}']:
-                print('  ',nm,'A',[x for x in va if x['n']==nm],'B',[x for x in vb if x['n']==nm],'srv',[(x['due'],len(x.get('h') or [])) for x in tasks() if x['name']==nm])
                 sa=[x for x in va if x['n']==nm];sb=[x for x in vb if x['n']==nm];sd=srv.get(nm)
                 chk(f'5 {nm}: 서버·A·B 있음, 완료 1회, 다음 시각 같음',bool(sa and sb and sd) and sa[0]['h']==sb[0]['h']==len(sd.get('h') or [])==1 and sa[0]['due']==sb[0]['due']==sd['due'])
         # 화면(처치표 글자)에도 반영되는지: B의 처치 창을 열어 두고 A가 추가
