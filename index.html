@@ -5503,7 +5503,7 @@ function dvMic(id){const R=window.SpeechRecognition||window.webkitSpeechRecognit
 /* ---- 🎤 눈·피부 말로 쓰기: 말·글을 알아듣고 '이렇게 이해했어요'로 보여준 뒤, 확인해야만 검진 칸에 넣어요 (치과 말로 쓰기와 같은 방식) ---- */
 const VW_SIDE_EYE={a:["왼쪽눈","왼눈","좌안","좌측눈","좌측","왼쪽","왼","os"],b:["오른쪽눈","오른눈","우안","우측눈","우측","오른쪽","오른","od"],ab:["양쪽눈","양쪽","양안","양눈","두눈","둘다","ou"]};
 const VW_SIDE_LN={a:["왼쪽","왼","좌측","좌"],b:["오른쪽","오른","우측","우"],ab:["양쪽","양측","양"]};
-const VW_POS=["있음","있어","있다","양성","보임","(+)","+"],VW_NEG=["없음","없어","없다","음성","소실","안보","(-)","-"],VW_NOR=["정상"];
+const VW_POS=["있음","있어","있다","있슴","잇음","이씀","있네","있습","있고","양성","보임","(+)","+"],VW_NEG=["없음","없어","없다","없슴","업음","업슴","없네","없습","없고","음성","소실","안보","(-)","-"],VW_NOR=["정상"];
 const VW_EYE_F={ulcer:["각막궤양","궤양"],eros:["각막미란","미란"],perf:["각막천공","천공"],fluo:["형광염색","형광","플루오레세인","염색"],conj:["결막충혈","결막","충혈"],scl:["공막충혈","공막"],cat:["백내장"],iop:["안압","iop"],schir:["쉬르머","쉬르","눈물량","눈물검사","schirmer"],menace:["위협반응","위협","menace"],plr:["동공반사","plr"],dazzle:["눈부심반사","눈부심","dazzle"],palp:["눈꺼풀반사","눈깜빡임반사","palpebral"],pupil:["동공"]};
 const VW_EYE_V={mild:["약간","경미","mild"],moderate:["중등도","중간","보통","moderate"],severe:["심함","심하","심한","severe"],incipient:["초기","incipient"],immature:["미성숙","immature"],mature:["성숙","mature"],hypermature:["과성숙","hypermature"],anisocoria:["부동증","부동","anisocoria"],miosis:["축동","miosis"],mydriasis:["산동","mydriasis"]};
 const VW_EYE_P={ulcdp:{superficial:["표층","표재","superficial"],stromal:["실질","stromal"],descemetocele:["데스메","descemetocele"]},ulcloc:{central:["중앙","중심부","central"],paracentral:["중심주변","중앙주변","paracentral"],peripheral:["주변부","가장자리","peripheral"]}};
@@ -5578,7 +5578,20 @@ function vwKoNum(t){const N={한:1,두:2,세:3,네:4,다섯:5,여섯:6,일곱:7,
  t=t.replace(/((?:[일이삼사오육칠팔구]?십[일이삼사오육칠팔구]?)|[일이삼사오육칠팔구])(\s*)(?=mm|밀리|미리|cm|센티)/g,(m,w,sp)=>{const n=sino(w);return n?n+sp:m});
  t=t.replace(/(눈|쪽|OS|OD)(\s+)([일이삼사오육칠팔구]?십[일이삼사오육칠팔구]?)(?![가-힣])/g,(m,a,sp,w)=>{const n=sino(w);return n?a+sp+n:m});
  return t}
-function vwParse(p,kind,text){text=vwKoNum(text);return kind==="eye"?vwParseEye(text):vwParseSkin(text)}
+/* ---- 말 인식 보정: 자주 틀리게 들리는 말 바로잡기 + 비슷한 말(자모 1~2개 차이) 맞추기 ---- */
+const VW_ALIAS=[[/원\s*눈|웬\s*눈|왠\s*눈|외\s*눈/g,"왼눈"],[/오른\s*쪽?\s*눈|오른\s*누+n?/g,"오른눈"],[/강막|각먁|각망/g,"각막"],[/궤얀|괘양|게양|괴양|궤야|궤양이/g,"궤양"],[/충헐|충열/g,"충혈"],[/결먁/g,"결막"],[/한압|안암|아납|안압이/g,"안압"],[/형강|형광색/g,"형광"],[/백나장|배내장|백네장|백내장이/g,"백내장"],[/통공|동궁/g,"동공"],[/위험\s*반응|위헙/g,"위협반응"],[/쉬러머|쉴러|시르머|쉬르메|쉴머|쉬러/g,"쉬르머"],[/홍방|흥반|홍판/g,"홍반"],[/각찔|가질/g,"각질"],[/가러움|가려움증/g,"가려움"],[/림프젤|임프절|임프젤|림프\s*절/g,"림프절"],[/하약|하학/g,"하악"],[/종과|종궤|종괘/g,"종괴"],[/액화|애와/g,"액와"],[/슬화/g,"슬와"],[/서해부?/g,"서혜"]];
+const VW_FZ2=new Set(["궤양","충혈","안압","동공","천공","미란","공막","결막","홍반","각질","비듬","탈모","구진","농포","가피","태선","면포","하악","서혜","액와","슬와","종괴","부동","축동","산동","위협","염색","형광","정상","심함","약간","경미","심한","표층","표재","실질","중앙","주변","초기"]);
+const VW_CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ",VW_JU="ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ",VW_JO=" ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+const vwJa=w=>{const a=[];for(const c of w){const n=c.charCodeAt(0)-44032;if(n<0||n>11171)a.push(c);else a.push(VW_CHO[n/588|0],VW_JU[(n%588)/28|0],VW_JO[n%28])}return a};
+function vwDist(a,b){const x=vwJa(a),y=vwJa(b);let p=Array.from({length:y.length+1},(_,i)=>i);for(let i=1;i<=x.length;i++){const c=[i];for(let j=1;j<=y.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(x[i-1]===y[j-1]?0:1));p=c}return p[y.length]}
+function vwFix(text,R){const fx=[];let t=String(text||"").toLowerCase();
+ VW_ALIAS.forEach(([re,to])=>{t=t.replace(re,m=>{if(m!==to&&!to.startsWith(m)&&!(m.length>to.length&&m.startsWith(to)))fx.push([m,to]);return to})});
+ const words=[...R.map.keys()].filter(w=>/^[가-힣]{2,}$/.test(w)&&(w.length>=3||VW_FZ2.has(w)));
+ const hit=new Array(t.length).fill(0);R.re.lastIndex=0;let m;while((m=R.re.exec(t))){if(!m[0].length){R.re.lastIndex++;continue}for(let i=m.index;i<m.index+m[0].length;i++)hit[i]=1}
+ let o="",i=0;while(i<t.length){let best=null;if(!hit[i]&&/[가-힣]/.test(t[i])){for(const w of words){const L=w.length;if(i+L>t.length)continue;let ok=true;for(let k=i;k<i+L;k++)if(hit[k]||!/[가-힣]/.test(t[k])){ok=false;break}if(!ok)continue;const d=vwDist(t.substr(i,L),w);if(d<=(L>=3?2:1)&&(!best||d<best.d||(d===best.d&&L>best.w.length)))best={w,d}}}
+  if(best){fx.push([t.substr(i,best.w.length),best.w]);o+=best.w;i+=best.w.length}else{o+=t[i];i++}}
+ return {t:o,fx}}
+function vwParse(p,kind,text){const f=vwFix(text,kind==="eye"?VW_EYE_TOK:VW_SK_TOK);f.t=vwKoNum(f.t);const r=kind==="eye"?vwParseEye(f.t):vwParseSkin(f.t);r.fix=f.fx;return r}
 function vwApply(p,r){if(!r||!r.items.length)return 0;p.pe=p.pe||{};let n=0;
  r.items.forEach(it=>{const cur=String(p.pe[it.k]||"");let nv;
   if(it.m==="add"){let a=soapList(cur);const ex=["NRF","none"];if(ex.includes(it.v))a=[it.v];else{a=a.filter(x=>!ex.includes(x));if(!a.includes(it.v))a.push(it.v)}nv=a.join(", ")}
@@ -5586,7 +5599,7 @@ function vwApply(p,r){if(!r||!r.items.length)return 0;p.pe=p.pe||{};let n=0;
   if(nv!==cur){p.pe[it.k]=nv;n++}});
  if(n)save("checkup");return n}
 function vwBar(p,kind){const D=S.vw&&S.vw.id===p.id&&S.vw.k===kind?S.vw:null,r=D&&D.r,id=p.id,mic=!!(window.SpeechRecognition||window.webkitSpeechRecognition),ex=kind==="eye"?'"왼눈 각막궤양 있음, 결막충혈 중등도, 안압 15 18"':'"홍반, 각질, 국소 탈모, 가려움 심함, 하악 림프절 커짐"';
- const sum=r?(r.items.length?`<div class="dvsum"><b>이렇게 이해했어요</b> ${r.items.map(it=>`<span class="chip sel" style="pointer-events:none">${esc(it.show)}</span>`).join(" ")}</div><div class="row"><button class="btn" data-act="vwok" data-id="${id}" style="flex:1">✓ 차트에 넣기</button><button class="btn gh" data-act="vwx" data-id="${id}">취소</button></div>`:`<div class="dvsum"><b>알아듣지 못했어요</b></div>`)+(r.warn.length?`<div class="meta" style="color:#b42318">${r.warn.map(esc).join("<br>")}</div>`:""):"";
+ const sum=r?(r.items.length?`<div class="dvsum"><b>이렇게 이해했어요</b> ${r.items.map(it=>`<span class="chip sel" style="pointer-events:none">${esc(it.show)}</span>`).join(" ")}</div><div class="row"><button class="btn" data-act="vwok" data-id="${id}" style="flex:1">✓ 차트에 넣기</button><button class="btn gh" data-act="vwx" data-id="${id}">취소</button></div>`:`<div class="dvsum"><b>알아듣지 못했어요</b></div>`)+(r.warn.length?`<div class="meta" style="color:#b42318">${r.warn.map(esc).join("<br>")}</div>`:"")+(r.fix&&r.fix.length?`<div class="meta">🔧 이렇게 고쳐 들었어요: ${r.fix.map(x=>esc(x[0])+" → "+esc(x[1])).join(", ")}</div>`:""):"";
  return `<div class="dvbar" style="margin:0 0 8px;padding:8px;border:1.5px dashed var(--line);border-radius:12px;display:grid;gap:6px"><div class="meta"><b>🎤 말로 쓰기</b> · 예: ${ex} (알아들은 뒤 확인하고 넣어요)</div>
  <div class="row"><input class="in" id="vwIn" data-k="${kind}" aria-label="${kind==="eye"?"눈":"피부"} 소견 말로 쓰기" placeholder="말하거나 입력" value="${esc(D?D.t||"":"")}">${mic?`<button type="button" class="btn gh" data-act="vwmic" data-id="${id}" data-k="${kind}" aria-label="말하기">🎤</button>`:""}<button type="button" class="btn ind" data-act="vwgo" data-id="${id}" data-k="${kind}">알아듣기</button></div>${sum}</div>`}
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="vwIn"){const b=t.closest&&t.closest(".dvbar"),x=b&&b.querySelector("[data-id]");S.vw=S.vw||{};S.vw.t=t.value;S.vw.k=t.dataset.k;if(x)S.vw.id=x.dataset.id;S.vw.r=null}});
