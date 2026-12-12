@@ -23,8 +23,8 @@ async def main():
         await c(60,200);await c(700,200);await c(60,260);await c(210,260)
         await pg.click('#bAuto');await pg.wait_for_timeout(300)
         auto=float(await pg.input_value('#nA'));m=re.search(r'약 (\d+)px',await pg.inner_text('#msg'));print('기준 없음: 간격',m.group(1),'· 칸 수',auto)
-        # 6단계: 경계 2개 (T4+30, T4+60)
-        await pg.keyboard.press('6');await c(90,200);await c(120,200)
+        # 6단계: 경계 3개 (T4에서 멀리)
+        await pg.keyboard.press('6');await c(210,200);await c(240,200);await c(270,200)   # T4에서 멀리 떨어진 연속 경계 3개
         await pg.click('#bAuto');await pg.wait_for_timeout(300)
         seeded=float(await pg.input_value('#nA'));m=re.search(r'약 (\d+)px',await pg.inner_text('#msg'));print('경계 2개: 간격',m.group(1),'· 칸 수',seeded)
         if abs(seeded-5.0)>0.35:bad.append('경계 기준 칸 수 %s (5.0 기대)'%seeded)
