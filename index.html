@@ -4220,7 +4220,7 @@ function instHtml(){const u=useOf(useCur()),r=qls("pcrole")||(u&&u[3].role)||"";
  ${!r?'':r==="mob"?'<div class="meta">설치할 파일은 없어요 · 브라우저 메뉴에서 <b>홈 화면에 추가</b>하면 앱처럼 열려요</div>':`<ol class="inst">${ROLEF[r].map(k=>{const [n,h,d]=INST[k];return `<li><a class="qtg" href="${h}" download style="text-decoration:none">⬇ ${n}</a><span class="meta">${d}</span></li>`}).join("")}</ol>
  <div class="meta inst-h">받은 뒤: ① 크롬이 막으면 <b>유지</b> ② 파일 더블클릭 ③ 파란 창이 뜨면 <b>추가 정보 → 실행</b> ④ 차트 읽기·서버 연동은 원장님 기기에서 <b>🔐 기기 승인</b>${ROLEF[r].includes("lab")?" (보관소는 <b>서버PC 검사 기록 보관소</b>를 진단 창과 같은 코드로 승인 → <b>✔ 준비 완료</b>가 뜨면 진단 창 사진 보내기)":""}${ROLEF[r].includes("ext")?" ⑤ 확장은 크롬 확장 관리 → 개발자 모드 → 압축 푼 폴더 불러오기":""}</div>`}`}
 function qsRender(){const cur=qls("screen")||"auto",ucur=useCur(),dk=document.documentElement.dataset.theme==="dark";
- $("#qsBody").innerHTML=`<button class="btn gh" style="width:100%" data-act="ideaopen">💡 개선점 건의 게시판</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="ilundo">↩ 인투링크 맞추기 되돌리기 (최근 6시간)</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="dgopen">🩺 동기화 진단 (처치표가 기기마다 다를 때)</button><div class="usrh"><b>👤 이 기기 설정</b><span>누구나 · 이 기기에만 적용</span></div><div class="edusw">${isEdu()?`<b>🎓 지금 연습 방이에요</b> · 실제 환축이 아니에요<div class="row" style="gap:6px;margin-top:6px"><button class="btn gh" data-act="edugo">🏥 병원 방으로 돌아가기</button></div>`:`<button class="btn gh" data-act="edugo">🎓 연습 방 열기</button> <span class="meta">인턴·신입 교육용 · 실제 데이터와 분리</span>`}</div><div class="otitle" style="margin:0">이 기기 용도 <span class="meta" style="font-weight:500">· 고르면 화면·알림·설치 파일을 같이 맞춰요</span></div>${USES.map(([g,L])=>`<div class="usegrp">${g}</div><div class="qopt">${L.map(([v,t,d])=>`<button class="${ucur===v?"sel":""}" data-act="quse" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`).join("")}${useSum(ucur)}
+ $("#qsBody").innerHTML=`<button class="btn gh" style="width:100%" data-act="ideaopen">💡 개선점 건의 게시판</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="ilundo">↩ 인투링크 맞추기 되돌리기 (최근 6시간)</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="dgopen">🩺 동기화 진단 (처치표가 기기마다 다를 때)</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="svopen">🖥 서버 PC 사진 보관 점검</button><div class="usrh"><b>👤 이 기기 설정</b><span>누구나 · 이 기기에만 적용</span></div><div class="edusw">${isEdu()?`<b>🎓 지금 연습 방이에요</b> · 실제 환축이 아니에요<div class="row" style="gap:6px;margin-top:6px"><button class="btn gh" data-act="edugo">🏥 병원 방으로 돌아가기</button></div>`:`<button class="btn gh" data-act="edugo">🎓 연습 방 열기</button> <span class="meta">인턴·신입 교육용 · 실제 데이터와 분리</span>`}</div><div class="otitle" style="margin:0">이 기기 용도 <span class="meta" style="font-weight:500">· 고르면 화면·알림·설치 파일을 같이 맞춰요</span></div>${USES.map(([g,L])=>`<div class="usegrp">${g}</div><div class="qopt">${L.map(([v,t,d])=>`<button class="${ucur===v?"sel":""}" data-act="quse" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`).join("")}${useSum(ucur)}
  ${qWin()?`<div class="meta" style="margin-top:6px">이 창은 따로 띄운 창이라 <b>${(QSCR.find(x=>x[0]===qWin())||[])[1]||""}</b> 화면으로 고정돼 있어요.</div>`:""}
  ${tapHtml()}<details class="qwind"><summary>🖥 이 PC에서 창 하나 더 띄우기 <span class="meta" style="font-weight:500">· 모니터 두 대일 때</span></summary>
  <div class="row" style="flex-wrap:wrap;gap:6px">${[["chat","채팅·오더"],["lab","검사실"],["xray","영상실"],["tx","처치 현황판"],["tab","처치 태블릿"],["mj","문진 접수"],["clinic","케어 노트"]].map(([v,t])=>`<button class="qtg" data-act="qwin" data-v="${v}">↗ ${t} 창</button>`).join("")}</div>
@@ -4477,6 +4477,27 @@ function ilShow(r){if(!r.apply&&!r.err)IL.last=r.id;let m=$("#ilM");if(!m){m=doc
  ${!r.apply&&!r.err&&r.mode!=="status"?`<div class="card" style="border:1.5px solid #f0c36d;background:#fff8e6;color:#8a5200;padding:8px 10px;font-size:13px">⏸ 접수실 인투링크 확장이 옛 버전이라 <b>미리보기만</b> 돼요. ⚙ 설정에서 인투링크 연동 확장(5.1)을 받아 업데이트해 주세요. 카드는 바꾸지 않았어요.</div>`:""}${!r.apply&&act.length&&r.mode==="status"?`<div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="ilapply">이대로 반영하기</button></div><div class="meta">10분 안에 누르면 인투링크를 다시 읽지 않고 이 미리보기대로 바꿔요 (바로 전에 케어 노트는 다시 확인). 지운 카드는 ⚙ → 최근 지운 항목에서 되돌릴 수 있어요.</div>`:""}`}`
  m.classList.add("open")}
 /* 🩺 동기화 진단: 이 기기가 가진 처치·기록 수와 서버에 실제로 있는 수를 나란히 보여줘요 (환축 이름은 화면에만, 어디에도 저장·전송 안 함) */
+/* 🖥 서버 PC 사진 보관 점검: 점검 요청(labreq/st-시각)을 보내면 서버 PC가 사진 개수·마지막 저장·공유 폴더 쓰기·디스크·자동 재시작 등록 상태를 labx로 답해 줘요 (눌렀을 때만 · 평소 통신 없음) */
+function svBox(){let o=document.getElementById("sv");if(o)o.remove();o=document.createElement("div");o.id="sv";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center";
+ const box=document.createElement("div");box.style.cssText="background:#fff;color:#222;max-width:520px;width:94%;max-height:88vh;overflow:auto;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.55";o.appendChild(box);document.body.appendChild(o);
+ o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-svx]"))o.remove()});return box}
+function svHtml(j){const ok=(a,t)=>`<div>${a?"✅":"⚠️"} ${t}</div>`,sh=String(j.share||""),wt=String(j.watch||"");
+ return [ok(true,`사진 <b>${j.n||0}장</b> 보관 중 (${j.mb||0}MB · ${j.hrs||24}시간 뒤 자동 삭제)`),
+  ok(!!j.last,j.last?`이번에 켠 뒤 마지막 저장 <b>${esc(j.last)}</b>`:"이번에 켠 뒤 저장한 사진은 아직 없어요"+(j.newest?` (보관된 가장 최근 사진 ${esc(j.newest)})`:"")),
+  j.lerr?ok(false,`마지막 저장 실패: ${esc(j.lerr)}`):"",
+  sh==="off"?ok(true,"공용 폴더 복사: 안 씀"):sh==="ok"?ok(true,`공용 폴더에 쓸 수 있어요 <span class="meta">${esc(j.shp||"")}</span>`):ok(false,`공용 폴더에 쓸 수 없어요: ${esc(sh.replace(/^fail:\s*/,""))}`),
+  ok(j.free<0||j.free>=2,j.free<0?"디스크 여유: 확인 못 함":`디스크 여유 ${j.free}GB`+(j.free<2?" · 부족해요":"")),
+  ok(wt==="ok"||wt==="created",wt==="ok"?"자동 재시작 예약 작업이 등록돼 있어요":wt==="created"?"자동 재시작 예약 작업을 방금 만들었어요":wt?`자동 재시작 예약 작업이 없어요 (${esc(wt.replace(/^fail:\s*/,""))}) · 서버 PC에서 install.bat 을 마우스 오른쪽 → 관리자 권한으로 실행`:"자동 재시작 확인 전 (잠시 뒤 다시)"),
+  `<div class="meta" style="margin-top:6px">프로그램 파일 ${esc(j.ver||"?")} · 켜진 지 ${j.up>=60?Math.floor(j.up/60)+"시간 ":""}${j.up%60}분</div>`].join("")}
+async function svRun(){const box=svBox(),W=h=>{box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🖥 서버 PC 사진 보관 점검</b><button type="button" class="btn gh" data-svx="1" style="height:30px;padding:0 12px">닫기</button></div><div style="margin-top:8px">${h}</div>`};
+ if(isEdu()){W('<div class="meta">교육용 방에서는 쓰지 않아요</div>');return}
+ W('<div class="meta">서버 PC에 물어보는 중… (최대 20초)</div>');
+ const key="st-"+Date.now().toString(36),R=`${base()}/rooms/${encodeURIComponent(S.code)}/labreq/${key}.json`,X=`${base()}/labx/${encodeURIComponent(S.code)}/${key}.json`;
+ try{const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"사진 점검"})});if(!r.ok){W(`<div style="color:#b42318">요청을 보내지 못했어요 (HTTP ${r.status})</div>`);return}
+  for(let i=0;i<10;i++){await new Promise(z=>setTimeout(z,2000));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.t==="number"){try{await fetch(X,{method:"DELETE"})}catch(e){}W(svHtml(j));return}}}
+  try{await fetch(R,{method:"DELETE"})}catch(e){}
+  W('<div style="color:#b42318"><b>서버 PC가 답이 없어요.</b></div><div class="meta">서버 PC가 꺼졌거나 사진 프로그램(sb-lab)이 꺼져 있을 수 있어요. 서버 PC에서 C:\\songpabaro-lab\\run.bat 을 실행해 주세요. 계속 이러면 install.bat 을 관리자 권한으로 다시 실행하세요.</div>')}
+ catch(e){W(`<div style="color:#b42318">점검에 실패했어요: ${esc(String(e&&e.message||e))}</div>`)}}
 async function dgRun(){
  let o=document.getElementById("dg");if(o)o.remove();o=document.createElement("div");o.id="dg";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center";
  const box=document.createElement("div");box.style.cssText="background:#fff;color:#222;max-width:560px;width:94%;max-height:88vh;overflow:auto;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5";o.appendChild(box);document.body.appendChild(o);
@@ -7307,7 +7328,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  mjopen:()=>{$("#mj").classList.add("open");mjLoad()},
  alopen:()=>alOpen(id),
  qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
- dgopen:()=>dgRun(),
+ dgopen:()=>dgRun(),svopen:()=>svRun(),
  eyepng:()=>{const p=find("checkup",id);if(p)eyePng(p)},eyepngc:()=>{const p=find("checkup",id);if(p)eyePng(p,1)},
  vwgo:()=>{const i=$(`#vwIn[data-k="${d.k}"]`);vwRun(id,d.k,i?i.value:"")},vwmic:()=>vwMic(id,d.k),vwx:()=>{S.vw=null;render()},
  vwok:()=>{const p=find("checkup",id),r=S.vw&&S.vw.id===id?S.vw.r:null;if(!p||!r)return;const n=vwApply(p,r);S.vw=null;render();toast(n?`🎤 ${n}개 소견을 차트에 넣었어요`:"이미 차트에 있어요")},
