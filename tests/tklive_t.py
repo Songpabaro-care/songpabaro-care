@@ -65,6 +65,8 @@ async def handle(route,who=0):
         if ETAG and hd.get('x-firebase-etag')=='true': h['ETag']=et(v)
         return await route.fulfill(status=200,headers=h,content_type='application/json',body=json.dumps(v))
     body=r.post_data
+    if r.method=='PUT' and hd.get('if-match') and 'print=silent' in r.url:  # 실제 서버가 거절하는 조합 (HTTP 400)
+        return await route.fulfill(status=400,headers=H,content_type='application/json',body='{ "error" : "Mixing \'shallow\' querying parameters or \'print=silent\' and conditional requests is not allowed" }')
     if ETAG and r.method=='PUT' and hd.get('if-match') and hd.get('if-match')!=et(get(path)):
         return await route.fulfill(status=412,headers=H,json=get(path))
     v=json.loads(body) if body else None
