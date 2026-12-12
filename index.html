@@ -107,7 +107,7 @@ main{padding-top:16px;display:grid;gap:14px}
 [data-theme=dark] .nvsug{background:#2a2140;border-color:#4a3a78;color:#e9d7fe}[data-theme=dark] .nvsvg text.nvl{fill:#c5ccd6}[data-theme=dark] .nvsvg text.nvl.pn{fill:#fda29b}[data-theme=dark] .nvsvg text.nvl.lc{fill:#c4b5fd}[data-theme=dark] .nvsug small{color:#c4b5fd}
 .nvlg{display:grid;gap:5px;font-size:12px;color:var(--mute);line-height:1.5}.nvhow{border:1px solid var(--line);border-radius:11px;padding:0 10px;font-size:12px}.nvhow>summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}.nvhl{display:grid;gap:7px;padding-bottom:10px;line-height:1.5;color:var(--mute)}.nvhl b{color:var(--ink)}.nvhl span{display:block}.nvlg b{color:var(--ink)}
 .nvd{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-weight:800;font-size:11px;margin:0 2px}
-.eyw{margin:6px 0 10px}.eyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.eyb{border:1px solid #d6dde3;border-radius:12px;padding:8px;background:#fff}.eyh{font-weight:800;margin-bottom:4px}.eyth{width:100%;max-width:150px;display:block;margin:0 auto;cursor:pointer}.eysvg{width:100%;max-width:400px;display:block;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.eyp{fill:rgba(47,168,79,.38);stroke:#1f8a3b;stroke-width:1.2;stroke-linejoin:round}.eyt{fill:none;stroke:#1f8a3b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eyn{display:flex;justify-content:space-between;font-size:11.5px;color:#667;max-width:300px;margin:0 auto}.eyv{font-size:12.5px;min-height:18px;margin-top:4px;color:#0f5132;font-weight:700}
+.eyw{margin:6px 0 10px}.eyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.eyb{border:1px solid #d6dde3;border-radius:12px;padding:8px;background:#fff}.eyh{font-weight:800;margin-bottom:4px}.eypr{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap}.eypr>span{min-width:74px;font-weight:700;font-size:13px}.eysvg{width:100%;max-width:300px;display:block;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.eyp{fill:rgba(47,168,79,.38);stroke:#1f8a3b;stroke-width:1.2;stroke-linejoin:round}.eyt{fill:none;stroke:#1f8a3b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eyn{display:flex;justify-content:space-between;font-size:11.5px;color:#667;max-width:300px;margin:0 auto}.eyv{font-size:12.5px;min-height:18px;margin-top:4px;color:#0f5132;font-weight:700}
 .skwrap{container-type:inline-size;display:grid;gap:8px;margin:4px 0 10px}
 /* 그림 ↔ 검사 칸 나란히 (넓은 칸) */
 .figsp{container-type:inline-size}.figL,.figR{min-width:0}
@@ -5622,23 +5622,33 @@ function eyCommit(p,s,L){const pe=p.pe=p.pe||{},st=eyStats(L),K=k=>k+"_"+s;
  else{pe[K("eyd")]=eyStr(L);pe[K("ulcer")]="+";pe[K("ulcloc")]=st.loc;if(st.clk)pe[K("ulcclk")]=st.clk;else delete pe[K("ulcclk")];pe[K("ulcpc")]=`~${st.w}% × ${st.h}%`}
  save("checkup");softRender();eyPopDraw()}
 const EYCLR=["eyd","ulcer","eros","perf","fluo","ulcloc","ulcclk","ulcpc","ulcsz","ulcdp"];
-function eyClear(p,s){const pe=p.pe=p.pe||{};EYCLR.forEach(k=>delete pe[k+"_"+s]);save("checkup");softRender();eyPopDraw()}
+function eyClear(p,s){const pe=p.pe=p.pe||{};EYCLR.forEach(k=>delete pe[k+"_"+s]);save("checkup");softRender();if(S.eyPop&&S.eyPop.s===s){S.eyPop=null;const o=document.getElementById("eyp");if(o)o.remove()}}
+const EYDP=[["superficial","표층"],["stromal","기질"],["descemetocele","데스메막류"]];
 function eyPopDraw(){const o=document.getElementById("eyp");if(!o)return;const P=S.eyPop&&find("checkup",S.eyPop.id);if(!P){o.remove();return}
- const od=S.eyPop.s==="b";o.firstChild.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px"><b>👁 ${esc(P.name||"")} · ${od?"오른눈 OD":"왼눈 OS"} 각막 그림</b><button type="button" class="btn-xs" data-act="eyclose">✔ 완료</button></div><div class="meta" style="margin-bottom:6px">궤양 모양을 손가락·마우스로 그리세요(콕 누르면 작은 점). 🗑 지우기는 이 눈의 각막 소견(궤양·미란·천공·형광염색·위치·크기·깊이)을 모두 비워요.</div>`+eyeSide(P,S.eyPop.s,1)}
-function eyPopOpen(id,s){S.eyPop={id,s};let o=document.getElementById("eyp");if(!o){o=document.createElement("div");o.id="eyp";o.style.cssText="position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center";const b=document.createElement("div");b.style.cssText="background:#fff;color:#222;max-width:480px;width:94%;max-height:92vh;overflow:auto;border-radius:14px;padding:12px";o.appendChild(b);document.body.appendChild(o);o.addEventListener("click",e=>{if(e.target===o)eyPopClose()})}eyPopDraw()}
+ const s=S.eyPop.s,od=s==="b",pe=P.pe||{},g=k=>pe[k+"_"+s]||"",id=P.id,L=eyParse(g("eyd")),st=eyStats(L),
+ sm=[g("ulcloc"),g("ulcclk")&&("clock "+g("ulcclk")),g("ulcpc")&&("각막 지름 대비 "+g("ulcpc"))].filter(Boolean).join(" · "),
+ pm=(k,l)=>`<div class="eypr"><span>${l}</span>${[["+","있음"],["-","없음"]].map(([v,t])=>`<button type="button" class="btn-xs${g(k)===v?" pok":""}" data-act="eyset" data-id="${id}" data-s="${s}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
+ o.firstChild.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>📝 ${esc(P.name||"")} · ${od?"오른눈 OD":"왼눈 OS"} 각막 상세</b><button type="button" class="btn-xs pok" data-act="eyclose">✔ 완료</button></div>
+ <div class="eyv" style="margin-bottom:6px">${st?"그림에서 자동: "+esc(sm):"그림이 없어요"}</div>
+ <div class="eypr"><span>깊이</span>${EYDP.map(([v,t])=>`<button type="button" class="btn-xs${g("ulcdp")===v?" pok":""}" data-act="eyset" data-id="${id}" data-s="${s}" data-k="ulcdp" data-v="${v}">${t}</button>`).join("")}</div>
+ <div class="eypr"><span>크기(mm)</span><input class="in" style="width:90px" inputmode="decimal" data-ek="ulcsz" data-id="${id}" data-s="${s}" value="${esc(g("ulcsz").replace(/mm$/,""))}" placeholder="예 3"></div>
+ ${pm("fluo","형광염색")}${pm("eros","각막 미란")}${pm("perf","각막 천공")}
+ <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn-xs" data-act="eyclr" data-id="${id}" data-s="${s}">🗑 지우기 (각막 소견 전부)</button></div>`}
+function eyPopOpen(id,s){S.eyPop={id,s};let o=document.getElementById("eyp");if(!o){o=document.createElement("div");o.id="eyp";o.style.cssText="position:fixed;left:0;right:0;bottom:0;z-index:9000;display:flex;justify-content:center;pointer-events:none";const b=document.createElement("div");b.style.cssText="pointer-events:auto;background:#fff;color:#222;max-width:480px;width:100%;max-height:60vh;overflow:auto;border-radius:14px 14px 0 0;padding:12px;box-shadow:0 -6px 24px rgba(0,0,0,.25)";o.appendChild(b);document.body.appendChild(o)}eyPopDraw()}
 function eyPopClose(){S.eyPop=null;const o=document.getElementById("eyp");if(o)o.remove();render()}
-function eyeSide(p,s,pop){const pe=p.pe||{},L=eyParse(pe["eyd_"+s]),od=s==="b",id=p.id,st=eyStats(L),
+document.addEventListener("change",e=>{const i=e.target.closest&&e.target.closest("#eyp input[data-ek]");if(!i)return;const p=find("checkup",i.dataset.id);if(!p)return;p.pe=p.pe||{};const k=i.dataset.ek+"_"+i.dataset.s,v=i.value.trim().replace(/mm$/i,"");if(v&&isFinite(+v))p.pe[k]=v+"mm";else delete p.pe[k];save("checkup");softRender()});
+function eyeSide(p,s){const pe=p.pe||{},L=eyParse(pe["eyd_"+s]),od=s==="b",id=p.id,st=eyStats(L),
  poly=L.map(a=>`<polygon class="eyp" points="${a.map(q=>q.join(",")).join(" ")}"/>`).join(""),
  sm=[pe["ulcloc_"+s],pe["ulcclk_"+s]&&("clock "+pe["ulcclk_"+s]),pe["ulcpc_"+s]&&("각막 지름 대비 "+pe["ulcpc_"+s])].filter(Boolean).join(" · "),
  any=EYCLR.some(k=>pe[k+"_"+s]);
  return `<div class="eyb"><div class="eyh">${od?"오른눈 OD":"왼눈 OS"}</div>
- <svg class="${pop?"eysvg":"eyth"}" viewBox="0 0 100 100" data-id="${id}" data-s="${s}"${pop?"":` data-act="eyopen"`} role="img" aria-label="${od?"오른눈":"왼눈"} 각막 그림${pop?" · 궤양 모양을 그리세요":" · 눌러서 그리기"}">
+ <svg class="eysvg" viewBox="0 0 100 100" data-id="${id}" data-s="${s}" role="img" aria-label="${od?"오른눈":"왼눈"} 각막 그림 · 궤양 모양을 그리세요">
  ${EYE_BASEF()}
  ${poly}</svg>
  <div class="eyn"><span>${od?"◀ 귀쪽":"◀ 코쪽"}</span><span>${od?"코쪽 ▶":"귀쪽 ▶"}</span></div>
- <div class="eyv">${st?esc(sm):pop?"그림을 그리면 위치·크기가 아래 칸에 들어가요":"눌러서 팝업에서 그리기"}</div>
- <div class="row" style="gap:6px;margin-top:4px">${pop?`<button type="button" class="btn-xs" data-act="eyundo" data-id="${id}" data-s="${s}"${L.length?"":" disabled"}>↩ 한 획 취소</button>`:`<button type="button" class="btn-xs pok" data-act="eyopen" data-id="${id}" data-s="${s}">✏️ ${L.length?"고치기":"그리기"}</button>`}<button type="button" class="btn-xs" data-act="eyclr" data-id="${id}" data-s="${s}"${any?"":" disabled"}>🗑 지우기</button></div></div>`}
-function eyeChart(p){return `<div class="eyw">${vwBar(p,"eye")}<div class="otitle">👁 눈 그림 차트 · 각막 궤양</div><div class="meta" style="margin:-2px 0 6px">그림을 누르면 눈마다 팝업이 떠서 손가락·마우스로 그려요(콕 누르면 작은 점). 그림 위치는 진료자가 마주 본 모습이고, 시계 방향·크기는 아래 칸에 자동으로 들어가요. 깊이는 직접 고르세요.</div>
+ <div class="eyv">${st?esc(sm):"그림을 그리면 상세 입력 창이 떠요"}</div>
+ <div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn-xs" data-act="eyundo" data-id="${id}" data-s="${s}"${L.length?"":" disabled"}>↩ 한 획 취소</button>${L.length?`<button type="button" class="btn-xs pok" data-act="eyopen" data-id="${id}" data-s="${s}">📝 상세</button>`:""}<button type="button" class="btn-xs" data-act="eyclr" data-id="${id}" data-s="${s}"${any?"":" disabled"}>🗑 지우기</button></div></div>`}
+function eyeChart(p){return `<div class="eyw">${vwBar(p,"eye")}<div class="otitle">👁 눈 그림 차트 · 각막 궤양</div><div class="meta" style="margin:-2px 0 6px">그림을 손가락·마우스로 그리면(콕 누르면 작은 점) 눈마다 상세 입력 창이 떠요. 그림 위치는 진료자가 마주 본 모습이고, 시계 방향·크기는 아래 칸에 자동으로 들어가요. 깊이는 직접 고르세요.</div>
  <div class="eyg">${eyeSide(p,"b")}${eyeSide(p,"a")}</div>${["a","b"].some(s=>eyParse((p.pe||{})["eyd_"+s]).length)?`<div class="dpngs" style="margin-top:8px"><button type="button" class="btn-xs dpng" data-act="eyepngc" data-id="${p.id}">📋 눈 그림 복사 (차트에 Ctrl+V)</button><button type="button" class="btn-xs dpng" data-act="eyepng" data-id="${p.id}">🖼 눈 그림 저장 (eye.png)</button></div>`:""}</div>`}
 let EYD=null;
 function eyXY(svg,e){const r=svg.getBoundingClientRect();return[Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100))),Math.max(0,Math.min(100,Math.round((e.clientY-r.top)/r.height*100)))]}
@@ -5646,7 +5656,7 @@ function eyEnd(){if(!EYD)return;const d=EYD;EYD=null;S.eyeDrag=0;const tmp=d.svg
  const p=find("checkup",d.id);if(!p)return;let pts=d.pts;
  if(pts.length<3){const c=pts[0];pts=[0,1,2,3,4,5,6,7].map(i=>[Math.round(c[0]+4*Math.cos(i*Math.PI/4)),Math.round(c[1]+4*Math.sin(i*Math.PI/4))])}
  if(pts.length>80){const k=Math.ceil(pts.length/80);pts=pts.filter((q,i)=>i%k===0||i===pts.length-1)}
- const L=eyParse((p.pe||{})["eyd_"+d.s]);L.push(pts);if(eyStr(L).length>EYMAX){toast("그림이 너무 복잡해요 · 지우고 다시 그려 주세요");softRender();return}eyCommit(p,d.s,L)}
+ const L=eyParse((p.pe||{})["eyd_"+d.s]);L.push(pts);if(eyStr(L).length>EYMAX){toast("그림이 너무 복잡해요 · 지우고 다시 그려 주세요");softRender();return}eyCommit(p,d.s,L);eyPopOpen(d.id,d.s)}
 document.addEventListener("pointerdown",e=>{const svg=e.target&&e.target.closest&&e.target.closest(".eysvg");if(!svg)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
  S.eyeDrag=1;EYD={svg,id:svg.dataset.id,s:svg.dataset.s,pid:e.pointerId,pts:[eyXY(svg,e)]};const pl=document.createElementNS("http://www.w3.org/2000/svg","polyline");pl.setAttribute("class","eyt");pl.setAttribute("points",EYD.pts[0].join(","));svg.appendChild(pl)});
 document.addEventListener("pointermove",e=>{if(!EYD||e.pointerId!==EYD.pid)return;const q=eyXY(EYD.svg,e),l=EYD.pts[EYD.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<2.5)return;EYD.pts.push(q);const t=EYD.svg.querySelector(".eyt");if(t)t.setAttribute("points",EYD.pts.map(a=>a.join(",")).join(" "))});
@@ -7289,7 +7299,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  vwgo:()=>{const i=$(`#vwIn[data-k="${d.k}"]`);vwRun(id,d.k,i?i.value:"")},vwmic:()=>vwMic(id,d.k),vwx:()=>{S.vw=null;render()},
  vwok:()=>{const p=find("checkup",id),r=S.vw&&S.vw.id===id?S.vw.r:null;if(!p||!r)return;const n=vwApply(p,r);S.vw=null;render();toast(n?`🎤 ${n}개 소견을 차트에 넣었어요`:"이미 차트에 있어요")},
  eyundo:()=>{const p=find("checkup",id);if(!p)return;const L=eyParse((p.pe||{})["eyd_"+d.s]);L.pop();eyCommit(p,d.s,L)},
- eyclr:()=>{const p=find("checkup",id);if(!p)return;eyClear(p,d.s)},eyopen:()=>eyPopOpen(id,d.s),eyclose:()=>eyPopClose(),
+ eyclr:()=>{const p=find("checkup",id);if(!p)return;eyClear(p,d.s)},eyopen:()=>eyPopOpen(id,d.s),eyset:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=d.k+"_"+d.s;if(p.pe[k]===d.v)delete p.pe[k];else p.pe[k]=d.v;save("checkup");softRender();eyPopDraw()},eyclose:()=>eyPopClose(),
  qreload:()=>{toast("🔄 새로고침해요…");setTimeout(()=>location.reload(),250)},
  qset:()=>{qsRender();$("#qs").classList.add("open")},
  tktab:()=>{S.tkTab=d.v==="plan"?"plan":"do";tkRender()},
