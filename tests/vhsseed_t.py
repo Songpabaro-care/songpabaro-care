@@ -24,7 +24,10 @@ async def main():
         await pg.click('#bAuto');await pg.wait_for_timeout(300)
         auto=float(await pg.input_value('#nA'));m=re.search(r'약 (\d+)px',await pg.inner_text('#msg'));print('기준 없음: 간격',m.group(1),'· 칸 수',auto)
         # 6단계: 경계 3개 (T4에서 멀리)
-        await pg.keyboard.press('6');await c(210,200);await c(240,200);await c(270,200)   # T4에서 멀리 떨어진 연속 경계 3개
+        await pg.keyboard.press('6');await c(210,200)   # 첫 경계 1개만 찍었을 때 눈금이 확 줄어들면 안 됨
+        a1=await pg.evaluate('__vhs.at');print('경계 1개 뒤 눈금 수',a1)
+        if a1<6:bad.append('경계 1개만 찍었더니 눈금이 사라짐 %s'%a1)
+        await c(240,200);await c(270,200)   # T4에서 멀리 떨어진 연속 경계 3개
         await pg.click('#bAuto');await pg.wait_for_timeout(300)
         seeded=float(await pg.input_value('#nA'));m=re.search(r'약 (\d+)px',await pg.inner_text('#msg'));print('경계 2개: 간격',m.group(1),'· 칸 수',seeded)
         if abs(seeded-5.0)>0.35:bad.append('경계 기준 칸 수 %s (5.0 기대)'%seeded)
