@@ -105,8 +105,11 @@ async def main():
         check('chip hidden when nothing left', 'on' not in chip)
         # 떠 있는 채팅창의 📏: 측정 창(vhs.html)이 열림
         check('floating chat has 📏 button', await pg.evaluate("!!document.getElementById('fcVh')"))
+        await pg.evaluate("S.chartPid='c1'")
         async with pg.expect_popup(timeout=5000) as pi: await pg.evaluate("document.getElementById('fcVh').click()")
         pop=await pi.value;check('📏 opens vhs.html', pop.url.endswith('vhs.html'))
+        await pop.wait_for_timeout(500)
+        check('📏 passes chart number (초코 #77) to measure window', await pop.evaluate("document.getElementById('no').value")=='77' and '초코' in await pop.evaluate("document.getElementById('noHint').textContent"))
         await b.close()
     print('errors',errs);ok=ok and not errs
     sys.exit(0 if ok else 1)
