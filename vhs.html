@@ -103,12 +103,12 @@ const STEPS_P=[
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (2점, 개만)",c:"#7ee081",min:2,max:2,h:"기관 분기부(용골) 아래에서 좌심방 뒤쪽 끝(후대정맥과 만나는 곳)까지."}
 ];
-const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[]});
+const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],vsh:false});
 const STEPS_Q=[
  {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝. 둘째 점: 척추를 따라 아래쪽 척추 위. 척추가 휘었으면 5단계에서 길 점을 더 찍으세요."},
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
- {k:"vlas",t:"VLAS (2점, 개만)",c:"#7ee081",min:2,max:2,h:"기관 분기부 아래에서 좌심방 뒤쪽 끝까지."},
+ {k:"vlas",t:"VLAS (끝점만, 개만)",c:"#7ee081",min:2,max:2,h:"시작점은 장축 시작점을 같이 써요(필요하면 끌어서 옮기세요). 좌심방 뒤쪽 끝 한 점만 찍으세요."},
  {k:"path",t:"척추 길 점 (선택, 휘었을 때)",c:"#f5c542",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."}
 ];
 let STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
@@ -207,7 +207,7 @@ function hit(p){let best=null,bd=12/z;const cs=STEPS[cur];/* 지금 단계에 �
 cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;const p=pos(e);cv.setPointerCapture(e.pointerId);
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
  const h=hit(p);if(h){drag={h};sel=h;return}
- const s=STEPS[cur];if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&s.k==="path")AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}});
+ const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&s.k==="path")AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}});
 cv.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
  else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path")){AT=BD=autoBoundaries()}redraw();ui()}});
@@ -215,7 +215,7 @@ cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.rect){const r=drag.
   if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
  else drag=null});
 cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure")return;const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
-function undo(){const s=STEPS[cur];if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;P[STEPS[cur].k].pop()}redraw();ui()}
+function undo(){const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
 $("bUndo").onclick=undo;$("bClear").onclick=()=>{P=newP();cur=0;AT=BD=null;redraw();ui()};
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
