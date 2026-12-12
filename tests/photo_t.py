@@ -15,6 +15,7 @@ async def handle2(route):
             x=json.loads(r.post_data);LOG.append('PHOTO-PUT '+path)
             if SRV['on']:   # 서버 PC가 가져가고 지움
                 SRV['files'].setdefault(x['no'],{})[x['id']]={'t':x['t'],'j':x['j']}
+                SRV.setdefault('meta',[]).append((x.get('nm'),x.get('s')))
                 return await route.fulfill(json=x)
         mq=re.match(r'/rooms/songpa-baro-care/labreq/dp-(\d+)$',path)
         if mq and r.method=='PUT' and SRV.get('mode')=='drop': setp(path,{'t':1});return await route.fulfill(json={})
@@ -78,6 +79,7 @@ async def main():
         await pg.evaluate("async f=>{const p=find('checkup','c1');phList(p).length=0;await phAdd(p,[f[0]],'checkup')}",f2);await pg.wait_for_timeout(300)
         check('server off → bad + toast',await pg.evaluate("phList(find('checkup','c1'))[0].st==='bad'") and '서버 PC' in await pg.evaluate("$('#toast').textContent"))
         check('pending upload removed',any(x.startswith('DELETE /labx/songpa-baro-care/dpu/') for x in LOG[PH_BEFORE:]))
+        check('upload body has seq s (nm key present)',all(m[1] for m in SRV.get('meta',[])) and len(SRV.get('meta',[]))>0 and all(m[0] is not None for m in SRV['meta']))
         SRV['on']=True
         # 다시 보내기
         await pg.evaluate("async()=>{const p=find('checkup','c1');await phSend(p,phList(p)[0],'checkup')}");await pg.wait_for_timeout(300)
