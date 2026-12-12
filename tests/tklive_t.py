@@ -169,6 +169,20 @@ async def main():
         chk('8 다시 연 뒤 서버에 처치와 완료 기록이 올라감',bool(sv) and len(sv[0].get('h') or [])==1)
         vb=await B.evaluate(view)
         chk('8 B 화면에도 완료로 보임',any(x['n']=='끊김 처치' and x['h']==1 for x in vb))
+        # 9) 사진 속 상황: 예정(20분 뒤)보다 일찍 4개를 연달아 완료 → 다른 기기에도 완료 기록 4건·다음 시각이 같게 보임
+        addB="""(n)=>{const p=S.p.care.find(x=>x.id==='h1');(p.tasks=p.tasks||[]).push({id:'e'+n,name:n,every:12,due:Date.now()+22*60000});save('care');render()}"""
+        for nm in ['파모티딘','트라마돌','아목시실린','엔로플록사신']: await A.evaluate(addB,nm)
+        await A.wait_for_timeout(4000)
+        for nm in ['파모티딘','트라마돌','아목시실린','엔로플록사신']:
+            await B.evaluate(done,nm);await B.wait_for_timeout(150)
+        await B.wait_for_timeout(6000)
+        cnt="()=>({n:tkToday(S.p.care.find(x=>x.id==='h1')).length,e:tkToday(S.p.care.find(x=>x.id==='h1')).filter(l=>/파모티딘|트라마돌|아목시실린|엔로플록사신/.test(l.text)).length,due:(S.p.care.find(x=>x.id==='h1').tasks||[]).filter(t=>/파모티딘|트라마돌|아목시실린|엔로플록사신/.test(t.name)).map(t=>t.due-Date.now()>3600000).every(x=>x)})"
+        ca,cb=await A.evaluate(cnt),await B.evaluate(cnt)
+        L9=get(ROOM+'/care_patients/h1/logs') or []
+        n9=len([x for x in (L9 if isinstance(L9,list) else L9.values()) if x and re.search('파모티딘|트라마돌|아목시실린|엔로플록사신',x.get('text','')) and x['text'].startswith('✓')])
+        print('  9 완료 기록: B',cb,'A',ca,'서버',n9)
+        chk('9 일찍 4개 완료: B·A·서버 완료 기록이 모두 4건',cb['e']==4 and ca['e']==4 and n9==4)
+        chk('9 완료한 처치의 다음 시각이 A에서도 한참 뒤로 바뀜',ca['due'])
         print('ETag' if ETAG else 'noETag','bad',len(bad))
         print('errors',errs)
         await b.close()
