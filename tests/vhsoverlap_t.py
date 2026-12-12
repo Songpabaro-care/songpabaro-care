@@ -24,6 +24,11 @@ async def main():
         if abs(v[0][0]-200)>1 or abs(v[1][0]-400)>1:bad.append('VLAS 시작점 공유 이상 %s'%v)
         await pg.keyboard.press('Backspace');await pg.wait_for_timeout(100)
         if await pg.evaluate('__vhs.P.vlas.length')!=0:bad.append('되돌리기가 VLAS를 한 번에 못 지움')
+        # 6단계: 서로 9화면픽셀(작은 간격)로 이어 찍어도 각각 새 점으로 찍혀야 함
+        await pg.keyboard.press('6')
+        for k in range(4):await c(300+k*9/z,150)
+        ns=await pg.evaluate('__vhs.P.seed.length');print('가까운 경계 점',ns)
+        if ns!=4:bad.append('가까이 이어 찍은 점이 앞 점에 잡힘 %s/4'%ns)
         # 모든 단계가 찼으면 겹친 점은 끌어서 옮길 수 있어야 함(맨 위 단계가 잡힘)
         await b.close()
     print('bad',bad,'errors',errs)
