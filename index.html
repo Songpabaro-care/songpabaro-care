@@ -107,6 +107,7 @@ main{padding-top:16px;display:grid;gap:14px}
 [data-theme=dark] .nvsug{background:#2a2140;border-color:#4a3a78;color:#e9d7fe}[data-theme=dark] .nvsvg text.nvl{fill:#c5ccd6}[data-theme=dark] .nvsvg text.nvl.pn{fill:#fda29b}[data-theme=dark] .nvsvg text.nvl.lc{fill:#c4b5fd}[data-theme=dark] .nvsug small{color:#c4b5fd}
 .nvlg{display:grid;gap:5px;font-size:12px;color:var(--mute);line-height:1.5}.nvhow{border:1px solid var(--line);border-radius:11px;padding:0 10px;font-size:12px}.nvhow>summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}.nvhl{display:grid;gap:7px;padding-bottom:10px;line-height:1.5;color:var(--mute)}.nvhl b{color:var(--ink)}.nvhl span{display:block}.nvlg b{color:var(--ink)}
 .nvd{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-weight:800;font-size:11px;margin:0 2px}
+.eyw{margin:6px 0 10px}.eyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.eyb{border:1px solid #d6dde3;border-radius:12px;padding:8px;background:#fff}.eyh{font-weight:800;margin-bottom:4px}.eysvg{width:100%;max-width:300px;display:block;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.eyp{fill:rgba(47,168,79,.38);stroke:#1f8a3b;stroke-width:1.2;stroke-linejoin:round}.eyt{fill:none;stroke:#1f8a3b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eyn{display:flex;justify-content:space-between;font-size:11.5px;color:#667;max-width:300px;margin:0 auto}.eyv{font-size:12.5px;min-height:18px;margin-top:4px;color:#0f5132;font-weight:700}
 .skwrap{container-type:inline-size;display:grid;gap:8px;margin:4px 0 10px}
 /* 그림 ↔ 검사 칸 나란히 (넓은 칸) */
 .figsp{container-type:inline-size}.figL,.figR{min-width:0}
@@ -1634,7 +1635,7 @@ op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 {...op("pscore","Pain score (CSU 0~4)",["0","1","2","3","4"]),d:{"0":"통증 없음","1":"경미","2":"경도~중등도","3":"중등도~심함","4":"심함"}}],
  x:["Tachypnea","Panting / Open-mouth breathing","Abdominal distension / suspected mass"],
  z:{wtc:"stable",mcs:"NRF",ment:"BAR",mm:"pink",turg:"NRF",crt:"<1.5sec",mur:"No murmur",pulse:"strong & synchronous",lung:"Clear",nose:"NRF",pscore:"0"}},
-{t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["NRF","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["NRF","incipient","immature","mature","hypermature"])],
+{t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["NRF","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("ulcloc","Ulcer location",["central","paracentral","peripheral"]),lr("ulcclk","Ulcer clock position",""),lr("ulcpc","Ulcer size (% of cornea)",""),lr("ulcsz","Ulcer size (mm)",""),lr("ulcdp","Ulcer depth",["superficial","stromal","descemetocele"]),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["NRF","incipient","immature","mature","hypermature"])],
  x:["Chemosis","Epiphora","Nuclear sclerosis"],
  z:{menace:"+",plr:"+",pupil:"NRF",dazzle:"+",palp:"+",fluo:"-",ulcer:"-",eros:"-",perf:"-",conj:"-",scl:"-",cat:"NRF"}},
 {t:"Ear",n:"Ear",s:["LT","RT"],r:[["yw","Yellow earwax"],["br","Brown earwax"],["er","Erythema"],["ed","Edema"],["di","Ear discharge"],["bl","Bleeding"],["ma","Mass"]].map(([k,l])=>lr(k,l,PM)),
@@ -1834,7 +1835,7 @@ function applyEv(st,d,patch){
  const k=path[path.length-1];
  if(patch)o[k]=merge(o[k]&&typeof o[k]==="object"?o[k]:{},data);else if(data===null)delete o[k];else o[k]=data;
 }
-function softRender(){clearTimeout(RT);RT=setTimeout(()=>{if(typing()){softRender();return}render()},typing()?700:120)}
+function softRender(){clearTimeout(RT);RT=setTimeout(()=>{if(typing()||S.eyeDrag){softRender();return}render()},typing()?700:120)}
 function flush(key,fn){const w=(QT[key]||0)-Date.now();if(w>0){clearTimeout(FT[key]);FT[key]=setTimeout(()=>flush(key,fn),w+60);return}if(!ST[key]||!ST[key].got)return;fn(ST[key].v)}
 function onRoom(r){return v=>{ingest(r,v,r==="care");if(S.room===r)softRender()}}
 const onDis=v=>{ingest("dis",v,false);pruneDis();if(S.room==="care")softRender()};
@@ -5481,6 +5482,42 @@ document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="dvIn"){cons
 function dvRun(id,text){const p=find("checkup",id);if(!p)return;S.dv={id,t:text,r:dvParse(p,text)};render()}
 function dvMic(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("이 브라우저는 음성 인식을 지원하지 않아요 · 키보드 마이크로 입력해도 돼요");return}
  try{const r=new R();r.lang="ko-KR";r.interimResults=false;r.onresult=e=>{const t=(e.results[0][0].transcript||"").trim();if(t)dvRun(id,t)};r.onerror=e=>toast("음성 인식 실패: "+((e&&e.error)||""));r.start();toast("🎤 말씀하세요 (예: 208 뿌리 잇몸퇴축)")}catch(e){toast("음성 인식을 시작하지 못했어요")}}
+/* ---- 👁 눈 그림 차트: 각막 위에 궤양 모양을 손가락·마우스로 그리면 위치(시계 방향)·크기(각막 대비 %)가 칸에 자동으로 들어가요. 그림은 눈마다 짧은 글자 하나(pe.eyd_a=왼눈 OS, eyd_b=오른눈 OD, 좌표 0~100)로만 저장해요 ---- */
+const EYR=38,EYMAX=1500;
+function eyParse(t){return String(t||"").split("|").map(a=>a.trim().split(" ").map(q=>q.split(",").map(Number)).filter(q=>q.length===2&&q.every(isFinite))).filter(a=>a.length>=3)}
+const eyStr=L=>L.map(a=>a.map(q=>q[0]+","+q[1]).join(" ")).join("|");
+function eyStats(L){const P=L.flat();if(!P.length)return null;const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),dx=(x0+x1)/2-50,dy=50-(y0+y1)/2,r=Math.hypot(dx,dy),ang=(Math.atan2(dx,dy)*180/Math.PI+360)%360,h=Math.round(ang/30)%12||12;
+ return {loc:r<=8?"central":r<=24?"paracentral":"peripheral",clk:r<=8?"":h+"시",w:Math.min(100,Math.round((x1-x0)/(2*EYR)*100)),h:Math.min(100,Math.round((y1-y0)/(2*EYR)*100))}}
+function eyCommit(p,s,L){const pe=p.pe=p.pe||{},st=eyStats(L),K=k=>k+"_"+s;
+ if(!L.length){delete pe[K("eyd")];["ulcloc","ulcclk","ulcpc"].forEach(k=>delete pe[K(k)])}
+ else{pe[K("eyd")]=eyStr(L);pe[K("ulcer")]="+";pe[K("ulcloc")]=st.loc;if(st.clk)pe[K("ulcclk")]=st.clk;else delete pe[K("ulcclk")];pe[K("ulcpc")]=`~${st.w}% × ${st.h}%`}
+ save("checkup");softRender()}
+function eyeSide(p,s){const pe=p.pe||{},L=eyParse(pe["eyd_"+s]),od=s==="b",id=p.id,st=eyStats(L),
+ poly=L.map(a=>`<polygon class="eyp" points="${a.map(q=>q.join(",")).join(" ")}"/>`).join(""),
+ sm=[pe["ulcloc_"+s],pe["ulcclk_"+s]&&("clock "+pe["ulcclk_"+s]),pe["ulcpc_"+s]&&("각막 지름 대비 "+pe["ulcpc_"+s])].filter(Boolean).join(" · ");
+ return `<div class="eyb"><div class="eyh">${od?"오른눈 OD":"왼눈 OS"}</div>
+ <svg class="eysvg" viewBox="0 0 100 100" data-id="${id}" data-s="${s}" role="img" aria-label="${od?"오른눈":"왼눈"} 각막 그림 · 궤양 모양을 그리세요">
+ <circle cx="50" cy="50" r="47" fill="#f3f6f8" stroke="#c4ccd3"/><circle cx="50" cy="50" r="${EYR}" fill="#fff" stroke="#7d8e9b" stroke-width="1.2"/>
+ <circle cx="50" cy="50" r="24" fill="none" stroke="#c9d3da" stroke-dasharray="2 2"/><circle cx="50" cy="50" r="12" fill="#3b4046" opacity=".85"/>
+ <path d="M50 5V95M5 50H95" stroke="#dfe5ea" stroke-width=".6"/>
+ <text x="50" y="6.5" font-size="5.5" text-anchor="middle" fill="#667">12</text><text x="50" y="99" font-size="5.5" text-anchor="middle" fill="#667">6</text><text x="97" y="52" font-size="5.5" text-anchor="end" fill="#667">3</text><text x="3" y="52" font-size="5.5" fill="#667">9</text>
+ ${poly}</svg>
+ <div class="eyn"><span>${od?"◀ 귀쪽":"◀ 코쪽"}</span><span>${od?"코쪽 ▶":"귀쪽 ▶"}</span></div>
+ <div class="eyv">${st?esc(sm):"그림을 그리면 위치·크기가 아래 칸에 들어가요"}</div>
+ <div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn-xs" data-act="eyundo" data-id="${id}" data-s="${s}"${L.length?"":" disabled"}>↩ 한 획 취소</button><button type="button" class="btn-xs" data-act="eyclr" data-id="${id}" data-s="${s}"${L.length?"":" disabled"}>🗑 지우기</button></div></div>`}
+function eyeChart(p){return `<div class="eyw"><div class="otitle">👁 눈 그림 차트 · 각막 궤양</div><div class="meta" style="margin:-2px 0 6px">그림을 손가락·마우스로 그리세요(콕 누르면 작은 점). 그림 위치는 진료자가 마주 본 모습이고, 시계 방향·크기는 아래 칸에 자동으로 들어가요. 깊이는 직접 고르세요.</div>
+ <div class="eyg">${eyeSide(p,"b")}${eyeSide(p,"a")}</div></div>`}
+let EYD=null;
+function eyXY(svg,e){const r=svg.getBoundingClientRect();return[Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100))),Math.max(0,Math.min(100,Math.round((e.clientY-r.top)/r.height*100)))]}
+function eyEnd(){if(!EYD)return;const d=EYD;EYD=null;S.eyeDrag=0;const tmp=d.svg.querySelector(".eyt");if(tmp)tmp.remove();
+ const p=find("checkup",d.id);if(!p)return;let pts=d.pts;
+ if(pts.length<3){const c=pts[0];pts=[0,1,2,3,4,5,6,7].map(i=>[Math.round(c[0]+4*Math.cos(i*Math.PI/4)),Math.round(c[1]+4*Math.sin(i*Math.PI/4))])}
+ if(pts.length>80){const k=Math.ceil(pts.length/80);pts=pts.filter((q,i)=>i%k===0||i===pts.length-1)}
+ const L=eyParse((p.pe||{})["eyd_"+d.s]);L.push(pts);if(eyStr(L).length>EYMAX){toast("그림이 너무 복잡해요 · 지우고 다시 그려 주세요");softRender();return}eyCommit(p,d.s,L)}
+document.addEventListener("pointerdown",e=>{const svg=e.target&&e.target.closest&&e.target.closest(".eysvg");if(!svg)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
+ S.eyeDrag=1;EYD={svg,id:svg.dataset.id,s:svg.dataset.s,pid:e.pointerId,pts:[eyXY(svg,e)]};const pl=document.createElementNS("http://www.w3.org/2000/svg","polyline");pl.setAttribute("class","eyt");pl.setAttribute("points",EYD.pts[0].join(","));svg.appendChild(pl)});
+document.addEventListener("pointermove",e=>{if(!EYD||e.pointerId!==EYD.pid)return;const q=eyXY(EYD.svg,e),l=EYD.pts[EYD.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<2.5)return;EYD.pts.push(q);const t=EYD.svg.querySelector(".eyt");if(t)t.setAttribute("points",EYD.pts.map(a=>a.join(",")).join(" "))});
+["pointerup","pointercancel","lostpointercapture"].forEach(n=>document.addEventListener(n,e=>{if(EYD&&e.pointerId===EYD.pid)eyEnd()},true));
 function dentChart(p){const pe=p.pe||{},sp=p.species==="cat"?"cat":"dog",ms=dmOf(p),mode=ms.some(m=>m[0]===S.dm)?S.dm:"tfx",id=p.id,sets=dentSets(p).sets,W=340,CX=W/2,UY=22,LY=318,g=dentG(p,mode,false);
  const key=ckKey(p);if(key&&!isCareP(p.id)&&!S.ckHist[key]&&!S.ckArcOff){S.dHt=S.dHt||{};if(!S.dHt[key]){S.dHt[key]=1;ckHistLoad(p,true).then(h=>{if(h&&Object.values(h).some(x=>x&&x.ext))render()})}}
  const gone=dGone(p),oms=dOms(p),PR=Object.entries(dPerio(p)).filter(([,P])=>!perioEmpty(P)).sort((a,b)=>a[0]-b[0]),fc=S.dfc&&S.dfc.id===id?S.dfc.n:null,ro=dRootOn();
@@ -6549,7 +6586,7 @@ function svgOut(svg,W,H,name,copy){const pb=new Promise((ok,no)=>{const img=new 
 const FIGF={Neuro:p=>neuroChart(p)};
 const NVFIG=new Set(["nvpain","nvloc","nvprt","nvprp","nvwt","nvpat","nvwp"]);
 const DENTCH=new Set(["tfx","omloc","omass","omdesc","miss","tmob","ppk","rdec","forl","grec","tdis","twear","text","ext","dperio"]);
-function figSplit(p,c,rows,mk){if(c.t==="Dent"&&mk){const hid=mk(r=>DENTCH.has(r.k));return dentChart(p)+mk(r=>!DENTCH.has(r.k))+`<details class="dtx"><summary>글로 확인·고치기 <small>그림에서 고른 내용이 아래 칸에 글로 들어가요 · 직접 번호를 적어 고칠 수도 있어요</small></summary>${hid}</details>`}if(c.t==="Dent")return dentChart(p)+rows;if(c.t==="Skin/LN")return skinChart(p)+rows;const f=FIGF[c.t];if(!f)return rows;
+function figSplit(p,c,rows,mk){if(c.t==="Dent"&&mk){const hid=mk(r=>DENTCH.has(r.k));return dentChart(p)+mk(r=>!DENTCH.has(r.k))+`<details class="dtx"><summary>글로 확인·고치기 <small>그림에서 고른 내용이 아래 칸에 글로 들어가요 · 직접 번호를 적어 고칠 수도 있어요</small></summary>${hid}</details>`}if(c.t==="Dent")return dentChart(p)+rows;if(c.t==="Skin/LN")return skinChart(p)+rows;if(c.t==="Eye")return eyeChart(p)+rows;const f=FIGF[c.t];if(!f)return rows;
  if(c.t==="Neuro"&&mk)return `<div class="figsp fs-Neuro">${neuroTop(p)}<div class="fsin"><div class="figL">${f(p)}</div><div class="figR"><div class="figRh">👉 그림에 표시되는 소견 — 누르거나 여기서 직접 고르세요</div>${mk(r=>NVFIG.has(r.k))}</div></div>${neuroBar(p)}<div class="figRest">${mk(r=>!NVFIG.has(r.k))}</div></div>`;
  return `<div class="figsp fs-${c.t==="Skin/LN"?"Skin":c.t}"><div class="fsin"><div class="figL">${f(p)}</div><div class="figR">${rows}</div></div></div>`}
 /* ---- 빠른검진 모드: 검진 카드를 열면 오늘 볼 파트를 먼저 고르고, 고른 파트 탭만 보여요 (p.pq = 고른 파트 목록, 카드에 저장돼 다른 기기에서도 같아요) ---- */
@@ -7115,6 +7152,8 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  alopen:()=>alOpen(id),
  qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
  dgopen:()=>dgRun(),
+ eyundo:()=>{const p=find("checkup",id);if(!p)return;const L=eyParse((p.pe||{})["eyd_"+d.s]);L.pop();eyCommit(p,d.s,L)},
+ eyclr:()=>{const p=find("checkup",id);if(!p)return;eyCommit(p,d.s,[])},
  qreload:()=>{toast("🔄 새로고침해요…");setTimeout(()=>location.reload(),250)},
  qset:()=>{qsRender();$("#qs").classList.add("open")},
  tktab:()=>{S.tkTab=d.v==="plan"?"plan":"do";tkRender()},
