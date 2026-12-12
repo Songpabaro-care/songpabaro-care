@@ -26,6 +26,12 @@ async def main():
            ("왼눈 궤양 두 시 방향",["ulcclk_a=2시","ulcer_a=+"]),
            ("왼눈 궤양 열한 시 방향 삼 밀리",["ulcclk_a=11시","ulcer_a=+","ulcsz_a=3mm"]),
            ("안압 왼눈 십오 오른눈 십팔",["iop_a=15","iop_b=18"]),
+           ("원눈 궤얀 있슴 충헐 중등도",["conj_a=moderate","ulcer_a=+"]),
+           ("오른 눈 안암 십팔",["iop_b=18"]),
+           ("왼눈 위험반응 없슴",["menace_a=-"]),
+           ("오른눈 형강염색 양성",["fluo_b=+"]),
+           ("왼눈 백네장 미성숙",["cat_a=immature"]),
+           ("왼눈 각먁궤양 있어요",["ulcer_a=+"]),
            ("왼눈 백내장 미성숙",["cat_a=immature"]),
            ("왼눈 백내장 과성숙",["cat_a=hypermature"]),
            ("양쪽 눈 동공 정상",["pupil_a=NRF","pupil_b=NRF"]),
@@ -89,6 +95,11 @@ async def main():
         chk('저장용 그림(복사 아님)',bool(o) and not o['copy'])
         await pg.evaluate("window.__o=null;const q=find('checkup','v1');delete q.pe.eyd_a;delete q.pe.ulcer_a;eyePng(q,1)")
         chk('그림이 없으면 만들지 않음',await pg.evaluate("!window.__o"))
+        r=await pg.evaluate("(()=>{const r=vwParse(find('checkup','v1'),'skin','홍방, 각찔, 하약 림프젤 커짐');return r.items.map(x=>x.k+'='+x.v).sort().join('|')+'#'+r.fix.map(x=>x[0]+'>'+x[1]).join(',')})()")
+        chk('피부: 잘못 들린 말도 맞춰 알아들음 '+r,'erythema' in r and 'scaly' in r and 'lnmd' in r and '홍방>홍반' in r)
+        await pg.evaluate("S.sel.checkup='v1';S.oCat='Eye';S.pqOpen=null;find('checkup','v1').pq=['Eye'];render()");await pg.wait_for_timeout(400)
+        await pg.fill('#vwIn[data-k=eye]','왼눈 궤얀 있슴');await pg.evaluate("document.querySelector('[data-act=vwgo]').click()");await pg.wait_for_timeout(300)
+        chk('고쳐 들은 말을 화면에 알려줌',await pg.evaluate("document.body.innerText.includes('이렇게 고쳐 들었어요')"))
         # 눈·피부 칸이 한 화면에 같이 있을 때 각자 자기 글을 읽는지
         await pg.evaluate("qls('ckCats',JSON.stringify(['Eye','Skin/LN']));S.ckMode=true;S.ckPid='v1';S.sel.checkup=null;S.room='checkup';render()");await pg.wait_for_timeout(500)
         n=await pg.evaluate("document.querySelectorAll('#vwIn').length");chk('눈·피부 말하기 칸이 둘 다 있음 (%d)'%n,n==2)
