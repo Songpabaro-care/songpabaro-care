@@ -41,6 +41,7 @@ label.sl input{flex:1;padding:0}
 #steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
 #steps .step{flex:none;display:block}
 #steps .step button{flex:none;padding:6px 11px;border-radius:999px;font-size:13.5px;white-space:nowrap;text-align:center}
+#steps .step button[data-opt="1"]{border-style:dashed}
 #steps .step button.on{outline:2px solid var(--c,var(--brand));outline-offset:1px;background:var(--brand2)}
 #msg{background:var(--brand2);border-left:4px solid var(--line);border-radius:3px;padding:6px 10px;font-size:13px;line-height:1.35;color:var(--ink);margin:0 0 6px!important;height:3.9em;overflow:auto}/* 높이 고정: 단계가 바뀌어도 사진이 흔들리지 않게 */
 #tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
@@ -215,7 +216,7 @@ function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textCont
  $("oVs").textContent=vs;$("oLs").textContent=r.vlas==null?"":(r.vlas>=2.3?"기준 2.3 이상":"기준 2.3 미만");$("oVs").style.color=vs.indexOf("정상")>=0?"var(--ok)":"var(--warn)";$("oLs").style.color=r.vlas!=null&&r.vlas>=2.3?"var(--warn)":"var(--ok)";$("msg").style.borderLeftColor=(STEPS[cur]&&STEPS[cur].c)||"";
  $("wn").textContent=r.w.join(" ");$("bOk").disabled=!(r.vhs!=null||r.vlas!=null);$("fV").textContent=$("oV").textContent;$("fL").textContent=$("oL").textContent;$("fOk").disabled=$("bOk").disabled;
  $("steps").innerHTML="";STEPS.forEach((s,i)=>{const d=document.createElement("div");d.className="step";const n=P[s.k].length,ok=n>=s.min;
-  const b=document.createElement("button");b.className=i===cur&&mode==="measure"?"on":"";b.title=s.t;b.style.setProperty("--c",s.c);b.innerHTML='<span class="dot" style="background:'+s.c+'"></span>'+(ok&&n>0?"✓ ":"")+({t4:"T4",long:"장축",short:"단축",vlas:"VLAS",path:"길 점",seed:"경계",spine:"척추 경계"}[s.k]||s.t)+" "+n+"/"+s.max;
+  const b=document.createElement("button");b.className=i===cur&&mode==="measure"?"on":"";b.title=s.t;b.style.setProperty("--c",s.c);if(s.min===0)b.setAttribute("data-opt","1");b.innerHTML='<span class="dot" style="background:'+s.c+'"></span>'+(ok&&n>0?"✓ ":"")+({t4:"T4",long:"장축",short:"단축",vlas:"VLAS",path:"길 점",seed:"경계",spine:"척추 경계"}[s.k]||s.t)+" "+n+"/"+s.max;
   b.onclick=()=>{cur=i;msg(s.h);redraw();ui()};d.appendChild(b);$("steps").appendChild(d)});
  const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건";if(typeof sen==="function")sen()}
 /* 마우스·터치 */
@@ -243,7 +244,7 @@ cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.
  else drag=null});
 cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure"||lastPT!=="mouse")return;/* 손가락·펜을 오래 눌러도 점이 지워지지 않게: 마우스 우클릭만 */const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
 function undo(){const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
-$("fOk").onclick=()=>$("bOk").click();$("bUndo").onclick=undo;$("bClear").onclick=()=>{P=newP();cur=0;AT=BD=null;redraw();ui()};
+$("fOk").onclick=()=>$("bOk").click();$("bUndo").onclick=undo;$("bClear").onclick=()=>{const n=["t4","long","short","vlas","path","seed","spine"].reduce((a,k)=>a+(P[k]?P[k].length:0),0);if(n>=3&&!confirm("찍은 점 "+n+"개를 모두 지울까요?"))return;P=newP();cur=0;AT=BD=null;redraw();ui()};
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
  if(/^[1-6]$/.test(e.key)&&!e.ctrlKey&&mode==="measure"){cur=+e.key-1;msg(STEPS[cur].h);redraw();ui();return}

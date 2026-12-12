@@ -6,7 +6,7 @@ async def main():
     errs=[];bad=[]
     async with async_playwright() as p:
         import glob;ex=(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome')+[None])[0];b=await p.chromium.launch(executable_path=ex,args=['--no-sandbox']);ctx=await b.new_context(viewport={'width':1300,'height':900},accept_downloads=True,permissions=['clipboard-read','clipboard-write'])
-        pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
+        pg=await ctx.new_page();pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()));pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
         await pg.goto(URL)
         # 가짜 영상 (회색 800x600)
         png=await pg.evaluate("""()=>{const c=document.createElement('canvas');c.width=800;c.height=600;const x=c.getContext('2d');x.fillStyle='#667';x.fillRect(0,0,800,600);return c.toDataURL('image/png').split(',')[1]}""")
