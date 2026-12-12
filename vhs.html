@@ -67,7 +67,7 @@ body{padding-bottom:78px}
      <button id="bScreen" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 가져오기</button>
      <button id="bSnap" disabled>📸 지금 화면 찍기</button>
      <button id="bUndo">↩ 되돌리기</button><button id="bClear" title="점 모두 지우기">🗑</button>
-     <button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
+     <button id="bPeek" title="누르고 있는 동안 선·점을 숨겨 사진만 봐요 (키보드 H)">👁 숨김</button><button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
      <span style="flex:1"></span>
      <button id="bModeQ" class="on">빠른</button><button id="bModeP">정밀</button>
     </div>
@@ -80,7 +80,8 @@ body{padding-bottom:78px}
     <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button>
      <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
      <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label></div>
-    <div class="hint kbd">단축키: 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기 · Backspace 지우기</div>
+    <div class="row"><label><input type="checkbox" id="cThin"> 선·점 얇게</label><label><input type="checkbox" id="cSnap" checked> 짧은 축을 긴 축에 수직으로 맞추기</label></div>
+    <div class="hint kbd">단축키: H 누르는 동안 선 숨김 · 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기 · Backspace 지우기</div>
     <div class="hint">점은 끌어서 고칠 수 있어요(마우스 우클릭은 지우기). 두 손가락: 벌리면 확대, 같이 움직이면 이동.</div>
    </details>
   </div>
@@ -92,6 +93,7 @@ body{padding-bottom:78px}
    <div class="hint" id="prev"></div>
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
    <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
+   <div class="row" id="cond"><select id="cIn" title="흡기 정도"><option value="">흡기 모름</option><option value="ok">흡기 충분</option><option value="low">흡기 부족</option></select><label><input type="checkbox" id="cRot"> 몸 틀어짐</label><label><input type="checkbox" id="cUn"> 심장 경계 불명확</label></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
    <div id="qin"><div class="row"><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 척추 칸 자동 눈금 (시험)</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
    <div class="hint" id="sen"></div><div class="row"><button id="bSen">📋 차트용 문장 복사</button></div>
@@ -169,22 +171,26 @@ addEventListener("focus",clipAuto);document.addEventListener("visibilitychange",
 /* 화면 맞춤·그리기 */
 function zMax(){const b=mode==="crop"?full:base;if(!b)return 4;return Math.max(.1,Math.min(6,Math.sqrt(9e6/(b.width*b.height)),7000/Math.max(b.width,b.height)))}
 function fit(){const b=mode==="crop"?full:base;if(!b)return;z=Math.min(1.6,Math.max(.1,(stage.clientWidth-4)/b.width))}
+let HIDE=false,TK=1;try{TK=localStorage.getItem("sb_vhs_thin")==="1"?.45:1}catch(e){}
 function redraw(){const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.round(b.width*z);cv.height=Math.round(b.height*z);
  ctx.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";ctx.drawImage(b,0,0,cv.width,cv.height);ctx.filter="none";
+ if(HIDE&&mode!=="crop")return;
  if(mode==="crop"){if(drag&&drag.rect){const r=drag.rect;ctx.strokeStyle="#ffd33d";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(r.x*z,r.y*z,r.w*z,r.h*z);ctx.setLineDash([])}return}
- STEPS.forEach((s,i)=>{const pts=P[s.k];ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=i===cur?2.5:1.5;
+ STEPS.forEach((s,i)=>{const pts=P[s.k];ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=(i===cur?2.5:1.5)*TK;
   if(pts.length>1){ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(p[0]*z,p[1]*z):ctx.moveTo(p[0]*z,p[1]*z));ctx.stroke()}
-  pts.forEach((p,j)=>{ctx.beginPath();ctx.arc(p[0]*z,p[1]*z,i===cur?5:4,0,7);ctx.fill();
+  pts.forEach((p,j)=>{ctx.beginPath();ctx.arc(p[0]*z,p[1]*z,(i===cur?5:4)*(TK<1?.65:1),0,7);ctx.fill();
    if(s.k==="spine"){ctx.font="12px sans-serif";ctx.fillText(j===0?"T4":"T"+(3+j)+"|",p[0]*z+8,p[1]*z+4)}
    if(s.k==="t4"){ctx.font="12px sans-serif";ctx.fillText(j===0?"T4":"방향",p[0]*z+8,p[1]*z+4)}})});
- if(quick&&spPath()&&P.path.length){const pa=spPath();ctx.save();ctx.strokeStyle="#f5c542";ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();pa.pts.forEach((q,j)=>j?ctx.lineTo(q[0]*z,q[1]*z):ctx.moveTo(q[0]*z,q[1]*z));ctx.stroke();ctx.restore()}
+ if(quick&&spPath()&&P.path.length){const pa=spPath();ctx.save();ctx.strokeStyle="#f5c542";ctx.setLineDash([5,4]);ctx.lineWidth=1.5*TK;ctx.beginPath();pa.pts.forEach((q,j)=>j?ctx.lineTo(q[0]*z,q[1]*z):ctx.moveTo(q[0]*z,q[1]*z));ctx.stroke();ctx.restore()}
 
- overlay();if(quick&&AT)ticks()}
+ guide();overlay();if(quick&&AT)ticks()}
+/* 짧은 축 단계: 긴 축에 수직인 보조선과 가운데 1/3 표시 */
+function guide(){if(!quick||STEPS[cur].k!=="short"||P.long.length<2||!$("cSnap").checked)return;const a=P.long[0],b=P.long[1],L=dist(a,b);if(L<5)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],R=L*.9;ctx.save();ctx.strokeStyle="rgba(74,168,255,.55)";ctx.lineWidth=1;ctx.setLineDash([6,5]);[1/3,.5,2/3].forEach((f,i)=>{const c=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];ctx.beginPath();ctx.moveTo((c[0]-n[0]*R)*z,(c[1]-n[1]*R)*z);ctx.lineTo((c[0]+n[0]*R)*z,(c[1]+n[1]*R)*z);ctx.globalAlpha=i===1?1:.5;ctx.stroke()});ctx.restore()}
 /* 척추 길: T4 → 방향 점 → (선택) 길 점들을 이은 꺾은선. 눈금·L'S'V' 선이 이 길을 따라가요 */
 function spPath(){if(!quick){/* 정밀 방식: 찍은 척추 경계 점들을 이은 선이 길 */const sp=P.spine.filter((q,i,a)=>!i||dist(q,a[i-1])>0.5);if(sp.length<2)return null;const L=[0];for(let i=1;i<sp.length;i++)L.push(L[i-1]+dist(sp[i-1],sp[i]));return{pts:sp,L,tot:L[L.length-1]}}const t=P.t4;if(t.length<2)return null;const rest=[t[1],...P.path].sort((u,v)=>dist(u,t[0])-dist(v,t[0])),pts=[t[0]];rest.forEach(q=>{if(dist(q,pts[pts.length-1])>0.5)pts.push(q)});if(pts.length<2)return null;const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));return{pts,L,tot:L[L.length-1]}}
 function atP(pa,sv){let i=0;while(i<pa.pts.length-2&&sv>pa.L[i+1])i++;const a=pa.pts[i],b=pa.pts[i+1],l=pa.L[i+1]-pa.L[i],t=(sv-pa.L[i])/l,d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return{p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],d,q:[-d[1],d[0]]}}
 function overlay(){const pa=spPath();if(!pa)return;
- function seg(len,col,lab,off){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.setLineDash([]);ctx.beginPath();for(let sv=0;sv<=len+0.01;sv+=Math.max(3,len/80)){const e=atP(pa,Math.min(sv,len));const x=(e.p[0]+e.q[0]*off)*z,y=(e.p[1]+e.q[1]*off)*z;sv===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}const e1=atP(pa,len);ctx.lineTo((e1.p[0]+e1.q[0]*off)*z,(e1.p[1]+e1.q[1]*off)*z);ctx.stroke();
+ function seg(len,col,lab,off){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3*TK;ctx.setLineDash([]);ctx.beginPath();for(let sv=0;sv<=len+0.01;sv+=Math.max(3,len/80)){const e=atP(pa,Math.min(sv,len));const x=(e.p[0]+e.q[0]*off)*z,y=(e.p[1]+e.q[1]*off)*z;sv===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}const e1=atP(pa,len);ctx.lineTo((e1.p[0]+e1.q[0]*off)*z,(e1.p[1]+e1.q[1]*off)*z);ctx.stroke();
   [0,len].forEach(sv=>{const e=atP(pa,sv);ctx.beginPath();ctx.moveTo((e.p[0]+e.q[0]*(off+6))*z,(e.p[1]+e.q[1]*(off+6))*z);ctx.lineTo((e.p[0]+e.q[0]*(off-6))*z,(e.p[1]+e.q[1]*(off-6))*z);ctx.stroke()});
   ctx.font="bold 13px sans-serif";ctx.fillText(lab,(e1.p[0]+e1.q[0]*(off+(off<0?-12:12)))*z-6,(e1.p[1]+e1.q[1]*(off+(off<0?-12:12)))*z+4)}
  if(P.long.length===2)seg(dist(P.long[0],P.long[1]),"#ff5d5d","L'",14);
@@ -208,13 +214,23 @@ function calcQ(){const w=[],na=parseFloat($("nA").value),nb=parseFloat($("nB").v
  else{if(P.long.length===2&&P.short.length===2&&okA&&okB)vhs=r1(na+nb);else if(okA||okB)w.push("VHS는 긴 축·짧은 축 점을 모두 찍고 두 척추 수를 모두 입력해야 해요.");
   if(P.vlas.length===2&&isFinite(nl)&&nl>0)vlas=r1(nl);else if(isFinite(nl)&&nl>0)w.push("VLAS는 VLAS 점 2개를 찍어야 해요.")}
  return{vhs,vlas,w}}
+/* 참고용 경고: 값이 이상해 보일 때 다시 확인하라고만 알려요 (기준값은 확인 필요) */
+function extraWarn(r){const o=[];if(!quick)return o;const L=P.long.length===2,S=P.short.length===2;
+ if(L&&S){const a=P.long,b=P.short,dl=dist(a[0],a[1]),ds=dist(b[0],b[1]);if(ds>dl)o.push("짧은 축이 긴 축보다 길게 찍혔어요. 점을 확인해 주세요.");
+  if(dl>5&&ds>5){const c=Math.abs(((a[1][0]-a[0][0])*(b[1][0]-b[0][0])+(a[1][1]-a[0][1])*(b[1][1]-b[0][1]))/(dl*ds));if(Math.asin(Math.min(1,c))*180/Math.PI>15)o.push("두 축이 서로 수직에서 15° 넘게 벗어났어요.")}}
+ const na=parseFloat($("nA").value),nb=parseFloat($("nB").value);
+ if(isFinite(na)&&isFinite(nb)&&nb>na)o.push("짧은 축 척추 수가 긴 축보다 많아요. 입력을 확인해 주세요.");
+ if(isFinite(na)&&na>8.5)o.push("긴 축 척추 수가 너무 커요(8.5 초과).");if(isFinite(nb)&&nb>7.5)o.push("짧은 축 척추 수가 너무 커요(7.5 초과).");
+ if(r.vhs!=null&&(r.vhs>14||r.vhs<6.5))o.push("VHS "+r.vhs.toFixed(1)+"은 흔치 않은 값이에요. 다시 확인해 주세요.");
+ if(r.vlas!=null&&r.vlas>4)o.push("VLAS "+r.vlas.toFixed(1)+"은 흔치 않은 값이에요. 다시 확인해 주세요.");return o}
+function condTxt(){const o=[];const v=$("cIn").value;if(v==="ok")o.push("흡기 충분");if(v==="low")o.push("흡기 부족");if($("cRot").checked)o.push("회전 있음");if($("cUn").checked)o.push("심장 경계 불명확");return o}
 function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textContent=quick?"T4 앞 끝과 방향만 찍고, 겹쳐 그린 선 아래 척추 수를 세어 입력해요.":"척추 경계를 차례로 찍으면 척추 칸 수를 자동 계산해요.";
  $("bModeQ").className=quick?"on":"";$("bModeP").className=quick?"":"on";
  const r=lastRes=calc(),sp=$("sp").value;
  $("oV").textContent=r.vhs==null?"-":r.vhs.toFixed(1);$("oL").textContent=r.vlas==null?"-":r.vlas.toFixed(1);
  const vs=r.vhs==null?"":(sp==="cat"?(r.vhs>8.5?"기준 7.5~8.5보다 큼":r.vhs<7.5?"기준보다 작음":"정상 범위"):(r.vhs>10.5?"기준 8.5~10.5보다 큼":r.vhs<8.5?"기준보다 작음":"정상 범위"));
  $("oVs").textContent=vs;$("oLs").textContent=r.vlas==null?"":(r.vlas>=2.3?"기준 2.3 이상":"기준 2.3 미만");$("oVs").style.color=vs.indexOf("정상")>=0?"var(--ok)":"var(--warn)";$("oLs").style.color=r.vlas!=null&&r.vlas>=2.3?"var(--warn)":"var(--ok)";$("msg").style.borderLeftColor=(STEPS[cur]&&STEPS[cur].c)||"";
- $("wn").textContent=r.w.join(" ");$("bOk").disabled=!(r.vhs!=null||r.vlas!=null);$("fV").textContent=$("oV").textContent;$("fL").textContent=$("oL").textContent;$("fOk").disabled=$("bOk").disabled;
+ $("wn").textContent=r.w.concat(extraWarn(r)).join(" ");$("bOk").disabled=!(r.vhs!=null||r.vlas!=null);$("fV").textContent=$("oV").textContent;$("fL").textContent=$("oL").textContent;$("fOk").disabled=$("bOk").disabled;
  $("steps").innerHTML="";STEPS.forEach((s,i)=>{const d=document.createElement("div");d.className="step";const n=P[s.k].length,ok=n>=s.min;
   const b=document.createElement("button");b.className=i===cur&&mode==="measure"?"on":"";b.title=s.t;b.style.setProperty("--c",s.c);if(s.min===0)b.setAttribute("data-opt","1");b.innerHTML='<span class="dot" style="background:'+s.c+'"></span>'+(ok&&n>0?"✓ ":"")+({t4:"T4",long:"장축",short:"단축",vlas:"VLAS",path:"길 점",seed:"경계",spine:"척추 경계"}[s.k]||s.t)+" "+n+"/"+s.max;
   b.onclick=()=>{cur=i;msg(s.h);redraw();ui()};d.appendChild(b);$("steps").appendChild(d)});
@@ -235,7 +251,7 @@ cv.addEventListener("pointerdown",e=>{lastPT=e.pointerType;if(!full||e.button!==
  if(h&&room){drag={h,newp:p,sx:e.clientX,sy:e.clientY,moved:false};sel=h;loupe(e);return}/* 마우스·펜: 클릭이면 새 점, 끌면 그 점 옮기기 */
  if(h){drag={h};sel=h;loupe(e);return}
  if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
-function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
+function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){if(quick&&s.k==="short"&&P.short.length===1&&P.long.length===2&&$("cSnap").checked){const a=P.long[0],b=P.long[1],L=dist(a,b);if(L>5){const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],s0=P.short[0],t=(p[0]-s0[0])*n[0]+(p[1]-s0[1])*n[1];p=[s0[0]+n[0]*t,s0[1]+n[1]*t]}}P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
 cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}if(drag.newp&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
  else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
@@ -245,7 +261,13 @@ cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.
 cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure"||lastPT!=="mouse")return;/* 손가락·펜을 오래 눌러도 점이 지워지지 않게: 마우스 우클릭만 */const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
 function undo(){const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
 $("fOk").onclick=()=>$("bOk").click();$("bUndo").onclick=undo;$("bClear").onclick=()=>{const n=["t4","long","short","vlas","path","seed","spine"].reduce((a,k)=>a+(P[k]?P[k].length:0),0);if(n>=3&&!confirm("찍은 점 "+n+"개를 모두 지울까요?"))return;P=newP();cur=0;AT=BD=null;redraw();ui()};
+function peek(on){if(HIDE===on)return;HIDE=on;redraw()}
+{const pk=$("bPeek");["pointerdown"].forEach(t=>pk.addEventListener(t,e=>{e.preventDefault();peek(true)}));["pointerup","pointerleave","pointercancel"].forEach(t=>pk.addEventListener(t,()=>peek(false)));pk.addEventListener("contextmenu",e=>e.preventDefault())}
+$("cThin").checked=TK<1;$("cThin").onchange=()=>{TK=$("cThin").checked?.45:1;try{localStorage.setItem("sb_vhs_thin",TK<1?"1":"0")}catch(e){}redraw()};
+$("cSnap").onchange=()=>{redraw()};["cIn","cRot","cUn"].forEach(i=>$(i).addEventListener("change",sen));
+addEventListener("keyup",e=>{if(e.key.toLowerCase()==="h")peek(false)});
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
+ if(e.key.toLowerCase()==="h"&&!e.ctrlKey&&!e.repeat){peek(true);return}
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
  if(/^[1-6]$/.test(e.key)&&!e.ctrlKey&&mode==="measure"){cur=+e.key-1;msg(STEPS[cur].h);redraw();ui();return}
  if(e.key.toLowerCase()==="l"&&!e.ctrlKey){loupeOn=!loupeOn;msg(loupeOn?"돋보기 켬":"돋보기 끔");return}
@@ -264,8 +286,9 @@ function prevUpd(){PV=null;const no=($("no").value||"").trim();try{if(no&&window
  if(PV&&PV.sp&&(PV.sp==="dog"||PV.sp==="cat")&&$("sp").value!==PV.sp){$("sp").value=PV.sp;ui()}sen()}
 function sentence(){const r=lastRes||calc(),sp=$("sp").value,out=[];
  if(r.vhs!=null){const g=sp==="cat"?[7.5,8.5]:[8.5,10.5];let t=`VHS ${r.vhs.toFixed(1)} v (${sp==="cat"?"고양이":"개"} 기준 ${g[0]}~${g[1]} · ${r.vhs>g[1]?"기준 초과":r.vhs<g[0]?"기준 미만":"기준 내"})`;
-  const pv=PV&&parseFloat(PV.vhs);if(pv&&isFinite(pv)){const d=Math.round((r.vhs-pv)*10)/10;t+=` · 저장된 값 ${PV.vhs} 대비 ${d>0?"+":""}${d.toFixed(1)}`}out.push(t)}
+  const pv=PV&&parseFloat(PV.vhs);if(pv&&isFinite(pv)){const d=Math.round((r.vhs-pv)*10)/10;t+=` · 저장된 값 ${PV.vhs} 대비 ${d>0?"+":""}${d.toFixed(1)}`;if(Math.abs(d)<0.5)t+=" (측정 오차 범위 0.5v 이내 · 확인 필요)"}out.push(t)}
  if(r.vlas!=null){let t=`VLAS ${r.vlas.toFixed(1)} v (기준 2.3 · ${r.vlas>=2.3?"기준 이상":"기준 미만"})`;const pl=PV&&parseFloat(PV.vlas);if(pl&&isFinite(pl)){const d=Math.round((r.vlas-pl)*10)/10;t+=` · 저장된 값 ${PV.vlas} 대비 ${d>0?"+":""}${d.toFixed(1)}`}out.push(t)}
+ if(out.length)out.unshift([$("vw").value==="ll"?"좌측 측방":"우측 측방","수동 측정"].concat(condTxt()).join(" · "));
  return out.join("\n")}
 function sen(){const t=sentence();$("sen").textContent=t.replace(/\n/g," / ");$("bSen").disabled=!t}
 $("bSen").onclick=async()=>{const t=sentence();if(!t)return;try{await navigator.clipboard.writeText(t);msg("📋 차트용 문장을 복사했어요. 인투벳 차트에 붙여 넣으세요.")}catch(e){msg("복사하지 못했어요 · 아래 문장을 직접 복사하세요")}};
@@ -289,7 +312,7 @@ function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(
  while(prev+p*1.25<M){const lo=Math.round(prev+p*.75),hi=Math.round(prev+p*1.25);let mi=-1,mv=1e9,mean=0;for(let i=lo;i<=hi;i++){mean+=f2[i]/(hi-lo+1);if(f2[i]<mv){mv=f2[i];mi=i}}const pos=mean-mv>2?mi:Math.round(prev+p);B.push(pos);prev=pos}
  return{pa,B,period:p,conf:best}}
 function bUnits(L){const B=BD.B;if(!B||B.length<2)return null;for(let i=0;i<B.length-1;i++){if(L<=B[i+1])return i+(L-B[i])/(B[i+1]-B[i])}const l=B[B.length-1]-B[B.length-2];return B.length-1+(L-B[B.length-1])/l}
-function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2;ctx.strokeStyle="#ffffff";ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";
+function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2*TK;ctx.strokeStyle="#ffffff";ctx.fillStyle="#fff";ctx.font="bold 12px sans-serif";
  A.B.forEach((pos,i)=>{const e=atP(A.pa,pos),x=e.p[0],y=e.p[1];ctx.beginPath();ctx.moveTo((x+e.q[0]*14)*z,(y+e.q[1]*14)*z);ctx.lineTo((x-e.q[0]*14)*z,(y-e.q[1]*14)*z);ctx.stroke();ctx.fillText(String(i),(x+e.q[0]*22)*z-3,(y+e.q[1]*22)*z+4)});ctx.restore()}
 function autoRun(){if(!quick||!base){return}BD=autoBoundaries();AT=BD;if(!BD){msg("T4 점과 방향 점을 먼저 찍어 주세요 (방향 점은 척추를 따라 충분히 멀리).");redraw();return}
  const set=(id,pts)=>{if(pts.length===2){const u=bUnits(dist(pts[0],pts[1]));if(u!=null)$(id).value=(Math.round(u*10)/10).toFixed(1)}};set("nA",P.long);set("nB",P.short);set("nL",P.vlas);
@@ -330,7 +353,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w};
+  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
    await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
@@ -342,7 +365,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  P=newP();cur=0;$("nA").value="";$("nB").value="";$("nL").value="";redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>
