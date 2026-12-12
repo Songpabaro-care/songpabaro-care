@@ -203,7 +203,7 @@ function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textCont
  const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건";if(typeof sen==="function")sen()}
 /* 마우스·터치 */
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]}
-function hit(p){let best=null,bd=12/z;for(const s of STEPS)P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}});return best}
+function hit(p){let best=null,bd=12/z;const cs=STEPS[cur];/* 지금 단계에 점을 더 찍을 수 있으면, 다른 단계 점 위에 겹쳐도 새 점을 찍어요 */for(const s of STEPS){if(mode==="measure"&&cs&&s!==cs&&cs.min>0&&P[cs.k].length<cs.max)continue;P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}})}return best}
 cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;const p=pos(e);cv.setPointerCapture(e.pointerId);
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
  const h=hit(p);if(h){drag={h};sel=h;return}
