@@ -73,7 +73,7 @@ label.sl input{flex:1;padding:0}
   </div>
   <div class="card">
    <h2>② 결과</h2>
-   <div class="row"><label for="no" style="font-size:13px">환축번호</label><input id="no" inputmode="numeric" placeholder="예: 1207" style="width:110px"><span class="hint">넣으면 케어 노트 📏 대기함으로 보내요</span></div>
+   <div class="row"><label for="no" style="font-size:13px">환축번호</label><input id="no" inputmode="numeric" placeholder="예: 1207" style="width:110px"><span class="hint" id="noHint">넣으면 케어 노트 📏 대기함으로 보내요</span></div>
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
    <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
@@ -128,6 +128,9 @@ $("bScreen").onclick=async()=>{try{if(stream)stream.getTracks().forEach(t=>t.sto
  stream.getVideoTracks()[0].onended=()=>{stream=null;$("bSnap").disabled=true;$("bScreen").textContent="🖥 화면 가져오기";msg("화면 공유가 끝났어요.")};
  $("bSnap").disabled=false;$("bScreen").textContent="🖥 공유 중 (다른 창 고르기)";msg("공유 중 · 인투팍스에 영상을 띄운 뒤 '지금 화면 찍기'를 누르세요.")}catch(e){msg("화면을 가져오지 못했어요: "+(e.message||e))}};
 $("bSnap").onclick=()=>{if(stream&&window._v&&window._v.videoWidth)setImage(window._v)};
+/* 케어 노트에서 고른 환축번호 자동 입력 (케어 노트의 📏 버튼이 이 PC 안에 잠깐 남겨 둔 번호, 30분 안 것만). 이름은 화면에 확인용으로만 보여 주고 어디에도 보내지 않아요. */
+function noAuto(){if($("no").value)return;try{const a=JSON.parse(localStorage.getItem("sbVhsNo")||"null");if(a&&a.no&&Date.now()-a.t<30*60000){$("no").value=a.no;$("noHint").textContent="자동 입력: "+(a.nm||"")+" · 맞는지 확인하세요"}}catch(e){}}
+noAuto();addEventListener("focus",noAuto);
 /* 윈도우 캡처(Win+Shift+S) 뒤 이 창이 앞으로 오면 클립보드의 새 영상을 자동으로 불러와요 */
 let lastSig="";
 async function clipAuto(){if(document.hidden||!navigator.clipboard||!navigator.clipboard.read)return;
@@ -238,7 +241,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  const sent=await vinSend(r);
- msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 다음 영상을 가져오세요.");$("no").value="";
+ msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 다음 영상을 가져오세요."); $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
  P=newP();cur=0;$("nA").value="";$("nB").value="";$("nL").value="";redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
