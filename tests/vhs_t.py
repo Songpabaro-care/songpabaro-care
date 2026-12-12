@@ -73,6 +73,7 @@ async def main():
         dn=await d.value;m=json.load(open(await dn.path()))
         if m.get('mode')!='t4count' or m['counts']!={'long':5.2,'short':4.9,'vlas':1.5} or len(m['points']['t4'])!=2: bad.append('빠른 방식 저장 내용 이상')
         await pg.wait_for_timeout(600)
+        sent=[x for x in sent if '/vin/' in x[1]]   # 서버 PC로 가는 측정 자료(vhsu)는 vhsserver_t 에서 따로 확인
         if len(sent)!=1 or sent[0][0]!='PUT' or '/rooms/songpa-baro-care/vin/' not in sent[0][1] or 'auth=TOK' not in sent[0][1]: bad.append('케어 노트 전송 이상 '+str(sent))
         else:
             body=json.loads(sent[0][2])

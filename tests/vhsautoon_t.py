@@ -19,6 +19,8 @@ async def main():
         a0=await pg.evaluate('__vhs.at');await c(600,200);a1=await pg.evaluate('__vhs.at')
         print('눈금 수 T4 1점/2점',a0,a1)
         if not(a0==0 and a1>=10):bad.append('T4 두 점 뒤 눈금이 안 켜짐 %s %s'%(a0,a1))
+        tm=await pg.evaluate('__vhs.ticksMeta()');print('저장용 눈금',tm and (len(tm['pts']),tm['fixed']))
+        if not tm or len(tm['pts'])<10 or tm['fixed'] or abs(tm['pts'][0][0]-60)>3:bad.append('저장용 눈금 이상 %s'%tm)
         await c(60,260);await c(210,260)           # 장축 150px = 5칸
         na=float(await pg.input_value('#nA') or 0);print('장축 칸 수',na)
         if abs(na-5)>0.4:bad.append('장축 칸 수 자동 입력 이상 %s'%na)
