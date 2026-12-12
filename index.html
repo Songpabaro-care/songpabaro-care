@@ -4218,7 +4218,7 @@ function instHtml(){const u=useOf(useCur()),r=qls("pcrole")||(u&&u[3].role)||"";
  ${!r?'':r==="mob"?'<div class="meta">설치할 파일은 없어요 · 브라우저 메뉴에서 <b>홈 화면에 추가</b>하면 앱처럼 열려요</div>':`<ol class="inst">${ROLEF[r].map(k=>{const [n,h,d]=INST[k];return `<li><a class="qtg" href="${h}" download style="text-decoration:none">⬇ ${n}</a><span class="meta">${d}</span></li>`}).join("")}</ol>
  <div class="meta inst-h">받은 뒤: ① 크롬이 막으면 <b>유지</b> ② 파일 더블클릭 ③ 파란 창이 뜨면 <b>추가 정보 → 실행</b> ④ 차트 읽기·서버 연동은 원장님 기기에서 <b>🔐 기기 승인</b>${ROLEF[r].includes("lab")?" (보관소는 <b>서버PC 검사 기록 보관소</b>를 진단 창과 같은 코드로 승인 → <b>✔ 준비 완료</b>가 뜨면 진단 창 사진 보내기)":""}${ROLEF[r].includes("ext")?" ⑤ 확장은 크롬 확장 관리 → 개발자 모드 → 압축 푼 폴더 불러오기":""}</div>`}`}
 function qsRender(){const cur=qls("screen")||"auto",ucur=useCur(),dk=document.documentElement.dataset.theme==="dark";
- $("#qsBody").innerHTML=`<button class="btn gh" style="width:100%" data-act="ideaopen">💡 개선점 건의 게시판</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="ilundo">↩ 인투링크 맞추기 되돌리기 (최근 6시간)</button><div class="usrh"><b>👤 이 기기 설정</b><span>누구나 · 이 기기에만 적용</span></div><div class="edusw">${isEdu()?`<b>🎓 지금 연습 방이에요</b> · 실제 환축이 아니에요<div class="row" style="gap:6px;margin-top:6px"><button class="btn gh" data-act="edugo">🏥 병원 방으로 돌아가기</button></div>`:`<button class="btn gh" data-act="edugo">🎓 연습 방 열기</button> <span class="meta">인턴·신입 교육용 · 실제 데이터와 분리</span>`}</div><div class="otitle" style="margin:0">이 기기 용도 <span class="meta" style="font-weight:500">· 고르면 화면·알림·설치 파일을 같이 맞춰요</span></div>${USES.map(([g,L])=>`<div class="usegrp">${g}</div><div class="qopt">${L.map(([v,t,d])=>`<button class="${ucur===v?"sel":""}" data-act="quse" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`).join("")}${useSum(ucur)}
+ $("#qsBody").innerHTML=`<button class="btn gh" style="width:100%" data-act="ideaopen">💡 개선점 건의 게시판</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="ilundo">↩ 인투링크 맞추기 되돌리기 (최근 6시간)</button><button class="btn gh" style="width:100%;margin-top:6px" data-act="dgopen">🩺 동기화 진단 (처치표가 기기마다 다를 때)</button><div class="usrh"><b>👤 이 기기 설정</b><span>누구나 · 이 기기에만 적용</span></div><div class="edusw">${isEdu()?`<b>🎓 지금 연습 방이에요</b> · 실제 환축이 아니에요<div class="row" style="gap:6px;margin-top:6px"><button class="btn gh" data-act="edugo">🏥 병원 방으로 돌아가기</button></div>`:`<button class="btn gh" data-act="edugo">🎓 연습 방 열기</button> <span class="meta">인턴·신입 교육용 · 실제 데이터와 분리</span>`}</div><div class="otitle" style="margin:0">이 기기 용도 <span class="meta" style="font-weight:500">· 고르면 화면·알림·설치 파일을 같이 맞춰요</span></div>${USES.map(([g,L])=>`<div class="usegrp">${g}</div><div class="qopt">${L.map(([v,t,d])=>`<button class="${ucur===v?"sel":""}" data-act="quse" data-v="${v}"><b>${t}</b><span>${d}</span></button>`).join("")}</div>`).join("")}${useSum(ucur)}
  ${qWin()?`<div class="meta" style="margin-top:6px">이 창은 따로 띄운 창이라 <b>${(QSCR.find(x=>x[0]===qWin())||[])[1]||""}</b> 화면으로 고정돼 있어요.</div>`:""}
  ${tapHtml()}<details class="qwind"><summary>🖥 이 PC에서 창 하나 더 띄우기 <span class="meta" style="font-weight:500">· 모니터 두 대일 때</span></summary>
  <div class="row" style="flex-wrap:wrap;gap:6px">${[["chat","채팅·오더"],["lab","검사실"],["xray","영상실"],["tx","처치 현황판"],["tab","처치 태블릿"],["mj","문진 접수"],["clinic","케어 노트"]].map(([v,t])=>`<button class="qtg" data-act="qwin" data-v="${v}">↗ ${t} 창</button>`).join("")}</div>
@@ -4471,6 +4471,26 @@ function ilShow(r){if(!r.apply&&!r.err)IL.last=r.id;let m=$("#ilM");if(!m){m=doc
  ${U.length?`<div class="otitle" style="margin-top:4px">❓ 번호를 못 찾아 건드리지 않은 줄</div><div class="meta">${U.map(esc).join(" · ")}</div><div class="meta">이 아이들은 인투벳에서 차트를 한 번 열면 차트 읽기(LIS)가 번호로 등록해요.</div>`:""}
  ${!r.apply&&!r.err&&r.mode!=="status"?`<div class="card" style="border:1.5px solid #f0c36d;background:#fff8e6;color:#8a5200;padding:8px 10px;font-size:13px">⏸ 접수실 인투링크 확장이 옛 버전이라 <b>미리보기만</b> 돼요. ⚙ 설정에서 인투링크 연동 확장(5.1)을 받아 업데이트해 주세요. 카드는 바꾸지 않았어요.</div>`:""}${!r.apply&&act.length&&r.mode==="status"?`<div class="row" style="gap:6px;justify-content:flex-end"><button class="btn" data-act="ilapply">이대로 반영하기</button></div><div class="meta">10분 안에 누르면 인투링크를 다시 읽지 않고 이 미리보기대로 바꿔요 (바로 전에 케어 노트는 다시 확인). 지운 카드는 ⚙ → 최근 지운 항목에서 되돌릴 수 있어요.</div>`:""}`}`
  m.classList.add("open")}
+/* 🩺 동기화 진단: 이 기기가 가진 처치·기록 수와 서버에 실제로 있는 수를 나란히 보여줘요 (환축 이름은 화면에만, 어디에도 저장·전송 안 함) */
+async function dgRun(){
+ let o=document.getElementById("dg");if(o)o.remove();o=document.createElement("div");o.id="dg";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center";
+ const box=document.createElement("div");box.style.cssText="background:#fff;color:#222;max-width:560px;width:94%;max-height:88vh;overflow:auto;border-radius:14px;padding:14px;font-size:13.5px;line-height:1.5";o.appendChild(box);document.body.appendChild(o);
+ o.addEventListener("click",e=>{if(e.target===o||e.target.closest("[data-dgx]"))o.remove()});
+ const W=(h)=>{box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🩺 동기화 진단</b><button type="button" class="btn gh" data-dgx="1" style="height:30px;padding:0 12px">닫기</button></div>`+h};
+ W('<div class="meta">서버에서 확인하는 중…</div>');
+ const es=RS?["연결 중","열림","끊김"][RS.readyState]||"?":"없음",idle=Q.lastEv?Math.round((Date.now()-Q.lastEv)/1000):-1,pend=(()=>{const x=pendLoad("care");return x?Object.keys(x.items).length:0})();
+ const ver=(document.getElementById("appv")||{}).textContent||"?";
+ const head=`<div class="meta" style="margin:8px 0">앱 버전 <b>${esc(ver.replace(/^\s*버전\s*/,"").trim())}</b> · 방 <b>${esc(S.code)}</b> · 실시간 연결 <b>${es}</b> · 마지막 소식 <b>${idle<0?"-":idle+"초 전"}</b> · 인터넷 <b>${navigator.onLine?"됨":"안 됨"}</b> · 못 보낸 카드 <b>${DIRTY.size?"있음":"없음"}</b>(저장해 둔 것 ${pend}개) · 오늘 <b>${todayStr()}</b></div>`;
+ const rows=[];let bad=0;
+ for(const p of (S.p.care||[])){const lt=(p.tasks||[]).filter(Boolean).length,ll=tkToday(p).length;if(!lt&&!ll)continue;
+  let st="?",sl="?",err="";
+  try{const k=encodeURIComponent(skeys("care",p.id)[0]);
+   const [a,b]=await Promise.all([fetch(url(PK.care+"/"+k+"/tasks"),{cache:"no-store"}),fetch(url(PK.care+"/"+k+"/logs"),{cache:"no-store"})]);
+   if(a.ok&&b.ok){st=tkArr(await a.json()).length;const lg=await b.json();sl=(Array.isArray(lg)?lg:Object.values(lg||{})).filter(l=>l&&l.d===todayStr()&&/^✓ /.test(l.text||"")).length}else err="서버 응답 "+a.status+"/"+b.status}catch(e){err="서버에 못 닿음"}
+  const diff=err||st!==lt||sl!==ll;if(diff)bad++;
+  rows.push(`<tr style="${diff?"background:#fff1f0":""}"><td>${esc(p.name||"")}<span class="meta"> ${esc(p.chartNo||"")}</span></td><td style="text-align:center">${lt} / ${st}</td><td style="text-align:center">${ll} / ${sl}</td><td>${err?esc(err):diff?"⚠ 다름":"✓"}</td></tr>`)}
+ W(head+`<table style="width:100%;border-collapse:collapse"><tr class="meta"><th style="text-align:left">환축</th><th>처치 수<br>(이 기기 / 서버)</th><th>오늘 완료<br>(이 기기 / 서버)</th><th></th></tr>${rows.join("")||'<tr><td colspan="4" class="meta">처치가 있는 환축이 없어요</td></tr>'}</table>`+
+  `<div class="meta" style="margin-top:8px">${bad?`⚠ ${bad}마리가 서버와 달라요. 이 화면을 사진으로 찍어 알려 주세요.`:"모두 서버와 같아요."}</div>`)}
 /* ↩ 인투링크 맞추기 되돌리기: 최근 6시간 안에 맞추기가 퇴원·정리·새로 등록한 카드를 원래대로 */
 async function ilUndo(){ilOff();const cut=Date.now()-6*3600000,U=k=>`${base()}/rooms/${encodeURIComponent(S.code)}/${k}.json`;let dis={},tr={};
  try{dis=(await (await fetch(U("discharged_patients"))).json())||{};tr=(await (await fetch(U("trash"))).json())||{}}catch(e){toast("불러오지 못했어요 · 인터넷 확인");return}
@@ -7093,6 +7113,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  mjopen:()=>{$("#mj").classList.add("open");mjLoad()},
  alopen:()=>alOpen(id),
  qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
+ dgopen:()=>dgRun(),
  qreload:()=>{toast("🔄 새로고침해요…");setTimeout(()=>location.reload(),250)},
  qset:()=>{qsRender();$("#qs").classList.add("open")},
  tktab:()=>{S.tkTab=d.v==="plan"?"plan":"do";tkRender()},
