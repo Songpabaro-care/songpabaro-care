@@ -16,6 +16,7 @@ async def main():
         await pg.evaluate("""()=>{S.p.checkup=[{id:'e1',name:'눈이',chartNo:'31',species:'dog',category:'검진'}];S.live={checkup:true};S.cached={}}""")
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(400)
         await pg.evaluate("S.sel.checkup='e1';S.oCat='Eye';S.pqOpen=null;find('checkup','e1').pq=['Eye'];render();const g=document.getElementById('gate');if(g)g.classList.remove('open')");await pg.wait_for_timeout(600)
+        await pg.evaluate("eyPopOpen('e1','a')");await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelector('.eysvg[data-s=a]').scrollIntoView({block:'center'})");await pg.wait_for_timeout(400)
         box=await pg.evaluate("(()=>{const r=document.querySelector('.eysvg[data-s=a]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}})()")
         sc=await pg.evaluate("(()=>{let e=document.querySelector('.eysvg');while(e&&e!==document.documentElement){if(e.scrollHeight>e.clientHeight+5&&/auto|scroll/.test(getComputedStyle(e).overflowY))return e.className||e.id||e.tagName;e=e.parentElement}return 'window'})()")
@@ -35,12 +36,6 @@ async def main():
         print('  pe',{k:v for k,v in pe.items() if k.startswith(('eyd','ulc'))},'스크롤',s0,'→',s1)
         chk('손가락으로 그려짐(eyd_a 저장)',bool(pe.get('eyd_a')) and pe.get('ulcer_a')=='+')
         chk('그림판 위에서 손가락으로 그려도 화면이 스크롤되지 않음',abs(s1-s0)<3)
-        # 그림판 밖(제목 위)에서 위로 쓸면 스크롤됨
-        await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':60,'y':300,'id':2}]})
-        for dy in range(0,260,20):
-            await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':60,'y':300+dy,'id':2}]});await pg.wait_for_timeout(25)
-        await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(700)
-        s2=await pg.evaluate(get)
-        chk('그림판 밖에서는 화면이 스크롤됨',abs(s2-s1)>20)
+        chk('팝업 안에서 그려진 뒤 팝업 닫으면 사라짐',await pg.evaluate("eyPopClose();!document.getElementById('eyp')"))
         print('errors',errs,'bad',len(bad));await b.close()
 asyncio.run(main())
