@@ -24,6 +24,7 @@ $BKD  = Join-Path $HOME_DIR 'data-backup'
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
 $PHD  = Join-Path $HOME_DIR 'photo'
+$VHD  = Join-Path $HOME_DIR 'vhs'   # 📏 VHS·VLAS 측정 학습 자료(영상+점·값) · 계속 보관
 # 병원 PC들이 공유 드라이브로 열어 보게 하려면 %APPDATA%\songpabaro-lab\photo-dir.txt 에 사진 폴더 경로 한 줄을 적어요 (예: 공유 폴더 안의 새 폴더). 이 폴더 안의 .jpg 만 24시간 뒤 지워요.
 try { $pdf = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (Test-Path $pdf) { $pl = ([IO.File]::ReadAllText($pdf, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1); if ($pl) { $PHD = $pl.Trim() } } } catch {}
 $PH_HOURS = 24   # 사진 임시 보관 시간
@@ -405,6 +406,42 @@ function Clean-Photos {
   } catch {}
 }
 
+# ---------- 📏 VHS·VLAS 측정 학습 자료: labx/방/vhsu/ID → vhs\월\ID.jpg + ID.json (+ vhs\index.csv) · 계속 보관 · 환자 이름·번호는 받지 않음 ----------
+$script:VHERR = [datetime]::MinValue; $script:VHLAST = $null
+function Vh-Csv([string]$v) { return ("$v" -replace '[",\r\n]', ' ').Trim() }
+function Handle-Vhs {
+  $src = "labx/$ROOM/vhsu"
+  $q = $null
+  try { $q = Get-J $src } catch { if (((Get-Date) - $script:VHERR).TotalMinutes -ge 10) { $script:VHERR = Get-Date; Log "⚠ 측정 자료 칸 확인 실패 ($src): $(ErrTxt $_)" }; return }
+  if (-not ($q -is [System.Collections.IDictionary])) { return }
+  foreach ($k in @($q.Keys)) {
+    $keep = $false
+    try {
+      $x = $q[$k]; $id = SafeId "$k"; $b = $null; $mj = ''
+      if ($x -is [System.Collections.IDictionary]) {
+        if ($id -and ($x['j'] -is [string]) -and $x['j'].Length -lt 12000000) { try { $b = [Convert]::FromBase64String($x['j']) } catch {} }
+        if (($x['m'] -is [string]) -and $x['m'].Length -lt 300000) { $mj = $x['m'] }
+      }
+      $m = $null; if ($mj) { try { $m = $JS.DeserializeObject($mj) } catch {} }
+      if ($b -and $b.Length -gt 3 -and $b[0] -eq 0xFF -and $b[1] -eq 0xD8 -and ($m -is [System.Collections.IDictionary])) {
+        $d = Join-Path $VHD (Get-Date).ToString('yyyyMM')
+        New-Item -ItemType Directory -Force -Path $d | Out-Null
+        $f = Join-Path $d ($id + '.jpg'); $fj = Join-Path $d ($id + '.json'); $isNew = -not (Test-Path $fj)
+        $tmp = "$f.tmp"; [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+        [IO.File]::WriteAllText($fj, $mj, (New-Object Text.UTF8Encoding($false)))
+        if ($isNew) {
+          $ix = Join-Path $VHD 'index.csv'
+          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + "`r`n"
+          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
+          [IO.File]::AppendAllText($ix, $line, (New-Object Text.UTF8Encoding($false)))
+        }
+        Log "📏 측정 자료 보관 $id ($([int]($b.Length / 1024))KB · $("$($m['by'])"))"; $script:VHLAST = Get-Date
+      } else { Log "⚠ 측정 자료 $k 형식이 맞지 않아 지워요" }
+    } catch { Log "⚠ 측정 자료 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
+    if (-not $keep) { try { Send-J 'Delete' "$src/$k" '' | Out-Null } catch { Log "⚠ 측정 자료 칸 지우기 실패: $(ErrTxt $_)" } }
+  }
+}
+
 # ---------- 케어 노트 요청 처리: rooms/방/labreq/번호 → labx/방/번호 ----------
 $script:SENT = @{}
 function Handle-Requests {
@@ -533,19 +570,20 @@ Log "승인됨 (코드 $code)"
 # 예전에 올린 기록만 지움 · 사진 올린 칸(dpu)은 아직 안 가져간 사진이 있을 수 있어 남겨 둠 (다시 시작하는 순간 올린 사진이 사라지지 않게)
 try {
   $lx = Get-J "labx/$ROOM" 'shallow=true'
-  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
+  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu' -and "$lk" -ne 'vhsu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
 } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
 Clean-Photos; Check-Watch
 
 # ---------- 반복 ----------
-$lastPh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
+$lastPh = [datetime]::MinValue; $lastVh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
 try { Merge-Labv (Get-J "rooms/$ROOM/labv") '시작' | Out-Null; $lastFull = Get-Date } catch { Log "⚠ 수치 받기 실패: $(ErrTxt $_)" }
 Log "✔ 준비 완료 · 결과가 들어오면 자동으로 보관하고, 케어 노트 요청을 기다려요"
 while ($true) {
   # 요청(받기)은 2초마다, 사진 올린 칸은 4초마다 확인 (빈 칸이면 응답이 몇 글자라 트래픽은 거의 안 늘어요)
   if (((Get-Date) - $lastPh).TotalSeconds -ge 4) { $lastPh = Get-Date; try { Handle-Photos } catch { Log "⚠ 사진 확인 실패: $(ErrTxt $_)" } }
+  if (((Get-Date) - $lastVh).TotalSeconds -ge 4) { $lastVh = Get-Date; try { Handle-Vhs } catch { Log "⚠ 측정 자료 확인 실패: $(ErrTxt $_)" } }
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
