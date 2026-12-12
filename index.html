@@ -1847,7 +1847,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 function rsRoute(seg,path,data,patch){
  if(seg==="dpq")return;
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -3578,6 +3578,27 @@ function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)|
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
+/* 📏 측정값 대기함: 측정 PC(VHS·VLAS 측정 프로그램)가 rooms/방/vin/ID = {t, no(환축번호), vhs, vlas, src} 를 올리면 카드로 보여 주고, 확인해서 누르면 같은 번호 환축의 검진(pe.vhs·pe.vlas)에 넣어요. 환자 이름·영상은 올리지 않아요. */
+const vinList=()=>{const u=ST.vin&&ST.vin.v||{},cut=Date.now()-14*864e5;return Object.entries(u).filter(([,x])=>x&&typeof x==="object"&&x.no&&!x.st&&(x.t||0)>cut&&(x.vhs!=null||x.vlas!=null)).sort((a,b)=>(b[1].t||0)-(a[1].t||0))};
+const vinPt=no=>{const k=String(no||"").replace(/\D/g,"").replace(/^0+/,"");if(!k)return null;for(const r of ["checkup","care"]){const p=(S.p[r]||[]).find(q=>ckKey(q)===k);if(p)return{p,r}}return null};
+function vinChip(){let c=document.getElementById("vinChip");const n=vinList().length;
+ if(!c){if(!n)return;const st=document.createElement("style");st.textContent="#vinChip{position:fixed;left:12px;bottom:80px;z-index:35;border:0;border-radius:999px;padding:9px 14px;font:800 13px/1 inherit;background:#0f8a7e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:none}#vinChip.on{display:block}.vinc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:6px}.vinc b.v{font-size:20px}.vinc .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}";document.head.appendChild(st);
+  c=document.createElement("button");c.id="vinChip";c.type="button";c.addEventListener("click",vinOpen);document.body.appendChild(c)}
+ c.textContent=`📏 측정값 ${n}건`;c.classList.toggle("on",n>0)}
+function vinDraw(){const S2=document.getElementById("vinS");if(!S2)return;const L=vinList();
+ S2.innerHTML=`<div class="otitle">📏 측정값 대기함 <span class="meta" style="font-weight:500">· 맞는지 보고 넣어요</span></div>${L.length?L.map(([id,x])=>{const f=vinPt(x.no);return `<div class="vinc"><div class="r"><b>#${esc(String(x.no))}</b><span>${f?esc(f.p.name||"")+(f.p.species==="cat"?" 🐱":" 🐶"):"<span style=\"color:#c93a3a\">같은 번호 카드가 없어요</span>"}</span><span class="meta">${x.t?agoTxt(x.t):""}${x.src?" · "+esc(String(x.src)):""}</span></div>
+  <div class="r">${x.vhs!=null?`VHS <b class="v">${esc(String(x.vhs))}</b>`:""} ${x.vlas!=null?`VLAS <b class="v">${esc(String(x.vlas))}</b>`:""}</div>
+  <div class="r"><button class="btn" data-vin="put" data-id="${esc(id)}"${f?"":" disabled"}>✅ 넣기</button><button class="btn gh" data-vin="skip" data-id="${esc(id)}">무시</button></div></div>`}).join(""):'<div class="meta" style="padding:14px 0">대기 중인 측정값이 없어요.</div>'}<div class="row" style="margin-top:8px"><button class="btn gh" style="flex:1" data-vin="close">닫기</button></div>`}
+function vinOpen(){let m=document.getElementById("vinM");if(!m){m=document.createElement("div");m.className="mask";m.id="vinM";m.innerHTML='<div class="sheet" id="vinS"></div>';m.addEventListener("click",e=>{if(e.target===m){m.classList.remove("open");return}const b=e.target.closest("[data-vin]");if(!b)return;const a=b.dataset.vin;if(a==="close")m.classList.remove("open");else if(a==="put")vinPut(b.dataset.id);else if(a==="skip")vinMark(b.dataset.id,"skip")});document.body.appendChild(m)}vinDraw();m.classList.add("open")}
+async function vinMark(id,st){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;x.st=st;vinChip();vinDraw();
+ try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/vin/${encodeURIComponent(id)}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({st,by:qMe(),at:{".sv":"timestamp"}})})}catch(e){}}
+async function vinPut(id){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;const f=vinPt(x.no);if(!f){toast("같은 번호 카드가 없어요");return}
+ const p=f.p;p.pe=p.pe||{};const diff=[["vhs","VHS"],["vlas","VLAS"]].filter(([k])=>x[k]!=null&&p.pe[k]!=null&&String(p.pe[k])!==""&&String(p.pe[k])!==String(x[k]));
+ if(diff.length&&!confirm(`${p.name||"환축"}에 이미 ${diff.map(([k,l])=>`${l} ${p.pe[k]}`).join(", ")} 이(가) 있어요.\n새 값으로 바꿀까요?`))return;
+ if(x.vhs!=null)p.pe.vhs=String(x.vhs);if(x.vlas!=null)p.pe.vlas=String(x.vlas);save(f.r);
+ toast(`✅ ${p.name||"#"+x.no} 에 ${[x.vhs!=null?"VHS "+x.vhs:"",x.vlas!=null?"VLAS "+x.vlas:""].filter(Boolean).join(" · ")} 넣었어요`);await vinMark(id,"done");try{softRender()}catch(e){}}
+function vinOn(){vinChip();const m=document.getElementById("vinM");if(m&&m.classList.contains("open"))vinDraw();
+ const L=vinList(),top=L.length?L[0][1].t||0:0;if(Q.vinT===undefined){Q.vinT=top;return}if(top>Q.vinT&&Date.now()-top<120000){Q.vinT=top;const x=L[0][1],f=vinPt(x.no);toast(`📏 새 측정값 · ${f?f.p.name||"":"#"+x.no} ${x.vhs!=null?"VHS "+x.vhs:""} ${x.vlas!=null?"VLAS "+x.vlas:""}`);try{if(qSndPlay("ord"))qBeep("res")}catch(e){}}else if(top>Q.vinT)Q.vinT=top}
 function sbSW(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().catch(()=>null):Promise.resolve(null)}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",ev=>{const d=ev.data;if(d&&d.t==="sbAck"&&d.tag&&String(d.tag).startsWith("sb")){const id=String(d.tag).slice(2);delete Q.notes[id];lisAck(id)}});
 function sbNote(id,title,body){if(!(innerWidth>=761&&window.Notification&&Notification.permission==="granted"))return;if(Q.notes[id])return;Q.notes[id]=true;
@@ -4305,6 +4326,7 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const v=k=>ST[k]&&ST[k].got?ST[k].v||{}:null,o=(src,keep)=>{const d={};Object.entries(src||{}).forEach(([k,x])=>{if(!keep(k,x))d[k]=null});return d};
  const tr=v("trash");if(tr)del("trash",o(tr,(k,x)=>x&&(x.t||0)>now-7*864e5));
  const li=v("lis");if(li){if(li.acks)del("lis/acks",o(li.acks,k=>+k>now-864e5));if(li.un)del("lis/un",o(li.un,(k,x)=>x&&(x.t||0)>now-864e5))}
+ const vn=v("vin");if(vn)del("vin",o(vn,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const ck=v("ckh");if(ck)del("ckh",o(ck,(k,x)=>x&&(x.t||0)>now-430*864e5));
  const rl=v("rcl");if(rl)del("rcl",o(rl,(k,x)=>x&&x.rc&&Date.parse(x.rc)>now-60*864e5));
  const dq=v("disq");if(dq)del("disq",o(dq,(k,x)=>x&&(x.dischargedTs||0)>now-3*864e5));
