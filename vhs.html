@@ -164,9 +164,9 @@ function redraw(){const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.rou
    if(s.k==="t4"){ctx.font="12px sans-serif";ctx.fillText(j===0?"T4":"방향",p[0]*z+8,p[1]*z+4)}})});
  if(quick&&spPath()&&P.path.length){const pa=spPath();ctx.save();ctx.strokeStyle="#f5c542";ctx.setLineDash([5,4]);ctx.lineWidth=1.5;ctx.beginPath();pa.pts.forEach((q,j)=>j?ctx.lineTo(q[0]*z,q[1]*z):ctx.moveTo(q[0]*z,q[1]*z));ctx.stroke();ctx.restore()}
 
- if(quick){overlay();if(AT)ticks()}}
+ overlay();if(quick&&AT)ticks()}
 /* 척추 길: T4 → 방향 점 → (선택) 길 점들을 이은 꺾은선. 눈금·L'S'V' 선이 이 길을 따라가요 */
-function spPath(){const t=P.t4;if(t.length<2)return null;const rest=[t[1],...P.path].sort((u,v)=>dist(u,t[0])-dist(v,t[0])),pts=[t[0]];rest.forEach(q=>{if(dist(q,pts[pts.length-1])>0.5)pts.push(q)});if(pts.length<2)return null;const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));return{pts,L,tot:L[L.length-1]}}
+function spPath(){if(!quick){/* 정밀 방식: 찍은 척추 경계 점들을 이은 선이 길 */const sp=P.spine.filter((q,i,a)=>!i||dist(q,a[i-1])>0.5);if(sp.length<2)return null;const L=[0];for(let i=1;i<sp.length;i++)L.push(L[i-1]+dist(sp[i-1],sp[i]));return{pts:sp,L,tot:L[L.length-1]}}const t=P.t4;if(t.length<2)return null;const rest=[t[1],...P.path].sort((u,v)=>dist(u,t[0])-dist(v,t[0])),pts=[t[0]];rest.forEach(q=>{if(dist(q,pts[pts.length-1])>0.5)pts.push(q)});if(pts.length<2)return null;const L=[0];for(let i=1;i<pts.length;i++)L.push(L[i-1]+dist(pts[i-1],pts[i]));return{pts,L,tot:L[L.length-1]}}
 function atP(pa,sv){let i=0;while(i<pa.pts.length-2&&sv>pa.L[i+1])i++;const a=pa.pts[i],b=pa.pts[i+1],l=pa.L[i+1]-pa.L[i],t=(sv-pa.L[i])/l,d=[(b[0]-a[0])/l,(b[1]-a[1])/l];return{p:[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t],d,q:[-d[1],d[0]]}}
 function overlay(){const pa=spPath();if(!pa)return;
  function seg(len,col,lab,off){ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.setLineDash([]);ctx.beginPath();for(let sv=0;sv<=len+0.01;sv+=Math.max(3,len/80)){const e=atP(pa,Math.min(sv,len));const x=(e.p[0]+e.q[0]*off)*z,y=(e.p[1]+e.q[1]*off)*z;sv===0?ctx.moveTo(x,y):ctx.lineTo(x,y)}const e1=atP(pa,len);ctx.lineTo((e1.p[0]+e1.q[0]*off)*z,(e1.p[1]+e1.q[1]*off)*z);ctx.stroke();
