@@ -36,6 +36,23 @@ button:disabled{opacity:.45;cursor:default}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 label.sl{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--sub)}
 label.sl input{flex:1;padding:0}
+/* ── 사용하기 편한 배치(폰·S펜·PC) ── */
+#bar{position:sticky;top:0;z-index:6;background:var(--bg);padding:6px 0 4px;margin:-2px 0 4px}
+#bar .top{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:5px}
+#steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+#steps .step{flex:none;display:block}
+#steps .step button{flex:none;padding:6px 11px;border-radius:999px;font-size:13.5px;white-space:nowrap;text-align:center}
+#steps .step button.on{outline:2px solid var(--brand);outline-offset:1px}
+#msg{background:var(--brand2);border-radius:10px;padding:6px 10px;font-size:13px;line-height:1.35;color:var(--ink);margin:0 0 6px!important;height:3.9em;overflow:auto}/* 높이 고정: 단계가 바뀌어도 사진이 흔들리지 않게 */
+#tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+details.more{margin:6px 0}details.more summary{cursor:pointer;color:var(--sub);font-size:13px}
+details.more .row{margin-top:6px}
+#fbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.12)}
+#fbar .v{font-size:12px;color:var(--sub);line-height:1.1;text-align:center}#fbar .v b{display:block;font-size:22px;color:var(--ink)}
+#fbar button{flex:1;max-width:260px}
+body{padding-bottom:78px}
+@media(max-width:900px){h1 .hint{display:none}h1{font-size:15px;margin:0 0 4px}.wrap{padding:6px}.card{padding:8px;border-radius:10px}#stage{height:calc(100dvh - 215px);min-height:300px}}
+@media(pointer:coarse){#bScreen,#bSnap,.kbd,#bFile+.hint{display:none}button,select,input{min-height:40px}}
 </style>
 </head>
 <body>
@@ -44,36 +61,33 @@ label.sl input{flex:1;padding:0}
 <div class="grid">
  <div>
   <div class="card">
-   <div class="row">
-    <button id="bScreen" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 가져오기</button>
-    <button id="bSnap" disabled>📸 지금 화면 찍기</button>
-    <button id="bFile">📂 파일 열기</button>
-    <input id="file" type="file" accept="image/*" hidden>
-    <span class="hint">또는 영상을 복사해서 이 화면에 <b>Ctrl+V</b> · 끌어다 놓기</span>
+   <div id="bar">
+    <div class="top">
+     <button id="bFile">📂 사진</button><input id="file" type="file" accept="image/*" hidden>
+     <button id="bScreen" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 가져오기</button>
+     <button id="bSnap" disabled>📸 지금 화면 찍기</button>
+     <button id="bUndo">↩ 되돌리기</button><button id="bClear" title="점 모두 지우기">🗑</button>
+     <button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
+     <span style="flex:1"></span>
+     <button id="bModeQ" class="on">빠른</button><button id="bModeP">정밀</button>
+    </div>
+    <div id="steps"></div>
    </div>
-   <div class="row">
-    <button id="bCrop">✂ 자르기 영역 다시 정하기</button>
-    <button id="bUndo">↩ 마지막 점 지우기</button>
-    <button id="bClear">🗑 점 모두 지우기</button>
-    <button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
-    <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
-    <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label>
-   </div>
+   <div class="hint" id="modeHint" style="display:none"></div>
+   <div class="hint" id="msg" style="margin-top:0">영상을 가져오세요.</div>
    <div id="stage"><canvas id="cv"></canvas><canvas id="lp" width="150" height="150" style="position:fixed;display:none;z-index:50;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
-   <div class="hint" id="msg" style="margin-top:6px">영상을 가져오세요.</div>
-   <div class="hint">단축키: 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기</div>
+   <details class="more"><summary>더 보기 (자르기 · 밝기 · 대비 · 단축키)</summary>
+    <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button>
+     <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
+     <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label></div>
+    <div class="hint kbd">단축키: 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기 · Backspace 지우기</div>
+    <div class="hint">점은 끌어서 고칠 수 있어요(마우스 우클릭은 지우기). 두 손가락: 벌리면 확대, 같이 움직이면 이동.</div>
+   </details>
   </div>
  </div>
  <div>
   <div class="card">
-   <h2>① 점 찍기 순서</h2>
-   <div class="row"><button id="bModeQ" class="on">빠른 방식</button><button id="bModeP">정밀 방식</button></div>
-   <div class="hint" id="modeHint"></div>
-   <div id="steps"></div>
-   <div class="hint" style="margin-top:6px">점은 끌어서 고칠 수 있고, 점을 우클릭하면 지워져요. 단축키: Backspace 지우기 · Enter 다음 단계</div>
-  </div>
-  <div class="card">
-   <h2>② 결과</h2>
+   <h2>결과</h2>
    <div class="row"><label for="no" style="font-size:13px">환축번호</label><input id="no" inputmode="numeric" placeholder="예: 1207" style="width:110px"><span class="hint" id="noHint">넣으면 케어 노트 📏 대기함으로 보내요</span></div>
    <div class="hint" id="prev"></div>
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
@@ -84,7 +98,7 @@ label.sl input{flex:1;padding:0}
    <div class="warn" id="wn"></div>
   </div>
   <div class="card">
-   <h2>③ 확정</h2>
+   <h2>확정</h2>
    <button class="pri" id="bOk" style="width:100%" disabled>✅ 확정 (값 복사 + 학습 자료 저장)</button>
    <div class="row" style="margin-top:6px"><button id="bDir">📁 저장 폴더 고르기</button><span class="hint" id="dirName">폴더 없음 → 파일로 내려받아요</span></div>
    <div class="hint" id="cnt"></div>
@@ -93,6 +107,7 @@ label.sl input{flex:1;padding:0}
  </div>
 </div>
 </div>
+<div id="fbar"><div class="v">VHS<b id="fV">-</b></div><div class="v">VLAS<b id="fL">-</b></div><button class="pri" id="fOk" disabled>✅ 확정</button></div>
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -199,9 +214,9 @@ function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textCont
  $("oV").textContent=r.vhs==null?"-":r.vhs.toFixed(1);$("oL").textContent=r.vlas==null?"-":r.vlas.toFixed(1);
  const vs=r.vhs==null?"":(sp==="cat"?(r.vhs>8.5?"기준 7.5~8.5보다 큼":r.vhs<7.5?"기준보다 작음":"정상 범위"):(r.vhs>10.5?"기준 8.5~10.5보다 큼":r.vhs<8.5?"기준보다 작음":"정상 범위"));
  $("oVs").textContent=vs;$("oLs").textContent=r.vlas==null?"":(r.vlas>=2.3?"기준 2.3 이상":"기준 2.3 미만");
- $("wn").textContent=r.w.join(" ");$("bOk").disabled=!(r.vhs!=null||r.vlas!=null);
+ $("wn").textContent=r.w.join(" ");$("bOk").disabled=!(r.vhs!=null||r.vlas!=null);$("fV").textContent=$("oV").textContent;$("fL").textContent=$("oL").textContent;$("fOk").disabled=$("bOk").disabled;
  $("steps").innerHTML="";STEPS.forEach((s,i)=>{const d=document.createElement("div");d.className="step";const n=P[s.k].length,ok=n>=s.min;
-  const b=document.createElement("button");b.className=i===cur&&mode==="measure"?"on":"";b.innerHTML='<span class="dot" style="background:'+s.c+'"></span>'+(ok?"✓ ":"")+s.t+" · "+n+"/"+(s.max===2?2:s.max);
+  const b=document.createElement("button");b.className=i===cur&&mode==="measure"?"on":"";b.title=s.t;b.innerHTML='<span class="dot" style="background:'+s.c+'"></span>'+(ok&&n>0?"✓ ":"")+({t4:"T4",long:"장축",short:"단축",vlas:"VLAS",path:"길 점",seed:"경계",spine:"척추 경계"}[s.k]||s.t)+" "+n+"/"+s.max;
   b.onclick=()=>{cur=i;msg(s.h);redraw();ui()};d.appendChild(b);$("steps").appendChild(d)});
  const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건";if(typeof sen==="function")sen()}
 /* 마우스·터치 */
@@ -229,7 +244,7 @@ cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.
  else drag=null});
 cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure"||lastPT!=="mouse")return;/* 손가락·펜을 오래 눌러도 점이 지워지지 않게: 마우스 우클릭만 */const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
 function undo(){const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
-$("bUndo").onclick=undo;$("bClear").onclick=()=>{P=newP();cur=0;AT=BD=null;redraw();ui()};
+$("fOk").onclick=()=>$("bOk").click();$("bUndo").onclick=undo;$("bClear").onclick=()=>{P=newP();cur=0;AT=BD=null;redraw();ui()};
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="z"){e.preventDefault();undo();return}
  if(/^[1-6]$/.test(e.key)&&!e.ctrlKey&&mode==="measure"){cur=+e.key-1;msg(STEPS[cur].h);redraw();ui();return}
