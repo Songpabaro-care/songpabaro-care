@@ -38,7 +38,7 @@ PGS=[];QS=[]
 INIT="""(()=>{const L=window.__ES=[];
  class FES{constructor(u){this.url=u;this.readyState=0;this.L={};L.push(this);setTimeout(async()=>{const d=await window.__esInit(u);this.readyState=1;if(this.onopen)this.onopen();this._f('put',{path:'/',data:d})},50)}
   addEventListener(t,f){(this.L[t]=this.L[t]||[]).push(f)}_f(t,d){(this.L[t]||[]).forEach(f=>f({data:JSON.stringify(d)}))}close(){this.readyState=2;const i=L.indexOf(this);if(i>=0)L.splice(i,1)}}
- window.EventSource=FES;window.__esPush=(t,d)=>{L.forEach(e=>{if(e.readyState===1)e._f(t,d)})}})()"""
+ window.EventSource=FES;window.__esPush=(t,d)=>{if(window.__dead)return;L.forEach(e=>{if(e.readyState===1)e._f(t,d)})}})()"""
 def push(typ,path,data):
     # 실제 Firebase처럼: 바뀐 부분만, 모든 기기(쓴 기기 포함)에, 기기마다 순서대로·조금씩 늦게
     if not path.startswith(ROOM): return
@@ -50,8 +50,10 @@ async def pump(pg,q):
         await asyncio.sleep(random.uniform(0.03,0.4))
         try: await pg.evaluate("([t,d])=>window.__esPush(t,d)",[typ,d])
         except Exception: pass
-async def handle(route):
+OFF=set()
+async def handle(route,who=0):
     r=route.request;u=r.url
+    if who in OFF and r.method!='GET' and 'firebasedatabase' in u: return await route.abort()
     if 'accounts:signUp' in u: return await route.fulfill(json={"localId":"UIDtest99ZZ","idToken":"T","refreshToken":"R","expiresIn":"3600"})
     if 'securetoken' in u: return await route.fulfill(json={"user_id":"UIDtest99ZZ","id_token":"T","refresh_token":"R","expires_in":"3600"})
     m=re.match(r'https://[^/]+firebasedatabase\.app(/.*?)\.json',u)
@@ -87,7 +89,7 @@ async def main():
         for i in range(2):
             ctx=await b.new_context();await ctx.add_init_script(INIT);await ctx.expose_binding('__esInit',esinit)
             pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
-            await pg.route(re.compile(r'^https://'),handle)
+            await pg.route(re.compile(r'^https://'),(lambda w:(lambda rt:handle(rt,w)))(i))
             q=asyncio.Queue();QS.append(q);asyncio.ensure_future(pump(pg,q))
             await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2500);PGS.append(pg)
         A,B=PGS
@@ -142,6 +144,31 @@ async def main():
         await B.evaluate("()=>{tkOpen('h1');S.tkTab='plan';tkRender()}");await A.evaluate(add,'산책 처치');await A.wait_for_timeout(3000)
         txt=await B.evaluate("()=>document.querySelector('#tk').innerText")
         chk('6 B 처치 창이 열린 채로 A 추가 → B 창에 보임','산책 처치' in txt)
+
+        # 7) 쉬었다 켠 기기: 연결이 죽어 있어 다른 기기의 완료를 못 받았어도, 화면을 다시 켜면 곧바로 최신으로
+        await A.evaluate("()=>{window.__dead=true}")
+        await B.evaluate(add,'쉼 처치');await B.wait_for_timeout(2500)
+        await B.evaluate(done,'쉼 처치');await B.wait_for_timeout(2500)
+        stale=await A.evaluate(view)
+        chk('7 (준비) 죽은 연결의 A는 아직 모름',not any(x['n']=='쉼 처치' and x['h']==1 for x in stale))
+        await A.evaluate("()=>{RVMIN=300;window.__dead=false;Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+        await A.wait_for_timeout(600)
+        await A.evaluate("()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+        await A.wait_for_timeout(3500)
+        va=await A.evaluate(view)
+        chk('7 화면을 다시 켜면 A에 B의 완료가 보임',any(x['n']=='쉼 처치' and x['h']==1 for x in va))
+        # 8) 전송이 실패한 채 앱을 닫았다 다시 열어도 처치 완료가 사라지지 않음
+        OFF.add(1)
+        await B.evaluate(add,'끊김 처치');await B.wait_for_timeout(1500)
+        await B.evaluate(done,'끊김 처치');await B.wait_for_timeout(2500)
+        chk('8 (준비) 서버에는 아직 없음',not any(x['name']=='끊김 처치' for x in tasks()))
+        await B.reload(wait_until='domcontentloaded')
+        OFF.discard(1)
+        await B.wait_for_timeout(9000)
+        sv=[x for x in tasks() if x['name']=='끊김 처치']
+        chk('8 다시 연 뒤 서버에 처치와 완료 기록이 올라감',bool(sv) and len(sv[0].get('h') or [])==1)
+        vb=await B.evaluate(view)
+        chk('8 B 화면에도 완료로 보임',any(x['n']=='끊김 처치' and x['h']==1 for x in vb))
         print('ETag' if ETAG else 'noETag','bad',len(bad))
         print('errors',errs)
         await b.close()

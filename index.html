@@ -1876,7 +1876,8 @@ async function loadDis(){}
 function startPoll(){}
 const qSmall=()=>innerWidth<761;
 /* 폰: 화면을 꺼도 3분은 연결 유지 → 금방 다시 켜면 전체를 다시 받지 않음 */let RSH=null;
-document.addEventListener("visibilitychange",()=>{if(document.hidden){stopAll();clearTimeout(RSH);if(qSmall())RSH=setTimeout(()=>{if(document.hidden)rsClose()},600000)}else{clearTimeout(RSH);if(OKD){rsOpen();load(S.room)}}});
+let RVMIN=15000,RVH=0;/* 15초 넘게 쉬었다 켜면 연결이 죽어 있을 수 있어 새로 맺어요(예전엔 최대 2분 옛 화면) */
+document.addEventListener("visibilitychange",()=>{if(document.hidden){RVH=Date.now();try{if(DIRTY.size)retryAll()}catch(e){}stopAll();clearTimeout(RSH);if(qSmall())RSH=setTimeout(()=>{if(document.hidden)rsClose()},600000)}else{clearTimeout(RSH);if(OKD){if(RVH&&Date.now()-RVH>RVMIN&&RS){try{RS.close()}catch(e){}RS=null}rsOpen();load(S.room);try{retryAll()}catch(e){}}}});
 
 async function put(key,o){
  QT[key]=Date.now()+60000;
@@ -1903,6 +1904,11 @@ const getL=n=>n==="dis"?S.dis:(S.p[n]||[]),setL=(n,a)=>{if(n==="dis")S.dis=a;els
 const CK=n=>"cc:"+S.code+":"+n;
 function cacheSave(n,list){try{localStorage.setItem(CK(n),JSON.stringify({t:Date.now(),d:(list||[]).map(x=>{if(!x||!x.owner)return x;const y={...x};delete y.owner;return y})}))}catch(e){}}
 function cacheLoad(n){try{const x=JSON.parse(localStorage.getItem(CK(n))||"null");return x&&Array.isArray(x.d)?x:null}catch(e){return null}}
+/* 아직 서버에 못 올린 내 변경(바뀐 카드만)을 이 기기에 남겨 둬요: 전송이 실패한 채 앱이 닫혀도, 다시 열면 서버 최신본에 합쳐 다시 보내요 */
+const PNK=n=>"pend:"+S.code+":"+n,PENDX={};
+function pendUpd(n){try{const cur=getL(n),old=SO[n]||{},items={},base={},ids=new Set();cur.forEach(p=>{ids.add(p.id);const b=old[p.id];if(!b||sj(p)!==sj(b)){items[p.id]=p;if(b)base[p.id]=b}});const del=Object.keys(old).filter(id=>!ids.has(id));
+ if(!Object.keys(items).length&&!del.length){localStorage.removeItem(PNK(n));return}localStorage.setItem(PNK(n),JSON.stringify({t:Date.now(),items,base,del}))}catch(e){}}
+function pendLoad(n){try{const x=JSON.parse(localStorage.getItem(PNK(n))||"null");return x&&x.items&&typeof x.items==="object"&&x.base&&typeof x.base==="object"?x:null}catch(e){return null}}
 const hm=t=>new Date(t).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit"});
 function useCache(names){let any=false;S.live=S.live||{};S.cached=S.cached||{};
  names.forEach(n=>{const st=ST[PK[n]];if(S.live[n]||(st&&st.got))return;const c=cacheLoad(n);if(!c)return;S.cached[n]=true;S.cachedAt=c.t;setL(n,c.d.map(x=>{const y=clone(x);if(n==="checkup"||n==="care")roMig(y);return y}));SO[n]={};any=true});
@@ -1913,6 +1919,7 @@ function ingest(n,v,enrich){
  const ent=!v?[]:Array.isArray(v)?v.map((x,k)=>[String(k),x]):Object.entries(v),sk=SK[n]={};
  const incoming=[],iseen=new Map(),ghost=[];ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;if((n==="checkup"||n==="care")&&!x.name&&!x.chartNo){ghost.push(x.id||k);return}const i=clone(enrich?{...x,category:cat(x)}:x);if(n==="checkup"||n==="care")roMig(i);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
  const loc=new Map((fc?[]:getL(n)).map(p=>[p.id,p])),old=SO[n]||{},pd=PD[n]||(PD[n]=new Set()),out=[],seen=new Set();
+ const pnd=PENDX[n]?null:(PENDX[n]=1,pendLoad(n));if(pnd){Object.entries(pnd.items).forEach(([id,l])=>{loc.set(id,l);if(pnd.base[id])old[id]=pnd.base[id]});(pnd.del||[]).forEach(id=>pd.add(id))}
  incoming.forEach(i=>{seen.add(i.id);if(pd.has(i.id))return;
   const l=loc.get(i.id),b=old[i.id];
   if(l&&b&&sj(l)!==sj(b)){const m=clone(i),d={};dfs(l,b,"",d);
@@ -1926,13 +1933,14 @@ function ingest(n,v,enrich){
  pd.forEach(id=>{if(!seen.has(id))pd.delete(id)});
  /* 지운 카드에 다른 기기가 늦게 고친 내용이 붙어 생긴 '이름 없는 조각'은 서버에서도 정리 */
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
- const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
+ const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(pnd){setTimeout(()=>{sync(n);toast("⏳ 전에 못 보낸 변경을 다시 보내요")},600)}if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
 var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
 const save=r=>{try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(roMig)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(keyFix)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peStamp)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(p=>{if(p&&p.pe&&p.peSig)peSnap(p)})}catch(e){}if(r==="checkup")try{(S.p.checkup||[]).forEach(autoA)}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
 const saveDis=()=>sync("dis");
 /* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
 const noOwner=a=>(a||[]).forEach(p=>{if(p&&"owner" in p)delete p.owner});
 function sync(n){noOwner(getL(n));if(S.cached&&S.cached[n]){toast("오프라인(보기 전용)이라 저장되지 않았어요");return Promise.resolve()}
+ pendUpd(n);
  const g=GONE[n],o=SO[n]||{};if(g&&g.size)getL(n).forEach(p=>{if(!o[p.id])g.delete(p.id)});return WQ[n]=(WQ[n]||Promise.resolve()).then(()=>syncNow(n),()=>syncNow(n))}
 /* 같은 환축에 두 기기가 동시에 기록해도 사라지지 않게: 기록(logs)은 서버 최신본에 내 변경만 합쳐서 조건부로 저장 */
 const lgK=l=>l&&l.id?String(l.id):JSON.stringify(l),lgT=l=>{const m=/^l(\d+)/.exec(l&&l.id||"");return m?+m[1]:0};
@@ -2010,6 +2018,7 @@ async function syncNow(n){
   if(!x.ok)throw new Error("HTTP "+x.status)}}
   if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true}}));
  QT[key]=Date.now()+1200;if(LGCH)softRender();
+ if(!fail)pendUpd(n);
  if(fail){DIRTY.add(n);badge(false);clearTimeout(RETRY);RETRY=setTimeout(retryAll,6000)}else{DIRTY.delete(n);if(!DIRTY.size)badge(true)}}
 const retryAll=()=>{[...DIRTY].forEach(sync)};
 window.addEventListener("online",retryAll);
