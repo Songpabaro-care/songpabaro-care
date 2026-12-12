@@ -83,7 +83,7 @@ def tasks():
 async def main():
     now=0
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"초코","room":"1","chartNo":"1","species":"dog","category":"입원","tasks":[]}}}}})
+      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"초코","room":"1","chartNo":"1","species":"dog","category":"입원","tasks":[]},"h2":{"id":"h2","name":"쿠키","room":"2","chartNo":"2","species":"dog","category":"입원"}}}}})
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[];bad=[]
         for i in range(2):
@@ -183,6 +183,13 @@ async def main():
         print('  9 완료 기록: B',cb,'A',ca,'서버',n9)
         chk('9 일찍 4개 완료: B·A·서버 완료 기록이 모두 4건',cb['e']==4 and ca['e']==4 and n9==4)
         chk('9 완료한 처치의 다음 시각이 A에서도 한참 뒤로 바뀜',ca['due'])
+        # 10) 쿠키 상황: 처치·기록 키가 아예 없던 환축에 처치표를 처음 만들면(처치 4개+기록 1줄을 한 번에 저장) 다른 기기에도 보임
+        mk="""()=>{const p=S.p.care.find(x=>x.id==='h2');p.tasks=[];['수액 확인','메트로니다졸','바이탈 HR','배변'].forEach((n,i)=>p.tasks.push({id:'k'+i,name:n,every:4,due:Date.now()+3600000}));p.logs=p.logs||[];p.logs.unshift({id:'k-l',d:todayStr(),time:'20:00',text:'처치표 만듦'});save('care');render()}"""
+        await A.evaluate(mk);await A.wait_for_timeout(6000)
+        c10="()=>{const p=S.p.care.find(x=>x.id==='h2');return {t:(p.tasks||[]).filter(Boolean).length,l:(p.logs||[]).length}}"
+        ra,rb=await A.evaluate(c10),await B.evaluate(c10);Ls=get(ROOM+'/care_patients/h2/tasks') or []
+        print('  10 처치 수: A',ra,'B',rb,'서버',len([x for x in (Ls if isinstance(Ls,list) else Ls.values()) if x]))
+        chk('10 처치표 처음 만들기: B에도 처치 4개',rb['t']==4 and ra['t']==4)
         print('ETag' if ETAG else 'noETag','bad',len(bad))
         print('errors',errs)
         await b.close()
