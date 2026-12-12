@@ -84,6 +84,7 @@ body{padding-bottom:78px}
     <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button>
      <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
      <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label></div>
+    <div class="row"><button id="bWhoDel">측정자 목록에서 빼기</button></div>
     <div class="row"><label><input type="checkbox" id="cThin"> 선·점 얇게</label><label><input type="checkbox" id="cSnap" checked> 짧은 축을 긴 축에 수직으로 맞추기</label></div>
     <div class="hint kbd">단축키: H 누르는 동안 선 숨김 · F 눈금 고치기 켜기/끄기 · 1~6 단계 · 방향키 점 미세 이동(Shift=5칸) · Ctrl+Z 되돌리기 · Enter 다음 단계 · L 돋보기 켜기/끄기 · Backspace 지우기</div>
     <div class="hint">점은 끌어서 고칠 수 있어요(마우스 우클릭은 지우기). 두 손가락: 벌리면 확대, 같이 움직이면 이동.</div>
@@ -95,6 +96,7 @@ body{padding-bottom:78px}
    <h2>결과</h2>
    <div class="row"><label for="no" style="font-size:13px">환축번호</label><input id="no" inputmode="numeric" placeholder="예: 1207" style="width:110px"><span class="hint" id="noHint">넣으면 케어 노트 📏 대기함으로 보내요</span></div>
    <div class="hint" id="prev"></div>
+   <div class="row"><select id="who" title="측정한 수의사 (병원 전체 목록)"></select></div>
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
    <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
    <div class="row" id="cond"><select id="cIn" title="흡기 정도"><option value="">흡기 모름</option><option value="ok">흡기 충분</option><option value="low">흡기 부족</option></select><label><input type="checkbox" id="cRot"> 몸 틀어짐</label><label><input type="checkbox" id="cUn"> 심장 경계 불명확</label></div>
@@ -107,7 +109,7 @@ body{padding-bottom:78px}
    <h2>확정</h2>
    <button class="pri" id="bOk" style="width:100%" disabled>✅ 확정 (값 복사 + 학습 자료 저장)</button>
    <div class="row" style="margin-top:6px"><button id="bDir">📁 저장 폴더 고르기</button><span class="hint" id="dirName">폴더 없음 → 파일로 내려받아요</span></div>
-   <div class="hint" id="cnt"></div>
+   <div class="hint" id="cnt"></div><div class="hint" id="srv"></div>
    <div class="hint" style="margin-top:6px">저장되는 것: 자른 영상 + 점 좌표 + 결과 값. 환자 이름·번호는 저장하지 않아요.</div>
   </div>
  </div>
@@ -361,6 +363,35 @@ async function vinSend(r){const no=($("no").value||"").replace(/\D/g,"").replace
   try{localStorage.setItem("sbauth",JSON.stringify({...a,uid:tj.user_id,rt:tj.refresh_token}))}catch(e){}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),body={t:{".sv":"timestamp"},no,src:"측정 창"};if(r.vhs!=null)body.vhs=r.vhs;if(r.vlas!=null)body.vlas=r.vlas;
   const w=await fetch(DBH+"/rooms/"+encodeURIComponent(code)+"/vin/"+id+".json?auth="+encodeURIComponent(tj.id_token),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!w.ok)throw 0;return"케어 노트 📏 대기함으로 보냄"}catch(e){return"케어 노트로 보내지 못함 (인터넷·승인 확인)"}}
+/* ===== 측정자 목록(병원 전체 공유: rooms/방/vhsvets) + 서버 PC로 학습 자료 보내기(labx/방/vhsu → 서버 PC vhs 폴더) ===== */
+async function fbTok(){let a=null,code=null;try{a=JSON.parse(localStorage.getItem("sbauth")||"null");code=localStorage.getItem("roomCode")}catch(e){}
+ if(!a||!a.rt||!code)return null;
+ try{const tr=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)});const tj=await tr.json();if(!tr.ok)throw 0;return{tok:tj.id_token,code}}catch(e){return null}}
+let VETS=[];try{VETS=JSON.parse(localStorage.getItem("sb_vhs_vets")||"[]")}catch(e){}
+const vetClean=n=>String(n||"").replace(/[\u0000-\u001f<>"',\\]/g,"").trim().slice(0,12);
+function whoUi(){const sel=$("who"),cur=localStorage.getItem("sb_vhs_who")||"";sel.innerHTML="";const add=(v,t)=>{const o=document.createElement("option");o.value=v;o.textContent=t;sel.appendChild(o)};add("","측정자 선택");VETS.forEach(n=>add(n,n));add("__add","＋ 측정자 추가");sel.value=VETS.indexOf(cur)>=0?cur:""}
+const whoNow=()=>{const v=$("who").value;return v&&v!=="__add"?v:null};
+async function vetsPush(){try{localStorage.setItem("sb_vhs_vets",JSON.stringify(VETS))}catch(e){}const T=await fbTok();if(!T)return false;try{const r=await fetch(DBH+"/rooms/"+encodeURIComponent(T.code)+"/vhsvets.json?auth="+encodeURIComponent(T.tok),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(VETS)});return r.ok}catch(e){return false}}
+async function vetsPull(){const T=await fbTok();if(!T)return;try{const r=await fetch(DBH+"/rooms/"+encodeURIComponent(T.code)+"/vhsvets.json?auth="+encodeURIComponent(T.tok));if(!r.ok)return;const j=await r.json();
+ if(j&&typeof j==="object"){const L=[...new Set((Array.isArray(j)?j:Object.values(j)).map(vetClean).filter(Boolean))].slice(0,30);if(L.length){VETS=L;try{localStorage.setItem("sb_vhs_vets",JSON.stringify(VETS))}catch(e){}whoUi()}}
+ else if(VETS.length)vetsPush()}catch(e){}}
+$("who").onchange=async()=>{const v=$("who").value;if(v==="__add"){const n=vetClean(prompt("측정자 이름(또는 이니셜)을 적어 주세요"));if(n){if(VETS.indexOf(n)<0)VETS.push(n);try{localStorage.setItem("sb_vhs_who",n)}catch(e){}whoUi();const ok=await vetsPush();msg(ok?"측정자 '"+n+"'를 병원 전체 목록에 넣었어요":"측정자 '"+n+"'를 이 PC에만 넣었어요 (케어 노트 승인이 없어 공유는 못 해요)")}else whoUi();return}try{localStorage.setItem("sb_vhs_who",v)}catch(e){}};
+$("bWhoDel").onclick=async()=>{const v=whoNow();if(!v){msg("빼려는 측정자를 먼저 고르세요");return}if(!confirm("'"+v+"'를 측정자 목록에서 뺄까요? (이미 저장된 자료는 그대로예요)"))return;VETS=VETS.filter(x=>x!==v);try{localStorage.removeItem("sb_vhs_who")}catch(e){}whoUi();await vetsPush()};
+const b64=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(b)});
+function idbPut(k,v){return idb().then(d=>new Promise(r=>{const t=d.transaction("k","readwrite");t.objectStore("k").put(v,k);t.oncomplete=()=>r(true);t.onerror=()=>r(false);t.onabort=()=>r(false)})).catch(()=>false)}
+/* 한 건 보내기 → "ok" · login(승인 없음) · rule(규칙이 막음) · http · net · pc(서버 PC가 안 가져감) */
+async function vqSend(it){const T=await fbTok();if(!T)return"login";
+ const U=DBH+"/labx/"+encodeURIComponent(T.code)+"/vhsu/"+it.id+".json?auth="+encodeURIComponent(T.tok);let j;try{j=await b64(it.jpg)}catch(e){return"read"}
+ try{const r=await fetch(U,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:Date.now(),id:it.id,j,m:JSON.stringify(it.meta)})});if(!r.ok)return r.status===401||r.status===403?"rule":"http"}catch(e){return"net"}
+ for(let i=0;i<VQT;i++){await new Promise(z=>setTimeout(z,VQT>5?1000:200));try{const g=await fetch(U.replace(".json?auth=",".json?shallow=true&auth="));if(g.ok&&(await g.json())===null)return"ok"}catch(e){}}
+ try{await fetch(U,{method:"DELETE"})}catch(e){}return"pc"}
+const VQWHY={login:"케어 노트 승인이 이 크롬에 없어요",rule:"Firebase 규칙이 막았어요",http:"전송 오류",net:"인터넷이 불안정해요",pc:"서버 PC가 가져가지 않았어요(꺼져 있거나 새 버전 전일 수 있어요)",read:"영상을 읽지 못했어요"};
+let vqBusy=false,VQT=30;
+async function srvUpd(why){const n=((await idbGet("vq"))||[]).length,sv=+localStorage.getItem("sb_vhs_srv")||0;$("srv").textContent="서버 PC로 보낸 자료: 이 PC에서 "+sv+"건"+(n?" · 대기 "+n+"건 (다음에 자동으로 다시 보내요)":"")+(why?" · "+why:"")}
+async function vqRun(){if(vqBusy)return;vqBusy=true;let why="";try{const q=(await idbGet("vq"))||[],done=new Set();
+  for(let i=0;i<q.length;i++){const r=await vqSend(q[i]);if(r==="ok"){done.add(q[i].id);try{localStorage.setItem("sb_vhs_srv",(+localStorage.getItem("sb_vhs_srv")||0)+1)}catch(e){}continue}why=VQWHY[r]||r;if(r!=="pc"&&r!=="http")break}
+  if(done.size){const cur=(await idbGet("vq"))||[];await idbPut("vq",cur.filter(x=>!done.has(x.id)))}}catch(e){why="오류"}finally{vqBusy=false}await srvUpd(why);return why}
+whoUi();vetsPull();setTimeout(()=>{idbGet("vq").then(q=>{if(q&&q.length)vqRun();else srvUpd()})},2500);
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const id=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14)+"_"+Math.random().toString(36).slice(2,6);
  const txt=(r.vhs!=null?"VHS "+r.vhs.toFixed(1):"")+(r.vhs!=null&&r.vlas!=null?" · ":"")+(r.vlas!=null?"VLAS "+r.vlas.toFixed(1):"");
@@ -368,6 +399,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
   points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
+ const by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
    await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
@@ -375,11 +407,12 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  const sent=await vinSend(r);
- msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 다음 영상을 가져오세요."); $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
+ {const qi={id,meta:mS,jpg},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
+ msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 서버 PC로 보내는 중"+(by?"":" · ⚠ 측정자 미지정")+" · 다음 영상을 가져오세요."); $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
  P=newP();cur=0;fixBack=null;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>
