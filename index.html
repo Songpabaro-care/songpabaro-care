@@ -3926,6 +3926,9 @@ function fcArm(){if(FC.armed||!fcWant())return;FC.armed=true;
  const re=ev=>{if(ev.target.closest&&ev.target.closest("#fcPip,#fcBan .x"))return;if(FC.pip||!fcWant()){document.removeEventListener("pointerdown",re,true);FC.armed=false;fcBan();return}if(!OKD)return;document.removeEventListener("pointerdown",re,true);FC.armed=false;fcPipOpen()};
  document.addEventListener("pointerdown",re,true);let tn=0;const tick=()=>{if(FC.pip||!fcWant()){fcBan();return}fcBan();if(++tn<40)setTimeout(tick,1500)};setTimeout(tick,800)}
 setInterval(()=>{try{fcBan();if(!FC.pip&&fcWant())fcArm()}catch(e){}},30000);
+/* 🏥(인투벳으로)와 🏠(케어 노트로)는 한 번에 하나만 보여요: 지금 있는 쪽의 반대쪽 버튼만 · 케어 노트 창이 다시 앞에 오면 🏥로 돌아와요 */
+function fcNav(st){FC.nav=st;const iv=document.getElementById("fcIv"),hm=document.getElementById("fcHome");if(iv)iv.style.display=st==="iv"?"none":"";if(hm)hm.style.display=st==="iv"?"":"none"}
+addEventListener("focus",()=>{try{fcNav("home")}catch(e){}});document.addEventListener("visibilitychange",()=>{try{if(document.hidden&&!FC.pip)fcNav("iv")}catch(e){}});
 function fcInit(){const el=$("#fchat"),h=$("#fcH");
  $("#fcS").onclick=fcSend;$("#fcQB").onclick=e=>{e.stopPropagation();fqToggle("fcQ")};fqBind($("#fcQ"));$("#fcT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();fcSend()}};
  $("#fcT").onfocus=()=>{qls("chatSeen",String(Date.now()));qBadge();fcRender()};
@@ -3939,11 +3942,12 @@ function fcInit(){const el=$("#fchat"),h=$("#fcH");
  $("#fcMin").onclick=fcMinTog;FC.tog=fcMinTog;
  h.addEventListener("click",e=>{if(!FC.pip&&el.classList.contains("min")&&!e.target.closest("button"))fcMinTog(e)});
  h.addEventListener("click",e=>{if(FC.pip&&FC.pmin)fcMinTog(e)});
- $("#fcHome").onclick=e=>{e.stopPropagation();try{window.focus()}catch(x){}if(Q.view&&Q.temp)scrClose();
+ $("#fcHome").onclick=e=>{e.stopPropagation();fcNav("home");try{window.focus()}catch(x){}if(Q.view&&Q.temp)scrClose();
   setTimeout(()=>{if(document.hasFocus()||!FC.pip)return;const d=FC.pip.document,hn=d.createElement("div");hn.className="fhint";hn.textContent="창이 안 올라오면 이 작은 창 맨 위의 '탭으로 돌아가기' 아이콘을 누르거나, 작업표시줄에서 케어 노트를 눌러 주세요";el.appendChild(hn);setTimeout(()=>hn.remove(),5000)},600)};
+ fcNav(FC.nav||"home");
  {const pb=$("#fcPl");if(pb)pb.onclick=e=>{e.stopPropagation();planGo()};const cb=$("#fcCh");if(cb)cb.onclick=e=>{e.stopPropagation();chartGo()};fcPlanBtn()}
  [["#fcCl","clinic"],["#fcWt","wait"]].forEach(([q,k])=>{const b=$(q);if(b)b.onclick=e=>{e.stopPropagation();/* 접힌 채팅창에서 누르면 먼저 펴서 "진료 호출?" 확인이 보이게 */if((FC.pip&&FC.pmin)||(!FC.pip&&el.classList.contains("min")))fcMinTog();callTap(b,k)}});
- $("#fcIv").onclick=e=>{e.stopPropagation();const d=FC.pip?FC.pip.document:document,w=FC.pip||window,fr=d.createElement("iframe");fr.style.display="none";
+ $("#fcIv").onclick=e=>{e.stopPropagation();fcNav("iv");const d=FC.pip?FC.pip.document:document,w=FC.pip||window,fr=d.createElement("iframe");fr.style.display="none";
   let gone=false;const f=()=>{gone=true};w.addEventListener("blur",f,{once:true});fr.src="sbintovet://go";d.body.appendChild(fr);setTimeout(()=>fr.remove(),4000);
   setTimeout(()=>{w.removeEventListener("blur",f);if(gone)return;const m="인투벳이 안 올라오면 이 PC에 '🏥 인투벳 버튼'을 설치해 주세요 (⚙ → 떠 있는 채팅창). 급할 땐 Alt+Tab";if(FC.pip){const hn=d.createElement("div");hn.className="fhint";hn.textContent=m;el.appendChild(hn);setTimeout(()=>hn.remove(),6000)}else toast(m)},2500)};
  $("#fcPip").onclick=async e=>{e.stopPropagation();if(FC.pip){FC.userClose=true;FC.pip.close();return}
