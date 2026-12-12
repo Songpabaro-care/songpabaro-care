@@ -4704,7 +4704,19 @@ function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",
 /* ---- 🧫 요검사기(fluidlab) 결과 보기: datalab 결과지처럼 · 비어 온 칸(채뇨·색·투명도·희석)은 눌러서 고르기 · 차트 복사 ---- */
 const UAO={src:["채뇨",[["cystocentesis","방광천자"],["catheter","카테터"],["free catch","자연배뇨"],["manual expression","압박배뇨"]]],col:["색",[["yellow","노랑"],["pale yellow","연한 노랑"],["dark yellow","진한 노랑"],["amber","호박색"],["brown","갈색"],["red","붉은색"],["colorless","무색"]]],cla:["투명도",[["clear","투명"],["slightly cloudy","약간 탁함"],["cloudy","탁함"]]],dil:["희석",[["none","없음"],["1:2","2배"],["1:4","4배"],["1:10","10배"]]]};
 const UAK={src:"U-채뇨",col:"U-색",cla:"U-투명도",dil:"U-희석"};
-const uaList=p=>{try{const k=ckKey(p);return k?labHist(k).filter(x=>x.uk==="URINE"):[]}catch(e){return []}};
+S.uaOld=S.uaOld||{};
+const uaList=p=>{try{const k=ckKey(p);if(!k)return [];const L=labHist(k).filter(x=>x.uk==="URINE"),have=new Set(L.map(x=>x.t));(S.uaOld[k]||[]).forEach(x=>{if(!have.has(x.t)){have.add(x.t);L.push(x)}});return L.sort((a,b)=>b.t-a.t)}catch(e){return []}};
+/* 🗄 지난 요검사 불러오기: 서버 PC 보관소(검사 기록)에 있는 이 환축의 옛 요검사 결과를 요청해서 목록에 합쳐요 (누를 때만 · 이 화면 동안만 기억 · 방에 쓰지 않음) */
+async function uaOldLoad(id){const p=find("checkup",id)||find("care",id);if(!p)return;const no=ckKey(p);if(!no){toast("환축번호가 없어요");return}if(isEdu()){toast("교육용 방에서는 쓰지 않아요");return}
+ toast("🗄 서버 PC 보관소에서 지난 요검사를 찾는 중…");
+ const R=`${base()}/rooms/${encodeURIComponent(S.code)}/labreq/${encodeURIComponent(no)}.json`,X=`${base()}/labx/${encodeURIComponent(S.code)}/${encodeURIComponent(no)}.json`;
+ try{try{await fetch(X,{method:"DELETE"})}catch(e){}const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"지난 요검사"})});if(!r.ok){toast("요청하지 못했어요");return}
+  let got=null;for(let i=0;i<10&&!got;i++){await new Promise(z=>setTimeout(z,2000));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
+  if(!got){try{await fetch(R,{method:"DELETE"})}catch(e){}toast("서버 PC 보관소가 응답하지 않아요 · 서버 PC 프로그램이 켜져 있는지 확인해 주세요");return}
+  try{await fetch(X,{method:"DELETE"})}catch(e){}
+  const L=[];Object.entries(got.h||{}).forEach(([k,x])=>{if(String(k).split("@")[0]!=="URINE"||!x||!x.items||typeof x.t!=="number")return;L.push({uk:"URINE",t:x.t,u:x.u||"",items:x.items,dil:x.dil||null,rg:x.rg||null})});
+  S.uaOld[no]=L.sort((a,b)=>b.t-a.t);render();toast(L.length?`🗄 지난 요검사 ${L.length}건을 불러왔어요`:"보관된 지난 요검사가 없어요 (서버 PC 검사 기록 보관이 켜진 뒤 결과부터 있어요)")}catch(e){toast("불러오지 못했어요")}}
+const uaOldBtn=p=>labMode()==="off"||!ckKey(p)?"":`<button type="button" class="btn-xs" data-act="uaold" data-id="${p.id}">🗄 지난 요검사 불러오기 (서버 PC 보관)</button>`;
 /* 🧫 요검사 새 결과 알림: 요검사기 결과가 새로 오면 알림을 띄우고, 확인(요검사 탭·🧫 자세히 열기) 전까지 '새 결과' 표시를 남겨요. 확인한 시각은 이 기기에만 저장 */
 const UASK=()=>"uaSeen:"+S.code,UAH=48*3600000;let UAW={told:{},base:false};
 function uaSeen(){try{return JSON.parse(localStorage.getItem(UASK())||"null")||{}}catch(e){return {}}}
@@ -4747,13 +4759,13 @@ function uaDraw(){const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id=
  <div class="otitle">차트에 들어갈 문구</div><div class="pre" style="font-size:12px">${esc(uaText(p,x))}</div>
  <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button class="btn" data-act="uacopy">📋 차트 복사</button>${isCk?`<button class="btn gh" data-act="uafill">검진 Urinalysis 칸 채우기</button>`:""}<span class="meta">↑ 표시는 참고용 (RBC·WBC 5 초과, 결정·원주 최저 구간 초과)</span></div>`}
 /* 🧫 검진 Urinalysis 탭 안에 fluidlab 최신 결과 + 현미경 사진을 바로 (자세히·문구 복사·다른 회차는 🧫 요검사 창) */
-function uaInline(p){const L=uaList(p);if(!L.length)return labMode()==="use"?`<div class="meta" style="margin:4px 0 8px">🧫 오늘 요검사기(fluidlab) 결과 없음 (환축번호 ${esc(pno(p))})</div>`:"";const x=L[0],it=x.items||{};
+function uaInline(p){const L=uaList(p);if(!L.length)return labMode()==="use"?`<div class="meta" style="margin:4px 0 8px">🧫 요검사기(fluidlab) 결과 없음 (환축번호 ${esc(pno(p))}) ${uaOldBtn(p)}</div>`:"";const x=L[0],it=x.items||{};
  const cell=(k,n)=>{const v=it[k];return `<div class="uac${uaFlag(k,v)?" hi":""}"><small>${n}/µL</small><b>${esc(String(v||"-").replace(/\s*\/µL$/,""))}${uaFlag(k,v)?" ↑":""}</b></div>`},row=(h,c)=>`<div class="uar"><span>${h}</span><div>${c}</div></div>`;
  const dt=(String(x.u||"").split("·").pop().trim().match(/\d{4}-\d{2}-\d{2}.*/)||[new Date(x.t).toLocaleString("ko-KR")])[0];
  return `<div class="uain"><div class="uah"><b>🧫 요검사기 결과</b><span class="meta">fluidlab · ${esc(dt)}${L.length>1?` · 모두 ${L.length}건`:""}</span></div>
  <div class="uag"><div class="uat">${row("SG",`<div class="uac"><b>${esc(it.USG||"-")}</b></div>`)}${row("Blood cells",cell("U-RBC","RBC")+cell("U-WBC","WBC"))}${row("Epithelial cells",cell("U-SEC","SEC")+cell("U-nSEC","nSEC"))}${row("Crystals",cell("U-CaOx","COD")+cell("U-STR","STR")+cell("U-결정기타","UNC"))}${row("Casts",cell("U-HYC","HYC")+cell("U-nHYC","nHYC"))}${row("Bacteria",`<div class="uac${uaFlag("U-세균",it["U-세균"])?" hi":""}"><b>${esc(it["U-세균"]||"-")}</b></div>`)}</div>
  <div class="uaimg">${uaImgHtml(p,x).replace('data-act="uazoom"','data-act="uazi"')}</div></div>
- <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button type="button" class="btn-xs" data-act="uafilli" data-id="${p.id}">↓ Urinalysis 칸 채우기</button><button type="button" class="btn-xs" data-act="uaopen" data-id="${p.id}">🧫 자세히·차트 문구${L.length>1?` · 다른 회차`:""}</button></div></div>`}
+ <div class="row" style="margin-top:8px;gap:6px;flex-wrap:wrap"><button type="button" class="btn-xs" data-act="uafilli" data-id="${p.id}">↓ Urinalysis 칸 채우기</button><button type="button" class="btn-xs" data-act="uaopen" data-id="${p.id}">🧫 자세히·차트 문구${L.length>1?` · 다른 회차`:""}</button>${uaOldBtn(p)}</div></div>`}
 /* 현미경 사진: 서버 PC가 uaimg/방/번호/측정시각 에 올림 · 이 화면을 연 기기만 한 번 받아 둠 (방 실시간 연결에는 안 섞임) */
 const UAI={};
 const uaKey=(p,x)=>{const k=String(x.u||"").split("·").pop().replace(/\D/g,"");return k.length>=12?ckKey(p)+"/"+k:""};
