@@ -392,13 +392,15 @@ async function vqRun(){if(vqBusy)return;vqBusy=true;let why="";try{const q=(awai
   for(let i=0;i<q.length;i++){const r=await vqSend(q[i]);if(r==="ok"){done.add(q[i].id);try{localStorage.setItem("sb_vhs_srv",(+localStorage.getItem("sb_vhs_srv")||0)+1)}catch(e){}continue}why=VQWHY[r]||r;if(r!=="pc"&&r!=="http")break}
   if(done.size){const cur=(await idbGet("vq"))||[];await idbPut("vq",cur.filter(x=>!done.has(x.id)))}}catch(e){why="오류"}finally{vqBusy=false}await srvUpd(why);return why}
 whoUi();vetsPull();setTimeout(()=>{idbGet("vq").then(q=>{if(q&&q.length)vqRun();else srvUpd()})},2500);
+/* 학습 자료용: 화면에 그려진 척추 칸 눈금 위치(자동 또는 경계 점으로 고친 결과). 없으면 null */
+function ticksMeta(){if(!quick||!AT||!AT.B||AT.B.length<2)return null;const r1d=v=>Math.round(v*10)/10;return{pts:AT.B.map(p=>{const q=atP(AT.pa,p).p;return[r1d(q[0]),r1d(q[1])]}),period:AT.period,conf:Math.round(AT.conf*100)/100,seeds:P.seed.length,fixed:P.seed.length>0}}
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const id=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14)+"_"+Math.random().toString(36).slice(2,6);
  const txt=(r.vhs!=null?"VHS "+r.vhs.toFixed(1):"")+(r.vhs!=null&&r.vlas!=null?" · ":"")+(r.vlas!=null?"VLAS "+r.vlas.toFixed(1):"");
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
+  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
  const by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
@@ -412,7 +414,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  P=newP();cur=0;fixBack=null;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={ticksMeta,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>

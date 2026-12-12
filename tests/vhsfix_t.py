@@ -30,6 +30,8 @@ async def main():
         d=await pg.evaluate('''(S)=>{let w=0;S.forEach(q=>{let m=1e9;for(let i=0;i<40;i++){const t=__vhs.tick(i);if(!t)break;m=Math.min(m,Math.hypot(t[0]-q[0],t[1]-q[1]))}w=Math.max(w,m)});return w}''',[list(q) for q in seeds])
         print('경계 점과 눈금 최대 거리',round(d,2))
         if d>1.5:bad.append('눈금이 찍은 경계를 안 지남 %s'%d)
+        tm=await pg.evaluate('__vhs.ticksMeta()')
+        if not tm or not tm['fixed'] or tm['seeds']!=7:bad.append('고친 눈금이 저장용에 반영 안 됨 %s'%(tm and (tm['seeds'],tm['fixed'])))
         await pg.keyboard.press('f');await pg.wait_for_timeout(100)
         on=await pg.inner_text('#steps button.on');print('완료 후 선택 칩:',on)
         if '장축' not in on:bad.append('눈금 완료 뒤 장축으로 안 돌아감 %s'%on)
