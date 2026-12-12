@@ -212,13 +212,13 @@ function pinchStart(){const a=[...TP.values()],d=Math.hypot(a[0][0]-a[1][0],a[0]
 function pinchMove(){const a=[...TP.values()];if(a.length<2||!pinch)return;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();z=Math.min(zMax(),Math.max(.1,pinch.z*d/pinch.d));redraw();stage.scrollLeft=pinch.ix*z-(m[0]-r.left);stage.scrollTop=pinch.iy*z-(m[1]-r.top)}
 function tpEnd(e){if(e.pointerType!=="touch")return;TP.delete(e.pointerId);if(TP.size<2&&pinch){pinch=null;drag=null;$("lp").style.display="none"}}
 cv.addEventListener("pointerup",tpEnd);cv.addEventListener("pointercancel",tpEnd);
-cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType==="touch"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);cv.setPointerCapture(e.pointerId);
+cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType==="touch"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
  let h=hit(p);const cs0=STEPS[cur],room=mode==="measure"&&cs0&&P[cs0.k].length<cs0.max;
- if(h&&room&&e.pointerType==="touch")h=null;/* 손가락: 점을 더 찍는 단계에서는 항상 새 점 */
+ if(h&&room&&e.pointerType!=="mouse")h=null;/* 손가락·펜: 점을 더 찍는 단계에서는 항상 새 점(뗄 때 찍힘) */
  if(h&&room){drag={h,newp:p,sx:e.clientX,sy:e.clientY,moved:false};sel=h;loupe(e);return}/* 마우스·펜: 클릭이면 새 점, 끌면 그 점 옮기기 */
  if(h){drag={h};sel=h;loupe(e);return}
- if(e.pointerType==="touch"){drag={pend:true,p};loupe(e);return}placeAt(p)});
+ if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
 function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
 cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}if(drag.newp&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
@@ -283,7 +283,7 @@ function loupe(e){const L=$("lp");if(pinch||(TP.size>1)){L.style.display="none";
  const tx=q=>[(q[0]-p[0])*k+75,(q[1]-p[1])*k+75];STEPS.forEach(st=>{const pts=P[st.k].map(tx);g.strokeStyle=g.fillStyle=st.c;g.lineWidth=1.5;if(pts.length>1){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}pts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()})});
  if(AT&&quick){g.strokeStyle="#fff";g.lineWidth=1.5;AT.B.forEach(pos2=>{const a=atP(AT.pa,pos2),c=tx(a.p);g.beginPath();g.moveTo(c[0]+a.q[0]*14*k/ (1),c[1]+a.q[1]*14*k);g.lineTo(c[0]-a.q[0]*14*k,c[1]-a.q[1]*14*k);g.stroke()})}
  const cc=(STEPS[cur]&&STEPS[cur].c)||"#ff4d4d";L.style.borderColor=cc;g.strokeStyle=cc;g.lineWidth=1.5;g.beginPath();g.moveTo(75,55);g.lineTo(75,95);g.moveTo(55,75);g.lineTo(95,75);g.stroke();
- const touch=e.pointerType==="touch";let x,y;if(touch){x=e.clientX-75;y=e.clientY-250;if(y<4)y=e.clientY+70}else{x=e.clientX+26;y=e.clientY-176;if(y<4)y=e.clientY+26}
+ const touch=e.pointerType!=="mouse";let x,y;if(touch){x=e.clientX-75;y=e.clientY-250;if(y<4)y=e.clientY+70}else{x=e.clientX+26;y=e.clientY-176;if(y<4)y=e.clientY+26}
  L.style.left=Math.max(4,Math.min(innerWidth-154,x))+"px";L.style.top=y+"px";L.style.display="block"}
 cv.addEventListener("pointermove",loupe);cv.addEventListener("pointerleave",()=>{$("lp").style.display="none"});
 /* 저장 폴더 */
