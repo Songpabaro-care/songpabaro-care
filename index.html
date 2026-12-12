@@ -5500,6 +5500,109 @@ document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="dvIn"){cons
 function dvRun(id,text){const p=find("checkup",id);if(!p)return;S.dv={id,t:text,r:dvParse(p,text)};render()}
 function dvMic(id){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("이 브라우저는 음성 인식을 지원하지 않아요 · 키보드 마이크로 입력해도 돼요");return}
  try{const r=new R();r.lang="ko-KR";r.interimResults=false;r.onresult=e=>{const t=(e.results[0][0].transcript||"").trim();if(t)dvRun(id,t)};r.onerror=e=>toast("음성 인식 실패: "+((e&&e.error)||""));r.start();toast("🎤 말씀하세요 (예: 208 뿌리 잇몸퇴축)")}catch(e){toast("음성 인식을 시작하지 못했어요")}}
+/* ---- 🎤 눈·피부 말로 쓰기: 말·글을 알아듣고 '이렇게 이해했어요'로 보여준 뒤, 확인해야만 검진 칸에 넣어요 (치과 말로 쓰기와 같은 방식) ---- */
+const VW_SIDE_EYE={a:["왼쪽눈","왼눈","좌안","좌측눈","좌측","왼쪽","왼","os"],b:["오른쪽눈","오른눈","우안","우측눈","우측","오른쪽","오른","od"],ab:["양쪽눈","양쪽","양안","양눈","두눈","둘다","ou"]};
+const VW_SIDE_LN={a:["왼쪽","왼","좌측","좌"],b:["오른쪽","오른","우측","우"],ab:["양쪽","양측","양"]};
+const VW_POS=["있음","있어","있다","양성","보임","(+)","+"],VW_NEG=["없음","없어","없다","음성","소실","안보","(-)","-"],VW_NOR=["정상"];
+const VW_EYE_F={ulcer:["각막궤양","궤양"],eros:["각막미란","미란"],perf:["각막천공","천공"],fluo:["형광염색","형광","플루오레세인","염색"],conj:["결막충혈","결막","충혈"],scl:["공막충혈","공막"],cat:["백내장"],iop:["안압","iop"],schir:["쉬르머","쉬르","눈물량","눈물검사","schirmer"],menace:["위협반응","위협","menace"],plr:["동공반사","plr"],dazzle:["눈부심반사","눈부심","dazzle"],palp:["눈꺼풀반사","눈깜빡임반사","palpebral"],pupil:["동공"]};
+const VW_EYE_V={mild:["약간","경미","mild"],moderate:["중등도","중간","보통","moderate"],severe:["심함","심하","심한","severe"],incipient:["초기","incipient"],immature:["미성숙","immature"],mature:["성숙","mature"],hypermature:["과성숙","hypermature"],anisocoria:["부동증","부동","anisocoria"],miosis:["축동","miosis"],mydriasis:["산동","mydriasis"]};
+const VW_EYE_P={ulcdp:{superficial:["표층","표재","superficial"],stromal:["실질","stromal"],descemetocele:["데스메","descemetocele"]},ulcloc:{central:["중앙","중심부","central"],paracentral:["중심주변","중앙주변","paracentral"],peripheral:["주변부","가장자리","peripheral"]}};
+const VW_EYE_KO={ulcer:"각막 궤양",eros:"각막 미란",perf:"각막 천공",fluo:"형광염색",conj:"결막 충혈",scl:"공막 충혈",cat:"백내장",iop:"안압",schir:"눈물량(Schirmer)",menace:"위협반응",plr:"동공반사",dazzle:"눈부심반사",palp:"눈꺼풀반사",pupil:"동공",ulcdp:"궤양 깊이",ulcloc:"궤양 위치",ulcclk:"궤양 시계 방향",ulcsz:"궤양 크기"};
+const VW_SK_COND=[["dry",["건조","메마"]],["greasy",["기름기","지루","기름진"]],["scaly / dandruff",["각질","비듬"]],["erythema",["홍반","발적","붉"]],["papule",["구진"]],["pustule",["농포"]],["crust",["가피","딱지"]],["excoriation",["찰과","긁은","긁힌"]],["hyperpigmentation",["색소침착","착색"]],["lichenification",["태선"]],["comedone",["면포"]],["malodor",["악취","냄새"]],["ectoparasite",["벼룩","진드기","기생충"]]];
+const VW_SK_AL={focal:["국소"],multifocal:["다발"],symmetric:["대칭"],diffuse:["전신","광범위","미만"]};
+const VW_SK_LN={lnmd:["하악","턱밑"],lnps:["견갑전","어깨앞","표재경부"],lnax:["액와","겨드랑"],lnin:["서혜","사타구니"],lnpo:["슬와","오금","무릎뒤"]};
+const VW_SK_KO={skin:"피부",alop:"탈모",coat:"털",prur:"가려움",lesion:"병변 위치",smass:"피부 종괴",lnmd:"림프절 하악",lnps:"림프절 견갑전",lnax:"림프절 액와",lnin:"림프절 서혜",lnpo:"림프절 슬와"};
+const vwNum=t=>String(t).replace(/(\d)\s*센티(미터)?/g,"$1cm").replace(/(\d)\s*(밀리|미리)(미터)?/g,"$1mm");
+function vwTok(table){/* table: [[word,type,value],...] → 긴 낱말부터 찾는 정규식 */const W=[...table].sort((x,y)=>y[0].length-x[0].length),map=new Map(W.map(w=>[w[0],w]));
+ const esc2=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");return {re:new RegExp("(\\d+(?:\\.\\d+)?(?:mm|밀리|미리|cm|센티)|\\d{1,2}시|\\d+(?:\\.\\d+)?|"+W.map(w=>esc2(w[0])).join("|")+")","g"),map}}
+const VW_EYE_TOK=(()=>{const t=[];Object.entries(VW_SIDE_EYE).forEach(([s,a])=>a.forEach(w=>t.push([w,"S",s])));Object.entries(VW_EYE_F).forEach(([k,a])=>a.forEach(w=>t.push([w,"F",k])));Object.entries(VW_EYE_V).forEach(([k,a])=>a.forEach(w=>t.push([w,"V",k])));
+ Object.entries(VW_EYE_P).forEach(([k,o])=>Object.entries(o).forEach(([v,a])=>a.forEach(w=>t.push([w,"P",k+":"+v]))));VW_POS.forEach(w=>t.push([w,"V","pos"]));VW_NEG.forEach(w=>t.push([w,"V","neg"]));VW_NOR.forEach(w=>t.push([w,"V","nor"]));return vwTok(t)})();
+function vwParseEye(text){const out={items:[],warn:[]},R=VW_EYE_TOK,seen=new Set(),CL=String(text||"").split(/[,，;、\n]|그리고|그다음|다음|하고/).map(x=>x.replace(/\s/g,"").toLowerCase()).filter(Boolean);let side=null,pend=null;
+ const add=(k,s,v)=>{(s==="ab"?["a","b"]:[s]).forEach(q=>{const kk=k+"_"+q;if(seen.has(kk+v))return;seen.add(kk+v);out.items.push({k:kk,v,m:"set",show:`${q==="a"?"왼눈(OS)":"오른눈(OD)"} · ${VW_EYE_KO[k]||k} ${v}`})})};
+ const PATH=["ulcer","eros","perf","fluo"],RFX=["menace","plr","dazzle","palp"],G3=["mild","moderate","severe"],CG=["incipient","immature","mature","hypermature"];
+ const commit=()=>{const P=pend;pend=null;if(!P||P.f==="iop"||P.f==="schir")return;const f=P.f,has=x=>P.vals.includes(x),s=P.side||side;
+  if(!s){out.warn.push(`${VW_EYE_KO[f]}: 왼눈인지 오른눈인지 말해 주세요`);return}
+  if(PATH.includes(f))add(f,s,(has("neg")||has("nor"))&&!has("pos")?"-":"+");
+  else if(RFX.includes(f)){if(has("neg"))add(f,s,"-");else if(has("pos")||has("nor"))add(f,s,"+");else out.warn.push(`${VW_EYE_KO[f]}: 있음/없음을 말해 주세요`)}
+  else if(f==="conj"||f==="scl"){const g=G3.find(has);if(g)add(f,s,g);else if(has("neg")||has("nor"))add(f,s,"-");else out.warn.push(`${VW_EYE_KO[f]}: 정도(약간/중등도/심함)를 말해 주세요`)}
+  else if(f==="cat"){const g=CG.find(has);if(g)add(f,s,g);else if(has("neg")||has("nor"))add(f,s,"NRF");else out.warn.push("백내장: 초기/미성숙/성숙/과성숙 중에 말해 주세요")}
+  else if(f==="pupil"){const g=["anisocoria","miosis","mydriasis"].find(has);if(g)add(f,s,g);else if(has("nor"))add(f,s,"NRF");else out.warn.push("동공: 정상/부동/축동/산동 중에 말해 주세요")}};
+ CL.forEach(flat=>{[...flat.matchAll(R.re)].forEach(m=>{const w=m[1],tk=R.map.get(w);
+  if(!tk){/* 숫자 */
+   if(/시$/.test(w)){const s=pend&&pend.side||side;if(!s)out.warn.push("궤양 시계 방향: 왼눈인지 오른눈인지 말해 주세요");else add("ulcclk",s,String(parseInt(w))+"시");return}
+   const u=/(mm|밀리|미리)$/.test(w)?"mm":/(cm|센티)$/.test(w)?"cm":"";const n=parseFloat(w);
+   if(u){const s=pend&&pend.side||side;if(!s)out.warn.push("궤양 크기: 왼눈인지 오른눈인지 말해 주세요");else add("ulcsz",s,(u==="cm"?Math.round(n*100)/10:n)+"mm");return}
+   if(!pend&&(out._lf==="iop"||out._lf==="schir"))pend={f:out._lf,side:null,vals:[]};
+   if(pend&&(pend.f==="iop"||pend.f==="schir")){if(!side){out.warn.push(`${VW_EYE_KO[pend.f]}: 왼눈인지 오른눈인지 말해 주세요`);return}if(pend.f==="iop"&&(n<2||n>90)){out.warn.push(`안압 ${n}은 이상한 값이라 넣지 않았어요`);return}add(pend.f,side,String(n))}return}
+  const [,ty,v]=tk;
+  if(ty==="S"){side=v;if(pend&&!pend.vals.length&&pend.f!=="iop"&&pend.f!=="schir")pend.side=v;return}
+  if(ty==="F"){commit();pend={f:v,side,vals:[]};out._lf=v;return}
+  if(ty==="P"){const [k,val]=v.split(":"),s=pend&&pend.side||side;if(!s)out.warn.push(`${VW_EYE_KO[k]}: 왼눈인지 오른눈인지 말해 주세요`);else add(k,s,val);return}
+  if(ty==="V"&&["anisocoria","miosis","mydriasis"].includes(v)&&(!pend||pend.f!=="pupil")){commit();pend={f:"pupil",side:null,vals:[]}}
+  if(ty==="V"){if(!pend){/* 앞 낱말 없이 값만: 바로 앞 소견에 이어 */const lf=out._lf;if(lf)pend={f:lf,side:null,vals:[]};else return}pend.vals.push(v)}
+  if(pend)out._lf=pend.f});commit()});
+ if(!out.items.length&&!out.warn.length)out.warn.push("알아듣지 못했어요 · 예: \"왼눈 각막궤양 있음, 결막충혈 중등도, 안압 15\"");return out}
+const VW_SK_TOK=(()=>{const t=[];VW_SK_COND.forEach(([v,a])=>a.forEach(w=>t.push([w,"C",v])));Object.entries(VW_SK_AL).forEach(([v,a])=>a.forEach(w=>t.push([w,"A",v])));Object.entries(VW_SK_LN).forEach(([k,a])=>a.forEach(w=>t.push([w,"N",k])));
+ Object.entries(VW_SIDE_LN).forEach(([s,a])=>a.forEach(w=>t.push([w,"S",s])));["탈모"].forEach(w=>t.push([w,"AF",""]));["가려움","가려워","소양"].forEach(w=>t.push([w,"PF",""]));["윤기","푸석","엉킴","엉켜","모질"].forEach(w=>t.push([w,"CF",w]));["림프절","림프"].forEach(w=>t.push([w,"L",""]));
+ [["없음","none"],["없어","none"],["약간","mild"],["경미","mild"],["중등도","moderate"],["중간","moderate"],["심함","severe"],["심하","severe"],["심한","severe"]].forEach(([w,v])=>t.push([w,"G",v]));
+ ["커","비대","종대","부어","부음","붓","만져"].forEach(w=>t.push([w,"E",""]));["정상"].forEach(w=>t.push([w,"NO",""]));return vwTok(t)})();
+function vwParseSkin(text){const out={items:[],warn:[]},seen=new Set();let side=null,pend=null,node=null,all=false;
+ const add=(k,v,m,show)=>{const id=k+"|"+v;if(seen.has(id))return;seen.add(id);out.items.push({k,v,m,show:show||`${VW_SK_KO[k.replace(/_[ab]$/,"")]||k}${/_a$/.test(k)?"(LT)":/_b$/.test(k)?"(RT)":""} · ${v}`})};
+ const cl=String(text||"").split(/[,，;、\n]|그리고|그다음|다음|하고/).map(x=>x.trim()).filter(Boolean);
+ cl.forEach(c=>{const tm=/(병변\s*위치|병변|종괴|혹|덩어리)\s*(.*)$/.exec(c);
+  if(tm){const rest=vwNum(tm[2]).trim(),k=/병변/.test(tm[1])?"lesion":"smass";if(rest&&!/^(없|정상)/.test(rest))add(k,rest,"text");else out.warn.push(`${VW_SK_KO[k]}: 어디인지 말해 주세요 (예: 종괴 옆구리 2센티)`);return}
+  const flat=c.replace(/\s/g,"").toLowerCase();pend=null;node=null;all=false;let sawNode=false;
+  const lnApply=(v)=>{const ks=node?[node]:Object.keys(VW_SK_LN),ss=side==="a"?["a"]:side==="b"?["b"]:["a","b"];ks.forEach(k=>ss.forEach(s=>add(k+"_"+s,v,"set",`${VW_SK_KO[k]}(${s==="a"?"LT":"RT"}) · ${v}`)))};
+  [...flat.matchAll(VW_SK_TOK.re)].forEach(m=>{const tk=VW_SK_TOK.map.get(m[1]);if(!tk)return;const [,ty,v]=tk;
+   if(ty==="C"){add("skin",v,"add");return}
+   if(ty==="AF"){pend={f:"alop"};return}
+   if(ty==="A"){add("alop",v,"add");return}
+   if(ty==="PF"){pend={f:"prur"};return}
+   if(ty==="CF"){pend={f:"coat",w:v};return}
+   if(ty==="S"){side=v;return}
+   if(ty==="N"){node=v;sawNode=true;return}
+   if(ty==="L"){all=true;return}
+   if(ty==="G"){if(pend&&pend.f==="prur")add("prur",v==="none"?"none":v,"set");else if(pend&&pend.f==="alop"&&v==="none")add("alop","none","set");else if(pend&&pend.f==="coat"&&v==="none")return;return}
+   if(ty==="E"){if(sawNode||all)lnApply("enlarged");return}
+   if(ty==="NO"){if(pend&&pend.f==="coat")add("coat","NRF","add");else if(sawNode||all)lnApply("NRF");else if(!pend)add("skin","NRF","add");else if(pend.f==="prur")add("prur","none","set");else if(pend.f==="alop")add("alop","none","set");return}
+  });
+  if(pend&&pend.f==="coat"&&!out.items.some(i=>i.k==="coat")){const w=pend.w;if(/윤기|푸석/.test(w))add("coat","dull","add");else if(/엉킴|엉켜/.test(w))add("coat","matted","add")}
+  if(pend&&pend.f==="prur"&&!out.items.some(i=>i.k==="prur"))out.warn.push("가려움: 없음/약간/중등도/심함 중에 말해 주세요");
+  if(pend&&pend.f==="alop"&&!out.items.some(i=>i.k==="alop"))out.warn.push("탈모: 국소/다발/대칭/전신 중에 말해 주세요")});
+ if(!out.items.length&&!out.warn.length)out.warn.push("알아듣지 못했어요 · 예: \"홍반, 각질, 국소 탈모, 가려움 심함, 하악 림프절 커짐\"");return out}
+function vwParse(p,kind,text){return kind==="eye"?vwParseEye(text):vwParseSkin(text)}
+function vwApply(p,r){if(!r||!r.items.length)return 0;p.pe=p.pe||{};let n=0;
+ r.items.forEach(it=>{const cur=String(p.pe[it.k]||"");let nv;
+  if(it.m==="add"){let a=soapList(cur);const ex=["NRF","none"];if(ex.includes(it.v))a=[it.v];else{a=a.filter(x=>!ex.includes(x));if(!a.includes(it.v))a.push(it.v)}nv=a.join(", ")}
+  else if(it.m==="text"){const a=cur?cur.split(/,\s*/):[];if(!a.includes(it.v))a.push(it.v);nv=a.join(", ")}else nv=it.v;
+  if(nv!==cur){p.pe[it.k]=nv;n++}});
+ if(n)save("checkup");return n}
+function vwBar(p,kind){const D=S.vw&&S.vw.id===p.id&&S.vw.k===kind?S.vw:null,r=D&&D.r,id=p.id,mic=!!(window.SpeechRecognition||window.webkitSpeechRecognition),ex=kind==="eye"?'"왼눈 각막궤양 있음, 결막충혈 중등도, 안압 15 18"':'"홍반, 각질, 국소 탈모, 가려움 심함, 하악 림프절 커짐"';
+ const sum=r?(r.items.length?`<div class="dvsum"><b>이렇게 이해했어요</b> ${r.items.map(it=>`<span class="chip sel" style="pointer-events:none">${esc(it.show)}</span>`).join(" ")}</div><div class="row"><button class="btn" data-act="vwok" data-id="${id}" style="flex:1">✓ 차트에 넣기</button><button class="btn gh" data-act="vwx" data-id="${id}">취소</button></div>`:`<div class="dvsum"><b>알아듣지 못했어요</b></div>`)+(r.warn.length?`<div class="meta" style="color:#b42318">${r.warn.map(esc).join("<br>")}</div>`:""):"";
+ return `<div class="dvbar" style="margin:0 0 8px;padding:8px;border:1.5px dashed var(--line);border-radius:12px;display:grid;gap:6px"><div class="meta"><b>🎤 말로 쓰기</b> · 예: ${ex} (알아들은 뒤 확인하고 넣어요)</div>
+ <div class="row"><input class="in" id="vwIn" data-k="${kind}" aria-label="${kind==="eye"?"눈":"피부"} 소견 말로 쓰기" placeholder="말하거나 입력" value="${esc(D?D.t||"":"")}">${mic?`<button type="button" class="btn gh" data-act="vwmic" data-id="${id}" data-k="${kind}" aria-label="말하기">🎤</button>`:""}<button type="button" class="btn ind" data-act="vwgo" data-id="${id}" data-k="${kind}">알아듣기</button></div>${sum}</div>`}
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="vwIn"){const b=t.closest&&t.closest(".dvbar"),x=b&&b.querySelector("[data-id]");S.vw=S.vw||{};S.vw.t=t.value;S.vw.k=t.dataset.k;if(x)S.vw.id=x.dataset.id;S.vw.r=null}});
+function vwRun(id,kind,text){const p=find("checkup",id);if(!p)return;S.vw={id,k:kind,t:text,r:vwParse(p,kind,text)};render()}
+function vwMic(id,kind){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){toast("이 브라우저는 음성 인식을 지원하지 않아요 · 키보드 마이크로 입력해도 돼요");return}
+ try{const r=new R();r.lang="ko-KR";r.interimResults=false;r.onresult=e=>{const t=(e.results[0][0].transcript||"").trim();if(t)vwRun(id,kind,t)};r.onerror=e=>toast("음성 인식 실패: "+((e&&e.error)||""));r.start();toast("🎤 말씀하세요")}catch(e){toast("음성 인식을 시작하지 못했어요")}}
+const EYE_BASEF=()=>`<circle cx="50" cy="50" r="47" fill="#f3f6f8" stroke="#c4ccd3"/><circle cx="50" cy="50" r="${EYR}" fill="#fff" stroke="#7d8e9b" stroke-width="1.2"/> <circle cx="50" cy="50" r="24" fill="none" stroke="#c9d3da" stroke-dasharray="2 2"/><circle cx="50" cy="50" r="12" fill="#3b4046" opacity=".85"/> <path d="M50 5V95M5 50H95" stroke="#dfe5ea" stroke-width=".6"/> <text x="50" y="6.5" font-size="5.5" text-anchor="middle" fill="#667">12</text><text x="50" y="99" font-size="5.5" text-anchor="middle" fill="#667">6</text><text x="97" y="52" font-size="5.5" text-anchor="end" fill="#667">3</text><text x="3" y="52" font-size="5.5" fill="#667">9</text>`;
+const EYE_LN=[["fluo","형광염색"],["conj","결막 충혈"],["scl","공막 충혈"],["cat","백내장"],["iop","안압"],["schir","Schirmer"]];
+function eyLines(pe,s){const g=k=>pe[k+"_"+s],o=[];if(g("ulcer")==="+")o.push("각막 궤양 있음");else if(g("ulcer")==="-")o.push("각막 궤양 없음");
+ const loc=[g("ulcloc"),g("ulcclk")].filter(Boolean).join(" · ");if(loc)o.push("위치: "+loc);if(g("ulcpc"))o.push("크기(각막 지름 대비): "+g("ulcpc"));if(g("ulcsz"))o.push("크기: "+g("ulcsz"));if(g("ulcdp"))o.push("깊이: "+g("ulcdp"));
+ EYE_LN.forEach(([k,n])=>{if(g(k))o.push(n+": "+g(k))});return o}
+function eyePng(p,copy){const pe=p.pe||{},E=[["b","오른눈 OD","귀쪽 ◀","▶ 코쪽"],["a","왼눈 OS","코쪽 ◀","▶ 귀쪽"]];
+ if(!E.some(([s])=>eyParse(pe["eyd_"+s]).length||pe["ulcer_"+s])){toast("그린 그림이 없어요");return}
+ const W=900,SZ=390,Ls=E.map(([s])=>eyLines(pe,s)),n=Math.max(1,...Ls.map(l=>l.length)),H=170+SZ+40+n*26+70,d=new Date(),ds=`${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+ const panel=([s,nm,l,r],i)=>{const x=40+i*430,L=eyParse(pe["eyd_"+s]),poly=L.map(a=>`<polygon points="${a.map(q=>q.join(",")).join(" ")}" fill="rgba(47,168,79,.38)" stroke="#1f8a3b" stroke-width="1.2" stroke-linejoin="round"/>`).join("");
+  return `<text x="${x}" y="132" font-size="22" font-weight="800" fill="#1d2939">${nm}</text><rect x="${x-6}" y="144" width="${SZ+12}" height="${SZ+12}" rx="16" fill="#f6f8f9"/><svg x="${x}" y="150" width="${SZ}" height="${SZ}" viewBox="0 0 100 100">${EYE_BASEF()}${poly}</svg>
+  <text x="${x}" y="${150+SZ+24}" font-size="14" fill="#667085">${l}</text><text x="${x+SZ}" y="${150+SZ+24}" font-size="14" fill="#667085" text-anchor="end">${r}</text>`
+  +Ls[i].map((t,j)=>`<text x="${x}" y="${150+SZ+54+j*26}" font-size="17" font-weight="600" fill="#1d2939">${esc(t)}</text>`).join("")};
+ const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" font-family="system-ui,'Malgun Gothic',sans-serif"><rect width="${W}" height="${H}" fill="#fff"/>
+ <text x="40" y="52" font-size="28" font-weight="800" fill="#1d2939">눈 검사 결과 (각막)</text>
+ <text x="40" y="84" font-size="17" fill="#475467">${esc(p.name||"")}${pno(p)?" · #"+esc(pno(p)):""} · ${p.species==="cat"?"고양이":"강아지"} · ${ds} · 송파바로동물병원</text>
+ <text x="40" y="110" font-size="14" fill="#98a2b3">진료자가 마주 본 모습이에요 (그림 왼쪽 = 아이의 오른눈) · 시계 방향은 진료자 시점 · 점선 원 = 중심부 경계</text>
+ ${E.map(panel).join("")}</svg>`;
+ svgOut(svg,W,H,"eye.png",copy)}
 /* ---- 👁 눈 그림 차트: 각막 위에 궤양 모양을 손가락·마우스로 그리면 위치(시계 방향)·크기(각막 대비 %)가 칸에 자동으로 들어가요. 그림은 눈마다 짧은 글자 하나(pe.eyd_a=왼눈 OS, eyd_b=오른눈 OD, 좌표 0~100)로만 저장해요 ---- */
 const EYR=38,EYMAX=1500;
 function eyParse(t){return String(t||"").split("|").map(a=>a.trim().split(" ").map(q=>q.split(",").map(Number)).filter(q=>q.length===2&&q.every(isFinite))).filter(a=>a.length>=3)}
@@ -5515,16 +5618,13 @@ function eyeSide(p,s){const pe=p.pe||{},L=eyParse(pe["eyd_"+s]),od=s==="b",id=p.
  sm=[pe["ulcloc_"+s],pe["ulcclk_"+s]&&("clock "+pe["ulcclk_"+s]),pe["ulcpc_"+s]&&("각막 지름 대비 "+pe["ulcpc_"+s])].filter(Boolean).join(" · ");
  return `<div class="eyb"><div class="eyh">${od?"오른눈 OD":"왼눈 OS"}</div>
  <svg class="eysvg" viewBox="0 0 100 100" data-id="${id}" data-s="${s}" role="img" aria-label="${od?"오른눈":"왼눈"} 각막 그림 · 궤양 모양을 그리세요">
- <circle cx="50" cy="50" r="47" fill="#f3f6f8" stroke="#c4ccd3"/><circle cx="50" cy="50" r="${EYR}" fill="#fff" stroke="#7d8e9b" stroke-width="1.2"/>
- <circle cx="50" cy="50" r="24" fill="none" stroke="#c9d3da" stroke-dasharray="2 2"/><circle cx="50" cy="50" r="12" fill="#3b4046" opacity=".85"/>
- <path d="M50 5V95M5 50H95" stroke="#dfe5ea" stroke-width=".6"/>
- <text x="50" y="6.5" font-size="5.5" text-anchor="middle" fill="#667">12</text><text x="50" y="99" font-size="5.5" text-anchor="middle" fill="#667">6</text><text x="97" y="52" font-size="5.5" text-anchor="end" fill="#667">3</text><text x="3" y="52" font-size="5.5" fill="#667">9</text>
+ ${EYE_BASEF()}
  ${poly}</svg>
  <div class="eyn"><span>${od?"◀ 귀쪽":"◀ 코쪽"}</span><span>${od?"코쪽 ▶":"귀쪽 ▶"}</span></div>
  <div class="eyv">${st?esc(sm):"그림을 그리면 위치·크기가 아래 칸에 들어가요"}</div>
  <div class="row" style="gap:6px;margin-top:4px"><button type="button" class="btn-xs" data-act="eyundo" data-id="${id}" data-s="${s}"${L.length?"":" disabled"}>↩ 한 획 취소</button><button type="button" class="btn-xs" data-act="eyclr" data-id="${id}" data-s="${s}"${L.length?"":" disabled"}>🗑 지우기</button></div></div>`}
-function eyeChart(p){return `<div class="eyw"><div class="otitle">👁 눈 그림 차트 · 각막 궤양</div><div class="meta" style="margin:-2px 0 6px">그림을 손가락·마우스로 그리세요(콕 누르면 작은 점). 그림 위치는 진료자가 마주 본 모습이고, 시계 방향·크기는 아래 칸에 자동으로 들어가요. 깊이는 직접 고르세요.</div>
- <div class="eyg">${eyeSide(p,"b")}${eyeSide(p,"a")}</div></div>`}
+function eyeChart(p){return `<div class="eyw">${vwBar(p,"eye")}<div class="otitle">👁 눈 그림 차트 · 각막 궤양</div><div class="meta" style="margin:-2px 0 6px">그림을 손가락·마우스로 그리세요(콕 누르면 작은 점). 그림 위치는 진료자가 마주 본 모습이고, 시계 방향·크기는 아래 칸에 자동으로 들어가요. 깊이는 직접 고르세요.</div>
+ <div class="eyg">${eyeSide(p,"b")}${eyeSide(p,"a")}</div>${["a","b"].some(s=>eyParse((p.pe||{})["eyd_"+s]).length)?`<div class="dpngs" style="margin-top:8px"><button type="button" class="btn-xs dpng" data-act="eyepngc" data-id="${p.id}">📋 눈 그림 복사 (차트에 Ctrl+V)</button><button type="button" class="btn-xs dpng" data-act="eyepng" data-id="${p.id}">🖼 눈 그림 저장 (eye.png)</button></div>`:""}</div>`}
 let EYD=null;
 function eyXY(svg,e){const r=svg.getBoundingClientRect();return[Math.max(0,Math.min(100,Math.round((e.clientX-r.left)/r.width*100))),Math.max(0,Math.min(100,Math.round((e.clientY-r.top)/r.height*100)))]}
 function eyEnd(){if(!EYD)return;const d=EYD;EYD=null;S.eyeDrag=0;const tmp=d.svg.querySelector(".eyt");if(tmp)tmp.remove();
@@ -5643,7 +5743,7 @@ function skinChart(p){const t=SKT[S.skt]?S.skt:"m",ms=skList(p),sp=skSp(p),id=p.
  const btn=k=>{const[c,en,ko]=SKT[k],n=ms.filter(m=>m.t===k).length;return `<button type="button" class="skmb${t===k?" on":""}" data-sk="mode" data-m="${k}" style="--dc:${c}"><i></i><span><b>${ko}</b> <small>${en}</small></span>${n?`<em>${n}</em>`:""}</button>`};
  const view=(v,ti,su)=>`<div><div class="skvt">${ti}</div><div class="skvs">${su}</div><svg class="sksvg" viewBox="0 0 200 410" data-id="${id}" data-v="${v}" role="group" aria-label="${ti} 몸 그림">${skG(p,v)}</svg></div>`;
  const li=ms.map(m=>`<button type="button" class="skli" data-sk="mk" data-id="${id}" data-n="${m.n}"><span class="skn" style="background:${SKT[m.t][0]}">${m.n}</span><span><b>${SKT[m.t][2]} · ${esc(m.ko)}</b><small>${esc(skKoLine(m)||"눌러서 크기·모양 고르기")}</small></span><span class="sked">✎</span></button>`).join("");
- return `<div class="skwrap"><div class="otitle">🐾 피부 위치 그림 (${sp==="cat"?"고양이":"강아지"}) · 종괴·병변·탈모·림프절</div>
+ return `<div class="skwrap">${vwBar(p,"skin")}<div class="otitle">🐾 피부 위치 그림 (${sp==="cat"?"고양이":"강아지"}) · 종괴·병변·탈모·림프절</div>
  <div class="skmodes">${["m","l","a"].map(btn).join("")}</div>
  ${S.skMv&&S.skMv.id===id?`<div class="skhint mv"><span>📍 <b>${S.skMv.n}번 점</b>을 옮길 자리를 그림에서 누르세요</span><button type="button" class="btn-xs" data-sk="mvx">취소</button></div>`:`<div class="skhint" style="--dc:${SKT[t][0]}"><i></i><span>지금 찍는 것: <b>${SKT[t][2]}</b> · 그림을 누르면 번호 점이 생기고 바로 크기·모양 창이 떠요</span></div>`}
  <div class="skbox"><div class="skviews">${view("d","등쪽","위에서 본 모습 · 왼쪽이 L")}${view("v","배쪽","뒤집어 본 모습 · 오른쪽이 L")}</div>
@@ -7170,6 +7270,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  alopen:()=>alOpen(id),
  qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
  dgopen:()=>dgRun(),
+ eyepng:()=>{const p=find("checkup",id);if(p)eyePng(p)},eyepngc:()=>{const p=find("checkup",id);if(p)eyePng(p,1)},
+ vwgo:()=>{const i=$("#vwIn");vwRun(id,d.k,i?i.value:"")},vwmic:()=>vwMic(id,d.k),vwx:()=>{S.vw=null;render()},
+ vwok:()=>{const p=find("checkup",id),r=S.vw&&S.vw.id===id?S.vw.r:null;if(!p||!r)return;const n=vwApply(p,r);S.vw=null;render();toast(n?`🎤 ${n}개 소견을 차트에 넣었어요`:"이미 차트에 있어요")},
  eyundo:()=>{const p=find("checkup",id);if(!p)return;const L=eyParse((p.pe||{})["eyd_"+d.s]);L.pop();eyCommit(p,d.s,L)},
  eyclr:()=>{const p=find("checkup",id);if(!p)return;eyCommit(p,d.s,[])},
  qreload:()=>{toast("🔄 새로고침해요…");setTimeout(()=>location.reload(),250)},
