@@ -20,7 +20,7 @@ async def main():
             return z,box
         z,box=await setup()
         async def c(x,y):await pg.mouse.click(box['x']+x*z,box['y']+y*z)
-        await c(60,200);await c(700,200);await c(60,260);await c(210,260)
+        await c(60,200);await c(150,200);await c(60,260);await c(210,260)
         await pg.click('#bAuto');await pg.wait_for_timeout(300)
         auto=float(await pg.input_value('#nA'));m=re.search(r'약 (\d+)px',await pg.inner_text('#msg'));print('기준 없음: 간격',m.group(1),'· 칸 수',auto)
         # 6단계: 경계 3개 (T4에서 멀리)
