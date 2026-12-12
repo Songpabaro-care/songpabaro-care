@@ -19,6 +19,13 @@ async def main():
         await pen(box['x']+82,box['y']+81,7)   # 첫 점 위에서 펜이 7px 흔들림 (감도 이상 재현)
         n=await pg.evaluate('__vhs.P.t4.length');l=await pg.evaluate('__vhs.P.long.length');print('t4 점 수',n,'· 장축',l)
         bad=[]
+        await pg.keyboard.press('6')   # 흰 점 단계(선택 단계)에서는 다른 단계 점도 잡힘 → 길게 누르면 노란 점이 지워졌음
+        # 펜/손가락을 오래 눌러 contextmenu(우클릭)가 떠도 점이 지워지면 안 됨
+        tp=await pg.evaluate("__vhs.P.t4[0]");z=await pg.evaluate('__vhs.z')
+        await pg.evaluate("""([x,y])=>{const c=document.getElementById('cv');const o=(t,ty)=>c.dispatchEvent(new (ty||PointerEvent)(t,{pointerId:7,pointerType:'pen',isPrimary:true,button:0,buttons:1,clientX:x,clientY:y,bubbles:true,cancelable:true}));o('pointerdown');o('contextmenu',MouseEvent);o('pointerup')}""",[box['x']+tp[0]*z,box['y']+tp[1]*z])
+        await pg.wait_for_timeout(100)
+        n2=await pg.evaluate('__vhs.P.t4.length');print('길게 눌러 우클릭이 떠도 T4 점 수',n2)
+        if n2!=2:bad.append('펜 길게 누르기로 T4 점이 지워짐 %s'%n2)
         if n!=2:bad.append('펜으로 T4 점 2개 안 찍힘 %s'%n)
         if l!=1:bad.append('앞 점 위에서 흔들린 펜이 새 점이 안 됨 %s'%l)
         print('bad',bad)

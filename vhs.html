@@ -212,7 +212,8 @@ function pinchStart(){const a=[...TP.values()],d=Math.hypot(a[0][0]-a[1][0],a[0]
 function pinchMove(){const a=[...TP.values()];if(a.length<2||!pinch)return;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();z=Math.min(zMax(),Math.max(.1,pinch.z*d/pinch.d));redraw();stage.scrollLeft=pinch.ix*z-(m[0]-r.left);stage.scrollTop=pinch.iy*z-(m[1]-r.top)}
 function tpEnd(e){if(e.pointerType!=="touch")return;TP.delete(e.pointerId);if(TP.size<2&&pinch){pinch=null;drag=null;$("lp").style.display="none"}}
 cv.addEventListener("pointerup",tpEnd);cv.addEventListener("pointercancel",tpEnd);
-cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType==="touch"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
+let lastPT="mouse";
+cv.addEventListener("pointerdown",e=>{lastPT=e.pointerType;if(!full||e.button!==0)return;if(e.pointerType==="touch"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);try{cv.setPointerCapture(e.pointerId)}catch(_){}
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
  let h=hit(p);const cs0=STEPS[cur],room=mode==="measure"&&cs0&&P[cs0.k].length<cs0.max;
  if(h&&room&&e.pointerType!=="mouse")h=null;/* 손가락·펜: 점을 더 찍는 단계에서는 항상 새 점(뗄 때 찍힘) */
@@ -226,7 +227,7 @@ cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.point
 cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.p;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.newp&&!drag.moved){const q=drag.newp;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.h)$("lp").style.display="none";if(drag.rect){const r=drag.rect;drag=null;
   if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
  else drag=null});
-cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure")return;const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
+cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure"||lastPT!=="mouse")return;/* 손가락·펜을 오래 눌러도 점이 지워지지 않게: 마우스 우클릭만 */const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
 function undo(){const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
 $("bUndo").onclick=undo;$("bClear").onclick=()=>{P=newP();cur=0;AT=BD=null;redraw();ui()};
 addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
