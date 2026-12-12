@@ -56,9 +56,28 @@ async def main():
         await pg.fill('#nA','5.2');await pg.fill('#nB','4.9');await pg.fill('#nL','1.5');await pg.wait_for_timeout(200)
         v=await pg.inner_text('#oV');l=await pg.inner_text('#oL')
         if v!='10.1' or l!='1.5': bad.append('빠른 방식 값 '+v+' '+l)
+        # 케어 노트로 보내기: 승인 정보·방 코드는 케어 노트가 저장해 둔 것을 씀 (가짜 서버)
+        sent=[]
+        CORS={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}
+        async def fb(route):
+            u=route.request.url;m=route.request.method
+            if 'securetoken' in u or 'firebasedatabase' in u:
+                if m=='OPTIONS': return await route.fulfill(status=204,headers=CORS)
+                if 'securetoken' in u: return await route.fulfill(headers=CORS,json={"user_id":"U1","id_token":"TOK","refresh_token":"R2","expires_in":"3600"})
+                sent.append((m,u,route.request.post_data));return await route.fulfill(headers=CORS,json={})
+            return await route.continue_()
+        await pg.route('**/*',fb)
+        await pg.evaluate("localStorage.setItem('sbauth',JSON.stringify({uid:'U1',rt:'R1'}));localStorage.setItem('roomCode','songpa-baro-care')")
+        await pg.fill('#no','0077')
         async with pg.expect_download() as d: await pg.click('#bOk')
         dn=await d.value;m=json.load(open(await dn.path()))
         if m.get('mode')!='t4count' or m['counts']!={'long':5.2,'short':4.9,'vlas':1.5} or len(m['points']['t4'])!=2: bad.append('빠른 방식 저장 내용 이상')
+        await pg.wait_for_timeout(600)
+        if len(sent)!=1 or sent[0][0]!='PUT' or '/rooms/songpa-baro-care/vin/' not in sent[0][1] or 'auth=TOK' not in sent[0][1]: bad.append('케어 노트 전송 이상 '+str(sent))
+        else:
+            body=json.loads(sent[0][2])
+            if body.get('no')!='77' or body.get('vhs')!=10.1 or body.get('vlas')!=1.5: bad.append('전송 내용 '+str(body))
+            if set(body)-{'t','no','vhs','vlas','src'}: bad.append('불필요한 키 전송 '+str(body))
         # 점 없이 숫자만 입력하면 확정 불가
         await pg.fill('#nA','9');await pg.fill('#nB','');await pg.wait_for_timeout(100)
         if not await pg.is_disabled('#bOk'): bad.append('점 없이 숫자만으로 확정됨')

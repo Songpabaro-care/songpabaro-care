@@ -73,6 +73,7 @@ label.sl input{flex:1;padding:0}
   </div>
   <div class="card">
    <h2>② 결과</h2>
+   <div class="row"><label for="no" style="font-size:13px">환축번호</label><input id="no" inputmode="numeric" placeholder="예: 1207" style="width:110px"><span class="hint">넣으면 케어 노트 📏 대기함으로 보내요</span></div>
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
    <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
@@ -127,6 +128,14 @@ $("bScreen").onclick=async()=>{try{if(stream)stream.getTracks().forEach(t=>t.sto
  stream.getVideoTracks()[0].onended=()=>{stream=null;$("bSnap").disabled=true;$("bScreen").textContent="🖥 화면 가져오기";msg("화면 공유가 끝났어요.")};
  $("bSnap").disabled=false;$("bScreen").textContent="🖥 공유 중 (다른 창 고르기)";msg("공유 중 · 인투팍스에 영상을 띄운 뒤 '지금 화면 찍기'를 누르세요.")}catch(e){msg("화면을 가져오지 못했어요: "+(e.message||e))}};
 $("bSnap").onclick=()=>{if(stream&&window._v&&window._v.videoWidth)setImage(window._v)};
+/* 윈도우 캡처(Win+Shift+S) 뒤 이 창이 앞으로 오면 클립보드의 새 영상을 자동으로 불러와요 */
+let lastSig="";
+async function clipAuto(){if(document.hidden||!navigator.clipboard||!navigator.clipboard.read)return;
+ try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith("image/"));if(!t)continue;const b=await it.getType(t),buf=new Uint8Array(await b.arrayBuffer());
+   let h=buf.length;for(let i=0;i<buf.length;i+=Math.max(1,buf.length>>10))h=(h*31+buf[i])>>>0;const sig=buf.length+":"+h;if(sig===lastSig)return;lastSig=sig;
+   const touched=full&&(P.t4.length||P.spine.length||P.long.length||P.short.length||P.vlas.length);if(touched&&!confirm("새로 캡처한 영상이 있어요. 지금 찍던 점을 버리고 바꿀까요?"))return;
+   loadBlob(b);msg("📋 클립보드의 캡처 영상을 불러왔어요. 환축번호를 넣고 점을 찍으세요.");return}}catch(e){}}
+addEventListener("focus",clipAuto);document.addEventListener("visibilitychange",clipAuto);setTimeout(clipAuto,400);
 /* 화면 맞춤·그리기 */
 function fit(){const b=mode==="crop"?full:base;if(!b)return;z=Math.min(1.6,Math.max(.1,(stage.clientWidth-4)/b.width))}
 function redraw(){const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.round(b.width*z);cv.height=Math.round(b.height*z);
@@ -206,6 +215,15 @@ $("bDir").onclick=async()=>{if(!window.showDirectoryPicker){msg("이 브라우�
 async function writeFile(name,blob){const f=await dirH.getFileHandle(name,{create:true}),w=await f.createWritable();await w.write(blob);await w.close()}
 const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
 function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+/* 케어 노트(같은 크롬에서 승인된 기기)로 보내기: 앱이 저장해 둔 방 코드·승인 정보를 그대로 써요. 이름·영상은 보내지 않고 환축번호와 값만. */
+const FBK="AIzaSyB7SmDVueDq1ghmIbNTjcHGxMM2vpHSvWw",DBH="https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app";
+async function vinSend(r){const no=($("no").value||"").replace(/\D/g,"").replace(/^0+/,"");if(!no)return"번호 없음 · 케어 노트로는 안 보냄";
+ let a=null,code=null;try{a=JSON.parse(localStorage.getItem("sbauth")||"null");code=localStorage.getItem("roomCode")}catch(e){}
+ if(!a||!a.rt||!code)return"케어 노트가 이 크롬에서 승인되지 않아 못 보냄 (케어 노트를 먼저 한 번 여세요)";
+ try{const tr=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)});const tj=await tr.json();if(!tr.ok)throw 0;
+  try{localStorage.setItem("sbauth",JSON.stringify({...a,uid:tj.user_id,rt:tj.refresh_token}))}catch(e){}
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),body={t:{".sv":"timestamp"},no,src:"측정 창"};if(r.vhs!=null)body.vhs=r.vhs;if(r.vlas!=null)body.vlas=r.vlas;
+  const w=await fetch(DBH+"/rooms/"+encodeURIComponent(code)+"/vin/"+id+".json?auth="+encodeURIComponent(tj.id_token),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!w.ok)throw 0;return"케어 노트 📏 대기함으로 보냄"}catch(e){return"케어 노트로 보내지 못함 (인터넷·승인 확인)"}}
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const id=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14)+"_"+Math.random().toString(36).slice(2,6);
  const txt=(r.vhs!=null?"VHS "+r.vhs.toFixed(1):"")+(r.vhs!=null&&r.vlas!=null?" · ":"")+(r.vlas!=null?"VLAS "+r.vlas.toFixed(1):"");
@@ -219,7 +237,8 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
   else throw 0}catch(e){const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(jpg)});
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
- msg("✅ "+txt+" 복사됨 · "+how+" · 다음 영상을 가져오세요.");
+ const sent=await vinSend(r);
+ msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 다음 영상을 가져오세요.");$("no").value="";
  P=newP();cur=0;$("nA").value="";$("nB").value="";$("nL").value="";redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
