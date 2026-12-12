@@ -1934,7 +1934,7 @@ function ingest(n,v,enrich){
  /* 지운 카드에 다른 기기가 늦게 고친 내용이 붙어 생긴 '이름 없는 조각'은 서버에서도 정리 */
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(pnd){setTimeout(()=>{sync(n);toast("⏳ 전에 못 보낸 변경을 다시 보내요")},600)}if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
-var GONE={},SK={};const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
+var GONE={},SK={},SYSERR=null;const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
 const save=r=>{try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(roMig)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(keyFix)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peStamp)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(p=>{if(p&&p.pe&&p.peSig)peSnap(p)})}catch(e){}if(r==="checkup")try{(S.p.checkup||[]).forEach(autoA)}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
 const saveDis=()=>sync("dis");
 /* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
@@ -2007,16 +2007,16 @@ async function syncNow(n){
  if(!ops.length)return;
  QT[key]=Date.now()+60000;let fail=false;LGCH=false;
  await Promise.all(ops.map(async o=>{try{
-  const ks=skeys(n,o.id);
+  const ks=skeys(n,o.id);o.st="준비";
   if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
-  if(o.lg){const m=await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
+  if(o.lg){o.st="기록(logs)";const m=await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nl=clone(lgMerge(m,o.lg.loc,lv.logs||[]));if(sj(nl)!==sj(lv.logs)){if(nl.length)lv.logs=nl;else delete lv.logs;LGCH=true}}}
-  if(o.tk){const m=await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
+  if(o.tk){o.st="처치(tasks)";const m=await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nt=clone(tkMerge(m,o.tk.loc,lv.tasks||[]));if(sj(nt)!==sj(lv.tasks||[])){if(nt.length)lv.tasks=nt;else delete lv.tasks;LGCH=true}}}
   if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
-  for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
+  o.st="카드 본문("+o.m+")";for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
   if(!x.ok)throw new Error("HTTP "+x.status)}}
-  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true}}));
+  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,80),t:Date.now(),id:o.id}}}));
  QT[key]=Date.now()+1200;if(LGCH)softRender();
  if(!fail)pendUpd(n);
  if(fail){DIRTY.add(n);badge(false);clearTimeout(RETRY);RETRY=setTimeout(retryAll,6000)}else{DIRTY.delete(n);if(!DIRTY.size)badge(true)}}
@@ -4480,7 +4480,7 @@ async function dgRun(){
  W('<div class="meta">서버에서 확인하는 중…</div>');
  const es=RS?["연결 중","열림","끊김"][RS.readyState]||"?":"없음",idle=Q.lastEv?Math.round((Date.now()-Q.lastEv)/1000):-1,pend=(()=>{const x=pendLoad("care");return x?Object.keys(x.items).length:0})();
  const ver=(document.getElementById("appv")||{}).textContent||"?";
- const head=`<div class="meta" style="margin:8px 0">앱 버전 <b>${esc(ver.replace(/^\s*버전\s*/,"").trim())}</b> · 방 <b>${esc(S.code)}</b> · 실시간 연결 <b>${es}</b> · 마지막 소식 <b>${idle<0?"-":idle+"초 전"}</b> · 인터넷 <b>${navigator.onLine?"됨":"안 됨"}</b> · 못 보낸 카드 <b>${DIRTY.size?"있음":"없음"}</b>(저장해 둔 것 ${pend}개) · 오늘 <b>${todayStr()}</b></div>`;
+ const head=`<div class="meta" style="margin:8px 0">앱 버전 <b>${esc(ver.replace(/^\s*버전\s*/,"").trim())}</b> · 방 <b>${esc(S.code)}</b> · 실시간 연결 <b>${es}</b> · 마지막 소식 <b>${idle<0?"-":idle+"초 전"}</b> · 인터넷 <b>${navigator.onLine?"됨":"안 됨"}</b> · 못 보낸 카드 <b>${DIRTY.size?"있음":"없음"}</b>(저장해 둔 것 ${pend}개) · 오늘 <b>${todayStr()}</b></div>`+(SYSERR?`<div class="meta" style="margin:4px 0;color:#b42318">⚠ 마지막 저장 실패: <b>${esc(SYSERR.w)}</b> 단계 · <b>${esc(SYSERR.m)}</b> · ${Math.round((Date.now()-SYSERR.t)/1000)}초 전 · 카드 ${esc((find("care",SYSERR.id)||{}).name||"?")}</div>`:"");
  const rows=[];let bad=0;
  for(const p of (S.p.care||[])){const lt=(p.tasks||[]).filter(Boolean).length,ll=tkToday(p).length;if(!lt&&!ll)continue;
   let st="?",sl="?",err="";
