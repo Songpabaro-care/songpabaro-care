@@ -5570,7 +5570,15 @@ function vwParseSkin(text){const out={items:[],warn:[]},seen=new Set();let side=
   if(pend&&pend.f==="prur"&&!out.items.some(i=>i.k==="prur"))out.warn.push("가려움: 없음/약간/중등도/심함 중에 말해 주세요");
   if(pend&&pend.f==="alop"&&!out.items.some(i=>i.k==="alop"))out.warn.push("탈모: 국소/다발/대칭/전신 중에 말해 주세요")});
  if(!out.items.length&&!out.warn.length)out.warn.push("알아듣지 못했어요 · 예: \"홍반, 각질, 국소 탈모, 가려움 심함, 하악 림프절 커짐\"");return out}
-function vwParse(p,kind,text){return kind==="eye"?vwParseEye(text):vwParseSkin(text)}
+/* 말로 한 숫자(두 시, 열한 시, 십오, 삼 밀리)를 아라비아 숫자로 바꿔요 */
+function vwKoNum(t){const N={한:1,두:2,세:3,네:4,다섯:5,여섯:6,일곱:7,여덟:8,아홉:9,열:10,열한:11,열두:12},D={일:1,이:2,삼:3,사:4,오:5,육:6,칠:7,팔:8,구:9};
+ const sino=w=>{let n=0,m=w.match(/^([일이삼사오육칠팔구])?십([일이삼사오육칠팔구])?$/);if(m)return(m[1]?D[m[1]]:1)*10+(m[2]?D[m[2]]:0);return w.length===1&&D[w]?D[w]:0};
+ t=String(t||"").replace(/(열두|열한|열|한|두|세|네|다섯|여섯|일곱|여덟|아홉)\s*시(?![간력])/g,(m,w)=>N[w]+"시");
+ t=t.replace(/(안압|눈물량?|쉬르머|schirmer)(\s*)((?:[일이삼사오육칠팔구]?십[일이삼사오육칠팔구]?)|[일이삼사오육칠팔구])(?![가-힣])/gi,(m,a,sp,w)=>{const n=sino(w);return n?a+sp+n:m});
+ t=t.replace(/((?:[일이삼사오육칠팔구]?십[일이삼사오육칠팔구]?)|[일이삼사오육칠팔구])(\s*)(?=mm|밀리|미리|cm|센티)/g,(m,w,sp)=>{const n=sino(w);return n?n+sp:m});
+ t=t.replace(/(눈|쪽|OS|OD)(\s+)([일이삼사오육칠팔구]?십[일이삼사오육칠팔구]?)(?![가-힣])/g,(m,a,sp,w)=>{const n=sino(w);return n?a+sp+n:m});
+ return t}
+function vwParse(p,kind,text){text=vwKoNum(text);return kind==="eye"?vwParseEye(text):vwParseSkin(text)}
 function vwApply(p,r){if(!r||!r.items.length)return 0;p.pe=p.pe||{};let n=0;
  r.items.forEach(it=>{const cur=String(p.pe[it.k]||"");let nv;
   if(it.m==="add"){let a=soapList(cur);const ex=["NRF","none"];if(ex.includes(it.v))a=[it.v];else{a=a.filter(x=>!ex.includes(x));if(!a.includes(it.v))a.push(it.v)}nv=a.join(", ")}
@@ -7271,7 +7279,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
  dgopen:()=>dgRun(),
  eyepng:()=>{const p=find("checkup",id);if(p)eyePng(p)},eyepngc:()=>{const p=find("checkup",id);if(p)eyePng(p,1)},
- vwgo:()=>{const i=$("#vwIn");vwRun(id,d.k,i?i.value:"")},vwmic:()=>vwMic(id,d.k),vwx:()=>{S.vw=null;render()},
+ vwgo:()=>{const i=$(`#vwIn[data-k="${d.k}"]`);vwRun(id,d.k,i?i.value:"")},vwmic:()=>vwMic(id,d.k),vwx:()=>{S.vw=null;render()},
  vwok:()=>{const p=find("checkup",id),r=S.vw&&S.vw.id===id?S.vw.r:null;if(!p||!r)return;const n=vwApply(p,r);S.vw=null;render();toast(n?`🎤 ${n}개 소견을 차트에 넣었어요`:"이미 차트에 있어요")},
  eyundo:()=>{const p=find("checkup",id);if(!p)return;const L=eyParse((p.pe||{})["eyd_"+d.s]);L.pop();eyCommit(p,d.s,L)},
  eyclr:()=>{const p=find("checkup",id);if(!p)return;eyCommit(p,d.s,[])},

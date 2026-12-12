@@ -23,6 +23,9 @@ async def main():
            ("OD 위협반응 없음 동공반사 있음",["menace_b=-","plr_b=+"]),
            ("왼눈 형광염색 양성",["fluo_a=+"]),
            ("왼눈 궤양 표층 중앙 2시 3밀리",["ulcclk_a=2시","ulcdp_a=superficial","ulcer_a=+","ulcloc_a=central","ulcsz_a=3mm"]),
+           ("왼눈 궤양 두 시 방향",["ulcclk_a=2시","ulcer_a=+"]),
+           ("왼눈 궤양 열한 시 방향 삼 밀리",["ulcclk_a=11시","ulcer_a=+","ulcsz_a=3mm"]),
+           ("안압 왼눈 십오 오른눈 십팔",["iop_a=15","iop_b=18"]),
            ("왼눈 백내장 미성숙",["cat_a=immature"]),
            ("왼눈 백내장 과성숙",["cat_a=hypermature"]),
            ("양쪽 눈 동공 정상",["pupil_a=NRF","pupil_b=NRF"]),
@@ -86,5 +89,13 @@ async def main():
         chk('저장용 그림(복사 아님)',bool(o) and not o['copy'])
         await pg.evaluate("window.__o=null;const q=find('checkup','v1');delete q.pe.eyd_a;delete q.pe.ulcer_a;eyePng(q,1)")
         chk('그림이 없으면 만들지 않음',await pg.evaluate("!window.__o"))
+        # 눈·피부 칸이 한 화면에 같이 있을 때 각자 자기 글을 읽는지
+        await pg.evaluate("qls('ckCats',JSON.stringify(['Eye','Skin/LN']));S.ckMode=true;S.ckPid='v1';S.sel.checkup=null;S.room='checkup';render()");await pg.wait_for_timeout(500)
+        n=await pg.evaluate("document.querySelectorAll('#vwIn').length");chk('눈·피부 말하기 칸이 둘 다 있음 (%d)'%n,n==2)
+        if n==2:
+            await pg.evaluate("document.querySelector('#vwIn[data-k=skin]').value='홍반, 각질'")
+            await pg.evaluate("document.querySelector('[data-act=vwgo][data-k=skin]').click()");await pg.wait_for_timeout(300)
+            r=await pg.evaluate("S.vw&&S.vw.k+'|'+JSON.stringify(S.vw.r&&S.vw.r.items.map(x=>x.k))")
+            chk('피부 알아듣기는 피부 글을 읽음 '+str(r),bool(r) and r.startswith('skin|') and 'ulcer' not in r)
         print('errors',errs,'bad',len(bad));await b.close()
 asyncio.run(main())
