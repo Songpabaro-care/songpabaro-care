@@ -205,21 +205,24 @@ function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textCont
  const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건";if(typeof sen==="function")sen()}
 /* 마우스·터치 */
 function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]}
-function hit(p){const cs=STEPS[cur];let best=null,bd=((mode==="measure"&&cs&&P[cs.k].length<cs.max)?6:12)/z;/* 점을 더 찍을 수 있는 단계에서는 잡는 범위를 줄여, 가까이 이어 찍을 때 앞 점이 잡히지 않게 *//* 지금 단계에 점을 더 찍을 수 있으면, 다른 단계 점 위에 겹쳐도 새 점을 찍어요 */for(const s of STEPS){if(mode==="measure"&&cs&&s!==cs&&cs.min>0&&P[cs.k].length<cs.max)continue;P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}})}return best}
+function hit(p){const cs=STEPS[cur];let best=null,bd=((mode==="measure"&&cs&&P[cs.k].length<cs.max)?10:12)/z;/* 점을 더 찍을 수 있는 단계에서는 잡는 범위를 줄여, 가까이 이어 찍을 때 앞 점이 잡히지 않게 *//* 지금 단계에 점을 더 찍을 수 있으면, 다른 단계 점 위에 겹쳐도 새 점을 찍어요 */for(const s of STEPS){if(mode==="measure"&&cs&&s!==cs&&cs.min>0&&P[cs.k].length<cs.max)continue;P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}})}return best}
 /* 두 손가락: 벌리면 확대, 모으면 축소, 같이 움직이면 사진 옮기기 */
 function pinchStart(){const a=[...TP.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();drag=null;$("lp").style.display="none";pinch={d,z:z,ix:(m[0]-r.left+stage.scrollLeft)/z,iy:(m[1]-r.top+stage.scrollTop)/z}}
 function pinchMove(){const a=[...TP.values()];if(a.length<2||!pinch)return;const d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1])||1,m=[(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2],r=stage.getBoundingClientRect();z=Math.min(6,Math.max(.1,pinch.z*d/pinch.d));redraw();stage.scrollLeft=pinch.ix*z-(m[0]-r.left);stage.scrollTop=pinch.iy*z-(m[1]-r.top)}
-function tpEnd(e){if(e.pointerType==="mouse")return;TP.delete(e.pointerId);if(TP.size<2&&pinch){pinch=null;drag=null;$("lp").style.display="none"}}
+function tpEnd(e){if(e.pointerType!=="touch")return;TP.delete(e.pointerId);if(TP.size<2&&pinch){pinch=null;drag=null;$("lp").style.display="none"}}
 cv.addEventListener("pointerup",tpEnd);cv.addEventListener("pointercancel",tpEnd);
-cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType!=="mouse"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);cv.setPointerCapture(e.pointerId);
+cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;if(e.pointerType==="touch"){TP.set(e.pointerId,[e.clientX,e.clientY]);if(TP.size>=2){if(TP.size===2)pinchStart();return}}const p=pos(e);cv.setPointerCapture(e.pointerId);
  if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
- const h=hit(p);if(h){drag={h};sel=h;loupe(e);return}
- if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
+ let h=hit(p);const cs0=STEPS[cur],room=mode==="measure"&&cs0&&P[cs0.k].length<cs0.max;
+ if(h&&room&&e.pointerType==="touch")h=null;/* 손가락: 점을 더 찍는 단계에서는 항상 새 점 */
+ if(h&&room){drag={h,newp:p,sx:e.clientX,sy:e.clientY,moved:false};sel=h;loupe(e);return}/* 마우스·펜: 클릭이면 새 점, 끌면 그 점 옮기기 */
+ if(h){drag={h};sel=h;loupe(e);return}
+ if(e.pointerType==="touch"){drag={pend:true,p};loupe(e);return}placeAt(p)});
 function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}}
-cv.addEventListener("pointermove",e=>{if(e.pointerType!=="mouse"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}
+cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}if(drag.newp&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
  else if(drag.h){P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
-cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.p;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.h)$("lp").style.display="none";if(drag.rect){const r=drag.rect;drag=null;
+cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.p;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.newp&&!drag.moved){const q=drag.newp;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.h)$("lp").style.display="none";if(drag.rect){const r=drag.rect;drag=null;
   if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
  else drag=null});
 cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure")return;const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
@@ -279,7 +282,7 @@ function loupe(e){const L=$("lp");if(pinch||(TP.size>1)){L.style.display="none";
  const tx=q=>[(q[0]-p[0])*k+75,(q[1]-p[1])*k+75];STEPS.forEach(st=>{const pts=P[st.k].map(tx);g.strokeStyle=g.fillStyle=st.c;g.lineWidth=1.5;if(pts.length>1){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}pts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()})});
  if(AT&&quick){g.strokeStyle="#fff";g.lineWidth=1.5;AT.B.forEach(pos2=>{const a=atP(AT.pa,pos2),c=tx(a.p);g.beginPath();g.moveTo(c[0]+a.q[0]*14*k/ (1),c[1]+a.q[1]*14*k);g.lineTo(c[0]-a.q[0]*14*k,c[1]-a.q[1]*14*k);g.stroke()})}
  g.strokeStyle="#ff4d4d";g.lineWidth=1;g.beginPath();g.moveTo(75,55);g.lineTo(75,95);g.moveTo(55,75);g.lineTo(95,75);g.stroke();
- const touch=e.pointerType&&e.pointerType!=="mouse";let x,y;if(touch){x=e.clientX-75;y=e.clientY-250;if(y<4)y=e.clientY+70}else{x=e.clientX+26;y=e.clientY-176;if(y<4)y=e.clientY+26}
+ const touch=e.pointerType==="touch";let x,y;if(touch){x=e.clientX-75;y=e.clientY-250;if(y<4)y=e.clientY+70}else{x=e.clientX+26;y=e.clientY-176;if(y<4)y=e.clientY+26}
  L.style.left=Math.max(4,Math.min(innerWidth-154,x))+"px";L.style.top=y+"px";L.style.display="block"}
 cv.addEventListener("pointermove",loupe);cv.addEventListener("pointerleave",()=>{$("lp").style.display="none"});
 /* 저장 폴더 */
