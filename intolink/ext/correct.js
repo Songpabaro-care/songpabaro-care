@@ -135,6 +135,7 @@ async function ilRun(req) {
       else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 있음)`, toDis(c, '인투링크 대기에 없음')]);
     } else {
       if (!inpOK) { notIn++; continue; }
+      if (c.catBy === 'manual' || !c.auto) { res.lines.push(`✋ 그대로 둠 · ${cat} · ${nm(c)} · 직접 ${c.catBy === 'manual' ? "'" + cat + "'로 바꾼" : '등록한'} 카드 (인투링크 ${cat} 목록에는 없어요)`); continue; }
       A.push([`📤 퇴원 처리 · ${cat} · ${nm(c)} (인투링크 ${cat} 목록에 없음)`, toDis(c, `인투링크 ${cat} 목록에 없음`)]);
     }
   }
