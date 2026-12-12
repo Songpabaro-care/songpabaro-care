@@ -35,6 +35,7 @@ async def main():
         n2=await pg.evaluate('__vhs.P.seed.length');print('겹친 클릭',n2)
         if n2!=6:bad.append('겹친 클릭이 새 점이 안 됨 %s'%n2)
         b0=await pg.evaluate('__vhs.P.seed.slice(-1)[0]')
+        box=await pg.locator('#cv').bounding_box()
         await pg.mouse.move(box['x']+500*z+4,box['y']+200*z);await pg.mouse.down();await pg.mouse.move(box['x']+500*z+4,box['y']+200*z+40,steps=4);await pg.mouse.up()
         b1=await pg.evaluate('__vhs.P.seed');print('끌기 뒤 점 수',len(b1))
         if len(b1)!=6:bad.append('끌기가 점을 늘림 %s'%len(b1))
