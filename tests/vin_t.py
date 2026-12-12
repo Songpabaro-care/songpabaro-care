@@ -103,6 +103,10 @@ async def main():
         check('skip marks entry', DB['rooms']['songpa-baro-care']['vin']['a2'].get('st')=='skip')
         chip=await pg.evaluate("document.getElementById('vinChip').className")
         check('chip hidden when nothing left', 'on' not in chip)
+        # 떠 있는 채팅창의 📏: 측정 창(vhs.html)이 열림
+        check('floating chat has 📏 button', await pg.evaluate("!!document.getElementById('fcVh')"))
+        async with pg.expect_popup(timeout=5000) as pi: await pg.evaluate("document.getElementById('fcVh').click()")
+        pop=await pi.value;check('📏 opens vhs.html', pop.url.endswith('vhs.html'))
         await b.close()
     print('errors',errs);ok=ok and not errs
     sys.exit(0 if ok else 1)
