@@ -15,7 +15,7 @@ async def main():
         box=await pg.locator('#cv').bounding_box()
         x0,y0=box['x']+5,box['y']+5;x1,y1=box['x']+box['width']-5,box['y']+box['height']-5
         await t('touchStart',[(x0,y0)]);await t('touchMove',[((x0+x1)/2,(y0+y1)/2)]);await t('touchMove',[(x1,y1)]);await t('touchEnd',[]);await pg.wait_for_timeout(300)
-        z0=await pg.evaluate('__vhs.z');await pg.evaluate('document.getElementById("stage").scrollIntoView({block:"start"})');box=await pg.locator('#stage').bounding_box();cx,cy=box['x']+box['width']/2,min(box['y']+box['height']/2,box['y']+150);print('stage',box)
+        z0=await pg.evaluate('__vhs.z');await pg.evaluate('document.getElementById("stage").scrollIntoView({block:"start"})');box=await pg.locator('#stage').bounding_box();cx,cy=box['x']+box['width']/2,226;print('stage',box)
         # 두 손가락 벌리기
         await t('touchStart',[(cx-30,cy),(cx+30,cy)])
         for k in range(1,7):await t('touchMove',[(cx-30-k*20,cy),(cx+30+k*20,cy)])
