@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>송파바로 VHS·VLAS 측정</title>
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#1f2a24;--sub:#6b776f;--line:#dfe5df;--brand:#2f7d5b;--brand2:#e8f3ed;--warn:#c2410c}
+@media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2621;--ink:#e8efe9;--sub:#93a39a;--line:#2e3a33;--brand:#4fb88a;--brand2:#1f3329}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
+.wrap{max-width:1200px;margin:0 auto;padding:10px}
+h1{font-size:17px;margin:2px 0 8px}
+.grid{display:grid;grid-template-columns:1fr 310px;gap:10px}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.card h2{font-size:13px;margin:0 0 6px;color:var(--brand)}
+button,select,input{font:inherit;padding:7px 10px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer}button:hover{border-color:var(--brand)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:600}
+button.on{background:var(--brand2);border-color:var(--brand);font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:6px}
+#stage{height:68vh;min-height:360px;overflow:auto;background:#000;border-radius:10px;border:1px solid var(--line);position:relative}
+#cv{display:block;touch-action:none;cursor:crosshair}
+#empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;color:#aab;padding:20px;pointer-events:none}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.res div{background:var(--brand2);border-radius:10px;padding:8px;text-align:center}
+.res b{display:block;font-size:26px;line-height:1.1}
+.res small{color:var(--sub)}
+.hint{color:var(--sub);font-size:12.5px}
+.warn{color:var(--warn);font-size:13px}
+.step{display:flex;gap:6px;align-items:center}
+.step button{flex:1;text-align:left}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+label.sl{display:flex;gap:6px;align-items:center;font-size:12.5px;color:var(--sub)}
+label.sl input{flex:1;padding:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>🫀 VHS·VLAS 측정 <span class="hint">· 영상 위에 점만 찍으면 계산하고, 확정하면 학습 자료로 저장돼요</span></h1>
+<div class="grid">
+ <div>
+  <div class="card">
+   <div class="row">
+    <button id="bScreen" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 가져오기</button>
+    <button id="bSnap" disabled>📸 지금 화면 찍기</button>
+    <button id="bFile">📂 파일 열기</button>
+    <input id="file" type="file" accept="image/*" hidden>
+    <span class="hint">또는 영상을 복사해서 이 화면에 <b>Ctrl+V</b> · 끌어다 놓기</span>
+   </div>
+   <div class="row">
+    <button id="bCrop">✂ 자르기 영역 다시 정하기</button>
+    <button id="bUndo">↩ 마지막 점 지우기</button>
+    <button id="bClear">🗑 점 모두 지우기</button>
+    <button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
+    <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
+    <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label>
+   </div>
+   <div id="stage"><canvas id="cv"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
+   <div class="hint" id="msg" style="margin-top:6px">영상을 가져오세요.</div>
+  </div>
+ </div>
+ <div>
+  <div class="card">
+   <h2>① 점 찍기 순서</h2>
+   <div id="steps"></div>
+   <div class="hint" style="margin-top:6px">점은 끌어서 고칠 수 있고, 점을 우클릭하면 지워져요. 단축키: Backspace 지우기 · Enter 다음 단계</div>
+  </div>
+  <div class="card">
+   <h2>② 결과</h2>
+   <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
+   <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
+   <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
+   <div class="warn" id="wn"></div>
+  </div>
+  <div class="card">
+   <h2>③ 확정</h2>
+   <button class="pri" id="bOk" style="width:100%" disabled>✅ 확정 (값 복사 + 학습 자료 저장)</button>
+   <div class="row" style="margin-top:6px"><button id="bDir">📁 저장 폴더 고르기</button><span class="hint" id="dirName">폴더 없음 → 파일로 내려받아요</span></div>
+   <div class="hint" id="cnt"></div>
+   <div class="hint" style="margin-top:6px">저장되는 것: 자른 영상 + 점 좌표 + 결과 값. 환자 이름·번호는 저장하지 않아요.</div>
+  </div>
+ </div>
+</div>
+</div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d"),stage=$("stage");
+const STEPS=[
+ {k:"spine",t:"척추 경계 (T4 앞 끝부터 차례로)",c:"#f5c542",min:3,max:9,h:"T4 앞 끝에서 시작해 척추뼈 경계마다 점을 찍어요 (7~9개 권장). 첫 점이 T4 앞 끝이에요."},
+ {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
+ {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
+ {k:"vlas",t:"VLAS (2점, 개만)",c:"#7ee081",min:2,max:2,h:"기관 분기부(용골) 아래에서 좌심방 뒤쪽 끝(후대정맥과 만나는 곳)까지."}
+];
+let full=null,base=null,crop=null,mode="crop",z=1,cur=0,drag=null,P={spine:[],long:[],short:[],vlas:[]},stream=null,dirH=null,lastRes=null;
+const saved=()=>{try{return JSON.parse(localStorage.getItem("sb_vhs_crop")||"null")}catch(e){return null}};
+function msg(t){$("msg").textContent=t}
+/* 영상 넣기 */
+function setImage(src){const c=document.createElement("canvas");c.width=src.width||src.videoWidth;c.height=src.height||src.videoHeight;c.getContext("2d").drawImage(src,0,0);full=c;P={spine:[],long:[],short:[],vlas:[]};cur=0;
+ const s=saved();if(s&&s.w>0.02&&s.h>0.02)applyCrop(s);else{crop=null;mode="crop";base=full;msg("영상 부분만 드래그해서 자르세요. (환자 이름 등이 안 보이게)")}
+ $("empty").style.display="none";fit();redraw();ui()}
+function applyCrop(f){crop=f;const x=Math.round(f.x*full.width),y=Math.round(f.y*full.height),w=Math.max(8,Math.round(f.w*full.width)),h=Math.max(8,Math.round(f.h*full.height));
+ const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(full,x,y,w,h,0,0,w,h);base=c;mode="measure";P={spine:[],long:[],short:[],vlas:[]};cur=0;msg("점을 찍으세요: "+STEPS[0].t)}
+function loadBlob(b){const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{setImage(im);URL.revokeObjectURL(u)};im.src=u}
+$("bFile").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])loadBlob(e.target.files[0]);e.target.value=""};
+addEventListener("paste",e=>{for(const it of e.clipboardData.items)if(it.type.startsWith("image/")){loadBlob(it.getAsFile());e.preventDefault();return}});
+addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))loadBlob(f)});
+/* 화면 가져오기: 한 번 고르면 유지, 이후 바로 찍기 */
+$("bScreen").onclick=async()=>{try{if(stream)stream.getTracks().forEach(t=>t.stop());
+ stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+ const v=document.createElement("video");v.muted=true;v.srcObject=stream;await v.play();window._v=v;
+ stream.getVideoTracks()[0].onended=()=>{stream=null;$("bSnap").disabled=true;$("bScreen").textContent="🖥 화면 가져오기";msg("화면 공유가 끝났어요.")};
+ $("bSnap").disabled=false;$("bScreen").textContent="🖥 공유 중 (다른 창 고르기)";msg("공유 중 · 인투팍스에 영상을 띄운 뒤 '지금 화면 찍기'를 누르세요.")}catch(e){msg("화면을 가져오지 못했어요: "+(e.message||e))}};
+$("bSnap").onclick=()=>{if(stream&&window._v&&window._v.videoWidth)setImage(window._v)};
+/* 화면 맞춤·그리기 */
+function fit(){const b=mode==="crop"?full:base;if(!b)return;z=Math.min(1.6,Math.max(.1,(stage.clientWidth-4)/b.width))}
+function redraw(){const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.round(b.width*z);cv.height=Math.round(b.height*z);
+ ctx.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";ctx.drawImage(b,0,0,cv.width,cv.height);ctx.filter="none";
+ if(mode==="crop"){if(drag&&drag.rect){const r=drag.rect;ctx.strokeStyle="#ffd33d";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(r.x*z,r.y*z,r.w*z,r.h*z);ctx.setLineDash([])}return}
+ STEPS.forEach((s,i)=>{const pts=P[s.k];ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=i===cur?2.5:1.5;
+  if(pts.length>1){ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(p[0]*z,p[1]*z):ctx.moveTo(p[0]*z,p[1]*z));ctx.stroke()}
+  pts.forEach((p,j)=>{ctx.beginPath();ctx.arc(p[0]*z,p[1]*z,i===cur?5:4,0,7);ctx.fill();
+   if(s.k==="spine"){ctx.font="12px sans-serif";ctx.fillText(j===0?"T4":"T"+(3+j)+"|",p[0]*z+8,p[1]*z+4)}})})}
+/* 계산: 척추 경계 사이를 1칸으로 보고, 길이를 칸 수로 바꿈 */
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+function units(L){const s=P.spine;if(s.length<2)return null;let ex=false,i=0;
+ for(;i<s.length-1;i++){const d=dist(s[i],s[i+1]);if(d<=0)return null;if(L<=d)return{u:i+L/d,ex};L-=d}
+ const d=dist(s[s.length-2],s[s.length-1]);return{u:(s.length-1)+L/d,ex:true}}
+const r1=x=>Math.round(x*10+1e-9)/10;
+function calc(){const w=[];let vhs=null,vlas=null;
+ const lg=P.long.length===2,sh=P.short.length===2,va=P.vlas.length===2;
+ if(P.spine.length<3)w.push("척추 점을 3개 이상 찍어야 계산돼요.");
+ else{
+  if(lg&&sh){const a=units(dist(P.long[0],P.long[1])),b=units(dist(P.short[0],P.short[1]));if(a&&b){vhs=r1(a.u+b.u);if(a.ex||b.ex)w.push("척추 점이 모자라 값이 추정이에요. 척추 점을 더 찍어 주세요.")}}
+  if(va){const c=units(dist(P.vlas[0],P.vlas[1]));if(c){vlas=r1(c.u);if(c.ex)w.push("VLAS도 척추 점이 모자라요.")}}}
+ return{vhs,vlas,w}}
+function ui(){const r=lastRes=calc(),sp=$("sp").value;
+ $("oV").textContent=r.vhs==null?"-":r.vhs.toFixed(1);$("oL").textContent=r.vlas==null?"-":r.vlas.toFixed(1);
+ const vs=r.vhs==null?"":(sp==="cat"?(r.vhs>8.5?"기준 7.5~8.5보다 큼":r.vhs<7.5?"기준보다 작음":"정상 범위"):(r.vhs>10.5?"기준 8.5~10.5보다 큼":r.vhs<8.5?"기준보다 작음":"정상 범위"));
+ $("oVs").textContent=vs;$("oLs").textContent=r.vlas==null?"":(r.vlas>=2.3?"기준 2.3 이상":"기준 2.3 미만");
+ $("wn").textContent=r.w.join(" ");$("bOk").disabled=!(r.vhs!=null||r.vlas!=null);
+ $("steps").innerHTML="";STEPS.forEach((s,i)=>{const d=document.createElement("div");d.className="step";const n=P[s.k].length,ok=n>=s.min;
+  const b=document.createElement("button");b.className=i===cur&&mode==="measure"?"on":"";b.innerHTML='<span class="dot" style="background:'+s.c+'"></span>'+(ok?"✓ ":"")+s.t+" · "+n+"/"+(s.max===2?2:s.max);
+  b.onclick=()=>{cur=i;msg(s.h);redraw();ui()};d.appendChild(b);$("steps").appendChild(d)});
+ const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건"}
+/* 마우스·터치 */
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/z,(e.clientY-r.top)/z]}
+function hit(p){let best=null,bd=12/z;for(const s of STEPS)P[s.k].forEach((q,i)=>{const d=dist(p,q);if(d<bd){bd=d;best={k:s.k,i}}});return best}
+cv.addEventListener("pointerdown",e=>{if(!full||e.button!==0)return;const p=pos(e);cv.setPointerCapture(e.pointerId);
+ if(mode==="crop"){drag={rect:{x:p[0],y:p[1],w:0,h:0},o:p};return}
+ const h=hit(p);if(h){drag={h};return}
+ const s=STEPS[cur];if(P[s.k].length<s.max){P[s.k].push(p);if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}redraw();ui()}});
+cv.addEventListener("pointermove",e=>{if(!drag)return;const p=pos(e);
+ if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
+ else if(drag.h){P[drag.h.k][drag.h.i]=p;redraw();ui()}});
+cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.rect){const r=drag.rect;drag=null;
+  if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
+ else drag=null});
+cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure")return;const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
+function undo(){const s=STEPS[cur];if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;P[STEPS[cur].k].pop()}redraw();ui()}
+$("bUndo").onclick=undo;$("bClear").onclick=()=>{P={spine:[],long:[],short:[],vlas:[]};cur=0;redraw();ui()};
+addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName==="INPUT")return;
+ if(e.key==="Backspace"){e.preventDefault();undo()}else if(e.key==="Enter"){if(e.ctrlKey&&!$("bOk").disabled)confirmSave();else if(cur<STEPS.length-1){cur++;msg(STEPS[cur].h);redraw();ui()}}});
+$("bCrop").onclick=()=>{if(!full)return;mode="crop";drag=null;fit();redraw();msg("영상 부분만 드래그해서 자르세요.")};
+$("bZp").onclick=()=>{z=Math.min(4,z*1.25);redraw()};$("bZm").onclick=()=>{z=Math.max(.1,z/1.25);redraw()};$("bFit").onclick=()=>{fit();redraw()};
+$("rBr").oninput=$("rCo").oninput=redraw;$("sp").onchange=ui;
+/* 저장 폴더 */
+const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open("sbvhs",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
+async function idbGet(k){try{const d=await idb();return await new Promise(r=>{const q=d.transaction("k").objectStore("k").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}catch(e){return null}}
+async function idbSet(k,v){try{const d=await idb();d.transaction("k","readwrite").objectStore("k").put(v,k)}catch(e){}}
+$("bDir").onclick=async()=>{if(!window.showDirectoryPicker){msg("이 브라우저는 폴더 저장을 지원하지 않아요. 크롬을 쓰세요.");return}
+ try{dirH=await showDirectoryPicker({mode:"readwrite"});await idbSet("dir",dirH);$("dirName").textContent="📁 "+dirH.name}catch(e){}};
+(async()=>{const h=await idbGet("dir");if(h){dirH=h;$("dirName").textContent="📁 "+h.name+" (저장할 때 허용 필요)"}})();
+async function writeFile(name,blob){const f=await dirH.getFileHandle(name,{create:true}),w=await f.createWritable();await w.write(blob);await w.close()}
+const toBlob=(c,t,q)=>new Promise(r=>c.toBlob(r,t,q));
+function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
+ const id=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14)+"_"+Math.random().toString(36).slice(2,6);
+ const txt=(r.vhs!=null?"VHS "+r.vhs.toFixed(1):"")+(r.vhs!=null&&r.vlas!=null?" · ":"")+(r.vlas!=null?"VLAS "+r.vlas.toFixed(1):"");
+ try{await navigator.clipboard.writeText(txt)}catch(e){}
+ const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
+  points:{spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w};
+ const jpg=await toBlob(base,"image/jpeg",.92);let how="";
+ try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
+   await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
+  else throw 0}catch(e){const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(jpg)});
+   meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
+ localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
+ msg("✅ "+txt+" 복사됨 · "+how+" · 다음 영상을 가져오세요.");
+ P={spine:[],long:[],short:[],vlas:[]};cur=0;redraw();ui()}
+$("bOk").onclick=confirmSave;
+addEventListener("resize",()=>{fit();redraw()});
+window.__vhs={units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+ui();
+})();
+</script>
+</body>
+</html>
