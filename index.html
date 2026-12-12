@@ -5504,13 +5504,24 @@ function dvNorm(t){const D="일이삼사오육칠팔구";let x=String(t||"");
  x=x.replace(/(^|[^일이삼사오육칠팔구])백\s?(십)?\s?([일이삼사오육칠팔구])?/g,(m,pre,ten,c)=>pre+"1"+(ten?"1":"0")+(c?DV_KO[c]:"0"));
  x=x.replace(/([일이삼사오])\s?([영공])\s?([일이삼사오육칠팔구])/g,(m,a,b,c)=>""+DV_KO[a]+0+DV_KO[c]);
  return x}
+/* 소견 번호표 (치아 번호와 같이 "108 3"처럼 말해요 · 번호는 고정이라 외워도 돼요) */
+const DV_NUM=[["tfx",1],["miss",2],["tmob",3],["ppk",4],["grec",5],["tdis",6],["twear",7],["rdec",8],["forl",9,"cat"],["text",10],["ext",11]];
+const dvNumKey=n=>{const x=DV_NUM.find(a=>a[1]===n);return x?x[0]:null};
+/* 한글 숫자(삼, 십일)와 붙어 들린 숫자(1083 → 108 3)를 풀어요 */
+function dvNum2(t){const D={일:1,이:2,삼:3,사:4,오:5,육:6,칠:7,팔:8,구:9};let x=String(t||"");
+ x=x.replace(/(?<![가-힣])(십)([일이삼사오육칠팔구])?(?=번|(?![가-힣]))/g,(m,a,c)=>String(10+(c?D[c]:0)));
+ x=x.replace(/(?<![가-힣])([일이삼사오육칠팔구])(?=번|(?![가-힣]))/g,(m,a)=>String(D[a]));
+ x=x.replace(/(?<!\d)([1-4]\d\d)(\d{1,2})(?!\d)/g,(m,a,b)=>+b>=1&&+b<=11?a+" "+b:m);
+ return x}
 const dvValid=(sp,n)=>{const q=Math.floor(n/100);return q>=1&&q<=4&&teethOf(sp==="cat"?"cat":"dog",q).includes(n)};
-function dvParse(p,text){const sp=p.species==="cat"?"cat":"dog",gone=dGone(p),out={items:[],warn:[]},seen=new Set();let lastT=[],lastM=null;
- const cl=dvNorm(text).split(/[,，;、\n]|그리고|그다음|다음|하고/).map(x=>x.trim()).filter(Boolean);
+function dvParse(p,text){const sp=p.species==="cat"?"cat":"dog",gone=dGone(p),out={items:[],warn:[]},seen=new Set();let lastT=[],lastM=null,pend=[];
+ const cl=dvNum2(dvNorm(text)).split(/[,，;、\n]|그리고|그다음|다음|하고/).map(x=>x.trim()).filter(Boolean);
  cl.forEach(c=>{const flat=c.replace(/\s/g,"").toLowerCase(),found=[...c.matchAll(/(?<!\d)(\d{3})(?!\d)/g)].map(m=>+m[1]);
   const ms=[];DV_WORDS.forEach(([k,ws])=>{if(ws.some(w=>flat.includes(w)))ms.push(k)});
+  [...c.replace(/(?<!\d)\d{3}(?!\d)/g," ").matchAll(/(?<!\d)(\d{1,2})(?!\d)/g)].forEach(m=>{const k=dvNumKey(+m[1]);if(k){if(!ms.includes(k))ms.push(k)}else out.warn.push(`소견 번호 ${m[1]}은 없어요 (1~${DV_NUM.length})`)});
   let mk=ms.slice();
-  const T=found.length?found:lastT;if(found.length)lastT=found;
+  if(!mk.length&&found.length&&!lastM){pend=pend.concat(found);lastT=found;return}
+  const T=found.length?found.concat(mk.length?pend:[]):(pend.length?pend:lastT);if(found.length)lastT=found;if(mk.length)pend=[];
   if(!mk.length&&found.length&&lastM)mk=[lastM];
   if(mk.length)lastM=mk[mk.length-1];
   if(!T.length||!mk.length){if(c.replace(/뿌리|치관|이빨|치아|번|본/g,"").trim().length>0)out.warn.push(`"${c}" → ${!T.length?"치아 번호":"소견"}를 못 알아들었어요`);return}
@@ -5520,6 +5531,7 @@ function dvParse(p,text){const sp=p.species==="cat"?"cat":"dog",gone=dGone(p),ou
    if(k==="forl"&&sp!=="cat"){out.warn.push("흡수(FORL)는 고양이 전용이에요");return}
    if(k==="rdec"){const x=decOf(n);if(!x){out.warn.push(`${n} 자리에는 유치가 없어요`);return}t=x}
    const key=k+"|"+t;if(seen.has(key))return;seen.add(key);out.items.push({m:k,n:String(t),show:n})}))});
+ if(pend.length)out.warn.push(`${pend.join(", ")} → 소견을 못 알아들었어요`);
  return out}
 function dvApply(p,r){if(!r||!r.items.length)return 0;p.pe=p.pe||{};let add=0;
  r.items.forEach(it=>{const a=tList(p.pe[it.m]);if(!a.includes(it.n)){a.push(it.n);a.sort((x,y)=>x-y);p.pe[it.m]=a.join(", ");add++}});
@@ -5527,7 +5539,7 @@ function dvApply(p,r){if(!r||!r.items.length)return 0;p.pe=p.pe||{};let add=0;
 const dvLabel=k=>{const m=DMODES.find(x=>x[0]===k);return m?m[2]:k};
 function dvBar(p){const D=S.dv&&S.dv.id===p.id?S.dv:null,r=D&&D.r,id=p.id,mic=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
  const sum=r?(r.items.length?`<div class="dvsum"><b>이렇게 이해했어요</b> ${r.items.map(it=>`<span class="chip sel" style="pointer-events:none">${it.show} · ${esc(dvLabel(it.m))}</span>`).join(" ")}</div><div class="row"><button class="btn" data-act="dvok" data-id="${id}" style="flex:1">✓ 차트에 넣기</button><button class="btn gh" data-act="dvx" data-id="${id}">취소</button></div>`:`<div class="dvsum"><b>알아듣지 못했어요</b></div>`)+(r.warn.length?`<div class="meta" style="color:#b42318">${r.warn.map(esc).join("<br>")}</div>`:""):"";
- return `<div class="dvbar" style="margin:0 0 8px;padding:8px;border:1.5px dashed var(--line);border-radius:12px;display:grid;gap:6px"><div class="meta"><b>🎤 말로 쓰기</b> · 예: "208 뿌리 잇몸퇴축" · "107 파절, 흔들림" (알아들은 뒤 확인하고 넣어요)</div>
+ return `<div class="dvbar" style="margin:0 0 8px;padding:8px;border:1.5px dashed var(--line);border-radius:12px;display:grid;gap:6px"><div class="meta"><b>🎤 말로 쓰기</b> · 예: "208 5" · "108 109 3" · "107 파절, 흔들림" (알아들은 뒤 확인하고 넣어요)</div><div class="dvnum" style="display:flex;flex-wrap:wrap;gap:4px;font-size:12px">${DV_NUM.filter(a=>!a[2]||a[2]===(p.species==="cat"?"cat":"dog")).map(a=>`<span class="chip" style="pointer-events:none"><b>${a[1]}</b> ${esc(dvLabel(a[0]))}</span>`).join("")}</div>
  <div class="row"><input class="in" id="dvIn" aria-label="치과 소견 말로 쓰기" placeholder="말하거나 입력" value="${esc(D?D.t||"":"")}">${mic?`<button type="button" class="btn gh" data-act="dvmic" data-id="${id}" aria-label="말하기">🎤</button>`:""}<button type="button" class="btn ind" data-act="dvgo" data-id="${id}">알아듣기</button></div>${sum}</div>`}
 document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="dvIn"){const m=t.closest&&t.closest(".dvbar"),b=m&&m.querySelector("[data-id]");S.dv=S.dv||{};S.dv.t=t.value;if(b)S.dv.id=b.dataset.id;S.dv.r=null}});
 function dvRun(id,text){const p=find("checkup",id);if(!p)return;S.dv={id,t:text,r:dvParse(p,text)};render()}
