@@ -53,14 +53,14 @@ async def main():
         await pg.click('#bModeQ')
         await click(60,50);await click(60,250)
         await click(200,100);await click(200,300);await click(120,200);await click(280,200);await click(300,60);await click(300,144)
-        await pg.fill('#nV','10.1');await pg.fill('#nL','1.5');await pg.wait_for_timeout(200)
+        await pg.fill('#nA','5.2');await pg.fill('#nB','4.9');await pg.fill('#nL','1.5');await pg.wait_for_timeout(200)
         v=await pg.inner_text('#oV');l=await pg.inner_text('#oL')
         if v!='10.1' or l!='1.5': bad.append('빠른 방식 값 '+v+' '+l)
         async with pg.expect_download() as d: await pg.click('#bOk')
         dn=await d.value;m=json.load(open(await dn.path()))
-        if m.get('mode')!='t4count' or m['counts']!={'vhs':10.1,'vlas':1.5} or len(m['points']['t4'])!=2: bad.append('빠른 방식 저장 내용 이상')
+        if m.get('mode')!='t4count' or m['counts']!={'long':5.2,'short':4.9,'vlas':1.5} or len(m['points']['t4'])!=2: bad.append('빠른 방식 저장 내용 이상')
         # 점 없이 숫자만 입력하면 확정 불가
-        await pg.fill('#nV','9');await pg.wait_for_timeout(100)
+        await pg.fill('#nA','9');await pg.fill('#nB','');await pg.wait_for_timeout(100)
         if not await pg.is_disabled('#bOk'): bad.append('점 없이 숫자만으로 확정됨')
         # 새 영상: 저장한 자르기가 기억돼 바로 측정 모드
         await pg.set_input_files('#file','/tmp/vhs_fake.png');await pg.wait_for_timeout(300)

@@ -76,7 +76,7 @@ label.sl input{flex:1;padding:0}
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
    <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
-   <div id="qin"><div class="row"><label>VHS 척추 수 (L'+S' 선 아래)</label><input id="nV" type="number" step="0.1" min="0" max="30" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">화면에 그려진 노란 선이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능).</div></div>
+   <div id="qin"><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
    <div class="warn" id="wn"></div>
   </div>
   <div class="card">
@@ -140,8 +140,8 @@ function redraw(){const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.rou
  if(quick)overlay()}
 function overlay(){const t=P.t4;if(t.length<2)return;const a=t[0],dx=t[1][0]-a[0],dy=t[1][1]-a[1],n=Math.hypot(dx,dy);if(!n)return;const d=[dx/n,dy/n],q=[-d[1],d[0]];
  function seg(from,len,col,lab,off){const b=[from[0]+d[0]*len,from[1]+d[1]*len],o=[q[0]*off,q[1]*off];ctx.strokeStyle=col;ctx.fillStyle=col;ctx.lineWidth=3;ctx.setLineDash([]);ctx.beginPath();ctx.moveTo((from[0]+o[0])*z,(from[1]+o[1])*z);ctx.lineTo((b[0]+o[0])*z,(b[1]+o[1])*z);ctx.stroke();[from,b].forEach(e=>{ctx.beginPath();ctx.moveTo((e[0]+o[0]+q[0]*6)*z,(e[1]+o[1]+q[1]*6)*z);ctx.lineTo((e[0]+o[0]-q[0]*6)*z,(e[1]+o[1]-q[1]*6)*z);ctx.stroke()});ctx.font="bold 13px sans-serif";ctx.fillText(lab,(from[0]+b[0])/2*z+o[0]*z+q[0]*10*z/z,(from[1]+b[1])/2*z+o[1]*z+q[1]*10);return b}
- let e=a;if(P.long.length===2)e=seg(a,dist(P.long[0],P.long[1]),"#ff5d5d","L'",14);
- if(P.long.length===2&&P.short.length===2)seg(e,dist(P.short[0],P.short[1]),"#4aa8ff","S'",14);
+ if(P.long.length===2)seg(a,dist(P.long[0],P.long[1]),"#ff5d5d","L'",14);
+ if(P.short.length===2)seg(a,dist(P.short[0],P.short[1]),"#4aa8ff","S'",30);
  if(P.vlas.length===2)seg(a,dist(P.vlas[0],P.vlas[1]),"#7ee081","V'",-14)}
 /* 계산: 척추 경계 사이를 1칸으로 보고, 길이를 칸 수로 바꿈 */
 const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
@@ -156,9 +156,9 @@ function calc(){if(quick)return calcQ();const w=[];let vhs=null,vlas=null;
   if(lg&&sh){const a=units(dist(P.long[0],P.long[1])),b=units(dist(P.short[0],P.short[1]));if(a&&b){vhs=r1(a.u+b.u);if(a.ex||b.ex)w.push("척추 점이 모자라 값이 추정이에요. 척추 점을 더 찍어 주세요.")}}
   if(va){const c=units(dist(P.vlas[0],P.vlas[1]));if(c){vlas=r1(c.u);if(c.ex)w.push("VLAS도 척추 점이 모자라요.")}}}
  return{vhs,vlas,w}}
-function calcQ(){const w=[],nv=parseFloat($("nV").value),nl=parseFloat($("nL").value);let vhs=null,vlas=null;
+function calcQ(){const w=[],na=parseFloat($("nA").value),nb=parseFloat($("nB").value),nl=parseFloat($("nL").value);let vhs=null,vlas=null;const okA=isFinite(na)&&na>0,okB=isFinite(nb)&&nb>0;
  if(P.t4.length<2)w.push("T4 점 2개를 찍어 주세요.");
- else{if(P.long.length===2&&P.short.length===2&&isFinite(nv)&&nv>0)vhs=r1(nv);else if(isFinite(nv)&&nv>0)w.push("VHS는 긴 축·짧은 축 점을 모두 찍어야 해요.");
+ else{if(P.long.length===2&&P.short.length===2&&okA&&okB)vhs=r1(na+nb);else if(okA||okB)w.push("VHS는 긴 축·짧은 축 점을 모두 찍고 두 척추 수를 모두 입력해야 해요.");
   if(P.vlas.length===2&&isFinite(nl)&&nl>0)vlas=r1(nl);else if(isFinite(nl)&&nl>0)w.push("VLAS는 VLAS 점 2개를 찍어야 해요.")}
  return{vhs,vlas,w}}
 function ui(){$("qin").style.display=quick?"block":"none";$("modeHint").textContent=quick?"T4 앞 끝과 방향만 찍고, 겹쳐 그린 선 아래 척추 수를 세어 입력해요.":"척추 경계를 차례로 찍으면 척추 칸 수를 자동 계산해요.";
@@ -194,7 +194,7 @@ $("bCrop").onclick=()=>{if(!full)return;mode="crop";drag=null;fit();redraw();msg
 $("bZp").onclick=()=>{z=Math.min(4,z*1.25);redraw()};$("bZm").onclick=()=>{z=Math.max(.1,z/1.25);redraw()};$("bFit").onclick=()=>{fit();redraw()};
 function setMode(q){quick=q;STEPS=q?STEPS_Q:STEPS_P;cur=0;P=newP();redraw();ui();msg(STEPS[0].h)}
 $("bModeQ").onclick=()=>setMode(true);$("bModeP").onclick=()=>setMode(false);
-$("nV").oninput=$("nL").oninput=ui;
+$("nA").oninput=$("nB").oninput=$("nL").oninput=ui;
 $("rBr").oninput=$("rCo").oninput=redraw;$("sp").onchange=ui;
 /* 저장 폴더 */
 const idb=()=>new Promise((res,rej)=>{const q=indexedDB.open("sbvhs",1);q.onupgradeneeded=()=>q.result.createObjectStore("k");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});
@@ -211,7 +211,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const txt=(r.vhs!=null?"VHS "+r.vhs.toFixed(1):"")+(r.vhs!=null&&r.vlas!=null?" · ":"")+(r.vlas!=null?"VLAS "+r.vlas.toFixed(1):"");
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
-  mode:quick?"t4count":"spine",counts:quick?{vhs:parseFloat($("nV").value)||null,vlas:parseFloat($("nL").value)||null}:null,
+  mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
   points:{t4:P.t4,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w};
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
@@ -220,7 +220,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  msg("✅ "+txt+" 복사됨 · "+how+" · 다음 영상을 가져오세요.");
- P=newP();cur=0;$("nV").value="";$("nL").value="";redraw();ui()}
+ P=newP();cur=0;$("nA").value="";$("nB").value="";$("nL").value="";redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
 window.__vhs={units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
