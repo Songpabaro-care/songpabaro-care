@@ -24,6 +24,7 @@ $BKD  = Join-Path $HOME_DIR 'data-backup'
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
 $PHD  = Join-Path $HOME_DIR 'photo'
+$VHD  = Join-Path $HOME_DIR 'vhs'   # 📏 VHS·VLAS 측정 학습 자료(영상+점·값) · 계속 보관
 # 병원 PC들이 공유 드라이브로 열어 보게 하려면 %APPDATA%\songpabaro-lab\photo-dir.txt 에 사진 폴더 경로 한 줄을 적어요 (예: 공유 폴더 안의 새 폴더). 이 폴더 안의 .jpg 만 24시간 뒤 지워요.
 try { $pdf = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (Test-Path $pdf) { $pl = ([IO.File]::ReadAllText($pdf, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1); if ($pl) { $PHD = $pl.Trim() } } } catch {}
 $PH_HOURS = 24   # 사진 임시 보관 시간
@@ -360,7 +361,9 @@ function Handle-StatusReq {
   $last = if ($script:PHLAST) { $script:PHLAST.ToString('MM-dd HH:mm') } else { '' }
   $up = [int]((Get-Date) - $script:STARTED).TotalMinutes
   $vr = ''; try { $vr = (Get-Item $SELF).LastWriteTime.ToString('MM-dd HH:mm') } catch {}
-  return '{"t":{".sv":"timestamp"},"n":' + $n + ',"mb":' + $sz + ',"newest":' + (St-Q $nl) + ',"last":' + (St-Q $last) + ',"lerr":' + (St-Q $script:PHLASTERR) + ',"share":' + (St-Q $sh) + ',"shp":' + (St-Q $PH_SHARE) + ',"free":' + $fg + ',"watch":' + (St-Q $script:WATCH) + ',"up":' + $up + ',"ver":' + (St-Q $vr) + ',"hrs":' + $PH_HOURS + '}'
+  $hw = Hw-Info; $vn = 0; $vm = 0
+  try { $vf = @(Get-ChildItem $VHD -Recurse -File -Filter '*.jpg' -ErrorAction SilentlyContinue); $vn = $vf.Count; $vm = [int](($vf | Measure-Object Length -Sum).Sum / 1MB) } catch {}
+  return '{"t":{".sv":"timestamp"},"n":' + $n + ',"mb":' + $sz + ',"newest":' + (St-Q $nl) + ',"last":' + (St-Q $last) + ',"lerr":' + (St-Q $script:PHLASTERR) + ',"share":' + (St-Q $sh) + ',"shp":' + (St-Q $PH_SHARE) + ',"free":' + $fg + ',"watch":' + (St-Q $script:WATCH) + ',"up":' + $up + ',"ver":' + (St-Q $vr) + ',"hrs":' + $PH_HOURS + ',"cpu":' + (St-Q $hw.cpu) + ',"ram":' + [int]$hw.ram + ',"gpu":' + (St-Q $hw.gpu) + ',"py":' + (St-Q $hw.py) + ',"vn":' + $vn + ',"vmb":' + $vm + '}'
 }
 function Handle-Photos {
   foreach ($src in @("labx/$ROOM/dpu", "rooms/$ROOM/dpq")) {
@@ -403,6 +406,80 @@ function Clean-Photos {
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue }
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } | Remove-Item -Force -ErrorAction SilentlyContinue
   } catch {}
+}
+
+# ---------- 📏 VHS·VLAS 측정 학습 자료: labx/방/vhsu/ID → vhs\월\ID.jpg + ID.json (+ vhs\index.csv) · 계속 보관 · 환자 이름·번호는 받지 않음 ----------
+$script:VHERR = [datetime]::MinValue; $script:VHLAST = $null
+# 환자 가명 키: 환축번호 → HMAC-SHA256(비밀 소금) 앞 20자리. 번호는 저장하지 않고, 같은 환자끼리 묶기(학습/평가 분리·심초음파 맞추기)에만 써요.
+# 소금 파일(%APPDATA%\songpabaro-lab\vhs-salt.txt)은 처음에 한 번 저절로 만들어지고, 잃어버리면 키가 바뀌어 옛 자료와 이어지지 않으니 백업해 두세요 (저장소·채팅에 올리지 마세요)
+function Vh-Salt {
+  $f = Join-Path $env:APPDATA 'songpabaro-lab\vhs-salt.txt'
+  try {
+    if (Test-Path $f) { $s = ([IO.File]::ReadAllText($f)).Trim(); if ($s.Length -ge 16) { return $s } }
+    $b = New-Object byte[] 24; $g = [Security.Cryptography.RandomNumberGenerator]::Create(); $g.GetBytes($b); $s = [Convert]::ToBase64String($b)
+    New-Item -ItemType Directory -Force -Path (Split-Path $f) | Out-Null; [IO.File]::WriteAllText($f, $s); Log '🔑 측정 자료용 가명 키 소금 파일을 새로 만들었어요 (백업해 두세요)' | Out-Null
+    return $s
+  } catch { Log "⚠ 가명 키 소금 파일 오류: $($_.Exception.Message)" | Out-Null; return '' }
+}
+function Vh-Key([string]$no) {
+  $salt = Vh-Salt; if (-not $no -or -not $salt) { return '' }
+  try { $h = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes($salt)); $d = $h.ComputeHash([Text.Encoding]::UTF8.GetBytes($no)); return (($d[0..9] | ForEach-Object { $_.ToString('x2') }) -join '') } catch { return '' }
+}
+# 서버 PC 사양·Python 여부 (점검 화면용 · 한 번만 읽어 둠)
+$script:HW = $null
+function Hw-Info {
+  if ($script:HW) { return $script:HW }
+  $cpu = ''; $ram = 0; $gpu = ''; $py = ''
+  try { $cpu = (@(Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Name) -join '').Trim() } catch {}
+  try { $ram = [int]((Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory / 1GB) } catch {}
+  try { $gpu = ((@(Get-CimInstance Win32_VideoController -ErrorAction Stop | ForEach-Object { $_.Name }) -join ' / ')).Trim() } catch {}
+  try {
+    $pc = @(Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -and $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1)
+    if ($pc.Count -gt 0) { $py = ((& $pc[0].Source --version 2>&1 | Out-String) -replace '\s+', ' ').Trim(); if ($py.Length -gt 40) { $py = $py.Substring(0, 40) } }
+  } catch {}
+  $o = @{ cpu = $cpu; ram = $ram; gpu = $gpu; py = $py }
+  if ($cpu -or $ram) { $script:HW = $o }
+  return $o
+}
+function Vh-Csv([string]$v) { return ("$v" -replace '[",\r\n]', ' ').Trim() }
+function Handle-Vhs {
+  $src = "labx/$ROOM/vhsu"
+  $q = $null
+  try { $q = Get-J $src } catch { if (((Get-Date) - $script:VHERR).TotalMinutes -ge 10) { $script:VHERR = Get-Date; Log "⚠ 측정 자료 칸 확인 실패 ($src): $(ErrTxt $_)" }; return }
+  if (-not ($q -is [System.Collections.IDictionary])) { return }
+  foreach ($k in @($q.Keys)) {
+    $keep = $false
+    try {
+      $x = $q[$k]; $id = SafeId "$k"; $b = $null; $mj = ''
+      if ($x -is [System.Collections.IDictionary]) {
+        if ($id -and ($x['j'] -is [string]) -and $x['j'].Length -lt 12000000) { try { $b = [Convert]::FromBase64String($x['j']) } catch {} }
+        if (($x['m'] -is [string]) -and $x['m'].Length -lt 300000) { $mj = $x['m'] }
+      }
+      $pk = ''; $no0 = ''; if ($x -is [System.Collections.IDictionary]) { $no0 = NoKey "$($x['no'])" }; if ($no0) { $pk = Vh-Key $no0 }
+      if ($pk -and $mj) { $tj = $mj.TrimEnd(); if ($tj.EndsWith('}')) { $mj = $tj.Substring(0, $tj.Length - 1) + ',"pk":"' + $pk + '"}' } }
+      $m = $null; if ($mj) { try { $m = $JS.DeserializeObject($mj) } catch {} }
+      if ($b -and $b.Length -gt 3 -and $b[0] -eq 0xFF -and $b[1] -eq 0xD8 -and ($m -is [System.Collections.IDictionary])) {
+        $d = Join-Path $VHD (Get-Date).ToString('yyyyMM')
+        New-Item -ItemType Directory -Force -Path $d | Out-Null
+        $f = Join-Path $d ($id + '.jpg'); $fj = Join-Path $d ($id + '.json'); $isNew = -not (Test-Path $fj)
+        $tmp = "$f.tmp"; [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+        [IO.File]::WriteAllText($fj, $mj, (New-Object Text.UTF8Encoding($false)))
+        if ($isNew) {
+          $ix = Join-Path $VHD 'index.csv'
+          $pt = $m['pt']; $wk = $m['work']; $pb = ''; $pw = ''; $pa = ''; $sc = ''
+          if ($pt -is [System.Collections.IDictionary]) { $pb = "$($pt['breed'])"; $pw = "$($pt['bw'])"; $pa = "$($pt['age'])" }
+          if ($wk -is [System.Collections.IDictionary]) { $sc = "$($wk['sec'])" }
+          $ec = $m['echo']; $ed = ''; $el = ''; $es = ''
+          if ($ec -is [System.Collections.IDictionary]) { $ed = "$($ec['dx'])"; $el = "$($ec['laao'])"; $es = "$($ec['sameVisit'])" }
+          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + ',' + (Vh-Csv $pb) + ',' + (Vh-Csv $pw) + ',' + (Vh-Csv $pa) + ',' + (Vh-Csv "$($m['conf'])") + ',' + (Vh-Csv $sc) + ',' + (Vh-Csv $ed) + ',' + (Vh-Csv $el) + ',' + (Vh-Csv $es) + ',' + (Vh-Csv $pk) + "`r`n"
+          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas,breed,bw,age,conf,sec,echo_dx,echo_laao,echo_same,pk' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
+          [IO.File]::AppendAllText($ix, $line, (New-Object Text.UTF8Encoding($false)))
+        }
+        Log "📏 측정 자료 보관 $id ($([int]($b.Length / 1024))KB · $("$($m['by'])"))"; $script:VHLAST = Get-Date
+      } else { Log "⚠ 측정 자료 $k 형식이 맞지 않아 지워요" }
+    } catch { Log "⚠ 측정 자료 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
+    if (-not $keep) { try { Send-J 'Delete' "$src/$k" '' | Out-Null } catch { Log "⚠ 측정 자료 칸 지우기 실패: $(ErrTxt $_)" } }
+  }
 }
 
 # ---------- 케어 노트 요청 처리: rooms/방/labreq/번호 → labx/방/번호 ----------
@@ -533,19 +610,20 @@ Log "승인됨 (코드 $code)"
 # 예전에 올린 기록만 지움 · 사진 올린 칸(dpu)은 아직 안 가져간 사진이 있을 수 있어 남겨 둠 (다시 시작하는 순간 올린 사진이 사라지지 않게)
 try {
   $lx = Get-J "labx/$ROOM" 'shallow=true'
-  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
+  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu' -and "$lk" -ne 'vhsu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
 } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
 Clean-Photos; Check-Watch
 
 # ---------- 반복 ----------
-$lastPh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
+$lastPh = [datetime]::MinValue; $lastVh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
 try { Merge-Labv (Get-J "rooms/$ROOM/labv") '시작' | Out-Null; $lastFull = Get-Date } catch { Log "⚠ 수치 받기 실패: $(ErrTxt $_)" }
 Log "✔ 준비 완료 · 결과가 들어오면 자동으로 보관하고, 케어 노트 요청을 기다려요"
 while ($true) {
   # 요청(받기)은 2초마다, 사진 올린 칸은 4초마다 확인 (빈 칸이면 응답이 몇 글자라 트래픽은 거의 안 늘어요)
   if (((Get-Date) - $lastPh).TotalSeconds -ge 4) { $lastPh = Get-Date; try { Handle-Photos } catch { Log "⚠ 사진 확인 실패: $(ErrTxt $_)" } }
+  if (((Get-Date) - $lastVh).TotalSeconds -ge 4) { $lastVh = Get-Date; try { Handle-Vhs } catch { Log "⚠ 측정 자료 확인 실패: $(ErrTxt $_)" } }
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date

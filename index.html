@@ -1337,7 +1337,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tkTitle">⏰ 처치 스케줄</h3><button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
   <div id="tkBody"></div>
 </div></div>
-<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcRx" title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
+<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcVh" title="📏 VHS·VLAS 측정 창 · 인투팍스에서 Win+Shift+S로 영상을 캡처한 뒤 누르세요">📏</button><button id="fcRx" title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트 → 케어 노트 복사할 기록" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
  <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fq" id="fcRxP" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" aria-label="메시지 입력" placeholder="메시지 입력"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
@@ -1849,7 +1849,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 function rsRoute(seg,path,data,patch){
  if(seg==="dpq")return;
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -2130,7 +2130,7 @@ function feBand(p){const n=npoOf(p),P=fePend(p);if(n&&!n.over)return `<button ty
  if(P.length){const m=Math.round((Date.now()-P[0].t)/6e4),late=m>120;return `<button type="button" class="t2nx ${late?"late":"soon"}" data-act="feopen" data-id="${p.id}">🍽 먹은 양 기록${late?" ⚠":""}<small>${esc(P[0].food||"사료")} · ${m>=60?Math.floor(m/60)+"시간 ":""}${m%60}분 전에 줌</small></button>`}
  if(feHungry(p))return `<button type="button" class="t2nx late" data-act="feopen" data-id="${p.id}">🍽 24시간 넘게 안 먹음</button>`;return ""}
 /* 🧾 채팅창 → 지금 열린 인투벳 차트(번호·이름을 창의 글자 값으로 읽음, OCR 아님) → 케어 노트 복사 보드 · 진료실·일반 화면에서만 */
-const chartBtnOn=()=>["clinic","basic"].includes(qScreen());
+const chartBtnOn=()=>true;
 function fcChartBtn(){const b=document.getElementById("fcCh")||(FC.pip&&FC.pip.document.getElementById("fcCh"));if(b)b.style.display=chartBtnOn()?"":"none"}
 function chartPt(j){const nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,"")).filter(Boolean),all=[...(S.p.care||[]),...(S.p.checkup||[]).filter(c=>!(S.p.care||[]).some(x=>x.id===c.id))];
  const c=all.filter(p=>{const k=ckKey(p);return k&&nums.includes(k)}),m=j.pet?c.filter(p=>p.name&&nz(p.name)===nz(j.pet)):c,u=[...new Map(m.map(p=>[ckKey(p),p])).values()];return u.length===1?u[0]:null}
@@ -3580,6 +3580,27 @@ function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)|
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
+/* 📏 측정값 대기함: 측정 PC(VHS·VLAS 측정 프로그램)가 rooms/방/vin/ID = {t, no(환축번호), vhs, vlas, src} 를 올리면 카드로 보여 주고, 확인해서 누르면 같은 번호 환축의 검진(pe.vhs·pe.vlas)에 넣어요. 환자 이름·영상은 올리지 않아요. */
+const vinList=()=>{const u=ST.vin&&ST.vin.v||{},cut=Date.now()-14*864e5;return Object.entries(u).filter(([,x])=>x&&typeof x==="object"&&x.no&&!x.st&&(x.t||0)>cut&&(x.vhs!=null||x.vlas!=null)).sort((a,b)=>(b[1].t||0)-(a[1].t||0))};
+const vinPt=no=>{const k=String(no||"").replace(/\D/g,"").replace(/^0+/,"");if(!k)return null;for(const r of ["checkup","care"]){const p=(S.p[r]||[]).find(q=>ckKey(q)===k);if(p)return{p,r}}return null};
+function vinChip(){let c=document.getElementById("vinChip");const n=vinList().length;
+ if(!c){if(!n)return;const st=document.createElement("style");st.textContent="#vinChip{position:fixed;left:12px;bottom:80px;z-index:35;border:0;border-radius:999px;padding:9px 14px;font:800 13px/1 inherit;background:#0f8a7e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:none}#vinChip.on{display:block}.vinc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:6px}.vinc b.v{font-size:20px}.vinc .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}";document.head.appendChild(st);
+  c=document.createElement("button");c.id="vinChip";c.type="button";c.addEventListener("click",vinOpen);document.body.appendChild(c)}
+ c.textContent=`📏 측정값 ${n}건`;c.classList.toggle("on",n>0)}
+function vinDraw(){const S2=document.getElementById("vinS");if(!S2)return;const L=vinList();
+ S2.innerHTML=`<div class="otitle">📏 측정값 대기함 <span class="meta" style="font-weight:500">· 맞는지 보고 넣어요</span></div>${L.length?L.map(([id,x])=>{const f=vinPt(x.no);return `<div class="vinc"><div class="r"><b>#${esc(String(x.no))}</b><span>${f?esc(f.p.name||"")+(f.p.species==="cat"?" 🐱":" 🐶"):"<span style=\"color:#c93a3a\">같은 번호 카드가 없어요</span>"}</span><span class="meta">${x.t?agoTxt(x.t):""}${x.src?" · "+esc(String(x.src)):""}</span></div>
+  <div class="r">${x.vhs!=null?`VHS <b class="v">${esc(String(x.vhs))}</b>`:""} ${x.vlas!=null?`VLAS <b class="v">${esc(String(x.vlas))}</b>`:""}</div>
+  <div class="r"><button class="btn" data-vin="put" data-id="${esc(id)}"${f?"":" disabled"}>✅ 넣기</button><button class="btn gh" data-vin="skip" data-id="${esc(id)}">무시</button></div></div>`}).join(""):'<div class="meta" style="padding:14px 0">대기 중인 측정값이 없어요.</div>'}<div class="row" style="margin-top:8px"><button class="btn gh" style="flex:1" data-vin="close">닫기</button></div>`}
+function vinOpen(){let m=document.getElementById("vinM");if(!m){m=document.createElement("div");m.className="mask";m.id="vinM";m.innerHTML='<div class="sheet" id="vinS"></div>';m.addEventListener("click",e=>{if(e.target===m){m.classList.remove("open");return}const b=e.target.closest("[data-vin]");if(!b)return;const a=b.dataset.vin;if(a==="close")m.classList.remove("open");else if(a==="put")vinPut(b.dataset.id);else if(a==="skip")vinMark(b.dataset.id,"skip")});document.body.appendChild(m)}vinDraw();m.classList.add("open")}
+async function vinMark(id,st){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;x.st=st;vinChip();vinDraw();
+ try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/vin/${encodeURIComponent(id)}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({st,by:qMe(),at:{".sv":"timestamp"}})})}catch(e){}}
+async function vinPut(id){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;const f=vinPt(x.no);if(!f){toast("같은 번호 카드가 없어요");return}
+ const p=f.p;p.pe=p.pe||{};const diff=[["vhs","VHS"],["vlas","VLAS"]].filter(([k])=>x[k]!=null&&p.pe[k]!=null&&String(p.pe[k])!==""&&String(p.pe[k])!==String(x[k]));
+ if(diff.length&&!confirm(`${p.name||"환축"}에 이미 ${diff.map(([k,l])=>`${l} ${p.pe[k]}`).join(", ")} 이(가) 있어요.\n새 값으로 바꿀까요?`))return;
+ if(x.vhs!=null)p.pe.vhs=String(x.vhs);if(x.vlas!=null)p.pe.vlas=String(x.vlas);save(f.r);
+ toast(`✅ ${p.name||"#"+x.no} 에 ${[x.vhs!=null?"VHS "+x.vhs:"",x.vlas!=null?"VLAS "+x.vlas:""].filter(Boolean).join(" · ")} 넣었어요`);await vinMark(id,"done");try{softRender()}catch(e){}}
+function vinOn(){vinChip();const m=document.getElementById("vinM");if(m&&m.classList.contains("open"))vinDraw();
+ const L=vinList(),top=L.length?L[0][1].t||0:0;if(Q.vinT===undefined){Q.vinT=top;return}if(top>Q.vinT&&Date.now()-top<120000){Q.vinT=top;const x=L[0][1],f=vinPt(x.no);toast(`📏 새 측정값 · ${f?f.p.name||"":"#"+x.no} ${x.vhs!=null?"VHS "+x.vhs:""} ${x.vlas!=null?"VLAS "+x.vlas:""}`);try{if(qSndPlay("ord"))qBeep("res")}catch(e){}}else if(top>Q.vinT)Q.vinT=top}
 function sbSW(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().catch(()=>null):Promise.resolve(null)}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",ev=>{const d=ev.data;if(d&&d.t==="sbAck"&&d.tag&&String(d.tag).startsWith("sb")){const id=String(d.tag).slice(2);delete Q.notes[id];lisAck(id)}});
 function sbNote(id,title,body){if(!(innerWidth>=761&&window.Notification&&Notification.permission==="granted"))return;if(Q.notes[id])return;Q.notes[id]=true;
@@ -3756,7 +3777,7 @@ async function qSendChat(){const t=$("#qtxt"),v=(t.value||"").trim();if(!v)retur
 function fcPlanBtn(){const b=document.getElementById("fcPl")||(FC.pip&&FC.pip.document.getElementById("fcPl"));if(b)b.style.display=planOn()?"":"none";try{fcChartBtn()}catch(e){}}
 function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;qomRender();$("#qom").classList.add("open")}
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
-const planOn=()=>qls("planbtn")==="1";
+const planOn=()=>true;
 const CHEMI=Object.values(CHEM).flat();
 const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["안압",/안압/],["레이저",/레이[저져]|레[^\s]?이저|laser/i]];
 const planCnt=()=>[...Q.sel].filter(x=>CHEMI.includes(x)).length;
@@ -4203,6 +4224,48 @@ function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElemen
  p.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.r==="file"){rxsFile(t.files&&t.files[0]);t.value=""}});
  document.addEventListener("paste",e=>{if(p.hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();e.stopPropagation();rxsFile(it.getAsFile())}},true)}
 rxsInit();
+/* 📏 VHS·VLAS 측정: 떠 있는 채팅창의 📏 → (처음 한 번 인투벳 모니터 고르면 계속 유지되는) 화면 공유로 한 장면 → 영상 부분만 드래그 → 그 영역이 측정 창에 바로 열려요. 화면 공유가 안 되면 예전처럼 측정 창만 열고 캡처(Win+Shift+S)를 붙여 넣어요. */
+async function vhsShot(){if(!rxsLive()){rxsStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>rxsStop());rxsLiveUi();await new Promise(r=>setTimeout(r,250))}return rxsGrab()}
+function vhsOpenW(){let w=null;try{if(window.__vhsW&&!window.__vhsW.closed)w=window.__vhsW;else w=window.open("vhs.html","sbvhs","popup=yes,width=1180,height=800")}catch(x){}
+ if(w){window.__vhsW=w;try{w.focus()}catch(x){}}else toast("측정 창을 못 열었어요 · 팝업 허용을 확인하세요");return w}
+window.vhsPrev=function(no){try{no=String(no).replace(/\D/g,"").replace(/^0+/,"");const p=[...(S.p.care||[]),...(S.p.checkup||[])].find(x=>ckKey(x)===no);if(!p)return null;const pe=p.pe||{};const by=/^(\d{4})/.exec(p.birth||""),ay=by?new Date().getFullYear()-+by[1]:null,age=ay==null||ay<0?"":ay<1?"u1":ay<=3?"1-3":ay<=7?"4-7":"8+";let echo=null;try{const ec=echoCalc(p),g=k=>String(pe[k]||"").slice(0,40),mm=(String(pe.mur||"").match(/Grade (I{1,3}|IV|V|VI)\//)||[])[1],o={dx:g("eDx"),st:g("eSt"),mv:g("eMV"),rg:g("eRg"),ra:g("eRa"),laao:ec.laao||"",la:g("eLA"),ao:g("eAo"),lvn:ec.lvn||"",fs:ec.fs||"",ea:ec.ea||"",trg:ec.trg||"",wall:ec.wall||"",murmur:mm?{I:1,II:2,III:3,IV:4,V:5,VI:6}[mm]:""};Object.keys(o).forEach(k=>{if(o[k]===""||o[k]==null)delete o[k]});if(Object.keys(o).length)echo=o}catch(e){}
+ return{name:p.name||"",vhs:pe.vhs||"",vlas:pe.vlas||"",sp:p.species||"",echo,breed:String(p.breed||"").slice(0,30),bw:p.bw?String(p.bw).replace(/[^\d.]/g,""):"",age}}catch(e){return null}};
+function vhsNoteNo(){try{const cp=S.chartPid&&[...(S.p.care||[]),...(S.p.checkup||[])].find(x=>x.id===S.chartPid),no=cp&&ckKey(cp);if(no)localStorage.setItem("sbVhsNo",JSON.stringify({no,nm:cp.name||"",t:Date.now()}))}catch(x){}}
+/* 🔢 지정한 머리글 칸(이름·번호·검사번호 줄)을 글자 인식해서, 케어 노트에 있는 환축번호와 맞는 숫자만 환축번호로 써요. 흰 글씨만 남기는 흑백 처리(영상이 글씨 밑에 깔려도 읽히게) + 숫자만 읽기 · 못 맞추면 확인하라고 표시. 이 기기 안에서만 읽고 이미지는 저장하지 않아요. */
+async function vhsReadNo(src){let v=null;try{v=JSON.parse(qls("vhsNoSel")||"null")}catch(e){}if(!v)return null;
+ const x=Math.round(v.fx*src.width),y=Math.round(v.fy*src.height),w=Math.max(20,Math.round(v.fw*src.width)),h=Math.max(10,Math.round(v.fh*src.height)),k=Math.max(1,Math.min(4,900/w)),cards=[...(S.p.care||[]),...(S.p.checkup||[])];
+ try{await tessLoad();if(!RXW)RXW=Tesseract.createWorker("eng",1,{});const wk=await RXW;await wk.setParameters({tessedit_pageseg_mode:"6",user_defined_dpi:"300",tessedit_char_whitelist:"0123456789"});let first=null;
+  for(const th of [215,190,235]){const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext("2d");g.drawImage(src,x,y,w,h,0,0,c.width,c.height);
+   const id=g.getImageData(0,0,c.width,c.height),d=id.data;for(let i=0;i<d.length;i+=4){const t=(d[i]*.3+d[i+1]*.59+d[i+2]*.11)>th?0:255;d[i]=d[i+1]=d[i+2]=t;d[i+3]=255}g.putImageData(id,0,0);
+   const txt=String(((await wk.recognize(c)).data||{}).text||"");c.width=c.height=1;let L=txt.split(/\n/).map(l=>(l.match(/\d{2,7}/g)||[]).map(t=>t.replace(/^0+/,"")).filter(Boolean)).filter(a=>a.length);if(L.length>=3)L=L.slice(1);/* 첫 줄(이름·나이 018Y)의 나이 숫자는 뺌 */
+   const toks=[...new Set(L.flat())],hit=toks.map(t=>({t,p:cards.find(q=>ckKey(q)===t)})).filter(h2=>h2.p);if(!first&&toks.length)first=toks[0];
+   if(hit.length===1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"화면 글자 인식으로 읽음 · 이름이 맞는지 확인하세요"};
+   if(hit.length>1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"번호가 여러 개 읽혀 첫 번째로 넣었어요 · 꼭 확인하세요",bad:1}}
+  return first?{no:first,nm:"",how:"읽은 번호와 같은 케어 노트 카드가 없어요 · 번호를 꼭 확인하세요",bad:1}:null}catch(e){return null}}
+function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.remove();try{window.focus()}catch(e){}
+ const ov=document.createElement("div");ov.id="vhsCrop";ov.style.cssText="position:fixed;inset:0;z-index:9700;background:rgba(8,16,15,.94);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;color:#fff;font:inherit";
+ const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 방사선 영상 부분을 드래그로 감싸 주세요 · ② (선택) 🔢 번호 칸 지정을 누르고 환축번호가 보이는 머리글(이름·번호 줄)을 감싸면 번호를 자동으로 읽어요 · 한 번 고르면 다음엔 같은 영역이 미리 잡혀 있어요 · Enter = 측정 시작";
+ const wrap=document.createElement("div");wrap.style.cssText="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%";
+ const sc=Math.min((innerWidth-20)/src.width,(innerHeight-110)/src.height,1),pv=document.createElement("canvas");pv.width=Math.max(1,Math.round(src.width*sc));pv.height=Math.max(1,Math.round(src.height*sc));pv.style.cssText="max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#000;border-radius:6px";
+ let sv=null,nv=null;try{sv=JSON.parse(qls("vhsSel")||"null");nv=JSON.parse(qls("vhsNoSel")||"null")}catch(e){}
+ const g=pv.getContext("2d");let a=null,mode=0,s=sv?{x:sv.fx*pv.width,y:sv.fy*pv.height,w:sv.fw*pv.width,h:sv.fh*pv.height}:null,n=nv?{x:nv.fx*pv.width,y:nv.fy*pv.height,w:nv.fw*pv.width,h:nv.fh*pv.height}:null;
+ const draw=()=>{g.drawImage(src,0,0,pv.width,pv.height);if(s){g.fillStyle="rgba(0,0,0,.6)";g.fillRect(0,0,pv.width,pv.height);g.drawImage(src,s.x/sc,s.y/sc,s.w/sc,s.h/sc,s.x,s.y,s.w,s.h);g.strokeStyle="#12b76a";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h)}if(n){g.strokeStyle="#f5c542";g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(n.x,n.y,n.w,n.h);g.setLineDash([])}};draw();
+ const pt=e=>{const r=pv.getBoundingClientRect();return{x:Math.max(0,Math.min(pv.width,(e.clientX-r.left)*pv.width/r.width)),y:Math.max(0,Math.min(pv.height,(e.clientY-r.top)*pv.height/r.height))}};
+ pv.onpointerdown=e=>{a=pt(e);pv.setPointerCapture(e.pointerId)};pv.onpointermove=e=>{if(!a)return;const b=pt(e),q={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)};if(mode)n=q;else s=q;draw()};pv.onpointerup=()=>{a=null};
+ wrap.appendChild(pv);const row=document.createElement("div");row.style.cssText="display:flex;gap:10px";
+ const go=document.createElement("button"),no=document.createElement("button"),bs="height:42px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer";go.style.cssText=bs+";background:#12b76a;color:#fff";no.style.cssText=bs+";background:#475467;color:#fff";go.id="vhsGo";go.textContent="③ 이 영역으로 측정";no.textContent="취소";const nb=document.createElement("button");nb.id="vhsNb";nb.style.cssText=bs+";background:#b7791f;color:#fff";nb.textContent="🔢 번호 칸 지정";nb.onclick=()=>{mode=mode?0:1;nb.textContent=mode?"🔢 번호 칸 지정 중 (다시 누르면 영상 영역으로)":"🔢 번호 칸 지정";nb.style.outline=mode?"3px solid #fff":"none"};row.append(go,nb,no);ov.append(hint,wrap,row);document.body.appendChild(ov);
+ const close=()=>{document.removeEventListener("keydown",kd,true);ov.remove()},kd=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}else if(e.key==="Escape"){close()}};document.addEventListener("keydown",kd,true);no.onclick=close;
+ go.onclick=()=>{if(!s||s.w<30||s.h<20){hint.textContent="먼저 영상 부분을 드래그로 감싸 주세요";return}
+  if(!(n&&n.w>=12&&n.h>=8)&&!go._w){go._w=1;hint.textContent="⚠ 번호 칸을 지정하지 않으면 영상에 찍힌 이름·번호가 그대로 학습 자료에 저장돼요. 🔢 번호 칸 지정으로 머리글을 감싸 주세요 (괜찮으면 한 번 더 누르세요)";return}const r={x:s.x/sc,y:s.y/sc,w:s.w/sc,h:s.h/sc};
+  try{qls("vhsSel",JSON.stringify({fx:r.x/src.width,fy:r.y/src.height,fw:r.w/src.width,fh:r.h/src.height}))}catch(e){}
+  if(n&&n.w>=12&&n.h>=8)try{qls("vhsNoSel",JSON.stringify({fx:n.x/sc/src.width,fy:n.y/sc/src.height,fw:n.w/sc/src.width,fh:n.h/sc/src.height}))}catch(e){}
+  const w=vhsOpenW(),c=document.createElement("canvas");c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext("2d").drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+  /* 머리글(이름·번호) 칸이 영상 안에 걸치면 그 부분을 검게 가려서, 환자 정보가 측정 창·학습 자료로 가지 않게 해요 (번호 읽기는 가리기 전 원본에서 해요) */
+  let masked=false;if(n&&n.w>=12&&n.h>=8){const nr={x:n.x/sc,y:n.y/sc,w:n.w/sc,h:n.h/sc},ix=Math.max(r.x,nr.x),iy=Math.max(r.y,nr.y),ix2=Math.min(r.x+r.w,nr.x+nr.w),iy2=Math.min(r.y+r.h,nr.y+nr.h);if(ix2>ix&&iy2>iy){const g2=c.getContext("2d");g2.fillStyle="#000";g2.fillRect(ix-r.x-3,iy-r.y-3,ix2-ix+6,iy2-iy+6);masked=true}}close();
+  c.toBlob(bl=>{window.__vhsPending={blob:bl,t:Date.now(),masked};try{if(w&&w.__vhsTake)w.__vhsTake()}catch(x){}},"image/png");
+  vhsReadNo(src).then(async rd=>{if(!rd||!w)return;for(let i=0;i<40;i++){try{if(w.closed)return;if(w.__vhsSetNo){w.__vhsSetNo(rd);return}}catch(x){}await new Promise(r=>setTimeout(r,300))}})}}
+(()=>{const b=document.getElementById("fcVh");if(!b)return;b.onclick=async e=>{e.stopPropagation();vhsNoteNo();let c=null;try{c=await vhsShot()}catch(x){}
+ if(!c||!c.width){vhsOpenW();return}vhsCrop(c)}})();
 /* ---- 이 기기 설정 ---- */
 const QSCR=[["auto","자동","넓은 화면이면 진료실, 폰이면 케어 노트"],["clinic","진료실","왼쪽 케어 노트 + 오른쪽 차트 복사 보드 · 환축 화면에서 바로 오더"],["chat","채팅·오더 모니터","왼쪽 채팅 + 오른쪽 전체 오더 보드"],["lab","검사실","혈액·요·분변·기타 오더만 · 서버 PC 옆에 띄우기"],["xray","영상실","X-ray·초음파 오더만"],["mj","문진 접수","왼쪽 채팅 + 오른쪽 사전 문진 목록 · 새 문진 오면 알림"],["tx","처치 현황판","입원·호텔 처치표가 다 됐는지 한눈에 · 처치실·간호 스테이션 모니터용"],["tab","처치 태블릿","가로 태블릿 · 왼쪽 입원·호텔 목록, 오른쪽 처치표 크게 · 처치대·입원실용"],["nurse","간호사 폰","지금 할 처치가 늦은 순서로 · 눌러서 바로 완료"],["basic","케어 노트만","케어 노트만"]];
 /* ⚙ 이 기기 용도: 한 번 고르면 기본 화면 · PC 설치 파일 · 알림음 · 공용 기기를 같이 맞춤 (그 뒤 하나씩 바꿔도 됨)
@@ -4239,7 +4302,7 @@ function qsRender(){const cur=qls("screen")||"auto",ucur=useCur(),dk=document.do
  <div class="meta">화면 위에 작은 채팅창이 떠요. 위쪽 띠를 끌어서 옮기고, 📌를 누르면 인투벳 같은 다른 프로그램 위에도 항상 떠 있어요 (PC 크롬·엣지).</div>  <div class="meta">🏥를 누르면 인투벳 창이 앞으로 와요. PC마다 설치 파일을 한 번 받아서 더블클릭해 주세요. 같은 파일로 자리 기능도 깔려요: 📌 채팅창이 순정 채팅처럼 오른쪽 아래에 붙어 있다가, 전화 수신 창이 뜨면 그 위로 올라가고 닫히면 내려와요 (📍로 끄면 겹칠 때만 비켜 가요).</div>
  <div class="meta">검사실·영상실 화면에서는 그 부서 오더에만 소리가 나요. 소리는 페이지를 연 뒤 화면을 한 번 눌러야 나기 시작해요.</div>
  <div class="otitle">📋 인투벳 Plan → 검사 의뢰 <span class="meta" style="font-weight:500">· 이 기기에서만 · 기본은 꺼짐</span></div>
- <div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg${planOn()?" on":""}" data-act="qplan">📋 Plan 가져오기 버튼 ${planOn()?"켬":"끔"}</button></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><span class="meta">📋 Plan 가져오기 버튼은 항상 채팅창에 보여요</span></div>
  <div class="meta">인투벳에서 Plan 표(처치·처방)를 저장한 뒤 📋를 누르면, 그 화면의 검사 항목을 글자 인식으로 읽어 검사 의뢰 창을 그 환축으로 열어요. Chemistry(항목당) 개수만큼 혈청화학 카운터가 떠요. 이 PC에 🏥 인투벳 버튼 설치 파일을 한 번 (다시) 실행해야 해요. 처음 한 번 클립보드 보기 허용을 물어보면 허용해 주세요.</div>
  <div class="otitle">👤 공용 기기 <span class="meta" style="font-weight:500">· 이 기기에서만</span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px">${S.devShared===true||S.devShared===false?`<button class="qtg${isShared()?" on":""}" disabled title="원장님이 🔐 기기 관리에서 정함">여럿이 쓰는 기기 ${isShared()?"켬":"끔"} · 원장님 지정</button>`:`<button class="qtg${isShared()?" on":""}" data-act="qshared">여럿이 쓰는 기기 (기록할 때 이름 고르기) ${isShared()?"켬":"끔"}</button>`}</div>
@@ -4312,6 +4375,7 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const v=k=>ST[k]&&ST[k].got?ST[k].v||{}:null,o=(src,keep)=>{const d={};Object.entries(src||{}).forEach(([k,x])=>{if(!keep(k,x))d[k]=null});return d};
  const tr=v("trash");if(tr)del("trash",o(tr,(k,x)=>x&&(x.t||0)>now-7*864e5));
  const li=v("lis");if(li){if(li.acks)del("lis/acks",o(li.acks,k=>+k>now-864e5));if(li.un)del("lis/un",o(li.un,(k,x)=>x&&(x.t||0)>now-864e5))}
+ const vn=v("vin");if(vn)del("vin",o(vn,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const ck=v("ckh");if(ck)del("ckh",o(ck,(k,x)=>x&&(x.t||0)>now-430*864e5));
  const rl=v("rcl");if(rl)del("rcl",o(rl,(k,x)=>x&&x.rc&&Date.parse(x.rc)>now-60*864e5));
  const dq=v("disq");if(dq)del("disq",o(dq,(k,x)=>x&&(x.dischargedTs||0)>now-3*864e5));
@@ -4495,6 +4559,9 @@ function svHtml(j){const ok=(a,t)=>`<div>${a?"✅":"⚠️"} ${t}</div>`,sh=Stri
   sh==="off"?ok(true,"공용 폴더 복사: 안 씀"):sh==="ok"?ok(true,`공용 폴더에 쓸 수 있어요 <span class="meta">${esc(j.shp||"")}</span>`):ok(false,`공용 폴더에 쓸 수 없어요: ${esc(sh.replace(/^fail:\s*/,""))}`),
   ok(j.free<0||j.free>=2,j.free<0?"디스크 여유: 확인 못 함":`디스크 여유 ${j.free}GB`+(j.free<2?" · 부족해요":"")),
   ok(wt==="ok"||wt==="created",wt==="ok"?"자동 재시작 예약 작업이 등록돼 있어요":wt==="created"?"자동 재시작 예약 작업을 방금 만들었어요":wt?`자동 재시작 예약 작업이 없어요 (${esc(wt.replace(/^fail:\s*/,""))}) · 서버 PC에서 install.bat 을 마우스 오른쪽 → 관리자 권한으로 실행`:"자동 재시작 확인 전 (잠시 뒤 다시)"),
+  ok(j.vn>0||j.vn===0,`📏 측정 학습 자료 <b>${j.vn||0}건</b> (${j.vmb||0}MB · 계속 보관)`),
+  j.cpu||j.ram?`<div class="meta">🧠 ${esc(j.cpu||"CPU ?")} · 메모리 ${j.ram||"?"}GB · 그래픽 ${esc(j.gpu||"확인 못 함")}</div>`:"",
+  `<div class="meta">🐍 Python: ${j.py?esc(j.py):"없음 (학습 프로그램을 돌리려면 설치 필요)"}</div>`,
   `<div class="meta" style="margin-top:6px">프로그램 파일 ${esc(j.ver||"?")} · 켜진 지 ${j.up>=60?Math.floor(j.up/60)+"시간 ":""}${j.up%60}분</div>`].join("")}
 async function svRun(){const box=svBox(),W=h=>{box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🖥 서버 PC 사진 보관 점검</b><button type="button" class="btn gh" data-svx="1" style="height:30px;padding:0 12px">닫기</button></div><div style="margin-top:8px">${h}</div>`};
  if(isEdu()){W('<div class="meta">교육용 방에서는 쓰지 않아요</div>');return}
