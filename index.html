@@ -690,7 +690,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #fchat:not(.pip){opacity:.6;transition:opacity .15s}#fchat:not(.pip):hover,#fchat:not(.pip):focus-within{opacity:1}html:has(body.scron),body.scron{overflow:hidden}.qchat{position:relative}.qsplit{display:none}@media(min-width:761px){.qsplit{display:block;cursor:col-resize;background:var(--line);position:relative;touch-action:none}.qsplit:hover,.qsplit:active{background:var(--brand)}.qsplit::after{content:"⋮";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;font-weight:900;font-size:14px}.qbody.two .qchat{border-right:0}}#fchat .fb{position:relative}.qnew{position:absolute;left:50%;transform:translateX(-50%);bottom:70px;z-index:3;border:0;border-radius:99px;background:#4655c9;color:#fff;font-weight:800;padding:7px 14px;box-shadow:0 6px 16px rgba(70,85,201,.35);cursor:pointer;font-size:13px}#fchat .qnew{bottom:56px;padding:4px 11px;font-size:12px}.qnew[hidden]{display:none}
 #fchat .fm{gap:1px;padding:6px 9px;background:var(--card)}#fchat .fm .ln{font-size:12px;line-height:1.45;white-space:pre-wrap;word-break:break-all;padding:1px 0}#fchat .fm .ln .lw{color:var(--mute);font-weight:700;font-size:11px}#fchat .fm .ln.me{color:var(--brand)}#fchat .fm .ln.me .lw{color:var(--brand)}#fchat:not(.pip) #fcHome{display:none}#fchat .fhint{position:absolute;left:8px;right:8px;top:42px;background:#1f2933;color:#fff;border-radius:9px;padding:7px 10px;font-size:12px;z-index:2}
 .badge.catb{border:0;cursor:pointer;font:inherit;font-size:inherit;font-weight:700}.badge.catb:hover{filter:brightness(.95)}#fchat.min .fb{display:none}
-#fchat.min:not(.pip){left:auto!important;top:auto!important;right:14px!important;bottom:calc(14px + env(safe-area-inset-bottom,0px))!important;width:auto!important;height:auto!important;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#fchat.min:not(.pip){left:auto!important;top:auto!important;right:14px!important;bottom:calc(52px + env(safe-area-inset-bottom,0px))!important;width:auto!important;height:auto!important;border-radius:99px;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 #fchat.min:not(.pip) .fh{cursor:pointer;padding:6px 8px 6px 14px;border-radius:99px}#fchat.min:not(.pip) .fccall,#fchat.min:not(.pip) #fcIv,#fchat.min:not(.pip) #fcHome,#fchat.min:not(.pip) #fcPip{display:none}#fchat.min:not(.pip) .fh .sp{display:none}#fchat.min:not(.pip){min-width:0!important;min-height:0!important;resize:none}#fchat.min:not(.pip) .fh{gap:8px}
 #fchat.min.unread:not(.pip){animation:fcpulse 1.2s infinite;background:#f79009}#fchat.min.unread:not(.pip) .fh{background:#f79009;color:#fff}@keyframes fcpulse{50%{box-shadow:0 0 0 6px rgba(247,144,9,.35)}}
 #fchat.pip.min.unread .fh{background:#f79009!important;color:#fff;animation:fcpip 1s infinite alternate}@keyframes fcpip{to{background:#dc6803}}
@@ -3886,7 +3886,7 @@ function fcOn(){return fcPref()&&OKD&&Q.view!=="chat"&&Q.view!=="mj"&&!((Q.view=
 function fcShow(){const el=$("#fchat");if(!el)return;if(FC.pip){fcRender();return}el.style.display=fcOn()?"flex":"none";if(!fcOn())return;
  if(qls("fcmin")!=="1"){const w=+(qls("fcw")||0),hh=+(qls("fch")||0);if(w)el.style.width=Math.min(w,innerWidth-8)+"px";if(hh)el.style.height=Math.min(hh,innerHeight-8)+"px"}
  el.classList.toggle("min",qls("fcmin")==="1");$("#fcMin").textContent=qls("fcmin")==="1"?"+":"–";
- const x=+(qls("fcx")||innerWidth-340),y=+(qls("fcy")||innerHeight-330);fcPlace(x,y);fcRender()}
+ const x=+(qls("fcx")||innerWidth-340),y=+(qls("fcy")||innerHeight-330-FCB);fcPlace(x,y);fcRender()}
 /* 본문이 원래(비키기 전) 있던 자리 · 화면 너비·PC 모드가 바뀔 때만 다시 잼 (비킨 상태면 잠깐 풀고 재되 움직임 없이) */
 let FCNAT=null;function fcNat(){const m=document.querySelector("main.wrap");if(!m)return null;const b=document.body,key=`${innerWidth}|${b.classList.contains("pcmode")}|${b.classList.contains("ckfull")}|${b.style.getPropertyValue("--pcw")}`;
  if(FCNAT&&FCNAT.key===key)return FCNAT;const on=b.classList.contains("fcov");if(on){m.style.transition="none";b.classList.remove("fcov")}
@@ -3902,7 +3902,8 @@ let FCAV="";function fcAvoid(){let ML=0,MR=0,PL=0,PR=0,T=false,on=false;try{cons
    T=on&&r.t<90}}}}catch(e){}
  const k=on?`${ML}|${MR}|${PL}|${PR}|${T}`:"";if(k===FCAV)return;FCAV=k;const b=document.body;const z=(FCNAT&&FCNAT.z>.5&&FCNAT.z<3)?FCNAT.z:1;b.style.setProperty("--fcML",(ML/z).toFixed(1)+"px");b.style.setProperty("--fcMR",(MR/z).toFixed(1)+"px");b.style.setProperty("--fcPadR",PR+"px");b.style.setProperty("--fcPadL",PL+"px");b.classList.toggle("fcov",on);b.classList.toggle("fcovt",T)}
 setInterval(fcAvoid,1000);addEventListener("resize",fcAvoid);
-function fcPlace(x,y){const el=$("#fchat");if(!el||FC.pip)return[x,y];const w=el.offsetWidth||320,h=el.offsetHeight||60;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-4,y));el.style.left=x+"px";el.style.top=y+"px";return[x,y]}
+const FCB=48;   /* 아래쪽 여백: 맨 아래 줄이 화면 끝에 붙지 않게 조금 띄움 */
+function fcPlace(x,y){const el=$("#fchat");if(!el||FC.pip)return[x,y];const w=el.offsetWidth||320,h=el.offsetHeight||60;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-FCB,y));el.style.left=x+"px";el.style.top=y+"px";return[x,y]}
 async function fcPipOpen(){const el=$("#fchat");if(FC.pip||!window.documentPictureInPicture)return;
  try{const w=await documentPictureInPicture.requestWindow({width:+(qls("fpw")||340),height:+(qls("fph")||440)});FC.pip=w;qls("fcpip","1");try{sessionStorage.setItem("fcpipOwn","1")}catch(x){}fcBan();
   document.querySelectorAll("style").forEach(st=>w.document.head.appendChild(st.cloneNode(true)));w.document.documentElement.dataset.theme=document.documentElement.dataset.theme||"";w.document.title="송파바로 채팅";
@@ -3928,7 +3929,7 @@ function fcArm(){if(FC.armed||!fcWant())return;FC.armed=true;
  document.addEventListener("pointerdown",re,true);let tn=0;const tick=()=>{if(FC.pip||!fcWant()){fcBan();return}fcBan();if(++tn<40)setTimeout(tick,1500)};setTimeout(tick,800)}
 setInterval(()=>{try{fcBan();if(!FC.pip&&fcWant())fcArm()}catch(e){}},30000);
 /* 🏥(인투벳으로)와 🏠(케어 노트로)는 한 번에 하나만 보여요: 지금 있는 쪽의 반대쪽 버튼만 · 케어 노트 창이 다시 앞에 오면 🏥로 돌아와요 */
-function fcNav(st){FC.nav=st;const iv=document.getElementById("fcIv"),hm=document.getElementById("fcHome");if(iv)iv.style.display=st==="iv"?"none":"";if(hm)hm.style.display=st==="iv"?"":"none"}
+function fcNav(st){FC.nav=st}   /* 🏥·🏠 두 버튼은 항상 같이 보여요 (인투벳이 앞인지 알 수 없어서 하나만 보이면 어긋날 수 있음) */
 addEventListener("focus",()=>{try{fcNav("home")}catch(e){}});document.addEventListener("visibilitychange",()=>{try{if(document.hidden&&!FC.pip)fcNav("iv")}catch(e){}});
 function fcInit(){const el=$("#fchat"),h=$("#fcH");
  $("#fcS").onclick=fcSend;$("#fcQB").onclick=e=>{e.stopPropagation();fqToggle("fcQ")};fqBind($("#fcQ"));$("#fcT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();fcSend()}};
