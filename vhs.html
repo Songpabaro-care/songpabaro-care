@@ -103,7 +103,7 @@ body{padding-bottom:78px}
    <div class="row" id="echoRow" hidden style="flex-direction:column;align-items:flex-start;gap:4px"><div class="hint" id="echoTx"></div><label><input type="checkbox" id="eSame"> 이 심초음파는 이번 방문(이 영상과 같은 시기) 것이에요</label></div>
    <div class="row" id="cond"><select id="cIn" title="흡기 정도"><option value="">흡기 모름</option><option value="ok">흡기 충분</option><option value="low">흡기 부족</option></select><label><input type="checkbox" id="cRot"> 몸 틀어짐</label><label><input type="checkbox" id="cUn"> 심장 경계 불명확</label></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
-   <div id="qin"><div class="row"><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
+   <div id="qin"><div class="row"><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button><button id="bAutoN" title="자동 눈금 간격을 10% 좁혀서 다시 계산 (눈금이 척추보다 넓을 때)">간격 좁게</button><button id="bAutoW" title="자동 눈금 간격을 10% 넓혀서 다시 계산 (눈금이 척추보다 촘촘할 때)">간격 넓게</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
    <div class="hint" id="sen"></div><div class="row"><button id="bSen">📋 차트용 문장 복사</button></div>
    <div class="warn" id="wn"></div>
   </div>
@@ -331,7 +331,7 @@ function sen(){const t=sentence();$("sen").textContent=t.replace(/\n/g," / ");$(
 $("bSen").onclick=async()=>{const t=sentence();if(!t)return;try{await navigator.clipboard.writeText(t);msg("📋 차트용 문장을 복사했어요. 인투벳 차트에 붙여 넣으세요.")}catch(e){msg("복사하지 못했어요 · 아래 문장을 직접 복사하세요")}};
 $("no").addEventListener("input",prevUpd);addEventListener("focus",prevUpd);
 /* 🪜 척추 칸 자동 눈금(시험): T4 점에서 방향 점 쪽으로 척추를 따라 밝기를 읽고, 규칙적으로 어두워지는 곳(척추 사이)을 찾아 눈금을 그려요. 사람이 꼭 확인해요. */
-let _bd=null,_bdFor=null;
+let _bd=null,_bdFor=null,PSC=1;/* 눈금 간격 배율(간격 좁게/넓게 버튼) */
 function baseData(){if(_bdFor!==base){const g=base.getContext("2d",{willReadFrequentl:true});_bd=g.getImageData(0,0,base.width,base.height);_bdFor=base}return _bd}
 function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(),W=D.width,H=D.height,dt=D.data;
  const px=(x,y)=>{const ix=Math.round(x),iy=Math.round(y);if(ix<0||iy<0||ix>=W||iy>=H)return null;const i=(iy*W+ix)*4;return dt[i]*.3+dt[i+1]*.59+dt[i+2]*.11};
@@ -341,11 +341,11 @@ function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(
  const M=f.length;if(M<80)return null;const sm=f.map((_,i)=>{let s0=0,c=0;for(let k=-1;k<=1;k++)if(f[i+k]!=null){s0+=f[i+k];c++}return s0/c}),f2=sm.map((v,i)=>{let s0=0,c=0;for(let k=-25;k<=25;k++)if(sm[i+k]!=null){s0+=sm[i+k];c++}return v-s0/c});
  let p,best=-1,B,prev,ap=0;
  {let e0=0;for(let i=0;i<M;i++)e0+=f2[i]*f2[i];if(e0){const lmax=Math.min(110,M>>1),R=[];let bl=0;for(let l=10;l<=lmax;l++){let s0=0;for(let i=0;i+l<M;i++)s0+=f2[i]*f2[i+l];const r=s0/e0*M/(M-l);R[l]=r;if(r>best){best=r;bl=l}}
-  ap=bl;for(let l=10;l<bl;l++){if(R[l]>=.85*best&&R[l]>R[l-1]&&R[l]>=R[l+1]){ap=l;break}}}}
+  ap=bl;/* 가장 센 간격이 진짜 한 칸의 2배(건너뛰기)일 수 있어서, 더 짧은 간격 중 꽤 센(55% 이상) 봉우리가 있고 그 2배 간격에서도 다시 맞으면(60% 이상) 그 짧은 간격을 한 칸으로 봐요 */for(let l=10;l<bl;l++){if(R[l]>=.55*best&&R[l]>R[l-1]&&R[l]>=R[l+1]&&(2*l>lmax||R[2*l]>=.6*R[l])){ap=l;break}}}}
  if(seeds.length){/* 경계 2개 이상: 점 사이 간격이 한 칸 길이. 1개뿐이면 자동으로 찾은 간격을 쓰고 그 점에 맞춰요. 첫 경계가 T4에서 멀면 그 사이를 같은 간격으로 채워요 */
   let pp=ap||seeds[0];if(seeds.length>1){let g=0;for(let i=1;i<seeds.length;i++)g+=seeds[i]-seeds[i-1];pp=g/(seeds.length-1);best=1}
   const n0=Math.max(1,Math.round(seeds[0]/Math.max(10,pp)));B=[0];for(let k=1;k<n0;k++)B.push(Math.round(seeds[0]*k/n0));B.push(...seeds);prev=seeds[seeds.length-1];p=Math.max(10,Math.round(seeds.length>1?pp:seeds[0]/n0))}
- else{if(!ap)return null;p=ap;B=[0];prev=0}
+ else{if(!ap)return null;p=Math.max(10,Math.round(ap*PSC));B=[0];prev=0}
  while(prev+p*1.25<M){const lo=Math.round(prev+p*.75),hi=Math.round(prev+p*1.25);let mi=-1,mv=1e9,mean=0;for(let i=lo;i<=hi;i++){mean+=f2[i]/(hi-lo+1);if(f2[i]<mv){mv=f2[i];mi=i}}const pos=mean-mv>2?mi:Math.round(prev+p);B.push(pos);prev=pos}
  return{pa,B,period:p,conf:best}}
 function bUnits(L){const B=BD.B;if(!B||B.length<2)return null;for(let i=0;i<B.length-1;i++){if(L<=B[i+1])return i+(L-B[i])/(B[i+1]-B[i])}const l=B[B.length-1]-B[B.length-2];return B.length-1+(L-B[B.length-1])/l}
@@ -353,8 +353,8 @@ function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2*TK;ctx.strok
  A.B.forEach((pos,i)=>{const e=atP(A.pa,pos),x=e.p[0],y=e.p[1];ctx.beginPath();ctx.moveTo((x+e.q[0]*14)*z,(y+e.q[1]*14)*z);ctx.lineTo((x-e.q[0]*14)*z,(y-e.q[1]*14)*z);ctx.stroke();ctx.fillText(String(i),(x+e.q[0]*22)*z-3,(y+e.q[1]*22)*z+4)});ctx.restore()}
 function autoRun(){if(!quick||!base){return}["nA","nB","nL"].forEach(i=>{$(i).dataset.man=""});BD=autoBoundaries();AT=BD;if(!BD){msg("T4 점과 방향 점을 먼저 찍어 주세요 (방향 점은 척추를 따라 충분히 멀리).");redraw();return}
  const set=(id,pts)=>{if(pts.length===2){const u=bUnits(dist(pts[0],pts[1]));if(u!=null)$(id).value=(Math.round(u*10)/10).toFixed(1)}};set("nA",P.long);set("nB",P.short);set("nL",P.vlas);
- msg(`🪜 자동 눈금: 척추 한 칸 약 ${BD.period}px · 눈금 ${BD.B.length-1}칸 (신뢰도 ${BD.conf.toFixed(2)}) · 눈금이 실제 척추 사이와 맞는지 꼭 확인하고, 틀리면 숫자를 직접 고치세요.`);redraw();ui();sen()}
-$("bAuto").onclick=autoRun;
+ msg(`🪜 자동 눈금: 척추 한 칸 약 ${BD.period}px · 눈금 ${BD.B.length-1}칸 (신뢰도 ${BD.conf.toFixed(2)}) ${PSC!==1?'· 간격 조정 ×'+PSC.toFixed(2)+' ':''}· 눈금이 실제 척추 사이와 맞는지 꼭 확인하고, 틀리면 숫자를 직접 고치세요.`);redraw();ui();sen()}
+$("bAuto").onclick=()=>{PSC=1;autoRun()};$("bAutoN").onclick=()=>{PSC=Math.max(.4,PSC*.9);autoRun()};$("bAutoW").onclick=()=>{PSC=Math.min(2.5,PSC*1.1);autoRun()};
 /* 🔍 돋보기: 점을 찍을 곳 주변을 4배로 */
 function loupe(e){const L=$("lp");if(pinch||(TP.size>1)){L.style.display="none";return}if(!loupeOn||mode!=="measure"||!base||!e){L.style.display="none";return}const p=drag&&drag.pend?drag.p:pos(e),big=quick&&STEPS[cur]&&STEPS[cur].k==="vlas",LSZ=Math.min(+(localStorage.getItem("sb_vhs_lps")||1.7),Math.max(0.6,Math.min(innerWidth,innerHeight)*0.6/(big?230:150))),S=Math.round((big?230:150)*LSZ),k=big?230/76:4,r=S/(2*k),h=S/2;if(L.width!==S){L.width=S;L.height=S}const g=L.getContext("2d");
  g.save();g.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";g.fillStyle="#000";g.fillRect(0,0,S,S);g.imageSmoothingQuality="high";g.drawImage(base,p[0]-r,p[1]-r,r*2,r*2,0,0,S,S);g.restore();
@@ -443,7 +443,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});ECHO=null;$("echoRow").hidden=true;$("eSame").checked=false;redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={pdir:sv=>{const pa=spPath();return pa?atP(pa,sv).d:null},echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={get atPeriod(){return AT?AT.period:null},pdir:sv=>{const pa=spPath();return pa?atP(pa,sv).d:null},echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>
