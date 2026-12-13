@@ -42,6 +42,18 @@ async def main():
             d4=s4[0]-(n[0]-60/z);e4=60/z/4
             if abs(d4-e4)>0.6:bad.append('S+D: 1/4 이어야 하는데 %.1f (기대 %.1f)'%(d4,e4))
         else:bad.append('S 모드에서 점이 안 찍힘')
+        # D 한 번 더 → 1/1.5 (조금만 느리게), S로 켜 두면 새로고침 해도 기억
+        await pg.keyboard.press('d');await pg.mouse.move(X,Y);await pg.wait_for_timeout(30);await pg.keyboard.press('s');await pg.wait_for_timeout(50)
+        await pg.mouse.move(X+60,Y,steps=5);await pg.wait_for_timeout(30);await pg.mouse.click(X+60,Y);await pg.wait_for_timeout(60)
+        s15=await pg.evaluate('__vhs.P.t4.map(q=>q[0])');await pg.keyboard.press('Control+z');await pg.wait_for_timeout(60)
+        if s15:
+            d15=s15[0]-(n[0]-60/z);e15=60/z/1.5
+            if abs(d15-e15)>0.6:bad.append('D: 1/1.5 이어야 하는데 %.1f (기대 %.1f)'%(d15,e15))
+        else:bad.append('1/1.5 에서 점이 안 찍힘')
+        keep=await pg.evaluate('localStorage.getItem("sb_vhs_slowon")+","+localStorage.getItem("sb_vhs_slow")')
+        if keep!='1,1.5':bad.append('켜 둔 상태·속도를 기억 못 함 %s'%keep)
+        await pg.keyboard.press('s');await pg.wait_for_timeout(50)
+        if await pg.evaluate('localStorage.getItem("sb_vhs_slowon")')!='0':bad.append('S로 끄면 꺼져야 함')
         off=await click(60)
         if not off or abs(off[0]-n[0])>0.6:bad.append('끄고 나면 원래대로여야 함 %s'%off)
         hint=await pg.content()
