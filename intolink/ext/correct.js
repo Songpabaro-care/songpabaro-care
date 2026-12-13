@@ -135,6 +135,7 @@ async function ilRun(req) {
       else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 있음)`, toDis(c, '인투링크 대기에 없음')]);
     } else {
       if (!inpOK) { notIn++; continue; }
+      if (hideNm.has(String(c.name || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''))) { res.lines.push(`⏳ 그대로 둠 · ${cat} · ${nm(c)} · 인투링크에 같은 이름 줄이 있는데 입원일이 안 맞아 못 읽었어요 (번호 확인 전)`); continue; }
       if (c.catBy === 'manual' || !c.auto) { res.lines.push(`✋ 그대로 둠 · ${cat} · ${nm(c)} · 직접 ${c.catBy === 'manual' ? "'" + cat + "'로 바꾼" : '등록한'} 카드 (인투링크 ${cat} 목록에는 없어요)`); continue; }
       A.push([`📤 퇴원 처리 · ${cat} · ${nm(c)} (인투링크 ${cat} 목록에 없음)`, toDis(c, `인투링크 ${cat} 목록에 없음`)]);
     }
