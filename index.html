@@ -4244,22 +4244,24 @@ async function vhsReadNo(src){let v=null;try{v=JSON.parse(qls("vhsNoSel")||"null
    if(hit.length===1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"화면 글자 인식으로 읽음 · 이름이 맞는지 확인하세요"};
    if(hit.length>1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"번호가 여러 개 읽혀 첫 번째로 넣었어요 · 꼭 확인하세요",bad:1}}
   return first?{no:first,nm:"",how:"읽은 번호와 같은 케어 노트 카드가 없어요 · 번호를 꼭 확인하세요",bad:1}:null}catch(e){return null}}
-/* 🪄 캡처 화면에서 영상 칸·번호 칸을 자동 제안: 왼쪽 썸네일 줄(약 10%)을 빼고 가장 큰 검은 뷰어를 찾아, 그 안의 회색 영상 덩어리 = 영상 칸, 왼쪽 위 밝은 글씨(3줄 머리글) = 번호 칸. 확실하지 않으면 null (이전에 고른 칸/직접 드래그 사용). 결과는 원본 대비 비율. */
-function vhsAuto(src){try{const W=Math.min(480,src.width),k=W/src.width,H=Math.max(1,Math.round(src.height*k)),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(src,0,0,W,H);const d=g.getImageData(0,0,W,H).data;c.width=c.height=1;
+/* 🪄 캡처 화면에서 영상 칸·번호 칸을 자동 제안: ①가장 큰 검은 뷰어 창 → ②그 왼쪽 위의 "글자 줄 2~3개가 왼쪽 정렬로 쌓인 덩어리"(머리글: 이름·환축번호·검사번호) = 번호 칸 → ③머리글 왼쪽 끝부터 뷰어 오른쪽·아래 끝까지가 영상 자리(왼쪽 썸네일·도구 줄은 빠짐) → ④그 안의 가장 큰 회색 덩어리 = 영상 칸. 확실하지 않으면 null (이전 칸/직접 드래그). 결과는 원본 대비 비율. */
+function vhsAuto(src){try{const W=Math.min(960,src.width),k=W/src.width,H=Math.max(1,Math.round(src.height*k)),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(src,0,0,W,H);const d=g.getImageData(0,0,W,H).data;c.width=c.height=1;
  const L=new Uint8Array(W*H);for(let i=0;i<W*H;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
- const x0=Math.round(W*.1);let cx=new Array(W).fill(0),cy=new Array(H).fill(0);for(let y=0;y<H;y++)for(let x=x0;x<W;x++)if(L[y*W+x]<30){cx[x]++;cy[y]++}
+ const x0=Math.round(W*.08),cx=new Array(W).fill(0),cy=new Array(H).fill(0);for(let y=0;y<H;y++)for(let x=x0;x<W;x++)if(L[y*W+x]<30){cx[x]++;cy[y]++}
  const ex=(arr,n,min)=>{let a=-1,b=-1;for(let i=0;i<arr.length;i++)if(arr[i]>=min*n){if(a<0)a=i;b=i}return a<0?null:[a,b]};
- let vy=ex(cy,W-x0,.4);if(!vy)return null;let vx=ex(cx,vy[1]-vy[0]+1,.4);if(!vx)return null;
- const V={x:vx[0],y:vy[0],w:vx[1]-vx[0]+1,h:vy[1]-vy[0]+1};if(V.w<W*.35||V.h<H*.35)return null;
- /* 머리글: 뷰어 왼쪽 위 (가로 45%·세로 18%) 안의 밝은 글씨 */
- const hx1=V.x+Math.round(V.w*.45),hy1=V.y+Math.round(V.h*.18);let a=1e9,b=1e9,c2=-1,e=-1,cnt=0;for(let y=V.y;y<hy1;y++)for(let x=V.x;x<hx1;x++)if(L[y*W+x]>170){cnt++;if(x<a)a=x;if(y<b)b=y;if(x>c2)c2=x;if(y>e)e=y}
- let N=null;if(cnt>=25&&c2-a>=W*.04&&e-b>=H*.03){const px=Math.round(W*.01),py=Math.round(H*.01);N={x:Math.max(V.x,a-px),y:Math.max(V.y,b-py),w:Math.min(V.x+V.w,c2+px)-Math.max(V.x,a-px),h:Math.min(V.y+V.h,e+py)-Math.max(V.y,b-py)}}
- /* 영상: 뷰어 안에서 밝기(회색)가 있는 행·열의 범위 (오른쪽 위 병원·날짜 글씨, 아래 Z/W/L 글씨 줄은 빼고) */
- const mx=V.x+Math.round(V.w*.04),mx2=V.x+V.w-Math.round(V.w*.04),my=V.y+(N?Math.round(V.h*.0):0),my2=V.y+V.h-Math.round(V.h*.07);const rx=new Array(W).fill(0),ry=new Array(H).fill(0);
- for(let y=my;y<my2;y++)for(let x=mx;x<mx2;x++){const inH=N&&x<N.x+N.w+2&&y<N.y+N.h+2;if(!inH&&L[y*W+x]>45&&L[y*W+x]<215){rx[x]++;ry[y]++}}
- const iy=ex(ry,mx2-mx,.12),ix=iy&&ex(rx,iy[1]-iy[0]+1,.12);if(!iy||!ix)return N?{n:{fx:N.x/W,fy:N.y/H,fw:N.w/W,fh:N.h/H}}:null;
- const S={x:ix[0],y:iy[0],w:ix[1]-ix[0]+1,h:iy[1]-iy[0]+1};if(S.w<W*.15||S.h<H*.2)return N?{n:{fx:N.x/W,fy:N.y/H,fw:N.w/W,fh:N.h/H}}:null;
- const f=r=>r&&{fx:r.x/W,fy:r.y/H,fw:r.w/W,fh:r.h/H};return{s:f(S),n:f(N)}}catch(e){return null}}
+ const vy=ex(cy,(W-x0)*.5,.5);if(!vy)return null;const vx=ex(cx,vy[1]-vy[0]+1,.5);if(!vx)return null;
+ const V={x:vx[0],y:vy[0],w:vx[1]-vx[0]+1,h:vy[1]-vy[0]+1};if(V.w<W*.3||V.h<H*.3)return null;
+ /* 머리글(번호 칸): 인투팍스는 뷰어 창 왼쪽 약 18%가 썸네일·도구 줄이고, 그 오른쪽 맨 위 모서리에 머리글 3줄(이름·환축번호·검사번호)이 있어요. 그 자리를 잡고, 높이는 밝은 글씨 줄이 보이면 거기까지(없으면 창 높이의 16%) */
+ const hx=V.x+Math.round(V.w*.165),hx1=hx+Math.round(V.w*.17),hr=hx+Math.round(V.w*.1);let hy=0;for(let y=V.y;y<V.y+Math.round(V.h*.26);y++){let n=0;for(let x=hx;x<hr;x++)if(L[y*W+x]>95)n++;if(n>=2)hy=y-V.y+1}
+ const pad=Math.max(4,Math.round(W*.006)),hh=hy>=V.h*.05?Math.min(V.h*.2,hy+pad*2):V.h*.16,N={x:hx-pad,y:V.y,w:hx1-hx+pad,h:Math.round(hh)};
+ /* 영상 자리: 머리글을 찾았으면 그 왼쪽 끝~뷰어 끝, 아니면 뷰어 왼쪽 18%를 뺀 나머지 */
+ const A={x:N?N.x:V.x+Math.round(V.w*.18),y:N?N.y:V.y,w:0,h:0};A.w=V.x+V.w-A.x;A.h=V.y+V.h-A.y;
+ /* 그 안에서 "회색(밝기 45 이상)"이 꽉 찬 칸(6픽셀 격자, 절반 이상)을 이어 붙인 가장 큰 덩어리 = 영상 (글씨 줄·머리글은 듬성듬성해서 빠짐) */
+ const cs=6,gw=Math.floor(A.w/cs),gh=Math.floor(A.h/cs),on=new Uint8Array(gw*gh);for(let gy=0;gy<gh;gy++)for(let gx2=0;gx2<gw;gx2++){let n=0;for(let y=0;y<cs;y++)for(let x=0;x<cs;x++){const v=L[(A.y+gy*cs+y)*W+A.x+gx2*cs+x];if(v>45&&v<250)n++}if(n>=cs*cs*.55)on[gy*gw+gx2]=1}
+ const sn=new Uint8Array(gw*gh);let best=null;for(let i=0;i<on.length;i++){if(!on[i]||sn[i])continue;let a=gw,b=gh,c2=-1,e=-1,n=0;const st=[i];sn[i]=1;while(st.length){const p=st.pop(),px=p%gw,py=(p-px)/gw;n++;if(px<a)a=px;if(px>c2)c2=px;if(py<b)b=py;if(py>e)e=py;for(const q of[px>0?p-1:-1,px<gw-1?p+1:-1,py>0?p-gw:-1,py<gh-1?p+gw:-1])if(q>=0&&on[q]&&!sn[q]){sn[q]=1;st.push(q)}}
+  if(!best||n>best.n)best={n,a,b,c2,e}}
+ const f=r=>r&&{fx:r.x/W,fy:r.y/H,fw:r.w/W,fh:r.h/H};let S=null;if(best){const r={x:A.x+best.a*cs-cs,y:A.y+best.b*cs-cs,w:(best.c2-best.a+3)*cs,h:(best.e-best.b+3)*cs};r.x=Math.max(A.x,r.x);r.y=Math.max(A.y,r.y);r.w=Math.min(A.x+A.w-r.x,r.w);r.h=Math.min(A.y+A.h-r.y,r.h);if(r.w>=W*.15&&r.h>=H*.2)S=r}
+ return S||N?{s:f(S),n:f(N)}:null}catch(e){return null}}
 function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.remove();try{window.focus()}catch(e){}
  const ov=document.createElement("div");ov.id="vhsCrop";ov.style.cssText="position:fixed;inset:0;z-index:9700;background:rgba(8,16,15,.94);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;color:#fff;font:inherit";
  const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 방사선 영상 부분을 드래그로 감싸 주세요 · ② (선택) 🔢 번호 칸 지정을 누르고 환축번호가 보이는 머리글(이름·번호 줄)을 감싸면 번호를 자동으로 읽어요 · 한 번 고르면 다음엔 같은 영역이 미리 잡혀 있어요 · Enter = 측정 시작";
