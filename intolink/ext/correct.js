@@ -119,10 +119,12 @@ async function ilRun(req) {
   const seenK = new Set(d.items.map(it => it.psno));
   const unkOpd = (d.unknown || []).filter(u => u.kind === '외래').length, unkInp = (d.unknown || []).length - unkOpd;
   const inpCards = cards.filter(c => (c.category || '외래') !== '외래').length;
-  const inpOK = !unkInp && !(!d.nInp && inpCards >= 2), opdOK = !unkOpd && !unkInp;   // 입원·호텔 줄 번호를 못 찾았으면 '외래에서 막 옮겨간 아이'일 수 있어 외래 정리도 미룸
+  const unkInpNoName = (d.unknown || []).filter(u => u.kind !== '외래' && !nmK(u.pet)).length;   // 이름도 없는 줄만 '아무것도 못 뺌'으로 막음 · 이름이 있으면 같은 이름 카드만 지키고 나머지는 정리
+  const inpOK = !unkInpNoName && !(!d.nInp && inpCards >= 2), opdOK = !unkOpd && !unkInpNoName;   // 입원·호텔 줄 번호를 못 찾았으면 '외래에서 막 옮겨간 아이'일 수 있어 외래 정리도 미룸
   const hideNm = new Set([...(d.unknown || []), ...(d.oldInp || [])].filter(u => u.kind !== '외래').map(u => String(u.pet || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '')).filter(Boolean));
-  if (!inpOK) res.lines.push(`⚠ 인투링크 입원·호텔 중 번호를 못 찾은 줄이 있어서 입원·호텔 카드는 빼지 않았어요`);
-  if (!opdOK && !unkOpd) res.lines.push(`⚠ 인투링크 입원·호텔 중 번호를 못 찾은 줄이 있어서 외래 카드 정리도 미뤘어요`);
+  if (unkInp && inpOK) res.lines.push(`ℹ 인투링크 입원·호텔 중 번호를 못 찾은 줄 ${unkInp}개 · 같은 이름의 카드만 그대로 두고 나머지는 인투링크 기준으로 정리해요`);
+  if (!inpOK) res.lines.push(`⚠ 인투링크 입원·호텔을 제대로 읽지 못했거나 이름 없는 줄이 있어서 입원·호텔 카드는 빼지 않았어요`);
+  if (!opdOK && !unkOpd) res.lines.push(`⚠ 인투링크 입원·호텔 줄을 다 알아보지 못해서 외래 카드 정리도 미뤘어요`);
   if (unkOpd) res.lines.push(`⚠ 인투링크 외래 중 번호를 못 찾은 줄이 있어서 외래 카드는 빼지 않았어요`);
   for (const c of cards) {
     const k = digits(c.chartNo); if (!k || seenK.has(k)) continue;
