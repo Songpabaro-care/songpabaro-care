@@ -4556,7 +4556,7 @@ async function ilReq(apply,from){if(apply&&!IL.statusOK){apply=false;from=null}a
   toast(apply?"반영을 요청했어요 · 30초 안에 결과가 떠요":"접수실 PC에 맞추기를 요청했어요 · 30초 안에 결과가 떠요");clearTimeout(IL.tm);IL.tm=setTimeout(()=>{if(IL.mine===id)toast("응답이 없어요 · 접수실 PC 크롬과 인투링크 연동 확장(5.0 이상)이 켜져 있는지 확인해 주세요")},90000)}catch(e){IL.at=0;toast("요청하지 못했어요")}}
 function ilOn(){const r=ST.ilres&&ST.ilres.v;try{renderDash()}catch(e){}if(!r||!r.t||r.t<=IL.seen)return;const first=!IL.seen;IL.seen=r.t;if(first&&Date.now()-r.t>60000)return;
  if(r.id&&r.id===IL.mine){IL.mine=null;clearTimeout(IL.tm);if(!r.apply&&!r.err)IL.statusOK=r.mode==="status";if(IL.auto&&!r.apply&&!r.err&&r.mode==="status"){IL.auto=false;const L=r.lines||[],act=L.filter(x=>!/^(✋|ℹ|⚠)/.test(x)),out=act.filter(x=>/^(🗑|📤)/.test(x)).length,nc=(S.p.care||[]).length;
-  if(!act.length){toast("✅ 인투링크 명단과 같아요 · 바꿀 게 없어요");return}
+  if(!act.length){if(L.length){toast(`바꿀 건 없지만 그대로 둔 카드가 ${L.filter(x=>/^(✋|⏳)/.test(x)).length||L.length}개 있어요 · 내용을 보여드려요`);ilShow(r);return}toast("✅ 인투링크 명단과 같아요 · 바꿀 게 없어요");return}
   if(out>Math.max(4,Math.ceil(nc*0.4))){r.warn=`정리할 카드가 ${out}개로 평소보다 많아요 · 읽기 오류일 수 있어 바로 바꾸지 않았어요. 아래 내용을 확인하고 맞으면 반영해 주세요.`;ilShow(r);return}
   IL.last=r.id;IL.at=0;IL.fin=true;ilReq(true,r.id);return}
   IL.auto=false;if(IL.fin&&r.apply&&!r.err){IL.fin=false;const n=(r.lines||[]).filter(x=>!/^(✋|ℹ|⚠)/.test(x)).length;IL.lastR=r;toast(`🔄 인투링크로 맞춤 · ${n}건 정리했어요`,{label:"자세히",fn:()=>ilShow(IL.lastR)});return}IL.fin=false;ilShow(r)}else if(r.apply&&r.nAct)toast(`🔄 인투링크로 맞춤 · ${r.nAct}건 반영 (${r.by||""})`)}
