@@ -3987,7 +3987,7 @@ function fcInit(){const el=$("#fchat"),h=$("#fcH");
  h.addEventListener("pointermove",e=>{if(!dr)return;fcPlace(e.clientX-dr.dx,e.clientY-dr.dy)});
  h.addEventListener("pointerup",e=>{if(!dr)return;dr=null;const r=el.getBoundingClientRect();qls("fcx",String(Math.round(r.left)));qls("fcy",String(Math.round(r.top)))});
  if(window.ResizeObserver){let rt;new ResizeObserver(()=>{if(FC.pip||el.classList.contains("min")||el.style.display==="none")return;clearTimeout(rt);rt=setTimeout(()=>{qls("fcw",String(Math.round(el.offsetWidth)));qls("fch",String(Math.round(el.offsetHeight)));fcPlace(parseFloat(el.style.left)||0,parseFloat(el.style.top)||0)},300)}).observe(el)}
- addEventListener("resize",()=>{if(!FC.pip&&el.style.display!=="none")fcPlace(parseFloat(el.style.left)||0,parseFloat(el.style.top)||0)})}
+ addEventListener("resize",()=>{if(!FC.pip&&el.style.display!=="none"){/* 창이 잠깐 작아졌다 커지면(전화창 등) 원래 자리로 돌아오게, 현재 자리가 아니라 저장해 둔 자리를 기준으로 */const sx=qls("fcx"),sy=qls("fcy");fcPlace(sx!=null&&sx!==""?+sx:(parseFloat(el.style.left)||0),sy!=null&&sy!==""?+sy:(innerHeight-330-Math.max(FCB,fcBot())))}})}
 fcInit();
 /* ---- 💊 처방 용량 스캐너: 인투벳 SOAP 처방(Rx) 표만 잘라 읽고 → 기본 용량을 벗어난 약에 경고
    개인정보: 화면 전체는 글자 인식에 쓰지 않음 · 사용자가 드래그한 Rx 표 영역만 이 기기 안에서 읽음 · 사진·글자는 저장·전송 안 함(채팅 공유는 약·용량 줄만, 누를 때만)
