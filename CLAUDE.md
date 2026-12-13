@@ -41,6 +41,7 @@ python3 tests/<파일>_t.py
 - `docs/traffic.md` — 트래픽 점검 결과, 방 데이터 줄이기(PR 43~45), 방에 두면 안 되는 것
 - `docs/server-pc.md` — 서버 PC 구성, 폴더, 로그, 백업, 한계
 - `docs/features.md` — 처방 용량 스캐너, 환축 사진(📷 서버 PC 24시간 임시 보관, 한 장씩 복사·파일 저장·공유 폴더 `이름_번호`)의 설계와 개인정보 규칙
+- `docs/vhs.md` — **📏 VHS·VLAS 측정 프로그램 현재 상황**(쓰는 법, 되는 것, 알려진 문제, 앞으로 할 일)
 - `docs/status.md` — 알려진 문제와 앞으로 할 일
 
 ## 새 Claude 계정에서 시작하는 법
