@@ -1270,7 +1270,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/13 09:53</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/13 10:27</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4228,7 +4228,11 @@ function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElemen
 rxsInit();
 /* 📏 VHS·VLAS 측정: 떠 있는 채팅창의 📏 → (처음 한 번 인투벳 모니터 고르면 계속 유지되는) 화면 공유로 한 장면 → 영상 부분만 드래그 → 그 영역이 측정 창에 바로 열려요. 화면 공유가 안 되면 예전처럼 측정 창만 열고 캡처(Win+Shift+S)를 붙여 넣어요. */
 async function vhsShot(){if(!rxsLive()){rxsStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>rxsStop());rxsLiveUi();await new Promise(r=>setTimeout(r,250))}return rxsGrab()}
-function vhsOpenW(){let w=null;try{if(window.__vhsW&&!window.__vhsW.closed){w=window.__vhsW;/* 이미 열린 측정 창을 앞으로: 같은 이름으로 다시 열면(주소 뒤 #만 바뀌어 새로고침 없이) 크롬이 그 창을 맨 앞으로 올려 줘요 */try{w=window.open("vhs.html#"+Date.now(),"sbvhs")||w}catch(y){}}else w=window.open("vhs.html","sbvhs","popup=yes,width=1180,height=800")}catch(x){}
+function vhsOpenW(){let w=null,old=null;
+ /* 이미 열린 측정 창은 윈도우가 "앞으로 올려 줘" 요청을 막는 일이 있어서, 새로 여는 창(항상 맨 앞)으로 바꿔요: 같은 위치·크기로 새 창을 먼저 열고 그다음 옛 창을 닫아요 (새 영역을 잡으면 영상이 새로 바뀌므로 잃는 건 없어요) */
+ try{if(window.__vhsW&&!window.__vhsW.closed)old=window.__vhsW}catch(x){}
+ try{let f="popup=yes,width=1180,height=800";if(old){const l=Math.round(old.screenX),tp=Math.round(old.screenY),ww=Math.round(old.innerWidth),hh=Math.round(old.innerHeight);if(ww>300&&hh>300)f="popup=yes,left="+l+",top="+tp+",width="+ww+",height="+hh}
+  w=window.open("vhs.html","sbvhs"+Date.now(),f);if(w&&old){try{old.close()}catch(y){}}else if(!w&&old)w=old}catch(x){}
  if(w){window.__vhsW=w;try{w.focus()}catch(x){}}else toast("측정 창을 못 열었어요 · 팝업 허용을 확인하세요");return w}
 window.vhsPrev=function(no){try{no=String(no).replace(/\D/g,"").replace(/^0+/,"");const p=[...(S.p.care||[]),...(S.p.checkup||[])].find(x=>ckKey(x)===no);if(!p)return null;const pe=p.pe||{};const by=/^(\d{4})/.exec(p.birth||""),ay=by?new Date().getFullYear()-+by[1]:null,age=ay==null||ay<0?"":ay<1?"u1":ay<=3?"1-3":ay<=7?"4-7":"8+";let echo=null;try{const ec=echoCalc(p),g=k=>String(pe[k]||"").slice(0,40),mm=(String(pe.mur||"").match(/Grade (I{1,3}|IV|V|VI)\//)||[])[1],o={dx:g("eDx"),st:g("eSt"),mv:g("eMV"),rg:g("eRg"),ra:g("eRa"),laao:ec.laao||"",la:g("eLA"),ao:g("eAo"),lvn:ec.lvn||"",fs:ec.fs||"",ea:ec.ea||"",trg:ec.trg||"",wall:ec.wall||"",murmur:mm?{I:1,II:2,III:3,IV:4,V:5,VI:6}[mm]:""};Object.keys(o).forEach(k=>{if(o[k]===""||o[k]==null)delete o[k]});if(Object.keys(o).length)echo=o}catch(e){}
  return{name:p.name||"",vhs:pe.vhs||"",vlas:pe.vlas||"",sp:p.species||"",echo,breed:String(p.breed||"").slice(0,30),bw:p.bw?String(p.bw).replace(/[^\d.]/g,""):"",age}}catch(e){return null}};
