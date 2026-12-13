@@ -2128,7 +2128,7 @@ function feBand(p){const n=npoOf(p),P=fePend(p);if(n&&!n.over)return `<button ty
  if(P.length){const m=Math.round((Date.now()-P[0].t)/6e4),late=m>120;return `<button type="button" class="t2nx ${late?"late":"soon"}" data-act="feopen" data-id="${p.id}">🍽 먹은 양 기록${late?" ⚠":""}<small>${esc(P[0].food||"사료")} · ${m>=60?Math.floor(m/60)+"시간 ":""}${m%60}분 전에 줌</small></button>`}
  if(feHungry(p))return `<button type="button" class="t2nx late" data-act="feopen" data-id="${p.id}">🍽 24시간 넘게 안 먹음</button>`;return ""}
 /* 🧾 채팅창 → 지금 열린 인투벳 차트(번호·이름을 창의 글자 값으로 읽음, OCR 아님) → 케어 노트 복사 보드 · 진료실·일반 화면에서만 */
-const chartBtnOn=()=>["clinic","basic"].includes(qScreen());
+const chartBtnOn=()=>true;
 function fcChartBtn(){const b=document.getElementById("fcCh")||(FC.pip&&FC.pip.document.getElementById("fcCh"));if(b)b.style.display=chartBtnOn()?"":"none"}
 function chartPt(j){const nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,"")).filter(Boolean),all=[...(S.p.care||[]),...(S.p.checkup||[]).filter(c=>!(S.p.care||[]).some(x=>x.id===c.id))];
  const c=all.filter(p=>{const k=ckKey(p);return k&&nums.includes(k)}),m=j.pet?c.filter(p=>p.name&&nz(p.name)===nz(j.pet)):c,u=[...new Map(m.map(p=>[ckKey(p),p])).values()];return u.length===1?u[0]:null}
@@ -3775,7 +3775,7 @@ async function qSendChat(){const t=$("#qtxt"),v=(t.value||"").trim();if(!v)retur
 function fcPlanBtn(){const b=document.getElementById("fcPl")||(FC.pip&&FC.pip.document.getElementById("fcPl"));if(b)b.style.display=planOn()?"":"none";try{fcChartBtn()}catch(e){}}
 function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;qomRender();$("#qom").classList.add("open")}
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
-const planOn=()=>qls("planbtn")==="1";
+const planOn=()=>true;
 const CHEMI=Object.values(CHEM).flat();
 const PLMAP=[["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["안압",/안압/],["레이저",/레이[저져]|레[^\s]?이저|laser/i]];
 const planCnt=()=>[...Q.sel].filter(x=>CHEMI.includes(x)).length;
@@ -4295,7 +4295,7 @@ function qsRender(){const cur=qls("screen")||"auto",ucur=useCur(),dk=document.do
  <div class="meta">화면 위에 작은 채팅창이 떠요. 위쪽 띠를 끌어서 옮기고, 📌를 누르면 인투벳 같은 다른 프로그램 위에도 항상 떠 있어요 (PC 크롬·엣지).</div>  <div class="meta">🏥를 누르면 인투벳 창이 앞으로 와요. PC마다 설치 파일을 한 번 받아서 더블클릭해 주세요. 같은 파일로 자리 기능도 깔려요: 📌 채팅창이 순정 채팅처럼 오른쪽 아래에 붙어 있다가, 전화 수신 창이 뜨면 그 위로 올라가고 닫히면 내려와요 (📍로 끄면 겹칠 때만 비켜 가요).</div>
  <div class="meta">검사실·영상실 화면에서는 그 부서 오더에만 소리가 나요. 소리는 페이지를 연 뒤 화면을 한 번 눌러야 나기 시작해요.</div>
  <div class="otitle">📋 인투벳 Plan → 검사 의뢰 <span class="meta" style="font-weight:500">· 이 기기에서만 · 기본은 꺼짐</span></div>
- <div class="row" style="flex-wrap:wrap;gap:6px"><button class="qtg${planOn()?" on":""}" data-act="qplan">📋 Plan 가져오기 버튼 ${planOn()?"켬":"끔"}</button></div>
+ <div class="row" style="flex-wrap:wrap;gap:6px"><span class="meta">📋 Plan 가져오기 버튼은 항상 채팅창에 보여요</span></div>
  <div class="meta">인투벳에서 Plan 표(처치·처방)를 저장한 뒤 📋를 누르면, 그 화면의 검사 항목을 글자 인식으로 읽어 검사 의뢰 창을 그 환축으로 열어요. Chemistry(항목당) 개수만큼 혈청화학 카운터가 떠요. 이 PC에 🏥 인투벳 버튼 설치 파일을 한 번 (다시) 실행해야 해요. 처음 한 번 클립보드 보기 허용을 물어보면 허용해 주세요.</div>
  <div class="otitle">👤 공용 기기 <span class="meta" style="font-weight:500">· 이 기기에서만</span></div>
  <div class="row" style="flex-wrap:wrap;gap:6px">${S.devShared===true||S.devShared===false?`<button class="qtg${isShared()?" on":""}" disabled title="원장님이 🔐 기기 관리에서 정함">여럿이 쓰는 기기 ${isShared()?"켬":"끔"} · 원장님 지정</button>`:`<button class="qtg${isShared()?" on":""}" data-act="qshared">여럿이 쓰는 기기 (기록할 때 이름 고르기) ${isShared()?"켬":"끔"}</button>`}</div>
