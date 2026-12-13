@@ -1270,7 +1270,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/13 10:27</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/13 17:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5625,6 +5625,7 @@ function dgPrev(e){const svg=PG.svg,p=PG.p;if(!svg||!p)return;const r=svg.getBou
  const g=PG.g=dGumHit(svg,e,p),q=dGumXY(p,g);if(hl&&q){hl.setAttribute("cx",q.X);hl.setAttribute("cy",q.Y);hl.classList.add("on")}dgLoupe(e,dgNext(p,g))}
 function dgEnd(e,ok){if(!PG.on)return;PG.on=false;const svg=PG.svg,p=PG.p,g=PG.g;const hl=svg&&svg.querySelector(".oghl");if(hl)hl.classList.remove("on");dgLoupe(e,"");if(ok&&g&&p)dgPerio(p,g,e)}
 document.addEventListener("pointerdown",e=>{if(S.dGm!=="perio"||!e.target.closest)return;const og=e.target.closest(".ogum");if(!og)return;const svg=og.ownerSVGElement,p=find("checkup",og.dataset.id);if(!svg||!p)return;dgbHide();PG.on=true;PG.svg=svg;PG.p=p;PG.g=null;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault();dgPrev(e)},true);
+document.addEventListener("pointerdown",e=>{const b=document.getElementById("dgb");if(b&&!(e.target.closest&&e.target.closest("#dgb")))dgbHide()},true);   /* 말풍선 밖을 누르면 바로 사라짐 */
 document.addEventListener("pointermove",e=>{if(PG.on)dgPrev(e)});
 document.addEventListener("pointerup",e=>{if(PG.on){dgPrev(e);dgEnd(e,!PG.out)}});
 document.addEventListener("pointercancel",e=>{if(PG.on)dgEnd(e,false)});
