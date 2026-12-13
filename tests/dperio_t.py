@@ -50,6 +50,11 @@ async def main():
         check('4th tap clears interdental', await pg.evaluate("!find('checkup','c1').pe.perioI['102-103'] && !find('checkup','c1').pe.dperioI"))
         await pg.click('#dgb [data-act="dgundo"]');await pg.wait_for_timeout(200)
         check('undo interdental', await pg.evaluate("find('checkup','c1').pe.perioI['102-103']")==3)
+        # 말풍선 밖을 누르면 바로 사라짐 (빈 곳), 말풍선 안 버튼은 그대로 동작
+        await tap(108)
+        check('bubble visible after tap', await pg.evaluate("!!document.getElementById('dgb')"))
+        await pg.mouse.click(5,5);await pg.wait_for_timeout(100)
+        check('outside tap hides bubble', await pg.evaluate("!document.getElementById('dgb')"))
         # 누른 채로 움직이기: 108 → 102-103 사이로 옮겨 떼면 마지막 자리가 눌림, 확대 말풍선이 따라감
         p1=await pg.evaluate(PT+"(108,0)");p2=await pg.evaluate(PT+"(104,105)")
         await pg.mouse.move(p1['x'],p1['y']);await pg.mouse.down();await pg.wait_for_timeout(80)
