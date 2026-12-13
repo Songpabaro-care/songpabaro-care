@@ -100,6 +100,7 @@ body{padding-bottom:78px}
    <div class="row"><select id="sp"><option value="dog">개</option><option value="cat">고양이</option></select>
    <select id="vw"><option value="rl">우측 측방(R)</option><option value="ll">좌측 측방(L)</option></select></div>
    <div class="row" id="pinfo"><input id="pBr" placeholder="품종 (예: 말티즈)" maxlength="30" style="flex:1;min-width:120px"><input id="pBw" type="number" step="0.1" min="0.1" max="120" placeholder="체중 kg" style="width:96px"><select id="pAg" title="나이대"><option value="">나이 모름</option><option value="u1">1살 미만</option><option value="1-3">1~3살</option><option value="4-7">4~7살</option><option value="8+">8살 이상</option></select><select id="pCf" title="이 측정이 얼마나 확실한가요"><option value="">확신도 선택</option><option value="high">확실</option><option value="mid">보통</option><option value="low">애매</option></select></div>
+   <div class="row" id="echoRow" hidden style="flex-direction:column;align-items:flex-start;gap:4px"><div class="hint" id="echoTx"></div><label><input type="checkbox" id="eSame"> 이 심초음파는 이번 방문(이 영상과 같은 시기) 것이에요</label></div>
    <div class="row" id="cond"><select id="cIn" title="흡기 정도"><option value="">흡기 모름</option><option value="ok">흡기 충분</option><option value="low">흡기 부족</option></select><label><input type="checkbox" id="cRot"> 몸 틀어짐</label><label><input type="checkbox" id="cUn"> 심장 경계 불명확</label></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
    <div id="qin"><div class="row"><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
@@ -137,7 +138,7 @@ const STEPS_Q=[
  {k:"seed",t:"눈금 고치기: 척추 사이 경계 (선택, 최대 8개)",c:"#ffffff",min:0,max:8,h:"척추 사이(추간판)를 T4 쪽부터 차례로, 칸을 건너뛰지 말고 찍으세요. 2개로 시작해서 눈금이 맞을 때까지 이어 찍으세요(최대 8개). 찍은 점은 그대로 눈금이 되고, 선도 그 점들을 따라 휘어요."}
 ];
 const TP=new Map();let pinch=null;
-let T0=Date.now(),UD=0,MV=0,fixBack=null,STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
+let ECHO=null,T0=Date.now(),UD=0,MV=0,fixBack=null,STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
 let full=null,base=null,crop=null,mode="crop",z=1,cur=0,drag=null,P=newP(),stream=null,dirH=null,lastRes=null;
 const saved=()=>{try{return JSON.parse(localStorage.getItem("sb_vhs_crop")||"null")}catch(e){return null}};
 function msg(t){$("msg").textContent=t}
@@ -301,6 +302,7 @@ let PV=null;
 function prevUpd(){PV=null;const no=($("no").value||"").trim();try{if(no&&window.opener&&!window.opener.closed&&window.opener.vhsPrev)PV=window.opener.vhsPrev(no)}catch(e){}
  $("prev").textContent=PV?"케어 노트: "+(PV.name||"")+" · 저장된 값 "+(PV.vhs?"VHS "+PV.vhs:"VHS 없음")+" · "+(PV.vlas?"VLAS "+PV.vlas:"VLAS 없음"):"";
  if(PV&&PV.sp&&(PV.sp==="dog"||PV.sp==="cat")&&$("sp").value!==PV.sp){$("sp").value=PV.sp;ui()}
+ ECHO=PV&&PV.echo&&typeof PV.echo==="object"?PV.echo:null;{const row=$("echoRow");row.hidden=!ECHO;if(ECHO){const E=ECHO,L=[];if(E.laao)L.push("LA/Ao "+E.laao);if(E.lvn)L.push("LVIDDN "+E.lvn);if(E.fs)L.push("FS "+E.fs+"%");if(E.dx)L.push("진단 "+E.dx);if(E.st)L.push("ACVIM "+E.st);if(E.mv)L.push("MV "+E.mv);if(E.murmur)L.push("심잡음 "+E.murmur+"/6");$("echoTx").textContent="❤️ 케어 노트 심초음파: "+(L.join(" · ")||"값 있음")}}
  if(PV){const fill=(id,v)=>{const e=$(id);if(e.dataset.man!=="1"&&v)e.value=v};fill("pBr",PV.breed);fill("pBw",PV.bw);if(ageBands.indexOf(PV.age)>=0)fill("pAg",PV.age)}sen()}
 ["pBr","pBw","pAg"].forEach(i=>$(i).addEventListener("input",()=>{$(i).dataset.man="1"}));$("pAg").addEventListener("change",()=>{$("pAg").dataset.man="1"})
 function sentence(){const r=lastRes||calc(),sp=$("sp").value,out=[];
@@ -399,6 +401,8 @@ whoUi();vetsPull();setTimeout(()=>{idbGet("vq").then(q=>{if(q&&q.length)vqRun();
 function ahash(cn){try{const c=document.createElement("canvas");c.width=16;c.height=16;const g=c.getContext("2d");g.imageSmoothingQuality="high";g.drawImage(cn,0,0,16,16);const d=g.getImageData(0,0,16,16).data,v=[];let m=0;for(let i=0;i<256;i++){const y=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;v.push(y);m+=y/256}let h="";for(let i=0;i<256;i+=4){let n=0;for(let k=0;k<4;k++)n=n*2+(v[i+k]>m?1:0);h+=n.toString(16)}return h}catch(e){return null}}
 const ageBands=["u1","1-3","4-7","8+"];
 function ptInfo(){const br=String($("pBr").value||"").replace(/[\u0000-\u001f<>"',\\]/g,"").trim().slice(0,30),bw=parseFloat($("pBw").value),ag=$("pAg").value;return{breed:br||null,bw:isFinite(bw)&&bw>0&&bw<=120?Math.round(bw*10)/10:null,age:ag||null}}
+/* 학습 자료용: 케어 노트에 있는 심초음파·판막 정보(참고 정답). sameVisit 은 사람이 확인한 값 */
+function echoMeta(){if(!ECHO)return null;const o={};Object.keys(ECHO).slice(0,20).forEach(k=>{const v=ECHO[k];if(typeof v==="string")o[k]=v.slice(0,40);else if(typeof v==="number"&&isFinite(v))o[k]=v});o.sameVisit=$("eSame").checked;o.src="care";o.asOf=new Date().toISOString().slice(0,10);return o}
 /* 학습 자료용: 화면에 그려진 척추 칸 눈금 위치(자동 또는 경계 점으로 고친 결과). 없으면 null */
 function ticksMeta(){if(!quick||!AT||!AT.B||AT.B.length<2)return null;const r1d=v=>Math.round(v*10)/10;return{pts:AT.B.map(p=>{const q=atP(AT.pa,p).p;return[r1d(q[0]),r1d(q[1])]}),period:AT.period,conf:Math.round(AT.conf*100)/100,seeds:P.seed.length,fixed:P.seed.length>0}}
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
@@ -407,7 +411,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
+  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
  const by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
@@ -418,10 +422,10 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const sent=await vinSend(r);
  {const qi={id,meta:mS,jpg},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
  msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 서버 PC로 보내는 중"+(by?"":" · ⚠ 측정자 미지정")+" · 다음 영상을 가져오세요."); $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
- P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});redraw();ui()}
+ P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});ECHO=null;$("echoRow").hidden=true;$("eSame").checked=false;redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>

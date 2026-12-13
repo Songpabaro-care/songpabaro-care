@@ -434,8 +434,10 @@ function Handle-Vhs {
           $pt = $m['pt']; $wk = $m['work']; $pb = ''; $pw = ''; $pa = ''; $sc = ''
           if ($pt -is [System.Collections.IDictionary]) { $pb = "$($pt['breed'])"; $pw = "$($pt['bw'])"; $pa = "$($pt['age'])" }
           if ($wk -is [System.Collections.IDictionary]) { $sc = "$($wk['sec'])" }
-          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + ',' + (Vh-Csv $pb) + ',' + (Vh-Csv $pw) + ',' + (Vh-Csv $pa) + ',' + (Vh-Csv "$($m['conf'])") + ',' + (Vh-Csv $sc) + "`r`n"
-          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas,breed,bw,age,conf,sec' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
+          $ec = $m['echo']; $ed = ''; $el = ''; $es = ''
+          if ($ec -is [System.Collections.IDictionary]) { $ed = "$($ec['dx'])"; $el = "$($ec['laao'])"; $es = "$($ec['sameVisit'])" }
+          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + ',' + (Vh-Csv $pb) + ',' + (Vh-Csv $pw) + ',' + (Vh-Csv $pa) + ',' + (Vh-Csv "$($m['conf'])") + ',' + (Vh-Csv $sc) + ',' + (Vh-Csv $ed) + ',' + (Vh-Csv $el) + ',' + (Vh-Csv $es) + "`r`n"
+          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas,breed,bw,age,conf,sec,echo_dx,echo_laao,echo_same' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
           [IO.File]::AppendAllText($ix, $line, (New-Object Text.UTF8Encoding($false)))
         }
         Log "📏 측정 자료 보관 $id ($([int]($b.Length / 1024))KB · $("$($m['by'])"))"; $script:VHLAST = Get-Date
