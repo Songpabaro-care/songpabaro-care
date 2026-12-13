@@ -50,6 +50,27 @@ async def main():
         check('4th tap clears interdental', await pg.evaluate("!find('checkup','c1').pe.perioI['102-103'] && !find('checkup','c1').pe.dperioI"))
         await pg.click('#dgb [data-act="dgundo"]');await pg.wait_for_timeout(200)
         check('undo interdental', await pg.evaluate("find('checkup','c1').pe.perioI['102-103']")==3)
+        # 누른 채로 움직이기: 108 → 102-103 사이로 옮겨 떼면 마지막 자리가 눌림, 확대 말풍선이 따라감
+        p1=await pg.evaluate(PT+"(108,0)");p2=await pg.evaluate(PT+"(104,105)")
+        await pg.mouse.move(p1['x'],p1['y']);await pg.mouse.down();await pg.wait_for_timeout(80)
+        check('loupe shows 108 while pressing', '108' in await pg.evaluate("(document.getElementById('dgl')||{}).textContent||''"))
+        await pg.mouse.move(p2['x'],p2['y'],steps=6);await pg.wait_for_timeout(80)
+        check('loupe follows to 104–105', '104–105' in await pg.evaluate("(document.getElementById('dgl')||{}).textContent||''"))
+        check('nothing saved before release', await pg.evaluate("!(find('checkup','c1').pe.perioI||{})['104-105']"))
+        await pg.mouse.up();await pg.wait_for_timeout(200)
+        check('release commits last spot', await pg.evaluate("find('checkup','c1').pe.perioI['104-105']")==1 and await pg.evaluate("!document.getElementById('dgl')"))
+        # 말풍선의 ⬆ 한 단계 올리기 (정확히 다시 누르지 않아도 됨) + 설명
+        check('up button has explanation', '25–50%' in await pg.evaluate("(document.querySelector('#dgb [data-act=dgup] small')||{}).textContent||''"))
+        await pg.click('#dgb [data-act="dgup"]');await pg.wait_for_timeout(200)
+        check('up button raises one step', await pg.evaluate("find('checkup','c1').pe.perioI['104-105']")==2)
+        await pg.click('#dgb [data-act="dgundo"]');await pg.wait_for_timeout(200)
+        check('undo after up', await pg.evaluate("find('checkup','c1').pe.perioI['104-105']")==1)
+        # 그림 밖에서 떼면 취소
+        before=await pg.evaluate("JSON.stringify(find('checkup','c1').pe)")
+        await pg.mouse.move(p1['x'],p1['y']);await pg.mouse.down();await pg.mouse.move(5,5,steps=4);await pg.wait_for_timeout(80)
+        check('cancel hint outside', '취소' in await pg.evaluate("(document.getElementById('dgl')||{}).textContent||''"))
+        await pg.mouse.up();await pg.wait_for_timeout(200)
+        check('release outside cancels', await pg.evaluate("JSON.stringify(find('checkup','c1').pe)")==before)
         # 종괴 모드는 그대로
         await pg.click('[data-act="dgm"][data-v="mass"]');await pg.wait_for_timeout(150)
         await tap(108)

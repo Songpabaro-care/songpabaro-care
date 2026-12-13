@@ -89,7 +89,7 @@ async def main():
             await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
             await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(800)
             await pg.evaluate("localStorage.setItem('vhsSel',JSON.stringify({fx:.08,fy:.15,fw:.6,fh:.8}));localStorage.setItem('vhsNoSel',JSON.stringify({fx:0,fy:0,fw:.3,fh:.16}))")
-            await pg.evaluate(SHOT,hdr)
+            await pg.evaluate(SHOT,hdr);await pg.evaluate('window.vhsAuto=()=>null')
             await pg.evaluate("document.getElementById('fcVh').click()");await pg.wait_for_selector('#vhsCrop canvas',timeout=8000)
             async with pg.expect_popup(timeout=8000) as pi: await pg.click('#vhsGo')
             pop=await pi.value
