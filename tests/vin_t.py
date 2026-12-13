@@ -112,6 +112,7 @@ async def main():
         check('crop overlay appears after screen share', True)
         bx=await pg.locator('#vhsCrop canvas').bounding_box()
         await pg.mouse.move(bx['x']+bx['width']*.25,bx['y']+bx['height']*.14);await pg.mouse.down();await pg.mouse.move(bx['x']+bx['width']*.58,bx['y']+bx['height']*.57,steps=5);await pg.mouse.up()
+        await pg.click('#vhsGo');check('no number box: warns first', await pg.locator('#vhsCrop').count()==1)
         async with pg.expect_popup(timeout=8000) as pi: await pg.click('#vhsGo')
         pop=await pi.value;check('opens vhs.html', pop.url.endswith('vhs.html'))
         await pop.wait_for_function("window.__vhs&&window.__vhs.mode==='measure'&&window.__vhs.base&&window.__vhs.base.width>200",timeout=8000)
