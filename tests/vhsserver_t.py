@@ -53,7 +53,9 @@ async def main():
         v=[k for k in puts if '/vhsu/' in k];print('서버 칸 쓰기',v)
         if len(v)!=1 or not v[0].startswith('labx/ROOM1/vhsu/'):bad.append('서버 칸으로 안 보냄 %s'%puts)
         else:
-            body=bodies[v[0]];m=json.loads(body['m']);print('보낸 자료 키',sorted(m.keys()),'측정자',m.get('by'))
+            body=bodies[v[0]]
+            if body.get('no')!='77':bad.append('환축번호가 서버 PC로 전달되지 않음(가명 키용) %s'%body.get('no'))
+            m=json.loads(body['m']);print('보낸 자료 키',sorted(m.keys()),'측정자',m.get('by'))
             if m.get('by')!='테스터A':bad.append('측정자가 자료에 안 들어감')
             h=(m.get('hash') or {});print('지문',h.get('full'),'작업',m.get('work'),'확신도',m.get('conf'),'환축',m.get('pt'))
             import re
@@ -64,7 +66,7 @@ async def main():
             w=m.get('work') or {}
             if not(isinstance(w.get('sec'),int) and w['sec']>=0 and isinstance(w.get('undo'),int) and isinstance(w.get('moved'),int)):bad.append('작업 기록 이상 %s'%w)
             if base64.b64decode(body['j'])[:2]!=b'\xff\xd8':bad.append('영상이 JPEG가 아님')
-            if 'no' in m or 'name' in m or 'imageDataUrl' in m:bad.append('환자 정보·영상 데이터가 자료에 섞임')
+            if 'no' in m or 'name' in m or 'pk' in m or 'imageDataUrl' in m:bad.append('환자 정보·영상 데이터가 자료에 섞임')
         if not await pg.evaluate('document.getElementById("echoRow").hidden'):bad.append('확정 뒤에 심초음파 줄이 안 숨겨짐')
         for i in ['pBr','pBw','pAg','pCf']:
             if await pg.input_value('#'+i):bad.append('확정 뒤에 환축 칸이 안 비워짐 '+i)

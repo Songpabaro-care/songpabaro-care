@@ -24,6 +24,10 @@ async def handle(route):
         if r.headers.get('accept')=='text/event-stream':
             return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":get(path)})+"\n\n")
         return await route.fulfill(status=200,headers={"Content-Type":"application/json"},body=json.dumps(get(path)))
+    if r.method=='PUT' and '/labreq/st-' in path:   # 서버 PC 점검 요청 → 서버 PC가 labx로 답하는 것을 흉내
+        k=path.split('/')[-1]
+        DB.setdefault('labx',{}).setdefault('songpa-baro-care',{})[k]={"t":1,"n":3,"mb":2,"newest":"","last":"","lerr":"","share":"off","shp":"","free":50,"watch":"ok","up":5,"ver":"12-13 00:00","hrs":24,
+          "cpu":"Intel(R) Core(TM) Ultra 9 TEST","ram":32,"gpu":"Intel(R) Arc(TM) TEST","py":"","vn":7,"vmb":3}
     return await route.fulfill(json={})
 async def main():
     bad=[];errs=[]
@@ -44,5 +48,9 @@ async def main():
             if 'birth' in r or 'chartNo' in r or '2018' in json.dumps(r):bad.append('생년월일이 넘어감')
         r2=await pg.evaluate("window.vhsPrev('4410')");print(r2)
         if r2 is None or r2.get('echo') is not None:bad.append('초음파 없는 환축은 echo가 비어야 함 %s'%r2)
+        await pg.evaluate("document.body.insertAdjacentHTML('beforeend','<button data-act=\"svopen\" id=\"tsv\">x</button>')");await pg.click('#tsv')
+        await pg.wait_for_function("document.getElementById('sv')&&document.getElementById('sv').innerText.includes('측정 학습 자료')",timeout=20000)
+        sv=await pg.inner_text('#sv');print(sv.replace('\n',' | ')[:400])
+        if '측정 학습 자료 7건' not in sv or 'Ultra 9 TEST' not in sv or '메모리 32GB' not in sv or 'Python: 없음' not in sv:bad.append('서버 PC 점검 화면에 사양·Python·측정 자료가 안 보임')
     print('bad',bad,'errors',errs)
 asyncio.run(main())

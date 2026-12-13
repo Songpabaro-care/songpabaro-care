@@ -4549,6 +4549,9 @@ function svHtml(j){const ok=(a,t)=>`<div>${a?"✅":"⚠️"} ${t}</div>`,sh=Stri
   sh==="off"?ok(true,"공용 폴더 복사: 안 씀"):sh==="ok"?ok(true,`공용 폴더에 쓸 수 있어요 <span class="meta">${esc(j.shp||"")}</span>`):ok(false,`공용 폴더에 쓸 수 없어요: ${esc(sh.replace(/^fail:\s*/,""))}`),
   ok(j.free<0||j.free>=2,j.free<0?"디스크 여유: 확인 못 함":`디스크 여유 ${j.free}GB`+(j.free<2?" · 부족해요":"")),
   ok(wt==="ok"||wt==="created",wt==="ok"?"자동 재시작 예약 작업이 등록돼 있어요":wt==="created"?"자동 재시작 예약 작업을 방금 만들었어요":wt?`자동 재시작 예약 작업이 없어요 (${esc(wt.replace(/^fail:\s*/,""))}) · 서버 PC에서 install.bat 을 마우스 오른쪽 → 관리자 권한으로 실행`:"자동 재시작 확인 전 (잠시 뒤 다시)"),
+  ok(j.vn>0||j.vn===0,`📏 측정 학습 자료 <b>${j.vn||0}건</b> (${j.vmb||0}MB · 계속 보관)`),
+  j.cpu||j.ram?`<div class="meta">🧠 ${esc(j.cpu||"CPU ?")} · 메모리 ${j.ram||"?"}GB · 그래픽 ${esc(j.gpu||"확인 못 함")}</div>`:"",
+  `<div class="meta">🐍 Python: ${j.py?esc(j.py):"없음 (학습 프로그램을 돌리려면 설치 필요)"}</div>`,
   `<div class="meta" style="margin-top:6px">프로그램 파일 ${esc(j.ver||"?")} · 켜진 지 ${j.up>=60?Math.floor(j.up/60)+"시간 ":""}${j.up%60}분</div>`].join("")}
 async function svRun(){const box=svBox(),W=h=>{box.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:15px">🖥 서버 PC 사진 보관 점검</b><button type="button" class="btn gh" data-svx="1" style="height:30px;padding:0 12px">닫기</button></div><div style="margin-top:8px">${h}</div>`};
  if(isEdu()){W('<div class="meta">교육용 방에서는 쓰지 않아요</div>');return}

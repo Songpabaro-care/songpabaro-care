@@ -361,7 +361,9 @@ function Handle-StatusReq {
   $last = if ($script:PHLAST) { $script:PHLAST.ToString('MM-dd HH:mm') } else { '' }
   $up = [int]((Get-Date) - $script:STARTED).TotalMinutes
   $vr = ''; try { $vr = (Get-Item $SELF).LastWriteTime.ToString('MM-dd HH:mm') } catch {}
-  return '{"t":{".sv":"timestamp"},"n":' + $n + ',"mb":' + $sz + ',"newest":' + (St-Q $nl) + ',"last":' + (St-Q $last) + ',"lerr":' + (St-Q $script:PHLASTERR) + ',"share":' + (St-Q $sh) + ',"shp":' + (St-Q $PH_SHARE) + ',"free":' + $fg + ',"watch":' + (St-Q $script:WATCH) + ',"up":' + $up + ',"ver":' + (St-Q $vr) + ',"hrs":' + $PH_HOURS + '}'
+  $hw = Hw-Info; $vn = 0; $vm = 0
+  try { $vf = @(Get-ChildItem $VHD -Recurse -File -Filter '*.jpg' -ErrorAction SilentlyContinue); $vn = $vf.Count; $vm = [int](($vf | Measure-Object Length -Sum).Sum / 1MB) } catch {}
+  return '{"t":{".sv":"timestamp"},"n":' + $n + ',"mb":' + $sz + ',"newest":' + (St-Q $nl) + ',"last":' + (St-Q $last) + ',"lerr":' + (St-Q $script:PHLASTERR) + ',"share":' + (St-Q $sh) + ',"shp":' + (St-Q $PH_SHARE) + ',"free":' + $fg + ',"watch":' + (St-Q $script:WATCH) + ',"up":' + $up + ',"ver":' + (St-Q $vr) + ',"hrs":' + $PH_HOURS + ',"cpu":' + (St-Q $hw.cpu) + ',"ram":' + [int]$hw.ram + ',"gpu":' + (St-Q $hw.gpu) + ',"py":' + (St-Q $hw.py) + ',"vn":' + $vn + ',"vmb":' + $vm + '}'
 }
 function Handle-Photos {
   foreach ($src in @("labx/$ROOM/dpu", "rooms/$ROOM/dpq")) {
@@ -408,6 +410,37 @@ function Clean-Photos {
 
 # ---------- 📏 VHS·VLAS 측정 학습 자료: labx/방/vhsu/ID → vhs\월\ID.jpg + ID.json (+ vhs\index.csv) · 계속 보관 · 환자 이름·번호는 받지 않음 ----------
 $script:VHERR = [datetime]::MinValue; $script:VHLAST = $null
+# 환자 가명 키: 환축번호 → HMAC-SHA256(비밀 소금) 앞 20자리. 번호는 저장하지 않고, 같은 환자끼리 묶기(학습/평가 분리·심초음파 맞추기)에만 써요.
+# 소금 파일(%APPDATA%\songpabaro-lab\vhs-salt.txt)은 처음에 한 번 저절로 만들어지고, 잃어버리면 키가 바뀌어 옛 자료와 이어지지 않으니 백업해 두세요 (저장소·채팅에 올리지 마세요)
+function Vh-Salt {
+  $f = Join-Path $env:APPDATA 'songpabaro-lab\vhs-salt.txt'
+  try {
+    if (Test-Path $f) { $s = ([IO.File]::ReadAllText($f)).Trim(); if ($s.Length -ge 16) { return $s } }
+    $b = New-Object byte[] 24; $g = [Security.Cryptography.RandomNumberGenerator]::Create(); $g.GetBytes($b); $s = [Convert]::ToBase64String($b)
+    New-Item -ItemType Directory -Force -Path (Split-Path $f) | Out-Null; [IO.File]::WriteAllText($f, $s); Log '🔑 측정 자료용 가명 키 소금 파일을 새로 만들었어요 (백업해 두세요)' | Out-Null
+    return $s
+  } catch { Log "⚠ 가명 키 소금 파일 오류: $($_.Exception.Message)" | Out-Null; return '' }
+}
+function Vh-Key([string]$no) {
+  $salt = Vh-Salt; if (-not $no -or -not $salt) { return '' }
+  try { $h = [Security.Cryptography.HMACSHA256]::new([Text.Encoding]::UTF8.GetBytes($salt)); $d = $h.ComputeHash([Text.Encoding]::UTF8.GetBytes($no)); return (($d[0..9] | ForEach-Object { $_.ToString('x2') }) -join '') } catch { return '' }
+}
+# 서버 PC 사양·Python 여부 (점검 화면용 · 한 번만 읽어 둠)
+$script:HW = $null
+function Hw-Info {
+  if ($script:HW) { return $script:HW }
+  $cpu = ''; $ram = 0; $gpu = ''; $py = ''
+  try { $cpu = (@(Get-CimInstance Win32_Processor -ErrorAction Stop | Select-Object -First 1 -ExpandProperty Name) -join '').Trim() } catch {}
+  try { $ram = [int]((Get-CimInstance Win32_ComputerSystem -ErrorAction Stop).TotalPhysicalMemory / 1GB) } catch {}
+  try { $gpu = ((@(Get-CimInstance Win32_VideoController -ErrorAction Stop | ForEach-Object { $_.Name }) -join ' / ')).Trim() } catch {}
+  try {
+    $pc = @(Get-Command python, py -ErrorAction SilentlyContinue | Where-Object { $_.Source -and $_.Source -notmatch 'WindowsApps' } | Select-Object -First 1)
+    if ($pc.Count -gt 0) { $py = ((& $pc[0].Source --version 2>&1 | Out-String) -replace '\s+', ' ').Trim(); if ($py.Length -gt 40) { $py = $py.Substring(0, 40) } }
+  } catch {}
+  $o = @{ cpu = $cpu; ram = $ram; gpu = $gpu; py = $py }
+  if ($cpu -or $ram) { $script:HW = $o }
+  return $o
+}
 function Vh-Csv([string]$v) { return ("$v" -replace '[",\r\n]', ' ').Trim() }
 function Handle-Vhs {
   $src = "labx/$ROOM/vhsu"
@@ -422,6 +455,8 @@ function Handle-Vhs {
         if ($id -and ($x['j'] -is [string]) -and $x['j'].Length -lt 12000000) { try { $b = [Convert]::FromBase64String($x['j']) } catch {} }
         if (($x['m'] -is [string]) -and $x['m'].Length -lt 300000) { $mj = $x['m'] }
       }
+      $pk = ''; $no0 = ''; if ($x -is [System.Collections.IDictionary]) { $no0 = NoKey "$($x['no'])" }; if ($no0) { $pk = Vh-Key $no0 }
+      if ($pk -and $mj) { $tj = $mj.TrimEnd(); if ($tj.EndsWith('}')) { $mj = $tj.Substring(0, $tj.Length - 1) + ',"pk":"' + $pk + '"}' } }
       $m = $null; if ($mj) { try { $m = $JS.DeserializeObject($mj) } catch {} }
       if ($b -and $b.Length -gt 3 -and $b[0] -eq 0xFF -and $b[1] -eq 0xD8 -and ($m -is [System.Collections.IDictionary])) {
         $d = Join-Path $VHD (Get-Date).ToString('yyyyMM')
@@ -436,8 +471,8 @@ function Handle-Vhs {
           if ($wk -is [System.Collections.IDictionary]) { $sc = "$($wk['sec'])" }
           $ec = $m['echo']; $ed = ''; $el = ''; $es = ''
           if ($ec -is [System.Collections.IDictionary]) { $ed = "$($ec['dx'])"; $el = "$($ec['laao'])"; $es = "$($ec['sameVisit'])" }
-          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + ',' + (Vh-Csv $pb) + ',' + (Vh-Csv $pw) + ',' + (Vh-Csv $pa) + ',' + (Vh-Csv "$($m['conf'])") + ',' + (Vh-Csv $sc) + ',' + (Vh-Csv $ed) + ',' + (Vh-Csv $el) + ',' + (Vh-Csv $es) + "`r`n"
-          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas,breed,bw,age,conf,sec,echo_dx,echo_laao,echo_same' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
+          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + ',' + (Vh-Csv $pb) + ',' + (Vh-Csv $pw) + ',' + (Vh-Csv $pa) + ',' + (Vh-Csv "$($m['conf'])") + ',' + (Vh-Csv $sc) + ',' + (Vh-Csv $ed) + ',' + (Vh-Csv $el) + ',' + (Vh-Csv $es) + ',' + (Vh-Csv $pk) + "`r`n"
+          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas,breed,bw,age,conf,sec,echo_dx,echo_laao,echo_same,pk' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
           [IO.File]::AppendAllText($ix, $line, (New-Object Text.UTF8Encoding($false)))
         }
         Log "📏 측정 자료 보관 $id ($([int]($b.Length / 1024))KB · $("$($m['by'])"))"; $script:VHLAST = Get-Date
