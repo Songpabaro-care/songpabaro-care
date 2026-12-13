@@ -154,6 +154,7 @@ public static class SbDock {
       foreach (IntPtr h in Cands(main)) { RECT r = Rect(h); int b = 300; bool k = HasKey(h, ref b); o.Add("  후보 " + Cls(h) + " " + r.L + "," + r.T + " " + (r.R - r.L) + "x" + (r.B - r.T) + (k ? "  ← 수신시간 있음" : "")); if (--budget <= 0) break; }
       IntPtr p = FindPopup(main); o.Add("수신 창: " + (p == IntPtr.Zero ? "못 찾음" : "찾음"));
     }
+    try { string lg = Path.Combine(dir, "dock.log"); if (File.Exists(lg)) { string[] ls = File.ReadAllLines(lg); o.Add("-- dock.log 끝 20줄 --"); for (int i = Math.Max(0, ls.Length - 20); i < ls.Length; i++) o.Add(ls[i]); } else o.Add("dock.log 없음"); } catch {}
     string f = Path.Combine(dir, "dock-diag.txt"); File.WriteAllLines(f, o.ToArray(), Encoding.UTF8);
     System.Diagnostics.Process.Start("notepad.exe", "\"" + f + "\"");
   }
@@ -177,6 +178,8 @@ public static class SbDock {
     vacH = hit; return hit;
   }
   static Mutex MX;
+  // 문제가 생겼을 때 원인을 볼 수 있게 dock.log에 자리 결정을 남김 (100KB 넘으면 지움)
+  static void DLog(string dir, string m) { try { string f = Path.Combine(dir, "dock.log"); if (File.Exists(f) && new FileInfo(f).Length > 100000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString("MM-dd HH:mm:ss") + " " + m + "\r\n"); } catch {} }
   static string lastMark = "";
   [STAThread] public static void Main(string[] a) {
     try { SetProcessDPIAware(); } catch {}
@@ -185,7 +188,7 @@ public static class SbDock {
     bool created; MX = new Mutex(true, "SongpaBaroChatDock", out created);
     if (!created) return;
     IntPtr pop = IntPtr.Zero; bool docked = false, userMoved = false; RECT saved = new RECT(); int dx = 0, dy = 0;
-    DateTime lastScan = DateTime.MinValue;
+    DateTime lastScan = DateTime.MinValue; string lastKey = "", lastErr = ""; int stuck = 0;
     while (true) {
       try {
         IntPtr main = FindMain();
@@ -210,6 +213,9 @@ public static class SbDock {
             else if (vac != IntPtr.Zero) { RECT v = Rect(vac); tx = v.R - w; ty = v.T - hh; }   // 접힌 💬 상자: 백신 목록 바로 위 (목록은 안 가림)
             else { RECT wa = Work(main); tx = wa.R - w; ty = wa.B - hh - Gap(dir); }
             if (ty < 0) ty = 0;
+            string kind = pop != IntPtr.Zero ? "popup" : (vac != IntPtr.Zero ? "vaccine" : "bottom"), key = kind + " " + tx + "," + ty;
+            if (key != lastKey) { lastKey = key; stuck = 0; DLog(dir, "target " + key + " chat=" + c.L + "," + c.T + " size=" + w + "x" + hh); }
+            else if (c.L != tx || c.T != ty) { stuck++; if (stuck == 10) DLog(dir, "stuck: wanted " + key + " but chat stays at " + c.L + "," + c.T); } else stuck = 0;
             if (c.L == -99999) SetWindowPos(chat, IntPtr.Zero, tx, ty, w, hh, 0x0004 | 0x0010);
             else if (c.L != tx || c.T != ty) Move(chat, tx, ty);
           }
@@ -226,7 +232,7 @@ public static class SbDock {
           if (docked && chat != IntPtr.Zero) { RECT c = Rect(chat); if (c.L == dx && c.T == dy) Move(chat, saved.L, saved.T); }
           docked = false; userMoved = false;
         }
-      } catch {}
+      } catch (Exception ex) { if (ex.Message != lastErr) { lastErr = ex.Message; DLog(dir, "err " + ex.Message); } }
       Thread.Sleep(500);
     }
   }
