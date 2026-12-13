@@ -387,7 +387,7 @@ function idbPut(k,v){return idb().then(d=>new Promise(r=>{const t=d.transaction(
 /* 한 건 보내기 → "ok" · login(승인 없음) · rule(규칙이 막음) · http · net · pc(서버 PC가 안 가져감) */
 async function vqSend(it){const T=await fbTok();if(!T)return"login";
  const U=DBH+"/labx/"+encodeURIComponent(T.code)+"/vhsu/"+it.id+".json?auth="+encodeURIComponent(T.tok);let j;try{j=await b64(it.jpg)}catch(e){return"read"}
- try{const r=await fetch(U,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:Date.now(),id:it.id,j,m:JSON.stringify(it.meta)})});if(!r.ok)return r.status===401||r.status===403?"rule":"http"}catch(e){return"net"}
+ try{const r=await fetch(U,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:Date.now(),id:it.id,no:it.no||"",j,m:JSON.stringify(it.meta)})});if(!r.ok)return r.status===401||r.status===403?"rule":"http"}catch(e){return"net"}
  for(let i=0;i<VQT;i++){await new Promise(z=>setTimeout(z,VQT>5?1000:200));try{const g=await fetch(U.replace(".json?auth=",".json?shallow=true&auth="));if(g.ok&&(await g.json())===null)return"ok"}catch(e){}}
  try{await fetch(U,{method:"DELETE"})}catch(e){}return"pc"}
 const VQWHY={login:"케어 노트 승인이 이 크롬에 없어요",rule:"Firebase 규칙이 막았어요",http:"전송 오류",net:"인터넷이 불안정해요",pc:"서버 PC가 가져가지 않았어요(꺼져 있거나 새 버전 전일 수 있어요)",read:"영상을 읽지 못했어요"};
@@ -412,7 +412,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
   points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
- const by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
+ const noP=($("no").value||"").replace(/\D/g,"").replace(/^0+/,""),by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
    await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
@@ -420,7 +420,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  const sent=await vinSend(r);
- {const qi={id,meta:mS,jpg},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
+ {const qi={id,meta:mS,jpg,no:noP},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
  msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 서버 PC로 보내는 중"+(by?"":" · ⚠ 측정자 미지정")+" · 다음 영상을 가져오세요."); $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
  P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});ECHO=null;$("echoRow").hidden=true;$("eSame").checked=false;redraw();ui()}
 $("bOk").onclick=confirmSave;

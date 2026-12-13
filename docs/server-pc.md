@@ -46,3 +46,6 @@
 - 로그: `📏 측정 자료 보관 ID (KB · 측정자)`, 실패는 `⚠ 측정 자료 … 보관 실패`. 머지 뒤 최대 1시간 안에 서버 PC가 새 버전을 받아요.
 - **백업:** `vhs` 폴더는 하루 백업 zip(`data-backup`)에 넣지 않았어요. 서버 PC의 `sync-backup.ps1` 복사 대상에 넣을지는 (확인 필요).
 - 동작 확인은 리눅스의 PowerShell 7에서 가짜 입력으로 저장·CSV·삭제 호출만 확인했고, **Windows PowerShell 5.1 실제 동작은 확인 못 했어요**.
+
+- **점검 화면 확장**(⚙ → 서버 PC 점검): 측정 학습 자료 건수·용량, CPU·메모리·그래픽, Python 설치 여부(`py`/`python`, Windows 앱 바로가기 제외)도 보여요. 사양은 켤 때 한 번 읽어 둬요. Windows PowerShell 5.1의 `Get-CimInstance` 동작은 리눅스에서 확인 못 했어요(실패하면 빈 값으로 나와요).
+- **가명 키 소금** `%APPDATA%\songpabaro-lab\vhs-salt.txt`: 백업 대상에 넣어 주세요(`sync-backup.ps1`은 이 저장소에 없어 확인 필요).
