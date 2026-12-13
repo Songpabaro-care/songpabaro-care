@@ -3928,7 +3928,7 @@ function fcArm(){if(FC.armed||!fcWant())return;FC.armed=true;
  document.addEventListener("pointerdown",re,true);let tn=0;const tick=()=>{if(FC.pip||!fcWant()){fcBan();return}fcBan();if(++tn<40)setTimeout(tick,1500)};setTimeout(tick,800)}
 setInterval(()=>{try{fcBan();if(!FC.pip&&fcWant())fcArm()}catch(e){}},30000);
 /* 🏥(인투벳으로)와 🏠(케어 노트로)는 한 번에 하나만 보여요: 지금 있는 쪽의 반대쪽 버튼만 · 케어 노트 창이 다시 앞에 오면 🏥로 돌아와요 */
-function fcNav(st){FC.nav=st;const iv=document.getElementById("fcIv"),hm=document.getElementById("fcHome");if(iv)iv.style.display=st==="iv"?"none":"";if(hm)hm.style.display=st==="iv"?"":"none"}
+function fcNav(st){FC.nav=st}   /* 🏥·🏠 두 버튼은 항상 같이 보여요 (인투벳이 앞인지 알 수 없어서 하나만 보이면 어긋날 수 있음) */
 addEventListener("focus",()=>{try{fcNav("home")}catch(e){}});document.addEventListener("visibilitychange",()=>{try{if(document.hidden&&!FC.pip)fcNav("iv")}catch(e){}});
 function fcInit(){const el=$("#fchat"),h=$("#fcH");
  $("#fcS").onclick=fcSend;$("#fcQB").onclick=e=>{e.stopPropagation();fqToggle("fcQ")};fqBind($("#fcQ"));$("#fcT").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();fcSend()}};
