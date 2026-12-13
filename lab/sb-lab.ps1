@@ -431,8 +431,11 @@ function Handle-Vhs {
         [IO.File]::WriteAllText($fj, $mj, (New-Object Text.UTF8Encoding($false)))
         if ($isNew) {
           $ix = Join-Path $VHD 'index.csv'
-          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + "`r`n"
-          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
+          $pt = $m['pt']; $wk = $m['work']; $pb = ''; $pw = ''; $pa = ''; $sc = ''
+          if ($pt -is [System.Collections.IDictionary]) { $pb = "$($pt['breed'])"; $pw = "$($pt['bw'])"; $pa = "$($pt['age'])" }
+          if ($wk -is [System.Collections.IDictionary]) { $sc = "$($wk['sec'])" }
+          $line = (Vh-Csv $id) + ',' + (Vh-Csv "$($m['ts'])") + ',' + (Vh-Csv "$($m['by'])") + ',' + (Vh-Csv "$($m['species'])") + ',' + (Vh-Csv "$($m['view'])") + ',' + (Vh-Csv "$($m['vhs'])") + ',' + (Vh-Csv "$($m['vlas'])") + ',' + (Vh-Csv $pb) + ',' + (Vh-Csv $pw) + ',' + (Vh-Csv $pa) + ',' + (Vh-Csv "$($m['conf'])") + ',' + (Vh-Csv $sc) + "`r`n"
+          if (-not (Test-Path $ix)) { [IO.File]::WriteAllText($ix, ('id,time,by,species,view,vhs,vlas,breed,bw,age,conf,sec' + "`r`n"), (New-Object Text.UTF8Encoding($true))) }
           [IO.File]::AppendAllText($ix, $line, (New-Object Text.UTF8Encoding($false)))
         }
         Log "📏 측정 자료 보관 $id ($([int]($b.Length / 1024))KB · $("$($m['by'])"))"; $script:VHLAST = Get-Date
