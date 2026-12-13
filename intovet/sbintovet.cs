@@ -20,10 +20,12 @@ public static class SbIntoVet {
       return;
     }
     IntPtr hit = IntPtr.Zero;
+    string want = "IntoVet GE";
+    if (a.Length > 0 && a[0].IndexOf("care", StringComparison.OrdinalIgnoreCase) >= 0) want = "\uC1A1\uD30C\uBC14\uB85C\uB3D9\uBB3C\uBCD1\uC6D0";   // 케어 노트 창(크롬)을 앞으로
     EnumWindows(delegate(IntPtr h, IntPtr l) {
       if (!IsWindowVisible(h)) return true;
       StringBuilder sb = new StringBuilder(512); GetWindowText(h, sb, 512);
-      if (sb.ToString().StartsWith("IntoVet GE", StringComparison.OrdinalIgnoreCase)) { hit = h; return false; }
+      if (sb.ToString().StartsWith(want, StringComparison.OrdinalIgnoreCase)) { hit = h; return false; }
       return true; }, IntPtr.Zero);
     if (hit == IntPtr.Zero) return;
     if (IsIconic(hit)) ShowWindow(hit, 9);

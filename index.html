@@ -3943,7 +3943,7 @@ function fcInit(){const el=$("#fchat"),h=$("#fcH");
  $("#fcMin").onclick=fcMinTog;FC.tog=fcMinTog;
  h.addEventListener("click",e=>{if(!FC.pip&&el.classList.contains("min")&&!e.target.closest("button"))fcMinTog(e)});
  h.addEventListener("click",e=>{if(FC.pip&&FC.pmin)fcMinTog(e)});
- $("#fcHome").onclick=e=>{e.stopPropagation();fcNav("home");try{window.focus()}catch(x){}if(Q.view&&Q.temp)scrClose();
+ $("#fcHome").onclick=e=>{e.stopPropagation();fcNav("home");try{window.focus()}catch(x){}try{const d0=FC.pip?FC.pip.document:document,fr=d0.createElement("iframe");fr.style.display="none";fr.src="sbintovet://care";d0.body.appendChild(fr);setTimeout(()=>fr.remove(),4000)}catch(x){}if(Q.view&&Q.temp)scrClose();
   setTimeout(()=>{if(document.hasFocus()||!FC.pip)return;const d=FC.pip.document,hn=d.createElement("div");hn.className="fhint";hn.textContent="창이 안 올라오면 이 작은 창 맨 위의 '탭으로 돌아가기' 아이콘을 누르거나, 작업표시줄에서 케어 노트를 눌러 주세요";el.appendChild(hn);setTimeout(()=>hn.remove(),5000)},600)};
  fcNav(FC.nav||"home");
  {const pb=$("#fcPl");if(pb)pb.onclick=e=>{e.stopPropagation();planGo()};const cb=$("#fcCh");if(cb)cb.onclick=e=>{e.stopPropagation();chartGo()};fcPlanBtn()}
