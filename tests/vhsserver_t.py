@@ -41,7 +41,7 @@ async def main():
         if db.get('rooms/ROOM1/vhsvets')!=['테스터A']:bad.append('측정자 목록이 방에 안 올라감 %s'%db.get('rooms/ROOM1/vhsvets'))
         await c(60,200);await c(600,200);await c(60,260);await c(210,260);await c(120,320);await c(120,356)
         await pg.fill('#nA','5');await pg.fill('#nB','4.5')
-        await pg.fill('#no','77');await pg.wait_for_timeout(200)
+        await pg.evaluate("window.__vhsSetNo({no:'77',nm:'',how:'자동으로 읽음'})");await pg.wait_for_timeout(200)   # 환축번호 자동 읽기 경로
         pt=await pg.evaluate('__vhs.ptInfo()');print('케어 노트에서 채움',pt)
         if pt!={'breed':'말티즈','bw':4.2,'age':'4-7'}:bad.append('케어 노트 정보가 안 채워짐 %s'%pt)
         et=await pg.inner_text('#echoTx');print(et)
