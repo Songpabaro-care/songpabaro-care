@@ -29,7 +29,7 @@ async function ilClaim(id) {
 }
 async function ilRun(req) {
   const now = Date.now(), td = today();
-  const res = { t: now, id: req.id, by: req.by || '', apply: false, lines: [], unknown: [], err: '', n: {} };
+  const res = { t: now, id: req.id, by: req.by || '', ver: chrome.runtime.getManifest().version, pc: String(RS.NAME || '').slice(0, 30), apply: false, lines: [], unknown: [], err: '', n: {} };
   const put = async () => { res.lines = res.lines.slice(0, 120); res.unknown = res.unknown.slice(0, 60); await fb('PUT', P('ilres'), res); await rsLog(`🔄 맞추기 (${res.by}) · ${res.err || (res.apply ? '반영 ' : '미리보기 ') + res.lines.length + '건'}`); };
   const GAP = 15 * 60000, last = (await rsGet('ilLast')) || 0, snap = await rsGet('ilSnap');
   // 미리보기 뒤 10분 안에 '이대로 반영'을 누르면 진료대기를 다시 받지 않고 그 미리보기 결과로 반영 (인투링크 요청 추가 없음)

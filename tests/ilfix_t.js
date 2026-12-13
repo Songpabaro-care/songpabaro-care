@@ -4,8 +4,8 @@ const src=fs.readFileSync(__dirname+'/../intolink/ext/correct.js','utf8');
 let bad=0;const chk=(l,c)=>{console.log(c?'OK ':'BAD',l);if(!c)bad++};
 async function run(cards,items,oldInp){
   const DB={care_patients:{},discharged_patients:{},orders:{}};cards.forEach(c=>DB.care_patients[c.id]=c);
-  const out={};const sandbox={console,Date,Math,JSON,Promise,Object,Array,String,Set,Map,Number,Error,setTimeout,
-    chrome:{alarms:{get:async()=>({}),create(){},onAlarm:{addListener(){}}},runtime:{onStartup:{addListener(){}},onInstalled:{addListener(){}},
+  const out={};const sandbox={RS:{NAME:'접수실'},console,Date,Math,JSON,Promise,Object,Array,String,Set,Map,Number,Error,setTimeout,
+    chrome:{alarms:{get:async()=>({}),create(){},onAlarm:{addListener(){}}},runtime:{getManifest:()=>({version:'5.7'}),onStartup:{addListener(){}},onInstalled:{addListener(){}},
       sendMessage:async m=>({items,unknown:[],oldInp:oldInp||[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
     digits:s=>String(s||'').replace(/\D/g,''),today:()=>'2026-12-12',nowDT:()=>'2026-12-12 10:00',
     P:p=>p,rsDevice:async()=>({ok:true}),rsGet:async()=>null,rsSet:async()=>{},rsLog:async()=>{},rsTok:async()=>'x',bgRule:async()=>{},ensureOff:async()=>{},
@@ -34,4 +34,5 @@ const mk=(id,no,cat,extra)=>({id,name:'환축'+no,chartNo:no,category:cat,...ext
   const o2=await run([mk('s','300','호텔',{auto:'intolink'}),mk('t','301','외래',{auto:'intolink',name:'보리'})],base,[{kind:'호텔',pet:'환축300'}]);
   chk('입원일이 안 맞아 못 읽은 호텔 줄과 이름이 같은 카드는 퇴원 처리 안 함',o2.DB.care_patients.s&&!(o2.DB.discharged_patients||{}).s);
 chk('그 줄과 상관없는 외래 카드는 예전처럼 정리 대상',(o2.res.lines||[]).some(l=>l.includes('정리')&&l.includes('#301')));
+  chk('결과에 처리한 PC·확장 버전이 남음',o.res.ver==='5.7'&&o.res.pc==='접수실');
   console.log('bad',bad);process.exit(bad?1:0)})();
