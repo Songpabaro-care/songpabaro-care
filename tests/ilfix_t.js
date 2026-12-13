@@ -2,11 +2,11 @@
 const fs=require('fs'),vm=require('vm');
 const src=fs.readFileSync(__dirname+'/../intolink/ext/correct.js','utf8');
 let bad=0;const chk=(l,c)=>{console.log(c?'OK ':'BAD',l);if(!c)bad++};
-async function run(cards,items){
+async function run(cards,items,oldInp){
   const DB={care_patients:{},discharged_patients:{},orders:{}};cards.forEach(c=>DB.care_patients[c.id]=c);
   const out={};const sandbox={console,Date,Math,JSON,Promise,Object,Array,String,Set,Map,Number,Error,setTimeout,
     chrome:{alarms:{get:async()=>({}),create(){},onAlarm:{addListener(){}}},runtime:{onStartup:{addListener(){}},onInstalled:{addListener(){}},
-      sendMessage:async m=>({items,unknown:[],oldInp:[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
+      sendMessage:async m=>({items,unknown:[],oldInp:oldInp||[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
     digits:s=>String(s||'').replace(/\D/g,''),today:()=>'2026-12-12',nowDT:()=>'2026-12-12 10:00',
     P:p=>p,rsDevice:async()=>({ok:true}),rsGet:async()=>null,rsSet:async()=>{},rsLog:async()=>{},rsTok:async()=>'x',bgRule:async()=>{},ensureOff:async()=>{},
     hasRec:c=>!!(c.logs&&c.logs.length),
@@ -31,4 +31,7 @@ const mk=(id,no,cat,extra)=>({id,name:'환축'+no,chartNo:no,category:cat,...ext
   chk('직접 등록한 호텔 카드(목록에 없음)는 퇴원 처리 안 함',care.h&&!dis.h);
   chk('자동 등록돼 입원인 카드(목록에 없음)는 예전처럼 퇴원 처리',dis.x&&!care.x);
   chk('직접 바꾼 카드는 ✋ 그대로 둠으로 알림',(o.res.lines||[]).some(l=>l.includes('✋')&&l.includes('#200'))&&(o.res.lines||[]).some(l=>l.includes('✋')&&l.includes('#201')));
+  const o2=await run([mk('s','300','호텔',{auto:'intolink'}),mk('t','301','외래',{auto:'intolink',name:'보리'})],base,[{kind:'호텔',pet:'환축300'}]);
+  chk('입원일이 안 맞아 못 읽은 호텔 줄과 이름이 같은 카드는 퇴원 처리 안 함',o2.DB.care_patients.s&&!(o2.DB.discharged_patients||{}).s);
+chk('그 줄과 상관없는 외래 카드는 예전처럼 정리 대상',(o2.res.lines||[]).some(l=>l.includes('정리')&&l.includes('#301')));
   console.log('bad',bad);process.exit(bad?1:0)})();
