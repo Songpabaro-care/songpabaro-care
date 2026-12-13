@@ -39,3 +39,13 @@
 - 서버 PC 프로그램은 켤 때와 1시간마다 예약 작업 `SongpaBaro LAB watch`(10분마다 꺼졌는지 확인)가 있는지 보고, 없으면 만들어 봐요. 못 만들면 로그에 `⚠ 자동 재시작 예약 작업이 없어요 (이유)`가 남고 점검 화면에도 보여요 → install.bat 을 마우스 오른쪽 → 관리자 권한으로 실행.
 - `install.bat`은 예약 작업을 못 만들면 그 이유 글(`%TEMP%\sbw.txt`)을 화면에 보여 줘요.
 - ⚠ 이 PowerShell 코드는 리눅스에서 문법 검사도 못 했어요(pwsh 없음). 머지 뒤 서버 PC 로그와 점검 화면으로 확인해야 해요.
+
+## 📏 VHS·VLAS 측정 학습 자료 (`vhs` 폴더)
+- 측정 창(vhs.html)이 확정 때 올린 `labx/<방>/vhsu/<ID>`를 서버 PC가 4초마다 확인해 `C:\songpabaro-lab\vhs\<yyyyMM>\<ID>.jpg`와 `<ID>.json`으로 저장하고 올린 칸을 지워요. `vhs\index.csv`(id,time,by,species,view,vhs,vlas)에 한 줄씩 쌓여요. **자동 삭제 없음**(학습 자료). 환자 이름·번호는 받지 않아요.
+- 시작할 때 `labx/<방>` 정리에서 `vhsu`도 남겨 둬요(재시작 순간 올라온 자료 보호).
+- 로그: `📏 측정 자료 보관 ID (KB · 측정자)`, 실패는 `⚠ 측정 자료 … 보관 실패`. 머지 뒤 최대 1시간 안에 서버 PC가 새 버전을 받아요.
+- **백업:** `vhs` 폴더는 하루 백업 zip(`data-backup`)에 넣지 않았어요. 서버 PC의 `sync-backup.ps1` 복사 대상에 넣을지는 (확인 필요).
+- 동작 확인은 리눅스의 PowerShell 7에서 가짜 입력으로 저장·CSV·삭제 호출만 확인했고, **Windows PowerShell 5.1 실제 동작은 확인 못 했어요**.
+
+- **점검 화면 확장**(⚙ → 서버 PC 점검): 측정 학습 자료 건수·용량, CPU·메모리·그래픽, Python 설치 여부(`py`/`python`, Windows 앱 바로가기 제외)도 보여요. 사양은 켤 때 한 번 읽어 둬요. Windows PowerShell 5.1의 `Get-CimInstance` 동작은 리눅스에서 확인 못 했어요(실패하면 빈 값으로 나와요).
+- **가명 키 소금** `%APPDATA%\songpabaro-lab\vhs-salt.txt`: 백업 대상에 넣어 주세요(`sync-backup.ps1`은 이 저장소에 없어 확인 필요).
