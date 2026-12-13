@@ -1,0 +1,98 @@
+@echo off
+title SongpaBaro chat window lifter
+rem Keeps the always-on-top chat window above the bottom icon bar. Run once on the PC that needs it.
+rem Undo: run this file again with the word  remove   (or delete the shortcut in shell:startup)
+set "SBD=%APPDATA%\songpabaro-chat-lift"
+set "SBS=%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup\SongpaBaro Chat Lift.lnk"
+if /i "%~1"=="remove" goto rm
+set "MG=%~1"
+if not defined MG set "MG=60"
+if not exist "%SBD%" mkdir "%SBD%"
+powershell -NoProfile -Command "$t=[IO.File]::ReadAllText('%~f0'); $a=$t.LastIndexOf('#PS-BEGIN'); $b=$t.LastIndexOf('#PS-END'); $s=$t.Substring($a+9,$b-$a-9); [IO.File]::WriteAllText($env:SBD+'\lift.ps1',$s,(New-Object Text.UTF8Encoding($true)))"
+powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:SBS); $s.TargetPath='powershell.exe'; $s.Arguments='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"'+$env:SBD+'\lift.ps1\" -Margin '+$env:MG; $s.WindowStyle=7; $s.Save()"
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*songpabaro-chat-lift*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+start "" powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%SBD%\lift.ps1" -Margin %MG%
+echo.
+if exist "%SBD%\lift.ps1" (echo  Installed. Margin = %MG% px from the bottom.) else (echo  FAILED - take a photo of this window)
+echo  Open the chat window (pin icon). It moves up once. After that you can drag it freely.
+echo  Log: %SBD%\lift.log
+echo  To change the margin: run this file from a command window:  songpabaro-chat-lift.bat 100
+echo  To undo: run with the word remove.
+echo.
+pause
+exit /b
+:rm
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*songpabaro-chat-lift*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+del "%SBS%" >nul 2>&1
+echo  Removed.
+pause
+exit /b
+#PS-BEGIN
+# SongpaBaro chat window lifter: moves the always-on-top chat window up once, so it does not cover the bottom icon bar.
+param([int]$Margin = 60)
+$ErrorActionPreference = 'SilentlyContinue'
+$log = Join-Path $env:APPDATA 'songpabaro-chat-lift\lift.log'
+function Log($m) { try { Add-Content -Path $log -Value ((Get-Date -Format 'MM-dd HH:mm:ss') + ' ' + $m) } catch {} }
+try { if ((Get-Item $log).Length -gt 200000) { Remove-Item $log } } catch {}
+Add-Type @"
+using System;
+using System.Text;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+public class SbWin {
+  public delegate bool EnumProc(IntPtr h, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc p, IntPtr l);
+  [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr h);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int w, int hh, uint f);
+  [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
+  [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO i);
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int size; public RECT mon; public RECT work; public uint flags; }
+  public static List<IntPtr> Find() {
+    List<IntPtr> res = new List<IntPtr>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (!IsWindowVisible(h)) return true;
+      StringBuilder c = new StringBuilder(64); GetClassName(h, c, 64);
+      if (c.ToString() != "Chrome_WidgetWin_1") return true;
+      StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
+      string s = t.ToString();
+      if (s.IndexOf("\uc1a1\ud30c\ubc14\ub85c \ucc44\ud305") >= 0) res.Add(h);
+      return true;
+    }, IntPtr.Zero);
+    return res;
+  }
+}
+"@
+[void][SbWin]::SetProcessDPIAware()
+$done = New-Object 'System.Collections.Generic.HashSet[long]'
+Log ('start margin=' + $Margin)
+while ($true) {
+  try {
+    foreach ($h in [SbWin]::Find()) {
+      $k = $h.ToInt64()
+      if ($done.Contains($k)) { continue }
+      $r = New-Object SbWin+RECT
+      if (-not [SbWin]::GetWindowRect($h, [ref]$r)) { continue }
+      $mi = New-Object SbWin+MONITORINFO
+      $mi.size = [Runtime.InteropServices.Marshal]::SizeOf($mi)
+      $m = [SbWin]::MonitorFromWindow($h, 2)
+      if (-not [SbWin]::GetMonitorInfo($m, [ref]$mi)) { continue }
+      $limit = $mi.work.B - $Margin
+      $height = $r.B - $r.T
+      if ($r.B -gt ($limit + 2)) {
+        $newTop = $limit - $height
+        if ($newTop -lt $mi.work.T) { $newTop = $mi.work.T }
+        # SWP_NOSIZE(1) | SWP_NOZORDER(4) | SWP_NOACTIVATE(0x10)
+        [void][SbWin]::SetWindowPos($h, [IntPtr]::Zero, $r.L, $newTop, 0, 0, 0x15)
+        Log ('moved ' + $r.B + ' -> ' + ($newTop + $height) + ' (limit ' + $limit + ')')
+      } else { Log ('ok bottom=' + $r.B + ' limit=' + $limit) }
+      [void]$done.Add($k)   # once per window: after that you can drag it anywhere
+    }
+  } catch { Log ('err ' + $_) }
+  Start-Sleep -Milliseconds 700
+}
+#PS-END
