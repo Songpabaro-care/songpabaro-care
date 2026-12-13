@@ -4248,11 +4248,14 @@ function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.re
  wrap.appendChild(pv);const row=document.createElement("div");row.style.cssText="display:flex;gap:10px";
  const go=document.createElement("button"),no=document.createElement("button"),bs="height:42px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer";go.style.cssText=bs+";background:#12b76a;color:#fff";no.style.cssText=bs+";background:#475467;color:#fff";go.id="vhsGo";go.textContent="③ 이 영역으로 측정";no.textContent="취소";const nb=document.createElement("button");nb.id="vhsNb";nb.style.cssText=bs+";background:#b7791f;color:#fff";nb.textContent="🔢 번호 칸 지정";nb.onclick=()=>{mode=mode?0:1;nb.textContent=mode?"🔢 번호 칸 지정 중 (다시 누르면 영상 영역으로)":"🔢 번호 칸 지정";nb.style.outline=mode?"3px solid #fff":"none"};row.append(go,nb,no);ov.append(hint,wrap,row);document.body.appendChild(ov);
  const close=()=>{document.removeEventListener("keydown",kd,true);ov.remove()},kd=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}else if(e.key==="Escape"){close()}};document.addEventListener("keydown",kd,true);no.onclick=close;
- go.onclick=()=>{if(!s||s.w<30||s.h<20){hint.textContent="먼저 영상 부분을 드래그로 감싸 주세요";return}const r={x:s.x/sc,y:s.y/sc,w:s.w/sc,h:s.h/sc};
+ go.onclick=()=>{if(!s||s.w<30||s.h<20){hint.textContent="먼저 영상 부분을 드래그로 감싸 주세요";return}
+  if(!(n&&n.w>=12&&n.h>=8)&&!go._w){go._w=1;hint.textContent="⚠ 번호 칸을 지정하지 않으면 영상에 찍힌 이름·번호가 그대로 학습 자료에 저장돼요. 🔢 번호 칸 지정으로 머리글을 감싸 주세요 (괜찮으면 한 번 더 누르세요)";return}const r={x:s.x/sc,y:s.y/sc,w:s.w/sc,h:s.h/sc};
   try{qls("vhsSel",JSON.stringify({fx:r.x/src.width,fy:r.y/src.height,fw:r.w/src.width,fh:r.h/src.height}))}catch(e){}
   if(n&&n.w>=12&&n.h>=8)try{qls("vhsNoSel",JSON.stringify({fx:n.x/sc/src.width,fy:n.y/sc/src.height,fw:n.w/sc/src.width,fh:n.h/sc/src.height}))}catch(e){}
-  const w=vhsOpenW(),c=document.createElement("canvas");c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext("2d").drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);close();
-  c.toBlob(bl=>{window.__vhsPending={blob:bl,t:Date.now()};try{if(w&&w.__vhsTake)w.__vhsTake()}catch(x){}},"image/png");
+  const w=vhsOpenW(),c=document.createElement("canvas");c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext("2d").drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+  /* 머리글(이름·번호) 칸이 영상 안에 걸치면 그 부분을 검게 가려서, 환자 정보가 측정 창·학습 자료로 가지 않게 해요 (번호 읽기는 가리기 전 원본에서 해요) */
+  let masked=false;if(n&&n.w>=12&&n.h>=8){const nr={x:n.x/sc,y:n.y/sc,w:n.w/sc,h:n.h/sc},ix=Math.max(r.x,nr.x),iy=Math.max(r.y,nr.y),ix2=Math.min(r.x+r.w,nr.x+nr.w),iy2=Math.min(r.y+r.h,nr.y+nr.h);if(ix2>ix&&iy2>iy){const g2=c.getContext("2d");g2.fillStyle="#000";g2.fillRect(ix-r.x-3,iy-r.y-3,ix2-ix+6,iy2-iy+6);masked=true}}close();
+  c.toBlob(bl=>{window.__vhsPending={blob:bl,t:Date.now(),masked};try{if(w&&w.__vhsTake)w.__vhsTake()}catch(x){}},"image/png");
   vhsReadNo(src).then(async rd=>{if(!rd||!w)return;for(let i=0;i<40;i++){try{if(w.closed)return;if(w.__vhsSetNo){w.__vhsSetNo(rd);return}}catch(x){}await new Promise(r=>setTimeout(r,300))}})}}
 (()=>{const b=document.getElementById("fcVh");if(!b)return;b.onclick=async e=>{e.stopPropagation();vhsNoteNo();let c=null;try{c=await vhsShot()}catch(x){}
  if(!c||!c.width){vhsOpenW();return}vhsCrop(c)}})();
