@@ -363,14 +363,14 @@ function dl(name,blob){const a=document.createElement("a");a.href=URL.createObje
 /* 케어 노트(같은 크롬에서 승인된 기기)로 보내기: 앱이 저장해 둔 방 코드·승인 정보를 그대로 써요. 이름·영상은 보내지 않고 환축번호와 값만. */
 const FBK="AIzaSyB7SmDVueDq1ghmIbNTjcHGxMM2vpHSvWw",DBH="https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app";
 async function vinSend(r){const no=($("no").value||"").replace(/\D/g,"").replace(/^0+/,"");if(!no)return"번호 없음 · 케어 노트로는 안 보냄";
- let a=null,code=null;try{a=JSON.parse(localStorage.getItem("sbauth")||"null");code=localStorage.getItem("roomCode")}catch(e){}
+ let a=null,code=null;try{a=JSON.parse(localStorage.getItem("sbauth")||"null");code=localStorage.getItem("roomCode")||"songpa-baro-care"}catch(e){}
  if(!a||!a.rt||!code)return"케어 노트가 이 크롬에서 승인되지 않아 못 보냄 (케어 노트를 먼저 한 번 여세요)";
  try{const tr=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)});const tj=await tr.json();if(!tr.ok)throw 0;
   try{localStorage.setItem("sbauth",JSON.stringify({...a,uid:tj.user_id,rt:tj.refresh_token}))}catch(e){}
   const id=Date.now().toString(36)+Math.random().toString(36).slice(2,5),body={t:{".sv":"timestamp"},no,src:"측정 창"};if(r.vhs!=null)body.vhs=r.vhs;if(r.vlas!=null)body.vlas=r.vlas;
   const w=await fetch(DBH+"/rooms/"+encodeURIComponent(code)+"/vin/"+id+".json?auth="+encodeURIComponent(tj.id_token),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});if(!w.ok)throw 0;return"케어 노트 📏 대기함으로 보냄"}catch(e){return"케어 노트로 보내지 못함 (인터넷·승인 확인)"}}
 /* ===== 측정자 목록(병원 전체 공유: rooms/방/vhsvets) + 서버 PC로 학습 자료 보내기(labx/방/vhsu → 서버 PC vhs 폴더) ===== */
-async function fbTok(){let a=null,code=null;try{a=JSON.parse(localStorage.getItem("sbauth")||"null");code=localStorage.getItem("roomCode")}catch(e){}
+async function fbTok(){let a=null,code=null;try{a=JSON.parse(localStorage.getItem("sbauth")||"null");code=localStorage.getItem("roomCode")||"songpa-baro-care"}catch(e){}
  if(!a||!a.rt||!code)return null;
  try{const tr=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)});const tj=await tr.json();if(!tr.ok)throw 0;return{tok:tj.id_token,code}}catch(e){return null}}
 let VETS=[];try{VETS=JSON.parse(localStorage.getItem("sb_vhs_vets")||"[]")}catch(e){}
