@@ -34,6 +34,7 @@ async def run(sel,nosel):
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(500)
         await pg.evaluate("(a)=>{localStorage.setItem('vhsSel',JSON.stringify(a[0]));if(a[1])localStorage.setItem('vhsNoSel',JSON.stringify(a[1]));else localStorage.removeItem('vhsNoSel')}",[sel,nosel])
         await pg.evaluate(SHOT)
+        await pg.evaluate('window.vhsAuto=()=>null')  # 자동 제안을 꺼서, 저장된 칸(또는 번호 칸 없음)만으로 확인
         await pg.evaluate("document.getElementById('fcVh').click()");await pg.wait_for_selector('#vhsCrop canvas',timeout=8000)
         if not nosel:
             await pg.click('#vhsGo');await pg.wait_for_timeout(300)
