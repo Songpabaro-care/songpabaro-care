@@ -10,7 +10,7 @@ if not defined MG set "MG=60"
 if not exist "%SBD%" mkdir "%SBD%"
 powershell -NoProfile -Command "$t=[IO.File]::ReadAllText('%~f0'); $a=$t.LastIndexOf('#PS-BEGIN'); $b=$t.LastIndexOf('#PS-END'); $s=$t.Substring($a+9,$b-$a-9); [IO.File]::WriteAllText($env:SBD+'\lift.ps1',$s,(New-Object Text.UTF8Encoding($true)))"
 powershell -NoProfile -Command "$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:SBS); $s.TargetPath='powershell.exe'; $s.Arguments='-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"'+$env:SBD+'\lift.ps1\" -Margin '+$env:MG; $s.WindowStyle=7; $s.Save()"
-powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*songpabaro-chat-lift*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*songpabaro-chat-lift*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
 start "" powershell.exe -NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "%SBD%\lift.ps1" -Margin %MG%
 echo.
 if exist "%SBD%\lift.ps1" (echo  Installed. Margin = %MG% px from the bottom.) else (echo  FAILED - take a photo of this window)
@@ -22,7 +22,7 @@ echo.
 pause
 exit /b
 :rm
-powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.CommandLine -like '*songpabaro-chat-lift*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
+powershell -NoProfile -Command "Get-CimInstance Win32_Process -Filter \"Name='powershell.exe'\" | Where-Object { $_.ProcessId -ne $PID -and $_.CommandLine -like '*songpabaro-chat-lift*' } | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }"
 del "%SBS%" >nul 2>&1
 echo  Removed.
 pause
@@ -50,9 +50,10 @@ public class SbWin {
   [DllImport("user32.dll")] public static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
   [DllImport("user32.dll")] public static extern bool GetMonitorInfo(IntPtr m, ref MONITORINFO i);
   [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+  [DllImport("user32.dll")] public static extern int GetWindowLong(IntPtr h, int i);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
   [StructLayout(LayoutKind.Sequential)] public struct MONITORINFO { public int size; public RECT mon; public RECT work; public uint flags; }
-  public static List<IntPtr> Find() {
+  public static List<IntPtr> Find(List<string> info) {
     List<IntPtr> res = new List<IntPtr>();
     EnumWindows(delegate(IntPtr h, IntPtr l) {
       if (!IsWindowVisible(h)) return true;
@@ -60,7 +61,13 @@ public class SbWin {
       if (c.ToString() != "Chrome_WidgetWin_1") return true;
       StringBuilder t = new StringBuilder(256); GetWindowText(h, t, 256);
       string s = t.ToString();
-      if (s.IndexOf("\uc1a1\ud30c\ubc14\ub85c \ucc44\ud305") >= 0) res.Add(h);
+      RECT r; GetWindowRect(h, out r);
+      bool top = (GetWindowLong(h, -20) & 8) != 0;
+      int w = r.R - r.L, hh = r.B - r.T;
+      bool byTitle = s.IndexOf("\uc1a1\ud30c\ubc14\ub85c \ucc44\ud305") >= 0;
+      bool byShape = top && w > 150 && w < 900 && hh > 60 && hh < 1000;
+      if (info != null) info.Add("chrome win: titleLen=" + s.Length + " chatTitle=" + byTitle + " topmost=" + top + " size=" + w + "x" + hh + " bottom=" + r.B);
+      if (byTitle || byShape) res.Add(h);
       return true;
     }, IntPtr.Zero);
     return res;
@@ -68,11 +75,16 @@ public class SbWin {
 }
 "@
 [void][SbWin]::SetProcessDPIAware()
+$lastSig = ''
 $done = New-Object 'System.Collections.Generic.HashSet[long]'
 Log ('start margin=' + $Margin)
 while ($true) {
   try {
-    foreach ($h in [SbWin]::Find()) {
+    $info = New-Object 'System.Collections.Generic.List[string]'
+    $found = [SbWin]::Find($info)
+    $sig = ($info -join '|')
+    if ($sig -ne $lastSig) { $lastSig = $sig; foreach ($i in $info) { Log $i } }
+    foreach ($h in $found) {
       $k = $h.ToInt64()
       if ($done.Contains($k)) { continue }
       $r = New-Object SbWin+RECT
