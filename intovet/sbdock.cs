@@ -1,5 +1,5 @@
 using System; using System.Text; using System.IO; using System.Threading;
-using System.Collections.Generic; using System.Runtime.InteropServices;
+using System.Collections.Generic; using System.Runtime.InteropServices; using System.Net.Sockets;
 public static class SbDock {
   delegate bool EP(IntPtr h, IntPtr l);
   [StructLayout(LayoutKind.Sequential)] struct RECT { public int L, T, R, B; }
@@ -103,6 +103,7 @@ public static class SbDock {
     IntPtr main = FindMain(); o.Add("인투벳 창: " + (main == IntPtr.Zero ? "못 찾음" : Cls(main)));
     bool running = false; try { Mutex.OpenExisting("SongpaBaroChatDock").Close(); running = true; } catch {}
     o.Add("자리 비키기 실행 중: " + (running ? "예" : "아니오 (Win+R → %LOCALAPPDATA%\\songpabaro-intovet\\sbdock.exe)"));
+    { string pti; IntPtr ph = FindPacs(PacsKeys(dir), out pti); o.Add("인투팍스 창: " + (ph == IntPtr.Zero ? "못 찾음 (제목에 PACS·팍스 글자가 없으면 pacs-title.txt에 제목 일부를 한 줄에 하나씩 적어 주세요)" : "찾음 · 제목 '" + System.Text.RegularExpressions.Regex.Replace(pti, "[0-9]", "#") + "'")); }
     o.Add("우측 하단 고정: " + (File.Exists(Path.Combine(dir, "dock-off.flag")) ? "끔" : "켬"));
     o.Add("자동 실행 등록: " + (File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "SongpaBaro Chat Dock.lnk")) ? "있음" : "없음"));
     IntPtr chat = FindChat(); o.Add("채팅 창: " + (chat == IntPtr.Zero ? "못 찾음 (📌로 띄웠는지 확인)" : Cls(chat) + " " + Rect(chat).L + "," + Rect(chat).T));
@@ -161,6 +162,80 @@ public static class SbDock {
     List<IntPtr> gone = new List<IntPtr>(); foreach (IntPtr k in VH.Keys) if (!IsWindow(k)) gone.Add(k);
     foreach (IntPtr k in gone) VH.Remove(k);
   }
+  // ---- 📏 인투팍스 창을 직접 찍어 측정 화면에 전달: 127.0.0.1:47831 (이 PC 안에서만 · 케어 노트 주소만 허용 · pacs-off.flag로 끔) ----
+  [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
+  static string[] PacsKeys(string dir) {
+    // 인투팍스 창 제목에 들어 있는 글자(대소문자 무시). 기본은 PACS·팍스, pacs-title.txt에 한 줄에 하나씩 적으면 그걸 써요
+    try { string f = Path.Combine(dir, "pacs-title.txt"); if (File.Exists(f)) { List<string> L = new List<string>(); foreach (string s in File.ReadAllLines(f, Encoding.UTF8)) if (s.Trim().Length > 0) L.Add(s.Trim()); if (L.Count > 0) return L.ToArray(); } } catch {}
+    return new string[] { "PACS", "팍스" };
+  }
+  static IntPtr FindPacs(string[] keys, out string title) {
+    IntPtr found = IntPtr.Zero; string ft = "";
+    EnumWindows(delegate(IntPtr h, IntPtr l) {   // 위에 있는 창부터 차례로 와요 → 처음 맞는 창 = 가장 위의 인투팍스 창
+      if (!IsWindowVisible(h) || IsIconic(h)) return true;
+      string t = Title(h); if (t.Length == 0 || Cls(h).StartsWith("Chrome_WidgetWin")) return true;
+      RECT r = Rect(h); if (r.R - r.L < 300 || r.B - r.T < 200) return true;
+      foreach (string k in keys) if (t.IndexOf(k, StringComparison.OrdinalIgnoreCase) >= 0) { found = h; ft = t; return false; }
+      return true; }, IntPtr.Zero);
+    title = ft; return found;
+  }
+  static bool Dark(System.Drawing.Bitmap b) {
+    int bright = 0; for (int y = 4; y < b.Height; y += Math.Max(4, b.Height / 24)) for (int x = 4; x < b.Width; x += Math.Max(4, b.Width / 24)) { System.Drawing.Color c = b.GetPixel(x, y); if (c.R + c.G + c.B > 60) bright++; }
+    return bright < 6;
+  }
+  static System.Drawing.Bitmap Grab(IntPtr h, bool screen) {
+    RECT r = Rect(h); int w = r.R - r.L, hh = r.B - r.T; if (w < 50 || hh < 50) return null;
+    System.Drawing.Bitmap bmp = new System.Drawing.Bitmap(w, hh, System.Drawing.Imaging.PixelFormat.Format24bppRgb);
+    using (System.Drawing.Graphics g = System.Drawing.Graphics.FromImage(bmp)) {
+      if (screen) g.CopyFromScreen(r.L, r.T, 0, 0, new System.Drawing.Size(w, hh));
+      else { IntPtr dc = g.GetHdc(); try { PrintWindow(h, dc, 2); } finally { g.ReleaseHdc(dc); } }
+    }
+    return bmp;
+  }
+  static string JEsc(string s) { return s.Replace("\\", "\\\\").Replace("\"", "\\\"").Replace("\r", " ").Replace("\n", " "); }
+  static void PacsSend(NetworkStream ns, int code, string type, byte[] body, string extra) {
+    string head = "HTTP/1.1 " + code + (code == 200 ? " OK" : code == 204 ? " No Content" : code == 403 ? " Forbidden" : " Not Found") + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.Length + "\r\nCache-Control: no-store\r\nConnection: close\r\n" + extra + "\r\n";
+    byte[] hb = Encoding.UTF8.GetBytes(head); ns.Write(hb, 0, hb.Length); if (body.Length > 0) ns.Write(body, 0, body.Length); ns.Flush();
+  }
+  static void PacsServe(object o) {
+    string dir = (string)o; TcpListener l;
+    try { l = new TcpListener(System.Net.IPAddress.Loopback, 47831); l.Start(); } catch (Exception e) { DLog(dir, "인투팍스 창 전달 서버 시작 실패: " + e.Message); return; }
+    DLog(dir, "인투팍스 창 전달 서버 켬 127.0.0.1:47831");
+    while (true) { try { TcpClient c = l.AcceptTcpClient(); ThreadPool.QueueUserWorkItem(PacsHandle, new object[] { c, dir }); } catch { Thread.Sleep(300); } }
+  }
+  static void PacsHandle(object o) {
+    object[] a = (object[])o; TcpClient c = (TcpClient)a[0]; string dir = (string)a[1];
+    try {
+      c.ReceiveTimeout = 3000; c.SendTimeout = 8000; NetworkStream ns = c.GetStream();
+      byte[] buf = new byte[8192]; int n = 0; string req = "";
+      while (n < buf.Length) { int k = ns.Read(buf, n, buf.Length - n); if (k <= 0) break; n += k; req = Encoding.ASCII.GetString(buf, 0, n); if (req.IndexOf("\r\n\r\n", StringComparison.Ordinal) >= 0) break; }
+      string[] lines = req.Split(new string[] { "\r\n" }, StringSplitOptions.None);
+      string[] p = lines[0].Split(' '); string method = p.Length > 0 ? p[0] : "", path = p.Length > 1 ? p[1] : "/", origin = "";
+      foreach (string ln in lines) if (ln.StartsWith("Origin:", StringComparison.OrdinalIgnoreCase)) origin = ln.Substring(7).Trim();
+      bool ok = origin == "" || origin == "https://songpabaro-care.github.io";   // 다른 웹사이트는 거절 (주소창에서 직접 열어 보는 건 허용)
+      if (!ok) { PacsSend(ns, 403, "text/plain", Encoding.UTF8.GetBytes("no"), ""); return; }
+      string cors = origin == "" ? "" : "Access-Control-Allow-Origin: " + origin + "\r\nAccess-Control-Allow-Private-Network: true\r\nVary: Origin\r\n";
+      if (method == "OPTIONS") { PacsSend(ns, 204, "text/plain", new byte[0], cors + "Access-Control-Allow-Methods: GET\r\nAccess-Control-Max-Age: 600\r\n"); return; }
+      string q = ""; int qi = path.IndexOf('?'); if (qi >= 0) { q = path.Substring(qi + 1); path = path.Substring(0, qi); }
+      bool off = File.Exists(Path.Combine(dir, "pacs-off.flag"));
+      string title = ""; IntPtr h = off ? IntPtr.Zero : FindPacs(PacsKeys(dir), out title);
+      if (path == "/pacs.json") {
+        RECT r = h == IntPtr.Zero ? new RECT() : Rect(h);
+        string j = h == IntPtr.Zero ? "{\"found\":false}" : "{\"found\":true,\"title\":\"" + JEsc(title) + "\",\"left\":" + r.L + ",\"top\":" + r.T + ",\"width\":" + (r.R - r.L) + ",\"height\":" + (r.B - r.T) + "}";
+        PacsSend(ns, 200, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(j), cors); return;
+      }
+      if (path == "/pacs.png" && h != IntPtr.Zero) {
+        bool scr = q.IndexOf("mode=screen", StringComparison.Ordinal) >= 0; string how = scr ? "screen" : "print";
+        System.Drawing.Bitmap bmp = Grab(h, scr);
+        if (bmp != null && !scr && Dark(bmp)) { bmp.Dispose(); bmp = Grab(h, true); how = "screen"; }   // PrintWindow가 까맣게 나오는 창은 화면 복사로
+        if (bmp == null) { PacsSend(ns, 404, "text/plain", Encoding.UTF8.GetBytes("no"), cors); return; }
+        MemoryStream ms = new MemoryStream(); bmp.Save(ms, System.Drawing.Imaging.ImageFormat.Png); bmp.Dispose();
+        DLog(dir, "인투팍스 창 전달 " + how + " " + ms.Length / 1024 + "KB"); PacsSend(ns, 200, "image/png", ms.ToArray(), cors); return;
+      }
+      PacsSend(ns, 404, "text/plain", Encoding.UTF8.GetBytes("no"), cors);
+    } catch (Exception e) { DLog(dir, "인투팍스 창 전달 오류: " + e.Message); }
+    finally { try { c.Close(); } catch {} }
+  }
   static string lastMark = "";
   [STAThread] public static void Main(string[] a) {
     try { SetProcessDPIAware(); } catch {}
@@ -168,6 +243,7 @@ public static class SbDock {
     if (a.Length > 0 && a[0] == "diag") { Diag(dir); return; }
     bool created; MX = new Mutex(true, "SongpaBaroChatDock", out created);
     if (!created) return;
+    try { Thread pt = new Thread(new ParameterizedThreadStart(PacsServe)); pt.IsBackground = true; pt.Start(dir); } catch {}
     IntPtr pop = IntPtr.Zero; bool docked = false, userMoved = false; RECT saved = new RECT(); int dx = 0, dy = 0;
     DateTime lastScan = DateTime.MinValue; string lastKey = "", lastErr = ""; int stuck = 0;
     while (true) {

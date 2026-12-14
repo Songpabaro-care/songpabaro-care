@@ -1271,7 +1271,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/14 12:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/14 22:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4231,7 +4231,19 @@ function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElemen
  document.addEventListener("paste",e=>{if(p.hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();e.stopPropagation();rxsFile(it.getAsFile())}},true)}
 rxsInit();
 /* 📏 VHS·VLAS 측정: 떠 있는 채팅창의 📏 → (처음 한 번 인투벳 모니터 고르면 계속 유지되는) 화면 공유로 한 장면 → 영상 부분만 드래그 → 그 영역이 측정 창에 바로 열려요. 화면 공유가 안 되면 예전처럼 측정 창만 열고 캡처(Win+Shift+S)를 붙여 넣어요. */
-async function vhsShot(){if(!rxsLive()){rxsStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>rxsStop());rxsLiveUi();await new Promise(r=>setTimeout(r,250))}return rxsGrab()}
+/* 🪟 인투벳 버튼 프로그램(sbdock)이 깔린 PC에서는, 그 프로그램이 인투팍스 창을 직접 찍어 127.0.0.1:47831로 내줘요 → 화면 공유를 고르지 않아도 창이 어디 있든(다른 모니터·전체화면·새 창) 맞고, 창 제목의 동물번호도 읽어요. 프로그램이 없거나 창이 없으면 null → 예전 화면 공유 방식으로. */
+const VPACS="http://127.0.0.1:47831";
+async function vhsPacs(){window.__vhsTitle=null;window.__vhsPacsOn=0;if(qls("vhsPacs")==="off")return null;
+ try{const ac=new AbortController(),to=setTimeout(()=>ac.abort(),1500);let j;try{const r=await fetch(VPACS+"/pacs.json",{cache:"no-store",signal:ac.signal});if(!r.ok)return null;j=await r.json()}finally{clearTimeout(to)}
+  if(!j||!j.found)return null;const r2=await fetch(VPACS+"/pacs.png",{cache:"no-store"});if(!r2.ok)return null;
+  const bm=await createImageBitmap(await r2.blob()),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;c.getContext("2d").drawImage(bm,0,0);bm.close&&bm.close();if(!c.width)return null;
+  window.__vhsTitle=String(j.title||"");window.__vhsPacsOn=1;return c}catch(e){return null}}
+/* 창 제목(예: "… [환축번호] …")의 숫자 중 케어 노트 카드와 맞는 것을 환축번호로 써요. 못 맞추면 확인하라고 표시 */
+function vhsTitleNo(t){try{const cards=[...(S.p.care||[]),...(S.p.checkup||[])],toks=[...new Set((String(t).match(/\d{3,8}/g)||[]).map(x=>x.replace(/^0+/,"")).filter(Boolean))],hit=toks.map(x=>({t:x,p:cards.find(q=>ckKey(q)===x)})).filter(h=>h.p);
+ if(hit.length===1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"인투팍스 창 제목에서 읽음 · 이름이 맞는지 확인하세요"};
+ if(hit.length>1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"제목에 번호가 여러 개예요 · 꼭 확인하세요",bad:1};
+ return toks.length?{no:toks[0],nm:"",how:"제목의 번호와 같은 케어 노트 카드가 없어요 · 번호를 꼭 확인하세요",bad:1}:null}catch(e){return null}}
+async function vhsShot(){{const pc=await vhsPacs();if(pc)return pc}if(!rxsLive()){rxsStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>rxsStop());rxsLiveUi();await new Promise(r=>setTimeout(r,250))}return rxsGrab()}
 function vhsOpenW(){let w=null,old=null;
  /* 이미 열린 측정 창은 윈도우가 "앞으로 올려 줘" 요청을 막는 일이 있어서, 새로 여는 창(항상 맨 앞)으로 바꿔요: 같은 위치·크기로 새 창을 먼저 열고 그다음 옛 창을 닫아요 (새 영역을 잡으면 영상이 새로 바뀌므로 잃는 건 없어요) */
  try{if(window.__vhsW&&!window.__vhsW.closed)old=window.__vhsW}catch(x){}
@@ -4272,11 +4284,11 @@ function vhsAuto(src){try{const W=Math.min(960,src.width),k=W/src.width,H=Math.m
  return S||N?{s:f(S),n:f(N)}:null}catch(e){return null}}
 function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.remove();try{window.focus()}catch(e){}
  const ov=document.createElement("div");ov.id="vhsCrop";ov.style.cssText="position:fixed;inset:0;z-index:9700;background:rgba(8,16,15,.94);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;color:#fff;font:inherit";
- const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 방사선 영상 부분을 드래그로 감싸 주세요 · ② (선택) 🔢 번호 칸 지정을 누르고 환축번호가 보이는 머리글(이름·번호 줄)을 감싸면 번호를 자동으로 읽어요 · 한 번 고르면 다음엔 같은 영역이 미리 잡혀 있어요 · Enter = 측정 시작";
+ const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 방사선 영상 부분을 드래그로 감싸 주세요 · ② (선택) 🔢 번호 칸 지정을 누르고 환축번호가 보이는 머리글(이름·번호 줄)을 감싸면 번호를 자동으로 읽어요 · 한 번 고르면 다음엔 같은 영역이 미리 잡혀 있어요 · Enter = 측정 시작";const pcN=window.__vhsPacsOn?"🪟 인투팍스 창을 바로 가져왔어요(화면 공유 선택 없음) · ":"";if(pcN)hint.textContent=pcN+hint.textContent;
  const wrap=document.createElement("div");wrap.style.cssText="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%";
  const sc=Math.min((innerWidth-20)/src.width,(innerHeight-110)/src.height,1),pv=document.createElement("canvas");pv.width=Math.max(1,Math.round(src.width*sc));pv.height=Math.max(1,Math.round(src.height*sc));pv.style.cssText="max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#000;border-radius:6px";
  let sv=null,nv=null;try{sv=JSON.parse(qls("vhsSel")||"null");nv=JSON.parse(qls("vhsNoSel")||"null")}catch(e){}
- const g=pv.getContext("2d");const au=vhsAuto(src);if(au){if(au.s)sv=au.s;if(au.n)nv=au.n;if(au.s||au.n)setTimeout(()=>{hint.textContent="🪄 영상 칸(초록)과 번호 칸(노랑, 머리글 3줄)을 자동으로 잡았어요 · 맞으면 Enter, 어긋나면 다시 드래그 · 번호는 머리글 첫째 숫자 줄(환축번호)을 읽어요"},0)}
+ const g=pv.getContext("2d");const au=vhsAuto(src);if(au){if(au.s)sv=au.s;if(au.n)nv=au.n;if(au.s||au.n)setTimeout(()=>{hint.textContent=pcN+"🪄 영상 칸(초록)과 번호 칸(노랑, 머리글 3줄)을 자동으로 잡았어요 · 맞으면 Enter, 어긋나면 다시 드래그 · 번호는 머리글 첫째 숫자 줄(환축번호)을 읽어요"},0)}
  let a=null,mode=0,s=sv?{x:sv.fx*pv.width,y:sv.fy*pv.height,w:sv.fw*pv.width,h:sv.fh*pv.height}:null,n=nv?{x:nv.fx*pv.width,y:nv.fy*pv.height,w:nv.fw*pv.width,h:nv.fh*pv.height}:null;
  const draw=()=>{g.drawImage(src,0,0,pv.width,pv.height);if(s){g.fillStyle="rgba(0,0,0,.6)";g.fillRect(0,0,pv.width,pv.height);g.drawImage(src,s.x/sc,s.y/sc,s.w/sc,s.h/sc,s.x,s.y,s.w,s.h);g.strokeStyle="#12b76a";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h)}if(n){g.strokeStyle="#f5c542";g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(n.x,n.y,n.w,n.h);g.setLineDash([])}};draw();
  const pt=e=>{const r=pv.getBoundingClientRect();return{x:Math.max(0,Math.min(pv.width,(e.clientX-r.left)*pv.width/r.width)),y:Math.max(0,Math.min(pv.height,(e.clientY-r.top)*pv.height/r.height))}};
@@ -4292,7 +4304,7 @@ function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.re
   /* 머리글(이름·번호) 칸이 영상 안에 걸치면 그 부분을 검게 가려서, 환자 정보가 측정 창·학습 자료로 가지 않게 해요 (번호 읽기는 가리기 전 원본에서 해요) */
   let masked=false;if(n&&n.w>=12&&n.h>=8){const nr={x:n.x/sc,y:n.y/sc,w:n.w/sc,h:n.h/sc},ix=Math.max(r.x,nr.x),iy=Math.max(r.y,nr.y),ix2=Math.min(r.x+r.w,nr.x+nr.w),iy2=Math.min(r.y+r.h,nr.y+nr.h);if(ix2>ix&&iy2>iy){const g2=c.getContext("2d");g2.fillStyle="#000";g2.fillRect(ix-r.x-3,iy-r.y-3,ix2-ix+6,iy2-iy+6);masked=true}}close();
   c.toBlob(bl=>{window.__vhsPending={blob:bl,t:Date.now(),masked};try{if(w&&w.__vhsTake)w.__vhsTake()}catch(x){}},"image/png");
-  vhsReadNo(src).then(async rd=>{if(!rd||!w)return;for(let i=0;i<40;i++){try{if(w.closed)return;if(w.__vhsSetNo){w.__vhsSetNo(rd);return}}catch(x){}await new Promise(r=>setTimeout(r,300))}})}}
+  (window.__vhsPacsOn&&window.__vhsTitle?Promise.resolve(vhsTitleNo(window.__vhsTitle)).then(r=>r&&!r.bad?r:vhsReadNo(src).then(o=>o||r)):vhsReadNo(src)).then(async rd=>{if(!rd||!w)return;for(let i=0;i<40;i++){try{if(w.closed)return;if(w.__vhsSetNo){w.__vhsSetNo(rd);return}}catch(x){}await new Promise(r=>setTimeout(r,300))}})}}
 (()=>{const b=document.getElementById("fcVh");if(!b)return;b.onclick=async e=>{e.stopPropagation();vhsNoteNo();let c=null;try{c=await vhsShot()}catch(x){}
  if(!c||!c.width){vhsOpenW();return}vhsCrop(c)}})();
 /* ---- 이 기기 설정 ---- */
