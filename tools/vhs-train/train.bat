@@ -13,7 +13,7 @@ if not exist venv (
   py -3 -m venv venv || exit /b 1
   venv\Scripts\python -m pip install --upgrade pip
   rem RTX 40 시리즈용(CUDA 12.x). 인터넷이 필요해요.
-  venv\Scripts\pip install torch --index-url https://download.pytorch.org/whl/cu124 || exit /b 1
+  venv\Scripts\pip install torch torchvision --index-url https://download.pytorch.org/whl/cu124 || exit /b 1
   venv\Scripts\pip install numpy pillow || exit /b 1
 )
 venv\Scripts\python train.py %*

@@ -34,10 +34,11 @@ def load_cases(folder, verbose=True):
             no('측정 자료 아님'); continue
         if len(P.get('t4', [])) != 2 or len(P.get('long', [])) != 2 or len(P.get('short', [])) != 2 or d.get('vhs') is None:
             no('T4·긴 축·짧은 축·VHS 중 빠진 것'); continue
-        if len(P.get('seed', [])) < 2:
-            no('사람이 찍은 경계 점이 2개 미만'); continue
-        if not (d.get('ticks') or {}).get('fixed'):
+        tk = d.get('ticks') or {}
+        if not tk.get('fixed'):
             no('눈금을 사람이 확정하지 않음(자동값 그대로)'); continue
+        if len(tk.get('pts', [])) < 4:
+            no('확정된 경계 점이 3개 미만'); continue
         im = _img(d, f)
         if im is None:
             no('사진 없음'); continue
@@ -49,7 +50,7 @@ def load_cases(folder, verbose=True):
         a = np.asarray(im).astype(np.float32)
         g = a[:, :, 0] * .3 + a[:, :, 1] * .59 + a[:, :, 2] * .11
         cases.append(dict(id=d.get('id') or os.path.basename(f), species=d.get('species') or '?', g=g,
-                          t4=sc(P['t4']), path=sc(P.get('path') or []), seed=sc(P['seed']),
+                          t4=sc(P['t4']), path=sc(P.get('path') or []), seed=sc(P.get('seed') or []), ticks=sc(tk['pts']),
                           long=sc(P['long']), short=sc(P['short']), vhs=float(d['vhs'])))
     if verbose:
         sp = {}
@@ -123,9 +124,9 @@ def highpass(f):
 
 
 def truth_s(c, pos):
-    """사람이 찍은 경계 점을 중심선 위 위치(px)로 바꿔요."""
+    """사람이 확정한 경계 점(앱이 채운 것 포함, ticks.pts)을 중심선 위 위치(px)로 바꿔요."""
     out = []
-    for q in c['seed']:
+    for q in c['ticks']:
         d = np.linalg.norm(pos - np.array(q, np.float32), axis=1); out.append(float(np.argmin(d)))
     out = sorted(set(round(v) for v in out))
     return [0.0] + [float(v) for v in out if v > 8]
@@ -171,3 +172,41 @@ def baseline_boundaries(f2):
     while k * g + g * .25 < M:
         B.append(round(k * g)); k += 1
     return B
+
+
+# ---------- 2차원: 척추 중심선을 따라 곧게 편 "띠 사진" ----------
+BH = 128   # 띠 높이(칸). T4 길이 1 = NORM칸이라 위아래로 ±64칸(T4 길이의 ±1/4)을 봐요
+BLEN = 2.6  # 띠 길이 = T4 길이의 몇 배
+
+
+def band_image(c):
+    """척추 중심선을 따라 곧게 편 띠 사진을 만들어요(T4 길이를 NORM칸으로 맞춤, 1칸 = 사진 1칸 가로·세로 똑같은 크기).
+    반환: (띠 (BH, n) float32, 칸당 px 비율 k = NORM/T4길이). 사진 밖은 사진 평균으로 채워요."""
+    g = c['g']; H, W = g.shape
+    pts = centerline(c); n_pt = len(pts)
+    Ls = [0.0]
+    for i in range(1, n_pt): Ls.append(Ls[-1] + float(np.linalg.norm(pts[i] - pts[i - 1])))
+    tv = _tangents(pts, Ls)
+    L4 = length_px(c['t4']); k = NORM / L4
+    n = int(NORM * BLEN)
+    sv = np.arange(n) / k                                   # 각 칸의 중심선 위 위치(px)
+    seg = np.minimum(np.searchsorted(Ls, sv, side='left') - 1, n_pt - 2).clip(0)
+    Lsa = np.array(Ls); pa = np.array(pts); tva = np.array(tv)
+    l = (Lsa[seg + 1] - Lsa[seg]); t = (sv - Lsa[seg]) / l; tc = t.clip(0, 1)[:, None]
+    m = tva[seg] * (1 - tc) + tva[seg + 1] * tc; m /= (np.hypot(m[:, 0], m[:, 1])[:, None] + 1e-9)
+    e = pa[seg] + (pa[seg + 1] - pa[seg]) * t[:, None]
+    q = np.stack([-m[:, 1], m[:, 0]], 1)
+    off = (np.arange(BH) - (BH - 1) / 2) / k                # 위아래 위치(px)
+    X = e[None, :, 0] + q[None, :, 0] * off[:, None]; Y = e[None, :, 1] + q[None, :, 1] * off[:, None]
+    fill = float(g.mean())
+    x0 = np.floor(X).astype(int); y0 = np.floor(Y).astype(int); fx = X - x0; fy = Y - y0
+    def at(yy, xx):
+        ok = (xx >= 0) & (xx < W) & (yy >= 0) & (yy < H)
+        return np.where(ok, g[yy.clip(0, H - 1), xx.clip(0, W - 1)], fill)
+    img = (at(y0, x0) * (1 - fx) * (1 - fy) + at(y0, x0 + 1) * fx * (1 - fy) + at(y0 + 1, x0) * (1 - fx) * fy + at(y0 + 1, x0 + 1) * fx * fy)
+    return img.astype(np.float32), k
+
+
+def truth_period_cols(Tcols):
+    """정답 경계(칸 단위, 0 제외)에서 한 칸 간격 평균(칸)."""
+    b = np.array([0.0] + list(Tcols)); return float(np.mean(np.diff(b)))
