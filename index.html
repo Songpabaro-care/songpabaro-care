@@ -1271,7 +1271,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/14 12:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/14 22:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4135,9 +4135,9 @@ function rxsLive(){return !!(RXST.st&&RXST.st.getVideoTracks().some(t=>t.readySt
 function rxsStop(){if(RXST.st)RXST.st.getTracks().forEach(t=>{t.onended=null;t.stop()});if(RXST.v){RXST.v.pause();RXST.v.srcObject=null}RXST.st=RXST.v=null;rxsLiveUi()}
 function rxsLiveUi(){const p=rxsPanel();if(!p)return;const on=rxsLive(),b=p.querySelector('[data-r=scr]'),l=p.querySelector(".rxs-live");if(b)b.textContent=on?"📸 지금 화면 찍기":"🖥 화면에서 가져오기";if(l)l.hidden=!on}
 /* 한 장면 찍기: ① 트랙에서 바로 한 장면(ImageCapture.grabFrame) — 크롬 창이 인투벳 뒤에 가려져 있거나 최소화돼도 됨(항상 위 채팅창에서 누를 때) ② 안 되면 영상으로 (가려진 창에선 화면 갱신 신호가 안 올 수 있어 최대 0.5초만 기다림) */
-async function rxsGrab(){const tr=RXST.st&&RXST.st.getVideoTracks()[0];
+async function rxsGrab(H){H=H||RXST;const tr=H.st&&H.st.getVideoTracks()[0];
  if(tr&&window.ImageCapture){try{const bm=await Promise.race([new ImageCapture(tr).grabFrame(),new Promise((_,no)=>setTimeout(()=>no(new Error("timeout")),3000))]),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;c.getContext("2d").drawImage(bm,0,0);bm.close&&bm.close();if(c.width)return c}catch(e){}}
- const v=RXST.v;await v.play();await Promise.race([new Promise(r=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(()=>r()):setTimeout(r,250)),new Promise(r=>setTimeout(r,500))]);await new Promise(r=>setTimeout(r,120));
+ const v=H.v;await v.play();await Promise.race([new Promise(r=>v.requestVideoFrameCallback?v.requestVideoFrameCallback(()=>r()):setTimeout(r,250)),new Promise(r=>setTimeout(r,500))]);await new Promise(r=>setTimeout(r,120));
  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);v.pause();return c}
 async function rxsScreen(){try{if(!rxsLive()){rxsStop();
    const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");
@@ -4231,7 +4231,14 @@ function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElemen
  document.addEventListener("paste",e=>{if(p.hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();e.stopPropagation();rxsFile(it.getAsFile())}},true)}
 rxsInit();
 /* 📏 VHS·VLAS 측정: 떠 있는 채팅창의 📏 → (처음 한 번 인투벳 모니터 고르면 계속 유지되는) 화면 공유로 한 장면 → 영상 부분만 드래그 → 그 영역이 측정 창에 바로 열려요. 화면 공유가 안 되면 예전처럼 측정 창만 열고 캡처(Win+Shift+S)를 붙여 넣어요. */
-async function vhsShot(){if(!rxsLive()){rxsStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>rxsStop());rxsLiveUi();await new Promise(r=>setTimeout(r,250))}return rxsGrab()}
+/* 🪟 인투팍스 창만 찍기(선택): 모니터 전체 대신 창 하나를 공유해요 → 창을 옮기거나 다른 모니터로 가져가도, 전체화면이어도 그 창이 따라와서 엉뚱한 곳을 읽지 않아요. 처방 스캐너의 모니터 공유(RXST)와는 따로 유지해요. 이 기기 설정 `vhsShare`="win" */
+const VST={st:null,v:null};
+function vstLive(){return !!(VST.st&&VST.st.getVideoTracks().some(t=>t.readyState==="live"))}
+function vstStop(){if(VST.st)VST.st.getTracks().forEach(t=>{t.onended=null;t.stop()});if(VST.v){VST.v.pause();VST.v.srcObject=null}VST.st=VST.v=null}
+function vhsWin(){return qls("vhsShare")==="win"}
+function vhsSk(){return vhsWin()?"W":""}
+async function vhsShot(){if(vhsWin()){if(!vstLive()){vstStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"window"},audio:false,selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;VST.st=st;VST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>vstStop());await new Promise(r=>setTimeout(r,250))}return rxsGrab(VST)}
+ if(!rxsLive()){rxsStop();const st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:"monitor"},audio:false,monitorTypeSurfaces:"include",selfBrowserSurface:"exclude",surfaceSwitching:"exclude"}),v=document.createElement("video");v.srcObject=st;v.muted=true;v.playsInline=true;RXST.st=st;RXST.v=v;st.getVideoTracks().forEach(t=>t.onended=()=>rxsStop());rxsLiveUi();await new Promise(r=>setTimeout(r,250))}return rxsGrab()}
 function vhsOpenW(){let w=null,old=null;
  /* 이미 열린 측정 창은 윈도우가 "앞으로 올려 줘" 요청을 막는 일이 있어서, 새로 여는 창(항상 맨 앞)으로 바꿔요: 같은 위치·크기로 새 창을 먼저 열고 그다음 옛 창을 닫아요 (새 영역을 잡으면 영상이 새로 바뀌므로 잃는 건 없어요) */
  try{if(window.__vhsW&&!window.__vhsW.closed)old=window.__vhsW}catch(x){}
@@ -4242,7 +4249,7 @@ window.vhsPrev=function(no){try{no=String(no).replace(/\D/g,"").replace(/^0+/,""
  return{name:p.name||"",vhs:pe.vhs||"",vlas:pe.vlas||"",sp:p.species||"",echo,breed:String(p.breed||"").slice(0,30),bw:p.bw?String(p.bw).replace(/[^\d.]/g,""):"",age}}catch(e){return null}};
 function vhsNoteNo(){try{const cp=S.chartPid&&[...(S.p.care||[]),...(S.p.checkup||[])].find(x=>x.id===S.chartPid),no=cp&&ckKey(cp);if(no)localStorage.setItem("sbVhsNo",JSON.stringify({no,nm:cp.name||"",t:Date.now()}))}catch(x){}}
 /* 🔢 지정한 머리글 칸(이름·번호·검사번호 줄)을 글자 인식해서, 케어 노트에 있는 환축번호와 맞는 숫자만 환축번호로 써요. 흰 글씨만 남기는 흑백 처리(영상이 글씨 밑에 깔려도 읽히게) + 숫자만 읽기 · 못 맞추면 확인하라고 표시. 이 기기 안에서만 읽고 이미지는 저장하지 않아요. */
-async function vhsReadNo(src){let v=null;try{v=JSON.parse(qls("vhsNoSel")||"null")}catch(e){}if(!v)return null;
+async function vhsReadNo(src){let v=null;try{v=JSON.parse(qls("vhsNoSel"+vhsSk())||"null")}catch(e){}if(!v)return null;
  const x=Math.round(v.fx*src.width),y=Math.round(v.fy*src.height),w=Math.max(20,Math.round(v.fw*src.width)),h=Math.max(10,Math.round(v.fh*src.height)),k=Math.max(1,Math.min(4,900/w)),cards=[...(S.p.care||[]),...(S.p.checkup||[])];
  try{await tessLoad();if(!RXW)RXW=Tesseract.createWorker("eng",1,{});const wk=await RXW;await wk.setParameters({tessedit_pageseg_mode:"6",user_defined_dpi:"300",tessedit_char_whitelist:"0123456789"});let first=null;
   for(const th of [215,190,235]){const c=document.createElement("canvas");c.width=Math.round(w*k);c.height=Math.round(h*k);const g=c.getContext("2d");g.drawImage(src,x,y,w,h,0,0,c.width,c.height);
@@ -4275,19 +4282,21 @@ function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.re
  const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 방사선 영상 부분을 드래그로 감싸 주세요 · ② (선택) 🔢 번호 칸 지정을 누르고 환축번호가 보이는 머리글(이름·번호 줄)을 감싸면 번호를 자동으로 읽어요 · 한 번 고르면 다음엔 같은 영역이 미리 잡혀 있어요 · Enter = 측정 시작";
  const wrap=document.createElement("div");wrap.style.cssText="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%";
  const sc=Math.min((innerWidth-20)/src.width,(innerHeight-110)/src.height,1),pv=document.createElement("canvas");pv.width=Math.max(1,Math.round(src.width*sc));pv.height=Math.max(1,Math.round(src.height*sc));pv.style.cssText="max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#000;border-radius:6px";
- let sv=null,nv=null;try{sv=JSON.parse(qls("vhsSel")||"null");nv=JSON.parse(qls("vhsNoSel")||"null")}catch(e){}
+ let sv=null,nv=null;try{sv=JSON.parse(qls("vhsSel"+vhsSk())||"null");nv=JSON.parse(qls("vhsNoSel"+vhsSk())||"null")}catch(e){}
  const g=pv.getContext("2d");const au=vhsAuto(src);if(au){if(au.s)sv=au.s;if(au.n)nv=au.n;if(au.s||au.n)setTimeout(()=>{hint.textContent="🪄 영상 칸(초록)과 번호 칸(노랑, 머리글 3줄)을 자동으로 잡았어요 · 맞으면 Enter, 어긋나면 다시 드래그 · 번호는 머리글 첫째 숫자 줄(환축번호)을 읽어요"},0)}
  let a=null,mode=0,s=sv?{x:sv.fx*pv.width,y:sv.fy*pv.height,w:sv.fw*pv.width,h:sv.fh*pv.height}:null,n=nv?{x:nv.fx*pv.width,y:nv.fy*pv.height,w:nv.fw*pv.width,h:nv.fh*pv.height}:null;
  const draw=()=>{g.drawImage(src,0,0,pv.width,pv.height);if(s){g.fillStyle="rgba(0,0,0,.6)";g.fillRect(0,0,pv.width,pv.height);g.drawImage(src,s.x/sc,s.y/sc,s.w/sc,s.h/sc,s.x,s.y,s.w,s.h);g.strokeStyle="#12b76a";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h)}if(n){g.strokeStyle="#f5c542";g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(n.x,n.y,n.w,n.h);g.setLineDash([])}};draw();
  const pt=e=>{const r=pv.getBoundingClientRect();return{x:Math.max(0,Math.min(pv.width,(e.clientX-r.left)*pv.width/r.width)),y:Math.max(0,Math.min(pv.height,(e.clientY-r.top)*pv.height/r.height))}};
  pv.onpointerdown=e=>{a=pt(e);pv.setPointerCapture(e.pointerId)};pv.onpointermove=e=>{if(!a)return;const b=pt(e),q={x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(b.x-a.x),h:Math.abs(b.y-a.y)};if(mode)n=q;else s=q;draw()};pv.onpointerup=()=>{a=null};
  wrap.appendChild(pv);const row=document.createElement("div");row.style.cssText="display:flex;gap:10px";
- const go=document.createElement("button"),no=document.createElement("button"),bs="height:42px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer";go.style.cssText=bs+";background:#12b76a;color:#fff";no.style.cssText=bs+";background:#475467;color:#fff";go.id="vhsGo";go.textContent="③ 이 영역으로 측정";no.textContent="취소";const nb=document.createElement("button");nb.id="vhsNb";nb.style.cssText=bs+";background:#b7791f;color:#fff";nb.textContent="🔢 번호 칸 지정";nb.onclick=()=>{mode=mode?0:1;nb.textContent=mode?"🔢 번호 칸 지정 중 (다시 누르면 영상 영역으로)":"🔢 번호 칸 지정";nb.style.outline=mode?"3px solid #fff":"none"};row.append(go,nb,no);ov.append(hint,wrap,row);document.body.appendChild(ov);
+ const go=document.createElement("button"),no=document.createElement("button"),bs="height:42px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer";go.style.cssText=bs+";background:#12b76a;color:#fff";no.style.cssText=bs+";background:#475467;color:#fff";go.id="vhsGo";go.textContent="③ 이 영역으로 측정";no.textContent="취소";const nb=document.createElement("button");nb.id="vhsNb";nb.style.cssText=bs+";background:#b7791f;color:#fff";nb.textContent="🔢 번호 칸 지정";nb.onclick=()=>{mode=mode?0:1;nb.textContent=mode?"🔢 번호 칸 지정 중 (다시 누르면 영상 영역으로)":"🔢 번호 칸 지정";nb.style.outline=mode?"3px solid #fff":"none"};const sh=document.createElement("button");sh.id="vhsSh";sh.style.cssText=bs+";background:#1d4ed8;color:#fff";sh.textContent=vhsWin()?"🖥 모니터 전체로 찍기":"🪟 인투팍스 창만 찍기";sh.title=vhsWin()?"모니터 전체를 공유해요":"창 하나만 공유해요: 창을 옮기거나 전체화면이어도 따라와요 (찍을 창을 한 번 골라요)";
+ sh.onclick=async()=>{const to=vhsWin()?null:"win";try{qls("vhsShare",to)}catch(e){}if(!to)vstStop();close();let c=null;try{c=await vhsShot()}catch(x){}if(!c||!c.width){toast("화면 공유를 못 했어요 · 예전처럼 캡처를 붙여 넣어 주세요");vhsOpenW();return}vhsCrop(c)};
+ row.append(go,nb,sh,no);ov.append(hint,wrap,row);document.body.appendChild(ov);
  const close=()=>{document.removeEventListener("keydown",kd,true);ov.remove()},kd=e=>{if(e.key==="Enter"){e.preventDefault();go.click()}else if(e.key==="Escape"){close()}};document.addEventListener("keydown",kd,true);no.onclick=close;
  go.onclick=()=>{if(!s||s.w<30||s.h<20){hint.textContent="먼저 영상 부분을 드래그로 감싸 주세요";return}
   if(!(n&&n.w>=12&&n.h>=8)&&!go._w){go._w=1;hint.textContent="⚠ 번호 칸을 지정하지 않으면 영상에 찍힌 이름·번호가 그대로 학습 자료에 저장돼요. 🔢 번호 칸 지정으로 머리글을 감싸 주세요 (괜찮으면 한 번 더 누르세요)";return}const r={x:s.x/sc,y:s.y/sc,w:s.w/sc,h:s.h/sc};
-  try{qls("vhsSel",JSON.stringify({fx:r.x/src.width,fy:r.y/src.height,fw:r.w/src.width,fh:r.h/src.height}))}catch(e){}
-  if(n&&n.w>=12&&n.h>=8)try{qls("vhsNoSel",JSON.stringify({fx:n.x/sc/src.width,fy:n.y/sc/src.height,fw:n.w/sc/src.width,fh:n.h/sc/src.height}))}catch(e){}
+  try{qls("vhsSel"+vhsSk(),JSON.stringify({fx:r.x/src.width,fy:r.y/src.height,fw:r.w/src.width,fh:r.h/src.height}))}catch(e){}
+  if(n&&n.w>=12&&n.h>=8)try{qls("vhsNoSel"+vhsSk(),JSON.stringify({fx:n.x/sc/src.width,fy:n.y/sc/src.height,fw:n.w/sc/src.width,fh:n.h/sc/src.height}))}catch(e){}
   const w=vhsOpenW(),c=document.createElement("canvas");c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext("2d").drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   /* 머리글(이름·번호) 칸이 영상 안에 걸치면 그 부분을 검게 가려서, 환자 정보가 측정 창·학습 자료로 가지 않게 해요 (번호 읽기는 가리기 전 원본에서 해요) */
   let masked=false;if(n&&n.w>=12&&n.h>=8){const nr={x:n.x/sc,y:n.y/sc,w:n.w/sc,h:n.h/sc},ix=Math.max(r.x,nr.x),iy=Math.max(r.y,nr.y),ix2=Math.min(r.x+r.w,nr.x+nr.w),iy2=Math.min(r.y+r.h,nr.y+nr.h);if(ix2>ix&&iy2>iy){const g2=c.getContext("2d");g2.fillStyle="#000";g2.fillRect(ix-r.x-3,iy-r.y-3,ix2-ix+6,iy2-iy+6);masked=true}}close();
