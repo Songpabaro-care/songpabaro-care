@@ -31,6 +31,7 @@ header{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px
 .sync.off .dot{background:var(--warn)}
 .hd .sp{flex:1;min-width:0}
 .stk{position:sticky;bottom:0;z-index:6;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0));box-shadow:0 -8px 12px -10px rgba(0,0,0,.25)}
+.row.stk{gap:6px}.row.stk .in{min-width:0}.row.stk .btn{padding-left:11px;padding-right:11px;white-space:nowrap}
 .ib{position:relative}.bdg{position:absolute;top:-6px;right:-6px;min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;line-height:18px;text-align:center;padding:0 4px}
 .ib{height:38px;min-width:38px;padding:0 12px;border-radius:11px;border:1px solid var(--line);background:var(--soft);font-weight:700;font-size:12.5px}
 .cprev{white-space:pre-wrap;word-break:break-all;background:var(--bg,#f4f4f4);border:1px solid var(--line,#ddd);border-radius:8px;padding:8px 10px;font:12px/1.5 inherit;margin:4px 0 0}
@@ -2431,6 +2432,9 @@ function fxNames(x,f){const cf=x.cf,ads=x.add.filter(a=>a.on);
  return {fl,cs,cm,bagMode:x.cri.some(c=>c.on&&c.bagMode),mix:!!(f.mix&&x.mix)}}
 function fxGo(p){const x=fxCalc(p),f=S.fx,cf=x.cf;if(!x.bw){toast("체중을 먼저 넣어 주세요");return}if(!x.mlh){toast("속도를 골라 주세요");return}
  const ads=x.add.filter(a=>a.on),bad=ads.find(a=>a.ml==null);if(bad){toast(`${bad.n} 원액 농도를 ⚙ 기본값에서 넣어 주세요`);return}
+ const neg=x.mlh<0?"수액 속도":(ads.find(a=>a.per<0)||{}).n;if(neg){toast(`${neg} 값이 음수예요. 다시 확인해 주세요`);return}
+ for(const c of x.cri.filter(c=>c.on)){if(!(c.r>0&&c.dil>0)){toast(`${c.n} 용량·희석 농도는 0보다 커야 해요`);return}if(c.dl<0){toast(`${c.n} 원액이 만드는 양보다 많아요. 희석 농도를 낮춰 주세요`);return}}
+ if(f.mix&&x.mix){const m=x.mix;if(!(m.V>0&&m.Q>0&&m.ra>0&&m.rb>0)){toast("도부+니트로 합제 값은 0보다 커야 해요");return}if(!m.ok){toast("합제 원액이 시린지보다 많아요. 속도를 올리거나 시린지를 키워 주세요");return}}
  if(x.kr>.5&&!confirm(`K 주입 속도가 ${x.kr} mEq/kg/h로 0.5를 넘어요. 그래도 걸까요?`))return;
  const {fl,cs}=fxNames(x,f);
  const all=["💧 "+fl,...cs.map(c=>"🧪 "+c)];
@@ -5102,10 +5106,10 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
  <details class="cfold"${!hasO||fo?" open":""}><summary>🐾 ${H?"식욕·배변·배뇨":"관찰"} 직접 입력 <span class="meta">${hasO?"처치표에 걸려 있어요 · 특이할 때만":"처치표에 관찰 처치 없음"}</span></summary>${H?`<div class="g2">${sf("appetite","식욕",CARE_CHIPS["식욕"])}${sf("stool","배변",CARE_CHIPS["배변"])}</div><div class="g2">${sf("urine","배뇨",CARE_CHIPS["배뇨"])}${sf("pain","통증 평가",CARE_CHIPS["통증"])}</div>`:ob}${st}</details>`+`
  <div class="draft-box"><div class="draft-top"><span>기록될 내용 미리보기 ('추가'를 누르면 한 줄로 등록)</span><button class="btn-xs" data-act="clearDraft" data-id="${id}">비우기</button></div>
  <div class="pre" id="dpv-${id}" style="padding:8px 10px;font-size:12px">${esc(drPv(id)||"값을 입력하거나 선택하면 여기에 한 줄로 정리됩니다.")}</div></div>
- <div class="row stk"><input class="in" id="note-${id}" data-draftmemo="${id}" value="${esc(dr.memo||"")}" placeholder="메모 입력 또는 음성"><button class="btn gh" data-act="voice" data-id="${id}">🎤</button><button class="btn" data-act="note" data-id="${id}">추가</button></div>
  <div class="log">${logHtml(p)}</div>
- <div class="row" style="flex-wrap:wrap"><button class="btn" style="flex:2;min-width:130px" data-act="copycare" data-m="new" data-id="${id}">📋 새 기록 복사</button><button class="btn dk" style="flex:1;width:auto;min-width:90px" data-act="copycare" data-m="today" data-id="${id}">오늘</button><button class="btn gh" style="flex:1;min-width:70px" data-act="copycare" data-m="all" data-id="${id}">전체</button></div>
- <div class="meta" id="cpm-${id}">${p.cpAt?"마지막 복사 "+fmtDT(p.cpAt):"아직 복사한 적 없어요 · 'IntoVet 차트'에 붙여넣기용"}</div>`}
+ <div class="row" style="flex-wrap:wrap"><button class="btn dk" style="flex:1;width:auto;min-width:90px" data-act="copycare" data-m="today" data-id="${id}">오늘</button><button class="btn gh" style="flex:1;min-width:70px" data-act="copycare" data-m="all" data-id="${id}">전체</button></div>
+ <div class="meta" id="cpm-${id}">${p.cpAt?"마지막 복사 "+fmtDT(p.cpAt):"아직 복사한 적 없어요 · 'IntoVet 차트'에 붙여넣기용"}</div>
+ <div class="row stk"><input class="in" id="note-${id}" data-draftmemo="${id}" value="${esc(dr.memo||"")}" placeholder="메모"><button class="btn gh" data-act="voice" data-id="${id}">🎤</button><button class="btn" data-act="note" data-id="${id}">추가</button><button type="button" class="btn dk" style="width:auto;flex:none;white-space:nowrap" data-act="notecopy" data-id="${id}" aria-label="새 기록 복사">📋 복사</button></div>`}
 
 /* ======== 휴지통: 지운 것 7일 보관 + 바로 되돌리기 ======== */
 const TRU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/trash`;
@@ -7482,7 +7486,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),
- copycare:()=>{const p=find("care",id);if(p)copyCare(p,d.m)},
+ copycare:()=>{const p=find("care",id);if(p)copyCare(p,d.m)},notecopy:()=>{if(drPv(id))commitDraft(id);const p=find("care",id);if(p)copyCare(p,"new")},
  tapopen:()=>tapOpen(id,d.k),tapclose:()=>$("#tm").classList.remove("open"),tapreset:tapReset,
  tapnow:()=>{if(TP.ts.length<3){toast("최소 3번 이상 탭해 주세요");return}TP.val=tapRate(TP.ts);tapUI()},tapuse:tapUse,
  sel:()=>{S.y=window.scrollY;S.sel[S.room]=id;render();window.scrollTo(0,0)},

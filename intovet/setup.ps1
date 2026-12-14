@@ -57,6 +57,10 @@ public static class SbDock {
   [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
   [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
   [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int cx, int cy, uint f);
+  [DllImport("user32.dll")] static extern bool SetForegroundWindow(IntPtr h);
+  [DllImport("user32.dll")] static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] static extern bool IsIconic(IntPtr h);
+  [DllImport("user32.dll")] static extern bool ShowWindow(IntPtr h, int c);
   [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] static extern short GetAsyncKeyState(int k);
   [DllImport("user32.dll")] static extern IntPtr MonitorFromWindow(IntPtr h, uint f);
@@ -180,6 +184,26 @@ public static class SbDock {
   static Mutex MX;
   // 문제가 생겼을 때 원인을 볼 수 있게 dock.log에 자리 결정을 남김 (100KB 넘으면 지움)
   static void DLog(string dir, string m) { try { string f = Path.Combine(dir, "dock.log"); if (File.Exists(f) && new FileInfo(f).Length > 100000) File.Delete(f); File.AppendAllText(f, DateTime.Now.ToString("MM-dd HH:mm:ss") + " " + m + "\r\n"); } catch {} }
+  // 📏 측정 창(크롬 팝업, 제목에 "VLAS 측정"): 열리자마자 인투벳 뒤로 들어가는 걸 막아, 새로 뜬 창을 처음 3초 동안 맨 앞으로 올려요 (그 뒤엔 마음대로 써도 돼요)
+  static Dictionary<IntPtr, DateTime> VH = new Dictionary<IntPtr, DateTime>(); static DateTime vhScan = DateTime.MinValue;
+  static void RaiseVhs(string dir) {
+    if ((DateTime.Now - vhScan).TotalMilliseconds < 250) return; vhScan = DateTime.Now;
+    List<IntPtr> found = new List<IntPtr>();
+    EnumWindows(delegate(IntPtr h, IntPtr l) {
+      if (IsWindowVisible(h) && Title(h).IndexOf("VLAS 측정", StringComparison.Ordinal) >= 0 && Cls(h).StartsWith("Chrome_WidgetWin")) found.Add(h);
+      return true; }, IntPtr.Zero);
+    foreach (IntPtr h in found) {
+      DateTime t0; if (!VH.TryGetValue(h, out t0)) { t0 = DateTime.Now; VH[h] = t0; DLog(dir, "측정 창 발견 -> 앞으로"); }
+      if ((DateTime.Now - t0).TotalMilliseconds > 3000) continue;
+      if (GetForegroundWindow() == h) continue;
+      if (IsIconic(h)) ShowWindow(h, 9);
+      SetWindowPos(h, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+      SetWindowPos(h, new IntPtr(-2), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010);
+      SetForegroundWindow(h);
+    }
+    List<IntPtr> gone = new List<IntPtr>(); foreach (IntPtr k in VH.Keys) if (!IsWindow(k)) gone.Add(k);
+    foreach (IntPtr k in gone) VH.Remove(k);
+  }
   static string lastMark = "";
   [STAThread] public static void Main(string[] a) {
     try { SetProcessDPIAware(); } catch {}
@@ -192,6 +216,7 @@ public static class SbDock {
     while (true) {
       try {
         IntPtr main = FindMain();
+        RaiseVhs(dir);
         if (main == IntPtr.Zero) { pop = IntPtr.Zero; Thread.Sleep(3000); continue; }
         if (pop != IntPtr.Zero && (!IsWindow(pop) || !IsWindowVisible(pop))) pop = IntPtr.Zero;
         if (pop == IntPtr.Zero && (DateTime.Now - lastScan).TotalMilliseconds >= 1000) { lastScan = DateTime.Now; pop = FindPopup(main); }
