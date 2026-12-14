@@ -1,6 +1,6 @@
 # 📏 tools/vhs-train 시험: 가짜 척추 사진(밝은 칸 + 어두운 경계)으로 자료 읽기·경계 위치·VHS 계산·기준선이 맞는지, torch가 있으면 학습이 돌아가는지까지.
 # 가짜 자료만 써요(환자 자료 없음). python3 tests/vhstrain_t.py
-import base64, io, json, os, sys, tempfile
+import base64, io, json, math, os, sys, tempfile
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'vhs-train'))
@@ -21,7 +21,7 @@ def make(folder, i, per):
     t4 = [[100, y0], [100 + per * 4, y0]]; seeds = [[100 + per * k, y0] for k in range(1, 8)]
     L = per * 5.5; S = per * 3.5
     d = dict(id='fake%d' % i, species='dog', image=dict(w=W, h=H), points=dict(t4=t4, path=[], seed=seeds, long=[[100, y0 - 60], [100 + L, y0 - 60]], short=[[100, y0 + 60], [100 + S, y0 + 60]]),
-             vhs=round(5.5 + 3.5, 1), ticks=dict(fixed=True, pts=[], seeds=7), imageDataUrl='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())
+             vhs=round(5.5 + 3.5, 1), ticks=dict(fixed=True, pts=[[100, y0]] + seeds, seeds=7), imageDataUrl='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())
     json.dump(d, open(os.path.join(folder, 'fake%d.json' % i), 'w', encoding='utf-8'))
 with tempfile.TemporaryDirectory() as td:
     sub = os.path.join(td, '202612'); os.makedirs(sub)
@@ -44,9 +44,12 @@ with tempfile.TemporaryDirectory() as td:
     else:
         import train
         P = [train.prep(c) for c in cs]
-        net = train.fit(P, 'cpu', 120)
-        x, T, k, _ = P[0]; B = train.predict_B(net, x, k, 'cpu', thr=.1)
-        print('학습 120걸음 후 경계 수', len(B), '(정답 %d)' % (len(T) + 1))
-        if len(B) < 2: bad.append('학습 뒤 경계를 하나도 못 찾음')
+        for kind in ('1d', 'band'):
+            net = train.fit(P, kind, 'cpu', 6, 0, pretrained=False)
+            p, st, pl = train.predict(net, P[0], kind, 'cpu')
+            B = train.peak_fill(p, st, 256 * math.exp(pl) if pl is not None else P[0]['pref_app'], thr=0.01)
+            print(kind, '학습 6걸음, 격자 경계 수', None if not B else len(B))
+            if not B or len(B) < 3: bad.append('%s: 격자를 못 만듦' % kind)
+        if abs(train.head_grid(math.log(40 / 256))[1] - 40) > 1e-6: bad.append('head_grid 간격이 안 맞음')
 print('bad', bad)
 sys.exit(1 if bad else 0)

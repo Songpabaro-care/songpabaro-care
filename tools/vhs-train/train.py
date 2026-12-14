@@ -3,9 +3,9 @@
 #   python train.py <자료 폴더> --save     → 점수표 뒤에 모든 자료로 한 번 더 학습해서 out/ 에 저장(+ONNX)
 # 비교하는 방식 (같은 자료·같은 기준):
 #   앱    : 지금 앱의 자동 눈금(밝기 규칙)
-#   1차원 : 밝기 줄 → 작은 신경망 → 격자 맞추기
-#   띠    : 척추를 곧게 편 띠 사진 → 미리 학습된 사진 모델(ResNet18) → 격자 맞추기 + 간격 예측
-# "격자 맞추기": 사람 눈금은 거의 일정한 간격이라, 경계를 하나씩 고르지 않고 "간격 하나(+시작은 T4)"를 골라요.
+#   1차원 : 밝기 줄 → 작은 신경망 → 경계 봉우리(간격은 앱의 자기상관 간격)
+#   띠    : 척추를 곧게 편 띠 사진 → 미리 학습된 사진 모델(ResNet18) → 경계 봉우리 + 간격 예측
+# 결과 만들기: 확실한 봉우리에 경계를 붙이고, 빈 곳은 간격(Pref)으로 똑같이 나눠 채워요(peak_fill).
 import argparse, json, math, os, random, sys, time
 import numpy as np
 import torch, torch.nn as nn, torch.nn.functional as F
@@ -29,8 +29,9 @@ def prep(c):
     n = int(len(f) * k); xs = np.linspace(0, len(f) - 1, n)
     a = np.interp(xs, np.arange(len(f)), f2); a = a / (a.std() + 1e-6)
     b = np.interp(xs, np.arange(len(f)), (f - _box(f, 60)).astype(np.float32)); b = b / (b.std() + 1e-6)
+    ap_ = autocorr_period(f2)
     return dict(band=band, x1=np.stack([a, b]).astype(np.float32), T=T, k=k, f2=f2,
-                per=truth_period_cols(T))
+                per=truth_period_cols(T), pref_app=(ap_ * ACAL * k) if ap_ else NORM * 0.13)
 
 
 def heat(T, n, stride=1):
@@ -137,26 +138,27 @@ def predict(net, d, kind, dev):
         x = torch.tensor(d['x1'][None]).to(dev); lg, _ = net(x); return torch.sigmoid(lg)[0].cpu().numpy(), 1, None
 
 
-def grid_fit(p, stride, per_log=None, lam=3.0):
-    """히트맵 p(칸 간격 stride)에서 '한 칸 간격 P'를 골라 일정한 격자(0, P, 2P…)를 만들어요. per_log(예측한 log(간격/NORM))가 있으면 그 값에 가깝게 당겨요.
-    반환: 경계 위치(입력 칸) 목록 (0 포함)."""
-    n = len(p); ps = np.maximum.reduce([np.roll(p, s) for s in (-1, 0, 1)])
-    act = np.where(p >= 0.2)[0]; xend = (act[-1] + 1) * stride if len(act) else n * stride
-    best = None; cand = []
-    for P in np.arange(PMIN, PMAX, 0.5):
-        ks = np.arange(1, int(xend / P) + 1)
-        if len(ks) < 2: continue
-        idx = np.clip(np.round(ks * P / stride).astype(int), 0, n - 1)
-        sc = float(ps[idx].mean())
-        if per_log is not None: sc -= lam * (math.log(P / NORM) - per_log) ** 2
-        cand.append((sc, P))
-    if not cand: return None
-    top = max(cand)[0]
-    if per_log is None:                          # 앞서 본 '2배 간격' 문제: 거의 같은 점수면 가장 짧은 간격을 골라요
-        P = min(P for sc, P in cand if sc >= top - 0.06)
-    else:
-        P = max(cand)[1]
-    return [0.0] + [k * P for k in range(1, int(xend / P) + 1)]
+def peak_fill(p, stride, Pref, thr=0.5):
+    """히트맵의 확실한 봉우리(thr 이상)에 경계를 붙이고, 봉우리 사이 빈 곳은 간격 Pref(입력 칸)로 똑같이 나눠 채워요.
+    (정해진 격자(0,P,2P…)는 간격이 점점 커지는 척추에서는 조금씩 어긋나서, 봉우리에 붙이는 쪽이 더 맞아요.)
+    반환: 경계 위치(입력 칸) 목록(0 포함)."""
+    n = len(p)
+    idx = [i for i in range(1, n - 1) if p[i] >= thr and p[i] >= p[i - 1] and p[i] >= p[i + 1]]
+    keep = []
+    for i in sorted(idx, key=lambda i: -p[i]):
+        if all(abs(i - j) * stride >= 0.6 * Pref for j in keep): keep.append(i)
+    pos = []
+    for i in sorted(keep):
+        y0, y1, y2 = p[i - 1], p[i], p[i + 1]; den = y0 - 2 * y1 + y2
+        pos.append((i + (0.5 * (y0 - y2) / den if den < 0 else 0.0)) * stride)
+    pos = [x for x in pos if x >= 0.5 * Pref]            # T4 시작(0)과 너무 가까운 봉우리는 버려요
+    act = np.where(p >= 0.2)[0]; xend = max([(act[-1] + 1) * stride] + pos) if len(act) else (pos[-1] if pos else Pref * 3)
+    B = [0.0]
+    for x in pos:
+        m = max(1, int(round((x - B[-1]) / Pref)))
+        a0 = B[-1]; B += [a0 + (x - a0) * j / m for j in range(1, m + 1)]
+    while B[-1] + Pref * 0.75 < xend: B.append(B[-1] + Pref)
+    return B if len(B) >= 3 else None
 
 
 def head_grid(per_log, xend=NORM * BLEN):
@@ -203,11 +205,12 @@ def main():
                 net = fit([P[i] for i in idx if i not in te], kind, dev, a.steps, seed=si * 100 + fi, pretrained=pre)
                 for i in te:
                     p, st, pl = predict(net, P[i], kind, dev)
-                    R[kind].setdefault(i, []).append(score_case(cases[i], P[i], grid_fit(p, st, pl)))
+                    Pref = NORM * math.exp(pl) if pl is not None else P[i]['pref_app']          # 띠: 예측한 간격 · 1차원: 앱의 자기상관 간격
+                    R[kind].setdefault(i, []).append(score_case(cases[i], P[i], peak_fill(p, st, Pref)))
                     if kind == 'band' and pl is not None:
                         R['band+head'].setdefault(i, []).append(score_case(cases[i], P[i], head_grid(pl)))
             print('  %s 씨앗 %d/%d 끝 (%.0f초)%s' % (kind, si + 1, a.seeds, time.time() - t0, '' if kind != 'band' else (' · 미리 학습된 모델' if net.pretrained else ' · ⚠ 미리 학습 안 됨')), flush=True)
-    names = {'app': '현재 앱 방식', '1d': '1차원+격자', 'band': '띠+격자(간격예측 포함)', 'band+head': '띠: 간격예측만'}
+    names = {'app': '현재 앱 방식', '1d': '1차원(봉우리+앱 간격)', 'band': '띠(봉우리+예측 간격)', 'band+head': '띠: 예측 간격 격자만'}
     print('\n방식 | VHS 평균|오차| | 최대 | 치우침 | 간격 오차 %(평균 절대) | 경계 맞춤률')
     for m in ['app'] + kinds + (['band+head'] if R.get('band+head') else []):
         rows = [r for v in R[m].values() for r in v if r]
