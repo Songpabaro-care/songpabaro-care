@@ -1,0 +1,52 @@
+# 📏 tools/vhs-train 시험: 가짜 척추 사진(밝은 칸 + 어두운 경계)으로 자료 읽기·경계 위치·VHS 계산·기준선이 맞는지, torch가 있으면 학습이 돌아가는지까지.
+# 가짜 자료만 써요(환자 자료 없음). python3 tests/vhstrain_t.py
+import base64, io, json, os, sys, tempfile
+import numpy as np
+from PIL import Image
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'vhs-train'))
+from vhs_data import *
+bad = []
+rng = np.random.RandomState(3)
+def make(folder, i, per):
+    W, H = 900, 400; y0 = 200
+    a = np.full((H, W), 60.0)
+    x = 100.0; B = [100.0]
+    while x < 800: x += per; B.append(x)
+    for xx in range(W):
+        ph = ((xx - 100) % per) / per
+        a[y0 - 25:y0 + 25, xx] = 170 - (70 if ph < .12 or ph > .88 else 0)
+    a += rng.randn(H, W) * 4
+    im = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).convert('RGB')
+    buf = io.BytesIO(); im.save(buf, 'PNG')
+    t4 = [[100, y0], [100 + per * 4, y0]]; seeds = [[100 + per * k, y0] for k in range(1, 8)]
+    L = per * 5.5; S = per * 3.5
+    d = dict(id='fake%d' % i, species='dog', image=dict(w=W, h=H), points=dict(t4=t4, path=[], seed=seeds, long=[[100, y0 - 60], [100 + L, y0 - 60]], short=[[100, y0 + 60], [100 + S, y0 + 60]]),
+             vhs=round(5.5 + 3.5, 1), ticks=dict(fixed=True, pts=[], seeds=7), imageDataUrl='data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode())
+    json.dump(d, open(os.path.join(folder, 'fake%d.json' % i), 'w', encoding='utf-8'))
+with tempfile.TemporaryDirectory() as td:
+    sub = os.path.join(td, '202612'); os.makedirs(sub)
+    for i, per in enumerate((36, 42, 48, 40, 45, 38)): make(sub, i, per)
+    json.dump(dict(id='x', points=None), open(os.path.join(sub, 'noise.json'), 'w'))
+    cs = load_cases(td, verbose=False)
+    if len(cs) != 6: bad.append('자료 6건이어야 하는데 %d' % len(cs))
+    for c in cs:
+        f, pos = strip(c); f2 = highpass(f); T = truth_s(c, pos)
+        if len(T) != 8: bad.append('사람 경계 8개(0 포함)여야 함 %s' % T)
+        v = vhs_from_boundaries(c, T)
+        if abs(v - c['vhs']) > .15: bad.append('사람 경계로 VHS %.2f ≠ %.1f' % (v, c['vhs']))
+        B = baseline_boundaries(f2)
+        if not B or abs(vhs_from_boundaries(c, B) - c['vhs']) > 1.2: bad.append('기준선 오차가 너무 큼 %s' % (B and vhs_from_boundaries(c, B)))
+    print('자료 읽기·기준선 확인 끝 (%d건)' % len(cs))
+    try:
+        import torch
+    except Exception:
+        print('torch 없음 → 학습 시험은 건너뜀')
+    else:
+        import train
+        P = [train.prep(c) for c in cs]
+        net = train.fit(P, 'cpu', 120)
+        x, T, k, _ = P[0]; B = train.predict_B(net, x, k, 'cpu', thr=.1)
+        print('학습 120걸음 후 경계 수', len(B), '(정답 %d)' % (len(T) + 1))
+        if len(B) < 2: bad.append('학습 뒤 경계를 하나도 못 찾음')
+print('bad', bad)
+sys.exit(1 if bad else 0)
