@@ -62,39 +62,50 @@ def load_cases(folder, verbose=True):
 
 
 def centerline(c):
-    """T4 시작점에서 출발하는 척추 중심선(점들을 이은 선 + 끝은 같은 방향으로 연장). (점 목록, 단위 방향 목록, 누적 길이) """
-    t0 = np.array(c['t4'][0], float); t1 = np.array(c['t4'][1], float)
+    """앱의 spPath(빠른 방식)와 같아요: T4 시작점에서 출발해, T4 끝점·중간 점들을 시작점에서 가까운 순서로 이은 선."""
+    t0 = np.array(c['t4'][0], float)
+    rest = sorted([np.array(c['t4'][1], float)] + [np.array(p, float) for p in c['path']], key=lambda p: np.linalg.norm(p - t0))
     pts = [t0]
-    for p in sorted(c['path'], key=lambda p: float(np.dot(np.array(p) - t0, t1 - t0))) if c['path'] else []:
-        pts.append(np.array(p, float))
-    if len(pts) == 1:
-        pts.append(t1)
-    pts = [pts[0]] + [p for i, p in enumerate(pts[1:], 1) if np.linalg.norm(p - pts[i - 1]) > 1e-6]
+    for p in rest:
+        if np.linalg.norm(p - pts[-1]) > 0.5: pts.append(p)
     return pts
 
 
+def _tangents(pts, Ls):
+    """앱의 spTv: 꼭짓점마다 이웃 두 구간 방향을 섞어서 부드러운 방향을 구해요."""
+    n = len(pts); sd = []
+    for i in range(n - 1):
+        l = (Ls[i + 1] - Ls[i]) or 1.0; sd.append((pts[i + 1] - pts[i]) / l)
+    nm = lambda v: v / (np.hypot(v[0], v[1]) or 1.0)
+    tv = []
+    for i in range(n):
+        if i == 0: tv.append(nm(sd[0] + sd[1]) if len(sd) > 1 else sd[0])
+        elif i == n - 1: tv.append(sd[n - 2])
+        else: tv.append(nm(sd[i - 1] + sd[i]))
+    return tv
+
+
 def strip(c, nmax=4000):
-    """중심선을 따라 1px 간격으로 밝기 평균(양옆 ±BAND px)을 뽑아요. 반환: (밝기 배열, 중심선 위 점 좌표 배열)"""
+    """앱의 autoBoundaries와 같은 방식으로 중심선을 따라 1px 간격 밝기 평균(양옆 ±BAND px)을 뽑아요. 반환: (밝기 배열, 중심선 위 점 좌표 배열, 선 위 점마다의 수직 방향 불필요)"""
     g = c['g']; H, W = g.shape
-    pts = centerline(c)
-    seg = []; tot = 0.0
-    for i in range(len(pts) - 1):
-        L = float(np.linalg.norm(pts[i + 1] - pts[i])); seg.append((tot, L, pts[i], (pts[i + 1] - pts[i]) / L)); tot += L
-    last = seg[-1]
-    N = int(min(nmax, max(tot + math.hypot(W, H), 300)))
+    pts = centerline(c); n = len(pts)
+    Ls = [0.0]
+    for i in range(1, n): Ls.append(Ls[-1] + float(np.linalg.norm(pts[i] - pts[i - 1])))
+    tot = Ls[-1]; tv = _tangents(pts, Ls)
+    N = int(min(nmax, math.floor(max(tot, 300))))
     f = []; pos = []
-    for s in range(N):
-        k = len(seg) - 1
-        for i, (s0, L, p, u) in enumerate(seg):
-            if s < s0 + L: k = i; break
-        s0, L, p, u = seg[k]
-        e = p + u * (s - s0); q = np.array([-u[1], u[0]])
-        v = 0.0; n = 0
+    for sv in range(N):
+        i = 0
+        while i < n - 2 and sv > Ls[i + 1]: i += 1
+        l = Ls[i + 1] - Ls[i]; t = (sv - Ls[i]) / l; tc = min(1.0, max(0.0, t))
+        m = tv[i] * (1 - tc) + tv[i + 1] * tc; d = m / (np.hypot(m[0], m[1]) or 1.0); q = np.array([-d[1], d[0]])
+        e = pts[i] + (pts[i + 1] - pts[i]) * t
+        v = 0.0; cnt = 0
         for j in range(-BAND, BAND + 1):
-            x, y = e + q * j; ix, iy = int(round(x)), int(round(y))
-            if 0 <= ix < W and 0 <= iy < H: v += g[iy, ix]; n += 1
-        if not n: break
-        f.append(v / n); pos.append(e)
+            x, y = e + q * j; ix, iy = int(math.floor(x + .5)), int(math.floor(y + .5))
+            if 0 <= ix < W and 0 <= iy < H: v += g[iy, ix]; cnt += 1
+        if not cnt: break
+        f.append(v / cnt); pos.append(e)
     return np.array(f, np.float32), np.array(pos, np.float32)
 
 
