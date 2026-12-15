@@ -8,6 +8,7 @@
 | `docs/vhs.md` | 측정 프로그램 현재 상황 — 쓰는 법, 되는 것, 알려진 문제, 기능별 변경 기록(PR 번호) |
 | `docs/vhs-train.md` | GPU 학습 도구(`tools/vhs-train/`) 현재 상황·점수·알게 된 문제 |
 | `docs/vhs-pacs-design.md` | 인투팍스 창·번호 인식 설계(A안 접음, B안 구현) |
+| `docs/vhs-pacs-handover.md` | **인투팍스 창 읽기 부분만** 따로 모은 인수인계(구조·코드 위치·확인 못 한 것·안 될 때·다음 할 일) |
 | `docs/app-features.md` | 앱 기능 목록(기능을 바꾸면 같은 PR에서 이 표도 고쳐요) |
 | `docs/clinic-pacs-setup.md` | 진료실 PC에서 할 일 체크리스트(머지되어 있지 않으면 아래 "열려 있는 것" 참고) |
 
