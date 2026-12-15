@@ -1283,7 +1283,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 21:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 22:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4774,17 +4774,17 @@ async function dgRun(){
 /* ↩ 인투링크 맞추기 되돌리기: 최근 6시간 안에 맞추기가 퇴원·정리·새로 등록한 카드를 원래대로 */
 async function ilUndo(){ilOff();const cut=Date.now()-6*3600000,U=k=>`${base()}/rooms/${encodeURIComponent(S.code)}/${k}.json`;let dis={},tr={};
  try{dis=(await (await fetch(U("discharged_patients"))).json())||{};tr=(await (await fetch(U("trash"))).json())||{}}catch(e){toast("불러오지 못했어요 · 인터넷 확인");return}
- const D=Object.entries(dis).filter(([,x])=>x&&x.syncOut==="ilfix"&&(x.dischargedTs||0)>cut),T=Object.entries(tr).filter(([,x])=>x&&x.by==="인투링크 맞추기"&&(x.t||0)>cut&&x.kind==="patient"&&x.data&&x.data.p),
+ const D=Object.entries(dis).filter(([,x])=>x&&x.syncOut==="ilfix"&&(x.dischargedTs||0)>cut),T=Object.entries(tr).filter(([,x])=>x&&x.by==="인투링크 맞추기"&&(x.t||0)>cut&&x.kind==="patient"&&((x.data&&x.data.p)||x.slim)),
   N=(S.p.care||[]).filter(c=>c.auto==="ilfix"&&+(String(c.id).split("-")[2]||0)>cut&&!(c.logs||[]).length&&!(c.tasks||[]).length);
  if(!D.length&&!T.length&&!N.length){toast("되돌릴 맞추기 기록이 없어요");return}
  if(!confirm(`인투링크 맞추기를 되돌릴까요?\n\n· 퇴원 처리된 카드 ${D.length}개 → 다시 입원·외래로\n· 정리(지움)된 카드 ${T.length}개 → 복구\n· 맞추기가 새로 만든 빈 카드 ${N.length}개 → 지움`))return;
  const care=S.p.care=S.p.care||[];
  D.forEach(([k,x])=>{const c={...x};["dischargedAt","dischargedTs","autoOut","syncOut"].forEach(f=>delete c[f]);if(!care.some(y=>y.id===c.id))care.unshift(c)});
- T.forEach(([,x])=>{const c=x.data.p;if(!care.some(y=>y.id===c.id))care.unshift(c)});
+ let tn=0;for(const [k,x] of T){const dd=x.data||await trFull(k,x),c=dd&&dd.p;if(!c)continue;tn++;if(!care.some(y=>y.id===c.id))care.unshift(c)}
  const nid=new Set(N.map(c=>c.id)),did=new Set(D.map(([k,x])=>x.id||k));S.p.care=care.filter(c=>!nid.has(c.id));S.dis=(S.dis||[]).filter(x=>!did.has(x.id));save("care");saveDis();render();
  for(const [k] of D)try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/discharged_patients/${encodeURIComponent(k)}.json`,{method:"DELETE"})}catch(e){}
- for(const [k] of T)try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/trash/${encodeURIComponent(k)}.json`,{method:"DELETE"})}catch(e){}
- try{loadDis()}catch(e){}toast(`↩ 되돌렸어요 · 카드 ${D.length+T.length}개 복구, 빈 카드 ${N.length}개 정리`)}
+ for(const [k] of T)await trashDel(k);
+ try{loadDis()}catch(e){}toast(`↩ 되돌렸어요 · 카드 ${D.length+tn}개 복구, 빈 카드 ${N.length}개 정리`)}
 /* 맞추기 알림: 오전 9시·오후 1시·오후 7시 (PC·관리자 기기, 기기마다 한 번) */
 setInterval(()=>{if(!OKD||document.hidden||!(innerWidth>=761||S.adm))return;const d=new Date(),h=d.getHours(),slot=[9,13,19].find(x=>h===x&&d.getMinutes()<30);if(slot==null)return;
  const k=`ilrem:${ocDay()}:${slot}`;if(qls(k))return;qls(k,"1");toast("🧹 인투링크로 맞추기 할 시간이에요",{label:"지금 맞추기",fn:()=>{IL.auto=true;ilReq(false)}})},60000);
@@ -5267,13 +5267,25 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
 /* ======== 휴지통: 지운 것 7일 보관 + 바로 되돌리기 ======== */
 const TRU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/trash`;
 const TRK={log:"기록",patient:"환축 카드",task:"처치"};
-async function trashPut(kind,label,data){try{const r=await fetch(`${TRU()}.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:Date.now(),by:S.devName||"",kind,label:String(label).slice(0,120),data})});if(!r.ok)return null;return (await r.json()).name}catch(e){return null}}
+/* 큰 항목(환축 카드 등)은 방에 요약만 두고 전체는 서버 PC로: trq/키 로 잠깐 올리면 서버 PC가 trash\키.json 에 보관(14일) · 되살릴 때만 받음(labreq tr-키 → labx) · 서버 PC에 못 올리면 전체를 그대로 방에 둠 */
+const TR_BIG=2000;
+async function trashPut(kind,label,data){try{const base0={t:Date.now(),by:S.devName||"",kind,label:String(label).slice(0,120)},big=!isEdu()&&JSON.stringify(data).length>TR_BIG;
+ const r=await fetch(`${TRU()}.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(big?{...base0,slim:1}:{...base0,data})});if(!r.ok)return null;const key=(await r.json()).name;
+ if(big){let ok=false;try{ok=(await fetch(`${TRU().replace(/trash$/,"trq")}/${key}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:base0.t,kind,data})})).ok}catch(e){}
+  if(!ok)try{await fetch(`${TRU()}/${key}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({data,slim:null})})}catch(e){}}
+ return key}catch(e){return null}}
+async function trFull(key,v){if(v&&v.data)return v.data;if(!/^[\w-]{1,60}$/.test(key))return null;S.trFull=S.trFull||{};if(S.trFull[key])return S.trFull[key];
+ const RB=`${base()}/rooms/${encodeURIComponent(S.code)}`,X=`${base()}/labx/${encodeURIComponent(S.code)}/tr-${key}.json`;
+ try{const q=await (await fetch(`${RB}/trq/${key}.json`)).json().catch(()=>null);if(q&&q.data)return S.trFull[key]=q.data;
+  try{await fetch(X,{method:"DELETE"})}catch(e){}const r=await fetch(`${RB}/labreq/tr-${key}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"휴지통 복구",tr:1})});if(!r.ok)return null;
+  for(let i=0;i<24;i++){await new Promise(z=>setTimeout(z,2000));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.t==="number"){try{await fetch(X,{method:"DELETE"})}catch(e){}const d=j.rec&&j.rec.data;return d&&typeof d==="object"?(S.trFull[key]=d):null}}}
+  try{await fetch(`${RB}/labreq/tr-${key}.json`,{method:"DELETE"})}catch(e){}return null}catch(e){return null}}
 function trashApply(kind,data){
  if(kind==="log"){const p=find("care",data.pid);if(!p){toast("환축이 없어서 복구하지 못했어요 (먼저 환축 카드를 복구해 주세요)");return false}p.logs=p.logs||[];if(!p.logs.some(l=>l.id===data.log.id)){p.logs.push(data.log);p.logs.sort((a,b)=>logTs(b)-logTs(a))}save("care")}
  else if(kind==="patient"){const r=data.room;S.p[r]=S.p[r]||[];if(!S.p[r].some(x=>x.id===data.p.id))S.p[r].unshift(data.p);save(r)}
  else if(kind==="task"){const p=find("care",data.pid);if(!p){toast("환축이 없어서 복구하지 못했어요");return false}p.tasks=p.tasks||[];if(!p.tasks.some(x=>x.id===data.task.id))p.tasks.push(data.task);save("care")}
  render();return true}
-async function trashDel(key){if(key)try{await fetch(`${TRU()}/${key}.json`,{method:"DELETE"})}catch(e){}}
+async function trashDel(key){if(key){try{await fetch(`${TRU()}/${key}.json`,{method:"DELETE"})}catch(e){}try{await fetch(`${TRU().replace(/trash$/,"trq")}/${key}.json`,{method:"DELETE"})}catch(e){}}}
 async function trashed(kind,label,data,msg){const kp=trashPut(kind,label,data);toast(msg,{label:"되돌리기",fn:async()=>{if(trashApply(kind,data)){toast("되돌렸어요");trashDel(await kp)}}})}
 async function trOpen(){$("#trs").classList.add("open");const box=$("#trBody");box.innerHTML='<div class="meta" style="padding:10px 0">불러오는 중…</div>';
  try{const r=await fetch(`${TRU()}.json`);const o=(r.ok?await r.json():null)||{},lim=Date.now()-7*864e5,arr=[];
@@ -7883,7 +7895,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const L=num(lv),R=num(rv);if(!(L>=0)||!(R>0)){toast("숫자로 넣어 주세요");return}t.fl={...t.fl,st:Date.now(),left:L,mlh:R};save("care");render();tkRender();fxWarnTick();toast(`${fxWhen(t.fl.st+L/R*3.6e6)}에 빌 것 같아요`)},
  tdel:()=>{const p=find("care",id);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;p.tasks=p.tasks.filter(x=>x.id!==d.t);save("care");render();trashed("task",`${p.name} · ${t.name}`,{pid:id,task:t},`'${t.name}' 처치를 뺐어요`)},
  trclose:()=>$("#trs").classList.remove("open"),
- trrest:async()=>{const v=(S.trash||{})[d.k];if(!v)return;if(trashApply(v.kind,v.data)){await trashDel(d.k);toast(`${TRK[v.kind]||""} 복구했어요`);trOpen()}},
+ trrest:async()=>{const v=(S.trash||{})[d.k];if(!v)return;let dt=v.data;if(!dt){toast("서버 PC에서 받는 중…");dt=await trFull(d.k,v);if(!dt){toast("서버 PC에서 받지 못했어요 · 서버 PC가 켜져 있는지 확인하고 다시 눌러 주세요");return}}if(trashApply(v.kind,dt)){await trashDel(d.k);toast(`${TRK[v.kind]||""} 복구했어요`);trOpen()}},
  tropen:()=>{$("#qs").classList.remove("open");trOpen()},
  pcopen:pcOpen,pcclose:pcClose,pcsel:()=>pcPick(id),pccopy:()=>pcCopy(d.m),pcmode:()=>{S.pcMode=d.m;pcRender()},ivjump:()=>{qls("ivjump",ivJumpOn()?"0":"1");pcRender();toast(ivJumpOn()?"복사하면 인투벳 창을 앞으로 가져와요 (🏥 설치한 PC)":"복사만 하고 인투벳 창은 그대로 둬요")},pcagain:pcAgain,
  mjnum:()=>{const p=find(S.room,id),r=roomOf(p);if(!p||!r)return;const v=prompt(p.mjAt?`문진 #${p.mjNo}이 이미 연결돼 있어요.\n번호를 바꾸거나, 비우면 표시를 지웁니다.`:"보호자가 받은 문진번호 4자리를 입력하세요 (비우면 지움)",p.mjNo||"");if(v===null)return;
