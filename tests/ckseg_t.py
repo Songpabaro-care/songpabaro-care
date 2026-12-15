@@ -115,6 +115,7 @@ async def main():
           # 환축 카드 🩺 검진 merges care findings
           await pg.evaluate("S.ckNote=null;S.p.care[0].pe=S.p.care[0].pe||{};S.p.care[0].pe['zz_test']='x';setRoom('care');S.sel.care='h1';render()");await pg.wait_for_timeout(500)
           await pg.evaluate("document.querySelector('[data-act=ck2][data-id=h1]').click()");await pg.wait_for_timeout(1500)
+          await pg.evaluate("ckToFull('h1')");await pg.wait_for_timeout(1000)
           check(tag+'검진 button merges care pe', await pg.evaluate("(S.p.checkup.find(x=>x.id===S.sel.checkup).pe||{}).zz_test")=='x')
           check(tag+'one linked checkup card', await pg.evaluate("S.p.checkup.filter(x=>x.from==='h1').length")==1)
           await ctx.close()
