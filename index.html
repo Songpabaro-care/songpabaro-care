@@ -779,7 +779,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .fhint{display:block;font-size:11.5px;color:#0f8a7e;margin-top:3px}
 .lastv{display:grid!important;gap:2px}.lastv span{display:flex;align-items:center;gap:6px}.lastv span i{font-style:normal;margin-left:auto;font-size:12px;color:#175cd3}.lastv b{font-size:14px;font-weight:700;color:#1d2939}
 .cpbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;margin-bottom:10px}.cpp{display:flex;align-items:center;gap:8px;flex:1 1 200px;min-width:0}.cpav{font-size:22px;flex:none}.cppi{flex:1;min-width:0}.cpsel{font-weight:800;font-size:15px;padding:8px 10px}.cplis{font-size:11.5px;margin-top:3px}.cpchk{font-size:12px;font-weight:700;color:#b54708;margin-top:2px}:root[data-theme=dark] .cpchk{color:#e0b583}.cpbw{display:flex;align-items:center;gap:4px;background:#f1f5f4;border-radius:12px;padding:3px 10px}.cpbw .in{width:96px;border:0;background:transparent;font-weight:900;font-size:22px;padding:6px 2px;text-align:right}.cpbw small{color:var(--mut,#667)}.cpsp{display:flex;gap:6px}
-.cstrip{display:flex;gap:6px;overflow-x:auto;align-items:center;padding:2px 0 8px;scrollbar-width:none}.cstrip .chip{white-space:nowrap;font-weight:800}.cstrip .call{border-style:dashed;color:#3538cd}.cstrip .call.on{background:#eef0ff}.cstrip>.meta{white-space:nowrap}
+.cstrip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:2px 0 8px}.cstrip .chip{white-space:nowrap;font-weight:800}.cstrip .call{border-style:dashed;color:#3538cd}.cstrip .call.on{background:#eef0ff}.cstrip>.meta{white-space:nowrap}
 .cmain{display:grid;gap:10px;min-width:0}.cwrap{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;align-items:start}.cside{padding:10px;position:sticky;top:calc(var(--hdrH,64px) + 8px)}.csg{margin-top:8px}.csg>.meta{font-weight:800;margin:0 0 2px 4px}.cli{display:block;width:100%;text-align:left;border:0;border-radius:10px;padding:8px 10px;margin:1px 0;font:inherit;font-size:14px;font-weight:700;background:transparent;color:var(--ink);cursor:pointer}.cli:hover{background:#f1f5f4}.cli.on{background:#e3f3f1;color:var(--brand);font-weight:900;box-shadow:inset 3px 0 0 var(--brand)}
 .cresbox{border:2px solid var(--brand);background:#f3fbf9;padding:12px 14px}.cresbox .soapk{color:var(--brand)}.cresbox .cres{border-top:0;padding-top:4px}.cpvd{margin-top:8px;border-top:1px dashed #9fd3c9;padding-top:8px}.cpvd summary{cursor:pointer;font-weight:800;font-size:13px}.cpvd summary small{font-weight:600;color:var(--mut,#667)}.chint{margin-top:6px}.cact{margin-top:6px}
 .cfx{border-top:1px dashed var(--line);padding-top:8px}.cfxh{display:flex;align-items:center;gap:6px;width:100%;border:0;background:transparent;font:inherit;font-weight:800;font-size:13.5px;padding:2px 0;cursor:pointer;text-align:left;color:var(--ink)}.cfxh small{font-weight:600;color:var(--mut,#667);flex:1}.cfx .chips{margin-top:6px}.cqd{margin:-4px 0 2px;align-items:center}.cqd .chip{padding:5px 12px;min-width:44px}
@@ -1286,7 +1286,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 01:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 02:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7475,6 +7475,17 @@ const CALCS=[
   m.d.forEach((d,i)=>{const dose=cn("mx_d"+i,d[1]),per=dose/(rate/bw),tot=per*bag,vol=tot/d[3];L.push([d[0],fm(vol,3),"ml (총 "+fm(tot,3)+" "+d[4]+")",1])});
   L.push("## 로딩 용량 (환자 체중 기준)");m.ld.forEach(x=>L.push([x[0],fm(x[1](bw),3),"ml"]));
   L.push("## 용량 범위");m.rg.forEach(x=>L.push(x));return L}},
+{k:"dn",t:"도부+니트로 합제",title:"도부타민 + 나이트로프루시드 합제 CRI",
+ form:()=>{const c=fxCfg(),m=c.mix,A=c.cri.find(x=>/도부타민/.test(x.n))||FX_DEF.cri[1],B=c.cri.find(x=>/니트로/.test(x.n))||FX_DEF.cri[3];return `<div class="meta">시린지 하나에 두 약을 섞어 한 속도로 투여 · 기본값은 💧 수액 처방 ⚙ 병원 기본값을 따라요${c.ok===false?" (아직 원장님 확인 전 기본값)":""}</div><div class="chint" style="color:#b54708;font-weight:700">⚠ 두 약을 한 시린지에 섞어도 되는지는 약사·제조사 확인 필요 · 빛 차단 · 혈압 계속 확인 (원장님 확인 필요)</div><div class="g2">${cin("dn_ra","도부타민 용량",m.ra,"mcg/kg/min")}${cin("dn_rb","나이트로프루시드 용량",m.rb,"mcg/kg/min")}</div><div class="g2">${cin("dn_V","시린지 총량",m.V,"ml")}${cin("dn_Q","CRI 속도",m.Q,"ml/hr")}</div><div class="g2">${cin("dn_sa","도부타민 원액 농도",A.s,"mg/ml")}${cin("dn_sb","니트로 원액 농도",B.s,"mg/ml")}</div>${qDose("dn_ra","2~20")}`},
+ res:()=>{const bw=cbw();if(!bw)return NB;const c=fxCfg(),m=c.mix,ra=cn("dn_ra",m.ra),rb=cn("dn_rb",m.rb),V=cn("dn_V",m.V),Q=cn("dn_Q",m.Q),A=c.cri.find(x=>/도부타민/.test(x.n))||FX_DEF.cri[1],B=c.cri.find(x=>/니트로/.test(x.n))||FX_DEF.cri[3],sa=cn("dn_sa",A.s),sb=cn("dn_sb",B.s);
+  if(ra<=0||rb<=0||V<=0||Q<=0||sa<=0||sb<=0)return null;
+  const h=V/Q,mgA=bw*ra*60*h/1000,mgB=bw*rb*60*h/1000,vA=mgA/sa,vB=mgB/sb,dl=V-vA-vB,cat=csp()==="cat",L=["## 시린지 "+fm(V)+" ml 만들기",["도부타민 원액",fm(vA,3),"ml (= "+fm(mgA,3)+" mg)",1],["나이트로프루시드 원액",fm(vB,3),"ml (= "+fm(mgB,3)+" mg)",1],["희석액 (생리식염수·5% 포도당 등)",fm(dl,3),"ml",1],["CRI 속도",fm(Q),"ml/hr",1],["한 시린지로 가는 시간",fm(h,1),"시간"],["시린지 안 농도","도부 "+fm(mgA/V,3)+" · 니트로 "+fm(mgB/V,3),"mg/ml"]];
+  if(dl<0)L.push("⚠ 원액이 시린지보다 많아요 · 속도를 올리거나 시린지를 키우세요");
+  const W=[];if(ra>20||(cat&&ra>5))W.push("도부타민 "+ra+" mcg/kg/min: 참고 범위(2~20 · 고양이 1~5) 밖이에요");else if(ra<(cat?1:2))W.push("도부타민 "+ra+" mcg/kg/min: 참고 범위보다 낮아요");
+  if(rb>10)W.push("나이트로프루시드 "+rb+" mcg/kg/min: 문헌 상한 10 넘음");else if(rb>5)W.push("나이트로프루시드 "+rb+" mcg/kg/min: 우리 앱 참고 범위(0.5~5) 넘음");else if(rb<.5)W.push("나이트로프루시드 "+rb+" mcg/kg/min: 참고 범위(0.5~5)보다 낮아요");
+  if(cat)W.push("고양이 나이트로프루시드 용량은 근거가 없어요 · 원장님 확인");
+  if(W.length)L.push("## ⚠ 용량 확인",...W);
+  L.push("## 계산식","약량(mg) = 체중 × 용량(mcg/kg/min) × 60 × 시간 ÷ 1000 · 시간 = 시린지 ÷ 속도 · 원액(ml) = 약량 ÷ 원액 농도","## 참고 범위 (원장님 확인 필요)","도부타민 2~20 mcg/kg/min · 고양이 1~5 (경련 주의)","나이트로프루시드 우리 앱 0.5~5 · 문헌 1~10 mcg/kg/min · 침습 혈압 감시 · 48~72시간까지만 · 빛 차단","⚠ 두 약 혼합 가능 여부는 약사·제조사 확인 필요");return L}},
 {k:"fluid",t:"수액 속도",title:"수액 속도",
  form:()=>`<div class="meta">유지 60 mL/kg/day 기준 · 속도는 ml/hr로 표시합니다.</div><div class="g2">${cin("fl_h","탈수 교정 시간","4","hr")}${cin("fl_p","직접 입력 탈수율","","%")}</div>${cbagSel()}`,
  res:()=>{const bw=cbw();if(!bw)return NB;const m=bw*60/24,h=cn("fl_h",4)||4,L=[],row=(n,r)=>L.push([n,fm(r),"ml/hr",n==="유지"]);
@@ -7533,7 +7544,7 @@ function cfxNotes(k){const f=bgF(),bw=cbw();if(!f.size||!bw)return[];const h=x=>
  else if(k==="ins"){if(h("heart"))L.push("심장질환: 유지 수액을 ⅔로 줄이고 인슐린 백 속도 따로 확인");if(h("ckd")||h("olig"))L.push("신장질환·핍뇨: 인슐린이 오래 남아 저혈당 주의 · 혈당 1~2시간마다");if(h("cush"))L.push("쿠싱: 인슐린 저항으로 필요량이 많을 수 있음 · 혈당 반응 보며 조절");if(h("pe"))L.push("폐수종: 함께 주는 수액을 유지 ½ 이하로 · 인슐린 백 속도 따로")}
  return L.length?["## 🩺 환축 특이사항 반영"].concat(L):[]}
 ["fluid","kcl","na","bic","ins"].forEach(k=>{const c=CALCS.find(x=>x.k===k);if(!c)return;const o=c.res;c.res=()=>{const L=o();return Array.isArray(L)&&L!==NB?L.concat(cfxNotes(k)):L}});
-const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bgf","bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix","ins"]],["🩸 수혈",["tx","trans"]]];
+const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bgf","bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix","dn","ins"]],["🩸 수혈",["tx","trans"]]];
 /* 계산 탭: 환축 한 줄 카드 · 계산기 고르기(폰: 최근+전체, 넓은 화면: 왼쪽 목록) · 특이사항은 수액·교정 계산기에서만 · 결과 칸 강조 · 복사 내용 첫 줄에 환축 정보 */
 const CFX=new Set(["bgf","fluid","kcl","na","bic","ins"]);
 {const c=CALCS.find(x=>x.k==="cri");if(c)c.inp=()=>{const d=CRIS.find(x=>x.id===cvv("cr_id","dob"))||CRIS[0],v=cn("cr_dose");return v>0?`• ${d.n} ${v} ${d.u}`:""}}
