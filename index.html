@@ -1276,7 +1276,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 06:16</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 15:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1845,7 +1845,7 @@ function applyEv(st,d,patch){
 }
 function softRender(){clearTimeout(RT);RT=setTimeout(()=>{if(typing()||S.eyeDrag){softRender();return}render()},typing()?700:120)}
 function flush(key,fn){const w=(QT[key]||0)-Date.now();if(w>0){clearTimeout(FT[key]);FT[key]=setTimeout(()=>flush(key,fn),w+60);return}if(!ST[key]||!ST[key].got)return;fn(ST[key].v)}
-function onRoom(r){return v=>{ingest(r,v,r==="care");if(S.room===r)softRender()}}
+function onRoom(r){return v=>{ingest(r,v,r==="care");try{vinAuto()}catch(e){}if(S.room===r)softRender()}}
 const onDis=v=>{ingest("dis",v,false);pruneDis();if(S.room==="care")softRender()};
 const DAY=864e5,DIS_KEEP=2*DAY;/* 퇴원 명단 보관 48시간 */
 function pruneDis(){const n=Date.now();let ch=false;S.dis=S.dis.filter(d=>{if(!d.dischargedTs){d.dischargedTs=n;ch=true;return true}if(n-d.dischargedTs>DIS_KEEP){ch=true;return false}return true});if(ch)saveDis()}
@@ -3639,7 +3639,8 @@ function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Dat
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
 /* 📏 측정값 대기함: 측정 PC(VHS·VLAS 측정 프로그램)가 rooms/방/vin/ID = {t, no(환축번호), vhs, vlas, src} 를 올리면 카드로 보여 주고, 확인해서 누르면 같은 번호 환축의 검진(pe.vhs·pe.vlas)에 넣어요. 환자 이름·영상은 올리지 않아요. */
-const vinList=()=>{const u=ST.vin&&ST.vin.v||{},cut=Date.now()-14*864e5;return Object.entries(u).filter(([,x])=>x&&typeof x==="object"&&x.no&&!x.st&&(x.t||0)>cut&&(x.vhs!=null||x.vlas!=null)).sort((a,b)=>(b[1].t||0)-(a[1].t||0))};
+const vinCut=x=>x&&x.wait&&!x.st?0:Date.now()-14*864e5; /* 카드가 없어서 기다리는 값(wait)은 기간 없이 계속 보관(코드맨 결정), 나머지는 14일 */
+const vinList=()=>{const u=ST.vin&&ST.vin.v||{};return Object.entries(u).filter(([,x])=>x&&typeof x==="object"&&x.no&&!x.st&&(x.t||0)>vinCut(x)&&!(x.wait&&!vinPt(x.no))&&(x.vhs!=null||x.vlas!=null)).sort((a,b)=>(b[1].t||0)-(a[1].t||0))};
 const vinPt=no=>{const k=String(no||"").replace(/\D/g,"").replace(/^0+/,"");if(!k)return null;for(const r of ["checkup","care"]){const p=(S.p[r]||[]).find(q=>ckKey(q)===k);if(p)return{p,r}}return null};
 function vinChip(){let c=document.getElementById("vinChip");const n=vinList().length;
  if(!c){if(!n)return;const st=document.createElement("style");st.textContent="#vinChip{position:fixed;left:12px;bottom:80px;z-index:35;border:0;border-radius:999px;padding:9px 14px;font:800 13px/1 inherit;background:#0f8a7e;color:#fff;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;display:none}#vinChip.on{display:block}.vinc{border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0;display:grid;gap:6px}.vinc b.v{font-size:20px}.vinc .r{display:flex;gap:8px;flex-wrap:wrap;align-items:center}";document.head.appendChild(st);
@@ -3652,12 +3653,21 @@ function vinDraw(){const S2=document.getElementById("vinS");if(!S2)return;const 
 function vinOpen(){let m=document.getElementById("vinM");if(!m){m=document.createElement("div");m.className="mask";m.id="vinM";m.innerHTML='<div class="sheet" id="vinS"></div>';m.addEventListener("click",e=>{if(e.target===m){m.classList.remove("open");return}const b=e.target.closest("[data-vin]");if(!b)return;const a=b.dataset.vin;if(a==="close")m.classList.remove("open");else if(a==="put")vinPut(b.dataset.id);else if(a==="skip")vinMark(b.dataset.id,"skip")});document.body.appendChild(m)}vinDraw();m.classList.add("open")}
 async function vinMark(id,st){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;x.st=st;vinChip();vinDraw();
  try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/vin/${encodeURIComponent(id)}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({st,by:qMe(),at:{".sv":"timestamp"}})})}catch(e){}}
+/* 카드가 없던 측정값 자동 붙이기: 받을 때 같은 번호 카드가 없으면 wait=1 표시(방에 남김) → 나중에 그 번호 카드가 열리면(내 카드 목록에 보이면) 비어 있는 VHS·VLAS 칸에만 자동으로 넣고 st="auto"로 표시. 이미 다른 값이 있으면 건드리지 않고 대기함에 남겨 사람이 고르게 해요. */
+function vinAuto(){const u=ST.vin&&ST.vin.v;if(window.__vinAutoOff||!u||!S.code||!S.live||!S.live[S.room])return;
+ for(const [id,x] of Object.entries(u)){if(!x||typeof x!=="object"||!x.no||x.st||!(x.vhs!=null||x.vlas!=null)||(x.t||0)<=vinCut(x))continue;
+  const f=vinPt(x.no);
+  if(!f){if(!x.wait){x.wait=1;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/vin/${encodeURIComponent(id)}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({wait:1})}).catch(()=>{})}continue}
+  if(!x.wait||!S.live[f.r])continue;
+  const pe=f.p.pe=f.p.pe||{};if(["vhs","vlas"].some(k=>x[k]!=null&&pe[k]!=null&&String(pe[k])!==""&&String(pe[k])!==String(x[k])))continue;
+  if(x.vhs!=null)pe.vhs=String(x.vhs);if(x.vlas!=null)pe.vlas=String(x.vlas);save(f.r);vinMark(id,"auto");
+  toast(`📏 기다리던 측정값을 ${f.p.name||"#"+x.no} 카드에 붙였어요 · ${[x.vhs!=null?"VHS "+x.vhs:"",x.vlas!=null?"VLAS "+x.vlas:""].filter(Boolean).join(" · ")}`)}}
 async function vinPut(id){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;const f=vinPt(x.no);if(!f){toast("같은 번호 카드가 없어요");return}
  const p=f.p;p.pe=p.pe||{};const diff=[["vhs","VHS"],["vlas","VLAS"]].filter(([k])=>x[k]!=null&&p.pe[k]!=null&&String(p.pe[k])!==""&&String(p.pe[k])!==String(x[k]));
  if(diff.length&&!confirm(`${p.name||"환축"}에 이미 ${diff.map(([k,l])=>`${l} ${p.pe[k]}`).join(", ")} 이(가) 있어요.\n새 값으로 바꿀까요?`))return;
  if(x.vhs!=null)p.pe.vhs=String(x.vhs);if(x.vlas!=null)p.pe.vlas=String(x.vlas);save(f.r);
  toast(`✅ ${p.name||"#"+x.no} 에 ${[x.vhs!=null?"VHS "+x.vhs:"",x.vlas!=null?"VLAS "+x.vlas:""].filter(Boolean).join(" · ")} 넣었어요`);await vinMark(id,"done");try{softRender()}catch(e){}}
-function vinOn(){vinChip();const m=document.getElementById("vinM");if(m&&m.classList.contains("open"))vinDraw();
+function vinOn(){try{vinAuto()}catch(e){}vinChip();const m=document.getElementById("vinM");if(m&&m.classList.contains("open"))vinDraw();
  const L=vinList(),top=L.length?L[0][1].t||0:0;if(Q.vinT===undefined){Q.vinT=top;return}if(top>Q.vinT&&Date.now()-top<120000){Q.vinT=top;const x=L[0][1],f=vinPt(x.no);toast(`📏 새 측정값 · ${f?f.p.name||"":"#"+x.no} ${x.vhs!=null?"VHS "+x.vhs:""} ${x.vlas!=null?"VLAS "+x.vlas:""}`);try{if(qSndPlay("ord"))qBeep("res")}catch(e){}}else if(top>Q.vinT)Q.vinT=top}
 function sbSW(){return navigator.serviceWorker&&navigator.serviceWorker.getRegistration?navigator.serviceWorker.getRegistration().catch(()=>null):Promise.resolve(null)}
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",ev=>{const d=ev.data;if(d&&d.t==="sbAck"&&d.tag&&String(d.tag).startsWith("sb")){const id=String(d.tag).slice(2);delete Q.notes[id];lisAck(id)}});
@@ -4470,7 +4480,7 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const v=k=>ST[k]&&ST[k].got?ST[k].v||{}:null,o=(src,keep)=>{const d={};Object.entries(src||{}).forEach(([k,x])=>{if(!keep(k,x))d[k]=null});return d};
  const tr=v("trash");if(tr)del("trash",o(tr,(k,x)=>x&&(x.t||0)>now-7*864e5));
  const li=v("lis");if(li){if(li.acks)del("lis/acks",o(li.acks,k=>+k>now-864e5));if(li.un)del("lis/un",o(li.un,(k,x)=>x&&(x.t||0)>now-864e5))}
- const vn=v("vin");if(vn)del("vin",o(vn,(k,x)=>x&&(x.t||0)>now-14*864e5));
+ const vn=v("vin");if(vn)del("vin",o(vn,(k,x)=>x&&(x.t||0)>vinCut(x)));
  const ck=v("ckh");if(ck)del("ckh",o(ck,(k,x)=>x&&(x.t||0)>now-430*864e5));
  const rl=v("rcl");if(rl)del("rcl",o(rl,(k,x)=>x&&x.rc&&Date.parse(x.rc)>now-60*864e5));
  const dq=v("disq");if(dq)del("disq",o(dq,(k,x)=>x&&(x.dischargedTs||0)>now-3*864e5));
