@@ -1286,7 +1286,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 00:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 01:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5344,7 +5344,8 @@ function dictate(btn,inpSel,onText){const q=`[data-act="${btn.dataset.act}"][dat
  try{const r=new SRC();r.lang="ko-KR";r.interimResults=false;r.maxAlternatives=1;
   r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(" ").trim(),inp=$(inpSel);if(!t||!inp)return;
    inp.value=(inp.value?inp.value.replace(/\s+$/,"")+" ":"")+t;inp.classList.add("dictNew");onText&&onText(t);try{inp.focus()}catch(x){}};
-  r.onerror=e=>{dictEnd();toast(e&&(e.error==="not-allowed"||e.error==="service-not-allowed")?"마이크 사용이 허용되지 않았어요 · 브라우저 설정에서 허용해 주세요":e&&e.error==="no-speech"?"소리가 들리지 않았어요":"음성을 인식하지 못했어요")};
+  r.onerror=e=>{const c=e&&e.error||"";if(c==="aborted")return;dictEnd();
+   toast(c==="not-allowed"||c==="service-not-allowed"?"마이크 사용이 허용되지 않았어요 · 주소창 옆 자물쇠 → 권한 → 마이크를 허용해 주세요":c==="no-speech"?"소리가 들리지 않았어요 · 마이크에 가까이 다시 말해 주세요":c==="audio-capture"?"마이크를 찾을 수 없어요 · 다른 앱이 마이크를 쓰는 중인지 확인해 주세요":c==="network"?"음성인식 서버에 연결하지 못했어요 · 인터넷을 확인하거나 키보드의 마이크를 써 주세요":c==="language-not-supported"?"이 기기는 한국어 음성인식을 지원하지 않아요":"음성을 인식하지 못했어요"+(c?` (${c})`:""))};
   r.onend=()=>{if(DICT&&DICT.r===r)dictEnd()};
   DICT={r,q};DOBS=new MutationObserver(dictMark);DOBS.observe(document.body,{childList:true,subtree:true});
   dictMark();toast("🎤 말씀해 주세요 · 끝나면 글자를 확인하고 저장해 주세요");r.start()}catch(e){dictEnd();toast("음성 받아쓰기를 시작할 수 없어요")}}

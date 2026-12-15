@@ -46,6 +46,19 @@ async def main():
         check('추가 누르면 저장', await pg.evaluate("find('care','h1').logs.length")==1)
         await pg.click('[data-act=voice]');await pg.click('[data-act=voice]');await pg.wait_for_timeout(200)
         check('다시 누르면 멈춤', await pg.evaluate("__sr.aborts")>=1 and 'dictOn' not in await pg.evaluate("document.querySelector('[data-act=voice]').className"))
+        # 오류 종류별 안내
+        async def err(c):
+            await pg.click('[data-act=voice]');await pg.wait_for_timeout(100)
+            await pg.evaluate("__sr.last.onerror({error:%r})"%c);await pg.wait_for_timeout(100)
+            return await pg.evaluate("(document.querySelector('#toast,.toast')||{}).innerText||''")
+        check('권한 거부 안내', '허용' in await err('not-allowed'))
+        check('소리 없음 안내', '들리지 않았어요' in await err('no-speech'))
+        check('네트워크 안내', '서버' in await err('network'))
+        check('기타 오류는 코드 표시', 'xyz' in await err('xyz'))
+        await pg.click('[data-act=voice]');await pg.wait_for_timeout(100)
+        await pg.evaluate("__sr.last.onerror({error:'aborted'})")
+        check('멈춤(aborted)은 오류로 안 보이고 계속 듣는 중 유지', await pg.evaluate("!!DICT"))
+        await pg.click('[data-act=voice]');await pg.wait_for_timeout(100)
         # 검진 소견 칸
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(500)
         await pg.evaluate("S.sel.checkup='c1';render()");await pg.wait_for_timeout(500)
