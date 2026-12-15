@@ -50,3 +50,39 @@
 ## 8. 이어서 할 때 코드맨에게 확인할 것
 - 시안 사진은 대화에만 있어요(저장소에 없음). 모양은 §3대로 다시 그려 보여 주고 시작하면 좋아요.
 - 폰(좁은 화면)에서 열 4~5개가 답답하지 않은지는 아직 아무도 확인하지 못했어요.
+
+---
+## 9. Opus 구현 계획서 (요약 · 이대로 구현하면 돼요)
+
+**저장**: 정기 처치에 해당하는 값은 그 처치 `h[]`에, 아닌 값은 환자별 숨김 처치(`adhoc:true, off:true, every:0, due:0`, 랜덤 id)의 `h[]`에. **한 번에 적은 값 = lid 1개 공유 + 로그 1줄.** 숨김 처치 이름에 `바이탈`을 넣지 말 것(`vSplitOld`가 3개로 쪼개 BP·BG가 사라짐) → `ADH_NM="즉석 측정 · 심박·호흡·체온·혈압·혈당"`. 고정 id 금지(`tkMerge`가 서버 같은 id 있으면 내 것을 버림).
+
+**기존 코드 수정**
+| 위치 | 변경 |
+|---|---|
+| `tDone` | 옵션 `o.lid`(그 lid 사용), `o.nolog`(로그 줄 생략) 추가 |
+| `txGrid` 🩺 pane | `k==="m"`이면 `vsHtml(p,i,st)` + "그 밖의 관찰"(vKinds 빈 처치만 `row(p,t)`) + ⚙ 관리. 자동 접기 안 함(`Q.txgAct=null`) |
+| `mCell` | 분 단위로 묶어 세기: 1~2회 값 그대로, 3회↑ `⚡N회 · 마지막 HR128`, 기준 밖 있으면 `cls="r"` |
+| `vitRows`(~7012) | 같은 lid의 `v`를 합침 |
+| `tkChartTxt`(~2780) | `H[lid]`를 배열로 모아 바이탈 묶음이면 v 합침 |
+| `vSplitOld`(~2718) | `t.adhoc`면 건너뜀 |
+| `tkGrid`(~2739) | `!t.adhoc` 필터 (누수①) |
+| `tUndo`(~2753) | adhoc이면 `off=false`/due 복원 안 함, 같은 lid h가 남으면 로그 다시 씀 (누수②) |
+| `tkundolog`(~7440) | 같은 lid h 전부 찾아 2개↑면 `vsUndo` (누수③) |
+| `qRender`(~3749) | `if(vsTyping()){Q.pend=true;return}` |
+
+**새 함수**: `vsAdh(p,make)`, `vsReg(p,k)`(정기 처치 찾기: `!off&&!adhoc&&every&&!isDrug&&!isFx&&vKinds(t).includes(k)`), `vsRows(p,t0,t1)`(분별 묶음 + 정기 예정), `vsSave(p)`, `vsLogTxt(v,by)`=`✓ 바이탈 HR 128 · RR 34 · T 38.7 · 처치: 이름`, `vsUndo(p,lid)`, `vsTyping()`.
+
+**vsSave 요지**: 시각 파싱(미래 막음) → 값 범위 `VK[k].min/max` 검사(벗어나면 저장 중단, 자동 보정 금지) → 같은 분·같은 키 중복 막음 → 키마다 `vsReg`로 정기 처치 찾아 `t.due<=at+3h`(또는 "다시 세기" 켜짐)이면 그 처치 묶음(`G[t.id]`)에, 아니면 `rest`(즉석) → 처치마다 `tDone(...,{v,at,lid,nolog:1})` **1번만**(같은 처치에 같은 lid 2번이면 `tkMerge`가 하나 버림) → `rest`는 숨김 처치 h에 push(`due:at`) → `p.logs.unshift` 1줄 → 다시 세기면 `t.due=at+every*H`(BID는 `bidAfter(at)`) → `tapLog("바이탈 입력")`, 저장.
+
+**시트 HTML**: `.txgp.vs` > `.vsw`(가로 스크롤) > `table.vst`; 머리 `button.vsh`(`.on`=초록, `<small>⏰ 2시간마다</small>` / `＋ 정기 추가`), 기록 줄(정기값 `td.rg`), 예정 줄 `td.pl`, 입력 줄 `tr.vsin`(`input[type=time].vsti` + `input.vsi[inputmode=decimal][data-k]`), `다음 정기 시각도 지금부터 다시 세기` 체크, `저장`. 색은 초록·회색·주황·빨강 **4가지만**. 혈당(BG) 열은 기록/정기 있을 때나 `＋BG` 누르면만 보임. 모바일은 가로 스크롤 + 시각 열 sticky. 입력 줄 초기 시각: 지금 칸=지금, 과거 칸=그 칸의 정기 예정 시각(없으면 정각)+`늦게 적음`(at<now−15분), 미래 칸은 저장 때 막음. Enter=저장. draft는 `Q.vs`에 input마다 저장.
+CSS(한 줄): `.vsw{overflow-x:auto}.vst{border-collapse:collapse;width:100%;font-size:13px}.vst th,.vst td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--line)}.vsh{width:100%;border:0;border-radius:8px;background:#eef0f3;color:#667;font-weight:700}.vsh.on{background:#d9f2e4;color:#0f6b3f}.vsh small{display:block;font-size:10.5px;font-weight:600}.vst td.rg{background:#eefaf3}.vst td.pl{background:#fff1dc;color:#8a5200}.vst .bad{color:#b42318;font-weight:700}.vsi{width:100%;min-width:44px;height:34px;text-align:center}.vsin{background:var(--soft)}`
+
+**이벤트(액션 테이블 ~7442)**: `vsk`(열 설정 줄 열기/닫기 `Q.vsCfg`), 정기 있음 → 기존 `txgev`(간격) + `vsoff`(끄기+로그), 정기 없음 → "맞추기" 칩(같은 every·due끼리 묶어 `HR에 맞추기 · 2h · 다음 14:00`, 정기 없으면 숨김, `vsadd`) / "별도"(첫 시각 칩 + 간격 버튼 → `tAddOne(p,VSN[k],v,due)`+로그; `VSN={hr:"심박수 측정",rr:"호흡수 측정",t:"체온 측정",bp:"혈압 측정",bg:"혈당 측정"}`), `vsbg`, `vsre`, `vssave`, `vsdel`(줄 ✕=`vsUndo`), input 위임 리스너. `txgsel`에서 `Q.vsCfg=null;Q.vs=null`.
+
+**엣지**: BID는 `t.due`(bidSnap) 기준·다시 세기는 `bidAfter(at)`; 야간 간격은 `every/due`만 바뀌니 다시 그리기만; 호텔도 허용; 60개 제한 `slice(-60)`; 숨김 처치 두 기기 동시 생성돼도 읽는 쪽이 전부 돌아서 OK; 공용 기기 `whoSlotQ`는 정기 처치에만.
+
+**테스트 `tests/vsheet_t.py`** (`txgcell_t.py` 틀 복사): ①🩺 지금 칸 → `.vs`, 입력 시각=지금, HR 머리 `.on`+'2시간마다' ②HR·RR·T 저장 → HR 처치 h+1·due 이동, 숨김 처치 `adhoc/off`에 `v={rr,t}`, 로그 새 줄 **1개**, 두 h lid 같음 ③`vitRows` 1줄·3키, `vgSer` 각 1점, `tkChartTxt`에 `- 바이탈: HR 128 · RR 34 · T 38.7` ④누수: 모니터링표/`tasksOf`/`lateN`/`txgMg`에 '즉석 측정' 없음, `vSplitOld` 뒤에도 그대로 ⑤처치 탭 ✕ → h 둘+로그 지워지고 숨김 `off` 유지 ⑥과거 칸 '늦게 적음' ⑦3회 → `⚡3회`, HR 250 → `.r` ⑧RR 200 저장 막힘·같은 분 중복 막힘 ⑨RR 정기 추가→맞추기(every·due 같음), 정기 없는 환자는 맞추기 안 보임, BID due 09:30/20:30 ⑩초록 머리→끄기 ⑪다시 세기 → due=at+2h ⑫입력 중 `render()`해도 값 유지 ⑬errors [].
+**고칠 기존 테스트**: `txgcell_t.py` ~108~114줄(🩺 pane `txdo` 숫자판·"기록하면 접힘" → 시트 저장·안 접힘), `txgmg_t.py` ~93줄~ 확인. 같이 돌릴 것: `vitalert_t, vimg2_t, ivjump_t, who_t, tklive_t`.
+**문서**: `tests/README.md` 줄 추가, `docs/app-features.md` 처치 현황판 행에 "🩺 칸 → 세로 바이탈 시트", `#appv` 올리기.
+
+**확인 못 한 것**: `whoSlotApply`(~3485) 로그 끝 ` · 처치: 이름` 치환과 묶음 로그 형식 호환; `tkChartTxt` 정렬(첫 h의 t 사용); 분 단위 묶음은 1분 내 다른 사람 값이 한 줄로 보일 수 있음; `vaTick`/알림 등 `p.tasks`를 off 필터 없이 쓰는 곳은 구현 뒤 `grep -n "\.tasks" index.html`로 재확인; `tSets`·오더 세트·퇴원 요약·`ckHist`에 숨김 처치가 나오는지 테스트 1줄 권장.
