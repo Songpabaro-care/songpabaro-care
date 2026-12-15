@@ -74,14 +74,14 @@
 
 **vsSave 요지**: 시각 파싱(미래 막음) → 값 범위 `VK[k].min/max` 검사(벗어나면 저장 중단, 자동 보정 금지) → 같은 분·같은 키 중복 막음 → 키마다 `vsReg`로 정기 처치 찾아 `t.due<=at+3h`(또는 "다시 세기" 켜짐)이면 그 처치 묶음(`G[t.id]`)에, 아니면 `rest`(즉석) → 처치마다 `tDone(...,{v,at,lid,nolog:1})` **1번만**(같은 처치에 같은 lid 2번이면 `tkMerge`가 하나 버림) → `rest`는 숨김 처치 h에 push(`due:at`) → `p.logs.unshift` 1줄 → 다시 세기면 `t.due=at+every*H`(BID는 `bidAfter(at)`) → `tapLog("바이탈 입력")`, 저장.
 
-**시트 HTML**: `.txgp.vs` > `.vsw`(가로 스크롤) > `table.vst`; 머리 `button.vsh`(`.on`=초록, `<small>⏰ 2시간마다</small>` / `＋ 정기 추가`), 기록 줄(정기값 `td.rg`), 예정 줄 `td.pl`, 입력 줄 `tr.vsin`(`input[type=time].vsti` + `input.vsi[inputmode=decimal][data-k]`), `다음 정기 시각도 지금부터 다시 세기` 체크, `저장`. 색은 초록·회색·주황·빨강 **4가지만**. 혈당(BG) 열은 기록/정기 있을 때나 `＋BG` 누르면만 보임. 모바일은 가로 스크롤 + 시각 열 sticky. 입력 줄 초기 시각: 지금 칸=지금, 과거 칸=그 칸의 정기 예정 시각(없으면 정각)(지난 칸이라고 "늦게 적음" 같은 표시는 안 붙임), 미래 칸은 저장 때 막음. Enter=저장. draft는 `Q.vs`에 input마다 저장.
+**시트 HTML**: `.txgp.vs` > `.vsw`(가로 스크롤) > `table.vst`; 머리 `button.vsh`(`.on`=초록, `<small>⏰ 2시간마다</small>` / `＋ 정기 추가`), 기록 줄(정기값 `td.rg`), 예정 줄 `td.pl`, 입력 줄 `tr.vsin`(`input[type=time].vsti` + `input.vsi[inputmode=decimal][data-k]`), `다음 정기 시각도 지금부터 다시 세기` 체크, `저장`. 색은 초록·회색·주황·빨강 **4가지만**. 혈당(BG) 열은 기록/정기 있을 때나 `＋BG` 누르면만 보임. 모바일은 가로 스크롤 + 시각 열 sticky. 입력 줄 초기 시각: 지금 칸=지금, 과거 칸=그 칸의 정기 예정 시각(없으면 정각)+`늦게 적음`(입력 시각이 지금−15분보다 앞일 때만, "N분 전"은 없음·미래 시각엔 안 붙임), 미래 칸은 저장 때 막음. Enter=저장. draft는 `Q.vs`에 input마다 저장.
 CSS(한 줄): `.vsw{overflow-x:auto}.vst{border-collapse:collapse;width:100%;font-size:13px}.vst th,.vst td{padding:3px 4px;text-align:center;border-bottom:1px solid var(--line)}.vsh{width:100%;border:0;border-radius:8px;background:#eef0f3;color:#667;font-weight:700}.vsh.on{background:#d9f2e4;color:#0f6b3f}.vsh small{display:block;font-size:10.5px;font-weight:600}.vst td.rg{background:#eefaf3}.vst td.pl{background:#fff1dc;color:#8a5200}.vst .bad{color:#b42318;font-weight:700}.vsi{width:100%;min-width:44px;height:34px;text-align:center}.vsin{background:var(--soft)}`
 
 **이벤트(액션 테이블 ~7442)**: `vsk`(열 설정 줄 열기/닫기 `Q.vsCfg`), 정기 있음 → 기존 `txgev`(간격) + `vsoff`(끄기+로그), 정기 없음 → "맞추기" 칩(같은 every·due끼리 묶어 `HR에 맞추기 · 2h · 다음 14:00`, 정기 없으면 숨김, `vsadd`) / "별도"(첫 시각 칩 + 간격 버튼 → `tAddOne(p,VSN[k],v,due)`+로그; `VSN={hr:"심박수 측정",rr:"호흡수 측정",t:"체온 측정",bp:"혈압 측정",bg:"혈당 측정"}`), `vsbg`, `vsre`, `vssave`, `vsdel`(줄 ✕=`vsUndo`), input 위임 리스너. `txgsel`에서 `Q.vsCfg=null;Q.vs=null`.
 
 **엣지**: BID는 `t.due`(bidSnap) 기준·다시 세기는 `bidAfter(at)`; 야간 간격은 `every/due`만 바뀌니 다시 그리기만; 호텔도 허용; 60개 제한 `slice(-60)`; 숨김 처치 두 기기 동시 생성돼도 읽는 쪽이 전부 돌아서 OK; 공용 기기 `whoSlotQ`는 정기 처치에만.
 
-**테스트 `tests/vsheet_t.py`** (`txgcell_t.py` 틀 복사): ①🩺 지금 칸 → `.vs`, 입력 시각=지금, HR 머리 `.on`+'2시간마다' ②HR·RR·T 저장 → HR 처치 h+1·due 이동, 숨김 처치 `adhoc/off`에 `v={rr,t}`, 로그 새 줄 **1개**, 두 h lid 같음 ③`vitRows` 1줄·3키, `vgSer` 각 1점, `tkChartTxt`에 `- 바이탈: HR 128 · RR 34 · T 38.7` ④누수: 모니터링표/`tasksOf`/`lateN`/`txgMg`에 '즉석 측정' 없음, `vSplitOld` 뒤에도 그대로 ⑤처치 탭 ✕ → h 둘+로그 지워지고 숨김 `off` 유지 ⑥과거 칸엔 늦게 적음 표시 없음 ⑦3회 → `⚡3회`, HR 250 → `.r` ⑧RR 200 저장 막힘·같은 분 중복 막힘 ⑨RR 정기 추가→맞추기(every·due 같음), 정기 없는 환자는 맞추기 안 보임, BID due 09:30/20:30 ⑩초록 머리→끄기 ⑪다시 세기 → due=at+2h ⑫입력 중 `render()`해도 값 유지 ⑬errors [].
+**테스트 `tests/vsheet_t.py`** (`txgcell_t.py` 틀 복사): ①🩺 지금 칸 → `.vs`, 입력 시각=지금, HR 머리 `.on`+'2시간마다' ②HR·RR·T 저장 → HR 처치 h+1·due 이동, 숨김 처치 `adhoc/off`에 `v={rr,t}`, 로그 새 줄 **1개**, 두 h lid 같음 ③`vitRows` 1줄·3키, `vgSer` 각 1점, `tkChartTxt`에 `- 바이탈: HR 128 · RR 34 · T 38.7` ④누수: 모니터링표/`tasksOf`/`lateN`/`txgMg`에 '즉석 측정' 없음, `vSplitOld` 뒤에도 그대로 ⑤처치 탭 ✕ → h 둘+로그 지워지고 숨김 `off` 유지 ⑥과거 칸 '늦게 적음'·미래 칸엔 없음 ⑦3회 → `⚡3회`, HR 250 → `.r` ⑧RR 200 저장 막힘·같은 분 중복 막힘 ⑨RR 정기 추가→맞추기(every·due 같음), 정기 없는 환자는 맞추기 안 보임, BID due 09:30/20:30 ⑩초록 머리→끄기 ⑪다시 세기 → due=at+2h ⑫입력 중 `render()`해도 값 유지 ⑬errors [].
 **고칠 기존 테스트**: `txgcell_t.py` ~108~114줄(🩺 pane `txdo` 숫자판·"기록하면 접힘" → 시트 저장·안 접힘), `txgmg_t.py` ~93줄~ 확인. 같이 돌릴 것: `vitalert_t, vimg2_t, ivjump_t, who_t, tklive_t`.
 **문서**: `tests/README.md` 줄 추가, `docs/app-features.md` 처치 현황판 행에 "🩺 칸 → 세로 바이탈 시트", `#appv` 올리기.
 
@@ -90,5 +90,5 @@ CSS(한 줄): `.vsw{overflow-x:auto}.vst{border-collapse:collapse;width:100%;fon
 ## 12/15 오후 손질 (스크롤 튐·가려짐·단어)
 - **원인**: `qRender()`가 `#scr` 안을 통째로 다시 그려(30·60초마다·다른 기기 변경 때마다) 스크롤 칸(`.txwrap`·`#txI/#txH`·`.qbody.tabl/.nsb`·`.txgw`)이 새로 만들어져 맨 위로 튀었음 → `qScrSave/qScrBack`으로 같은 화면이면 위치를 저장했다 되돌림(PC·폰·태블릿 모두 재현·해결).
 - 창 아래 여백: `.txwrap`/`.txsec`에 `padding-bottom: 32px + safe-area`, `.txgpr{scroll-margin}`. 예정 줄은 가까운 3개만(창이 짧아져 폰에서 저장 버튼이 안 가림).
-- 단어: 지난 정기 `지남 N분`, 앞은 `예정`, 지난 시각 입력은 표시 없음. 간호사 폰·현황판 구역의 "늦음" 숫자는 "지남"으로 통일.
+- 단어: 지난 정기 `지남 N분`, 앞은 `예정`, 지난 시각 입력은 `늦게 적음`만(시간 없이), 미래 시각엔 표시 없음. 간호사 폰·현황판 구역의 "늦음" 숫자는 "지남"으로 통일.
 - 못 확인: 실제 폰(iOS 주소창·가상 키보드)은 에뮬레이션만 해 봄.
