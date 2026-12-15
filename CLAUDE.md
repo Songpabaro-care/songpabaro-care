@@ -34,7 +34,7 @@ python3 tests/<파일>_t.py
 - 일부 테스트는 저장소 폴더에서 서버를 띄우는 것(`tests/README.md`의 "python3 -m http.server 8123 후 실행" 표시)이에요.
 - 글자 인식(echo_t, rxscan_auto_t)은 `tesseract.js`가 필요해요. 인터넷이 막히면 `tests/README.md`의 npm 안내를 따르세요.
 - `rxscan_real_t.py`는 실제 인투벳 캡처(환자 정보)라 저장소 밖 `RXS_SAMPLES` 폴더가 있어야 해요. 없으면 돌릴 수 없어요.
-- **원래 실패하던 테스트**: PR 43 작성 시점에 이 변경과 무관하게 `labcalc_t`, `tabscroll_t`, `an_t`, `rpt_t`가 이미 같은 모양으로 실패했어요. 지금도 그런지는 (확인 필요) — 바꾸기 전에 먼저 한 번 돌려 기준선을 잡으세요.
+- **테스트 기준선 (2026-12-15)**: 146개 전부 통과(아래 환경 준비 후). 예전에 실패하던 `labcalc_t`·`an_t`·`rpt_t`·`sv_t`·`neuro_t`·`skin_t`·`vttrend_t`·`polish_t`·`round_t`·`pecheck_t`는 앱이 아니라 테스트가 낡은 거였고 고쳤어요. 환경 준비: 일부 테스트는 `/home/claude/repo`·`/home/claude/songpabaro-care` 경로(저장소 심볼릭 링크)와 `/tmp/tt`·`/tmp/tj`의 tesseract.js(`npm i tesseract.js@5 tesseract.js-core @tesseract.js-data/eng`)가 있어야 해요. 검진 화면을 여는 테스트는 빠른검진 파트 고르기 화면이 먼저 떠서 `[data-act=pqall]`을 눌러 건너뛰어요.
 - 서버 PC 프로그램(`.ps1`)은 서버 PC의 **Windows PowerShell 5.1**에서 돌아가요. 여기(리눅스)에선 PowerShell 7로 문법 검사만 가능하고 5.1 동작은 못 확인해요. PR #56처럼 5.1에서만 생기는 문제가 있으니 JSON·객체 처리는 단순한 문자열 이어붙이기를 선호해요.
 
 ## 더 자세한 문서
