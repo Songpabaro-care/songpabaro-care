@@ -1275,7 +1275,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 03:13</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 03:29</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2840,7 +2840,7 @@ function tDone(p,tid,o){try{tapLog(o&&o.v?"바이탈 입력":"처치 완료")}ca
  if(!o.skip&&HIGH_RX.test(t.name||"")){(S.dckQ=S.dckQ||[]).push({pid:p.id,tid:t.id,lid,by,nm:txShort(t.name)});clearTimeout(S.dckT);S.dckT=setTimeout(dckRun,700)}
  if(o.quiet)return;save("care");render();toast(`${p.name} · ${txShort(t.name)} 완료${t.every?" · 다음 "+hhmm(t.due):""}`)}
 /* ---- 🩺 세로 바이탈 시트: 항목은 위 · 시간은 왼쪽 · 정기 있는 항목은 초록 머리 · 정기와 무관한 값은 숨김 처치(adhoc)에 보관 ---- */
-const ADH_NM="즉석 측정 · 심박·호흡·체온·혈압·혈당",VSN={hr:"심박수 측정",rr:"호흡수 측정",t:"체온 측정",bp:"혈압 측정",bg:"혈당 측정"},VSL={hr:"HR",rr:"RR",t:"T",bp:"BP",bg:"BG"};
+const ADH_NM="즉석 측정 · 심박·호흡·체온·혈압·혈당",VSN={hr:"심박수 측정",rr:"호흡수 측정",t:"체온 측정",bp:"혈압 측정",bg:"혈당 측정"},VSL={hr:"심박",rr:"호흡",t:"체온",bp:"혈압",bg:"혈당"};
 function vsAdh(p,mk){let a=(p.tasks||[]).find(t=>t&&t.adhoc);if(!a&&mk){a={id:`t${Date.now()}${Math.random().toString(36).slice(2,6)}`,name:ADH_NM,every:0,due:0,off:true,adhoc:true,h:[]};(p.tasks=p.tasks||[]).push(a)}return a}
 const vsReg=(p,k)=>(p.tasks||[]).find(t=>t&&!t.off&&!t.adhoc&&t.every&&!isDrug(t)&&!isFx(t)&&vKinds(t).includes(k));
 function vsTyping(){const a=document.activeElement;return !!(a&&a.classList&&(a.classList.contains("vsi")||a.classList.contains("vsti")))}
