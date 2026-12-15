@@ -869,7 +869,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 .txg{border-collapse:separate;border-spacing:2px;width:100%;table-layout:fixed;font-size:12px}
 .txg th{font-weight:700;font-size:12px;color:#667;padding:2px 0}.txg th small{display:block;font-size:10px}.txg th.now{color:#0f766e}
 .txg th.nm,.txg td.nm{width:96px}.txg th.kd,.txg td.kd{width:22px;text-align:center;font-size:12px}
-.txg td.nm{vertical-align:middle;border-top:1px solid #e3e7eb}.txg td.nm button{all:unset;cursor:pointer;display:block;line-height:1.25}.txg td.nm small{display:block;color:#889;font-size:11px}
+.txg td.nm{vertical-align:middle}.txg tr.txsp td{height:6px;padding:0;background:linear-gradient(#e3e7eb,#e3e7eb) center/100% 1px no-repeat}:root[data-theme=dark] .txg tr.txsp td{background-image:linear-gradient(#323c45,#323c45)}.txg td.nm button{all:unset;cursor:pointer;display:block;line-height:1.25}.txg td.nm small{display:block;color:#889;font-size:11px}
 .txg td.txc2{border-radius:6px;text-align:center;cursor:pointer;background:var(--soft);vertical-align:middle;padding:2px;overflow:hidden}
 /* 칸 보기 줄 구분: 💊 약·처치 보라 / 🍽 식이 주황 / 🩺 측정·관찰 초록 (아주 연하게 · 상태색이 있으면 상태색이 우선) */
 .txg td.txc2.kdr{background:#f3f2fd}.txg td.txc2.kfe{background:#fff7ea}.txg td.txc2.kms{background:#edf8f4}
@@ -1277,7 +1277,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 17:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 18:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2317,7 +2317,7 @@ function txGrid(L,row){const H=36e5,now=Date.now(),h0=new Date(now);h0.setMinute
   const more=L2.length>3?`<span class="mut">+${L2.length-3}</span>`:"";return {c:cls,x:L2.slice(0,3).join("")+more}};
  let sel=Q.txgSel||"";const nowi=slot(now);let pane="";
  const head=`<tr><th class="nm"></th><th class="kd"></th>${[...Array(nc)].map((_,i)=>{const d=new Date(st+i*H);return `<th class="${i===nowi?"now":""}">${d.getHours()}${d.getHours()===0?`<small>${d.getMonth()+1}/${d.getDate()}</small>`:""}</th>`}).join("")}</tr>`;
- const body=L.map(x=>{const p=x.p,{D,M,FT}=bk(p),sp=p.species==="cat"?"cat":"dog";
+ const body=L.map((x,xi)=>{const p=x.p,{D,M,FT}=bk(p),sp=p.species==="cat"?"cat":"dog";
   const td=(i,k,o)=>{const key=`${p.id}|${k}|${i}`,on=sel===key;return `<td class="txc2 ${k==="d"?"kdr":"kms"} ${o.c}${i===nowi?" now":""}${on?" on":""}" data-act="txgsel" data-id="${p.id}" data-k="${k}" data-i="${i}" data-ts="${st+i*H}">${o.x}</td>`};
   if(sel.startsWith(p.id+"|")){const [,k,i]=sel.split("|"),A=(k==="d"?D:M)[+i]||[],d=new Date(st+(+i)*H);
    /* 펼친 칸의 할 처치를 다 끝내면 저절로 접기 (관리 펼쳐 둔 동안은 그대로) */
@@ -2333,7 +2333,7 @@ function txGrid(L,row){const H=36e5,now=Date.now(),h0=new Date(now);h0.setMinute
   const hasD=cat(p)!=="호텔"||(p.tasks||[]).some(t=>t&&!t.off&&isD(t))||D.some(a=>a.length),nr=hasD?3:2,nm=`<td class="nm" rowspan="${nr}"><button type="button" data-act="tkopen" data-id="${p.id}"><b>${p.species==="cat"?"🐱":"🐶"} ${esc(p.name)}</b><small>${esc(pno(p))}${cat(p)==="호텔"?" · 호텔":""}</small>${feHungry(p)?'<small class="bad">🍽 24h↑ 안 먹음</small>':""}${vaBand(p)}${ioBand(p)}${(n=>n&&!n.over?`<small class="mut">${esc(npoS(n))}</small>`:"")(npoOf(p))}</button></td>`;
   const dr=`<td class="kd kdr">💊</td>${D.map((A,i)=>td(i,"d",dCell(A))).join("")}`,fr=`<td class="kd kfe">🍽</td>${FE.map((_,i)=>fcell(i)).join("")}`;
   const pr=sel.startsWith(p.id+"|")?pane:"";
-  return `<tr class="txgd">${nm}${hasD?dr:fr}</tr>${hasD?`<tr class="txgf">${fr}</tr>`:""}
+  return `${xi?`<tr class="txsp"><td colspan="${nc+2}"></td></tr>`:""}<tr class="txgd">${nm}${hasD?dr:fr}</tr>${hasD?`<tr class="txgf">${fr}</tr>`:""}
    <tr class="txgm"><td class="kd kms"><button type="button" class="ivb" data-act="ivopen" data-id="${p.id}" title="측정 간격 바꾸기">🩺<small>⏱</small></button></td>${M.map((A,i)=>td(i,"m",mCell(A,sp))).join("")}</tr>${pr}`}).join("");
  const nav=`<div class="row txgn" style="gap:6px;align-items:center">${ivNight()?`<button class="qtg pri" data-act="ivopen">🌙 야간 측정 간격</button>`:""}<button class="qtg" data-act="txgnav" data-v="-3">◀ 3시간</button><button class="qtg" data-act="txgnav" data-v="0">지금</button><button class="qtg" data-act="txgnav" data-v="3">3시간 ▶</button><span class="meta">💊 눌러서 확인 · 🍽 점선=줬음(먹은 양 대기) · 💩💧🤮 이상 · 🩺 기준 밖 빨강 · ⚠ 값 없음</span></div>`;
  return `${nav}<div class="txgw"><table class="txg">${head}${body}</table></div>`}
