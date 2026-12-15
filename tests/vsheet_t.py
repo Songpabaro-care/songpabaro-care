@@ -143,6 +143,18 @@ async def main():
         check('통증은 숨김 처치에 c로 기록', len(a3['h'])==n0+1 and last['c']=={'통증 점수':'Glasgow 5/24'}, last)
         sr=await pg.evaluate("pnSeries(find('care','h2')).length")
         check('통증 그래프 자료에 잡힘', sr>=1, sr)
+        # 9) 키판: 숫자 키판 + 엔터는 다음 칸, 마지막 칸 엔터에서만 저장
+        await pg.evaluate("(()=>{const m=document.querySelector('#pnM');if(m)m.classList.remove('open')})()");await pg.wait_for_timeout(300)
+        await pg.locator('td[data-act=txgsel][data-id=h1][data-k=m].now').first.tap();await pg.wait_for_timeout(600)
+        if await pg.locator('.vsi').count()==0:
+            await pg.locator('td[data-act=txgsel][data-id=h1][data-k=m].now').first.tap();await pg.wait_for_timeout(600)
+        im=await pg.evaluate("[...document.querySelectorAll('.vsi')].map(e=>e.getAttribute('inputmode')).join()")
+        check('심박·호흡은 숫자, 체온은 소수점 키판', im.startswith('numeric,numeric,decimal'), im)
+        check('숫자 입력 칸(type=number)', await pg.evaluate("[...document.querySelectorAll('.vsi')].every(e=>e.type==='number')"))
+        await pg.fill('.vsi[data-k=hr]','77');await pg.press('.vsi[data-k=hr]','Enter');await pg.wait_for_timeout(200)
+        check('엔터는 다음 칸으로', await pg.evaluate("document.activeElement.dataset.k")=='rr')
+        n2=len((P('h1')['tasks'][0].get('h') or []))
+        check('첫 칸 엔터로는 저장 안 됨', len((P('h1')['tasks'][0].get('h') or []))==n2)
         print('errors',errs);check('errors 없음', not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')
