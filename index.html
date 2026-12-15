@@ -1277,7 +1277,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 18:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 18:55</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5460,12 +5460,24 @@ function splitItems(txt,list){const L=[...list].sort((x,y)=>y.length-x.length);l
  return t.split(/,\s*/).map(x=>x.replace(/\u0001(\d+)\u0001/g,(m,i)=>L[i]).trim()).filter(Boolean)}
 /* 종괴·결절 소견: 위치·크기를 붙여서 차트에 (안 적었으면 빈칸 서식으로 남겨 인투벳에서 채우기 쉽게) */
 const MASSRE=/mass|nodule|nodular|polyp|lump/i;
-const mDet=(pe,q,v)=>MASSRE.test(String(v||""))?` (${pe[q+"_m"]||"location: ___, size: ___ x ___ cm"})`:"";
+const mDet=(pe,q,v,ov)=>MASSRE.test(String(v||""))?` (${ov||pe[q+"_m"]||"location: ___, size: ___ x ___ cm"})`:"";
 const CCK=["cca","ccp","ccv","ccs","ccf","ccw","ccb","cce","ccr"];
 function ccScore(p){const pe=p.pe||{},v=CCK.map(k=>/^([0-3])\b/.exec(pe[k]||"")).filter(Boolean).map(m=>+m[1]),t=v.reduce((a,b)=>a+b,0);
  const g=t<=3?"clinically insignificant":t<=5?"mild":t<=8?"moderate":t<=11?"severe":"very severe",gk=t<=3?"임상적으로 의미 없음":t<=5?"경도":t<=8?"중등도":t<=11?"중증":"매우 중증";return {n:v.length,t,g,gk}}
-function catBlock(c,p,extra){if(c.t==="Echo")return echoChart(p);const pe=p.pe||{},ln=[];
- c.r.forEach(r=>{const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,un=r.u!==undefined?r.u:OUNIT[r.k],u=un?" "+un:"",dv=(q,v)=>r.o?v+mDet(pe,q,v):v;
+/* 병변 하나 = 차트 한 줄: 입력 칸·저장값은 그대로 두고, 차트 글만 묶어요. 묶을 수 없는 손글씨 값은 예전 줄 그대로 나가요 */
+const TTHL=[["tfx","fracture"],["tmob","mobility"],["ppk","periodontal pocket / attachment loss"],["grec","gingival recession"],["tdis","discoloration"],["twear","attrition / abrasion"],["forl","resorption (FORL)"],["text","extraction recommended"]];
+function lnGroups(c,p){const pe=p.pe||{},G={skip:new Set(),at:{},md:{}},T=k=>String(pe[k]||"").trim(),uq=a=>{const o=[];a.filter(Boolean).forEach(x=>{if(o.some(y=>y.includes(x)))return;for(let i=o.length-1;i>=0;i--)if(x.includes(o[i]))o.splice(i,1);o.push(x)});return o};
+ if(c.t==="Eye"){const sd=c.s,D=["ulcloc","ulcclk","ulcpc","ulcsz","ulcdp"],det=q=>{const g=k=>T(k+q),o=[];if(g("ulcloc"))o.push(g("ulcloc"));if(g("ulcclk"))o.push(/^\d{1,2}(:\d\d)?$/.test(g("ulcclk"))?g("ulcclk")+" o'clock":g("ulcclk"));if(g("ulcpc"))o.push(/^\d+(\.\d+)?%?$/.test(g("ulcpc"))?g("ulcpc").replace("%","")+"% of cornea":g("ulcpc"));if(g("ulcsz"))o.push(/^\d+(\.\d+)?$/.test(g("ulcsz"))?g("ulcsz")+" mm":g("ulcsz"));if(g("ulcdp"))o.push(g("ulcdp"));return o};
+  const qs=["_a","_b"];if(qs.some(q=>det(q).length)){const L=qs.map((q,i)=>{const v=T("ulcer"+q),d=det(q);return v||d.length?`- Corneal ulcer ${sd[i]}: ${[v,d.length?(v?`(${d.join(", ")})`:d.join(", ")):""].filter(Boolean).join(" ")}`:""}).filter(Boolean);G.at.ulcer=L;D.forEach(k=>G.skip.add(k))}}
+ if(c.t==="Dent"){const oms=dOmsR(p);if(oms.length){const lc=oms.map(m=>m.n2?`${m.n}-${m.n2} interdental ${SIDE_EN(m.n,m.s)}`:`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", "),sz=oms.map((m,i)=>m.w||m.h?`#${i+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", "),ds=[...new Set(oms.flatMap(m=>m.d||[]))].join(", ");
+   if(lc===T("omloc")&&sz===T("omass")&&ds===T("omdesc")){G.at.omloc=oms.map((m,i)=>`- Oral mass #${i+1}: ${[lc.split(", ")[i],m.w||m.h?`${m.w||"?"} x ${m.h||"?"} cm`:"",...(m.d||[])].filter(Boolean).join(", ")}`);G.skip.add("omass");G.skip.add("omdesc")}}
+  const R=TTHL.map(([k,l])=>[k,l,T(k)]).filter(([k,l,v])=>v&&/^\d{3}(\s*,?\s*\d{3})*$/.test(v)).map(([k,l,v])=>[k,l,[...new Set(v.match(/\d{3}/g))]]),cnt={};R.forEach(([,,a])=>a.forEach(n=>{cnt[n]=(cnt[n]||0)+1}));
+  const multi=Object.keys(cnt).filter(n=>cnt[n]>=2).sort((a,b)=>a-b);if(multi.length){const tl=multi.map(n=>`- Tooth ${n}: ${R.filter(([,,a])=>a.includes(n)).map(([,l])=>l).join(", ")}`);R.forEach(([k,l,a],i)=>{const rem=a.filter(n=>!multi.includes(n)),nm=OLBL[k]||(OSC.find(x=>x.t==="Dent").r.find(r=>r.k===k)||{}).l||l;const own=rem.length?[`- ${nm}: ${rem.join(", ")}`]:[];if(i===0)G.at[k]=[...tl,...own];else if(own.length)G.at[k]=own;else G.skip.add(k)})}}
+ if(c.t==="Abd/UG"){[["abd","abdm"],["mam","mamloc"]].forEach(([k,k2])=>{const t=T(k2);if(t&&MASSRE.test(T(k))){G.md[k]=uq([T(k+"_m"),t]).join("; ");G.skip.add(k2)}})}
+ if(c.t==="Skin/LN"){[["smass","Skin mass"],["lesion","Lesion location"]].forEach(([k,l])=>{const t=T(k);if(!/(^|;\s*)#\d+ /.test(t))return;const base=t.split(/;?\s*#\d+ /)[0].trim(),parts=t.match(/#\d+ [^#]*?(?=;?\s*#\d+ |$)/g)||[];const L=[];if(base)L.push(`- ${OLBL[k]||(c.r.find(r=>r.k===k)||{}).l}: ${base}`);parts.forEach(x=>{const m=x.match(/^#(\d+) (.*?);?\s*$/);if(m)L.push(`- ${l} #${m[1]}: ${m[2]}`)});if(L.length)G.at[k]=L})}
+ return G}
+function catBlock(c,p,extra){if(c.t==="Echo")return echoChart(p);const pe=p.pe||{},ln=[],G=lnGroups(c,p);
+ c.r.forEach(r=>{if(G.skip.has(r.k))return;if(G.at[r.k]){G.at[r.k].forEach(x=>ln.push(x));return}const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,un=r.u!==undefined?r.u:OUNIT[r.k],u=un?" "+un:"",dv=(q,v)=>r.o?v+mDet(pe,q,v,G.md[q]):v;
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
   else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}${r.k==="bp"&&pe.cuff?` (cuff #${pe.cuff})`:""}`)});
