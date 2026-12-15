@@ -1277,7 +1277,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 16:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 17:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2861,8 +2861,8 @@ function vsHtml(p,i,st){const D=vsDraft(p,i,st),sp=p.species==="cat"?"cat":"dog"
   if(r)cfg=`<div class="vscf"><div><b>${VK[k].n} 정기</b> · 간격 ${[1,2,4,6,8,12].map(v=>`<button type="button" class="${+r.every===v?"on":""}" data-act="txgev" data-id="${p.id}" data-t="${r.id}" data-v="${v}">${EVL[v]}</button>`).join("")}<button type="button" data-act="vsoff" data-id="${p.id}" data-t="${r.id}">끄기</button></div></div>`;
   else{const seen=new Set(),syn=[];(p.tasks||[]).forEach(t=>{if(!t||t.off||t.adhoc||!t.every||!t.due||isDrug(t)||isFx(t)||!vKinds(t).length)return;const key=t.every+"|"+t.due;if(seen.has(key))return;seen.add(key);syn.push(t)});
    cfg=`<div class="vscf"><b>${VK[k].n} 정기 추가</b>${syn.length?`<div>시각 맞추기 ${syn.map(t=>`<button type="button" data-act="vsadd" data-id="${p.id}" data-k="${k}" data-v="${t.every}" data-due="${t.due}">${esc(vKinds(t).map(x=>VSL[x]).join("·"))}에 맞춰 ${EVL[t.every]||t.every+"h"} · 다음 ${hhmm(t.due)}</button>`).join("")}</div>`:""}<div>별도 · 첫 시각 <button type="button" class="${Q.vsF==="now"?"":"on"}" data-act="vsf" data-v="hr">다음 정각</button><button type="button" class="${Q.vsF==="now"?"on":""}" data-act="vsf" data-v="now">지금</button> · 간격 ${[1,2,4,6,8,12].map(v=>`<button type="button" data-act="vsadd" data-id="${p.id}" data-k="${k}" data-v="${v}">${EVL[v]}</button>`).join("")}</div></div>`}}
- const at=vsAt(D),late=!isNaN(at)&&at<now-15*6e4;
- const inRow=`<tr class="vsin"><td><input type="time" class="in vsti" value="${esc(D.tm)}">${late?`<small class="vslt">🕒 늦게 적음 · ${lateTxt(Math.round((now-at)/6e4))} 전</small>`:""}</td>${ks.map(k=>`<td><input class="in vsi" type="number" step="any" min="0" inputmode="${k==='t'?'decimal':'numeric'}" enterkeyhint="${k===ks[ks.length-1]?'done':'next'}" data-k="${k}" value="${esc(D.v[k]||"")}" placeholder="${esc(VK[k].u.split("/")[0])}"></td>`).join("")}<td></td></tr>`;
+ const at=vsAt(D),tm=/^(\d{1,2}):(\d{2})$/.exec(D.tm||""),sd=new Date(D.s0),raw=tm?(+tm[1]===sd.getHours()?new Date(D.s0).setHours(+tm[1],+tm[2],0,0):new Date().setHours(+tm[1],+tm[2],0,0)):NaN,late=!isNaN(raw)&&raw<now-15*6e4;/* 지난 시각만 "늦게 적음" · 지금 이후(미래) 시각엔 표시 없음 */
+ const inRow=`<tr class="vsin"><td><input type="time" class="in vsti" value="${esc(D.tm)}">${late?'<small class="vslt">🕒 늦게 적음</small>':""}</td>${ks.map(k=>`<td><input class="in vsi" type="number" step="any" min="0" inputmode="${k==='t'?'decimal':'numeric'}" enterkeyhint="${k===ks[ks.length-1]?'done':'next'}" data-k="${k}" value="${esc(D.v[k]||"")}" placeholder="${esc(VK[k].u.split("/")[0])}"></td>`).join("")}<td></td></tr>`;
  const R=all.filter(r=>r.plan).slice(0,3).concat(all.filter(r=>r.done).slice(-10)).sort((a,b)=>a.at-b.at);let body="",put=false;
  R.forEach(r=>{if(!put&&r.at>at){body+=inRow;put=true}
   if(r.plan)body+=`<tr class="vspl"><td>⏰ ${hhmm(r.at)}</td>${ks.map(k=>`<td class="${r.plan[k]?"pl"+(r.at<now?" ov":""):""}">${r.plan[k]?(r.at<now?"지남 "+lateTxt(Math.round((now-r.at)/6e4)):"예정"):""}</td>`).join("")}<td></td></tr>`;
