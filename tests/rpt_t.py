@@ -130,7 +130,6 @@ async def main():
                 rows=await fr.locator('#tb tr').count();check('rows = latest day only (4 NX + 3 CBC)', rows==7)
                 gs=await fr.locator('#gsel .chip').count();print('graph chips',gs,await fr.locator('#gsel').inner_text())
                 check('graph items with >=2 points', gs>=3)
-                f=pg.frame(name=None)
                 frame=[x for x in pg.frames if 'report.html' in x.url][0]
                 gsel=await frame.evaluate("GSEL");print('default graph',gsel);check('default graph = abnormal first', gsel[:2]==['CRE','BUN'] or 'CRE' in gsel)
                 cm=await frame.evaluate("document.getElementById('cm').value");print('auto comment:',cm)
@@ -170,7 +169,7 @@ async def main():
                 check('modal closes & iframe removed', await pg.evaluate("!document.querySelector('#rptM.open')&&!document.querySelector('#rptF')"))
                 # 5) labItems today-only still works
                 await pg.evaluate("ST.labv.v['20231187']['NX700@'+Date.now()]={t:Date.now(),u:'x',items:{'GPT-P':'99 U/l'}}")
-                li=await pg.evaluate("labItems({chartNo:'20231187'})");check('labItems today latest only', li==[{'uk':'NX700','n':'GPT-P','v':'99 U/l'}])
+                li=await pg.evaluate("labItems({chartNo:'20231187'})");check('labItems today latest only', [{k:x[k] for k in ('uk','n','v')} for x in li]==[{'uk':'NX700','n':'GPT-P','v':'99 U/l'}])  # t·d(시각·희석)은 뒤에 붙은 필드
                 await pg.screenshot(path='/tmp/card.png')
             else:
                 await pg.evaluate("S.room='care';render()");await pg.wait_for_timeout(500)
