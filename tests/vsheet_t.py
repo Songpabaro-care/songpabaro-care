@@ -129,6 +129,20 @@ async def main():
         check('✕ 취소하면 두 기록과 글 한 줄이 함께 지워짐', st['hr']==0 and st['ad']==0 and st['logs']==0, st)
         check('취소 뒤에도 숨김 처치는 off', st['off'] is True, st)
         check('정기 HR이 다시 할 차례로 돌아옴', st['due']<now+60000, st['due']-now)
+        # 8) 통증: ＋ 통증 → 기존 통증 평가 창 → 즉석 기록
+        await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m].now').first.tap();await pg.wait_for_timeout(600)
+        if await pg.locator('[data-act=vspn]').count()==0:
+            await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m].now').first.tap();await pg.wait_for_timeout(600)
+        check('시트에 ＋ 통증 버튼', await pg.locator('[data-act=vspn]').count()==1)
+        await pg.click('[data-act=vspn]');await pg.wait_for_timeout(600)
+        check('통증 평가 창이 열림', await pg.evaluate("!!document.querySelector('#pnM.open')"))
+        await pg.evaluate("(()=>{const P=S.pn;const r=pnScore;S.pn.a={};})()")
+        n0=len((adh('h2') or {}).get('h') or [])
+        await pg.evaluate("vsPain(find('care','h2'),'Glasgow 5/24');save('care')");await pg.wait_for_timeout(700)
+        a3=adh('h2');last=a3['h'][-1]
+        check('통증은 숨김 처치에 c로 기록', len(a3['h'])==n0+1 and last['c']=={'통증 점수':'Glasgow 5/24'}, last)
+        sr=await pg.evaluate("pnSeries(find('care','h2')).length")
+        check('통증 그래프 자료에 잡힘', sr>=1, sr)
         print('errors',errs);check('errors 없음', not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')
