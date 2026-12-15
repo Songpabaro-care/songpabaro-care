@@ -1275,7 +1275,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 14:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 17:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4301,7 +4301,7 @@ async function vhsPacs(){window.__vhsTitle=null;window.__vhsPacsOn=0;if(qls("vhs
   const bm=await createImageBitmap(await r2.blob()),c=document.createElement("canvas");c.width=bm.width;c.height=bm.height;c.getContext("2d").drawImage(bm,0,0);bm.close&&bm.close();if(!c.width)return null;
   window.__vhsTitle=String(j.title||"");window.__vhsPacsOn=1;return c}catch(e){return null}}
 /* 창 제목(예: "… [환축번호] …")의 숫자 중 케어 노트 카드와 맞는 것을 환축번호로 써요. 못 맞추면 확인하라고 표시 */
-function vhsTitleNo(t){try{const cards=[...(S.p.care||[]),...(S.p.checkup||[])],toks=[...new Set((String(t).match(/\d{3,8}/g)||[]).map(x=>x.replace(/^0+/,"")).filter(Boolean))],hit=toks.map(x=>({t:x,p:cards.find(q=>ckKey(q)===x)})).filter(h=>h.p);
+function vhsTitleNo(t){try{const cards=[...(S.p.care||[]),...(S.p.checkup||[])],dm=/동물번호\s*\[\s*(\d{1,8})\s*\]/.exec(String(t)),toks=dm?[dm[1].replace(/^0+/,"")].filter(Boolean):[...new Set((String(t).match(/\d{3,8}/g)||[]).map(x=>x.replace(/^0+/,"")).filter(Boolean))],hit=toks.map(x=>({t:x,p:cards.find(q=>ckKey(q)===x)})).filter(h=>h.p);
  if(hit.length===1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"인투팍스 창 제목에서 읽음 · 이름이 맞는지 확인하세요"};
  if(hit.length>1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"제목에 번호가 여러 개예요 · 꼭 확인하세요",bad:1};
  return toks.length?{no:toks[0],nm:"",how:"제목의 번호와 같은 케어 노트 카드가 없어요 · 번호를 꼭 확인하세요",bad:1}:null}catch(e){return null}}
