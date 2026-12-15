@@ -836,7 +836,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .feseg{display:flex;border:2px solid #1D9E75;border-radius:12px;overflow:hidden}.feseg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:11px 4px;border:0;background:var(--card);color:inherit;cursor:pointer}.feseg button.on{background:#1D9E75;color:#fff}.feseg button.on.p{background:#b54708}
 .febig{flex:1;font:inherit;font-weight:800;font-size:16px;color:#fff;border:0;border-radius:12px;padding:12px 6px;cursor:pointer;min-height:58px}.febig small{display:block;font-weight:500;font-size:12px;margin-top:4px}.febig.w{background:#1D9E75}.febig.d{background:#BA7517}
 .feedit{width:100%;background:#fff3e0;border:2px solid #f79009;color:#93370d;font-weight:800}.feedit span{font-weight:500;font-size:12px}
-.febigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}@media(min-width:700px){.febigs{grid-template-columns:repeat(4,minmax(0,1fr))}}.febig.dm{background:#6941c6}
+.febigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.febig.dm{background:#6941c6}
 .lb2{font-weight:800;font-size:14px}.fer5{flex-wrap:nowrap}.fer5 .chip{flex:1;text-align:center;white-space:nowrap;padding:0 2px;font-size:13px}.fekc{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;background:#f2f4f7;border-radius:10px;padding:8px 10px}
 .febar{height:12px;border-radius:6px;background:#eaecf0;overflow:hidden}.febar i{display:block;height:100%;background:#b54708}.fefold{font:inherit;font-weight:700;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-align:left}
 .feuv{display:grid;gap:6px;padding:10px;border-radius:12px;border:1px solid #d0d5dd}.feco{background:#b54708;color:#fff}
@@ -1284,7 +1284,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 22:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 22:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2102,9 +2102,9 @@ function feDmRes(){const F=S.fd,p=F&&find("care",F.id),el=$("#feDmRes");if(!p||!
  el.innerHTML=r?`<div>하루 필요 <b>${r.kc} kcal</b> <small>(RER ${r.rer} × ${r.f})</small> → 사료 하루 <b>${r.day} g</b> · ${r.meals}끼면 한 끼 <b>${r.one} g</b></div>`:'<span class="meta">사료 100g당 kcal를 쓰면 그램수가 계산돼요 (체중도 있어야 해요)</span>'}
 function feDmSave(give){const F=S.fd,p=F&&find("care",F.id);if(!p||!F.dv)return;const ty=F.dv,k=parseFloat(F.dmk),nm=((($("#feDmN")||{}).value)||F.dmn||"").trim().slice(0,20);if(!(k>0)){toast("사료 100g당 kcal를 써 주세요");return}
  p.dm=Object.assign({},p.dm,{f:+F.dmf>0?+F.dmf:1,[ty]:{n:nm,k}});F.dv=null;const d=feDm(p,ty);
- if(give&&d){feUsual(`당뇨 ${ty==="dry"?"건식":"습식"}${d.n?"("+d.n+")":""}`,{ty,amt:d.one+"g",kd:d.k100/100});return}feSave(p,"당뇨 사료 설정을 저장했어요")}
+ if(give&&d){feUsual(`당뇨 ${ty==="dry"?"건식":"습식"}${d.n?"("+d.n+")":""}`,{ty,amt:d.one+"g",kd:d.k100/100,pend:true});return}feSave(p,"당뇨 사료 설정을 저장했어요")}
 function feDmOpen(ty){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const d=p.dm&&p.dm[ty];F.dv=ty;F.dmk=d?String(d.k):"";F.dmn=d?d.n||"":"";F.dmf=(p.dm&&+p.dm.f)||1;feDraw();feDmRes()}
-function feDmTap(ty){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const d=feDm(p,ty);if(!d){feDmOpen(ty);return}feUsual(`당뇨 ${ty==="dry"?"건식":"습식"}${d.n?"("+d.n+")":""}`,{ty,amt:d.one+"g",kd:d.k100/100})}
+function feDmTap(ty){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const d=feDm(p,ty);if(!d){feDmOpen(ty);return}feUsual(`당뇨 ${ty==="dry"?"건식":"습식"}${d.n?"("+d.n+")":""}`,{ty,amt:d.one+"g",kd:d.k100/100,pend:true})}
 /* 체중 기준 하루 필요 칼로리(RER=70×체중^0.75) · 입원은 RER, 호텔·외래는 중성화 개 1.6·미중성화 1.8, 고양이 1.2·1.4 · 사료 kcal/g(건식 3.5·습식 1.0)와 끼니 수는 고칠 수 있음(참고용, 병원 기준이 우선) */
 function feNeed(p){const bw=parseFloat(p.bw);if(!(bw>0))return null;const rer=70*Math.pow(bw,.75),g=sexOf(p),ct=p.species==="cat",hosp=cat(p)==="입원";let k=hosp?1:ct?(g.neu?1.2:1.4):(g.neu?1.6:1.8);if(+p.ef>0)k=+p.ef;const kcal=+p.fkc>0?Math.round(+p.fkc):Math.round(rer*k);return {bw,rer:Math.round(rer),k,kcal,hosp,ed:+p.fkc>0}}
 const feKc=p=>Object.assign({dry:3.5,wet:1},p.kc||{});
@@ -2230,15 +2230,17 @@ function feDraw(){const F=S.fd,el=$("#feS");if(!F||!el)return;{const mo=$("#feMe
   <div class="meta" style="font-size:11.5px;opacity:.85">계수: ${+p.ef>0?"고침 RER×"+p.ef:"자동"}${need?` (RER×${need.k})`:""} · <button type="button" class="chip" style="font-size:11px;min-height:24px;padding:0 8px" data-act="feefo">${F.efo?"닫기":"고치기"}</button>${F.efo?` ${["auto",1,1.2,1.4,1.6,1.8].map(x=>`<button type="button" class="chip${(x==="auto"?!(+p.ef>0):+p.ef===x)?" sel":""}" style="font-size:11px;min-height:24px;padding:0 8px" data-act="feef" data-v="${x}">${x==="auto"?"자동":"×"+x}</button>`).join("")}`:""}</div>`;return}
  const ratio=`<div class="lb2">얼마나 먹었어요? <span class="meta">(안 고르면 다 먹음)</span></div><div class="chips fer5">${[["all","다 먹음"],["3/4","3/4"],["1/2","반"],["little","조금"],["none","안 먹음"]].map(([v,l])=>ch("feur",v,(F.ur||"all")===v,l)).join("")}</div>`;
  if(mode==="usual"){
-  const big=[["일반 습식","🥫 습식","wet","w"],["일반 건식","🥣 건식","dry","d"]].map(([fd,lb,k,c])=>{const u=(p.usual||{})[k],g=feSug(p,k);return `<button type="button" class="febig ${c}" data-act="feusual" data-v="${fd}">${lb}<small>${u?"평소 "+esc(u):g?"기준 한 끼 약 "+g.one+"g":"양 미정"}</small></button>`}).join("")+[["dry","🩸 당뇨 건식"],["wet","🩸 당뇨 습식"]].map(([k,lb])=>{const d=feDm(p,k);return `<button type="button" class="febig dm" data-act="fedm" data-v="${k}">${lb}<small>${d?"한 끼 "+d.one+"g · "+d.k100+"kcal/100g":"사료 칼로리 입력"}</small></button>`}).join("");
+  const big=[["일반 습식","🥫 습식","wet","w"],["일반 건식","🥣 건식","dry","d"]].map(([fd,lb,k,c])=>{const u=(p.usual||{})[k],g=feSug(p,k);return `<button type="button" class="febig ${c}" data-act="feusual" data-v="${fd}">${lb}<small>${u?"평소 "+esc(u):g?"기준 한 끼 약 "+g.one+"g":"양 미정"}</small></button>`}).join("");
   el.innerHTML=`${head}${topNpo}${undo}${pendBox}${seg}${kcl}
-  <div class="lb2">지금 밥 줬어요</div><div class="febigs">${big}</div>${p.dm?`<div class="meta"><button type="button" class="chip" data-act="fedmo" data-v="dry">✎ 당뇨 건식 설정</button> <button type="button" class="chip" data-act="fedmo" data-v="wet">✎ 당뇨 습식 설정</button> · 당뇨 계수 RER×${(p.dm&&+p.dm.f)||1}</div>`:""}
+  <div class="lb2">지금 밥 줬어요</div><div class="febigs">${big}</div>
   <button type="button" class="btn feedit" data-act="feuv">✎ 평소 양 정하기·고치기 <span>(체중 기준 계산값 보기)</span></button>
   ${ratio}
   ${fold("give","📝 사료·양 직접 입력 (평소와 다를 때)",detail)}${foldNpo}${foldDay}`;return}
  /* 🟠 처방식·중점관리 서식 */
  const dg=feSug(p,F.cty||"dry"),tk=need?need.kcal:0,td=feKcalToday(p),pc=tk?Math.min(100,Math.round(td/tk*100)):0;
- el.innerHTML=`${head}${topNpo}${undo}${pendBox}${seg}
+ const dmBig=[["dry","🩸 당뇨 건식"],["wet","🩸 당뇨 습식"]].map(([k,lb])=>{const d=feDm(p,k);return `<button type="button" class="febig dm" data-act="fedm" data-v="${k}">${lb}<small>${d?"한 끼 "+d.one+"g · "+d.k100+"kcal/100g":"사료 칼로리 입력"}</small></button>`}).join("");
+ const dmBox=`<div class="lb2">🩸 당뇨 사료 <span class="meta">칼로리를 써서 그램수 세팅 · 누르면 "줬어요"만 기록(먹은 양은 나중에)</span></div><div class="febigs">${dmBig}</div>${p.dm?`<div class="meta"><button type="button" class="chip" data-act="fedmo" data-v="dry">✎ 건식 설정</button> <button type="button" class="chip" data-act="fedmo" data-v="wet">✎ 습식 설정</button> · 계수 RER×${(p.dm&&+p.dm.f)||1}</div>`:""}`;
+ el.innerHTML=`${head}${topNpo}${undo}${pendBox}${seg}${dmBox}
   <div class="lb2">처방식·사료</div><div class="chips">${FCARE.map(x=>ch("fefood",x,F.food===x)).join("")}</div><input class="in" id="feFood" placeholder="처방식·사료 이름 직접 쓰기" value="${esc(FCARE.includes(F.food)?"":F.food||"")}">
   <div class="chips">${ch("fecty","dry",(F.cty||"dry")==="dry","🥣 건식")}${ch("fecty","wet",F.cty==="wet","🥫 습식")}</div>
   ${kcl}${tk?`<div class="febar"><i style="width:${pc}%"></i></div><div class="meta">하루 목표 ${tk} kcal 중 ${pc}%${dg?` · ${F.cty==="wet"?"습식":"건식"}으로 채우면 하루 ${dg.day}g (한 끼 ${dg.one}g × ${dg.meals})`:""} · <button type="button" class="chip" data-act="feuv">✎ 목표·계산 고치기</button></div>`:""}
@@ -2276,10 +2278,10 @@ function feGive(){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const tf=($("
  feLogUp(p,p.feed[p.feed.length-1]);feSave(p,`🍽 ${food} 줬어요 · 먹은 양은 나중에 다시 눌러서`)}
 /* 일반 습식·건식: 평소 양을 줬고 다 먹은 경우 한 번에 (먹은 양 '다 먹음'이 같이 기록돼 칸·기록에 그대로 표시, 틀리면 줄을 눌러 고침) */
 function feUsual(food,o){o=o||{};const F=S.fd,p=F&&find("care",F.id);if(!p)return;const n=npoOf(p);if(n&&!n.over&&!confirm(`${p.name}는 NPO 중이에요. 그래도 밥 준 걸로 기록할까요?`))return;
- const t=Date.now(),by=whoBy(),ev=F.ur||"all",f={id:"f"+t,t,food,...(o.kd>0?{kd:o.kd}:{}),ty:o.ty||(food==="일반 습식"?"wet":"dry"),amt:o.amt||(p.usual||{})[food==="일반 습식"?"wet":"dry"]||(feSug(p,food==="일반 습식"?"wet":"dry")?feSug(p,food==="일반 습식"?"wet":"dry").one+"g":"평소 양"),by,eat:{v:ev,m:"자발",t,by}};p.feed=feList(p).concat([f]).slice(-60);feLearn(food);
- const tk=tasksOf(p).find(x=>/식이|급여|사료/.test(x.name||"")&&Math.abs(x.due-f.t)<=2*36e5);
+ const t=Date.now(),by=whoBy(),ev=F.ur||"all",f={id:"f"+t,t,food,...(o.kd>0?{kd:o.kd}:{}),ty:o.ty||(food==="일반 습식"?"wet":"dry"),amt:o.amt||(p.usual||{})[food==="일반 습식"?"wet":"dry"]||(feSug(p,food==="일반 습식"?"wet":"dry")?feSug(p,food==="일반 습식"?"wet":"dry").one+"g":"평소 양"),by,...(o.pend?{mt:F.m}:{eat:{v:ev,m:"자발",t,by}})};p.feed=feList(p).concat([f]).slice(-60);feLearn(food);
+ const tk=o.pend?null:tasksOf(p).find(x=>/식이|급여|사료/.test(x.name||"")&&Math.abs(x.due-f.t)<=2*36e5);
  let td=null;if(tk&&tDone(p,tk.id,{c:{"먹은 양":ev==="all"?"전량":ev==="none"?"거부":ev==="little"?"조금":ev,"방법":"자발"},at:t})!==false){const h=(tk.h||[]).slice(-1)[0];if(h)td={t:tk.id,h:h.due}}
- F.undo={id:f.id,td,at:t};F.ur="all";feLogUp(p,f);feSave(p,`🍽 ${food} · ${feEatTx(ev)}으로 기록했어요 · 잘못 눌렀으면 위 [↩ 되돌리기]`)}
+ F.undo={id:f.id,td,at:t};F.ur="all";feLogUp(p,f);feSave(p,o.pend?`🍽 ${food} 줬어요 · 먹은 양은 나중에 위 ② 에서 · 잘못 눌렀으면 [↩ 되돌리기]`:`🍽 ${food} · ${feEatTx(ev)}으로 기록했어요 · 잘못 눌렀으면 위 [↩ 되돌리기]`)}
 /* ↩ 방금 ⚡ 기록 되돌리기: 식이 기록·차트 줄·같이 완료된 처치를 원래대로 (확인 창 없이) */
 function feUseSave(k){const F=S.fd,p=F&&find("care",F.id),a=feAmtStr(F);if(!p||!a)return;p.usual=Object.assign({},p.usual,{[k]:a});feSave(p,`${k==="wet"?"습식":"건식"} 평소 양을 ${a}으로 저장했어요`)}
 function feUseSug(k,g){const F=S.fd,p=F&&find("care",F.id);if(!p)return;p.usual=Object.assign({},p.usual,{[k]:g+"g"});feSave(p,`${k==="wet"?"습식":"건식"} 평소 양을 ${g}g으로 저장했어요`)}
