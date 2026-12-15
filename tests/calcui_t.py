@@ -123,7 +123,7 @@ async def main():
           t=await pg.evaluate("S.ctext")
           check(tag+'copy header has patient', t.split('\n')[0]=='[CRI 계산] 초코 (0077) · 3.42 kg · 개', t.split('\n')[0])
           check(tag+'copy has dose line', '• Dobutamine 10 ug/kg/min' in t, t)
-          check(tag+'result 0.821', '0.821' in await pg.evaluate("document.getElementById('cres').textContent"))
+          check(tag+'result 3.283 (병원 기본값 도부 12.5mg/ml)', '3.283' in await pg.evaluate("document.getElementById('cres').textContent"))
           check(tag+'preview open + hint', await pg.evaluate("document.querySelector('.cpvd').open&&document.querySelector('.chint').textContent.includes('Ctrl+V')"))
           await pg.click('.cpvd summary');await pg.wait_for_timeout(200)
           check(tag+'fold remembered', await pg.evaluate("localStorage.getItem('cpvC')")=='1')
