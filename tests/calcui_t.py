@@ -66,7 +66,7 @@ async def main():
         nonlocal ok
         print(("PASS " if c else "FAIL ")+n+(' · '+str(info) if info!='' else ''));ok=ok and bool(c)
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
+        b=await p.chromium.launch(executable_path='/opt/pw-browsers/chromium');errs=[]
         for W in (390,900,1280):
           ctx=await b.new_context(viewport={'width':W,'height':900});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
           await ctx.add_init_script("try{localStorage.removeItem('calcRecent');localStorage.removeItem('cpvC')}catch(e){}")
@@ -80,12 +80,24 @@ async def main():
           await pg.select_option('select[data-cw=pid]','h1');await pg.wait_for_timeout(500)
           check(tag+'weight auto', await pg.evaluate("S.cw.bw")=='3.42')
           if wide:
-            check(tag+'side list', await pg.evaluate("document.querySelectorAll('.cside .cli').length")==13)
+            check(tag+'side list', await pg.evaluate("document.querySelectorAll('.cside .cli').length")==14)
             check(tag+'no strip on wide', await pg.evaluate("!document.querySelector('.cstrip')"))
           else:
             check(tag+'strip shown', await pg.evaluate("!!document.querySelector('.cstrip')"))
             await pg.click('[data-act=call]');await pg.wait_for_timeout(200)
-            check(tag+'all list opens', await pg.evaluate("document.querySelectorAll('.cgrp [data-act=cchip]').length")==13)
+            check(tag+'all list opens', await pg.evaluate("document.querySelectorAll('.cgrp [data-act=cchip]').length")==14)
+          # 최근 계산기 4개 + ☰ 전체 계산기 버튼이 옆으로 밀려나지 않고 줄바꿈 (폰)
+          await pg.evaluate("localStorage.setItem('calcRecent',JSON.stringify(['mix','ins','fluid','cri']));S.ck='bic';S.cAll=false;render()");await pg.wait_for_timeout(200)
+          if not wide:
+            br=await pg.evaluate("(()=>{const s=document.querySelector('.cstrip'),c=s.querySelector('.call').getBoundingClientRect();return [Math.round(c.right),innerWidth,s.scrollWidth>s.clientWidth]})()")
+            check(tag+'전체 계산기 버튼이 화면 안에', br[0]<=br[1] and not br[2], br)
+          # 도부+니트로 합제: 3.42kg · 도부5·니트로1 · 50mL · 2mL/h → 25시간
+          await pg.evaluate("S.ck='dn';render()");await pg.wait_for_timeout(200)
+          dn=await pg.evaluate("document.getElementById('cres').textContent")
+          check(tag+'합제 도부 원액 2.052 ml·니트로 0.205 ml', '2.052' in dn and '0.205' in dn, dn[:120])
+          check(tag+'합제 혼합 확인 필요 문구', '약사·제조사 확인 필요' in dn and '계산식' in dn)
+          await pg.locator('[data-cin=dn_rb]').fill('12');await pg.wait_for_timeout(250)
+          check(tag+'합제 용량 범위 경고', '문헌 상한 10' in await pg.evaluate("document.getElementById('cres').textContent"))
           # special conditions only for fluid-type
           await pg.evaluate("S.ck='kcl';render()");await pg.wait_for_timeout(200)
           check(tag+'cfx shown on kcl', await pg.evaluate("!!document.querySelector('.cfx')"))
