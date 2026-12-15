@@ -49,6 +49,7 @@ label.sl input{flex:1;padding:0}
 #steps .step button.on{outline:2px solid var(--c,var(--brand));outline-offset:1px;background:var(--brand2)}
 #msg{background:var(--brand2);border-left:4px solid var(--line);border-radius:3px;padding:6px 10px;font-size:13px;line-height:1.35;color:var(--ink);margin:0 0 6px!important;height:3.9em;overflow:auto}/* 높이 고정: 단계가 바뀌어도 사진이 흔들리지 않게 */
 #tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 6px}
+#getW{position:relative;display:inline-block}#getM{position:absolute;left:0;top:calc(100% + 4px);z-index:30;display:flex;flex-direction:column;gap:4px;min-width:200px;padding:6px;background:var(--card);border:1px solid var(--brand);border-radius:9px;box-shadow:0 4px 16px rgba(0,0,0,.6)}#getM[hidden]{display:none}#getM button{text-align:left}#getM .hint{padding:2px 4px}
 details.more{margin:6px 0}details.more summary{cursor:pointer;color:var(--sub);font-size:13px}
 details.more .row{margin-top:6px}
 #fbar{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:10px;align-items:center;justify-content:center;padding:8px 12px calc(8px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);box-shadow:0 -2px 10px rgba(0,0,0,.12)}
@@ -56,7 +57,7 @@ details.more .row{margin-top:6px}
 #fbar button{flex:1;max-width:260px}
 body{padding-bottom:78px}
 @media(max-width:900px){h1 .hint{display:none}h1{font-size:15px;margin:0 0 4px}.wrap{padding:6px}.card{padding:8px;border-radius:10px}#stage{height:calc(100dvh - 215px);min-height:300px}}
-@media(pointer:coarse){#bScreen,#bSnap,.kbd,#bFile+.hint{display:none}button,select,input{min-height:48px}button{min-width:48px}.row,#bar .top,#tools{gap:8px}#steps{gap:8px}#steps .step button{padding:8px 14px}details.more summary{padding:12px 0;min-height:44px}}
+@media(pointer:coarse){#bScreen,#bSnap,.kbd,#getM .hint{display:none}button,select,input{min-height:48px}button{min-width:48px}.row,#bar .top,#tools{gap:8px}#steps{gap:8px}#steps .step button{padding:8px 14px}details.more summary{padding:12px 0;min-height:44px}}
 </style>
 </head>
 <body>
@@ -67,10 +68,14 @@ body{padding-bottom:78px}
   <div class="card">
    <div id="bar">
     <div class="top">
-     <button id="bFile">📂 사진</button><input id="file" type="file" accept="image/*" hidden>
-     <button id="bScreen" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 가져오기</button>
-     <button id="bSnap" disabled>📸 지금 화면 찍기</button>
-     <button id="bUndo">↩ 되돌리기</button><button id="bClear" title="점 모두 지우기">🗑</button>
+     <span id="getW"><button id="bGet" aria-haspopup="true" aria-expanded="false" title="화면 공유로 찍거나 사진 파일을 열어요 (Ctrl+V 붙여넣기·끌어 놓기도 돼요)">📥 영상 가져오기 ▾</button>
+      <div id="getM" role="menu" hidden>
+       <button id="bScreen" role="menuitem" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 공유 시작</button>
+       <button id="bFile" role="menuitem">📂 사진 파일 열기</button>
+       <div class="hint">Ctrl+V 붙여넣기 · 사진 끌어 놓기도 돼요</div>
+      </div><input id="file" type="file" accept="image/*" hidden></span>
+     <button id="bSnap" class="pri" hidden title="공유 중인 화면을 지금 찍어요">📸 지금 찍기</button>
+     <button id="bUndo">↩ 되돌리기</button>
      <button id="bPeek" title="누르고 있는 동안 선·점을 숨겨 사진만 봐요 (키보드 H)">👁 숨김</button><button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
      <span style="flex:1"></span>
      <button id="bModeQ" class="on">빠른</button><button id="bModeP">정밀</button>
@@ -80,8 +85,9 @@ body{padding-bottom:78px}
    <div class="hint" id="modeHint" style="display:none"></div>
    <div class="hint" id="msg" style="margin-top:0">영상을 가져오세요.</div>
    <div id="stage"><div id="fixDock"><button id="fixFab" hidden></button></div><canvas id="cv"></canvas><div id="vcur" style="position:fixed;display:none;z-index:49;width:18px;height:18px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none"></div><canvas id="lp" width="150" height="150" style="position:fixed;display:none;z-index:50;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
-   <details class="more"><summary>더 보기 (자르기 · 밝기 · 대비 · 단축키)</summary>
-    <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button>
+   <details class="more"><summary>더 보기 (자르기 · 밝기 · 대비 · 점 모두 지우기 · 단축키)</summary>
+    <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button><button id="bClear" title="찍은 점을 모두 지워요 (3개 이상이면 한 번 더 물어봐요)">🗑 점 모두 지우기</button></div>
+    <div class="row">
      <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
      <label class="sl" style="min-width:150px">대비<input id="rCo" type="range" min="50" max="250" value="100"></label></div>
     <div class="row"><button id="bWhoDel">측정자 목록에서 빼기</button></div>
@@ -149,15 +155,20 @@ function setImage(src){const c=document.createElement("canvas");c.width=src.widt
 function applyCrop(f){crop=f;const x=Math.round(f.x*full.width),y=Math.round(f.y*full.height),w=Math.max(8,Math.round(f.w*full.width)),h=Math.max(8,Math.round(f.h*full.height));
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(full,x,y,w,h,0,0,w,h);base=c;mode="measure";T0=Date.now();UD=MV=0;P=newP();cur=0;msg("점을 찍으세요: "+STEPS[0].t)}
 function loadBlob(b){const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{setImage(im);URL.revokeObjectURL(u)};im.src=u}
-$("bFile").onclick=()=>$("file").click();$("file").onchange=e=>{if(e.target.files[0])loadBlob(e.target.files[0]);e.target.value=""};
+/* 📥 영상 가져오기: 메뉴 하나에 화면 공유·사진 파일 (폰·태블릿은 화면 공유가 없어 바로 파일 열기) */
+function getMenu(on){$("getM").hidden=!on;$("bGet").setAttribute("aria-expanded",on?"true":"false")}
+$("bGet").onclick=e=>{e.stopPropagation();if(matchMedia("(pointer:coarse)").matches||!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){getMenu(false);$("file").click();return}getMenu($("getM").hidden)};
+addEventListener("click",e=>{if(!$("getM").hidden&&!$("getW").contains(e.target))getMenu(false)});
+addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("getM").hidden){e.stopPropagation();e.preventDefault();getMenu(false);$("bGet").focus()}},true);
+$("bFile").onclick=()=>{getMenu(false);$("file").click()};$("file").onchange=e=>{if(e.target.files[0])loadBlob(e.target.files[0]);e.target.value=""};
 addEventListener("paste",e=>{for(const it of e.clipboardData.items)if(it.type.startsWith("image/")){loadBlob(it.getAsFile());e.preventDefault();return}});
 addEventListener("dragover",e=>e.preventDefault());addEventListener("drop",e=>{e.preventDefault();const f=e.dataTransfer.files[0];if(f&&f.type.startsWith("image/"))loadBlob(f)});
 /* 화면 가져오기: 한 번 고르면 유지, 이후 바로 찍기 */
-$("bScreen").onclick=async()=>{try{if(stream)stream.getTracks().forEach(t=>t.stop());
+$("bScreen").onclick=async()=>{getMenu(false);try{if(stream)stream.getTracks().forEach(t=>t.stop());
  stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
  const v=document.createElement("video");v.muted=true;v.srcObject=stream;await v.play();window._v=v;
- stream.getVideoTracks()[0].onended=()=>{stream=null;$("bSnap").disabled=true;$("bScreen").textContent="🖥 화면 가져오기";msg("화면 공유가 끝났어요.")};
- $("bSnap").disabled=false;$("bScreen").textContent="🖥 공유 중 (다른 창 고르기)";msg("공유 중 · 인투팍스에 영상을 띄운 뒤 '지금 화면 찍기'를 누르세요.")}catch(e){msg("화면을 가져오지 못했어요: "+(e.message||e))}};
+ stream.getVideoTracks()[0].onended=()=>{stream=null;$("bSnap").hidden=true;$("bScreen").textContent="🖥 화면 공유 시작";msg("화면 공유가 끝났어요.")};
+ $("bSnap").hidden=false;$("bScreen").textContent="🖥 다른 창 고르기 (공유 중)";msg("공유 중 · 인투팍스에 영상을 띄운 뒤 '📸 지금 찍기'를 누르세요.")}catch(e){msg("화면을 가져오지 못했어요: "+(e.message||e))}};
 $("bSnap").onclick=()=>{if(stream&&window._v&&window._v.videoWidth)setImage(window._v)};
 /* 케어 노트의 📏가 화면에서 잘라 보낸 영상 받기 (같은 크롬의 창끼리만) */
 let tookAt=0;

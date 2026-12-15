@@ -44,7 +44,7 @@ async def main():
         if any(k in m for k in('name','owner','patient')): bad.append('환자 정보 키 있음')
         if len(m['points']['spine'])!=8: bad.append('척추 점 수 '+str(len(m['points']['spine'])))
         # 척추 점 부족 경고
-        await pg.click('#bClear')
+        await pg.evaluate("document.getElementById('bClear').click()")  # 🗑은 '더 보기' 안에 있어요
         for i in range(3): await click(60,50+40*i)
         await pg.keyboard.press('Enter');await click(200,100);await click(200,300);await click(120,200);await click(280,200)
         w=await pg.inner_text('#wn')
