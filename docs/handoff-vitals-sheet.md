@@ -86,3 +86,9 @@ CSS(한 줄): `.vsw{overflow-x:auto}.vst{border-collapse:collapse;width:100%;fon
 **문서**: `tests/README.md` 줄 추가, `docs/app-features.md` 처치 현황판 행에 "🩺 칸 → 세로 바이탈 시트", `#appv` 올리기.
 
 **확인 못 한 것**: `whoSlotApply`(~3485) 로그 끝 ` · 처치: 이름` 치환과 묶음 로그 형식 호환; `tkChartTxt` 정렬(첫 h의 t 사용); 분 단위 묶음은 1분 내 다른 사람 값이 한 줄로 보일 수 있음; `vaTick`/알림 등 `p.tasks`를 off 필터 없이 쓰는 곳은 구현 뒤 `grep -n "\.tasks" index.html`로 재확인; `tSets`·오더 세트·퇴원 요약·`ckHist`에 숨김 처치가 나오는지 테스트 1줄 권장.
+
+## 12/15 오후 손질 (스크롤 튐·가려짐·단어)
+- **원인**: `qRender()`가 `#scr` 안을 통째로 다시 그려(30·60초마다·다른 기기 변경 때마다) 스크롤 칸(`.txwrap`·`#txI/#txH`·`.qbody.tabl/.nsb`·`.txgw`)이 새로 만들어져 맨 위로 튀었음 → `qScrSave/qScrBack`으로 같은 화면이면 위치를 저장했다 되돌림(PC·폰·태블릿 모두 재현·해결).
+- 창 아래 여백: `.txwrap`/`.txsec`에 `padding-bottom: 32px + safe-area`, `.txgpr{scroll-margin}`. 예정 줄은 가까운 3개만(창이 짧아져 폰에서 저장 버튼이 안 가림).
+- 단어: 지난 정기 `지남 N분`, 앞은 `예정`, 지난 시각 입력 `늦게 적음 · N분 전`. 간호사 폰·현황판 구역의 "늦음" 숫자는 "지남"으로 통일.
+- 못 확인: 실제 폰(iOS 주소창·가상 키보드)은 에뮬레이션만 해 봄.
