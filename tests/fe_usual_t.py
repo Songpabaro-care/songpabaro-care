@@ -1,0 +1,38 @@
+# 🍽 식이: 습식·건식 기본 칩, ⚡ 일반 습식/건식 한 번에 등록(다 먹음) 확인
+# 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/fe_usual_t.py
+# 💊 약 안전 확인: 처치표 확정 전 확인 창(용량 2배·NSAID+스테로이드·약 알레르기·MDR1·고양이 금기) · 이유 기록 · 👥 위험 약 두 번째 확인자 (가짜 Firebase)
+# 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/rxsafe_t.py
+import json,re,asyncio,time,sys
+exec(open('tests/vitalert_t.py',encoding='utf-8').read().split('now=int(time.time()*1000)')[0].split('\n',2)[2])
+now=int(time.time()*1000);H=3600000
+DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"처치실 PC","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{
+ "h1":{"id":"h1","name":"초코","chartNo":"1","species":"dog","breed":"토이푸들","bw":"3.42","category":"입원","alerts":["페니실린 알레르기"],"logs":[],"tasks":[
+   {"id":"t1","name":"덱사메타손 IV 0.07mL (0.1mg/kg SID)","due":now+5*H,"every":24,"c":now-10*H}]},
+ "h2":{"id":"h2","name":"해피","chartNo":"2","species":"dog","breed":"셸티","bw":"10","category":"입원","logs":[],"tasks":[]},
+ "h3":{"id":"h3","name":"나비","chartNo":"3","species":"cat","breed":"코숏","bw":"4","category":"입원","logs":[],"tasks":[
+   {"id":"t9","name":"인슐린 1U SC","due":now-10*60000,"every":12,"c":now-10*H}]}}}}})
+ok=True
+def check(n,c,info=''):
+    global ok
+    print(("PASS " if c else "FAIL ")+n+(' · '+str(info) if info!='' else ''));ok=ok and bool(c)
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
+        ctx=await b.new_context(viewport={'width':1280,'height':900})
+        pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()))
+        await pg.route(re.compile(r'^https://'),handle)
+        await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2500)
+        await pg.evaluate("feOpen('h2')");await pg.wait_for_timeout(400)
+        chips=await pg.evaluate("[...document.querySelectorAll('#feS [data-act=fefood]')].map(e=>e.dataset.v)")
+        check('습식·건식 기본 사료 칩', '습식' in chips and '건식' in chips, chips)
+        await pg.click('#feS [data-act=feusual][data-v="일반 건식"]');await pg.wait_for_timeout(800)
+        f=await pg.evaluate("feList(find('care','h2'))")
+        check('일반 건식 한 번에 등록 + 다 먹음', len(f)==1 and f[0]['food']=='일반 건식' and f[0]['eat']['v']=='all', f)
+        lg=await pg.evaluate("find('care','h2').logs[0].text")
+        check('기록 줄에 먹은 양', '일반 건식' in lg and '다 먹음' in lg, lg)
+        await pg.click('#feS [data-act=feundo]');await pg.wait_for_timeout(600)
+        check('되돌리기: 기록·차트 줄 사라짐', await pg.evaluate("feList(find('care','h2')).length==0&&!find('care','h2').logs.some(l=>l.text.includes('일반 건식'))"))
+        check('에러 없음', not errs, errs)
+        await b.close()
+asyncio.run(main())
+print('PASS ALL' if ok else 'FAILED');sys.exit(0 if ok else 1)
