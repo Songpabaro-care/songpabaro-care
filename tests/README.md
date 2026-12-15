@@ -49,6 +49,7 @@
 | planeye_t.py | 👁 인투벳 Plan → 검사 의뢰에서 안압·눈물량(쉬르머/스키머)·형광염색(플로로신 등) 인식 · "안압측정"이 혈압으로 안 잡힘 · 인공눈물 같은 약은 안 걸림 — `python3 -m http.server 8123` 후 실행 |
 | echo_t.py | ❤️ 건강검진 심장 초음파 탭: Canon ECHO 보고서 사진 3장 + 2마리 6장(echo_img2) → 26개 값 정확히 읽기(글자 인식)·보고서 안 계산 확인(⚠)·다른 환축 번호면 안내·되돌리기 · 📥 연결한 폴더에서 방금 저장된 묶음(10분 안) 가져오기·폴더 기억 · LVIDDN·LA/Ao·FS·E/A·TR PG 계산 · MMVD B1/B2·HCM·폐고혈압 제안 — `python3 -m http.server 8123` 후 실행 (인터넷 막힌 곳은 먼저 `mkdir -p /tmp/tj && cd /tmp/tj && npm i tesseract.js@5.1.1 @tesseract.js-data/eng`) |
 | ckh_t.py | 🗂 지난 검진 요약을 방에서 빼기: 카드 열면 서버 PC 보관소에서 한 번만 미리 받아 📂 지난 검진 · 저장해도 방 ckh에 안 씀 · 재검 작은 목록(rcl) 올리고 지움 · 옛 ckh는 보관소에 없을 때만 대신 · 재검 예정 목록 — `python3 -m http.server 8123` 후 실행 |
+| trashslim_t.py | 🗑 휴지통 큰 항목은 방에 요약만 + trq로 서버 PC · 복구는 trq 또는 labreq tr-키 · 작은 항목은 그대로 — `python3 -m http.server 8123` 후 실행 |
 | dis_t.py | 🏥 퇴원 명단은 요약만 방에: 퇴원하면 요약(slim)만 discharged_patients·전체는 disq → 서버 PC가 가져감 · 복원은 기억/방 disq → 없으면 labreq dis-ID → labx로 받음 · 서버 PC가 기록을 모르면 명단 그대로 · disq 못 올리면 전체를 명단에 둠 · 옛 전체 기록 복원 — `python3 -m http.server 8123` 후 실행 |
 | pull_t.py | 🔁 환축 등록 창 '외래·입원 환축 불러오기' 검색칸: 한글 조합 중(ㅁ→모→몰→모리)에 칸이 새로 만들어지지 않아 글자가 자모로 안 풀림 · 이름·번호 찾기 · 없을 때 안내 · 불러오기 버튼 (가짜 Firebase) |
 | nurse_t.py | ⚙ 이 기기 용도: 장소별 묶음(번호 없음), 고르면 화면·오더/채팅 소리·공용 기기·설치 파일 같이 맞춤 · ⏰ 간호사 폰: 할 처치 늦음→곧→오늘 남은 순서, 같은 아이 한 카드, 두 번 눌러 완료, 혈당 숫자판, 이름 → 처치표, 케어 노트에서 "할 처치로" 돌아가기, 새로 열어도 유지 — `python3 -m http.server 8123` 후 실행 |
