@@ -74,12 +74,15 @@ async def main():
         await pg.evaluate("S.room='care';S.sel.care='h1';render()");await pg.wait_for_timeout(400)
         check('검진 button on care card', await pg.evaluate("!!document.querySelector('[data-act=ck2][data-id=h1]')"))
         await pg.evaluate("document.querySelector('[data-act=ck2][data-id=h1]').click()");await pg.wait_for_timeout(1500)
+        check('검진 button opens ⚡ quick mode by default', await pg.evaluate("S.room==='checkup'&&S.ckMode===true&&S.ckPid==='h1'"))
+        await pg.evaluate("ckToFull('h1')");await pg.wait_for_timeout(3500)  # 📋 전체 검진으로 넘기기(저장은 잠깐 뒤)
         r=await pg.evaluate("[S.room,S.sel.checkup,(S.p.checkup||[]).filter(x=>x.from==='h1').length,((S.p.checkup||[]).find(x=>x.from==='h1')||{}).pe]");print(r)
         check('checkup card created + opened', r[0]=='checkup' and r[2]==1 and r[1] and r[3]['wt']=='4.2')
         sv=get('/rooms/songpa-baro-care/checkup_patients') or {};vals=list(sv.values()) if isinstance(sv,dict) else sv
         check('saved to server', any(x and x.get('from')=='h1' for x in vals))
         await pg.evaluate("S.room='care';S.sel.care='h1';render()");await pg.wait_for_timeout(300)
         await pg.evaluate("document.querySelector('[data-act=ck2][data-id=h1]').click()");await pg.wait_for_timeout(800)
+        await pg.evaluate("ckToFull('h1')");await pg.wait_for_timeout(800)
         print(await pg.evaluate("(S.p.checkup||[]).map(x=>[x.id,x.from,x.chartNo])"));check('second time reuses card', await pg.evaluate("(S.p.checkup||[]).filter(x=>x.from==='h1').length")==1)
         # soapnav sticky right under header
         await pg.evaluate("window.scrollTo(0,1400)");await pg.wait_for_timeout(500)
