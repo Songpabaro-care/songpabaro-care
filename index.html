@@ -1286,7 +1286,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 02:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 02:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7296,6 +7296,9 @@ const CRIS=[
  {id:"vaso",n:"Vasopressin",c:20,cu:"IU/ml",u:"mU/kg/min",k:.06,r:"0.5~2 mU/kg/min · 0.04 U/min 넘지 않게"},
  {id:"hc",n:"Hydrocortisone",c:20,cu:"mg/ml",u:"mg/kg/hr",k:1,r:"0.08 mg/kg/hr"},
  {id:"prop",n:"Propofol 1%",c:10,cu:"mg/ml",u:"mg/kg/min",k:60,r:"0.1~0.8 mg/kg/min",nb:1}];
+/* 병원 기본값(💧 수액 처방 ⚙)에 있는 약은 원액 농도를 그 값으로 (병원 설정 우선) */
+const CRIS_FX={dob:/도부타민/,fur:/푸로세마이드/,nit:/니트로/};
+function crisD(id){const d=CRIS.find(x=>x.id===id)||CRIS[0],re=CRIS_FX[d.id];if(!re)return d;const c=fxCfg().cri.find(x=>re.test(x.n));return c&&num(c.s)>0?{...d,c:num(c.s)}:d}
 /* CRI 혼합 프리셋 */
 const MIX={
  FLK:{n:"Fentanyl / Lidocaine / Ketamine",bag:950,rate:15,d:[["Fentanyl",.0036,"mg/kg/hr",.05,"mg"],["Lidocaine",1.5,"mg/kg/hr",20,"mg"],["Ketamine",.15,"mg/kg/hr",50,"mg"]],
@@ -7460,8 +7463,8 @@ const CALCS=[
  form:()=>`<div class="meta">체중을 넣으면 바로 계산돼요 · 마취 기록지 응급약 표와 같은 값</div>`,
  res:()=>{const bw=cbw();if(!bw)return NB;return AN_EMG.map(e=>[`${e[0]} (${e[1]} mg/kg, ${e[2]} mg/mL)`,fm(bw*e[1]/e[2]),"mL "+e[3],1])}},
 {k:"cri",t:"단일 CRI",title:"CRI 계산",
- form:()=>{const d=CRIS.find(x=>x.id===cvv("cr_id","dob"))||CRIS[0];return ccard(CRIS.map(x=>[x.id,x.n.replace(/ \d+%| 10%/,"")]),"ccri",d.id)+`<div class="meta">${d.n} (${d.c} ${d.cu}) · 권장 ${d.r}</div>${cin("cr_dose","용량","",d.u)}${qDose("cr_dose",d.r)}${d.nb?"":`<div class="g2">${cin("cr_bag","수액 총량","100","ml")}${cin("cr_rate","CRI 속도","","ml/hr")}</div>`}`},
- res:()=>{const bw=cbw();if(!bw)return NB;const d=CRIS.find(x=>x.id===cvv("cr_id","dob"))||CRIS[0],dose=cn("cr_dose");if(dose<=0)return null;
+ form:()=>{const d=crisD(cvv("cr_id","dob"));return ccard(CRIS.map(x=>[x.id,x.n.replace(/ \d+%| 10%/,"")]),"ccri",d.id)+`<div class="meta">${d.n} (${d.c} ${d.cu}) · 권장 ${d.r}${CRIS_FX[d.id]?` <button type="button" class="btn-xs" data-act="fxcfg">⚙ 기본값 설정</button>`:""}</div>${cin("cr_dose","용량","",d.u)}${qDose("cr_dose",d.r)}${d.nb?"":`<div class="g2">${cin("cr_bag","수액 총량","100","ml")}${cin("cr_rate","CRI 속도","","ml/hr")}</div>`}`},
+ res:()=>{const bw=cbw();if(!bw)return NB;const d=crisD(cvv("cr_id","dob")),dose=cn("cr_dose");if(dose<=0)return null;
   const hr=dose*bw*d.k,L=[];
   if(d.nb){L.push([d.n+" 원액 펌프 속도",fm(hr/d.c),"ml/hr",1]);return L}
   const bag=cn("cr_bag",100),rate=cn("cr_rate");if(rate<=0||bag<=0)return null;const tot=hr/rate*bag,vol=tot/d.c;
@@ -7547,7 +7550,7 @@ function cfxNotes(k){const f=bgF(),bw=cbw();if(!f.size||!bw)return[];const h=x=>
 const CGRP=[["🆘 응급",["emg"]],["🧪 전해질·산염기",["bgf","bic","kcl","na"]],["💧 수액·영양",["fluid","ppn","nut"]],["💉 약물 CRI",["cri","mix","dn","ins"]],["🩸 수혈",["tx","trans"]]];
 /* 계산 탭: 환축 한 줄 카드 · 계산기 고르기(폰: 최근+전체, 넓은 화면: 왼쪽 목록) · 특이사항은 수액·교정 계산기에서만 · 결과 칸 강조 · 복사 내용 첫 줄에 환축 정보 */
 const CFX=new Set(["bgf","fluid","kcl","na","bic","ins"]);
-{const c=CALCS.find(x=>x.k==="cri");if(c)c.inp=()=>{const d=CRIS.find(x=>x.id===cvv("cr_id","dob"))||CRIS[0],v=cn("cr_dose");return v>0?`• ${d.n} ${v} ${d.u}`:""}}
+{const c=CALCS.find(x=>x.k==="cri");if(c)c.inp=()=>{const d=crisD(cvv("cr_id","dob")),v=cn("cr_dose");return v>0?`• ${d.n} ${v} ${d.u}`:""}}
 document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("cpvd")){qls("cpvC",t.open?null:"1");const m=t.querySelector("summary small");if(m)m.textContent=`· 누르면 ${t.open?"접혀요":"펼쳐져요"}`}},true);
 function cRecent(){let a=[];try{a=JSON.parse(qls("calcRecent")||"[]")}catch(e){}return Array.isArray(a)?a.filter(k=>CALCS.some(c=>c.k===k)):[]}
 const cWide=()=>{const L=$("#list");return (L&&L.clientWidth?L.clientWidth:innerWidth)>=640};
