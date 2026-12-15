@@ -104,14 +104,13 @@ async def main():
         r=pg.locator('.txgpr [data-act=txdo]').first
         await r.tap();await pg.wait_for_timeout(250);await r.tap();await pg.wait_for_timeout(700)
         check('관리 펼친 동안엔 안 접힘', await pg.locator('.txgpr').count()==1)
-        # 측정: 숫자판으로 기록하면 접힘
+        # 측정: 🩺 칸은 바이탈 시트(세로 표)로 열리고, 기록해도 저절로 접히지 않음
         await pg.locator('td[data-act=txgsel][data-id=h3][data-k=m].r').first.tap();await pg.wait_for_timeout(500)
-        await pg.locator('.txgpr [data-act=txdo]').first.tap();await pg.wait_for_timeout(700)
-        for k in '120': await pg.keyboard.press(k)
-        await pg.wait_for_timeout(200)
-        btn=pg.locator('button:has-text("기록하고 완료")').first
-        if await btn.count(): await btn.click();await pg.wait_for_timeout(800)
-        check('측정 기록하면 펼친 칸 접힘', await pg.locator('.txgpr').count()==0)
+        check('🩺 칸은 바이탈 시트로 열림', await pg.locator('.txgpr .vs .vst').count()==1)
+        await pg.fill('.vsi[data-k=bg]','120');await pg.click('[data-act=vssave]');await pg.wait_for_timeout(900)
+        bg=[t for t in get('/rooms/songpa-baro-care/care_patients/h3')['tasks'] if t['id']=='t9'][0]
+        check('혈당이 정기 처치(혈당 측정)에 기록', (bg.get('h') or [{}])[0].get('v')=={'bg':120}, bg.get('h'))
+        check('🩺 시트는 기록해도 안 접힘', await pg.locator('.txgpr .vs').count()==1)
         print('errors',errs);check('errors 없음', not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')

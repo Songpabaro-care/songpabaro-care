@@ -64,10 +64,10 @@ async def main():
         "care_patients":{"h1":{"id":"h1","name":"호두","chartNo":"1207","species":"dog","bw":"5.8","category":"입원","logs":[],"pe":{"vhs":"9.0"}}},
         "checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"77","species":"dog","soap":{"s":"","o":"","a":"","p":""},"pe":{}}},
         "vin":{"a1":{"t":now-60000,"no":"0077","vhs":10.2,"vlas":2.1,"src":"테스트PC"},
-               "a2":{"t":now-120000,"no":"999","vhs":9.5},
+               "a2":{"t":now-120000,"no":"999","vhs":9.5,"wait":1},
                "a3":{"t":now-20*864e5,"no":"77","vhs":8.8},
                "a4":{"t":now-90000,"no":"77","vhs":7.7,"st":"done"},
-               "a5":{"t":now-30000,"no":"1207","vhs":10.1}}}}})
+               "a5":{"t":now-30000,"no":"1207","vhs":10.1},"a6":{"t":now-40000,"no":"77","vhs":8.1}}}}})
     ok=True
     def check(n,c):
         nonlocal ok
@@ -76,17 +76,17 @@ async def main():
         import glob
         ex=(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome')+['/usr/bin/google-chrome'])[0]
         b=await p.chromium.launch(executable_path=ex,args=['--no-sandbox']);errs=[]
-        pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        pg=await (await b.new_context(viewport={'width':390,'height':844})).new_page();pg.on('pageerror',lambda e:errs.append(str(e)));await pg.add_init_script('window.__vinAutoOff=1')
         dlg=[];pg.on('dialog',lambda d:(dlg.append(d.message),asyncio.ensure_future(d.accept())))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(800)
         chip=await pg.evaluate("document.getElementById('vinChip')&&document.getElementById('vinChip').textContent")
-        check('chip counts only new, fresh, valid (a1,a2,a5 = 3)', chip=='📏 측정값 3건')
+        check('chip counts only new, fresh, valid (a1,a5,a6 = 3; a2 has no card so hidden)', chip=='📏 측정값 3건')
         await pg.evaluate("document.getElementById('vinChip').click()");await pg.wait_for_timeout(300)
         html=await pg.evaluate("document.getElementById('vinS').innerHTML")
         check('card shows 초코 with VHS 10.2 / VLAS 2.1', '초코' in html and '10.2' in html and '2.1' in html)
-        check('unknown number shows no-card warning, put disabled', '같은 번호 카드가 없어요' in html and await pg.evaluate("[...document.querySelectorAll('#vinS [data-vin=put]')].some(b=>b.disabled)"))
+        check('no-card (wait) value hidden from list', '999' not in html)
         check('old/done/skip entries hidden', '8.8' not in html and '7.7' not in html)
         # 초코에 넣기
         await pg.evaluate("document.querySelector('#vinS [data-vin=put][data-id=a1]').click()");await pg.wait_for_timeout(500)
@@ -99,8 +99,8 @@ async def main():
         pe2=await pg.evaluate("find('care','h1')?.pe||find('checkup','h1')?.pe")
         check('overwrite applied after confirm', pe2 and pe2.get('vhs')=='10.1')
         # 무시
-        await pg.evaluate("document.querySelector('#vinS [data-vin=skip][data-id=a2]').click()");await pg.wait_for_timeout(400)
-        check('skip marks entry', DB['rooms']['songpa-baro-care']['vin']['a2'].get('st')=='skip')
+        await pg.evaluate("document.querySelector('#vinS [data-vin=skip][data-id=a6]').click()");await pg.wait_for_timeout(400)
+        check('skip marks entry', DB['rooms']['songpa-baro-care']['vin']['a6'].get('st')=='skip')
         chip=await pg.evaluate("document.getElementById('vinChip').className")
         check('chip hidden when nothing left', 'on' not in chip)
         # 떠 있는 채팅창의 📏: 화면 공유 → 영역 드래그 → 측정 창에 그 영역이 열림 (가짜 화면 공유)
