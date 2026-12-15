@@ -75,6 +75,7 @@ async def main():
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2500)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1000)
         await pg.evaluate("S.ckMode=false;S.sel.checkup='c9';S.oCat='PE';render()");await pg.wait_for_timeout(400)
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(400)  # 빠른검진(#69) 파트 고르기 화면 건너뛰기
         check('no bulk NRF button', await pg.evaluate("!document.querySelector('[data-act=peall]')"))
         pr=await pg.evaluate("document.querySelector('.pepg').textContent")
         check('progress 0/8', '0/8' in pr, pr)

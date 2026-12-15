@@ -5,6 +5,7 @@
 #  3) 케어 노트에서 '📈 이전 기록 불러오기'를 누르면, 그 동물번호 기록만 올려 줍니다. (누른 기기만 받음, 하루 뒤 정리)
 #  4) 건강검진 기록: 케어 노트가 검진을 복사·안내문 저장할 때 잠깐 올린 기록(rooms/방/ckq)을 가져와
 #     C:\songpabaro-lab\checkup\동물번호\날짜.json 으로 보관하고 올린 칸은 지웁니다. (추세: 같은 폴더 index.json · 추세.csv)
+#  4-3) 휴지통 큰 항목: 케어 노트가 지운 환축 카드 등을 잠깐 올린 곳(rooms/방/trq)을 C:\songpabaro-lab\trash 에 14일 보관하고 방에서 지웁니다. (되살릴 때 요청하면 올려 줌) · 방에 남아 있던 옛 큰 항목도 1시간마다 옮겨요.
 #  4-2) 퇴원 기록 전체: 케어 노트가 퇴원 때 잠깐 올린 기록(rooms/방/disq)을 C:\songpabaro-lab\discharge 에 14일 보관하고 방에서 지웁니다. (복원할 때 요청하면 올려 줌)
 #  4-3) 환축 사진: 폰·태블릿이 줄여서 올린 사진(labx/방/dpu 또는 rooms/방/dpq)을 C:\songpabaro-lab\photo\번호\ID.jpg 로 24시간만 임시 보관하고 올린 칸은 지웁니다. (다른 PC가 요청하면 labx 로 올려 줌)
 #  5) 한 시간마다 새 버전이 있으면 스스로 받아 다시 시작합니다.
@@ -23,6 +24,7 @@ $DATA = Join-Path $HOME_DIR 'data'
 $BKD  = Join-Path $HOME_DIR 'data-backup'
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
+$TRD  = Join-Path $HOME_DIR 'trash'       # 🗑 앱 휴지통의 큰 항목(지운 환축 카드 등) 14일 보관
 $PHD  = Join-Path $HOME_DIR 'photo'
 $VHD  = Join-Path $HOME_DIR 'vhs'   # 📏 VHS·VLAS 측정 학습 자료(영상+점·값) · 계속 보관
 # 병원 PC들이 공유 드라이브로 열어 보게 하려면 %APPDATA%\songpabaro-lab\photo-dir.txt 에 사진 폴더 경로 한 줄을 적어요 (예: 공유 폴더 안의 새 폴더). 이 폴더 안의 .jpg 만 24시간 뒤 지워요.
@@ -37,6 +39,7 @@ New-Item -ItemType Directory -Force -Path $DATA | Out-Null
 New-Item -ItemType Directory -Force -Path $BKD | Out-Null
 New-Item -ItemType Directory -Force -Path $CKD | Out-Null
 New-Item -ItemType Directory -Force -Path $DISD | Out-Null
+New-Item -ItemType Directory -Force -Path $TRD | Out-Null
 New-Item -ItemType Directory -Force -Path $PHD | Out-Null
 $AUTHF = Join-Path $DIR 'auth.json'
 $LOGF  = Join-Path $DIR 'log.txt'
@@ -315,6 +318,42 @@ function Clean-Discharges {
   try { Get-ChildItem $DISD -Filter '*.json' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue } catch {}
 }
 
+# ---------- 🗑 휴지통 큰 항목: rooms/방/trq/키 → trash\키.json (방 휴지통에는 요약만 · 되살릴 때 labreq tr-키 로 올려 줌 · 14일 보관) ----------
+function Handle-TrashQ {
+  $q = Get-J "rooms/$ROOM/trq"
+  if (-not ($q -is [System.Collections.IDictionary])) { return }
+  foreach ($k in @($q.Keys)) {
+    try {
+      $x = $q[$k]; $id = SafeId "$k"
+      if (-not $id -or -not ($x -is [System.Collections.IDictionary])) { Send-J 'Delete' "rooms/$ROOM/trq/$k" '' | Out-Null; continue }
+      Write-Atomic (Join-Path $TRD ($id + '.json')) ($JS.Serialize($x))
+      Send-J 'Delete' "rooms/$ROOM/trq/$k" '' | Out-Null
+      Log "🗑 휴지통 큰 항목 보관 ($id · $("$($x['kind'])"))"
+    } catch { Log "⚠ 휴지통 항목 $k 보관 실패 (다음에 다시): $(ErrTxt $_)" }
+  }
+}
+function Clean-Trash {
+  try { Get-ChildItem $TRD -Filter '*.json' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-14) } | Remove-Item -Force -ErrorAction SilentlyContinue } catch {}
+}
+# 방 휴지통(rooms/방/trash)에 전체가 그대로 들어 있는 큰 항목을 보관소로 옮기고 방에는 요약만 남김 (1시간마다 · 보관소에 쓴 뒤에만 방을 줄임)
+function Migrate-Trash {
+  $tr = Get-J "rooms/$ROOM/trash"
+  if (-not ($tr -is [System.Collections.IDictionary])) { return }
+  $moved = 0
+  foreach ($k in @($tr.Keys)) {
+    try {
+      $x = $tr[$k]; $id = SafeId "$k"
+      if (-not $id -or -not ($x -is [System.Collections.IDictionary]) -or -not $x.ContainsKey('data')) { continue }
+      $dj = $JS.Serialize($x['data'])
+      if ($dj.Length -le 2000) { continue }
+      $f = Join-Path $TRD ($id + '.json')
+      if (-not (Test-Path $f)) { Write-Atomic $f ($JS.Serialize(@{ t = $x['t']; kind = $x['kind']; data = $x['data'] })) }
+      Send-J 'Patch' "rooms/$ROOM/trash/$k" '{"data":null,"slim":1}' | Out-Null; $moved++
+    } catch { Log "⚠ 휴지통 $k 옮기기 실패 (다음에 다시): $(ErrTxt $_)" }
+  }
+  if ($moved) { Log "🗂 방 휴지통의 큰 항목 $moved개를 보관소로 옮기고 방에는 요약만 남겼어요" }
+}
+
 # ---------- 환축 사진: labx/방/dpu/ID (방 밖) 또는 rooms/방/dpq/ID → photo\번호\ID.jpg · 24시간 뒤 자동 삭제 (환자 사진이라 백업·zip에는 넣지 않음) ----------
 $script:PHERR = [datetime]::MinValue; $script:SHERR = [datetime]::MinValue
 # 사진 폴더 이름: 이름_번호 (이름이 없으면 번호만) · 파일 이름: 날짜_시각_순번_ID.jpg → 파일 목록에서 이름·시간 순으로 정렬됨
@@ -498,6 +537,16 @@ function Handle-Requests {
       try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
       continue
     }
+    if ("$rk" -like 'tr-*') {
+      try {
+        $id = SafeId ("$rk".Substring(3)); $f = Join-Path $TRD ($id + '.json'); $body = @{ t = @{ '.sv' = 'timestamp' } }
+        if ($id -and (Test-Path $f)) { $body['rec'] = $JS.DeserializeObject([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)) }
+        Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
+        Log "📤 휴지통 항목 $id $(if ($body.ContainsKey('rec')) { '올림' } else { '없음' })"
+      } catch { Log "⚠ 휴지통 요청 처리 실패: $(ErrTxt $_)" }
+      try { Send-J 'Delete' "rooms/$ROOM/labreq/$rk" '' | Out-Null } catch { Log "⚠ 요청 지우기 실패: $(ErrTxt $_)" }
+      continue
+    }
     if ("$rk" -like 'st-*') {
       try {
         $sj = Handle-StatusReq
@@ -628,6 +677,7 @@ while ($true) {
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
     try { Handle-Discharges } catch { Log "⚠ 퇴원 기록 확인 실패: $(ErrTxt $_)" }
+    try { Handle-TrashQ } catch { Log "⚠ 휴지통 확인 실패: $(ErrTxt $_)" }
     try { Handle-Checkups } catch { Log "⚠ 검진 기록 확인 실패: $(ErrTxt $_)" }
     try {
       $ev = Get-J "rooms/$ROOM/lis/ev/t"
@@ -637,6 +687,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Photos; Check-Watch; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Trash; Clean-Photos; Check-Watch; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; try { Migrate-Trash } catch { Log "⚠ 휴지통 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
   Start-Sleep -Seconds 2
 }
