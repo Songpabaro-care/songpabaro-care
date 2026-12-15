@@ -63,6 +63,12 @@ async def main():
         await pg.click('#feS [data-act=fedm][data-v=dry]');await pg.wait_for_timeout(600)
         check('저장 후 버튼 한 번으로 기록', await pg.evaluate("feList(find('care','h2')).filter(f=>f.food.startsWith('당뇨')).length")==2)
         check('RER 작은 글씨', 'RER×' in await pg.inner_text('#feS'))
+        await pg.click('#feS [data-act=fedmx]') if await pg.query_selector('#feS [data-act=fedmx]') else None
+        await pg.evaluate("S.fd.dv=null;S.fd.uv=true;feDraw()");await pg.wait_for_timeout(200)
+        await pg.click('#feS [data-act=feefo]');await pg.click('#feS [data-act=feef][data-v="1.2"]');await pg.wait_for_timeout(300)
+        check('일반 계수 작은 설정으로 고치기', await pg.evaluate("find('care','h2').ef")==1.2 and await pg.evaluate("feNeed(find('care','h2')).k")==1.2)
+        await pg.evaluate("S.fd.efo=true;feDraw()");await pg.click('#feS [data-act=feef][data-v=auto]');await pg.wait_for_timeout(300)
+        check('자동으로 되돌리기', await pg.evaluate("find('care','h2').ef")==None)
         check('에러 없음', not errs, errs)
         await b.close()
 asyncio.run(main())
