@@ -110,7 +110,7 @@ main{padding-top:16px;display:grid;gap:14px}
 [data-theme=dark] .nvsug{background:#2a2140;border-color:#4a3a78;color:#e9d7fe}[data-theme=dark] .nvsvg text.nvl{fill:#c5ccd6}[data-theme=dark] .nvsvg text.nvl.pn{fill:#fda29b}[data-theme=dark] .nvsvg text.nvl.lc{fill:#c4b5fd}[data-theme=dark] .nvsug small{color:#c4b5fd}
 .nvlg{display:grid;gap:5px;font-size:12px;color:var(--mute);line-height:1.5}.nvhow{border:1px solid var(--line);border-radius:11px;padding:0 10px;font-size:12px}.nvhow>summary{cursor:pointer;font-weight:800;padding:8px 0;color:var(--ink)}.nvhl{display:grid;gap:7px;padding-bottom:10px;line-height:1.5;color:var(--mute)}.nvhl b{color:var(--ink)}.nvhl span{display:block}.nvlg b{color:var(--ink)}
 .nvd{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:50%;border:1.5px solid var(--c);color:var(--c);font-weight:800;font-size:11px;margin:0 2px}
-.eyw{margin:6px 0 10px}.eyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.eyb{border:1px solid #d6dde3;border-radius:12px;padding:8px;background:#fff}.eyh{font-weight:800;margin-bottom:4px}.eypr{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap}.eypr>span{min-width:74px;font-weight:700;font-size:13px}.eysvg{width:100%;max-width:300px;display:block;margin:0 auto;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}.eyp{fill:rgba(47,168,79,.38);stroke:#1f8a3b;stroke-width:1.2;stroke-linejoin:round}.eyt{fill:none;stroke:#1f8a3b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eyn{display:flex;justify-content:space-between;font-size:11.5px;color:#667;max-width:300px;margin:0 auto}.eyv{font-size:12.5px;min-height:18px;margin-top:4px;color:#0f5132;font-weight:700}
+.eyw{margin:6px 0 10px}.eyg{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}.eyb{border:1px solid #d6dde3;border-radius:12px;padding:8px;background:#fff}.eyh{font-weight:800;margin-bottom:4px}.eypr{display:flex;align-items:center;gap:6px;margin:5px 0;flex-wrap:wrap}.eypr>span{min-width:74px;font-weight:700;font-size:13px}.eysvg{width:100%;max-width:300px;display:block;margin:0 auto;touch-action:auto;cursor:crosshair;user-select:none;-webkit-user-select:none}.eyp{fill:rgba(47,168,79,.38);stroke:#1f8a3b;stroke-width:1.2;stroke-linejoin:round}.eyt{fill:none;stroke:#1f8a3b;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}.eyn{display:flex;justify-content:space-between;font-size:11.5px;color:#667;max-width:300px;margin:0 auto}.eyv{font-size:12.5px;min-height:18px;margin-top:4px;color:#0f5132;font-weight:700}
 .skwrap{container-type:inline-size;display:grid;gap:8px;margin:4px 0 10px}
 /* 그림 ↔ 검사 칸 나란히 (넓은 칸) */
 .figsp{container-type:inline-size}.figL,.figR{min-width:0}
@@ -1277,7 +1277,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 17:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 17:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5951,7 +5951,10 @@ function eyEnd(){if(!EYD)return;const d=EYD;EYD=null;S.eyeDrag=0;const tmp=d.svg
  if(pts.length<3){const c=pts[0];pts=[0,1,2,3,4,5,6,7].map(i=>[Math.round(c[0]+4*Math.cos(i*Math.PI/4)),Math.round(c[1]+4*Math.sin(i*Math.PI/4))])}
  if(pts.length>80){const k=Math.ceil(pts.length/80);pts=pts.filter((q,i)=>i%k===0||i===pts.length-1)}
  const L=eyParse((p.pe||{})["eyd_"+d.s]);L.push(pts);if(eyStr(L).length>EYMAX){toast("그림이 너무 복잡해요 · 지우고 다시 그려 주세요");softRender();return}eySnap(p,d.s);eyCommit(p,d.s,L);eyPopOpen(d.id,d.s)}
-document.addEventListener("pointerdown",e=>{const svg=e.target&&e.target.closest&&e.target.closest(".eysvg");if(!svg)return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
+/* 손가락은 각막 안(약간 여유)에서 시작할 때만 그려요 — 바깥에서 시작하면 그대로 화면 스크롤 (스크롤하다 점이 찍히던 문제) */
+const eyIn=(svg,x,y)=>{const r=svg.getBoundingClientRect();return Math.hypot((x-r.left)/r.width*100-50,(y-r.top)/r.height*100-50)<=EYR+3};
+document.addEventListener("touchstart",e=>{const svg=e.target&&e.target.closest&&e.target.closest(".eysvg"),t=e.touches[0];if(!svg||!t||e.touches.length>1)return;if(eyIn(svg,t.clientX,t.clientY)&&e.cancelable)e.preventDefault()},{passive:false});
+document.addEventListener("pointerdown",e=>{const svg=e.target&&e.target.closest&&e.target.closest(".eysvg");if(!svg)return;if(e.pointerType==="touch"&&!eyIn(svg,e.clientX,e.clientY))return;e.preventDefault();try{svg.setPointerCapture(e.pointerId)}catch(x){}
  S.eyeDrag=1;EYD={svg,id:svg.dataset.id,s:svg.dataset.s,pid:e.pointerId,pts:[eyXY(svg,e)]};const pl=document.createElementNS("http://www.w3.org/2000/svg","polyline");pl.setAttribute("class","eyt");pl.setAttribute("points",EYD.pts[0].join(","));svg.appendChild(pl)});
 document.addEventListener("pointermove",e=>{if(!EYD||e.pointerId!==EYD.pid)return;const q=eyXY(EYD.svg,e),l=EYD.pts[EYD.pts.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])<2.5)return;EYD.pts.push(q);const t=EYD.svg.querySelector(".eyt");if(t)t.setAttribute("points",EYD.pts.map(a=>a.join(",")).join(" "))});
 ["pointerup","pointercancel","lostpointercapture"].forEach(n=>document.addEventListener(n,e=>{if(EYD&&e.pointerId===EYD.pid)eyEnd()},true));
