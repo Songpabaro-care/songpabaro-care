@@ -146,7 +146,7 @@ public static class SbDock {
     IntPtr main = FindMain(); o.Add("인투벳 창: " + (main == IntPtr.Zero ? "못 찾음" : Cls(main)));
     bool running = false; try { Mutex.OpenExisting("SongpaBaroChatDock").Close(); running = true; } catch {}
     o.Add("자리 비키기 실행 중: " + (running ? "예" : "아니오 (Win+R → %LOCALAPPDATA%\\songpabaro-intovet\\sbdock.exe)"));
-    { string pti; IntPtr ph = FindPacs(PacsKeys(dir), out pti); o.Add("인투팍스 창: " + (ph == IntPtr.Zero ? "못 찾음 (제목에 PACS·팍스 글자가 없으면 pacs-title.txt에 제목 일부를 한 줄에 하나씩 적어 주세요)" : "찾음 · 제목 '" + System.Text.RegularExpressions.Regex.Replace(pti, "[0-9]", "#") + "'")); }
+    { string pti; IntPtr ph = FindPacs(PacsKeys(dir), out pti); o.Add("인투팍스 창: " + (ph == IntPtr.Zero ? "못 찾음 (제목에 동물번호[·PACS·팍스 글자가 없으면 pacs-title.txt에 제목 일부를 한 줄에 하나씩 적어 주세요)" : "찾음 · 제목 '" + System.Text.RegularExpressions.Regex.Replace(pti, "[0-9]", "#") + "'")); }
     o.Add("우측 하단 고정: " + (File.Exists(Path.Combine(dir, "dock-off.flag")) ? "끔" : "켬"));
     o.Add("자동 실행 등록: " + (File.Exists(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup), "SongpaBaro Chat Dock.lnk")) ? "있음" : "없음"));
     IntPtr chat = FindChat(); o.Add("채팅 창: " + (chat == IntPtr.Zero ? "못 찾음 (📌로 띄웠는지 확인)" : Cls(chat) + " " + Rect(chat).L + "," + Rect(chat).T));
@@ -208,9 +208,9 @@ public static class SbDock {
   // ---- 📏 인투팍스 창을 직접 찍어 측정 화면에 전달: 127.0.0.1:47831 (이 PC 안에서만 · 케어 노트 주소만 허용 · pacs-off.flag로 끔) ----
   [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr hdc, uint f);
   static string[] PacsKeys(string dir) {
-    // 인투팍스 창 제목에 들어 있는 글자(대소문자 무시). 기본은 PACS·팍스, pacs-title.txt에 한 줄에 하나씩 적으면 그걸 써요
+    // 인투팍스 창 제목에 들어 있는 글자(대소문자 무시). 기본은 동물번호[·PACS·팍스(인투팍스 제목줄은 "고객번호[..], 동물번호[..], 동물이름[..]" 모양), pacs-title.txt에 한 줄에 하나씩 적으면 그걸 써요
     try { string f = Path.Combine(dir, "pacs-title.txt"); if (File.Exists(f)) { List<string> L = new List<string>(); foreach (string s in File.ReadAllLines(f, Encoding.UTF8)) if (s.Trim().Length > 0) L.Add(s.Trim()); if (L.Count > 0) return L.ToArray(); } } catch {}
-    return new string[] { "PACS", "팍스" };
+    return new string[] { "동물번호[", "PACS", "팍스" };
   }
   static IntPtr FindPacs(string[] keys, out string title) {
     IntPtr found = IntPtr.Zero; string ft = "";
@@ -240,6 +240,7 @@ public static class SbDock {
     string head = "HTTP/1.1 " + code + (code == 200 ? " OK" : code == 204 ? " No Content" : code == 403 ? " Forbidden" : " Not Found") + "\r\nContent-Type: " + type + "\r\nContent-Length: " + body.Length + "\r\nCache-Control: no-store\r\nConnection: close\r\n" + extra + "\r\n";
     byte[] hb = Encoding.UTF8.GetBytes(head); ns.Write(hb, 0, hb.Length); if (body.Length > 0) ns.Write(body, 0, body.Length); ns.Flush();
   }
+  static string lastPj = "";
   static void PacsServe(object o) {
     string dir = (string)o; TcpListener l;
     try { l = new TcpListener(System.Net.IPAddress.Loopback, 47831); l.Start(); } catch (Exception e) { DLog(dir, "인투팍스 창 전달 서버 시작 실패: " + e.Message); return; }
@@ -263,6 +264,7 @@ public static class SbDock {
       bool off = File.Exists(Path.Combine(dir, "pacs-off.flag"));
       string title = ""; IntPtr h = off ? IntPtr.Zero : FindPacs(PacsKeys(dir), out title);
       if (path == "/pacs.json") {
+        string st = h == IntPtr.Zero ? "못 찾음" : "찾음"; if (st != lastPj) { lastPj = st; DLog(dir, "인투팍스 창 확인: " + st); }   // 바뀔 때만 한 줄(제목·번호는 안 적어요)
         RECT r = h == IntPtr.Zero ? new RECT() : Rect(h);
         string j = h == IntPtr.Zero ? "{\"found\":false}" : "{\"found\":true,\"title\":\"" + JEsc(title) + "\",\"left\":" + r.L + ",\"top\":" + r.T + ",\"width\":" + (r.R - r.L) + ",\"height\":" + (r.B - r.T) + "}";
         PacsSend(ns, 200, "application/json; charset=utf-8", Encoding.UTF8.GetBytes(j), cors); return;

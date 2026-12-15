@@ -45,7 +45,7 @@ async def case(ctx,mode):
     await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
     await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(500);await pg.evaluate(SHOT)
     await pg.evaluate("document.getElementById('fcVh').click()");await pg.wait_for_selector('#vhsCrop canvas',timeout=10000)
-    r=await pg.evaluate("({gdm:window.__gdm,on:window.__vhsPacsOn,hint:document.querySelector('#vhsCrop div').textContent.slice(0,40),w:document.querySelector('#vhsCrop canvas').width,no:vhsTitleNo('IntoPACS [3305] 테스트견'),no2:vhsTitleNo('IntoPACS [987654]'),no3:vhsTitleNo('IntoPACS')})")
+    r=await pg.evaluate("({gdm:window.__gdm,on:window.__vhsPacsOn,hint:document.querySelector('#vhsCrop div').textContent.slice(0,40),w:document.querySelector('#vhsCrop canvas').width,no:vhsTitleNo('IntoPACS [3305] 테스트견'),no2:vhsTitleNo('IntoPACS [987654]'),no3:vhsTitleNo('IntoPACS'),no4:vhsTitleNo('고객번호[ 3305 ], 동물번호[ 777777 ], 동물이름[ 가나 ], 몸무게[1.96]'),no5:vhsTitleNo('고객번호[ 987654 ], 동물번호[ 3305 ], 동물이름[ 테스트견 ], 몸무게[1.96]')})")
     return r,errs
 async def main():
     bad=[]
@@ -62,6 +62,8 @@ async def main():
                 if not r['no'] or r['no']['no']!='3305' or r['no']['nm']!='테스트견' or r['no'].get('bad'):bad.append('제목 번호를 카드와 못 맞춤 %s'%r['no'])
                 if not r['no2'] or not r['no2'].get('bad'):bad.append('카드에 없는 번호는 확인 표시여야 함')
                 if r['no3'] is not None:bad.append('번호 없는 제목은 null이어야 함')
+                if not r['no4'] or r['no4']['no']!='777777' or not r['no4'].get('bad'):bad.append('동물번호[ ]를 우선해야 함(고객번호 아님) %s'%r['no4'])
+                if not r['no5'] or r['no5']['no']!='3305' or r['no5'].get('bad'):bad.append('동물번호[ ]로 카드를 맞춰야 함 %s'%r['no5'])
             else:
                 if r['gdm']!=1:bad.append(mode+': 예전 화면 공유로 돌아가야 함 %s'%r['gdm'])
                 if r['on']:bad.append(mode+': 도구 표시가 켜지면 안 됨')
