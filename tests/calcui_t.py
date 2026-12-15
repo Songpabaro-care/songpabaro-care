@@ -96,8 +96,11 @@ async def main():
           dn=await pg.evaluate("document.getElementById('cres').textContent")
           check(tag+'합제 도부 원액 2.052 ml·니트로 0.205 ml', '2.052' in dn and '0.205' in dn, dn[:120])
           check(tag+'합제 혼합 확인 필요 문구', '약사·제조사 확인 필요' in dn and '계산식' in dn)
+          check(tag+'합제 기본값 설정·되돌리기 버튼', await pg.evaluate("!!document.querySelector('[data-act=fxcfg]')&&!!document.querySelector('[data-act=dnreset]')"))
           await pg.locator('[data-cin=dn_rb]').fill('12');await pg.wait_for_timeout(250)
           check(tag+'합제 용량 범위 경고', '문헌 상한 10' in await pg.evaluate("document.getElementById('cres').textContent"))
+          await pg.click('[data-act=dnreset]');await pg.wait_for_timeout(250)
+          check(tag+'기본값으로 되돌리면 니트로 1', await pg.evaluate("document.querySelector('[data-cin=dn_rb]').value")=='1')
           # special conditions only for fluid-type
           await pg.evaluate("S.ck='kcl';render()");await pg.wait_for_timeout(200)
           check(tag+'cfx shown on kcl', await pg.evaluate("!!document.querySelector('.cfx')"))
