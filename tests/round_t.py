@@ -69,7 +69,7 @@ async def main():
         await pg.route(re.compile(r'^https://'),handle)
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("scrOpen('tx',true)");await pg.wait_for_timeout(700)
-        ok('현황판 전환 버튼',await pg.locator('#scr .qsw [data-act=scrsw]').count()==2)
+        ok('현황판 전환 버튼',await pg.locator('#scr .qsw [data-act=scrsw]').count()>=2)  # 💬 채팅·검사 버튼이 늘어 3개
         await pg.screenshot(path='/tmp/sw_tx.png')
         await pg.locator('#scr [data-act=tkopen][data-id=h1]').first.click();await pg.wait_for_timeout(700)
         ok('현황판에서 열면 라운딩 보기',await pg.evaluate("S.tkSub")=='all' and await pg.locator('#tk.rnd').count()==1)

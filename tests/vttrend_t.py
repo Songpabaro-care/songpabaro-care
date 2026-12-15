@@ -13,6 +13,7 @@ async def main():
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
         await pg.evaluate("ckPre=()=>{};setRoom('checkup')");await pg.wait_for_timeout(1200)
         await pg.evaluate("S.sel.checkup='c1';S.oCat='PE';render()");await pg.wait_for_timeout(400)
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
         bad+=[] if await pg.evaluate("!!document.querySelector('[data-act=vttrend]')") else ['no load button']
         # 오늘: 값 넣을 때마다 시각과 함께 쌓임 (앞 두 번은 몇 시간 전 기록, 세 번째는 지금)
         await pg.evaluate("document.querySelector('[data-act=pewh][data-k=hr]').click()");await pg.wait_for_timeout(400)
@@ -51,6 +52,7 @@ async def main():
           S.p.care=[{id:'k1',name:'초코',chartNo:'12345',species:'dog',tasks:[{h:[{t:T(y+'T08:00:00'),v:{hr:'150',bp:'160'}},{t:T(y+'T20:00:00'),v:{hr:'138',bp:'152'}}]}]}];discharge('k1')})()""");await pg.wait_for_timeout(1200)
         bph=get('/rooms/songpa-baro-care/bph/12345') or {};print('bph',bph);bad+=[] if sorted(bph.values())==[152,160] else ['bph keep']
         await pg.evaluate("S.sel.checkup='c1';S.oCat='PE';render()");await pg.wait_for_timeout(1500)
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
         c=await pg.evaluate("""(()=>{const sv=[...document.querySelectorAll('.cctr svg')][0];const out={};[...document.querySelectorAll('.cctr svg')].forEach(svg=>{});const ps=[...document.querySelectorAll('.cctr svg polyline')].map(p=>p.getAttribute('points').trim().split(' ').length);const hol=[...document.querySelectorAll('.cctr svg circle')].filter(x=>x.getAttribute('fill')==='#fff').length;return [ps,hol]})()""");print('after discharge',c)
         # 심박: 지난 검진 2 + 오늘 1 = 3 (입원 값 없음) · 혈압: 지난 검진 2 + 입원 2(속 빈 점, 보관분) + 오늘 1 = 5
         bad+=[] if c==[[3,5],2] else ['after discharge']

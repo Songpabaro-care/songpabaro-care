@@ -128,6 +128,7 @@ async def main():
         for w in (360,390):
             await pg.set_viewport_size({'width':w,'height':844})
             await pg.evaluate("setRoom('checkup');S.ckMode=false;S.sel.checkup='c1';S.oCat='PE';render();scrollTo(0,0)");await pg.wait_for_timeout(600)
+            await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
             hd=await pg.evaluate("(()=>{const t=[...document.querySelectorAll('.otitle')].find(e=>/^▾ PE/.test(e.textContent.trim()));if(!t)return null;const a=t.getBoundingClientRect(),r=t.parentElement.getBoundingClientRect();return [Math.round(a.width),Math.round(a.height),Math.round(r.height)]})()")
             check(f'{w}px 검진 머리줄: 제목 한 줄 · 머리 높이 70px 미만', hd and hd[0]>100 and hd[1]<24 and hd[2]<70, hd)
         if SHOTS: await pg.screenshot(path='/tmp/polish_pe.png')
