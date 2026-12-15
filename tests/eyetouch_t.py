@@ -42,5 +42,17 @@ async def main():
         await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(700)
         s2=await pg.evaluate(get)
         chk('그림판 밖에서는 화면이 스크롤됨',abs(s2-s1)>20)
+        # 각막 바깥 고리(가장자리)에서 시작해 쓸어 내리면: 점·그림이 안 생기고 화면이 스크롤됨
+        await pg.evaluate("(()=>{const p=find('checkup','e1');p.pe={};render()})()");await pg.wait_for_timeout(500)
+        box=await pg.evaluate("(()=>{const r=document.querySelector('.eysvg[data-s=a]').getBoundingClientRect();return {x:r.left,y:r.top,w:r.width,h:r.height}})()")
+        s3=await pg.evaluate(get)
+        sx,sy=box['x']+box['w']*0.5,box['y']+box['h']*0.03
+        await cdp.send('Input.dispatchTouchEvent',{'type':'touchStart','touchPoints':[{'x':sx,'y':sy,'id':3}]})
+        for dy in range(0,200,15):
+            await cdp.send('Input.dispatchTouchEvent',{'type':'touchMove','touchPoints':[{'x':sx,'y':sy-dy,'id':3}]});await pg.wait_for_timeout(25)
+        await cdp.send('Input.dispatchTouchEvent',{'type':'touchEnd','touchPoints':[]});await pg.wait_for_timeout(700)
+        s4=await pg.evaluate(get);pe2=await pg.evaluate("find('checkup','e1').pe||{}")
+        chk('각막 바깥에서 시작한 쓸기는 그림이 안 생김',not pe2.get('eyd_a'))
+        chk('각막 바깥에서 시작한 쓸기는 화면이 스크롤됨',abs(s4-s3)>20)
         print('errors',errs,'bad',len(bad));await b.close()
 asyncio.run(main())
