@@ -88,7 +88,7 @@ async def main():
         await fill('rr','');await fill('hr','');await fill('t','')
         # 4) 정기 없는 환자: 과거 칸 '늦게 적음' + 즉석 저장
         await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m]').first.tap();await pg.wait_for_timeout(600)
-        check('과거 칸은 늦게 적음 표시', await pg.locator('.vslt').count()==1)
+        check('과거 칸에는 "늦게 적음" 표시를 안 붙임', await pg.locator('.vslt').count()==0)
         check('정기 없으면 머리 모두 회색', await pg.evaluate("document.querySelectorAll('.vsh.on').length===0"))
         await fill('rr','30');await save()
         a2=adh('h2')
