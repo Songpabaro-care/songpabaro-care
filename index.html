@@ -836,7 +836,7 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .feseg{display:flex;border:2px solid #1D9E75;border-radius:12px;overflow:hidden}.feseg button{flex:1;font:inherit;font-weight:700;font-size:14px;padding:11px 4px;border:0;background:var(--card);color:inherit;cursor:pointer}.feseg button.on{background:#1D9E75;color:#fff}.feseg button.on.p{background:#b54708}
 .febig{flex:1;font:inherit;font-weight:800;font-size:16px;color:#fff;border:0;border-radius:12px;padding:12px 6px;cursor:pointer;min-height:58px}.febig small{display:block;font-weight:500;font-size:12px;margin-top:4px}.febig.w{background:#1D9E75}.febig.d{background:#BA7517}
 .feedit{width:100%;background:#fff3e0;border:2px solid #f79009;color:#93370d;font-weight:800}.feedit span{font-weight:500;font-size:12px}
-.febigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.febig.dm{background:#6941c6}
+.febigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.febig.dm{background:#6941c6}.chip.dm{border-color:#6941c6;color:#6941c6;font-size:12px}.fedmsm{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 .lb2{font-weight:800;font-size:14px}.fer5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fer5 .chip{text-align:center;white-space:nowrap;padding:0 2px;font-size:13px}@media(min-width:520px){.fer5{grid-template-columns:repeat(6,minmax(0,1fr))}}.fekc{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;background:#f2f4f7;border-radius:10px;padding:8px 10px}
 .febar{height:12px;border-radius:6px;background:#eaecf0;overflow:hidden}.febar i{display:block;height:100%;background:#b54708}.fefold{font:inherit;font-weight:700;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-align:left}
 .feuv{display:grid;gap:6px;padding:10px;border-radius:12px;border:1px solid #d0d5dd}.feco{background:#b54708;color:#fff}
@@ -1284,7 +1284,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 23:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/15 23:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2241,9 +2241,9 @@ function feDraw(){const F=S.fd,el=$("#feS");if(!F||!el)return;{const mo=$("#feMe
  const ceBox=`<div class="lb2">먹은 양 <span class="meta">줄 때 같이 고르거나, 비워 두면 나중에 ②에서</span></div><div class="chips fer5">${[["later","⏳ 나중에"],["all","다 먹음"],["3/4","3/4"],["1/2","반"],["little","조금"],["none","안 먹음"]].map(([v,l])=>ch("fece",v,(F.ce||"later")===v||(!F.ce&&v==="later"),l)).join("")}</div>`;
  const dmBig=[["dry","🩸 당뇨 건식"],["wet","🩸 당뇨 습식"]].map(([k,lb])=>{const d=feDm(p,k);return `<button type="button" class="febig dm" data-act="fedm" data-v="${k}">${lb}<small>${d?"한 끼 "+d.one+"g · "+d.k100+"kcal/100g":"사료 칼로리 입력"}</small></button>`}).join("");
  const dmBox=`<div class="lb2">🩸 당뇨 사료 <span class="meta">칼로리를 써서 그램수 세팅 · 누르면 위에서 고른 먹은 양으로 기록(⏳나중에면 줬어요만)</span></div><div class="febigs">${dmBig}</div>${p.dm?`<div class="meta"><button type="button" class="chip" data-act="fedmo" data-v="dry">✎ 건식 설정</button> <button type="button" class="chip" data-act="fedmo" data-v="wet">✎ 습식 설정</button> · 계수 RER×${(p.dm&&+p.dm.f)||1}</div>`:""}`;
- el.innerHTML=`${head}${topNpo}${undo}${pendBox}${seg}${ceBox}${dmBox}
+ el.innerHTML=`${head}${topNpo}${undo}${pendBox}${seg}${ceBox}
   <div class="lb2">처방식·사료</div><div class="chips">${FCARE.map(x=>ch("fefood",x,F.food===x)).join("")}</div><input class="in" id="feFood" placeholder="처방식·사료 이름 직접 쓰기" value="${esc(FCARE.includes(F.food)?"":F.food||"")}">
-  <div class="chips">${ch("fecty","dry",(F.cty||"dry")==="dry","🥣 건식")}${ch("fecty","wet",F.cty==="wet","🥫 습식")}</div>
+  <div class="chips">${ch("fecty","dry",(F.cty||"dry")==="dry","🥣 건식")}${ch("fecty","wet",F.cty==="wet","🥫 습식")}<span class="fedmsm">${[["dry","건식"],["wet","습식"]].map(([k,nm])=>{const d=feDm(p,k);return `<button type="button" class="chip dm" data-act="fedm" data-v="${k}" title="당뇨 사료 칼로리로 그램수 세팅 · 누르면 위에서 고른 먹은 양으로 바로 기록">🩸 당뇨 ${nm}${d?" "+d.one+"g":""}</button>`}).join("")}${p.dm?`<button type="button" class="chip dm" data-act="fedmo" data-v="${F.cty==="wet"?"wet":"dry"}" aria-label="당뇨 사료 설정">✎</button>`:""}</span></div>
   ${kcl}${tk?`<div class="febar"><i style="width:${pc}%"></i></div><div class="meta">하루 목표 ${tk} kcal 중 ${pc}%${dg?` · ${F.cty==="wet"?"습식":"건식"}으로 채우면 하루 ${dg.day}g (한 끼 ${dg.one}g × ${dg.meals})`:""} · <button type="button" class="chip" data-act="feuv">✎ 목표·계산 고치기</button></div>`:""}
   <div class="lb2">급여 방법</div><div class="chips">${FEM.map(x=>ch("fem",x,F.m===x)).join("")}</div>
   <div class="lb2">이번 급여량</div>${dg&&!feAmtStr(F)?`<div class="chips"><button type="button" class="chip" data-act="fesetg" data-g="${dg.one}">기준 ${dg.one}g 넣기</button></div>`:""}${feAmtHtml(F)}
