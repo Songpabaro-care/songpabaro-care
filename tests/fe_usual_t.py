@@ -30,6 +30,8 @@ async def main():
         check('일반 건식 한 번에 등록 + 다 먹음', len(f)==1 and f[0]['food']=='일반 건식' and f[0]['eat']['v']=='all', f)
         lg=await pg.evaluate("find('care','h2').logs[0].text")
         check('기록 줄에 먹은 양', '일반 건식' in lg and '다 먹음' in lg, lg)
+        await pg.click('#feS [data-act=feundo]');await pg.wait_for_timeout(600)
+        check('되돌리기: 기록·차트 줄 사라짐', await pg.evaluate("feList(find('care','h2')).length==0&&!find('care','h2').logs.some(l=>l.text.includes('일반 건식'))"))
         check('에러 없음', not errs, errs)
         await b.close()
 asyncio.run(main())
