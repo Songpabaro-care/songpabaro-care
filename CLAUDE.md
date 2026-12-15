@@ -17,7 +17,7 @@
 | 앱 본체 | `index.html` 한 파일(약 1.4MB, JS·CSS 모두 안에). GitHub Pages(`songpabaro-care.github.io/songpabaro-care/`)로 배포, `sw.js`가 앱 캐시 |
 | 다른 화면 | `chat.html`, `munjin.html`(문진), `report.html`(보호자 결과지) |
 | 데이터 | Firebase Realtime DB 한 방(`rooms/<방>`), REST + SSE로 접속(SDK 안 씀). 방 밖 임시 칸 `labx/<방>`도 씀 |
-| 서버 PC 보관소 | `lab/sb-lab.ps1` (검사·검진·퇴원·사진 보관). 설치는 `lab/install.bat`, 설명은 `lab/설명.txt` |
+| 서버 PC 보관소 | `lab/sb-lab.ps1` (검사·검진·퇴원·휴지통 큰 항목·사진 보관). 설치는 `lab/install.bat`, 설명은 `lab/설명.txt` |
 | LIS 프로그램 | `lis/sb-lis.ps1` (검사 장비 결과를 방에 올리고 방 전체 백업) |
 | 인투벳 쪽 | `intovet/` (PowerShell·C# 도구), `intolink/ext/` (크롬 확장 프로그램: 인투링크 화면에서 입원·호텔·외래 명단을 읽어 케어 노트와 맞춤. `correct.js`=🔄 맞추기, `realsync.js`=3분 자동 연동) |
 | PC 자동 시작 | `startup/songpabaro-care-startup.bat` (크롬으로 앱을 띄우는 바로가기 설치) |
