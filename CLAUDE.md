@@ -21,6 +21,7 @@
 | LIS 프로그램 | `lis/sb-lis.ps1` (검사 장비 결과를 방에 올리고 방 전체 백업) |
 | 인투벳 쪽 | `intovet/` (PowerShell·C# 도구), `intolink/ext/` (크롬 확장 프로그램: 인투링크 화면에서 입원·호텔·외래 명단을 읽어 케어 노트와 맞춤. `correct.js`=🔄 맞추기, `realsync.js`=3분 자동 연동) |
 | PC 자동 시작 | `startup/songpabaro-care-startup.bat` (크롬으로 앱을 띄우는 바로가기 설치) |
+| 🎤 받아쓰기 | `index.html`의 `dictate()` (처치 메모·검진 소견 칸, 브라우저 음성인식, 글자만 칸에 넣고 사람이 확인 뒤 저장) · 설명 `docs/features.md` |
 | 테스트 | `tests/*_t.py`, 목록과 설명은 `tests/README.md` |
 
 배포: main에 머지되면 GitHub Pages가 새 버전을 내놓아요. 앱은 새 버전이 뜨면 배너로 알려요. **서버 PC 프로그램도 github.io에서 1시간마다 스스로 새 `sb-lab.ps1`을 받아 다시 시작**해요(그래서 머지 뒤 최대 1시간 걸려요).
