@@ -37,6 +37,14 @@ async def handle(route):
     setp(path,v if r.method!='DELETE' else None,patch=r.method=='PATCH')
     return await route.fulfill(json=v)
 now=int(time.time()*1000);H=3600000
+# 하루 2번(BID) 약은 앱이 09:30·20:30에 다시 잡아요. 늦은 시각(지금-N분)이 그 시각과 같은 시(時) 칸이면 한 칸에 두 번 들어가
+# "+1"이 "+4"로 바뀌어요(하루 중 몇 시간대에만 실패했음). 그래서 늦은 시각을 BID 시각과 다른 시 칸에 오도록 골라요.
+def late_min():
+    for m in range(95,95+8*60,5):
+        d=time.localtime(now/1000-m*60);nx=time.localtime(now/1000-m*60+12*3600)
+        if all(not(abs(d.tm_hour*60+d.tm_min-bh*60-bm)<90 or abs((d.tm_hour*60+d.tm_min)-(bh*60+bm))>=24*60-90) for bh,bm in((9,30),(20,30))) and d.tm_hour not in (9,20): return m
+    return 95
+LM=late_min()
 def T(i,n,due,every,h=None):
     d={"id":"t%d"%i,"name":n,"due":now+int(due*60000),"every":every,"c":now-10*H}
     if h: d["h"]=h
@@ -48,7 +56,7 @@ DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"처�
  "h2":{"id":"h2","name":"나비","chartNo":"20240312","species":"cat","breed":"코숏","bw":"4.75","category":"입원","logs":[],"tasks":[
    T(5,"부프레노르핀 0.02 mg/kg IV",130,8),T(11,"마로피턴트 1 mg/kg SC",130,24),T(12,"파모티딘 0.5 mg/kg IV",130,12),T(13,"암피실린 22 mg/kg IV",130,8),T(6,"배뇨 관찰",-5,2)]},
  "h3":{"id":"h3","name":"까미","chartNo":"1001","species":"dog","breed":"말티즈","bw":"5.53","category":"입원","logs":[],"tasks":[
-   T(8,"인슐린 1U SC",-95,12),T(14,"세파졸린 22 mg/kg IV",-95,12),T(15,"메트로니다졸 15 mg/kg IV",-95,12),T(9,"혈당 측정",-95,4)]},
+   T(8,"인슐린 1U SC",-LM,12),T(14,"세파졸린 22 mg/kg IV",-LM,12),T(15,"메트로니다졸 15 mg/kg IV",-LM,12),T(9,"혈당 측정",-LM,4)]},
  "h4":{"id":"h4","name":"두부","chartNo":"20210933","species":"dog","breed":"비숑","bw":"6.1","category":"호텔","logs":[],"tasks":[T(10,"아포퀠 PO",200,24)]}}}}})
 ok=True
 def check(n,c,info=''):
