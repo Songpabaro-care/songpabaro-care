@@ -17,7 +17,7 @@ async def main():
             await pg.evaluate("S.sel.checkup='c1';S.oCat='Groom';render()");await pg.wait_for_timeout(400)
             await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)
             n=await pg.locator('.grmsvg .grz').count();print(W,'zones',n)
-            if n!=8: bad.append(f'zones{W}')
+            if n!=10: bad.append(f'zones{W}')
             ov=await pg.evaluate("document.documentElement.scrollWidth-innerWidth");print('overflow',ov)
             if ov>2: bad.append(f'overflow{W}')
             if W!=1280:
@@ -25,13 +25,13 @@ async def main():
                 if SHOT: await pg.locator('.fs-Groom').screenshot(path=f'/tmp/groom_{W}.png')
                 continue
             # 번호 누름 → 정상 채움
-            for g in ['oral','ear','heart','skin','hip','pat','toe']:
+            for g in ['oral','ear','heart','skin','hip','pat','tlf','trf','tlh','trh']:
                 await pg.locator(f'.grmleg [data-g="{g}"]').click();await pg.wait_for_timeout(150)
             pe=await pg.evaluate("find('checkup','c1').pe");print(pe)
-            for k,v in {'goral':'NRF','gear_a':'NRF','gear_b':'NRF','grhy':'regular','gmur':'No murmur','gskin':'NRF','ghip_a':'NRF','gpat_b':'-','gtoe':'NRF'}.items():
+            for k,v in {'goral':'NRF','gear_a':'NRF','gear_b':'NRF','grhy':'regular','gmur':'No murmur','gskin':'NRF','ghip_a':'NRF','gpat_b':'-','gtlf':'NRF','gtrf':'NRF','gtlh':'NRF','gtrh':'NRF'}.items():
                 if pe.get(k)!=v: bad.append('fill '+k)
             st=await pg.evaluate("GRG.map(g=>grmSt(find('checkup','c1'),g)).join()");print(st)
-            if st!='ok,ok,ok,ok,ok,ok,ok': bad.append('st '+st)
+            if st!='ok,ok,ok,ok,ok,ok,ok,ok,ok,ok': bad.append('st '+st)
             # 이상 하나 → 빨강, 누르면 지워지지 않고 그 칸으로
             await pg.evaluate("find('checkup','c1').pe.gpat_a='G2';render()");await pg.wait_for_timeout(300)
             st=await pg.evaluate("grmSt(find('checkup','c1'),GRG[5])")
