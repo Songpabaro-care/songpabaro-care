@@ -1,0 +1,57 @@
+name: 자동 테스트
+
+# PR을 올리거나 고칠 때마다, 그리고 main에 합쳐질 때마다 tests/*_t.py 전체를 돌려요.
+# 실제 Firebase에는 안 닿아요(테스트가 가짜 Firebase 사용). 비밀 키도 필요 없어요.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    # 이 이름("테스트")을 브랜치 보호의 '필수 확인'에 지정하면 돼요.
+    name: 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 파이썬·글자 인식 도구 설치
+        run: |
+          pip install playwright
+          # 글자 인식 테스트(echo_t, rxscan_auto_t, vhsno_t 등)가 쓰는 tesseract.js (경로는 tests/README.md 참고)
+          for d in /tmp/tt /tmp/tj; do
+            mkdir -p "$d" && (cd "$d" && npm init -y >/dev/null && npm i tesseract.js@5.1.1 tesseract.js-core @tesseract.js-data/eng)
+          done
+
+      - name: 테스트가 찾는 크롬 경로 맞추기
+        run: |
+          sudo mkdir -p /opt/pw-browsers
+          [ -e /opt/pw-browsers/chromium ] || sudo ln -s "$(command -v google-chrome)" /opt/pw-browsers/chromium
+
+      - name: 전체 테스트 실행
+        run: bash tests/run_all.sh 4
+
+      - name: 실패 로그 올리기
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-logs
+          path: /tmp/sbtest-out/
+          retention-days: 7

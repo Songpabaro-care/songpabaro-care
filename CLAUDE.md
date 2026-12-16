@@ -27,6 +27,7 @@
 배포: main에 머지되면 GitHub Pages가 새 버전을 내놓아요. 앱은 새 버전이 뜨면 배너로 알려요. **서버 PC 프로그램도 github.io에서 1시간마다 스스로 새 `sb-lab.ps1`을 받아 다시 시작**해요(그래서 머지 뒤 최대 1시간 걸려요).
 
 ## 테스트 실행
+PR마다 GitHub Actions가 전체 테스트를 자동으로 돌려요(`bash tests/run_all.sh`, 설명 `docs/ci.md`). 아래는 손으로 하나씩 돌릴 때예요.
 ```
 mkdir -p /tmp/srv && cp index.html /tmp/srv/ && (cd /tmp/srv && python3 -m http.server 8123 &)
 python3 tests/<파일>_t.py
@@ -47,6 +48,7 @@ python3 tests/<파일>_t.py
 - `docs/vhs.md` — **📏 VHS·VLAS 측정 프로그램 현재 상황**(쓰는 법, 되는 것, 알려진 문제, 앞으로 할 일)
 - `docs/vhs-t4-rule.md` — **📐 T4(4번째 흉추) 찾는 법 측정 규칙**(초안, 기준 수의사 확인 전 · 측정 창 안내와 앞으로의 T4 자동 제안 기준)
 - `docs/vhs-train.md` — **🧠 척추 경계 GPU 학습 도구 현재 상황**(되는 것·안 되는 것·알게 된 문제·다음 할 일)
+- `docs/ci.md` — **PR마다 자동 테스트(GitHub Actions)와 안전한 자동 머지(문서·테스트만, 기본 꺼짐)**
 - `docs/status.md` — 알려진 문제와 앞으로 할 일
 
 ## 새 Claude 계정에서 시작하는 법
