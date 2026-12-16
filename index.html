@@ -1286,7 +1286,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 02:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 03:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4430,14 +4430,14 @@ async function vhsReadNo(src){let v=null;try{v=JSON.parse(qls("vhsNoSel")||"null
    if(hit.length>1)return{no:hit[0].t,nm:hit[0].p.name||"",how:"번호가 여러 개 읽혀 첫 번째로 넣었어요 · 꼭 확인하세요",bad:1}}
   return first?{no:first,nm:"",how:"읽은 번호와 같은 케어 노트 카드가 없어요 · 번호를 꼭 확인하세요",bad:1}:null}catch(e){return null}}
 /* 🪄 캡처 화면에서 영상 칸·번호 칸을 자동 제안: ①가장 큰 검은 뷰어 창 → ②그 왼쪽 위의 "글자 줄 2~3개가 왼쪽 정렬로 쌓인 덩어리"(머리글: 이름·환축번호·검사번호) = 번호 칸 → ③머리글 왼쪽 끝부터 뷰어 오른쪽·아래 끝까지가 영상 자리(왼쪽 썸네일·도구 줄은 빠짐) → ④그 안의 가장 큰 회색 덩어리 = 영상 칸. 확실하지 않으면 null (이전 칸/직접 드래그). 결과는 원본 대비 비율. */
-function vhsAuto(src){try{const W=Math.min(960,src.width),k=W/src.width,H=Math.max(1,Math.round(src.height*k)),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(src,0,0,W,H);const d=g.getImageData(0,0,W,H).data;c.width=c.height=1;
+function vhsAuto(src,win){try{const W=Math.min(960,src.width),k=W/src.width,H=Math.max(1,Math.round(src.height*k)),c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");g.drawImage(src,0,0,W,H);const d=g.getImageData(0,0,W,H).data;c.width=c.height=1;
  const L=new Uint8Array(W*H);for(let i=0;i<W*H;i++)L[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;
- const x0=Math.round(W*.08),cx=new Array(W).fill(0),cy=new Array(H).fill(0);for(let y=0;y<H;y++)for(let x=x0;x<W;x++)if(L[y*W+x]<30){cx[x]++;cy[y]++}
+ const x0=Math.round(W*(win?.01:.08)),cx=new Array(W).fill(0),cy=new Array(H).fill(0);for(let y=0;y<H;y++)for(let x=x0;x<W;x++)if(L[y*W+x]<30){cx[x]++;cy[y]++}
  const ex=(arr,n,min)=>{let a=-1,b=-1;for(let i=0;i<arr.length;i++)if(arr[i]>=min*n){if(a<0)a=i;b=i}return a<0?null:[a,b]};
  const vy=ex(cy,(W-x0)*.5,.5);if(!vy)return null;const vx=ex(cx,vy[1]-vy[0]+1,.5);if(!vx)return null;
  const V={x:vx[0],y:vy[0],w:vx[1]-vx[0]+1,h:vy[1]-vy[0]+1};if(V.w<W*.3||V.h<H*.3)return null;
  /* 머리글(번호 칸): 인투팍스는 뷰어 창 왼쪽 약 18%가 썸네일·도구 줄이고, 그 오른쪽 맨 위 모서리에 머리글 3줄(이름·환축번호·검사번호)이 있어요. 그 자리를 잡고, 높이는 밝은 글씨 줄이 보이면 거기까지(없으면 창 높이의 16%) */
- const hx=V.x+Math.round(V.w*.165),hx1=hx+Math.round(V.w*.17),hr=hx+Math.round(V.w*.1);let hy=0;for(let y=V.y;y<V.y+Math.round(V.h*.26);y++){let n=0;for(let x=hx;x<hr;x++)if(L[y*W+x]>95)n++;if(n>=2)hy=y-V.y+1}
+ const hx=V.x+Math.round(V.w*.165),hx1=hx+Math.round(V.w*(win?.115:.17)),hr=hx+Math.round(V.w*.1);let hy=0;for(let y=V.y;y<V.y+Math.round(V.h*.26);y++){let n=0;for(let x=hx;x<hr;x++)if(L[y*W+x]>95)n++;if(n>=2)hy=y-V.y+1}
  const pad=Math.max(4,Math.round(W*.006)),hh=hy>=V.h*.05?Math.min(V.h*.2,hy+pad*2):V.h*.16,N={x:hx-pad,y:V.y,w:hx1-hx+pad,h:Math.round(hh)};
  /* 영상 자리: 머리글을 찾았으면 그 왼쪽 끝~뷰어 끝, 아니면 뷰어 왼쪽 18%를 뺀 나머지 */
  const A={x:N?N.x:V.x+Math.round(V.w*.18),y:N?N.y:V.y,w:0,h:0};A.w=V.x+V.w-A.x;A.h=V.y+V.h-A.y;
@@ -4446,6 +4446,8 @@ function vhsAuto(src){try{const W=Math.min(960,src.width),k=W/src.width,H=Math.m
  const sn=new Uint8Array(gw*gh);let best=null;for(let i=0;i<on.length;i++){if(!on[i]||sn[i])continue;let a=gw,b=gh,c2=-1,e=-1,n=0;const st=[i];sn[i]=1;while(st.length){const p=st.pop(),px=p%gw,py=(p-px)/gw;n++;if(px<a)a=px;if(px>c2)c2=px;if(py<b)b=py;if(py>e)e=py;for(const q of[px>0?p-1:-1,px<gw-1?p+1:-1,py>0?p-gw:-1,py<gh-1?p+gw:-1])if(q>=0&&on[q]&&!sn[q]){sn[q]=1;st.push(q)}}
   if(!best||n>best.n)best={n,a,b,c2,e}}
  const f=r=>r&&{fx:r.x/W,fy:r.y/H,fw:r.w/W,fh:r.h/H};let S=null;if(best){const r={x:A.x+best.a*cs-cs,y:A.y+best.b*cs-cs,w:(best.c2-best.a+3)*cs,h:(best.e-best.b+3)*cs};r.x=Math.max(A.x,r.x);r.y=Math.max(A.y,r.y);r.w=Math.min(A.x+A.w-r.x,r.w);r.h=Math.min(A.y+A.h-r.y,r.h);if(r.w>=W*.15&&r.h>=H*.2)S=r}
+ /* 창만 찍은 사진: 머리글이 영상 바로 왼쪽이라, 번호 칸이 영상 가장자리를 조금 덮으면 영상 칸을 그만큼 안쪽으로 줄여서(8% 이내) 영상 모서리가 검게 가려지지 않게 해요 */
+ if(win&&S&&N){const nr=N.x+N.w;if(nr>S.x&&nr-S.x<S.w*.08){S={x:nr,y:S.y,w:S.w-(nr-S.x),h:S.h}}}
  return S||N?{s:f(S),n:f(N)}:null}catch(e){return null}}
 function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.remove();try{window.focus()}catch(e){}
  const ov=document.createElement("div");ov.id="vhsCrop";ov.style.cssText="position:fixed;inset:0;z-index:9700;background:rgba(8,16,15,.94);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;color:#fff;font:inherit";
@@ -4453,7 +4455,7 @@ function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.re
  const wrap=document.createElement("div");wrap.style.cssText="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%";
  const sc=Math.min((innerWidth-20)/src.width,(innerHeight-110)/src.height,1),pv=document.createElement("canvas");pv.width=Math.max(1,Math.round(src.width*sc));pv.height=Math.max(1,Math.round(src.height*sc));pv.style.cssText="max-width:100%;max-height:100%;touch-action:none;cursor:crosshair;background:#000;border-radius:6px";
  let sv=null,nv=null;try{sv=JSON.parse(qls("vhsSel")||"null");nv=JSON.parse(qls("vhsNoSel")||"null")}catch(e){}
- const g=pv.getContext("2d");const au=vhsAuto(src);if(au){if(au.s)sv=au.s;if(au.n)nv=au.n;if(au.s||au.n)setTimeout(()=>{hint.textContent=pcN+"🪄 영상 칸(초록)과 번호 칸(노랑, 머리글 3줄)을 자동으로 잡았어요 · 맞으면 Enter, 어긋나면 다시 드래그 · 번호는 머리글 첫째 숫자 줄(환축번호)을 읽어요"},0)}
+ const g=pv.getContext("2d");const au=vhsAuto(src,window.__vhsPacsOn);if(au){if(au.s)sv=au.s;if(au.n)nv=au.n;if(au.s||au.n)setTimeout(()=>{hint.textContent=pcN+"🪄 영상 칸(초록)과 번호 칸(노랑, 머리글 3줄)을 자동으로 잡았어요 · 맞으면 Enter, 어긋나면 다시 드래그 · 번호는 머리글 첫째 숫자 줄(환축번호)을 읽어요"},0)}
  let a=null,mode=0,s=sv?{x:sv.fx*pv.width,y:sv.fy*pv.height,w:sv.fw*pv.width,h:sv.fh*pv.height}:null,n=nv?{x:nv.fx*pv.width,y:nv.fy*pv.height,w:nv.fw*pv.width,h:nv.fh*pv.height}:null;
  const draw=()=>{g.drawImage(src,0,0,pv.width,pv.height);if(s){g.fillStyle="rgba(0,0,0,.6)";g.fillRect(0,0,pv.width,pv.height);g.drawImage(src,s.x/sc,s.y/sc,s.w/sc,s.h/sc,s.x,s.y,s.w,s.h);g.strokeStyle="#12b76a";g.lineWidth=3;g.strokeRect(s.x,s.y,s.w,s.h)}if(n){g.strokeStyle="#f5c542";g.lineWidth=3;g.setLineDash([6,4]);g.strokeRect(n.x,n.y,n.w,n.h);g.setLineDash([])}};draw();
  const pt=e=>{const r=pv.getBoundingClientRect();return{x:Math.max(0,Math.min(pv.width,(e.clientX-r.left)*pv.width/r.width)),y:Math.max(0,Math.min(pv.height,(e.clientY-r.top)*pv.height/r.height))}};
