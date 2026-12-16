@@ -24,6 +24,8 @@ button:disabled{opacity:.45;cursor:default}
 #tip{position:fixed;z-index:7;pointer-events:none;background:rgba(255,244,200,.95);color:#1e1e1e;border-radius:12px;padding:8px 34px 8px 12px;font-size:14px;line-height:1.45;max-width:min(300px,86vw);box-shadow:0 2px 12px rgba(0,0,0,.6)}
 #tip b{display:block;font-size:15px}
 #tip.below::before{content:"";position:absolute;left:var(--ax,50%);top:-10px;margin-left:-9px;border:9px solid transparent;border-top:0;border-bottom:10px solid rgba(255,244,200,.95)}
+#tip .acts{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0}
+#tip [data-a]{pointer-events:auto;cursor:pointer;background:#fff;border:1px solid #8a7b3f;border-radius:8px;padding:6px 10px;font-weight:700}
 #tip.off{padding:4px}
 #tip button{pointer-events:auto;position:absolute;right:4px;top:4px;border:0;background:none;color:#1e1e1e;font-size:15px;padding:2px 7px;cursor:pointer;min-height:0}
 #tip.off button{position:static;font-size:18px}
@@ -125,6 +127,7 @@ body{padding-bottom:78px}
    <h2>확정</h2>
    <button class="pri" id="bOk" style="width:100%" disabled>✅ 확정 (값 복사 + 학습 자료 저장)</button>
    <div class="row" style="margin-top:6px"><button id="bDir">📁 저장 폴더 고르기</button><span class="hint" id="dirName">폴더 없음 → 파일로 내려받아요</span></div>
+   <div class="row" style="margin-top:6px"><button id="bModel" title="이 PC에서 학습한 눈금 모델 파일(.vhsm)을 넣으면 자동 눈금을 모델이 찍어요. 파일은 이 브라우저에만 저장돼요.">🧠 눈금 모델 넣기</button><button id="bModelDel" hidden>모델 빼기</button><input type="file" id="mfile" accept=".vhsm,.json" hidden><span class="hint" id="modelName">모델 없음 → 기본 방식</span></div>
    <div class="hint" id="cnt"></div><div class="hint" id="srv"></div>
    <div class="hint" style="margin-top:6px">저장되는 것: 자른 영상 + 점 좌표 + 결과 값. 환자 이름·번호는 저장하지 않아요.</div>
   </div>
@@ -142,14 +145,14 @@ const STEPS_P=[
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축을 셋으로 나눈 가운데 구역에서, 긴 축에 수직으로 가장 넓은 곳."},
  {k:"vlas",t:"VLAS (2점, 개만)",c:"#7ee081",min:2,max:2,h:"용골(기관이 갈라지는 곳) 가장 아래의 가운데에서, 좌심방 뒤 윤곽이 후대정맥 위쪽 선과 만나는 골짜기까지. 가장 튀어나온 윗모서리가 아니에요."}
 ];
-const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],seed:[],vsh:false});
+const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],seed:[],seedN:[],checked:false,vsh:false});
 const STEPS_Q=[
  {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점(0번, 한 번만): T4 앞쪽 끝, 추간판 바로 뒤 (첫 갈비뼈가 붙는 뼈=T1, 3칸 뒤가 T4). 둘째 점: 척추뼈 7개쯤 뒤에 있는 뼈의 앞쪽 끝 (바로 옆 뼈에 찍지 마세요). 두 점 모두 추체(척추뼈 몸통) 높이의 중간쯤에 찍어요. 눈금이 안 맞으면 5·6단계로 · 찾는 법은 '더 보기'"},
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"첫 점: 왼쪽 주기관지(기관이 갈라지는 곳) 아래 가장자리. 둘째 점: 심첨(심장의 가장 먼 끝)."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축을 셋으로 나눈 가운데 구역에서, 긴 축에 수직으로 가장 넓은 곳."},
  {k:"vlas",t:"VLAS (끝점만, 개만)",c:"#7ee081",min:2,max:2,h:"시작점은 장축 시작점을 같이 써요(필요하면 끌어서 옮기세요). 끝점 하나만: 좌심방 뒤 윤곽이 후대정맥 위쪽 선과 만나는 골짜기. 가장 튀어나온 윗모서리가 아니에요."},
  {k:"path",t:"눈금 고치기 ① 길 점 (선택, 휘었을 때)",c:"#ff9f43",min:0,max:6,h:"척추가 휘어 있으면, 방향 점 다음부터 척추 위를 따라 점을 더 찍으세요(최대 6점). 선과 눈금이 그 길을 따라 휘어요."},
- {k:"seed",t:"눈금 고치기: 척추 사이 경계 (선택, 최대 8개)",c:"#ffffff",min:0,max:8,h:"T4(0번)는 이미 있으니 찍지 말고 T5(1번)부터 차례로. 뼈 몸통 맨 앞 라인(추간판 바로 뒤), 높이의 중간에 찍으세요. 뼈 한가운데에 찍지 말고, 한 뼈에 점 하나만, 칸을 건너뛰지 마세요. 2개로 시작해서 눈금이 맞을 때까지 이어 찍으세요(최대 8개). 찍은 점은 그대로 눈금이 되고, 선도 그 점들을 따라 휘어요."}
+ {k:"seed",t:"눈금 고치기: 틀린 눈금만 누르기 (선택)",c:"#ffffff",min:0,max:14,h:"틀린 눈금 근처의 맞는 자리(뼈 몸통 맨 앞 라인, 높이 중간)를 누르면 그 눈금만 옮겨지고 나머지는 간격에 맞춰 따라가요. 번호가 틀리면 말풍선의 ◀ ▶ 로 바꿔요. 앞쪽(T4)부터 고치면 번호가 잘 맞아요. 다 맞으면 '눈금 다 맞아요'."}
 ];
 const TP=new Map();let pinch=null;
 let MASKED=false,ECHO=null,T0=Date.now(),UD=0,MV=0,fixBack=null,STEPS=STEPS_Q,quick=true,sel=null,loupeOn=true,AT=null,BD=null;
@@ -255,9 +258,12 @@ function tip(){const el=$("tip"),ring=$("tipRing"),s=STEPS[cur],show=quick&&mode
  if(!show){el.hidden=ring.hidden=true;return}
  const sr=stage.getBoundingClientRect(),cr=cv.getBoundingClientRect();let a=null,txt,next=false;
  if(s.k==="t4"){if(P.t4.length){a=P.t4[0];txt="<b>둘째 점: 7칸쯤 뒤 뼈의 앞쪽 끝</b>방향만 알려 주는 점이에요 · 높이 중간"}else txt="<b>첫 점: T4(0번) 앞쪽 끝, 한 번만</b>뼈 몸통 맨 앞 라인, 높이 중간"}
- else{let n=1;if(AT&&AT.B.length>1){const q=P.seed.length?P.seed[P.seed.length-1]:P.t4[0];let bi=0,bd=1e9;AT.B.forEach((v,i)=>{const d=dist(atP(AT.pa,v).p,q);if(d<bd){bd=d;bi=i}});if(!P.seed.length)bi=0;n=bi+1;const last=AT.B.length-1,v=n<=last?AT.B[n]:AT.B[last]+(AT.B[last]-AT.B[last-1]);a=atP(AT.pa,v).p;next=true}
-  txt="<b>다음 뼈 찍기: "+vName(n)+"쯤</b>T4(0번)는 이미 있어요. T5(1번)부터 순서대로<br>뼈 몸통 맨 앞 라인, 높이 중간"}
- const key=TIPOFF?"off":txt;if(key!==tipKey){tipKey=key;el.innerHTML=TIPOFF?'<button type="button" title="안내 펼치기">📍</button>':txt+'<button type="button" title="안내 접기">✕</button>';el.querySelector("button").onclick=()=>{TIPOFF=!TIPOFF;try{localStorage.setItem("sb_vhs_tipoff",TIPOFF?"1":"0")}catch(e){}tip()}}
+ else{const btn=(a,l)=>'<span role="button" data-a="'+a+'">'+l+'</span>';let head="틀린 눈금 근처를 누르세요",row="";
+  if(lastFix&&P.seed.length&&!lastFix.t4){const n=P.seedN[P.seedN.length-1];a=P.seed[P.seed.length-1];head=vName(n)+"로 옮겼어요";row=btn("prev","◀ "+(n>1?vName(n-1):"-"))+btn("next",vName(n+1)+" ▶")+btn("undo","↩ 되돌리기")}
+  else if(lastFix&&lastFix.t4){a=P.t4[0];head="T4(0번)를 옮겼어요";row=btn("undo","↩ 되돌리기")}
+  else if(AT&&AT.B.length>2)a=atP(AT.pa,AT.B[2]).p;
+  txt="<b>"+head+"</b>"+(row?'<div class="acts">'+row+"</div>":"")+"뼈 몸통 맨 앞 라인, 높이 중간 · 앞쪽부터 고치면 번호가 잘 맞아요<div class=\"acts\">"+btn("ok","✔ 눈금 다 맞아요")+"</div>"}
+ const key=TIPOFF?"off":txt;if(key!==tipKey){tipKey=key;el.innerHTML=TIPOFF?'<button type="button" title="안내 펼치기">📍</button>':txt+'<button type="button" title="안내 접기">✕</button>';el.onclick=e=>{const k=e.target.dataset&&e.target.dataset.a;if(k==="prev")fixShift(-1);else if(k==="next")fixShift(1);else if(k==="undo")fixUndo();else if(k==="ok")fixOk()};el.querySelector("button").onclick=()=>{TIPOFF=!TIPOFF;try{localStorage.setItem("sb_vhs_tipoff",TIPOFF?"1":"0")}catch(e){}tip()}}
  el.className=TIPOFF?"off":"";el.hidden=false;
  let x=a?cr.left+a[0]*z:sr.left+sr.width/2,y=a?cr.top+a[1]*z:0;const inView=a&&x>sr.left&&x<sr.right&&y>sr.top&&y<sr.bottom;
  ring.hidden=!(inView&&next);if(!ring.hidden){ring.style.left=x+"px";ring.style.top=y+"px"}
@@ -293,7 +299,7 @@ function ui(){autoFill();$("qin").style.display=quick?"block":"none";$("modeHint
  if(quick&&AT&&mode==="measure"){const si=STEPS.findIndex(x=>x.k==="seed"),inFix=cur===si,d=document.createElement("div");d.className="step";const b=document.createElement("button");b.className="fix"+(inFix?" on":"");b.style.setProperty("--c","#fff");
   b.textContent=inFix?"✔ 눈금 완료 → 측정으로":"🪜 눈금 고치기"+(P.seed.length?" ("+P.seed.length+")":"");
   b.onclick=toggleFix;d.appendChild(b);$("steps").appendChild(d)}
- {const fb=$("fixFab"),show=quick&&AT&&mode==="measure",si2=STEPS.findIndex(x=>x.k==="seed"),inFix=cur===si2;fb.hidden=!show;if(show){fb.className=inFix?"on":(fb.className.indexOf("pulse")>=0?"pulse":"");fb.textContent=inFix?"✔ 눈금 완료 ("+P.seed.length+"/8)":"🪜 눈금이 안 맞아요"}}
+ {const fb=$("fixFab"),show=quick&&AT&&mode==="measure",si2=STEPS.findIndex(x=>x.k==="seed"),inFix=cur===si2;fb.hidden=!show;if(show){fb.className=inFix?"on":(fb.className.indexOf("pulse")>=0?"pulse":"");fb.textContent=inFix?"✔ 눈금 완료"+(P.seed.length?" (고친 점 "+P.seed.length+"개)":""):"🪜 눈금이 안 맞아요"}}
  const sv=+localStorage.getItem("sb_vhs_n")||0;$("cnt").textContent="이 PC에서 저장한 학습 자료: "+sv+"건";if(typeof sen==="function")sen()}
 /* 마우스·터치 */
 /* 🐢 천천히 모드(마우스만): Shift를 누르는 동안(또는 S 키로 켜 둠) 점이 마우스보다 느리게(1/2·1/3·1/4, D 키) 움직여요.
@@ -321,7 +327,7 @@ cv.addEventListener("pointerdown",e=>{lastPT=e.pointerType;if(!full||e.button!==
  if(h&&room){drag={h,newp:p,sx:e.clientX,sy:e.clientY,moved:false};sel=h;loupe(e);return}/* 마우스·펜: 클릭이면 새 점, 끌면 그 점 옮기기 */
  if(h){drag={h};sel=h;loupe(e);return}
  if(e.pointerType!=="mouse"){drag={pend:true,p};loupe(e);return}placeAt(p)});
-function placeAt(p){const s=STEPS[cur];if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(P[s.k].length<s.max){if(quick&&s.k==="short"&&P.short.length===1&&P.long.length===2&&$("cSnap").checked){const a=P.long[0],b=P.long[1],L=dist(a,b);if(L>5){const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],s0=P.short[0],t=(p[0]-s0[0])*n[0]+(p[1]-s0[1])*n[1];p=[s0[0]+n[0]*t,s0[1]+n[1]*t]}}P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}if(s.k==="seed"&&P.seed.length>=s.max&&fixBack!=null){cur=fixBack;fixBack=null;msg("🪜 경계 "+s.max+"개 완료. 이어서: "+STEPS[cur].h)}if(quick&&s.k==="t4"&&P.t4.length>=2&&!AT&&base){AT=BD=autoBoundaries();if(AT){$("fixFab").classList.add("pulse")}if(AT)msg("🪜 눈금 자동 표시(신뢰도 "+AT.conf.toFixed(2)+"). 안 맞으면 사진 위 [눈금이 안 맞아요]. 맞으면 이어서: "+STEPS[cur].h)}redraw();ui()}}
+function placeAt(p){const s=STEPS[cur];if(s.k==="t4")P.checked=false;if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(quick&&s.k==="seed"&&AT){fixPlace(p);return}if(P[s.k].length<s.max){if(quick&&s.k==="short"&&P.short.length===1&&P.long.length===2&&$("cSnap").checked){const a=P.long[0],b=P.long[1],L=dist(a,b);if(L>5){const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],s0=P.short[0],t=(p[0]-s0[0])*n[0]+(p[1]-s0[1])*n[1];p=[s0[0]+n[0]*t,s0[1]+n[1]*t]}}P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}if(s.k==="seed"&&P.seed.length>=s.max&&fixBack!=null){cur=fixBack;fixBack=null;msg("🪜 경계 "+s.max+"개 완료. 이어서: "+STEPS[cur].h)}if(quick&&s.k==="t4"&&P.t4.length>=2&&!AT&&base){AT=BD=autoBoundaries();if(AT){$("fixFab").classList.add("pulse")}if(AT)msg("🪜 눈금 자동 표시(신뢰도 "+AT.conf.toFixed(2)+"). 안 맞으면 사진 위 [눈금이 안 맞아요]. 맞으면 이어서: "+STEPS[cur].h)}redraw();ui()}}
 cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}if(drag.newp&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
  else if(drag.h){if(!drag.cnt){drag.cnt=1;MV++}P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
@@ -329,7 +335,7 @@ cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.
   if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
  else drag=null});
 cv.addEventListener("contextmenu",e=>{e.preventDefault();if(mode!=="measure"||lastPT!=="mouse")return;/* 손가락·펜을 오래 눌러도 점이 지워지지 않게: 마우스 우클릭만 */const h=hit(pos(e));if(h){P[h.k].splice(h.i,1);redraw();ui()}});
-function undo(){UD++;const s=STEPS[cur];if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
+function undo(){UD++;const s=STEPS[cur];if(quick&&s.k==="seed"&&fixUndo())return;if(s.k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else if(P[s.k].length)P[s.k].pop();else if(cur>0){cur--;if(STEPS[cur].k==="vlas"&&P.vsh&&P.vlas.length===2){P.vlas=[];P.vsh=false}else P[STEPS[cur].k].pop()}redraw();ui()}
 $("fOk").onclick=()=>$("bOk").click();$("bUndo").onclick=undo;$("bClear").onclick=()=>{const n=["t4","long","short","vlas","path","seed","spine"].reduce((a,k)=>a+(P[k]?P[k].length:0),0);if(n>=3&&!confirm("찍은 점 "+n+"개를 모두 지울까요?"))return;P=newP();cur=0;fixBack=null;AT=BD=null;redraw();ui()};
 function peek(on){if(HIDE===on)return;HIDE=on;redraw()}
 {const pk=$("bPeek");["pointerdown"].forEach(t=>pk.addEventListener(t,e=>{e.preventDefault();peek(true)}));["pointerup","pointerleave","pointercancel"].forEach(t=>pk.addEventListener(t,()=>peek(false)));pk.addEventListener("contextmenu",e=>e.preventDefault())}
@@ -373,6 +379,34 @@ $("no").addEventListener("input",prevUpd);addEventListener("focus",prevUpd);
 /* 🪜 척추 칸 자동 눈금(시험): T4 점에서 방향 점 쪽으로 척추를 따라 밝기를 읽고, 규칙적으로 어두워지는 곳(척추 사이)을 찾아 눈금을 그려요. 사람이 꼭 확인해요. */
 let _bd=null,_bdFor=null,PSC=1;const ACAL=.94;/* 눈금 간격 배율(간격 좁게/넓게 버튼) */
 function baseData(){if(_bdFor!==base){const g=base.getContext("2d",{willReadFrequentl:true});_bd=g.getImageData(0,0,base.width,base.height);_bdFor=base}return _bd}
+/* 선 위에서 q와 가장 가까운 위치(px) */
+function sOf(pa,q,max){let bs=0,bd=1e9;for(let i=0;i<max;i++){const d=dist(atP(pa,i).p,q);if(d<bd){bd=d;bs=i}}return bs}
+/* 번호가 붙은 고친 점들. 나중에 누른 점을 먼저 믿고, 순서가 어긋나는 예전 점은 뺍니다 */
+function anchors(pa,max){if(!P.seed.length||P.seedN.length!==P.seed.length)return null;const ok=[];for(let i=P.seed.length-1;i>=0;i--){const n=P.seedN[i],s=sOf(pa,P.seed[i],max);if(s>8&&ok.every(a=>(n>a.n&&s>a.s)||(n<a.n&&s<a.s)))ok.push({n,s})}return ok.length?ok.sort((a,b)=>a.n-b.n):null}
+/* 선 위 s 자리가 뼈 사이 틈처럼 보이는 정도(양옆은 밝고 가운데는 어두움) */
+function gapScore(pa,s,m,D){const W=D.width,H=D.height,dt=D.data,px=(x,y)=>{const ix=Math.max(0,Math.min(W-1,Math.round(x))),iy=Math.max(0,Math.min(H-1,Math.round(y))),i=(iy*W+ix)*4;return dt[i]*.3+dt[i+1]*.59+dt[i+2]*.11};
+ let best=-1e9;for(const off of[-.08,-.04,0,.04,.08])for(const w of[.07,.11]){let sum=0;for(const dp of[-.12,-.06,0,.06,.12]){const e=atP(pa,Math.max(0,s+off*m)),u=[e.q[1],-e.q[0]],cx=e.p[0]+e.q[0]*dp*m,cy=e.p[1]+e.q[1]*dp*m;sum+=Math.min(px(cx-u[0]*w*m,cy-u[1]*w*m),px(cx+u[0]*w*m,cy+u[1]*w*m))-px(cx,cy)}if(sum/5>best)best=sum/5}return best}
+/* 누른 점이 몇 번째 뼈인지: 앞쪽에서 가장 가까운 확정 점부터 사진의 틈을 세어요 */
+function guessN(p){const pa=AT.pa,D=baseData(),max=Math.min(4000,Math.ceil(pa.tot+Math.hypot(D.width,D.height))),s=sOf(pa,p,max),B=AT.B,g=B.length>1?(B[Math.min(B.length-1,6)]-B[0])/Math.min(B.length-1,6):AT.period;
+ const AN=anchors(pa,max)||[];let a={n:0,s:0};for(const x of AN)if(x.s<s-.6*g&&x.s>a.s)a=x;const d=s-a.s,base=Math.max(1,Math.round(d/g));let best=null;
+ for(let k=Math.max(1,base-2);k<=base+3;k++){const gp=d/k;if(gp<.7*g||gp>1.4*g)continue;let sc=0;for(let j=1;j<k;j++)sc+=gapScore(pa,a.s+gp*j,g,D);sc=(k>1?sc/(k-1):0)-20*Math.abs(Math.log(gp/g));if(!best||sc>best.sc)best={sc,k}}
+ return{n:a.n+(best?best.k:base),s,g}}
+let fixHist=[],lastFix=null;
+const fixSnap=()=>JSON.stringify([P.seed,P.seedN,P.t4]);
+function fixDone(){AT=BD=autoBoundaries();redraw();ui()}
+function fixPlace(p){if(!AT){return}const r=guessN(p);fixHist.push(fixSnap());P.checked=false;
+ if(r.s<.5*r.g){P.t4[0]=p;lastFix={t4:true};fixDone();return}/* T4 자리를 다시 누르면 새 칸이 아니라 T4를 옮겨요 */
+ /* 고친 점과 반 칸쯤 떨어진 새 점 = 자동 간격이 2배로 잘못 잡힌 것: 두 점을 이웃 뼈로 보고 번호를 다시 매겨요 */
+ {const max=Math.ceil(r.s+r.g*3),S=P.seed.map(q=>sOf(AT.pa,q,max)),i=S.findIndex(s=>{const d=Math.abs(r.s-s)/r.g;return d>=.4&&d<=.65});if(i>=0){const g=Math.abs(r.s-S[i]);P.seedN=S.map(s=>Math.max(1,Math.round(s/g)));r.n=Math.max(1,P.seedN[i]+(r.s>S[i]?1:-1));r.g=g}}
+ /* 번호가 같아도 눈에 띄게 떨어진 자리(간격을 2배로 잘못 잰 사진 등)는 덮어쓰지 않고 앞뒤 번호를 줘요 */
+ {const i=P.seedN.indexOf(r.n);if(i>=0){const s0=sOf(AT.pa,P.seed[i],Math.ceil(r.s+r.g*3));if(Math.abs(r.s-s0)>=.35*r.g)r.n=Math.max(1,r.n+(r.s>s0?1:-1))}}
+ for(let i=P.seed.length-1;i>=0;i--)if(P.seedN[i]===r.n){P.seed.splice(i,1);P.seedN.splice(i,1)}
+ while(P.seed.length>=14){P.seed.shift();P.seedN.shift()}
+ P.seed.push(p);P.seedN.push(r.n);lastFix={t4:false};sel={k:"seed",i:P.seed.length-1};fixDone()}
+function fixShift(d){const i=P.seed.length-1;if(i<0||!lastFix||lastFix.t4)return;const n=P.seedN[i]+d;if(n<1)return;fixHist.push(fixSnap());
+ for(let j=i-1;j>=0;j--)if(P.seedN[j]===n){P.seed.splice(j,1);P.seedN.splice(j,1)}P.seedN[P.seed.length-1]=n;fixDone()}
+function fixUndo(){const h=fixHist.pop();if(!h)return false;[P.seed,P.seedN,P.t4]=JSON.parse(h);lastFix=null;P.checked=false;fixDone();return true}
+function fixOk(){P.checked=true;if(STEPS[cur].k==="seed")toggleFix();msg("✔ 눈금을 모두 확인했어요. 저장할 때 '확인한 눈금'으로 남아요.");redraw();ui()}
 function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(),W=D.width,H=D.height,dt=D.data;
  const px=(x,y)=>{const ix=Math.round(x),iy=Math.round(y);if(ix<0||iy<0||ix>=W||iy>=H)return null;const i=(iy*W+ix)*4;return dt[i]*.3+dt[i+1]*.59+dt[i+2]*.11};
  const SMAX=Math.min(4000,Math.ceil(pa.tot+Math.hypot(W,H)));
@@ -382,6 +416,17 @@ function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(
  let p,best=-1,B,prev,ap=0,gridMode=0;
  {let e0=0;for(let i=0;i<M;i++)e0+=f2[i]*f2[i];if(e0){const lmax=Math.min(110,M>>1),R=[];let bl=0;for(let l=10;l<=lmax;l++){let s0=0;for(let i=0;i+l<M;i++)s0+=f2[i]*f2[i+l];const r=s0/e0*M/(M-l);R[l]=r;if(r>best){best=r;bl=l}}
   ap=bl;/* 가장 센 간격이 진짜 한 칸의 2배(건너뛰기)일 수 있어서, 더 짧은 간격 중 꽤 센(55% 이상) 봉우리가 있고 그 2배 간격에서도 다시 맞으면(60% 이상) 그 짧은 간격을 한 칸으로 봐요 */for(let l=10;l<bl;l++){if(R[l]>=.55*best&&R[l]>R[l-1]&&R[l]>=R[l+1]&&(2*l>lmax||R[2*l]>=.6*R[l])){ap=l;break}}}}
+ const AN=anchors(pa,SMAX);
+ const MB=PSC===1?modelB(pa):null;
+ if(MB){/* 🧠 모델 눈금. 고친 점이 있으면 그 점에 맞춰 사이를 늘이거나 줄이고, 마지막 점 뒤는 그만큼 밀어요 */
+  const last=MB[MB.length-1],step=last-MB[MB.length-2],at=n=>n<MB.length?MB[n]:last+step*(n-MB.length+1),K=[[0,0]];(AN||[]).forEach(a=>K.push([at(a.n),a.s]));
+  const map=x=>{for(let i=1;i<K.length;i++)if(x<=K[i][0])return K[i-1][1]+(x-K[i-1][0])*(K[i][1]-K[i-1][1])/(K[i][0]-K[i-1][0]);const e=K[K.length-1];return x+e[1]-e[0]};
+  const top=AN?AN[AN.length-1].n:0;B=[];for(let n=0;n<40;n++){const v=map(at(n));if(n>top&&n>=MB.length&&v+step*.25>=M)break;B.push(v)}
+  return{pa,B,period:Math.round(B[Math.min(6,B.length-1)]/Math.min(6,B.length-1)),conf:1,model:MODEL.date}}
+ if(AN){/* 번호를 아는 점(눈금 고치기): 점 사이는 고르게 나누고, 마지막 점 뒤는 T4부터의 평균 간격으로 이어요 */
+  B=[0];let ln=0,lp=0;for(const a of AN){for(let k=ln+1;k<=a.n;k++)B.push(lp+(a.s-lp)*(k-ln)/(a.n-ln));ln=a.n;lp=a.s}
+  const g=Math.max(10,lp/ln),end=Math.max(M,lp+g*3);while(B[B.length-1]+g*.25<end&&B.length<40){const v=B[B.length-1]+g;if(v+g*.25>=end)break;B.push(v)}
+  return{pa,B,period:Math.round(g),conf:1}}
  if(seeds.length){/* 경계 2개 이상: 점 사이 간격이 한 칸 길이. 1개뿐이면 자동으로 찾은 간격을 쓰고 그 점에 맞춰요. 첫 경계가 T4에서 멀면 그 사이를 같은 간격으로 채워요 */
   let pp=ap||seeds[0];if(seeds.length>1){let g=0;for(let i=1;i<seeds.length;i++)g+=seeds[i]-seeds[i-1];pp=g/(seeds.length-1);best=1}
   const n0=Math.max(1,Math.round(seeds[0]/Math.max(10,pp)));B=[0];for(let k=1;k<n0;k++)B.push(Math.round(seeds[0]*k/n0));B.push(...seeds);prev=seeds[seeds.length-1];p=Math.max(10,Math.round(seeds.length>1?pp:seeds[0]/n0))}
@@ -389,6 +434,40 @@ function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(
  if(gridMode){/* 경계 점이 없을 때: 실제 영상 9건(사람이 경계를 찍은 자료)과 비교해 보니 사람이 찍은 경계는 거의 일정한 간격이라, 칸마다 어두운 곳을 따로 찾는 것보다 일정한 간격 격자가 더 정확했어요. 자기상관으로 잰 간격은 평균 8% 넓게 나와서 ACAL로 줄여요 */for(let k=1;k*gridMode+gridMode*.25<M;k++)B.push(Math.round(k*gridMode));return{pa,B,period:Math.round(gridMode),conf:best}}
  while(prev+p*1.25<M){const lo=Math.round(prev+p*.75),hi=Math.round(prev+p*1.25);let mi=-1,mv=1e9,mean=0;for(let i=lo;i<=hi;i++){mean+=f2[i]/(hi-lo+1);if(f2[i]<mv){mv=f2[i];mi=i}}const pos=mean-mv>2?mi:Math.round(prev+p);B.push(pos);prev=pos}
  return{pa,B,period:p,conf:best}}
+/* 🧠 눈금 모델: 이 PC에서 학습한 작은 신경망(.vhsm 파일). 척추를 곧게 편 띠 사진을 만들어 넣고 뼈 사이 위치를 받아요. 사진은 밖으로 보내지 않고, 실행 도구만 처음 한 번 인터넷에서 받아요 */
+const ORT_URL="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/",ORT_SRI="sha384-6hgW9I+eQKl5CrHLstudPd4L3E2eTYHm+qNKvf4pI+RZnfBJILOHAiaalHV+trgG";
+let MODEL=null,MSESS=null,ORTP=null,MC=null,MT=0,MKEY="";
+const mkey=()=>JSON.stringify([P.t4,P.path]);
+function modelB(pa){if(!MODEL||!quick||P.t4.length<2)return null;
+ if(dist(P.t4[0],P.t4[1])<.12*Math.max(base.width,base.height))return null;/* 방향 점을 바로 옆에 찍으면 크기 기준이 틀어져서 기본 방식으로 */
+ const key=mkey();if(MC&&MC.key===key&&MC.base===base)return MC.B;
+ if(MKEY!==key){MKEY=key;clearTimeout(MT);MT=setTimeout(()=>modelRun(key,base),150)}return null}
+function ortLoad(){return ORTP||(ORTP=new Promise((res,rej)=>{const s=document.createElement("script");s.src=ORT_URL+"ort.wasm.min.js";s.integrity=ORT_SRI;s.crossOrigin="anonymous";s.onload=()=>{window.ort.env.wasm.wasmPaths=ORT_URL;window.ort.env.wasm.numThreads=1;res(window.ort)};s.onerror=()=>{ORTP=null;s.remove();rej(new Error("실행 도구를 못 받았어요(인터넷 확인)"))};document.head.appendChild(s)}))}
+function bandImage(pa){const D=baseData(),W=D.width,H=D.height,dt=D.data,m=MODEL,k=m.norm/dist(P.t4[0],P.t4[1]),n=Math.floor(m.norm*m.blen),BH=m.bh;
+ const gray=new Float32Array(W*H);let sum=0;for(let i=0;i<W*H;i++){gray[i]=dt[i*4]*.3+dt[i*4+1]*.59+dt[i*4+2]*.11;sum+=gray[i]}const fill=sum/(W*H),g=(x,y)=>x>=0&&x<W&&y>=0&&y<H?gray[y*W+x]:fill;
+ const im=new Float32Array(BH*n);for(let i=0;i<n;i++){const e=atP(pa,i/k);for(let r=0;r<BH;r++){const off=(r-(BH-1)/2)/k,X=e.p[0]+e.q[0]*off,Y=e.p[1]+e.q[1]*off,x0=Math.floor(X),y0=Math.floor(Y),fx=X-x0,fy=Y-y0;im[r*n+i]=g(x0,y0)*(1-fx)*(1-fy)+g(x0+1,y0)*fx*(1-fy)+g(x0,y0+1)*(1-fx)*fy+g(x0+1,y0+1)*fx*fy}}
+ let a=0;for(const v of im)a+=v;a/=im.length;let s=0;for(const v of im)s+=(v-a)*(v-a);s=Math.sqrt(s/im.length)+1e-6;
+ const w=Math.ceil(n/16)*16,x=new Float32Array(BH*w);for(let r=0;r<BH;r++)for(let i=0;i<n;i++)x[r*w+i]=(im[r*n+i]-a)/s;return{x,w,n,k}}
+/* 확실한 봉우리에 경계를 붙이고, 빈 곳은 모델이 말한 간격으로 나눠 채워요 (학습 도구 train.py 의 peak_fill 과 같아요) */
+function peakFill(p,st,pref){const n=p.length,idx=[];for(let i=1;i<n-1;i++)if(p[i]>=.5&&p[i]>=p[i-1]&&p[i]>=p[i+1])idx.push(i);
+ const keep=[];for(const i of idx.slice().sort((a,b)=>p[b]-p[a]))if(keep.every(j=>Math.abs(i-j)*st>=.6*pref))keep.push(i);
+ const pos=keep.sort((a,b)=>a-b).map(i=>{const a=p[i-1],b=p[i],c=p[i+1],d=a-2*b+c;return(i+(d<0?.5*(a-c)/d:0))*st}).filter(x=>x>=.5*pref);
+ let act=-1;for(let i=0;i<n;i++)if(p[i]>=.2)act=i;const xend=act>=0?Math.max((act+1)*st,...pos):(pos.length?pos[pos.length-1]:pref*3),B=[0];
+ for(const x of pos){const a=B[B.length-1],m=Math.max(1,Math.round((x-a)/pref));for(let j=1;j<=m;j++)B.push(a+(x-a)*j/m)}
+ while(B[B.length-1]+pref*.75<xend)B.push(B[B.length-1]+pref);return B.length>=3?B:null}
+async function modelRun(key,img){if(!MODEL||key!==mkey()||img!==base)return;let B=null,why="";
+ try{const ort=await ortLoad(),m=MODEL;if(!MSESS)MSESS=await ort.InferenceSession.create(Uint8Array.from(atob(m.onnx),c=>c.charCodeAt(0)),{executionProviders:["wasm"]});
+  if(key!==mkey()||img!==base||!MODEL)return;const pa=spPath();if(!pa)return;const b=bandImage(pa),out=await MSESS.run({band:new ort.Tensor("float32",b.x,[1,1,m.bh,b.w])});
+  const h=out.heat.data,p=[];for(let i=0;i<Math.ceil(b.n/m.stride);i++)p.push(1/(1+Math.exp(-h[i])));
+  const c=peakFill(p,m.stride,m.norm*Math.exp(out.period.data[0]));if(c)B=c.map(v=>v/b.k)}catch(e){why=e.message||String(e);MKEY=""}
+ if(key!==mkey()||img!==base)return;if(why){msg("🧠 모델을 쓰지 못해 기본 눈금을 보여 줘요: "+why);return}
+ MC={key,base:img,B};if(B&&AT){AT=BD=autoBoundaries();redraw();ui();msg("🧠 모델이 눈금을 찍었어요. 사진과 맞는지 확인하세요. 틀린 곳은 [눈금이 안 맞아요].")}}
+function modelUse(m){MODEL=m;MSESS=null;MC=null;MKEY="";$("modelName").textContent=m?"모델 "+m.date+" ("+m.n+"건 학습) 사용 중":"모델 없음 → 기본 방식";$("bModelDel").hidden=!m;if(AT){AT=BD=autoBoundaries();redraw();ui()}}
+const modelOk=m=>!!m&&m.type==="sb-vhs-band"&&m.v===1&&typeof m.onnx==="string"&&m.norm>0&&m.bh>0&&m.blen>0&&m.stride>0;
+$("bModel").onclick=()=>$("mfile").click();
+$("mfile").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;let m=null;try{if(f.size<5e7)m=JSON.parse(await f.text())}catch(x){}
+ if(!modelOk(m)){msg("눈금 모델 파일이 아니에요.");return}const ok=await idbPut("model",m);modelUse(m);msg(ok?"🧠 눈금 모델을 넣었어요. 이 브라우저에서는 계속 써요.":"🧠 모델을 넣었지만 저장하지 못했어요. 창을 닫으면 다시 넣어야 해요.")};
+$("bModelDel").onclick=async()=>{if(!confirm("눈금 모델을 뺄까요? (파일 자체는 지워지지 않아요)"))return;await idbPut("model",null);modelUse(null);msg("모델을 뺐어요. 기본 방식으로 눈금을 찍어요.")};
 function bUnits(L){const B=BD.B;if(!B||B.length<2)return null;for(let i=0;i<B.length-1;i++){if(L<=B[i+1])return i+(L-B[i])/(B[i+1]-B[i])}const l=B[B.length-1]-B[B.length-2];return B.length-1+(L-B[B.length-1])/l}
 function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2*TK;ctx.font="bold 12px sans-serif";const dt=dupTick();
  A.B.forEach((pos,i)=>{const e=atP(A.pa,pos),x=e.p[0],y=e.p[1];ctx.strokeStyle=ctx.fillStyle=dt!=null&&(i===dt||i===dt+1)?"#ff4d4d":"#fff";ctx.beginPath();ctx.moveTo((x+e.q[0]*14)*z,(y+e.q[1]*14)*z);ctx.lineTo((x-e.q[0]*14)*z,(y-e.q[1]*14)*z);ctx.stroke();ctx.fillText(String(i),(x+e.q[0]*22)*z-3,(y+e.q[1]*22)*z+4)});ctx.restore()}
@@ -464,7 +543,7 @@ function ptInfo(){const br=String($("pBr").value||"").replace(/[\u0000-\u001f<>"
 /* 학습 자료용: 케어 노트에 있는 심초음파·판막 정보(참고 정답). sameVisit 은 사람이 확인한 값 */
 function echoMeta(){if(!ECHO)return null;const o={};Object.keys(ECHO).slice(0,20).forEach(k=>{const v=ECHO[k];if(typeof v==="string")o[k]=v.slice(0,40);else if(typeof v==="number"&&isFinite(v))o[k]=v});o.sameVisit=$("eSame").checked;o.src="care";o.asOf=new Date().toISOString().slice(0,10);return o}
 /* 학습 자료용: 화면에 그려진 척추 칸 눈금 위치(자동 또는 경계 점으로 고친 결과). 없으면 null */
-function ticksMeta(){if(!quick||!AT||!AT.B||AT.B.length<2)return null;const r1d=v=>Math.round(v*10)/10;return{pts:AT.B.map(p=>{const q=atP(AT.pa,p).p;return[r1d(q[0]),r1d(q[1])]}),period:AT.period,conf:Math.round(AT.conf*100)/100,seeds:P.seed.length,fixed:P.seed.length>0}}
+function ticksMeta(){if(!quick||!AT||!AT.B||AT.B.length<2)return null;const r1d=v=>Math.round(v*10)/10;return{pts:AT.B.map(p=>{const q=atP(AT.pa,p).p;return[r1d(q[0]),r1d(q[1])]}),period:AT.period,conf:Math.round(AT.conf*100)/100,seeds:P.seed.length,manual:P.seedN.slice(),checked:P.checked,fixed:P.seed.length>0||P.checked,model:AT.model||null}}
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
   {const dt=dupTick();if(dt!=null&&!confirm(dupMsg(dt)+"\n그래도 저장할까요?"))return}
  const id=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14)+"_"+Math.random().toString(36).slice(2,6);
@@ -472,7 +551,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,seed:P.seed,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),masked:MASKED,conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
+  points:{t4:P.t4,path:P.path,seed:P.seed,seedN:P.seedN,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),masked:MASKED,conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
  const noP=($("no").value||"").replace(/\D/g,"").replace(/^0+/,""),by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
@@ -486,7 +565,8 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});ECHO=null;$("echoRow").hidden=true;$("eSame").checked=false;redraw();ui()}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
-window.__vhs={get atPeriod(){return AT?AT.period:null},pdir:sv=>{const pa=spPath();return pa?atP(pa,sv).d:null},echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+(async()=>{const m=await idbGet("model");if(modelOk(m))modelUse(m)})(); /* 저장해 둔 모델 불러오기 (idb 준비 뒤) */
+window.__vhs={modelUse,get model(){return AT&&AT.model||null},get ticksS(){return AT?AT.B.slice():null},tap:p=>placeAt(p),shift:d=>fixShift(d),get atPeriod(){return AT?AT.period:null},pdir:sv=>{const pa=spPath();return pa?atP(pa,sv).d:null},echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>
