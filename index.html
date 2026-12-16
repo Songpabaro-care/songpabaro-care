@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 20:55</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 22:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4583,7 +4583,7 @@ function rptOpen(id){let p=null;for(const n of ["care","checkup"]){p=getL(n).fin
  $("#rptW").innerHTML=`<iframe id="rptF" title="보호자 결과지" style="width:100%;height:100%;border:0;border-radius:10px;background:var(--bg)" src="report.html?embed=1&no=${encodeURIComponent(k)}"></iframe>`;m.classList.add("open")}
 let RPTL=null;function rptLive(){if(!$("#rptF"))return;clearTimeout(RPTL);RPTL=setTimeout(()=>{const f=$("#rptF");try{f&&f.contentWindow&&f.contentWindow.sbRefresh&&f.contentWindow.sbRefresh()}catch(e){}},800)}
 function rptClose(){const m=$("#rptM");if(m){m.classList.remove("open");$("#rptW").innerHTML=""}}
-window.sbReport=no=>{no=String(no||"");const pts=[...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])],p=pts.find(x=>ckKey(x)===no),all={};Object.keys(ST.labv&&ST.labv.v||{}).forEach(k=>{all[k]=labHist(k)});return {hist:labHist(no),all,pet:p?{name:p.name||"",species:p.species||"",bw:p.bw||""}:null,names:Object.fromEntries(pts.filter(x=>ckKey(x)).map(x=>[ckKey(x),{name:x.name||"",species:x.species||""}]))}};
+window.sbReport=no=>{no=String(no||"");const pts=[...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])],p=pts.find(x=>ckKey(x)===no),all={};Object.keys(ST.labv&&ST.labv.v||{}).forEach(k=>{all[k]=labHist(k)});return {hist:labHist(no),all,pet:p?{name:p.name||"",species:p.species||"",bw:p.bw||""}:null,groom:p?groomAbn(p):null,names:Object.fromEntries(pts.filter(x=>ckKey(x)).map(x=>[ckKey(x),{name:x.name||"",species:x.species||""}]))}};
 /* 📭 주인 없는 결과: 검사기 결과는 왔는데 그 환축번호의 카드(입원·호텔·검진·퇴원 48시간)가 앱에 없는 것. 번호는 그대로 보관되니(마지막 결과 뒤 2일) 그 번호로 카드를 만들면 바로 붙어요 */
 function labOrphans(){const v=(ST.labv&&ST.labv.v)||{},have=new Set([...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])].map(ckKey).filter(Boolean)),now=Date.now();
  return Object.keys(v).filter(no=>!have.has(String(no).replace(/\D/g,"").replace(/^0+/,""))).map(no=>{const h=labHist(no)[0];return h&&now-h.t<LAB_KEEP?{id:no,uk:h.uk,x:h}:null}).filter(Boolean).sort((a,b)=>b.x.t-a.x.t)}
@@ -7225,6 +7225,11 @@ function gmPick(q,v){const X=S.gm,p=X&&find("checkup",X.id),c=OSC.find(x=>x.t===
  if(val)p.pe[q]=val;else delete p.pe[q];const g=GRG.find(x=>x.g===X.g);gmSave(p,!r.m&&g.q.length===1)}
 function gmNorm(){const X=S.gm,p=X&&find("checkup",X.id),g=X&&GRG.find(x=>x.g===X.g),c=OSC.find(x=>x.t==="Groom");if(!p||!g)return;p.pe=p.pe||{};g.q.forEach(q=>{const z=grmZ(c,q);if(z)p.pe[q]=z[1];if(GMX.includes(q))gmDelX(p,q)});gmSave(p,true);toast(`✓ ${g.ko} 정상`)}
 function gmClr(){const X=S.gm,p=X&&find("checkup",X.id),g=X&&GRG.find(x=>x.g===X.g);if(!p||!g||!p.pe)return;g.q.forEach(q=>gmDelX(p,q));gmSave(p,true)}
+/* 🐕 보호자 결과지용: 미용 체크에서 이상인 부위만 [{z:그림 위치, t:설명}] (보지 않았으면 null) */
+const GRZ={oral:"oral",earL:"ear",earR:"ear",heart:"heart",skin:"skin",hipL:"hip",hipR:"hip",patL:"pat",patR:"pat",tlf:"toeF",trf:"toeF",tlh:"toeH",trh:"toeH"};
+function groomAbn(p){const c=OSC.find(x=>x.t==="Groom"),pe=p.pe||{};if(!c)return null;const sts=GRG.map(g=>[g,grmSt(p,g)]),n=sts.filter(x=>x[1]!=="none").length;if(!n)return null;
+ const items=sts.filter(x=>x[1]==="bad").map(([g])=>{const parts=g.q.map(q=>{const v=pe[q];if(!v)return"";if(GMX.includes(q))return gmLst(p,q).length?`${GMLB[q]} ${gmLst(p,q).join(", ")}`:"";const r=grmRow(c,q);if(!r||!peAbnV(c,r,v))return"";return `${koL(r.l)||r.l}: ${(r.m?soapList(v):[v]).map(x=>koO(x)||x).join(", ")}`}).filter(Boolean);return {z:GRZ[g.g],t:`${g.ko} · ${parts.join(" / ")}`}});
+ return {n,total:GRG.length,items}}
 function grmAll(id){const p=find("checkup",id),c=OSC.find(x=>x.t==="Groom");if(!p)return;p.pe=p.pe||{};let n=0;GRG.forEach(g=>g.q.forEach(q=>{const z=grmZ(c,q);if(z&&!p.pe[q]){p.pe[q]=z[1];n++}}));save("checkup");renderKeep(`.grmsvg`);toast(n?"✓ 빈 곳을 모두 정상으로 채웠어요 · 이상한 부위만 눌러 고치세요":"이미 다 채워져 있어요")}
 const NVFIG=new Set(["nvpain","nvloc","nvprt","nvprp","nvwt","nvpat","nvwp"]);
 const DENTCH=new Set(["tfx","omloc","omass","omdesc","miss","tmob","ppk","rdec","forl","grec","tdis","twear","text","ext","dperio","dperioI"]);
