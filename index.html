@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 20:35</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 20:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1574,7 +1574,7 @@ async function mjLoad(){const box=Q.view==="mj"&&$("#mjScr")&&!$("#mj").classLis
 function seed(){return{care:[],checkup:[],lab_fluid:[]}}
 
 /* 🇰🇷 신체검사 영어 항목 밑 작은 한글 (화면용) · 보호자용 그림에도 씀 · 영어 원문은 차트 그대로 */
-const KO_L={"Oral cavity":"구강","Ears":"귀","Cardiac rhythm":"심장 리듬","Skin (after grooming)":"피부 (미용 후)","Skin lesion location":"피부 병변 위치","Hip joint (extension / ROM)":"고관절 (펴기·관절 범위)","Patella (MPL)":"슬개골 (탈구)","Toes / paws":"발가락·발바닥","Perineal reflex":"회음 반사","Schiff-Sherrington posture":"쉬프-셰링턴 자세 (앞다리 뻗침)","Postural reactions · thoracic limbs":"자세 반응 · 앞다리","Postural reactions · pelvic limbs":"자세 반응 · 뒷다리","Withdrawal · thoracic":"굴곡(회피) 반사 · 앞다리","Patellar":"무릎(슬개) 반사","Withdrawal · pelvic":"굴곡(회피) 반사 · 뒷다리","Spinal pain":"척추 통증 · 병변 위치 (뼈)","Neurolocalization":"병변 위치 (추정)","Gait":"걸음걸이","MFS (modified Frankel)":"척수 기능 점수 (MFS)","Deep pain (pelvic)":"심부 통각 · 뒷다리","Cutaneous trunci cut-off":"피부근 반사가 끊기는 곳","Bladder":"방광 기능","Body weight":"체중","Weight change (vs last visit)":"체중 변화 (지난 방문 대비)","MCS (muscle condition)":"근육 상태","Mentation":"의식·활력","Mucous membrane":"점막 색","Skin turgor":"피부 탄력 (탈수)","CRT":"모세혈관 재충만 시간","BCS":"체형 점수","Body temp °C":"체온","Blood pressure sys":"수축기 혈압","Heart rate":"심박수","Respiratory rate":"호흡수","Heart murmur (grade)":"심잡음 (등급)","Cardiac rhythm / thrill":"심장 리듬 · 진전","Femoral pulse":"대퇴 맥박","Lung sounds":"폐음","Nose / pharynx":"코 · 인두","Thyroid palpation (cat ≥7y)":"갑상선 촉진 (7세 이상 고양이)","Pain score (CSU 0~4)":"통증 점수",
+const KO_L={"Oral cavity":"구강","Ears":"귀","Cardiac rhythm":"심장 리듬","Skin (after grooming)":"피부 (미용 후)","Skin lesion location":"피부 병변 위치","Hip joint (extension / ROM)":"고관절 (펴기·관절 범위)","Patella (MPL)":"슬개골 (탈구)","Toes / paws":"발가락·발바닥","Perineal reflex":"회음 반사","Schiff-Sherrington posture":"쉬프-셰링턴 자세 (앞다리 뻗침)","Postural reactions · thoracic limbs":"자세 반응 · 앞다리","Postural reactions · pelvic limbs":"자세 반응 · 뒷다리","Withdrawal · thoracic":"굴곡(회피) 반사 · 앞다리","Patellar":"무릎(슬개) 반사","Withdrawal · pelvic":"굴곡(회피) 반사 · 뒷다리","Spinal pain":"척추 통증 · 병변 위치 (뼈)","Neurolocalization":"병변 위치 (추정)","Gait":"걸음걸이","MFS (modified Frankel)":"척수 기능 점수 (MFS)","Deep pain (pelvic)":"심부 통각 · 뒷다리","Cutaneous trunci cut-off":"피부근 반사가 끊기는 곳","Bladder":"방광 기능","Body weight":"체중","Weight change (vs last visit)":"체중 변화 (지난 방문 대비)","MCS (muscle condition)":"근육 상태","Mentation":"의식·활력","Mucous membrane":"점막 색","Skin turgor":"피부 탄력 (탈수)","CRT":"모세혈관 재충만 시간","BCS":"체형 점수","Body temp °C":"체온","Blood pressure sys":"수축기 혈압","Respiratory rate":"호흡수","Heart murmur (grade)":"심잡음 (등급)","Cardiac rhythm / thrill":"심장 리듬 · 진전","Femoral pulse":"대퇴 맥박","Lung sounds":"폐음","Nose / pharynx":"코 · 인두","Thyroid palpation (cat ≥7y)":"갑상선 촉진 (7세 이상 고양이)","Pain score (CSU 0~4)":"통증 점수",
 "Menace":"위협 반응","PLR":"동공 대광 반사","Pupil size & symmetry":"동공 크기·대칭","Dazzle reflex":"눈부심 반사","Palpebral reflex":"눈꺼풀 반사","IOP":"안압","Fluorescent":"형광 염색","Schirmer tear test":"눈물량 검사","Corneal ulcer":"각막 궤양","Corneal calcium deposit":"각막 칼슘 침착","Corneal lipid deposit":"각막 지질 침착","Corneal scar tissue":"각막 스카 조직(반흔)","Corneal erosion":"각막 미란","Corneal perforation":"각막 천공","Conjunctival hyperemia":"결막 충혈","Scleral congestion":"공막 충혈","Cataract":"백내장",
 "Yellow earwax":"노란 귀지","Brown earwax":"갈색 귀지","Erythema":"발적","Edema":"부종","Ear discharge":"귀 분비물","Bleeding":"출혈","Mass":"종괴",
 "Calculus grade":"치석 등급","Gingival grade":"치은염 등급","Oral mass · near tooth #":"구강 종괴 · 치아 번호","Oral mass · size":"구강 종괴 · 크기","Oral mass · description":"구강 종괴 · 모양","Tooth fx · tooth #":"치아 파절","Halitosis":"구취","Oral mucosa":"구강 점막","Retained deciduous teeth":"유치 잔존","Missing teeth":"결손 치아","Tooth resorption (FORL) · tooth #":"치아 흡수","Tooth mobility · tooth #":"치아 흔들림","Periodontal pocket / attachment loss · tooth #":"치주낭 · 부착 소실","Gingival recession · tooth #":"잇몸 퇴축","Tooth discoloration · tooth #":"치아 변색","Attrition / abrasion · tooth #":"치아 마모","Extraction recommended · tooth #":"발치 권장","Extracted · tooth #":"발치함","Periodontal / bone findings":"잇몸 · 뼈 소견 (뼈 소실 · 분지부 · 뿌리 끝)",
@@ -1700,7 +1700,7 @@ tx("rdec","Retained deciduous teeth","차트에서 선택 (유치 번호 504, 60
 {t:"Groom",n:"Post-grooming PE",h:"미용 후 간단 확인 · 그림에서 부위를 누르면 정상·이상을 고르는 작은 창이 떠요",s:["LT","RT"],r:[
  {hd:"구강 · 귀",...op("goral","Oral cavity",["NRF","gingivitis","calculus","halitosis","oral mass","stomatitis"],1)},
  lr("gear","Ears",["NRF","erythema","discharge","odor","pain / head shaking","canal injury"]),
- {hd:"심장",...nm("ghr","Heart rate","bpm")},op("grhy","Cardiac rhythm",["regular","arrhythmia"]),op("gmur","Heart murmur (grade)",["No murmur","I/VI","II/VI","III/VI","IV/VI","V/VI","VI/VI"]),
+ {hd:"심장",...op("grhy","Cardiac rhythm",["regular","arrhythmia"])},op("gmur","Heart murmur (grade)",["No murmur","I/VI","II/VI","III/VI","IV/VI","V/VI","VI/VI"]),
  {hd:"피부",...op("gskin","Skin (after grooming)",["NRF","clipper irritation","erythema","nick / cut","razor burn","dermatitis"],1)},tx("gskl","Skin lesion location","e.g. ventral abdomen"),
  {hd:"고관절 · 슬개골",...lr("ghip","Hip joint (extension / ROM)",["NRF","pain","reduced ROM","crepitus","Ortolani +"])},
  lr("gpat","Patella (MPL)",["-","G1","G2","G3","G4"]),
@@ -7178,7 +7178,7 @@ const FIGF={Neuro:p=>neuroChart(p),Groom:p=>groomChart(p)};
 /* ---- 🐕 미용 후 신체검사: 피부 위치 그림(등쪽)에서 부위를 누르면 작은 창이 떠서 [✓ 정상] 한 번 또는 이상 항목 선택 ---- */
 document.addEventListener("change",e=>{const t=e.target;if(!t.dataset||!t.dataset.gm||!S.gm)return;const p=find("checkup",S.gm.id);if(!p)return;p.pe=p.pe||{};const v=t.value.trim();if(v)p.pe[t.dataset.gm]=v;else delete p.pe[t.dataset.gm];save("checkup");render()});
 const GRG=[{g:"oral",ko:"구강",lb:"구강",q:["goral"],at:[100,16]},{g:"earL",ko:"왼쪽 귀",lb:"귀 L",q:["gear_a"],at:[64,70]},{g:"earR",ko:"오른쪽 귀",lb:"귀 R",q:["gear_b"],at:[136,70]},
- {g:"heart",ko:"심장",lb:"심장",q:["ghr","grhy","gmur"],at:[82,150]},{g:"skin",ko:"피부",lb:"피부",q:["gskin","gskl"],at:[100,228]},
+ {g:"heart",ko:"심장",lb:"심장",q:["grhy","gmur"],at:[82,150]},{g:"skin",ko:"피부",lb:"피부",q:["gskin","gskl"],at:[100,228]},
  {g:"hipL",ko:"왼쪽 고관절",lb:"고관절 L",q:["ghip_a"],at:[74,286]},{g:"hipR",ko:"오른쪽 고관절",lb:"고관절 R",q:["ghip_b"],at:[126,286]},
  {g:"patL",ko:"왼쪽 슬개골",lb:"슬개골 L",q:["gpat_a"],at:[46,334]},{g:"patR",ko:"오른쪽 슬개골",lb:"슬개골 R",q:["gpat_b"],at:[154,334]},
  {g:"tlf",ko:"왼앞발 발가락",lb:"왼앞발",q:["gtlf"],at:[26,74]},{g:"trf",ko:"오른앞발 발가락",lb:"오른앞발",q:["gtrf"],at:[174,74]},
