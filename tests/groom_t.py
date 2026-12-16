@@ -28,18 +28,18 @@ async def main():
             if ov>2: bad.append(f'overflow{W}')
             if W!=1280: continue
             # 부위 누르면 창 · 정상 한 번에 닫힘
-            await pg.locator('.grz[data-g=oral]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=oral]').dispatch_event('click');await pg.wait_for_timeout(450)
             if not await pg.evaluate("$('#gmM').classList.contains('open')"): bad.append('popup')
             await pg.click('#gmS [data-act=gmnorm]');await pg.wait_for_timeout(300)
             if await pg.evaluate("$('#gmM').classList.contains('open')"): bad.append('norm close')
             pe0=await pg.evaluate("find('checkup','c1').pe")
             if pe0.get('hal')!='none' or pe0.get('ging')!='0' or pe0.get('calc')!='0': bad.append('oral normal '+str(pe0))
             # 슬개골 왼쪽 G2 (한 줄 선택은 누르면 바로 닫힘), 심장은 여러 칸
-            await pg.locator('.grz[data-g=patL]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=patL]').dispatch_event('click');await pg.wait_for_timeout(450)
             await pg.click('#gmS [data-act=gmv][data-v=G2]');await pg.wait_for_timeout(300)
             pe=await pg.evaluate("find('checkup','c1').pe")
             if pe.get('mpl_a')!='G2' or pe.get('mpl_b'): bad.append('pat '+str(pe))
-            await pg.locator('.grz[data-g=heart]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=heart]').dispatch_event('click');await pg.wait_for_timeout(450)
             await pg.click('#gmS [data-act=gmnorm]');await pg.wait_for_timeout(300)
             # 전부 정상 → 빈 곳만 채움(G2 그대로)
             await pg.click('[data-act=grall]');await pg.wait_for_timeout(300)
@@ -49,7 +49,7 @@ async def main():
             st=await pg.evaluate("GRG.filter(g=>grmSt(find('checkup','c1'),g)==='bad').map(g=>g.g).join()");print('bad zones',st)
             if st!='patL': bad.append('bad '+st)
             # 구강: 종괴 있음 → 구강 그림에서 이빨 누르기 → 빨강, 흔들리는 이빨, 없음으로 되돌리기
-            await pg.locator('.grz[data-g=oral]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=oral]').dispatch_event('click');await pg.wait_for_timeout(450)
             await pg.click('#gmS [data-act=gmm][data-q=omloc][data-v=yes]');await pg.wait_for_timeout(300)
             if await pg.locator('#gmS .gmmouth .dt').count()<30: bad.append('mouth view')
             await pg.locator('#gmS .gmmouth .dt[data-n="208"]').dispatch_event('click');await pg.wait_for_timeout(300)
@@ -72,12 +72,12 @@ async def main():
             await pg.click('#gmS [data-act=gmx]');await pg.wait_for_timeout(200)
             t0=await pg.evaluate("oText(find('checkup','c1'))")
             if '108' not in t0 or '208' not in t0 or '404' not in t0 or '504' not in t0 or 'Halitosis: severe' not in t0 or '[Dent]' not in t0: bad.append('oral text '+t0)
-            await pg.locator('.grz[data-g=oral]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=oral]').dispatch_event('click');await pg.wait_for_timeout(450)
             await pg.click('#gmS [data-act=gmnorm]');await pg.wait_for_timeout(300)
             pe1=await pg.evaluate("find('checkup','c1').pe")
             if pe1.get('omloc') or pe1.get('oms') or pe1.get('gloose') or pe1.get('rdec') or pe1.get('hal')!='none': bad.append('oral reset')
             # 피부 여러 개 선택 + 정상 고르면 나머지 빠짐
-            await pg.locator('.grz[data-g=skin]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=skin]').dispatch_event('click');await pg.wait_for_timeout(450)
             await pg.click('#gmS [data-act=gmv][data-v="nick / cut"]');await pg.click('#gmS [data-act=gmv][data-v=erythema]');await pg.wait_for_timeout(200)
             if (await pg.evaluate("find('checkup','c1').pe.gskin"))!='nick / cut, erythema': bad.append('multi')
             if await pg.locator('#gmS [data-act=gmvoice]').count()!=1: bad.append('skin mic')
@@ -88,7 +88,7 @@ async def main():
             if '[Dent]' not in ct or '[Ortho]' not in ct or '[Post-grooming PE]' not in ct or 'Yellow earwax' not in ct or 'Calculus' not in ct: bad.append('ckText '+ct)
             if await pg.locator('.ckcopy [data-act=ckcopy]').count()!=1: bad.append('sticky copy')
             # 귀: 노란/갈색 귀지·분비물은 귀 서식과 같은 칸
-            await pg.locator('.grz[data-g=earL]').dispatch_event('click');await pg.wait_for_timeout(200)
+            await pg.locator('.grz[data-g=earL]').dispatch_event('click');await pg.wait_for_timeout(450)
             await pg.click('#gmS [data-act=gmv][data-q=yw_a][data-v="+"]');await pg.wait_for_timeout(200)
             await pg.click('#gmS [data-act=gmv][data-q=di_a][data-v="+"]');await pg.wait_for_timeout(200)
             await pg.click('#gmS [data-act=gmx]');await pg.wait_for_timeout(200)
@@ -101,6 +101,13 @@ async def main():
             zs=[x['z'] for x in ga['items']] if ga else []
             if not ga or 'skin' not in zs or 'pat' not in zs or ga['total']!=13 or not any('nick' in x['t'] or '찢' in x['t'] or '베임' in x['t'] for x in ga['items']): bad.append('groomAbn '+str(ga))
             if 'ear' not in zs or 'hip' in zs or 'oral' in zs: bad.append('groomAbn zones '+str(zs))
+            # 👆 한 번=소견 창, 두 번=안 봄으로 되돌림
+            await pg.locator('.grz[data-g=tlf]').dispatch_event('click');await pg.wait_for_timeout(500)
+            if not await pg.locator('#gmM.open').count(): bad.append('single tap popup')
+            await pg.click('#gmS [data-act=gmx]');await pg.wait_for_timeout(200)
+            await pg.evaluate("find('checkup','c1').pe.gtlf='NRF'")
+            await pg.locator('.grz[data-g=tlf]').dispatch_event('click');await pg.locator('.grz[data-g=tlf]').dispatch_event('click');await pg.wait_for_timeout(500)
+            if await pg.locator('#gmM.open').count() or await pg.evaluate("find('checkup','c1').pe.gtlf"): bad.append('double tap clear')
             # 🖼 보호자용 그림 복사·저장 버튼 2개 (이 화면에서 끝)
             if await pg.locator('.grmwrap [data-act=grpcopy]').count()!=1 or await pg.locator('.grmwrap [data-act=grpsave]').count()!=1: bad.append('guardian buttons')
             else:
