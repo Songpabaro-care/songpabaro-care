@@ -7,6 +7,7 @@
 (현재 열린 PR은 언제든 `gh api repos/songpabaro-care/songpabaro-care/pulls`로 다시 확인하세요.)
 
 ## 코드맨이 할 일 (코드 리뷰 2026-12-11)
+- 서버 PC 퇴원(`dis-`)·휴지통(`tr-`) 응답에 `n` 추가함(규칙 `hasChild('n')` 때문, 2026-12-16). 사진 `labx/<방>/dpu`는 콘솔 규칙에 `"dpu": { ".validate": true },` 한 줄이 필요해요(코드맨이 콘솔에서).
 - **Firebase 콘솔에서 보안 규칙 확인**: 익명 로그인만 하면 방 전체를 읽고 쓸 수 있는지, 아니면 승인된 기기(`devices/<uid>/ok`)만 되는지. 사진 칸(`labx/<방>/dpu`, `rooms/<방>/dpq`)에 아무나 큰 파일을 올릴 수 있는지도 같이 봐요. 저장소만으로는 확인 못 했어요.
 - 저장소 루트의 `q_chat.png`, `rs_pc.png`, `mj1.png`, `reg1.png` 캡처에 실제 환자 정보가 있는지 확인(있으면 지우기).
 
