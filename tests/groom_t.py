@@ -46,7 +46,8 @@ async def main():
             # 탭이 다른 환축 검진 진행률(신체검사 n/m)에 안 들어감
             ex=await pg.evaluate("exTabs(find('checkup','c1')).map(c=>c.t).includes('Groom')")
             if ex: bad.append('exTabs')
-            if SHOT: await pg.locator('.fs-Groom').screenshot(path='/tmp/groom_1280.png')
+            if SHOT:
+                await pg.add_style_tag(content='header,.topbar,.tabs,.soapbar,[class*=sticky],[class*=bar]{position:static!important}');await pg.locator('.fs-Groom').scroll_into_view_if_needed();await pg.locator('.fs-Groom').screenshot(path='/tmp/groom_1280.png')
         await b.close()
     print('errors',errs,'bad',bad)
     sys.exit(1 if (errs or bad) else 0)
