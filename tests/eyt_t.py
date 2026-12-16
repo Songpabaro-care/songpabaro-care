@@ -1,4 +1,4 @@
-# 👁 각막 병변 종류(궤양·칼슘 침착·지질 침착·스카 조직) 고르기 + 눈 검사 칸 OD 먼저 — python3 -m http.server 8123 후 실행
+# 👁 각막 병변 종류(궤양·칼슘 침착·지질 침착·반흔) 고르기 + 눈 검사 칸 OD 먼저 — python3 -m http.server 8123 후 실행
 import re,asyncio
 from playwright.async_api import async_playwright
 bad=[]
@@ -35,7 +35,7 @@ async def main():
         chk('차트 줄에 칼슘 침착',await pg.evaluate("eyLines(find('checkup','e1').pe,'a').some(x=>/칼슘 침착/.test(x))"))
         await pg.click('#eyp [data-act=eytype][data-k=cspot]');await pg.wait_for_timeout(300)
         pe=await pg.evaluate("find('checkup','e1').pe||{}")
-        chk('스카 조직으로 바꾸면 칼슘은 꺼짐',pe.get('cspot_a')=='+' and not pe.get('ccal_a'))
+        chk('반흔으로 바꾸면 칼슘은 꺼짐',pe.get('cspot_a')=='+' and not pe.get('ccal_a'))
         await pg.click('#eyp [data-act=eytype][data-k=clip]');await pg.wait_for_timeout(200)
         chk('지질 침착 선택',await pg.evaluate("find('checkup','e1').pe.clip_a==='+' && !find('checkup','e1').pe.cspot_a"))
         await pg.click('#eyp [data-act=eytype][data-k=clip]');await pg.wait_for_timeout(200)
