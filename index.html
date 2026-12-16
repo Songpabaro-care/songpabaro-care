@@ -1286,7 +1286,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 03:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/16 12:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1653,7 +1653,7 @@ op("aus","Cardiac rhythm / thrill",["Heart arrhythmia","Heart thrill"],1),
 {...op("pscore","Pain score (CSU 0~4)",["0","1","2","3","4"]),d:{"0":"통증 없음","1":"경미","2":"경도~중등도","3":"중등도~심함","4":"심함"}}],
  x:["Tachypnea","Panting / Open-mouth breathing","Abdominal distension / suspected mass"],
  z:{wtc:"stable",mcs:"NRF",ment:"BAR",mm:"pink",turg:"NRF",crt:"<1.5sec",mur:"No murmur",pulse:"strong & synchronous",lung:"Clear",nose:"NRF",pscore:"0"}},
-{t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["NRF","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("ccal","Corneal calcium deposit",PM),lr("clip","Corneal lipid deposit",PM),lr("cspot","Corneal scar tissue",PM),lr("ulcloc","Ulcer location",["central","paracentral","peripheral"]),lr("ulcclk","Ulcer clock position",""),lr("ulcpc","Ulcer size (% of cornea)",""),lr("ulcsz","Ulcer size (mm)",""),lr("ulcdp","Ulcer depth",["superficial","stromal","descemetocele"]),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["NRF","incipient","immature","mature","hypermature"])],
+{t:"Eye",n:"Eye",s:["OS","OD"],r:[lr("menace","Menace",PM),lr("plr","PLR",PM),lr("pupil","Pupil size & symmetry",["NRF","anisocoria","miosis","mydriasis"]),lr("dazzle","Dazzle reflex",PM),lr("palp","Palpebral reflex",PM),lr("iop","IOP","", "10~25"),lr("fluo","Fluorescent",PM),lr("schir","Schirmer tear test","", ">15"),lr("ulcer","Corneal ulcer",PM),lr("ccal","Corneal calcium deposit",PM),lr("clip","Corneal lipid deposit",PM),lr("cspot","Corneal scar",PM),lr("ulcloc","Ulcer location",["central","paracentral","peripheral"]),lr("ulcclk","Ulcer clock position",""),lr("ulcpc","Ulcer size (% of cornea)",""),lr("ulcsz","Ulcer size (mm)",""),lr("ulcdp","Ulcer depth",["superficial","stromal","descemetocele"]),lr("eros","Corneal erosion",PM),lr("perf","Corneal perforation",PM),lr("conj","Conjunctival hyperemia",PM3),lr("scl","Scleral congestion",PM3),lr("cat","Cataract",["NRF","incipient","immature","mature","hypermature"])],
  x:["Chemosis","Epiphora","Nuclear sclerosis"],
  z:{menace:"+",plr:"+",pupil:"NRF",dazzle:"+",palp:"+",fluo:"-",ulcer:"-",eros:"-",perf:"-",conj:"-",scl:"-",cat:"NRF"}},
 {t:"Ear",n:"Ear",s:["LT","RT"],r:[["yw","Yellow earwax"],["br","Brown earwax"],["er","Erythema"],["ed","Edema"],["di","Ear discharge"],["bl","Bleeding"],["ma","Mass"]].map(([k,l])=>lr(k,l,PM)),
@@ -5595,7 +5595,7 @@ function ccScore(p){const pe=p.pe||{},v=CCK.map(k=>/^([0-3])\b/.exec(pe[k]||""))
 const TTHL=[["tfx","fracture"],["tmob","mobility"],["ppk","periodontal pocket / attachment loss"],["grec","gingival recession"],["tdis","discoloration"],["twear","attrition / abrasion"],["forl","resorption (FORL)"],["text","extraction recommended"]];
 function lnGroups(c,p){const pe=p.pe||{},G={skip:new Set(),at:{},md:{}},T=k=>String(pe[k]||"").trim(),uq=a=>{const o=[];a.filter(Boolean).forEach(x=>{if(o.some(y=>y.includes(x)))return;for(let i=o.length-1;i>=0;i--)if(x.includes(o[i]))o.splice(i,1);o.push(x)});return o};
  if(c.t==="Eye"){const sd=c.s,D=["ulcloc","ulcclk","ulcpc","ulcsz","ulcdp"],det=q=>{const g=k=>T(k+q),o=[];if(g("ulcloc"))o.push(g("ulcloc"));if(g("ulcclk"))o.push(/^\d{1,2}(:\d\d)?$/.test(g("ulcclk"))?g("ulcclk")+" o'clock":g("ulcclk"));if(g("ulcpc"))o.push(/^\d+(\.\d+)?%?$/.test(g("ulcpc"))?g("ulcpc").replace("%","")+"% of cornea":g("ulcpc"));if(g("ulcsz"))o.push(/^\d+(\.\d+)?$/.test(g("ulcsz"))?g("ulcsz")+" mm":g("ulcsz"));if(g("ulcdp"))o.push(g("ulcdp"));return o};
-  const qs=["_a","_b"];if(qs.some(q=>det(q).length)){const L=qs.map((q,i)=>{const v=T("ulcer"+q),d=det(q);return v||d.length?`- Corneal ulcer ${sd[i]}: ${[v,d.length?(v?`(${d.join(", ")})`:d.join(", ")):""].filter(Boolean).join(" ")}`:""}).filter(Boolean);G.at.ulcer=L;D.forEach(k=>G.skip.add(k))}}
+  const qs=["_a","_b"];if(qs.some(q=>det(q).length)){const L=qs.map((q,i)=>{const v=T("ulcer"+q),fl=T("fluo"+q),d=det(q).concat(fl==="+"?["fluorescein-positive"]:fl==="-"?["fluorescein-negative"]:[]);return v||d.length?`- ${T("cspot"+q)==="+"?"Corneal scar":T("ccal"+q)==="+"?"Corneal calcium deposit":T("clip"+q)==="+"?"Corneal lipid deposit":"Corneal ulcer"} ${sd[i]}: ${[v,d.length?(v?`(${d.join(", ")})`:d.join(", ")):""].filter(Boolean).join(" ")}`:""}).filter(Boolean);G.at.ulcer=L;D.forEach(k=>G.skip.add(k));if(qs.every(q=>!T("fluo"+q)||det(q).length))G.skip.add("fluo")}}
  if(c.t==="Dent"){const oms=dOmsR(p);if(oms.length){const lc=oms.map(m=>m.n2?`${m.n}-${m.n2} interdental ${SIDE_EN(m.n,m.s)}`:`${m.n} ${SIDE_EN(m.n,m.s)}`).join(", "),sz=oms.map((m,i)=>m.w||m.h?`#${i+1} ${m.w||"?"} x ${m.h||"?"} cm`:"").filter(Boolean).join(", "),ds=[...new Set(oms.flatMap(m=>m.d||[]))].join(", ");
    if(lc===T("omloc")&&sz===T("omass")&&ds===T("omdesc")){G.at.omloc=oms.map((m,i)=>`- Oral mass #${i+1}: ${[lc.split(", ")[i],m.w||m.h?`${m.w||"?"} x ${m.h||"?"} cm`:"",...(m.d||[])].filter(Boolean).join(", ")}`);G.skip.add("omass");G.skip.add("omdesc")}}
   const R=TTHL.map(([k,l])=>[k,l,T(k)]).filter(([k,l,v])=>v&&/^\d{3}(\s*,?\s*\d{3})*$/.test(v)).map(([k,l,v])=>[k,l,[...new Set(v.match(/\d{3}/g))]]),cnt={};R.forEach(([,,a])=>a.forEach(n=>{cnt[n]=(cnt[n]||0)+1}));
@@ -6045,7 +6045,7 @@ const eyStr=L=>L.map(a=>a.map(q=>q[0]+","+q[1]).join(" ")).join("|");
 function eyStats(L){const P=L.flat();if(!P.length)return null;const xs=P.map(q=>q[0]),ys=P.map(q=>q[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys),dx=(x0+x1)/2-50,dy=50-(y0+y1)/2,r=Math.hypot(dx,dy),ang=(Math.atan2(dx,dy)*180/Math.PI+360)%360,h=Math.round(ang/30)%12||12;
  return {loc:r<=8?"central":r<=24?"paracentral":"peripheral",clk:r<=8?"":h+"시",w:Math.min(100,Math.round((x1-x0)/(2*EYR)*100)),h:Math.min(100,Math.round((y1-y0)/(2*EYR)*100))}}
 /* 각막 병변 종류: 하나 고르면 나머지는 꺼져요 (궤양 · 칼슘 침착 · 지질 침착 · 스카 조직) */
-const EYT=[["ulcer","궤양","ulcer"],["ccal","칼슘 침착","calcium deposit"],["clip","지질 침착","lipid deposit"],["cspot","스카 조직 (반흔)","scar tissue"]];
+const EYT=[["ulcer","궤양","ulcer"],["ccal","칼슘 침착","calcium deposit"],["clip","지질 침착","lipid deposit"],["cspot","반흔","scar tissue"]];
 function eyCommit(p,s,L){const pe=p.pe=p.pe||{},st=eyStats(L),K=k=>k+"_"+s;
  if(!L.length){delete pe[K("eyd")];["ulcloc","ulcclk","ulcpc"].forEach(k=>delete pe[K(k)])}
  else{pe[K("eyd")]=eyStr(L);if(!EYT.some(([k])=>k!=="ulcer"&&pe[K(k)]==="+"))pe[K("ulcer")]="+";pe[K("ulcloc")]=st.loc;if(st.clk)pe[K("ulcclk")]=st.clk;else delete pe[K("ulcclk")];pe[K("ulcpc")]=`~${st.w}% × ${st.h}%`}
@@ -6056,13 +6056,14 @@ const EYDP=[["superficial","표층"],["stromal","기질"],["descemetocele","데�
 function eyPopDraw(){const o=document.getElementById("eyp");if(!o)return;const P=S.eyPop&&find("checkup",S.eyPop.id);if(!P){o.remove();return}
  const s=S.eyPop.s,od=s==="b",pe=P.pe||{},g=k=>pe[k+"_"+s]||"",id=P.id,L=eyParse(g("eyd")),st=eyStats(L),
  sm=[g("ulcloc"),g("ulcclk")&&("clock "+g("ulcclk")),g("ulcpc")&&("각막 지름 대비 "+g("ulcpc"))].filter(Boolean).join(" · "),
- pm=(k,l)=>`<div class="eypr"><span>${l}</span>${[["+","있음"],["-","없음"]].map(([v,t])=>`<button type="button" class="btn-xs${g(k)===v?" pok":""}" data-act="eyset" data-id="${id}" data-s="${s}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
+ pm=(k,l,o)=>`<div class="eypr"><span>${l}</span>${(o||[["+","있음"],["-","없음"]]).map(([v,t])=>`<button type="button" class="btn-xs${g(k)===v?" pok":""}" data-act="eyset" data-id="${id}" data-s="${s}" data-k="${k}" data-v="${v}">${t}</button>`).join("")}</div>`;
  o.firstChild.innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px"><b>📝 ${esc(P.name||"")} · ${od?"오른눈 OD":"왼눈 OS"} 각막 상세</b><button type="button" class="btn-xs pok" data-act="eyclose">✔ 완료</button></div>
  <div class="eyv" style="margin-bottom:6px">${st?"그림에서 자동: "+esc(sm):"그림이 없어요"}</div>
  <div class="eypr"><span>병변 종류</span>${EYT.map(([k,t])=>`<button type="button" class="btn-xs${g(k)==="+"?" pok":""}" data-act="eytype" data-id="${id}" data-s="${s}" data-k="${k}">${t}</button>`).join("")}</div>
  ${EYT.some(([k])=>k!=="ulcer"&&g(k)==="+")?"":`<div class="eypr"><span>깊이</span>${EYDP.map(([v,t])=>`<button type="button" class="btn-xs${g("ulcdp")===v?" pok":""}" data-act="eyset" data-id="${id}" data-s="${s}" data-k="ulcdp" data-v="${v}">${t}</button>`).join("")}</div>`}
  <div class="eypr"><span>크기(mm)</span><input class="in" style="width:90px" inputmode="decimal" data-ek="ulcsz" data-id="${id}" data-s="${s}" value="${esc(g("ulcsz").replace(/mm$/,""))}" placeholder="예 3"></div>
- ${EYT.some(([k])=>k!=="ulcer"&&g(k)==="+")?"":pm("fluo","형광염색")+pm("eros","각막 미란")+pm("perf","각막 천공")}
+ ${pm("fluo","형광염색",[["+","염색됨"],["-","염색 안 됨"]])}
+ ${EYT.some(([k])=>k!=="ulcer"&&g(k)==="+")?"":pm("eros","각막 미란")+pm("perf","각막 천공")}
  <div class="row" style="gap:6px;margin-top:8px"><button type="button" class="btn-xs" data-act="eycancel" data-id="${id}" data-s="${s}">↩ 취소 (이번 입력 되돌리기)</button></div>`}
 /* 상세 창을 열기 전(그리기 직전) 모습을 기억해 두었다가 [취소]하면 그대로 되돌려요 */
 function eySnap(p,s){if(S.eySnap&&S.eySnap.id===p.id&&S.eySnap.s===s)return;const pe=p.pe||{};S.eySnap={id:p.id,s,v:Object.fromEntries(EYCLR.map(k=>[k,pe[k+"_"+s]]))}}
