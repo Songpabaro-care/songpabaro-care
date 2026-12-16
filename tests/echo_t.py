@@ -152,6 +152,7 @@ async def main():
         check('undo clears read values', await pg.evaluate("find('checkup','c1').pe.eLA===undefined && !find('checkup','c1').echoRd"))
         # 다른 환축에 넣으면 안내
         await pg.evaluate("S.sel.checkup='c3';render()");await pg.wait_for_timeout(400)
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
         await pg.set_input_files('input[data-echo=c3]',imgs[:1])
         for _ in range(60):
             await pg.wait_for_timeout(1000)
@@ -162,6 +163,7 @@ async def main():
         for who,pid,other in (('b','c5','모리'),('m','c4','베리')):
             for src,want in ((who,''),('m' if who=='b' else 'b',other)):
                 await pg.evaluate(f"(()=>{{const p=find('checkup','{pid}');p.pe={{wt:'5'}};delete p.echoRd;S.sel.checkup='{pid}';S.oCat='Echo';render()}})()");await pg.wait_for_timeout(400)
+                await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
                 await pg.set_input_files(f'input[data-echo={pid}]',[os.path.join(HERE,'echo_img2',f'{src}{i}.jpg') for i in (1,2,3)])
                 for _ in range(120):
                     await pg.wait_for_timeout(1000)
@@ -189,6 +191,7 @@ async def main():
           window.showDirectoryPicker=async()=>{PICKS++;return FAKEDIR}})()""")
         await pg.evaluate("EW.saved=null;render()")
         check('pull + pick buttons', await pg.evaluate("!!document.querySelector('[data-act=echopull]') && !!document.querySelector('input[data-echo=c1]')"))
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
         await pg.click('[data-act=echopull]')
         for _ in range(90):
             await pg.wait_for_timeout(1000)
@@ -196,6 +199,7 @@ async def main():
         r=await pg.evaluate("[find('checkup','c1').pe.eLAAo,find('checkup','c1').pe.eEDV,find('checkup','c1').pe.eTR,find('checkup','c1').echoRd,PICKS]");print(r)
         check('first pull asks folder once, reads 3 newest into this patient', r[0]=='1.60' and r[1]=='18.5' and r[2]=='271.2' and r[3]['src']==['IMA40.jpg','IMA41.jpg','IMA42.jpg'] and r[4]==1 and '3장' in r[3]['note'])
         await pg.evaluate("(()=>{const p=find('checkup','c1');p.pe={wt:'3.0'};delete p.echoRd;render()})()")
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
         await pg.click('[data-act=echopull]')
         for _ in range(60):
             await pg.wait_for_timeout(1000)

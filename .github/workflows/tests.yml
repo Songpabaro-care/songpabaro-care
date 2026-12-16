@@ -45,6 +45,9 @@ jobs:
       - name: 테스트가 찾는 크롬 경로 맞추기
         run: |
           sudo mkdir -p /opt/pw-browsers
+          # vhs* 테스트는 /opt/pw-browsers/chromium-*/chrome-linux*/chrome 를 찾아서 playwright가 받은 크롬으로 연결
+          pwc=$(ls -d "$HOME"/.cache/ms-playwright/chromium-*/chrome-linux*/ | head -1)
+          sudo mkdir -p /opt/pw-browsers/chromium-ci && sudo ln -sfn "${pwc%/}" /opt/pw-browsers/chromium-ci/chrome-linux
           [ -e /opt/pw-browsers/chromium ] || sudo ln -s "$(command -v google-chrome)" /opt/pw-browsers/chromium
 
       - name: 전체 테스트 실행
