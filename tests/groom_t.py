@@ -101,6 +101,13 @@ async def main():
             zs=[x['z'] for x in ga['items']] if ga else []
             if not ga or 'skin' not in zs or 'pat' not in zs or ga['total']!=13 or not any('nick' in x['t'] or '찢' in x['t'] or '베임' in x['t'] for x in ga['items']): bad.append('groomAbn '+str(ga))
             if 'ear' not in zs or 'hip' in zs or 'oral' in zs: bad.append('groomAbn zones '+str(zs))
+            # 🖼 보호자용 그림 복사·저장 버튼 2개 (이 화면에서 끝)
+            if await pg.locator('.grmwrap [data-act=grpcopy]').count()!=1 or await pg.locator('.grmwrap [data-act=grpsave]').count()!=1: bad.append('guardian buttons')
+            else:
+                async with pg.expect_download() as dl: await pg.click('.grmwrap [data-act=grpsave]')
+                d=await dl.value
+                if not d.suggested_filename.endswith('_미용후확인.png'): bad.append('png name '+d.suggested_filename)
+                await d.save_as('/tmp/groom_guardian.png')
             # 고양이도 그림이 나옴
             await pg.evaluate("ckToGroom('c2')");await pg.wait_for_timeout(400)
             if await pg.locator('.grmsvg .grz').count()!=13: bad.append('cat')
