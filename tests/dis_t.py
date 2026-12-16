@@ -20,7 +20,7 @@ async def main():
                 if MODE.get('server')=='off': continue
                 for k,v in list((R.get('labreq') or {}).items()):
                     if k.startswith('dis-'):
-                        i=k[4:];setp('/labx/%s/%s'%(ROOM,k),{"t":1,"rec":ARCH_DIR[i]} if i in ARCH_DIR else {"t":1});R['labreq'].pop(k,None)
+                        i=k[4:];setp('/labx/%s/%s'%(ROOM,k),{"t":1,"n":1,"rec":ARCH_DIR[i]} if i in ARCH_DIR else {"t":1,"n":0});R['labreq'].pop(k,None)
                 if MODE.get('take'):
                     for k,v in list((R.get('disq') or {}).items()): ARCH_DIR[k]=v;R['disq'].pop(k,None)
         MODE={'server':'on','take':False};srv=asyncio.create_task(fake_server())

@@ -531,6 +531,7 @@ function Handle-Requests {
       try {
         $id = SafeId ("$rk".Substring(4)); $f = Join-Path $DISD ($id + '.json'); $body = @{ t = @{ '.sv' = 'timestamp' } }
         if ($id -and (Test-Path $f)) { $body['rec'] = $JS.DeserializeObject([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)) }
+        $body['n'] = $(if ($body.ContainsKey('rec')) { 1 } else { 0 })  # Firebase 규칙 labx/방/번호 는 자식 n 이 있어야 쓸 수 있어서 같이 보냄 (앱은 t·rec 만 읽음)
         Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
         Log "📤 퇴원 기록 $id $(if ($body.ContainsKey('rec')) { '올림' } else { '없음' })"
       } catch { Log "⚠ 퇴원 기록 요청 처리 실패: $(ErrTxt $_)" }
@@ -541,6 +542,7 @@ function Handle-Requests {
       try {
         $id = SafeId ("$rk".Substring(3)); $f = Join-Path $TRD ($id + '.json'); $body = @{ t = @{ '.sv' = 'timestamp' } }
         if ($id -and (Test-Path $f)) { $body['rec'] = $JS.DeserializeObject([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8)) }
+        $body['n'] = $(if ($body.ContainsKey('rec')) { 1 } else { 0 })  # Firebase 규칙 labx/방/번호 는 자식 n 이 있어야 쓸 수 있어서 같이 보냄 (앱은 t·rec 만 읽음)
         Send-J 'Put' "labx/$ROOM/$rk" ($JS.Serialize($body)) | Out-Null; $script:SENT["$rk"] = Get-Date
         Log "📤 휴지통 항목 $id $(if ($body.ContainsKey('rec')) { '올림' } else { '없음' })"
       } catch { Log "⚠ 휴지통 요청 처리 실패: $(ErrTxt $_)" }
