@@ -92,7 +92,7 @@ async def main():
                 await asyncio.sleep(0.2)
                 lr=(R().get('labreq') or {})
                 if 'tr-'+kb2 in lr:
-                    DB.setdefault('labx',{}).setdefault('songpa-baro-care',{})['tr-'+kb2]={"t":now,"rec":full};SEEN.append(1);return
+                    DB.setdefault('labx',{}).setdefault('songpa-baro-care',{})['tr-'+kb2]={"t":now,"n":1,"rec":full};SEEN.append(1);return
         R()['care_patients']={};SEEN=[]
         t=asyncio.ensure_future(srv())
         await pg.evaluate("trOpen()");await pg.wait_for_timeout(800)
