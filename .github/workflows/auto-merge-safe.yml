@@ -1,0 +1,47 @@
+name: 안전한 PR 자동 머지
+
+# 문서(docs/, CLAUDE.md, README.md)나 테스트(tests/)만 바뀐 PR은, 테스트가 전부 통과하면 자동으로 합쳐요.
+# 앱 화면·서버 PC 프로그램·Firebase 등 다른 파일이 하나라도 바뀌면 아무것도 안 해요(코드맨이 "머지"라고 해야 함).
+#
+# ⚠ 기본은 꺼져 있어요. 저장소 설정 → Secrets and variables → Actions → Variables 에
+#    AUTO_MERGE_SAFE = true 를 만들어야 켜져요. (코드맨 승인 뒤에만)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  auto-merge:
+    name: 자동 머지 예약
+    runs-on: ubuntu-latest
+    if: >-
+      vars.AUTO_MERGE_SAFE == 'true'
+      && github.event.pull_request.draft == false
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && startsWith(github.event.pull_request.head.ref, 'claude/')
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}   # 분류 규칙은 PR이 아니라 main 것을 써요(PR이 규칙을 바꿔 통과하는 것 방지)
+
+      - name: 바뀐 파일 확인
+        id: cls
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api --paginate "repos/${{ github.repository }}/pulls/$PR/files?per_page=100" --jq '.[] | .filename, (.previous_filename // empty)' > /tmp/files.txt
+          n=$(wc -l < /tmp/files.txt)
+          # 파일 3000개 한도에 걸리거나 목록이 비면 안전하다고 보지 않아요
+          if [ "$n" -eq 0 ] || [ "$n" -ge 3000 ]; then echo "safe=false" >> "$GITHUB_OUTPUT"; exit 0; fi
+          if bash .github/scripts/classify-pr.sh /tmp/files.txt; then echo "safe=true" >> "$GITHUB_OUTPUT"; else echo "safe=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: 테스트 통과하면 합치도록 예약
+        if: steps.cls.outputs.safe == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr merge "$PR" --auto --squash --repo "${{ github.repository }}"
