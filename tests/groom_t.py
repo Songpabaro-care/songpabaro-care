@@ -82,7 +82,7 @@ async def main():
             if (await pg.evaluate("find('checkup','c1').pe.gskin"))!='nick / cut, erythema': bad.append('multi')
             await pg.click('#gmS [data-act=gmx]');await pg.wait_for_timeout(200)
             t=await pg.evaluate("oText(find('checkup','c1'))");print(t)
-            if '[Post-grooming PE]' not in t or 'G2' not in t or t.count('Halitosis')>1 or 'Skin (after grooming): nick / cut, erythema' not in t: bad.append('text')
+            if '[Post-grooming PE]' not in t or 'G2' not in t or t.count('Halitosis')>1 or 'Within normal limits: Ears' not in t or 'Ears: LT' in t or 'Skin (after grooming): nick / cut, erythema' not in t or 'Skin (after grooming): nick / cut, erythema' not in t: bad.append('text')
             if await pg.evaluate("exTabs(find('checkup','c1')).map(c=>c.t).includes('Groom')"): bad.append('exTabs')
             ga=await pg.evaluate("groomAbn(find('checkup','c1'))")
             zs=[x['z'] for x in ga['items']] if ga else []

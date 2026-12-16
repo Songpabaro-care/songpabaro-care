@@ -5621,10 +5621,11 @@ function lnGroups(c,p){const pe=p.pe||{},G={skip:new Set(),at:{},md:{}},T=k=>Str
  if(c.t==="Skin/LN"){[["smass","Skin mass"],["lesion","Lesion location"]].forEach(([k,l])=>{const t=T(k);if(!/(^|;\s*)#\d+ /.test(t))return;const base=t.split(/;?\s*#\d+ /)[0].trim(),parts=t.match(/#\d+ [^#]*?(?=;?\s*#\d+ |$)/g)||[];const L=[];if(base)L.push(`- ${OLBL[k]||(c.r.find(r=>r.k===k)||{}).l}: ${base}`);parts.forEach(x=>{const m=x.match(/^#(\d+) (.*?);?\s*$/);if(m)L.push(`- ${l} #${m[1]}: ${m[2]}`)});if(L.length)G.at[k]=L})}
  return G}
 function catBlock(c,p,extra){if(c.t==="Echo")return echoChart(p);const pe=p.pe||{},ln=[],G=lnGroups(c,p);
- c.r.forEach(r=>{if(c.t==="Groom"&&r.lk)return;if(G.skip.has(r.k))return;if(G.at[r.k]){G.at[r.k].forEach(x=>ln.push(x));return}const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,un=r.u!==undefined?r.u:OUNIT[r.k],u=un?" "+un:"",dv=(q,v)=>r.o?v+mDet(pe,q,v,G.md[q]):v;
+ const nrm=[];c.r.forEach(r=>{if(c.t==="Groom"&&r.lk)return;if(c.t==="Groom"){const vs=(r.lr?[pe[r.k+"_a"],pe[r.k+"_b"]]:[pe[r.k]]).filter(Boolean);if(zOf(c,r.k)!==undefined&&vs.length&&!vs.some(v=>peAbnV(c,r,v))){nrm.push((OLBL[r.k]||r.l).replace(/ \(.*$/,""));return}}if(G.skip.has(r.k))return;if(G.at[r.k]){G.at[r.k].forEach(x=>ln.push(x));return}const sd=r.s||c.s,nmv=OLBL[r.k]||r.l,un=r.u!==undefined?r.u:OUNIT[r.k],u=un?" "+un:"",dv=(q,v)=>r.o?v+mDet(pe,q,v,G.md[q]):v;
   if(r.lr){const a=pe[r.k+"_a"],b=pe[r.k+"_b"];if(!a&&!b)return;
    const t=[a?`${sd[0]} ${dv(r.k+"_a",a)}`:"",b?`${sd[1]} ${dv(r.k+"_b",b)}`:""].filter(Boolean).join(" / ");ln.push(`- ${nmv}: ${t}${u}`)}
   else if(pe[r.k])ln.push(`- ${nmv}: ${dv(r.k,pe[r.k])}${u}${r.k==="bp"&&pe.cuff?` (cuff #${pe.cuff})`:""}`)});
+ if(nrm.length)ln.push(`- Within normal limits: ${nrm.join(", ")}`);
  if(c.t==="Lab"&&ln.length)labFindTxt(p).forEach(x=>ln.push(`- ${x.replace(/^Lab: /,"소견: ")}`));
  if(c.t==="CCECAI"&&ln.length){const q=ccScore(p);ln.push(`- Total: ${q.t}/27 → ${q.g}${q.n<9?` (${q.n}/9 items scored)`:""}`)}
  if((extra||[]).length){ln.push("- Findings:");extra.forEach(x=>ln.push(`   · ${x}`))}
