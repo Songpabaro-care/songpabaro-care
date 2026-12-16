@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 00:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 00:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4983,7 +4983,7 @@ function ckLayout(all,cur){
   ${all.length?all.map(p=>ckLi(p,cur&&cur.id===p.id)).join(""):`<div class="meta" style="padding:10px 4px">검진 환축이 없어요 · ＋ 등록</div>`}${rcHtml()}</aside>`;
  const right=cur?`<div class="ckmain">${card(cur)}</div>`:`<div class="ckmain">${ckPanel()}</div>`;
  return `<div class="ckwrap">${left}${right}</div>`}
-function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",cs.filter(x=>cat(x)==="외래")],["입원",cs.filter(x=>cat(x)==="입원")],["호텔",cs.filter(x=>cat(x)==="호텔")],["검진",ck]].filter(g=>g[1].length);
+function ckPanel(){const cats=ckCats(),p=ckCur(),{ck,cs}=ckPts(),grp=[["외래",cs.filter(x=>cat(x)==="외래")],["입원",cs.filter(x=>cat(x)==="입원")],["호텔",cs.filter(x=>cat(x)==="호텔")],["검진",ck]].filter(g=>g[1].length).filter(g=>!ckG()||g[0]==="외래"||(p&&g[1].some(x=>x.id===p.id)));
  const avail=OSC.filter(c=>c.t!=="Groom"&&(!p||!c.sp||!p.species||p.species===c.sp));
  const chips=avail.map(c=>`<button type="button" class="chip${cats.includes(c.t)?" sel":""}" data-act="ckcat" data-c="${esc(c.t)}">${esc(c.t)}${OTK[c.t]?` <small>${OTK[c.t]}</small>`:""}</button>`).join("");
  const pick=`<select class="in" id="ckPt"><option value="">환축 고르기</option>${grp.map(([g,a])=>`<optgroup label="${g}">${a.map(x=>`<option value="${x.id}"${p&&p.id===x.id?" selected":""}>${x.species==="cat"?"🐱":"🐶"} ${esc(x.name)} · ${esc(pno(x))}</option>`).join("")}</optgroup>`).join("")}</select>`;
@@ -5093,7 +5093,7 @@ function guideHtml(k){if(qls("guide_"+k)==="1"||!GUIDE[k])return"";return `<div 
 /* ⚠ 지남: 빨갛게 늦은 처치가 있는 환축 (타일의 "⚠ 처치 N건 지남"과 같은 기준) */
 function hasLate(p){return tasksOf(p).some(t=>tStat(t).c==="late")}
 function renderDash(){
- const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml()+(isEdu()?"":`<div class="sub" style="margin-top:8px"><button class="pill" data-act="ckmode" data-v="1">⚡ 고른 항목 차트 (일반 환자도)</button></div>`);return}if(S.room!=="care"){el.innerHTML="";return}
+ const el=$("#dash");if(S.room==="checkup"){el.innerHTML=guideHtml("checkup")+rcHtml()+(isEdu()?"":`<div class="sub" style="margin-top:8px"><button class="pill" data-act="ckmode" data-v="1">⚡ 고른 항목 차트 (일반 환자도)</button> <button class="pill" data-act="ckmode" data-v="g">✂ 미용 체크 (외래만)</button></div>`);return}if(S.room!=="care"){el.innerHTML="";return}
  const a=S.p.care||[],n=f=>a.filter(f).length;
  const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["LATE","⚠ 지남",n(hasLate)]];
  el.innerHTML=guideHtml("care")+`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}${k==="LATE"&&v?" late":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
