@@ -12,7 +12,7 @@ async def main():
         def ok(n,c):print(('PASS' if c else 'FAIL'),n)
         a=await pg.evaluate("[...document.querySelectorAll('img.spi')].map(i=>i.alt+'|'+(i.naturalWidth>0))")
         ok('목록에 강아지·고양이 그림',any(x.startswith('강아지|true') for x in a) and any(x.startswith('고양이|true') for x in a))
-        ok('이모지는 사라짐(카드 글자)',not await pg.evaluate("/[🐶🐱]/u.test(document.querySelector('#list').textContent)"))
+        ok('이모지는 사라짐(카드 글자)',not await pg.evaluate("/[🐶🐱🐈]/u.test(document.querySelector('#list').textContent)"))
         await pg.click('[data-act=sel][data-id=h2]');await pg.wait_for_timeout(500)
         ok('카드 머리 고양이 그림',await pg.locator('.top .av img.spi[alt=고양이]').count()==1)
         ok('그림이 서로 다름',await pg.evaluate("SPIC.cat!==SPIC.dog"))
