@@ -103,6 +103,8 @@ async def main():
         ctx=await b.new_context(viewport={'width':1280,'height':1000});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await ctx.route(re.compile(r'https://(cdn\.jsdelivr\.net|tessdata\.projectnaptha\.com)/.*(tesseract|traineddata).*'),tess_route)
+        IMGMAP={'p1':'aortic_mitral','p2':'lv_teichholz','p3':'lvmass_vmax'}  # 📥 가져오기 테스트용 가짜 폴더 사진: 저장소 안 echo_img를 /img/pN.jpg로 내줌
+        await pg.route(re.compile(r'http://127\.0\.0\.1:8123/img/(p[123])\.jpg'),lambda r:r.fulfill(path=os.path.join(HERE,'echo_img',IMGMAP[re.search(r'/img/(p\d)',r.request.url).group(1)]+'.jpg'),content_type='image/jpeg'))
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1500)
         # 다른 환축(c3)을 고른 채로 사진을 넣어도 → 사진 속 동물번호 8454 확인 안내
@@ -190,6 +192,7 @@ async def main():
           window.PICKS=0;window.FAKEDIR={name:'ECHO',kind:'directory',async *entries(){for(const f of fs)yield [f.name,{kind:'file',getFile:async()=>f}]},queryPermission:async()=>'granted',requestPermission:async()=>'granted'};
           window.showDirectoryPicker=async()=>{PICKS++;return FAKEDIR}})()""")
         await pg.evaluate("EW.saved=null;render()")
+        await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
         check('pull + pick buttons', await pg.evaluate("!!document.querySelector('[data-act=echopull]') && !!document.querySelector('input[data-echo=c1]')"))
         await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
         await pg.click('[data-act=echopull]')
