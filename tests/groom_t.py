@@ -84,6 +84,10 @@ async def main():
             t=await pg.evaluate("oText(find('checkup','c1'))");print(t)
             if '[Post-grooming PE]' not in t or 'G2' not in t or t.count('Halitosis')>1 or 'Skin (after grooming): nick / cut, erythema' not in t: bad.append('text')
             if await pg.evaluate("exTabs(find('checkup','c1')).map(c=>c.t).includes('Groom')"): bad.append('exTabs')
+            ga=await pg.evaluate("groomAbn(find('checkup','c1'))")
+            zs=[x['z'] for x in ga['items']] if ga else []
+            if not ga or 'skin' not in zs or 'pat' not in zs or ga['total']!=13 or not any('nick' in x['t'] or '찢' in x['t'] or '베임' in x['t'] for x in ga['items']): bad.append('groomAbn '+str(ga))
+            if 'ear' in zs or 'hip' in zs: bad.append('groomAbn normal leaked '+str(zs))
             # 고양이도 그림이 나옴
             await pg.evaluate("ckToGroom('c2')");await pg.wait_for_timeout(400)
             if await pg.locator('.grmsvg .grz').count()!=13: bad.append('cat')
