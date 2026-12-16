@@ -1,4 +1,4 @@
-# 👁 각막 병변 종류(궤양·칼슘 침착·지질 침착·스카 조직) 고르기 + 눈 검사 칸 OD 먼저 — python3 -m http.server 8123 후 실행
+# 👁 각막 병변 종류(궤양·칼슘 침착·지질 침착·반흔) 고르기 + 눈 검사 칸 OD 먼저 — python3 -m http.server 8123 후 실행
 import re,asyncio
 from playwright.async_api import async_playwright
 bad=[]
@@ -31,11 +31,13 @@ async def main():
         await pg.click('#eyp [data-act=eytype][data-k=ccal]');await pg.wait_for_timeout(300)
         pe=await pg.evaluate("find('checkup','e1').pe||{}")
         chk('칼슘 침착 선택 → ccal + · 궤양 꺼짐',pe.get('ccal_a')=='+' and not pe.get('ulcer_a'))
-        chk('궤양 전용 항목(깊이·형광염색)은 숨김',await pg.evaluate("!/깊이/.test(document.getElementById('eyp').innerText) && !/형광염색/.test(document.getElementById('eyp').innerText)"))
+        chk('궤양 전용 항목(깊이)은 숨김·형광염색은 항상 보임',await pg.evaluate("!/깊이/.test(document.getElementById('eyp').innerText) && /염색 안 됨/.test(document.getElementById('eyp').innerText)"))
         chk('차트 줄에 칼슘 침착',await pg.evaluate("eyLines(find('checkup','e1').pe,'a').some(x=>/칼슘 침착/.test(x))"))
         await pg.click('#eyp [data-act=eytype][data-k=cspot]');await pg.wait_for_timeout(300)
         pe=await pg.evaluate("find('checkup','e1').pe||{}")
-        chk('스카 조직으로 바꾸면 칼슘은 꺼짐',pe.get('cspot_a')=='+' and not pe.get('ccal_a'))
+        chk('반흔으로 바꾸면 칼슘은 꺼짐',pe.get('cspot_a')=='+' and not pe.get('ccal_a'))
+        await pg.click('#eyp [data-act=eyset][data-k=fluo][data-v="-"]');await pg.wait_for_timeout(200)
+        chk('반흔+염색 안 됨 → 영문 차트 Corneal scar·fluorescein-negative',await pg.evaluate("(()=>{const c=OSC.find(x=>x.t==='Eye');const a=lnGroups(c,find('checkup','e1')).at.ulcer||[];return a.some(x=>/Corneal scar/.test(x)&&/fluorescein-negative/.test(x)&&!/ulcer/.test(x))})()"))
         await pg.click('#eyp [data-act=eytype][data-k=clip]');await pg.wait_for_timeout(200)
         chk('지질 침착 선택',await pg.evaluate("find('checkup','e1').pe.clip_a==='+' && !find('checkup','e1').pe.cspot_a"))
         await pg.click('#eyp [data-act=eytype][data-k=clip]');await pg.wait_for_timeout(200)
