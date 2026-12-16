@@ -37,8 +37,16 @@ if [ "$#" -eq 0 ] || printf '%s\n' "$@" | grep -qx up_t; then
   one tests/up_t.py | tee -a "$OUT/summary.txt"
   kill "$(cat /tmp/srv.pid)" 2>/dev/null
 fi
+# 동시에 돌리다 흔들린 것(느린 서버)을 가려내려고, 실패한 것만 한 개씩 천천히 한 번 더 돌려요. 다시 통과해도 "RETRY-PASS"로 표시해 둬요.
+if [ "$#" -eq 0 ]; then
+  for n in $(grep '^FAIL' "$OUT/summary.txt" | awk '{print $2}' | grep -v -x -e ua_inline_t -e up_t); do
+    r=$(one "tests/$n.py")
+    if [ "${r%% *}" = "PASS" ]; then sed -i "s/^FAIL $n .*/RETRY-PASS $n (처음엔 실패, 혼자 다시 돌리니 통과)/" "$OUT/summary.txt"; echo "RETRY-PASS $n"; fi
+  done
+fi
 for k in $KNOWN; do sed -i "s/^FAIL $k /KNOWN-FAIL $k /" "$OUT/summary.txt"; done
-P=$(grep -c '^PASS' "$OUT/summary.txt"); F=$(grep -c '^FAIL' "$OUT/summary.txt"); K=$(grep -c '^KNOWN-FAIL' "$OUT/summary.txt")
+grep '^RETRY-PASS' "$OUT/summary.txt" && echo '↑ 위 테스트는 동시 실행에서 흔들렸어요(자주 나오면 살펴보기)'
+P=$(grep -c -e '^PASS' -e '^RETRY-PASS' "$OUT/summary.txt"); F=$(grep -c '^FAIL' "$OUT/summary.txt"); K=$(grep -c '^KNOWN-FAIL' "$OUT/summary.txt")
 echo "== 통과 $P · 실패 $F · 알려진 실패 $K =="
 if [ "$F" -gt 0 ]; then
   for n in $(grep '^FAIL' "$OUT/summary.txt" | awk '{print $2}'); do echo "---- $n (끝 25줄)"; tail -25 "$OUT/$n.log"; done

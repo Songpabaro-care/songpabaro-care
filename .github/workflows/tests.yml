@@ -48,7 +48,7 @@ jobs:
           [ -e /opt/pw-browsers/chromium ] || sudo ln -s "$(command -v google-chrome)" /opt/pw-browsers/chromium
 
       - name: 전체 테스트 실행
-        run: bash tests/run_all.sh 4
+        run: bash tests/run_all.sh 3
 
       - name: 실패 로그 올리기
         if: failure()
