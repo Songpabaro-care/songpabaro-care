@@ -85,7 +85,8 @@ body{padding-bottom:78px}
    <div class="hint" id="modeHint" style="display:none"></div>
    <div class="hint" id="msg" style="margin-top:0">영상을 가져오세요.</div>
    <div id="stage"><div id="fixDock"><button id="fixFab" hidden></button></div><canvas id="cv"></canvas><div id="vcur" style="position:fixed;display:none;z-index:49;width:18px;height:18px;border:2px solid #fff;border-radius:50%;box-shadow:0 0 0 1px #000;pointer-events:none"></div><canvas id="lp" width="150" height="150" style="position:fixed;display:none;z-index:50;border:2px solid #fff;border-radius:50%;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.5)"></canvas><div id="empty">인투팍스 화면을 가져오거나, 영상을 붙여 넣으세요.<br>먼저 영상 부분만 드래그해서 자르면 환자 이름이 저장되지 않아요.</div></div>
-   <details class="more"><summary>더 보기 (자르기 · 밝기 · 대비 · 점 모두 지우기 · 단축키)</summary>
+   <details class="more"><summary>더 보기 (T4 찾는 법 · 자르기 · 밝기 · 대비 · 점 모두 지우기 · 단축키)</summary>
+    <div class="hint" id="t4guide" style="margin:6px 0;line-height:1.55"><b>🔎 T4(4번째 흉추) 찾는 법 — 개 옆모습</b><br>① <b>목뼈 쪽에서 세기</b>: C6은 아래로 큰 판이 튀어나와 눈에 띄어요 → 그 뒤 C7(갈비뼈 없음) → <b>첫 갈비뼈가 붙는 뼈가 T1</b> → T2 → T3 → <b>T4</b>. T4 앞쪽 끝 = 4번째 갈비뼈 머리가 닿는 척추 사이 바로 뒤.<br>② <b>뒤에서 거꾸로 확인</b> (앞다리·어깨에 가려 T1~T3가 안 보일 때 꼭): 마지막 갈비뼈가 붙는 뼈 = T13, 가시돌기가 똑바로 선 뼈 = 보통 T11 → 거기서 앞으로 세어요.<br>③ <b>참고만</b>: 가시돌기는 앞쪽(T1~T4 부근)이 길고 뒤로 갈수록 짧아져요. 기관 갈림 위치는 개마다 달라서 확인용으로만.<br>④ <b>앞에서 센 결과와 뒤에서 센 결과가 다르면</b> 이행 척추(갈비뼈 수가 다른 개)일 수 있어요. 병원 기준에 따라 정하고, 애매하면 확신도를 '애매'로 하고 기준 수의사에게 물어보세요. 몸이 틀어진 사진은 '몸 틀어짐'에 체크해 주세요.</div>
     <div class="row"><button id="bCrop">✂ 자르기 영역 다시 정하기</button><button id="bClear" title="찍은 점을 모두 지워요 (3개 이상이면 한 번 더 물어봐요)">🗑 점 모두 지우기</button></div>
     <div class="row">
      <label class="sl" style="min-width:150px">밝기<input id="rBr" type="range" min="50" max="200" value="100"></label>
@@ -129,14 +130,14 @@ body{padding-bottom:78px}
 const $=id=>document.getElementById(id);
 const cv=$("cv"),ctx=cv.getContext("2d"),stage=$("stage");
 const STEPS_P=[
- {k:"spine",t:"척추 경계 (T4 앞 끝부터 차례로)",c:"#f5c542",min:3,max:9,h:"T4 앞 끝에서 시작해 척추뼈 경계마다 점을 찍어요 (7~9개 권장). 첫 점이 T4 앞 끝이에요."},
+ {k:"spine",t:"척추 경계 (T4 앞 끝부터 차례로)",c:"#f5c542",min:3,max:9,h:"T4 앞 끝에서 시작해 척추뼈 경계마다 점을 찍어요 (7~9개 권장). 첫 점이 T4 앞 끝이에요 (첫 갈비뼈가 붙는 뼈 = T1, 3칸 뒤가 T4)."},
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (2점, 개만)",c:"#7ee081",min:2,max:2,h:"기관 분기부(용골) 아래에서 좌심방 뒤쪽 끝(후대정맥과 만나는 곳)까지."}
 ];
 const newP=()=>({spine:[],long:[],short:[],vlas:[],t4:[],path:[],seed:[],vsh:false});
 const STEPS_Q=[
- {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝. 둘째 점: 척추를 따라 아래쪽 척추 위. 둘을 찍으면 척추 칸 눈금이 자동으로 나와요. 눈금이 안 맞으면 5단계(길 점)·6단계(경계 점)로 고치세요."},
+ {k:"t4",t:"T4 앞 끝 → 척추 방향 (2점)",c:"#f5c542",min:2,max:2,h:"첫 점: T4 앞쪽 끝 (첫 갈비뼈가 붙는 뼈=T1, 3칸 뒤가 T4). 둘째 점: 척추를 따라 아래쪽. 눈금이 안 맞으면 5·6단계로 · 찾는 법은 '더 보기'"},
  {k:"long",t:"심장 긴 축 (2점)",c:"#ff5d5d",min:2,max:2,h:"기관 분기부 아래 심장 앞 끝에서 심첨까지."},
  {k:"short",t:"심장 짧은 축 (2점)",c:"#4aa8ff",min:2,max:2,h:"긴 축에 수직인 가장 넓은 폭."},
  {k:"vlas",t:"VLAS (끝점만, 개만)",c:"#7ee081",min:2,max:2,h:"시작점은 장축 시작점을 같이 써요(필요하면 끌어서 옮기세요). 좌심방 뒤쪽 끝 한 점만 찍으세요."},
