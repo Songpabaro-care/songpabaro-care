@@ -9,7 +9,8 @@ set -u
 cd "$(dirname "$0")/.."
 ROOT="$PWD"; JOBS="${1:-4}"; shift || true
 # 일부 테스트가 옛 경로(/home/claude/...)를 그대로 써서 저장소 링크를 만들어 둠
-mkdir -p /home/claude && ln -sfn "$ROOT" /home/claude/repo && ln -sfn "$ROOT" /home/claude/songpabaro-care
+SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"   # GitHub 서버는 root가 아니라 sudo 필요
+$SUDO mkdir -p /home/claude && $SUDO ln -sfn "$ROOT" /home/claude/repo && $SUDO ln -sfn "$ROOT" /home/claude/songpabaro-care
 KNOWN="ua_inline_t"
 SRVPID=""
 if ! curl -s -o /dev/null http://127.0.0.1:8123/index.html; then
