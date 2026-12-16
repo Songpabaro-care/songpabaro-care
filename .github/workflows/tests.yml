@@ -34,7 +34,9 @@ jobs:
 
       - name: 파이썬·글자 인식 도구 설치
         run: |
-          pip install playwright
+          pip install playwright numpy pillow
+          # 크롬 경로를 안 정하고 playwright 기본 크롬을 쓰는 테스트(vhs*, fcbot 등)용
+          python -m playwright install --with-deps chromium
           # 글자 인식 테스트(echo_t, rxscan_auto_t, vhsno_t 등)가 쓰는 tesseract.js (경로는 tests/README.md 참고)
           for d in /tmp/tt /tmp/tj; do
             mkdir -p "$d" && (cd "$d" && npm init -y >/dev/null && npm i tesseract.js@5.1.1 tesseract.js-core @tesseract.js-data/eng)
