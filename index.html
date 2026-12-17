@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 02:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 14:42</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4247,7 +4247,7 @@ const rxsNorm=t=>String(t||"").replace(/[｜|]/g," ").replace(/(\d),(\d)/g,"$1.$
 /* 칸이 붙어 읽힌 숫자("13.9530" = 총량 13.95 + 일수 30, "0.256.975" = 용량 0.25 + 총량 6.975)는 일수×횟수=총횟수 관계와 체중 일치로 갈라 줌 */
 function rxsParse(text){const rows=[],amb=[];
  String(text||"").split(/\r?\n/).map(rxsNorm).filter(Boolean).forEach(L=>{
-  const m=L.match(/(?:^|\s)(mg\/kg|mcg\/kg|ug\/kg|ml\/kg|mg|mcg|ml|cc|tab|tablet|cap|정|캡슐)(?:\s+(sid|bid|tid|qid))?\s+(\d+(?:\.\d+){0,2})(?=\s|$)/i);if(!m)return;
+  const m=L.match(/(?:^|\s)(mg\/kg|mg\/cat|mcg\/kg|ug\/kg|ml\/kg|mg|mcg|ml|cc|tab|tablet|cap|정|캡슐)(?:\s+(sid|bid|tid|qid))?\s+(\d+(?:\.\d+){0,2})(?=\s|$)/i);if(!m)return;
   let name=L.slice(0,m.index).replace(/^[*\s•·]+/,"").replace(/^(sid|bid|tid|qid)\s+/i,"").replace(/(\s)[Ss](?=\d*\.?\d*\s?(?:mg|mcg)\b)/,"$15").trim();if((name.match(/[A-Za-z가-힣]/g)||[]).length<3)return;
   let d=parseFloat(m[3]),cand=null;if((m[3].match(/\./g)||[]).length===2){const [a,b,c]=m[3].split(".");cand=[];for(let k=1;k<b.length;k++)cand.push({d:parseFloat(a+"."+b.slice(0,k)),tot:parseFloat(b.slice(k)+"."+c)});if(!cand.length)return;d=cand[Math.min(1,cand.length-1)].d}
   if(!(d>0))return;
@@ -4276,6 +4276,7 @@ function rxsJudge(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:-
  if(r.unit==="mg/kg")d=r.d;else if(r.unit==="mcg/kg"||r.unit==="ug/kg")d=r.d/1000;
  else if(r.unit==="mg"||r.unit==="tab"||r.unit==="tablet"||r.unit==="cap"||r.unit==="정"||r.unit==="캡슐"){const mg=r.unit==="mg"?r.d:r.st>0?r.d*r.st:0;if(!(mg>0)){o.msg="함량(mg)을 못 읽어 못 봤어요 · 직접 확인";return o}if(!(bw>0)){o.msg="체중을 넣어 주세요";return o}d=mg/bw}
  else if(r.unit==="ml"||r.unit==="cc"){const c=H&&parseFloat(H.c)>0?parseFloat(H.c):0;if(!(c>0)){o.msg="mL로 적혀 있어요 · 농도를 몰라 못 봤어요 · 직접 확인";return o}if(!(bw>0)){o.msg="체중을 넣어 주세요";return o}d=r.d*c/bw}
+ else if(r.unit==="mg/cat"){o.msg="mg/cat(고양이 한 마리당) 단위라 mg/kg 판정은 못 했어요 · 직접 확인";return o}
  else{o.msg="mL/kg 단위라 못 봤어요 · 직접 확인";return o}
  o.d=d;o.dd=+d.toPrecision(3);o.fix=r.fixD||"";o.chk=!!r.chk;o.uns=!!r.unsure;
  if(cat&&RXS_CATNO.test(r.name)){o.lv=2;o.msg="고양이 금기약이에요";return o}
@@ -4369,15 +4370,29 @@ function rxsCrop(src){RXSC.img=src;const old=document.getElementById("rxsCrop");
   close();rxsCut(src,r)}}
 let RXW=null;
 /* 글자 인식 결과 줄 → 'RX' 구분 줄(머리줄 Tx/Rx·Unit·Qty 바로 아래 칸의 처방 시작)을 기준점으로 그 아래 줄만 씀 · 읽은 줄들의 위치로 읽은 상자를 계산 */
-function rxsLines(d){let L=(d.lines||[]).map(l=>({t:String(l.text||"").replace(/\s*\n\s*/g," "),b:l.bbox})).filter(l=>l.t.trim());if(!L.length)L=String(d.text||"").split(/\r?\n/).filter(x=>x.trim()).map(t=>({t,b:null}));return L}
+function rxsLines(d){let L=(d.lines||[]).map(l=>({t:String(l.text||"").replace(/\s*\n\s*/g," "),b:l.bbox,w:l.words||[]})).filter(l=>l.t.trim());if(!L.length)L=String(d.text||"").split(/\r?\n/).filter(x=>x.trim()).map(t=>({t,b:null}));return L}
 /* SOAP에 진료 기록이 여러 개 쌓여 있으면(위가 최신) RX 줄마다 그 아래부터 다음 기록 머리줄('[초진] 2026-12-05 13:14 …'처럼 날짜·시각 있는 줄) 전까지만 한 묶음 → 처방 줄이 나오는 첫 묶음을 씀 */
 const RXS_RX=/^[\s\[\|]*R\s?X[\s\]\|\.:]*$/i,RXS_REC=/\d{4}\s*[-.]\s*\d{1,2}\s*[-.]\s*\d{1,2}\s+\d{1,2}\s*:\s*\d{2}/;
 function rxsPick(L){const A=[];L.forEach((l,i)=>{if(RXS_RX.test(l.t))A.push(i)});if(!A.length)return{a:-1,kept:L};let first=null;
  for(const a of A){let e=a+1;while(e<L.length&&!RXS_REC.test(L[e].t)&&!RXS_RX.test(L[e].t))e++;const P={a,kept:L.slice(a+1,e)};if(!first)first=P;if(rxsParse(P.kept.map(l=>l.t).join("\n")).length)return P}
  return first}
+/* 🔢 용량 칸 두 번째 읽기: 표 전체를 읽으면 용량의 소수점이 자주 빠져요(0.5 → 05). mg/kg 오른쪽 숫자 구간만 잘라 4배로 키워 흑백으로 만든 뒤 숫자·점만 읽고, 첫 읽기와 숫자가 똑같을 때만 점을 되살려요(숫자를 바꾸진 않아요) · 실패하면 첫 읽기 그대로 */
+async function rxsDigits(w,cv,kept){let n=0;
+ try{await w.setParameters({tessedit_pageseg_mode:"7",tessedit_char_whitelist:"0123456789.",user_defined_dpi:"300",preserve_interword_spaces:"1"});
+  for(const l of kept){const ws=l.w||[],b=l.b;if(!b||!ws.length)continue;
+   const ui=ws.findIndex(x=>/^mg\/?(kg|cat|k9|kq)$/i.test(String(x.text||"").replace(/[|｜\s]/g,"")));if(ui<0||!ws[ui].bbox)continue;
+   const pi=ws.findIndex((x,i)=>i>ui&&/^(PO|SC|IV|IM|P0)$/i.test(String(x.text||"").trim()));
+   const x0=Math.max(0,ws[ui].bbox.x1+3),x1=Math.min(cv.width,pi>0&&ws[pi].bbox?ws[pi].bbox.x0-2:b.x1-90),y0=Math.max(0,b.y0-4),y1=Math.min(cv.height,b.y1+4),cw=x1-x0,ch=y1-y0;if(cw<24||ch<8)continue;
+   const t=document.createElement("canvas");t.width=Math.round(cw*4)+40;t.height=Math.round(ch*4)+40;const g=t.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,t.width,t.height);g.imageSmoothingQuality="high";g.drawImage(cv,x0,y0,cw,ch,20,20,cw*4,ch*4);
+   const id=g.getImageData(0,0,t.width,t.height),a=id.data;for(let i=0;i<a.length;i+=4){const v=(a[i]+a[i+1]+a[i+2])/3<160?0:255;a[i]=a[i+1]=a[i+2]=v}g.putImageData(id,0,0);
+   const tok=(((await w.recognize(t)).data.text||"").trim().split(/\s+/)[0]||"");t.width=t.height=1;if(!/^\d+\.\d+$/.test(tok))continue;
+   const nt=rxsNorm(l.t),m=nt.match(/(mg\/kg|mg\/cat)\s+(\d+)(?=\s|$)/i);if(m&&m[2]===tok.replace(".","")){l.t=nt.replace(m[0],m[1]+" "+tok);n++}}}
+ finally{try{await w.setParameters({tessedit_char_whitelist:""})}catch(e){}}
+ return n}
 async function rxsRead(cv){const gen=RXSC.gen;rxsMsg("글자 인식 도구를 불러오는 중…");
  try{await tessLoad();if(!RXW)RXW=Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")rxsMsg(`처방 표 읽는 중… ${Math.round(m.progress*100)}%`)}});const w=await RXW;let rows=[],txt="",L=[],P={a:-1,kept:[]};
   for(const psm of ["6","4"]){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1",user_defined_dpi:"300"});L=rxsLines((await w.recognize(cv)).data);P=rxsPick(L);txt=P.kept.map(l=>l.t).join("\n");rows=rxsParse(txt);if(rows.length)break}
+  if(rows.length){try{if(await rxsDigits(w,cv,P.kept)){txt=P.kept.map(l=>l.t).join("\n");rows=rxsParse(txt)}}catch(e){}}
   if(gen!==RXSC.gen){cv.width=cv.height=1;return}RXSC.box=null;RXSC.pitch=0;{const ys=rows.map(r=>{const l=P.kept.find(x=>rxsNorm(x.t)===r.line);return l&&l.b?(l.b.y0+l.b.y1)/2:null}).filter(v=>v!=null).sort((a,b)=>a-b),dy=[];for(let i=1;i<ys.length;i++)dy.push(ys[i]-ys[i-1]);if(dy.length>=3){dy.sort((a,b)=>a-b);RXSC.pitch=Math.round(dy[dy.length>>1]/(RXSC.k||1))}}{const bs=[];rows.forEach(r=>{const l=P.kept.find(x=>rxsNorm(x.t)===r.line);if(l&&l.b)bs.push(l.b)});if(P.a>=0&&L[P.a].b)bs.push(L[P.a].b);if(bs.length)RXSC.box={x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1)),a:P.a>=0}}
   /* 읽은 곳을 보여 줄 작은 그림 (SOAP 영역만 · 기기 안에만 있다가 창을 닫으면 지움) */
   {const t=document.createElement("canvas"),k=Math.min(1,560/cv.width);t.width=Math.round(cv.width*k);t.height=Math.round(cv.height*k);t.getContext("2d").drawImage(cv,0,0,t.width,t.height);RXSC.thumb=t;RXSC.tk=k}
