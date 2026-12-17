@@ -19,6 +19,50 @@ WIN = 512          # 학습할 때 뽑는 토막 길이(입력 칸)
 PMIN, PMAX = 14.0, 80.0   # 한 칸 간격 탐색 범위(입력 칸, T4 길이=256 기준)
 
 
+# ---------- 점 찍는 동안만 양보 ----------
+class Yielder:
+    """📏 측정 창(제목에 'VLAS 측정')이 맨 앞에 있는 동안만 학습을 느리게 해서 컴퓨터가 안 끊기게 하고,
+    그 밖에는 최대 속도로 돌려요. (윈도우 전용 · 다른 곳에서는 아무것도 안 해요)
+    양보할 때: 프로세스 우선순위를 '보통 이하'로 내리고, 한 단계 끝날 때마다 GPU 일을 끝낸 뒤 쉬어서 화면 그리기에 GPU를 내줘요."""
+    def __init__(self, enabled=True, title='VLAS 측정', hold=8.0, duty=0.2, fg=None):
+        self.title, self.hold, self.duty = title, hold, max(0.05, min(1.0, duty))
+        self.fg = fg or self._win_fg if (enabled and sys.platform == 'win32') or fg else None
+        self.last_seen = -1e9; self.last_check = 0.0; self.yielding = False; self.t_step = time.time()
+    @staticmethod
+    def _win_fg():
+        import ctypes
+        u = ctypes.windll.user32; h = u.GetForegroundWindow(); n = u.GetWindowTextLengthW(h)
+        b = ctypes.create_unicode_buffer(n + 1); u.GetWindowTextW(h, b, n + 1); return b.value
+    def _prio(self, low):
+        try:
+            import ctypes; k = ctypes.windll.kernel32
+            k.SetPriorityClass(k.GetCurrentProcess(), 0x4000 if low else 0x20)   # 보통 이하 / 보통
+        except Exception: pass
+    def tick(self, dev=None):
+        """학습 한 단계가 끝날 때마다 불러요."""
+        if not self.fg: return
+        now = time.time()
+        if now - self.last_check > 0.5:
+            self.last_check = now
+            try:
+                if self.title in (self.fg() or ''): self.last_seen = now
+            except Exception: pass
+            want = now - self.last_seen < self.hold
+            if want != self.yielding:
+                self.yielding = want; self._prio(want)
+                print('  [측정 창이 앞에 있어요 → 학습을 천천히 해서 양보해요]' if want else '  [측정이 끝났어요 → 학습을 최대 속도로 돌려요]', flush=True)
+        if self.yielding:
+            if dev == 'cuda':
+                try: torch.cuda.synchronize()
+                except Exception: pass
+            busy = time.time() - self.t_step
+            time.sleep(min(1.0, busy * (1 / self.duty - 1)))
+        self.t_step = time.time()
+
+
+YIELD = Yielder(False)
+
+
 # ---------- 자료 준비 ----------
 def prep(c):
     f, pos = strip(c)
@@ -123,7 +167,7 @@ def fit(P, kind, dev, steps, seed, pretrained=True):
         lg, per = net(X)
         loss = (F.binary_cross_entropy_with_logits(lg, Y, pos_weight=torch.tensor(10., device=dev), reduction='none') * M).sum() / M.sum().clamp(min=1)
         if per is not None: loss = loss + 4 * F.smooth_l1_loss(per, R, beta=0.05)
-        opt.zero_grad(); loss.backward(); opt.step(); sch.step()
+        opt.zero_grad(); loss.backward(); opt.step(); sch.step(); YIELD.tick(dev)
     return net
 
 
@@ -183,8 +227,12 @@ def main():
     ap.add_argument('--seeds', type=int, default=3, help='씨앗 수(평균을 내서 우연을 줄여요)')
     ap.add_argument('--models', default='1d,band'); ap.add_argument('--no-pretrained', action='store_true')
     ap.add_argument('--save', action='store_true'); ap.add_argument('--out', default='out')
+    ap.add_argument('--no-yield', action='store_true', help='측정 창이 앞에 있어도 양보하지 않고 계속 최대 속도로')
+    ap.add_argument('--yield-duty', type=float, default=0.2, help='양보할 때 일하는 비율(0.2 = 20%%만 쓰고 80%%는 쉼)')
     a = ap.parse_args()
     dev = 'cuda' if torch.cuda.is_available() else 'cpu'
+    global YIELD; YIELD = Yielder(not a.no_yield, duty=a.yield_duty)
+    if YIELD.fg: print('측정 창(제목에 "VLAS 측정")이 맨 앞에 있는 동안만 학습을 천천히 해요. 끄려면 --no-yield')
     print('계산 장치:', dev, torch.cuda.get_device_name(0) if dev == 'cuda' else '(GPU 없음 → CPU로 느리게 돌아가요)')
     cases = load_cases(a.folder)
     if not cases: print('쓸 수 있는 자료가 없어요.'); return
