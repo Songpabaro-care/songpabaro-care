@@ -1,6 +1,6 @@
 # 📏 tools/vhs-train 시험: 가짜 척추 사진(밝은 칸 + 어두운 경계)으로 자료 읽기·경계 위치·VHS 계산·기준선이 맞는지, torch가 있으면 학습이 돌아가는지까지.
 # 가짜 자료만 써요(환자 자료 없음). python3 tests/vhstrain_t.py
-import base64, io, json, math, os, sys, tempfile
+import time, base64, io, json, math, os, sys, tempfile
 import numpy as np
 from PIL import Image
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'tools', 'vhs-train'))
@@ -51,5 +51,16 @@ with tempfile.TemporaryDirectory() as td:
             print(kind, '학습 6걸음, 격자 경계 수', None if not B else len(B))
             if not B or len(B) < 3: bad.append('%s: 격자를 못 만듦' % kind)
         if abs(train.head_grid(math.log(40 / 256))[1] - 40) > 1e-6: bad.append('head_grid 간격이 안 맞음')
+        # 측정 창이 앞에 있을 때만 느려지고(양보), 그 밖에는 최대 속도인지 (가짜 '맨 앞 창 제목'으로)
+        ttl = ['다른 창']; y = train.Yielder(True, hold=0.5, duty=0.25, fg=lambda: ttl[0]); y.last_check = -9
+        def spin(n=6):
+            t0 = time.time()
+            for _ in range(n): time.sleep(0.02); y.tick('cpu')
+            return time.time() - t0
+        fast = spin(); ttl[0] = '송파바로 VHS·VLAS 측정'; y.last_check = -9; y.tick('cpu'); slow = spin()
+        ttl[0] = '다른 창'; time.sleep(0.6); y.last_check = -9; y.tick('cpu'); back = spin()
+        print('양보 시험: 평소 %.2f · 측정 중 %.2f · 끝난 뒤 %.2f' % (fast, slow, back))
+        if slow < fast * 2.5: bad.append('측정 창이 앞에 있어도 느려지지 않음')
+        if back > slow * 0.6 or y.yielding: bad.append('측정이 끝났는데 최대 속도로 안 돌아옴')
 print('bad', bad)
 sys.exit(1 if bad else 0)
