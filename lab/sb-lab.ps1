@@ -8,6 +8,7 @@
 #  4-3) 휴지통 큰 항목: 케어 노트가 지운 환축 카드 등을 잠깐 올린 곳(rooms/방/trq)을 C:\songpabaro-lab\trash 에 14일 보관하고 방에서 지웁니다. (되살릴 때 요청하면 올려 줌) · 방에 남아 있던 옛 큰 항목도 1시간마다 옮겨요.
 #  4-2) 퇴원 기록 전체: 케어 노트가 퇴원 때 잠깐 올린 기록(rooms/방/disq)을 C:\songpabaro-lab\discharge 에 14일 보관하고 방에서 지웁니다. (복원할 때 요청하면 올려 줌)
 #  4-3) 환축 사진: 폰·태블릿이 줄여서 올린 사진(labx/방/dpu 또는 rooms/방/dpq)을 C:\songpabaro-lab\photo\번호\ID.jpg 로 24시간만 임시 보관하고 올린 칸은 지웁니다. (다른 PC가 요청하면 labx 로 올려 줌)
+#  4-4) 📚 처방 스캐너 학습 자료: 앱이 '저장'을 눌렀을 때 올린 처방 표 사진+결과(labx/방/rxtu 또는 rooms/방/rxtq)를 C:\songpabaro-lab\rxtrain\날짜\TR-날짜-번호.jpg + .json 으로 보관(기본 60일 뒤 삭제)하고 올린 칸은 지웁니다. 폴더·보관일은 %APPDATA%\songpabaro-lab\rxtrain.txt (dir=경로 / days=숫자, 0이면 안 지움)
 #  5) 한 시간마다 새 버전이 있으면 스스로 받아 다시 시작합니다.
 # 인투벳·LIS 프로그램과 그 DB에는 아무것도 하지 않습니다. 지금 돌고 있는 LIS 프로그램(sb-lis.ps1)과도 따로 돕니다.
 param([switch]$Diag, [switch]$Bg)
@@ -29,6 +30,8 @@ $PHD  = Join-Path $HOME_DIR 'photo'
 $VHD  = Join-Path $HOME_DIR 'vhs'   # 📏 VHS·VLAS 측정 학습 자료(영상+점·값) · 계속 보관
 # 병원 PC들이 공유 드라이브로 열어 보게 하려면 %APPDATA%\songpabaro-lab\photo-dir.txt 에 사진 폴더 경로 한 줄을 적어요 (예: 공유 폴더 안의 새 폴더). 이 폴더 안의 .jpg 만 24시간 뒤 지워요.
 try { $pdf = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (Test-Path $pdf) { $pl = ([IO.File]::ReadAllText($pdf, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1); if ($pl) { $PHD = $pl.Trim() } } } catch {}
+$RTD = Join-Path $HOME_DIR 'rxtrain'; $RT_DAYS = 60   # 📚 학습 자료 폴더·보관 일수 (rxtrain.txt 로 바꿈 · days=0 이면 안 지움)
+try { $rtf = Join-Path $env:APPDATA 'songpabaro-lab\rxtrain.txt'; if (Test-Path $rtf) { foreach ($ln in ([IO.File]::ReadAllText($rtf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*dir\s*=\s*(.+?)\s*$') { $RTD = $Matches[1] } elseif ($ln -match '^\s*days\s*=\s*(\d+)\s*$') { $RT_DAYS = [int]$Matches[1] } } } } catch {}
 $PH_HOURS = 24   # 사진 임시 보관 시간
 $PH_MAX   = 8    # 한 번에 올려 줄 최대 장수
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'   # 병원 공용 폴더(인투벳 이미지 추가에서 바로 열기용) · 사진을 여기에도 복사하고 24시간 뒤 지움 · 안 쓰려면 빈 글자('')로
@@ -447,6 +450,59 @@ function Clean-Photos {
   } catch {}
 }
 
+# ---------- 📚 처방 스캐너 학습 자료: labx/방/rxtu/TR-번호 (또는 rooms/방/rxtq/TR-번호) → rxtrain\날짜\TR-번호.jpg + .json · 기본 60일 뒤 삭제 · 환자 이름·번호·체중은 앱이 보내지 않음 ----------
+$script:RTERR = [datetime]::MinValue; $script:RTLAST = $null
+function Handle-Rxt {
+  foreach ($src in @("labx/$ROOM/rxtu", "rooms/$ROOM/rxtq")) {
+    $q = $null
+    try { $q = Get-J $src } catch { if (((Get-Date) - $script:RTERR).TotalMinutes -ge 10) { $script:RTERR = Get-Date; Log "⚠ 학습 자료 칸 확인 실패 ($src): $(ErrTxt $_)" }; continue }
+    if (-not ($q -is [System.Collections.IDictionary])) { continue }
+    foreach ($k in @($q.Keys)) {
+      $keep = $false
+      try {
+        $x = $q[$k]; $b = $null; $mj = ''; $u = ''
+        if ($x -is [System.Collections.IDictionary]) {
+          if (($x['j'] -is [string]) -and $x['j'].Length -lt 8000000) { try { $b = [Convert]::FromBase64String($x['j']) } catch {} }
+          if (($x['m'] -is [string]) -and $x['m'].Length -lt 300000) { $mj = $x['m'] }
+          $u = SafeId "$($x['u'])"
+        }
+        $m = $null; if ($mj) { try { $m = $JS.DeserializeObject($mj) } catch {} }
+        $id = "$k"
+        if ($b -and $b.Length -gt 3 -and $b[0] -eq 0xFF -and $b[1] -eq 0xD8 -and ($m -is [System.Collections.IDictionary]) -and ($id -match '^TR-(\d{8})-(\d{3,4})$')) {
+          $ymd = $Matches[1]; $seq = [int]$Matches[2]
+          $d = Join-Path $RTD $ymd; New-Item -ItemType Directory -Force -Path $d | Out-Null
+          # 같은 번호가 이미 있는데 다른 올림(u)이면 번호가 겹친 거라 다음 빈 번호로 저장 (같은 올림을 다시 받은 거면 덮어씀)
+          $fid = $id
+          for ($g = 0; $g -lt 500; $g++) {
+            $fj0 = Join-Path $d ($fid + '.json')
+            if (-not (Test-Path $fj0)) { break }
+            $ex = ''; try { $ex = [IO.File]::ReadAllText($fj0, [Text.Encoding]::UTF8) } catch {}
+            if ($u -and $ex.Contains('"u":"' + $u + '"')) { break }
+            $seq++; $fid = 'TR-' + $ymd + '-' + $seq.ToString('000')
+          }
+          if ($fid -ne $id) { $mj = $mj.Replace('"id":"' + $id + '"', '"id":"' + $fid + '"'); Log "ℹ 학습 자료 번호가 겹쳐 $id → $fid 로 저장해요" }
+          $f = Join-Path $d ($fid + '.jpg'); $fj = Join-Path $d ($fid + '.json')
+          $tmp = "$f.tmp"; [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+          $tmj = "$fj.tmp"; [IO.File]::WriteAllText($tmj, $mj, (New-Object Text.UTF8Encoding($false))); Move-Item -Path $tmj -Destination $fj -Force
+          Log "📚 학습 자료 보관 $fid ($([int]($b.Length / 1024))KB · 줄 $(@($m['rows']).Count)개)"; $script:RTLAST = Get-Date
+        } else { Log "⚠ 학습 자료 $k 형식이 맞지 않아 지워요" }
+      } catch { Log "⚠ 학습 자료 $k 보관 실패 (다음에 다시): $(ErrTxt $_)"; $keep = $true }
+      if (-not $keep) { try { Send-J 'Delete' "$src/$k" '' | Out-Null } catch { Log "⚠ 학습 자료 칸 지우기 실패: $(ErrTxt $_)" } }
+    }
+  }
+}
+# 보관 기간(기본 60일)이 지난 학습 자료 지우기 · 날짜 폴더(8자리 숫자) 안의 jpg·json·tmp 만 · days=0 이면 안 지움
+function Clean-Rxt {
+  if ($RT_DAYS -le 0) { return }
+  try {
+    $lim = (Get-Date).AddDays(-$RT_DAYS)
+    Get-ChildItem $RTD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '^\d{8}$' } | ForEach-Object {
+      Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.json' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt $lim } | Remove-Item -Force -ErrorAction SilentlyContinue
+      if (-not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
+    }
+  } catch {}
+}
+
 # ---------- 📏 VHS·VLAS 측정 학습 자료: labx/방/vhsu/ID → vhs\월\ID.jpg + ID.json (+ vhs\index.csv) · 계속 보관 · 환자 이름·번호는 받지 않음 ----------
 $script:VHERR = [datetime]::MinValue; $script:VHLAST = $null
 # 환자 가명 키: 환축번호 → HMAC-SHA256(비밀 소금) 앞 20자리. 번호는 저장하지 않고, 같은 환자끼리 묶기(학습/평가 분리·심초음파 맞추기)에만 써요.
@@ -661,20 +717,22 @@ Log "승인됨 (코드 $code)"
 # 예전에 올린 기록만 지움 · 사진 올린 칸(dpu)은 아직 안 가져간 사진이 있을 수 있어 남겨 둠 (다시 시작하는 순간 올린 사진이 사라지지 않게)
 try {
   $lx = Get-J "labx/$ROOM" 'shallow=true'
-  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu' -and "$lk" -ne 'vhsu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
+  if ($lx -is [System.Collections.IDictionary]) { foreach ($lk in @($lx.Keys)) { if ("$lk" -ne 'dpu' -and "$lk" -ne 'vhsu' -and "$lk" -ne 'rxtu') { Send-J 'Delete' "labx/$ROOM/$lk" '' | Out-Null } } }
 } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
-Clean-Photos; Check-Watch
+Clean-Photos; Clean-Rxt; Check-Watch
+Log "📚 학습 자료 폴더: $RTD · 보관 $(if ($RT_DAYS -gt 0) { "$RT_DAYS일" } else { '안 지움' })"
 
 # ---------- 반복 ----------
-$lastPh = [datetime]::MinValue; $lastVh = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
+$lastPh = [datetime]::MinValue; $lastVh = [datetime]::MinValue; $lastRt = [datetime]::MinValue; $lastEv = $null; $lastFull = [datetime]::MinValue; $lastEvChk = [datetime]::MinValue; $lastHr = Get-Date; $pendAt = $null
 try { Merge-Labv (Get-J "rooms/$ROOM/labv") '시작' | Out-Null; $lastFull = Get-Date } catch { Log "⚠ 수치 받기 실패: $(ErrTxt $_)" }
 Log "✔ 준비 완료 · 결과가 들어오면 자동으로 보관하고, 케어 노트 요청을 기다려요"
 while ($true) {
   # 요청(받기)은 2초마다, 사진 올린 칸은 4초마다 확인 (빈 칸이면 응답이 몇 글자라 트래픽은 거의 안 늘어요)
   if (((Get-Date) - $lastPh).TotalSeconds -ge 4) { $lastPh = Get-Date; try { Handle-Photos } catch { Log "⚠ 사진 확인 실패: $(ErrTxt $_)" } }
   if (((Get-Date) - $lastVh).TotalSeconds -ge 4) { $lastVh = Get-Date; try { Handle-Vhs } catch { Log "⚠ 측정 자료 확인 실패: $(ErrTxt $_)" } }
+  if (((Get-Date) - $lastRt).TotalSeconds -ge 10) { $lastRt = Get-Date; try { Handle-Rxt } catch { Log "⚠ 학습 자료 확인 실패: $(ErrTxt $_)" } }
   try { Handle-Requests } catch { Log "⚠ 요청 확인 실패: $(ErrTxt $_)" }
   if (((Get-Date) - $lastEvChk).TotalSeconds -ge 30) {
     $lastEvChk = Get-Date
@@ -689,6 +747,6 @@ while ($true) {
       if ($due) { Merge-Labv (Get-J "rooms/$ROOM/labv") '케어 노트' | Out-Null; $lastFull = Get-Date; $pendAt = $null }
     } catch { Log "⚠ 수치 확인 실패: $(ErrTxt $_)" }
   }
-  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Trash; Clean-Photos; Check-Watch; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; try { Migrate-Trash } catch { Log "⚠ 휴지통 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
+  if (((Get-Date) - $lastHr).TotalMinutes -ge 60) { $lastHr = Get-Date; Clean-Sent; Clean-Discharges; Clean-Trash; Clean-Photos; Clean-Rxt; Check-Watch; Daily-Backup; try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }; try { Migrate-Trash } catch { Log "⚠ 휴지통 옮기기 실패: $(ErrTxt $_)" }; Try-Update }
   Start-Sleep -Seconds 2
 }

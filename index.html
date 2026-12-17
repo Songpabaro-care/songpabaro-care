@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 14:42</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 16:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4296,7 +4296,7 @@ function rxsJudge(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:-
  o.msg+=AMB;return o}
 const RXSC={bw:0,cat:false,rows:[],txt:"",img:null,sel:null,sc:1};
 /* 닫으면 새로 시작: 읽은 결과·체중·사진·글자를 모두 비움 (저장해 둔 SOAP 영역 비율은 그대로 · 읽는 중에 닫으면 결과를 버림) */
-function rxsReset(){const o=document.getElementById("rxsCrop");if(o)o.remove();const g=(RXSC.gen||0)+1;Object.keys(RXSC).forEach(k=>delete RXSC[k]);Object.assign(RXSC,{bw:0,cat:false,rows:[],txt:"",img:null,sel:null,sc:1,gen:g})}
+function rxsReset(){const o=document.getElementById("rxsCrop");if(o)o.remove();try{if(RXSC.tc)RXSC.tc.width=RXSC.tc.height=1}catch(e){}const g=(RXSC.gen||0)+1;Object.keys(RXSC).forEach(k=>delete RXSC[k]);Object.assign(RXSC,{bw:0,cat:false,rows:[],txt:"",img:null,sel:null,sc:1,gen:g})}
 function rxsPanel(){return document.getElementById("fcRxP")||(FC.pip&&FC.pip.document.getElementById("fcRxP"))}
 function rxsMsg(t){const p=rxsPanel(),m=p&&p.querySelector(".rxs-m");if(m){m.textContent=t||"";m.style.display=t?"block":"none"}}
 function rxsShell(){const p=rxsPanel();if(!p)return;
@@ -4305,9 +4305,10 @@ function rxsShell(){const p=rxsPanel();if(!p)return;
  <div class="rxs-live meta" hidden style="font-weight:700">🔴 화면 공유 중 · 인투벳을 맨 위에 두고 📸를 누르면 바로 찍어요 (누를 때 한 장면만 쓰고 저장 안 함) <button class="fqc" data-r="stop" style="min-height:26px;padding:2px 8px">⏹ 공유 멈추기</button></div>
  <div class="rxsb"><span class="meta">체중</span><input class="in" data-r="bw" inputmode="decimal" style="width:64px;height:32px" placeholder="자동"><span class="meta">kg</span><select class="in" data-r="sp" style="height:32px;width:88px"><option value="dog">강아지</option><option value="cat">고양이</option></select></div>
  <div class="meta">🔒 환자 이름·보호자·전화가 있는 곳은 읽지 않아요 · 드래그한 Rx 표만 이 기기에서 읽고, 사진은 저장·전송하지 않아요</div>
+ <label class="meta rxt-l" style="display:flex;gap:6px;align-items:center;margin:4px 0"><input type="checkbox" data-r="ton"><b>📚 학습 자료 모으기</b> <span>(끄면 아무것도 안 보내요)</span></label><div class="rxt-h meta" hidden>켜 두면 읽은 줄마다 ✓/✗가 보여요. <b>저장 버튼을 누를 때만</b> 처방 표 부분 사진과 결과가 서버 PC로 가요 (환자 이름·번호·체중은 안 보내요).</div><div class="rxt-sum meta" hidden></div>
  <div class="rxs-m meta" style="display:none;font-weight:700"></div><div class="rxs-c"></div><div class="rxs-o"></div>`;
  const bw=p.querySelector('[data-r=bw]'),sp=p.querySelector('[data-r=sp]');sp.value=RXSC.cat?"cat":"dog";if(RXSC.bw)bw.value=RXSC.bw;
- bw.oninput=()=>{RXSC.bw=parseFloat(bw.value)||0;RXSC.man=!!RXSC.bw;rxsShow()};sp.onchange=()=>{RXSC.cat=sp.value==="cat";rxsShow()};rxsLiveUi()}
+ bw.oninput=()=>{RXSC.bw=parseFloat(bw.value)||0;RXSC.man=!!RXSC.bw;rxsShow()};sp.onchange=()=>{RXSC.cat=sp.value==="cat";rxsShow()};rxsLiveUi();rxtUi()}
 function rxsOpen(){const p=rxsPanel();if(!p)return;const q=(FC.pip?FC.pip.document:document).getElementById("fcQ");if(q)q.hidden=true;
  if(!p.hidden){p.hidden=true;rxsReset();return}p.hidden=false;rxsShell();{const el=document.getElementById("fchat");if(el&&!FC.pip&&!el.classList.contains("min")){el.style.width=Math.min(innerWidth-8,Math.max(el.offsetWidth,400))+"px";el.style.height=Math.min(innerHeight-8,Math.max(el.offsetHeight,600))+"px";fcPlace(parseFloat(el.style.left)||0,parseFloat(el.style.top)||0)}}if(RXSC.rows.length)rxsShow()}
 async function rxsBmp(blob){try{return await createImageBitmap(blob,{imageOrientation:"from-image"})}catch(e){return await createImageBitmap(blob)}}
@@ -4390,12 +4391,13 @@ async function rxsDigits(w,cv,kept){let n=0;
  finally{try{await w.setParameters({tessedit_char_whitelist:""})}catch(e){}}
  return n}
 async function rxsRead(cv){const gen=RXSC.gen;rxsMsg("글자 인식 도구를 불러오는 중…");
- try{await tessLoad();if(!RXW)RXW=Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")rxsMsg(`처방 표 읽는 중… ${Math.round(m.progress*100)}%`)}});const w=await RXW;let rows=[],txt="",L=[],P={a:-1,kept:[]};
-  for(const psm of ["6","4"]){await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1",user_defined_dpi:"300"});L=rxsLines((await w.recognize(cv)).data);P=rxsPick(L);txt=P.kept.map(l=>l.t).join("\n");rows=rxsParse(txt);if(rows.length)break}
-  if(rows.length){try{if(await rxsDigits(w,cv,P.kept)){txt=P.kept.map(l=>l.t).join("\n");rows=rxsParse(txt)}}catch(e){}}
+ try{await tessLoad();if(!RXW)RXW=Tesseract.createWorker("eng",1,{logger:m=>{if(m.status==="recognizing text")rxsMsg(`처방 표 읽는 중… ${Math.round(m.progress*100)}%`)}});const w=await RXW;let rows=[],txt="",L=[],P={a:-1,kept:[]},ps="",dg0=null;
+  for(const psm of ["6","4"]){ps=psm;await w.setParameters({tessedit_pageseg_mode:psm,preserve_interword_spaces:"1",user_defined_dpi:"300"});L=rxsLines((await w.recognize(cv)).data);P=rxsPick(L);txt=P.kept.map(l=>l.t).join("\n");rows=rxsParse(txt);if(rows.length)break}
+  if(rows.length){try{const bf=P.kept.map(l=>l.t);if(await rxsDigits(w,cv,P.kept)){dg0=bf.map((t,i)=>[t,P.kept[i].t]).filter(a=>a[0]!==a[1]);txt=P.kept.map(l=>l.t).join("\n");rows=rxsParse(txt)}}catch(e){}}
   if(gen!==RXSC.gen){cv.width=cv.height=1;return}RXSC.box=null;RXSC.pitch=0;{const ys=rows.map(r=>{const l=P.kept.find(x=>rxsNorm(x.t)===r.line);return l&&l.b?(l.b.y0+l.b.y1)/2:null}).filter(v=>v!=null).sort((a,b)=>a-b),dy=[];for(let i=1;i<ys.length;i++)dy.push(ys[i]-ys[i-1]);if(dy.length>=3){dy.sort((a,b)=>a-b);RXSC.pitch=Math.round(dy[dy.length>>1]/(RXSC.k||1))}}{const bs=[];rows.forEach(r=>{const l=P.kept.find(x=>rxsNorm(x.t)===r.line);if(l&&l.b)bs.push(l.b)});if(P.a>=0&&L[P.a].b)bs.push(L[P.a].b);if(bs.length)RXSC.box={x0:Math.min(...bs.map(b=>b.x0)),y0:Math.min(...bs.map(b=>b.y0)),x1:Math.max(...bs.map(b=>b.x1)),y1:Math.max(...bs.map(b=>b.y1)),a:P.a>=0}}
   /* 읽은 곳을 보여 줄 작은 그림 (SOAP 영역만 · 기기 안에만 있다가 창을 닫으면 지움) */
   {const t=document.createElement("canvas"),k=Math.min(1,560/cv.width);t.width=Math.round(cv.width*k);t.height=Math.round(cv.height*k);t.getContext("2d").drawImage(cv,0,0,t.width,t.height);RXSC.thumb=t;RXSC.tk=k}
+  try{rxtGrab(cv,P,L,rows,ps,dg0)}catch(e){}
   cv.width=cv.height=1;RXSC.txt=txt;rxsAnalyze(txt);rxsMsg(RXSC.rows.length?"":"처방 줄을 못 찾았어요 · 🖥로 다시 가져와 영역을 고쳐 주세요 (영역 다시 고르기)")}
  catch(e){rxsMsg("글자 인식 도구를 못 불러왔어요 · 인터넷 연결 확인")}}
 function rxsAnalyze(txt){RXSC.rows=rxsParse(txt);const auto=rxsBw(RXSC.rows);RXSC.auto=auto;if(!RXSC.man&&auto)RXSC.bw=auto;const p=rxsPanel(),b=p&&p.querySelector('[data-r=bw]');if(b)b.value=RXSC.bw||"";rxsShow()}
@@ -4409,7 +4411,8 @@ function rxsShow(){const p=rxsPanel();if(!p)return;const el=p.querySelector(".rx
  if(RXSC.pitch>0&&RXSC.pitch<18)h+=`<div style="color:#b42318;font-weight:700;margin:4px 0">⚠ 표 글자가 작게 찍혔어요 (줄 간격 ${RXSC.pitch}px) · 소수점(.)을 놓칠 수 있어요. 인투벳 창을 100% 크기로 다시 가져와 주세요</div>`;
  if(RXSC.auto&&RXSC.man&&Math.abs(RXSC.auto-RXSC.bw)/RXSC.auto>.03)h+=`<div class="meta" style="color:#b42318;font-weight:700">⚠ 처방 총량은 ${RXSC.auto}kg 기준으로 계산돼 있는데 입력한 체중은 ${RXSC.bw}kg이에요 · 처방할 때 체중을 바꾸지 않았는지 확인 (mg/kg 용량 판정은 그대로)</div>`;
  else if(RXSC.auto&&!RXSC.man)h+=`<div class="meta">체중 ${RXSC.auto}kg (표의 총량 칸으로 계산 · 처방할 때 쓴 체중) · 차트 체중과 다르면 위 칸에 넣어 확인하세요</div>`;else if(!RXSC.bw)h+=`<div class="meta" style="color:#b54708">체중을 입력하면 mg로 적힌 줄도 볼 수 있어요</div>`;
- h+=J.map(j=>`<div style="display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);color:${col(j.lv)}"><span>${ic(j.lv)}</span><span style="flex:1;min-width:0"><b>${esc(j.name)}</b>${/\binj/i.test(j.r.name||"")?" 💉주사":""} ${j.r.st?esc(String(j.r.st))+"mg":""} · ${j.dd!=null?`${j.dd} mg/kg`:j.r.d?esc(j.r.d+" "+j.r.unit):""}${j.r.fq?` ×${j.r.fq}회`:""}${j.r.route&&!/^PO$/i.test(j.r.route)?" "+esc(j.r.route.toUpperCase()):""}${j.hi?'<span style="background:#7a2e0e;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;margin-left:4px">👥 고위험약 · 두 번째 확인자</span>':""}<small style="display:block;font-size:12px">${esc(j.msg)}${j.fix?` <b>· 소수점 보정 ${esc(j.fix)}</b>`:""}${j.chk&&!j.fix?" · 총량 칸으로 확인함":""}</small></span></div>`).join("");
+ h+=J.map(j=>`<div style="display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);color:${col(j.lv)}"><span>${ic(j.lv)}</span><span style="flex:1;min-width:0"><b>${esc(j.name)}</b>${/\binj/i.test(j.r.name||"")?" 💉주사":""} ${j.r.st?esc(String(j.r.st))+"mg":""} · ${j.dd!=null?`${j.dd} mg/kg`:j.r.d?esc(j.r.d+" "+j.r.unit):""}${j.r.fq?` ×${j.r.fq}회`:""}${j.r.route&&!/^PO$/i.test(j.r.route)?" "+esc(j.r.route.toUpperCase()):""}${j.hi?'<span style="background:#7a2e0e;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;margin-left:4px">👥 고위험약 · 두 번째 확인자</span>':""}<small style="display:block;font-size:12px">${esc(j.msg)}${j.fix?` <b>· 소수점 보정 ${esc(j.fix)}</b>`:""}${j.chk&&!j.fix?" · 총량 칸으로 확인함":""}</small>${rxtOn()&&RXSC.rows.indexOf(j.r)>=0?rxtCtl(RXSC.rows.indexOf(j.r)):""}</span></div>`).join("");
+ if(rxtOn())h+=`<div class="rxt-w">${rxtBar()}</div>`;
  h+=`<div class="rxsb" style="margin-top:6px">${n1+n2?'<button class="fqc" data-r="share">💬 경고를 채팅에 올리기</button>':""}<button class="fqc" data-r="txt">읽은 글자 보기·고치기</button></div><div class="rxs-t" hidden><textarea class="in" style="width:100%;height:110px;font-size:12px"></textarea><button class="fqc" data-r="re">다시 분석</button></div><div class="meta">참고 범위는 일반 문헌 기준이에요 · 병원 프로토콜이 우선 · 글자 인식이 틀릴 수 있어 줄을 꼭 눈으로 확인하세요</div>`;
  el.innerHTML=h;const t=el.querySelector("textarea");if(t)t.value=RXSC.txt;rxsThumb(el)}
 /* 읽은 곳 표시: 초록 상자 = 읽은 처방 표 · 어두운 곳 = 읽지 않음 · 틀리면 영역 다시 고르기 */
@@ -4421,12 +4424,76 @@ function rxsClick(e){const t=e.target.closest&&e.target.closest("[data-r]");if(!
  if(k==="x"){p.hidden=true;rxsReset()}else if(k==="resel"){try{qls("rxsSel",null)}catch(x){}RXSC.thumb=null;rxsMsg("🖥 화면에서 가져오기를 다시 누르면 영역을 새로 고를 수 있어요");rxsShow()}else if(k==="scr")rxsScreen();else if(k==="stop"){rxsStop();rxsMsg("화면 공유를 멈췄어요 · 다음에 🖥를 누르면 다시 고르기 창이 떠요")}
  else if(k==="txt"){const b=p.querySelector(".rxs-t");if(b)b.hidden=!b.hidden}
  else if(k==="re"){const ta=p.querySelector(".rxs-t textarea");RXSC.txt=ta.value;rxsAnalyze(RXSC.txt)}
+ else if(k==="ton"){qls("rxtOn",t.checked?"1":null);rxtUi();rxsShow();if(t.checked&&RXSC.rows.length&&!RXSC.tc)rxsMsg("📚 지금 읽은 결과는 사진이 없어요 · 다시 가져와 읽으면 저장할 수 있어요")}
+ else if(k==="tok"||k==="tbad"){const r=RXSC.rows[+t.dataset.i];if(!r)return;const f=((RXSC.fb||(RXSC.fb={}))[r.line]||(RXSC.fb[r.line]={})),w=k==="tok";f.ok=f.ok===w?null:w;rxtRow(+t.dataset.i);rxtRefresh()}
+ else if(k==="tall"){(RXSC.rows||[]).forEach(r=>{const f=((RXSC.fb||(RXSC.fb={}))[r.line]||(RXSC.fb[r.line]={}));if(f.ok==null)f.ok=true});rxsShow()}
+ else if(k==="tsave")rxtSave()
  else if(k==="share"){const L=(RXSC.J||[]).filter(j=>j.lv>0).map(j=>`${j.lv===2?"⛔":"⚠"} ${j.name} ${j.dd} mg/kg${j.r.fq?` ×${j.r.fq}`:""} · ${j.msg}`);if(!L.length)return;
   qPost(QCH(),{text:("💊 처방 용량 확인 필요\n"+L.join("\n")).slice(0,1000)}).then(()=>toast("채팅에 올렸어요")).catch(()=>toast("보내지 못했어요"))}}
-function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElementById("fcRx");if(!p||!b)return;b.onclick=e=>{e.stopPropagation();rxsOpen()};p.addEventListener("click",rxsClick);{const q=document.getElementById("fcQB"),o=q&&q.onclick;if(q)q.onclick=ev=>{p.hidden=true;if(o)o(ev)}}
+function rxsInit(){const p=document.getElementById("fcRxP"),b=document.getElementById("fcRx");if(!p||!b)return;b.onclick=e=>{e.stopPropagation();rxsOpen()};p.addEventListener("click",rxsClick);p.addEventListener("input",e=>{const t=e.target,k=t&&t.dataset&&t.dataset.rt,r=k&&RXSC.rows[+t.dataset.i];if(r)((RXSC.fb||(RXSC.fb={}))[r.line]||(RXSC.fb[r.line]={}))[k]=t.value});{const q=document.getElementById("fcQB"),o=q&&q.onclick;if(q)q.onclick=ev=>{p.hidden=true;if(o)o(ev)}}
  p.addEventListener("change",e=>{const t=e.target;if(t&&t.dataset&&t.dataset.r==="file"){rxsFile(t.files&&t.files[0]);t.value=""}});
  document.addEventListener("paste",e=>{if(p.hidden)return;const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>/^image\//.test(i.type));if(it){e.preventDefault();e.stopPropagation();rxsFile(it.getAsFile())}},true)}
 rxsInit();
+/* 📚 학습 자료 모으기 (TR): 켜 둔 기기에서만 · 읽은 줄마다 ✓/✗ → 저장 버튼을 눌렀을 때만 처방 표 부분 사진+결과를 서버 PC(rxtrain)로 보내요 · 사진은 저장 전까지 메모리에만(닫으면 비움 · rxsReset)
+   보내는 길: labx/방/rxtu/TR-번호 (방 밖) → 규칙이 막으면 rooms/방/rxtq/TR-번호 · 서버 PC가 가져가 지우면 저장된 거예요 · 번호 TR-yyyymmdd-NNN 의 순번은 방의 작은 숫자 rxtn(ETag로 안전하게 +1) · 환자 이름·번호·체중은 사진·글자·JSON 어디에도 안 보내요 */
+const RXT={tries:40,gap:1000,mode:null,busy:false},rxtOn=()=>qls("rxtOn")==="1";
+function rxtStat(){let s={};try{s=JSON.parse(qls("rxtStat")||"{}")||{}}catch(e){}["n","ok","bad","dw","dp","tw","sw","nw"].forEach(k=>{s[k]=+s[k]||0});return s}
+function rxtSum(){const s=rxtStat();if(!s.n)return"📚 아직 모은 자료가 없어요 (이 기기에서 저장한 것만 세요)";const t=s.ok+s.bad;return`📚 이 기기에서 ${s.n}건 모음 · 줄 ${t}개 중 ✓${s.ok} ✗${s.bad} (정확도 ${t?Math.round(100*s.ok/t):0}%) · 틀린 곳: 용량 ${s.dw}(소수점 ${s.dp}) · 총량 ${s.tw} · 함량 ${s.sw} · 이름 ${s.nw}`}
+function rxtUi(){const p=rxsPanel();if(!p)return;const on=rxtOn(),c=p.querySelector("[data-r=ton]"),h=p.querySelector(".rxt-h"),s=p.querySelector(".rxt-sum");if(c)c.checked=on;if(h)h.hidden=!on;if(s){s.hidden=!on;s.textContent=rxtSum()}}
+/* 읽은 처방 표 부분만 잘라 메모리에 둠 (RXSC.box + 여백 · 바로 위·아래 다른 줄은 안 닿게) · 켜져 있을 때만 */
+function rxtGrab(cv,P,L,rows,ps,dg){RXSC.tc=null;RXSC.lb={};RXSC.ct="";RXSC.dg={};RXSC.fb={};RXSC.sv=null;RXSC.ps=ps;if(!rxtOn()||!RXSC.box)return;
+ const b=RXSC.box,pd=6;let x0=Math.max(0,Math.floor(b.x0)-pd),x1=Math.min(cv.width,Math.ceil(b.x1)+pd),y0=Math.max(0,Math.floor(b.y0)-pd),y1=Math.min(cv.height,Math.ceil(b.y1)+pd);
+ const up=L.filter(l=>l.b&&(l.b.y0+l.b.y1)/2<b.y0).map(l=>l.b.y1),dn=L.filter(l=>l.b&&(l.b.y0+l.b.y1)/2>b.y1).map(l=>l.b.y0);
+ if(up.length)y0=Math.max(y0,Math.min(Math.ceil(Math.max(...up)),Math.floor(b.y0)));if(dn.length)y1=Math.min(y1,Math.max(Math.floor(Math.min(...dn)),Math.ceil(b.y1)));
+ if(x1-x0<20||y1-y0<10)return;const c=document.createElement("canvas");c.width=x1-x0;c.height=y1-y0;const g=c.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(cv,x0,y0,c.width,c.height,0,0,c.width,c.height);
+ RXSC.tc=c;RXSC.to=[x0,y0];rows.forEach(r=>{const l=P.kept.find(x=>rxsNorm(x.t)===r.line);if(l&&l.b)RXSC.lb[r.line]=[l.b.x0-x0,l.b.y0-y0,l.b.x1-x0,l.b.y1-y0].map(Math.round)});
+ RXSC.ct=L.filter(l=>l.b&&l.b.y1>y0&&l.b.y0<y1).map(l=>l.t).join("\n");(dg||[]).forEach(a=>{RXSC.dg[rxsNorm(a[1])]=rxsNorm(a[0])})}
+/* 저장 전 개인정보 점검: 잘라낸 부분 글자에 전화번호 모양·한글 이름 줄·보호자/전화 낱말이 보이면 막아요 (글자 인식이 영어 기준이라 한글은 놓칠 수 있어 잘라내기 자체가 1차 방어) */
+function rxtScan(t){const L=String(t||"").split(/\r?\n/).map(x=>x.trim()).filter(Boolean),OKW=/^(캡슐|시럽|연고|주사|처방|정제|알약)$/;
+ for(const l of L){if(/01\d-?\d{3,4}-?\d{4}/.test(l)||(!/[A-Za-z]/.test(l)&&/01\d-?\d{3,4}-?\d{4}/.test(l.replace(/[\s.]/g,""))))return"전화번호처럼 보이는 글자가 있어요";
+  if(/보호자|전화|연락처|주소|주민|성명|환자명|owner/i.test(l))return"보호자·전화 같은 개인정보 글자가 있어요";
+  if(/^[가-힣](?:\s?[가-힣]){1,3}$/.test(l)&&!OKW.test(l.replace(/\s/g,"")))return"한글 이름처럼 보이는 줄이 있어요"}return""}
+const rxtDig=s=>String(s).replace(/\D/g,"").replace(/^0+/,""),rxtNum=v=>{const n=parseFloat(String(v==null?"":v).replace(",","."));return isFinite(n)?n:null};
+function rxtMarked(){let ok=0,bad=0;const F=RXSC.fb||{};(RXSC.rows||[]).forEach(r=>{const f=F[r.line];if(f&&f.ok===true)ok++;else if(f&&f.ok===false)bad++});return{ok,bad,n:ok+bad}}
+function rxtCtl(i){const r=RXSC.rows[i],f=(RXSC.fb||{})[r.line]||{},btn=(k,t,on,c)=>`<button class="fqc" data-r="${k}" data-i="${i}" style="min-height:26px;padding:2px 10px${on?`;background:${c};color:#fff;border-color:${c}`:""}">${t}</button>`,
+ inp=(k,ph,w,m)=>`<input class="in" data-rt="${k}" data-i="${i}"${m?` inputmode="${m}"`:""} placeholder="${esc(ph)}" value="${esc(f[k]||"")}" style="width:${w}px;height:28px">`;
+ let h=`<div class="rxt-f" data-i="${i}" style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;margin-top:4px;color:var(--ink)">${btn("tok","✓ 맞음",f.ok===true,"#067647")}${btn("tbad","✗ 틀림",f.ok===false,"#b42318")}`;
+ if(f.ok===false)h+=`${inp("d","올바른 용량 (읽은 값 "+r.d+")",150,"decimal")}${inp("tot","올바른 총량 (읽은 값 "+r.tot+")",150,"decimal")}<details style="flex-basis:100%"${f.nm||f.st?" open":""}><summary class="meta">약 이름·함량도 고치기</summary>${inp("nm","올바른 약 이름",150)}${inp("st","올바른 함량 mg (읽은 값 "+r.st+")",150,"decimal")}</details>`;
+ return h+"</div>"}
+function rxtRow(i){const p=rxsPanel(),e=p&&p.querySelector(`.rxt-f[data-i="${i}"]`);if(e&&RXSC.rows[i])e.outerHTML=rxtCtl(i)}
+function rxtBar(){if(!rxtOn()||!(RXSC.rows||[]).length)return"";if(!RXSC.tc)return`<div class="meta" style="color:#b54708">📚 이번 읽기는 사진이 없어 저장할 수 없어요 (켜기 전에 읽었거나 읽은 곳을 못 찾았어요) · 🖥로 다시 가져와 주세요</div>`;const m=rxtMarked();
+ return`<div class="rxsb" style="margin:6px 0;border-top:1px solid var(--line);padding-top:6px"><span class="meta"><b>${m.n}</b>줄 표시함 (✓${m.ok} ✗${m.bad})</span><button class="fqc" data-r="tall">남은 줄 모두 ✓</button><button class="fqc" data-r="tsave"${m.n&&!RXT.busy&&!RXSC.sv?"":" disabled"}>📚 학습 자료로 저장</button>${RXSC.sv?`<span class="meta" style="color:#067647;font-weight:700">✓ ${esc(RXSC.sv)} 저장됨</span>`:""}</div>`}
+function rxtRefresh(){const p=rxsPanel(),w=p&&p.querySelector(".rxt-w");if(w)w.innerHTML=rxtBar()}
+/* 번호 TR-yyyymmdd-NNN: 날짜별 순번은 방의 작은 숫자(rxtn={d,n})를 ETag로 안전하게 +1 · 막히면 이 기기 순번(겹치면 서버 PC가 다음 빈 번호로 저장) */
+async function rxtNext(ymd){if(S.code&&navigator.onLine){const u=`${base()}/rooms/${encodeURIComponent(S.code)}/rxtn.json`;
+  try{for(let i=0;i<5;i++){const g=await fetch(u,{headers:{"X-Firebase-ETag":"true"}});if(!g.ok)break;const et=g.headers.get("ETag"),o=await g.json(),n=((o&&o.d===ymd?+o.n:0)||0)+1,h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
+   const r=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify({d:ymd,n})});if(r.ok)return n;if(r.status!==412)break}}catch(e){}}
+ let o={};try{o=JSON.parse(qls("rxtSeq")||"{}")||{}}catch(e){}const n=(o.d===ymd?+o.n||0:0)+1;qls("rxtSeq",JSON.stringify({d:ymd,n}));return n}
+function rxtRowMeta(r){const f=(RXSC.fb||{})[r.line]||{},o={line:r.line,name:r.name,st:r.st,unit:r.unit,d:r.d,dq:r.dq,tot:r.tot,tq:r.tq,days:r.days,fq:r.fq,route:r.route,ok:f.ok==null?null:f.ok,bb:(RXSC.lb||{})[r.line]||null};
+ ["fixD","fixT","ambD","unsure","chk"].forEach(k=>{if(r[k])o[k]=r[k]});if(RXSC.dg&&RXSC.dg[r.line]){o.dg=1;o.l0=RXSC.dg[r.line]}
+ if(f.ok===false){const h={};["d","tot","st"].forEach(k=>{if(String(f[k]||"").trim())h[k]=rxtNum(f[k])});if(String(f.nm||"").trim())h.nm=String(f.nm).trim().slice(0,60);o.h=h}return o}
+async function rxtSave(){if(RXT.busy||!rxtOn())return;const gen=RXSC.gen;
+ if(isEdu()||!S.code){rxsMsg("교육용 방에서는 서버 PC로 보내지 않아요");return}if(!navigator.onLine){rxsMsg("인터넷이 연결돼 있지 않아요");return}
+ if(!RXSC.tc||!(RXSC.rows||[]).length){rxsMsg("이번 읽기는 사진이 없어 저장할 수 없어요 · 🖥로 다시 가져와 주세요");return}
+ if(RXSC.sv){rxsMsg(`이 읽기는 이미 ${RXSC.sv}로 저장했어요 · 다시 가져와 읽으면 또 저장할 수 있어요`);return}
+ const M=RXSC.rows.map(rxtRowMeta);if(!M.some(o=>o.ok!=null)){rxsMsg("줄마다 ✓ 맞음 / ✗ 틀림을 눌러 주세요");return}
+ const bad=M.find(o=>o.h&&Object.keys(o.h).some(k=>k!=="nm"&&o.h[k]==null));if(bad){rxsMsg("올바른 값은 숫자로 적어 주세요 ("+bad.name+")");return}
+ const why=rxtScan([RXSC.ct,RXSC.txt,...M.map(o=>o.h&&o.h.nm||"")].join("\n"));if(why){rxsMsg("🔒 저장을 막았어요 · "+why+" · 처방 표만 드래그해서 다시 읽어 주세요");return}
+ RXT.busy=true;rxtRefresh();
+ try{rxsMsg("저장하는 중…");const blob=await new Promise(r=>RXSC.tc.toBlob(r,"image/jpeg",.88));if(!blob||blob.size>4e6)throw new Error("사진을 만들지 못했어요");
+  const j=(await new Promise((ok,no)=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.onerror=no;fr.readAsDataURL(blob)})).split(",")[1],ymd=(()=>{const d=new Date();return d.getFullYear()+String(d.getMonth()+1).padStart(2,"0")+String(d.getDate()).padStart(2,"0")})(),n=await rxtNext(ymd),id="TR-"+ymd+"-"+String(n).padStart(3,"0"),u=Math.random().toString(36).slice(2,10);
+  const meta={v:1,id,u,ts:Date.now(),appv:((document.getElementById("appv")||{}).textContent||"").trim(),sp:RXSC.cat?"cat":"dog",psm:RXSC.ps||"",pitch:RXSC.pitch||0,k:RXSC.k||1,crop:{w:RXSC.tc.width,h:RXSC.tc.height,ox:RXSC.to[0],oy:RXSC.to[1]},ocr:String(RXSC.ct||"").slice(0,6000),rows:M},
+   body=JSON.stringify({id,t:Date.now(),u,j,m:JSON.stringify(meta)}),H={"Content-Type":"application/json"},enc=encodeURIComponent(S.code),U={out:`${base()}/labx/${enc}/rxtu/${id}.json`,room:`${base()}/rooms/${enc}/rxtq/${id}.json`},
+   put=async x=>{try{const r=await fetch(x,{method:"PUT",headers:H,body});return r.ok?200:r.status}catch(e){return 0}};
+  let w=null,c1=0,c2=0;if(RXT.mode!=="room"){c1=await put(U.out);if(c1===200){w="out";RXT.mode="out"}}if(!w){c2=await put(U.room);if(c2===200){w="room";RXT.mode="room"}}
+  if(!w)throw new Error(c1===401||c1===403||c2===401||c2===403?`Firebase 규칙이 학습 자료 칸 쓰기를 막았어요 (오류 ${c2||c1})`:c1===0&&c2===0?"인터넷 연결이 불안정해요":`학습 자료 칸에 쓰지 못했어요 (오류 ${c2||c1})`);
+  let got=false;for(let i=0;i<RXT.tries&&!got;i++){await new Promise(z=>setTimeout(z,RXT.gap));try{const r=await fetch(U[w]+"?shallow=true");if(r.ok)got=(await r.json())===null}catch(e){}}
+  if(!got){try{await fetch(U[w],{method:"DELETE"})}catch(e){}throw new Error("서버 PC가 가져가지 않았어요 · 서버 PC가 꺼져 있거나 아직 새 버전이 아닐 수 있어요(한 시간마다 자동 업데이트)")}
+  const s=rxtStat();s.n++;M.forEach(o=>{if(o.ok===true)s.ok++;else if(o.ok===false){s.bad++;const r=RXSC.rows.find(x=>x.line===o.line),h=o.h||{},df=(a,b)=>a!=null&&b!=null&&Math.abs(a-b)>1e-9*Math.max(1,Math.abs(b));
+    if(r){if(df(h.d,r.d)){s.dw++;if(rxtDig(h.d)===rxtDig(r.dq||r.d))s.dp++}if(df(h.tot,r.tot))s.tw++;if(df(h.st,r.st))s.sw++;if(h.nm&&h.nm.toLowerCase()!==String(r.name).toLowerCase())s.nw++}}});qls("rxtStat",JSON.stringify(s));
+  if(gen===RXSC.gen){RXSC.sv=id;rxsMsg(`✓ 저장했어요 · ${id} · 서버 PC 보관소(rxtrain)에 있어요`)}else toast("✓ 학습 자료 저장 "+id)}
+ catch(e){if(gen===RXSC.gen)rxsMsg("⚠ 저장하지 못했어요 · "+(e&&e.message||"알 수 없는 오류"))}
+ RXT.busy=false;if(gen===RXSC.gen)rxtRefresh();rxtUi()}
 /* 📏 VHS·VLAS 측정: 떠 있는 채팅창의 📏 → (처음 한 번 인투벳 모니터 고르면 계속 유지되는) 화면 공유로 한 장면 → 영상 부분만 드래그 → 그 영역이 측정 창에 바로 열려요. 화면 공유가 안 되면 예전처럼 측정 창만 열고 캡처(Win+Shift+S)를 붙여 넣어요. */
 /* 🪟 인투벳 버튼 프로그램(sbdock)이 깔린 PC에서는, 그 프로그램이 인투팍스 창을 직접 찍어 127.0.0.1:47831로 내줘요 → 화면 공유를 고르지 않아도 창이 어디 있든(다른 모니터·전체화면·새 창) 맞고, 창 제목의 동물번호도 읽어요. 프로그램이 없거나 창이 없으면 null → 예전 화면 공유 방식으로. */
 const VPACS="http://127.0.0.1:47831";
