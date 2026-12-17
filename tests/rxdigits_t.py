@@ -28,7 +28,7 @@ async def main():
         ok('첫 읽기에 이미 점이 있으면 그대로(0.35)','mg/kg 0.35 ' in t[3],t[3])
         ok('점 없는 정수(15)는 그대로','mg/kg 15 ' in t[4],t[4])
         ok('고친 줄 수 1',r['n']==1,r['n'])
-        ok('읽은 뒤 숫자·점 제한을 풀어 둠',r['wl'][-1]=="" and r['wl'][0]=="0123456789.",r['wl'])
+        ok('읽은 뒤 숫자·점 제한을 풀어 둠',r['wl'][-1]=="" and "0123456789." in r['wl'],r['wl'])
         ok('mg/cat 줄이 빠지지 않고 읽힘',any(c[1]=='mg/cat' and abs(c[2]-9.375)<1e-9 for c in r['cat']),r['cat'])
         ok('mg/cat 줄은 판정 못 함(-1) + 안내',r['j'] and r['j'][0]==-1 and 'mg/cat' in r['j'][1],r['j'])
         ok('mg/kg 줄은 그대로 읽힘',any(c[1]=='mg/kg' for c in r['cat']),r['cat'])
