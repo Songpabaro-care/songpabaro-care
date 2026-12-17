@@ -67,12 +67,12 @@ async def main():
         await pg.click('#fcRx');await pg.wait_for_timeout(300)
         ok('패널 열림',await pg.evaluate("()=>!document.getElementById('fcRxP').hidden"))
         # 글자 인식 결과(가짜) → 분석
-        TXT="SAMe 200mg mg/kg 10 13.95 30 2 60 PO 0 0 배종현\nFamotidine 10mg mg/kg 5 139.5 30 2 60 PO 0 0\nMetoclopramide 3.84mg mg/kg 0.2 14.53 30 2 60 PO\nbiodistase 50mg mg/kg 2.5 13.95 30 2 60 PO"
+        TXT="SAMe 200mg mg/kg 10 13.95 30 2 60 PO 0 0 배종현\nFamotidine 10mg mg/kg 5 139.5 30 2 60 PO 0 0\nMetoclopramide 3.84mg mg/kg 0.2 14.53 30 2 60 PO\nZorbexin 50mg mg/kg 2.5 13.95 30 2 60 PO"
         await pg.evaluate("t=>rxsAnalyze(t)",TXT);await pg.wait_for_timeout(200)
         h=await pg.evaluate("()=>document.querySelector('#fcRxP .rxs-o').innerText")
         ok('체중을 총량 칸으로 계산(4.65)',RXSC_OK(h,'4.65'),h[:80])
         ok('파모티딘 5mg/kg 경고',('파모티딘' in h) and ('5배' in h))
-        ok('기준 없는 약은 못 봤다고 표시',('biodistase' in h) and ('못 봤어요' in h))
+        ok('기준 없는 약은 못 봤다고 표시',('Zorbexin' in h) and ('못 봤어요' in h))
         ok('정상 약은 정상 표시',('SAMe' in h))
         # 고양이·병원 설정·정제 단위·고위험약
         await pg.evaluate("t=>{RXSC.man=true;RXSC.bw=4;RXSC.cat=true;rxsAnalyze(t)}","Tramadol 50mg mg/kg 4 3 30 2 60 PO\nEnrofloxacin 50mg mg/kg 5 3 30 2 60 PO\nFamotidine 10mg tab 1 3 30 2 60 PO\nButorphanol 10mg/mL mg/kg 0.2 1 1 1 1 IV\nInsulin 4 U")
