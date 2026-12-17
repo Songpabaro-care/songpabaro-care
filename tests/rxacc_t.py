@@ -77,5 +77,21 @@ async def main():
         ok('퇴원 안내문 약 이름이 깨끗함 (⚠·✓ 안 섞임)',len(r['dn'])>=3 and not any(re.search('[⚠✓⛔]',x) for x in r['dn']),r['dn'])
         ok('경구약으로 인식(isPO)',r['isPO'])
         ok('외래 + 입원비 체크면 올림',r['outFee']==4,r['outFee'])
+        # ---- 5) 중간에 처방이 바뀌면 최신으로 (함량 바뀐 약도 같은 약 · 횟수가 바뀌면 다음 시각도)
+        r=await pg.evaluate("""()=>{
+          const txt='Famotidine 10mg mg/kg 1 3.3 3 3 9 PO 0 0\\nZorbexin 100mg mg/kg 2.5 0.4 3 2 6 PO 0 0';
+          RXSC.txt=txt;RXSC.bw=2.75;RXSC.rows=rxsParse(txt);RXSC.J=RXSC.rows.map(r=>rxsJudge(r,2.75,false));RXSC.ch={id:"a1",fee:false};
+          const p=find("care","a1"),before=p.tasks.length;
+          RXSC.rows=[{name:"Zorbexin 50mg",unit:"mg/kg",d:2.5,st:50,fq:2,days:3,tot:0.4,route:"PO",line:"z"}];RXSC.J=RXSC.rows.map(r=>rxsJudge(r,2.75,false));RXSC.ch={id:"a1",fee:false};rxsToChart();
+          const n1=p.tasks.length,z1=p.tasks.filter(t=>/Zorbexin/.test(t.name)).map(t=>t.name);
+          RXSC.rows=[{name:"Zorbexin 100mg",unit:"mg/kg",d:2.5,st:100,fq:3,days:3,tot:0.4,route:"PO",line:"z"},{name:"Famotidine 10mg",unit:"mg/kg",d:1,st:10,fq:3,days:3,tot:0.8,route:"PO",line:"f"}];
+          RXSC.J=RXSC.rows.map(r=>rxsJudge(r,2.75,false));rxsToChart();
+          const z2=p.tasks.filter(t=>/Zorbexin/.test(t.name)),fa=p.tasks.find(t=>/파모티딘/.test(t.name));
+          return {before,n1,z1,n2:p.tasks.length,z2:z2.map(t=>[t.name,t.every]),fa:[fa.name,fa.every,fa.sc.d],log:p.logs[0].text}}""")
+        print(json.dumps(r,ensure_ascii=False))
+        ok('함량만 바뀐 약은 새로 안 만들고 같은 약으로 고침 (Zorbexin 50mg → 100mg)',r['n1']==r['before']+1 and r['n2']==r['n1'] and len(r['z2'])==1 and '100mg' in r['z2'][0][0],r)
+        ok('횟수가 바뀌면 주기도 바뀜 (BID 12h → TID 8h)',r['z2'][0][1]==8 and r['fa'][1]==8,r['z2'])
+        ok('용량이 바뀌면 최신 값으로 (파모티딘 0.5 → 1)',r['fa'][2]==1,r['fa'])
+        ok('로그에 바뀐 것이 남음',r['log'] and '바뀐 것' in r['log'],r['log'])
         print('\n'.join(LOG));print('errors',errs);await b.close()
 asyncio.run(main())
