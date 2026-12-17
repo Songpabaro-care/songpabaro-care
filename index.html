@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 19:59</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 20:18</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4440,13 +4440,13 @@ function rxsChartHtml(){const L=rxsOral();if(!L.length)return"";const ch=RXSC.ch
  <div class="meta">입원 카드만 골라져요 · 퇴원 날 처방(집에서 먹는 약)은 넣지 마세요 · 같은 약을 다시 읽으면 새로 만들지 않고 고쳐요</div></div>`}
 function rxsToChart(){const ch=RXSC.ch||{},p=ch.id?find("care",ch.id):null;if(!p){toast("카드를 먼저 골라 주세요");return}
  if(!(cat(p)==="입원"||(ch.fee&&cat(p)==="외래"))){toast("입원 환축만 넣을 수 있어요");return}
- const L=rxsOral();if(!L.length)return;const now=Date.now();let add=0,upd=0;
+ const L=rxsOral();if(!L.length)return;const now=Date.now(),chg=[];let add=0,upd=0;const sh=n=>String(n).replace(/^경구약 PO · /,"");
  L.forEach(j=>{const r=j.r,fq=r.fq,ev=RXS_EV[fq]||12;let base=String(j.name).replace(/\s*·\s*/g," ").trim();if(!/\d\s*mg/i.test(base)&&r.st>0)base+=" "+r.st+"mg";
-  const nm=`경구약 PO · ${base} (${RXS_FQN[fq]||"BID"})`,k=String(j.name).toLowerCase(),sc={k,d:j.dd!=null?j.dd:(+r.d||0),u:j.du||r.unit,lv:j.lv,chk:j.chk?1:0,sup:j.sup?1:0,fq,at:now};
+  const nm=`경구약 PO · ${base} (${RXS_FQN[fq]||"BID"})`,k=String(j.name).replace(/\s*[\d.]+\s*(mg|mcg|g|ml)\b.*$/i,"").trim().toLowerCase(),sc={k,d:j.dd!=null?j.dd:(+r.d||0),u:j.du||r.unit,lv:j.lv,chk:j.chk?1:0,sup:j.sup?1:0,fq,at:now};
   const ex=(p.tasks||[]).find(t=>t&&!t.off&&t.sc&&t.sc.k===k);
-  if(ex){ex.name=nm;ex.sc=sc;ex.every=ev;upd++}else{tAddOne(p,nm,ev,now);p.tasks[p.tasks.length-1].sc=sc;add++}});
- p.logs=p.logs||[];p.logs.unshift({id:`l${now}rc`,time:hhmm(now),d:todayStr(),at:now,text:`💊 처방표 읽기로 경구약 ${add+upd}개를 처치표에 ${upd&&!add?"고쳤어요":"넣었어요"} · ${whoBy()}`});
- save("care");render();try{if($("#tk")&&$("#tk").classList.contains("open"))tkRender()}catch(e){}toast(`${p.name} · 경구약 ${add?add+"개 넣음":""}${add&&upd?" · ":""}${upd?upd+"개 고침":""}`)}
+  if(ex){const old=ex.name;if(old!==nm)chg.push(`${sh(old)} → ${sh(nm)}`);ex.name=nm;ex.sc=sc;if(ex.every!==ev){ex.every=ev;if(ev===12)ex.due=bidSnap(ex.due)}upd++}else{tAddOne(p,nm,ev,now);p.tasks[p.tasks.length-1].sc=sc;add++}});
+ p.logs=p.logs||[];p.logs.unshift({id:`l${now}rc`,time:hhmm(now),d:todayStr(),at:now,text:`💊 처방표 읽기로 경구약 ${add+upd}개를 처치표에 ${upd&&!add?"고쳤어요":"넣었어요"}${chg.length?" · 바뀐 것: "+chg.join(", "):""} · ${whoBy()}`});
+ save("care");render();try{if($("#tk")&&$("#tk").classList.contains("open"))tkRender()}catch(e){}toast(`${p.name} · 경구약 ${add?add+"개 넣음":""}${add&&upd?" · ":""}${upd?upd+"개 확인":""}${chg.length?` · ${chg.length}개 최신 처방으로 바뀜`:""}`)}
 /* 처치표 칩에 붙는 용량·확인 표시 */
 function scTxt(s){if(!s)return"";const dose=s.d>0?`${s.d}${s.u&&s.u!=="mg"?s.u:"mg"}`:"";const mk=s.sup?"보조제":s.lv>=2?"⛔ 기준 밖":s.lv===1?"⚠ 확인":s.chk?"✓":"⚠ 확인";return [dose,mk].filter(Boolean).join(" ")}
 function rxsShow(){const p=rxsPanel();if(!p)return;const el=p.querySelector(".rxs-o");if(!el)return;const rows=RXSC.rows;if(!rows.length){el.innerHTML="";rxsThumb(el);return}
