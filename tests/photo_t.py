@@ -97,6 +97,7 @@ async def main():
         await pg2.wait_for_timeout(500)
         bt=await pg2.evaluate("phBtn(find('care','h1'))")
         check('care card shows count from same-chart checkup card','<i>' in bt)
+        check('care list tile has always-visible photo button',await pg2.evaluate("!!document.querySelector('.tile .t2ph[data-act=phopen][data-id=h1]')"))
         await pg2.evaluate("PH.gap=100;PH.ptries=8;phOpen('care','h1')")
         await pg2.evaluate("async()=>{await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
         n2=await pg2.evaluate("phList(find('care','h1')).length")
