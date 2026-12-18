@@ -50,10 +50,12 @@ async def handle(route):
 H=3600*1000;D=24*H
 async def main():
     now=int(time.time()*1000)
+    mid=int(time.mktime(time.localtime(now/1000)[:3]+(0,0,0,0,0,-1)))*1000
+    labt=max(now-2*3600*1000,(mid+now)//2) # 앱의 "오늘"은 자정부터라, 자정 직후엔 2시간 전이 어제로 빠짐
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "munjin":{"1765000000000_1234":{"no":"1234","t":now-60000,"name":"콩이","sp":"dog"}},
       "rooms":{"songpa-baro-care":{"config":{"lab":{"mode":"use"}},
-        "labv":{"20231187":{"ISMART":{"t":now-2*H,"u":"i-Smart300Vet","items":{"Na":"150 mmol/L","K":"2.8 mmol/L","Cl":"112 mmol/L","pH":"7.21","HCO3":"14.2 mmol/L"}}}},
+        "labv":{"20231187":{"ISMART":{"t":labt,"u":"i-Smart300Vet","items":{"Na":"150 mmol/L","K":"2.8 mmol/L","Cl":"112 mmol/L","pH":"7.21","HCO3":"14.2 mmol/L"}}}},
         "care_patients":{"h1":{"id":"h1","name":"초코","chartNo":"20231187","species":"dog","bw":"4.2","category":"입원","logs":[]},
                          "h2":{"id":"h2","name":"보리","chartNo":"55","species":"dog","bw":"3","category":"입원","logs":[]}}}}})
     ok=True
