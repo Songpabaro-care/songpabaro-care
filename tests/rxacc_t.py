@@ -49,8 +49,22 @@ async def main():
         ok('2단계 상한: 통상 위 · 최대 이내는 ⚠(1), 최대 초과는 ⛔(2), 통상 안은 정상',r['a1']['lv']==1 and r['a2']['lv']==2 and r['a0']['lv']==0,[r['a1']['msg'],r['a2']['msg']])
         ok('하루 총량 판정: BID로 나눠도 하루 총량(3→6 mg/kg/일은 기준 1~4 위)으로 비교',r['b1']['lv']==0 and r['b2']['lv']==1 and r['b3']['lv']==2,[r['b1']['msg'],r['b2']['msg'],r['b3']['msg']])
         ok('고양이 mg/cat 하루 총량: 9.375×2=18.75는 10~20 안 · 30×2는 위',r['c1']['lv']==0 and r['c2']['lv']==2,[r['c1']['msg'],r['c2']['msg']])
-        ok('mg/cat인데 고양이가 아니면 판정 안 함(-1)',r['c3']['lv']==-1)
+        ok('mg/cat은 마리당 단위라 고양이 토글과 상관없이 마리당 기준으로 판정',r['c3']['lv']==0,r['c3']['msg'])
         ok('mg/cat 한 번 용량 기준(catMg)',r['d1']['lv']==0 and r['d2']['lv']==2,[r['d1']['msg'],r['d2']['msg']])
+        # ---- 3-2) 실제 기준표(잠정값): 트릴로스탄 · 클로피도그렐 · 아테놀롤
+        r=await pg.evaluate("""()=>{const J=(n,d,fq,u,st)=>rxsJudge({name:n,line:n,unit:u||"mg/kg",d,st:st||10,fq,days:3,tot:1,dq:String(d),tq:"1",route:"PO"},10,false);
+          return {t3:J("trilostane",3,2),t65:J("trilostane",6.5,2),t9:J("trilostane",9,2),t17:J("trilostane",17,1),t20:J("trilostane",20,1),
+            cd2:J("clopidogrel",2,2),cd5:J("clopidogrel",5,2),cc:J("clopidogrel",9.375,2,"mg/cat",75),cc2:J("clopidogrel",18.75,2,"mg/cat",75),cc3:J("clopidogrel",37.5,2,"mg/cat",75),
+            a1:J("atenolol",6.25,2,"mg/cat",50),a2:J("atenolol",12.5,2,"mg/cat",50),a3:J("atenolol",25,2,"mg/cat",50),ad:J("atenolol",.5,2)}}""")
+        print(json.dumps({k:[v.get('lv'),v.get('msg')] for k,v in r.items()},ensure_ascii=False))
+        ok('트릴로스탄: 통상 3까지 정상, 그 위는 "더 확인 필요"(⚠), 하루 17 넘으면 ⛔',r['t3']['lv']==0 and r['t65']['lv']==1 and '더 확인 필요' in r['t65']['msg'] and r['t9']['lv']==2 and r['t17']['lv']==1 and r['t20']['lv']==2,[r['t65']['msg'],r['t9']['msg']])
+        ok('클로피도그렐 개: BID로 나눠도 하루 합(1~4 mg/kg/일)으로 비교',r['cd2']['lv']==0 and r['cd5']['lv']==2,[r['cd2']['msg'],r['cd5']['msg']])
+        ok('클로피도그렐 고양이: 9.375 mg/cat BID = 18.75/일은 정상, 18.75 BID(37.5/일)는 ⚠, 37.5 BID(75/일)는 ⛔',r['cc']['lv']==0 and r['cc2']['lv']==1 and r['cc3']['lv']==2,[r['cc']['msg'],r['cc2']['msg'],r['cc3']['msg']])
+        ok('아테놀롤 고양이 마리당 한 번 용량 6.25~12.5 정상, 25는 ⚠',r['a1']['lv']==0 and r['a2']['lv']==0 and r['a3']['lv']==1,[r['a1']['msg'],r['a3']['msg']])
+        ok('아테놀롤 개 mg/kg 기준은 그대로',r['ad']['lv']==0)
+        # ---- 3-3) mg/cat 줄 총량 검증 (체중 없이 용량/함량×횟수×일수 = 총량)
+        r=await pg.evaluate("""()=>{const R=rxsParse('Clopidogrel 75mg mg/cat 9.375 15 60 2 120 PO 0 0\\nAtenolol 50mg mg/cat 6.25 15 60 2 120 PO 0 0\\nAtenolol 50mg mg/cat 6.25 99 60 2 120 PO 0 0');return R.map(r=>[r.unit,r.chk||0])}""")
+        ok('mg/cat 줄도 총량으로 검증(맞으면 ✓, 안 맞으면 ⚠)',r==[['mg/cat',1],['mg/cat',1],['mg/cat',0]],r)
         # ---- 4) 입원 처치표 연동
         r=await pg.evaluate("""()=>{
           const txt='Famotidine 10mg mg/kg 0.5 0.825 3 2 6 PO 0 0\\nSAMe 200mg mg/kg 10 0.825 3 2 6 PO 0 0\\nLefotil 25mg mg/kg 1.25 0.825 3 2 6 PO 0 0\\nDexamethasone Inj. mg/kg 0.1 0 1 1 1 SC 0 0\\nAtenolol 50mg mg/cat 6.25 15 60 2 120 PO 0 0';
@@ -71,7 +85,7 @@ async def main():
         ok('카드를 안 골랐거나 외래(체크 없음)·호텔이면 아무것도 안 올림',r['noPick']==0 and r['outpatientNoFee']==0 and r['hotel']==0,r)
         ok('입원 카드에 경구약 4줄 (한 약에 한 줄, 이름 안 깨짐)',len(r['names'])==4 and all(n.startswith('경구약 PO · ') for n in r['names']) and any('파모티딘 10mg (BID)' in n for n in r['names']),r['names'])
         ok('주기 BID=12시간',all(e==12 for e in r['every']),r['every'])
-        ok('칩 표시: 용량 + 확인(✓) / 보조제 / mg/cat 확인',any('0.5mg/kg ✓' in x for x in r['sc']) and any('보조제' in x for x in r['sc']) and any('6.25mg/cat ⚠ 확인' in x for x in r['sc']),r['sc'])
+        ok('칩 표시: 용량 + 확인(✓) / 보조제 / mg/cat 확인',any('0.5mg/kg ✓' in x for x in r['sc']) and any('보조제' in x for x in r['sc']) and any('6.25mg/cat' in x for x in r['sc']),r['sc'])
         ok('같은 약을 다시 읽으면 새로 안 만들고 고침',r['after2']==4,r['after2'])
         ok('처치 로그에 남음',r['log'] and '경구약' in r['log'],r['log'])
         ok('퇴원 안내문 약 이름이 깨끗함 (⚠·✓ 안 섞임)',len(r['dn'])>=3 and not any(re.search('[⚠✓⛔]',x) for x in r['dn']),r['dn'])
