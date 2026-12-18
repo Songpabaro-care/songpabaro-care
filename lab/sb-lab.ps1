@@ -348,7 +348,7 @@ function Migrate-Trash {
       $x = $tr[$k]; $id = SafeId "$k"
       if (-not $id -or -not ($x -is [System.Collections.IDictionary]) -or -not $x.ContainsKey('data')) { continue }
       $dj = $JS.Serialize($x['data'])
-      if ($dj.Length -le 2000) { continue }
+      if ($dj.Length -le 600) { continue }
       $f = Join-Path $TRD ($id + '.json')
       if (-not (Test-Path $f)) { Write-Atomic $f ($JS.Serialize(@{ t = $x['t']; kind = $x['kind']; data = $x['data'] })) }
       Send-J 'Patch' "rooms/$ROOM/trash/$k" '{"data":null,"slim":1}' | Out-Null; $moved++

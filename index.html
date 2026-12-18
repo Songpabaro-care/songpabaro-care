@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 09:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 14:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4745,8 +4745,8 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const ca=v("calls");if(ca)del("calls",o(ca,(k,x)=>x&&typeof x==="object"&&(x.t||x.at||now)>now-864e5));
  try{labPrune()}catch(e){}}
 setTimeout(hk,90000+Math.random()*120000);setInterval(hk,3600000+Math.random()*600000);
-function dataSize(){const L=Object.entries(ST).filter(([,x])=>x&&x.got).map(([k,x])=>[k,new Blob([JSON.stringify(x.v||null)]).size]).sort((a,b)=>b[1]-a[1]),t=L.reduce((a,x)=>a+x[1],0),kb=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB";
- return `<div class="otitle" style="margin-top:10px">📦 방 데이터 크기 <span class="meta" style="font-weight:500">· 다시 연결할 때 한 번에 받는 양</span></div><div class="meta">합계 <b>${kb(t)}</b> · 무료 한도 하루 약 360MB → 하루 ${Math.floor(360*1048576/Math.max(t,1))}번 다시 연결까지 · 큰 칸: ${L.slice(0,6).map(([k,n])=>`${esc(k)} ${kb(n)}`).join(" · ")}</div>`}
+function dataSize(){const trv=(ST.trash&&ST.trash.got&&ST.trash.v)||{},trE=Object.values(trv).filter(Boolean),trF=trE.filter(x=>x.data),trFS=trF.reduce((a,x)=>a+JSON.stringify(x.data).length,0),L=Object.entries(ST).filter(([,x])=>x&&x.got).map(([k,x])=>[k,new Blob([JSON.stringify(x.v||null)]).size]).sort((a,b)=>b[1]-a[1]),t=L.reduce((a,x)=>a+x[1],0),kb=n=>n>=1048576?(n/1048576).toFixed(1)+"MB":Math.max(1,Math.round(n/1024))+"KB";
+ return `<div class="otitle" style="margin-top:10px">📦 방 데이터 크기 <span class="meta" style="font-weight:500">· 다시 연결할 때 한 번에 받는 양</span></div><div class="meta">합계 <b>${kb(t)}</b> · 무료 한도 하루 약 360MB → 하루 ${Math.floor(360*1048576/Math.max(t,1))}번 다시 연결까지 · 큰 칸: ${L.slice(0,6).map(([k,n])=>`${esc(k)} ${kb(n)}`).join(" · ")}${trE.length?`<br>🗑 휴지통 ${trE.length}건 중 전체가 방에 그대로 든 것 ${trF.length}건(${kb(trFS)}) · 요약만 ${trE.length-trF.length}건`:""}</div>`}
 function syncHtml(){const m=syncMode(),c=ST.config&&ST.config.v&&ST.config.v.sync||{};
  const btn=(v,t)=>`<button class="qtg${m===v?" on":""}" data-act="syncmode" data-v="${v}"${S.adm?"":" disabled"}>${t}</button>`;
  return `<div class="row" style="flex-wrap:wrap;gap:6px">${btn("both","🔗 인투링크 + 차트 읽기")}${btn("lis","🧾 차트 읽기(LIS)만")}</div>
@@ -5453,7 +5453,7 @@ function careBody(p){const id=p.id,dr=getDraft(id),f=dr.f,ct=p.species==="cat",
 const TRU=()=>`${base()}/rooms/${encodeURIComponent(S.code)}/trash`;
 const TRK={log:"기록",patient:"환축 카드",task:"처치"};
 /* 큰 항목(환축 카드 등)은 방에 요약만 두고 전체는 서버 PC로: trq/키 로 잠깐 올리면 서버 PC가 trash\키.json 에 보관(14일) · 되살릴 때만 받음(labreq tr-키 → labx) · 서버 PC에 못 올리면 전체를 그대로 방에 둠 */
-const TR_BIG=2000;
+const TR_BIG=600;
 async function trashPut(kind,label,data){try{const base0={t:Date.now(),by:S.devName||"",kind,label:String(label).slice(0,120)},big=!isEdu()&&JSON.stringify(data).length>TR_BIG;
  const r=await fetch(`${TRU()}.json`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(big?{...base0,slim:1}:{...base0,data})});if(!r.ok)return null;const key=(await r.json()).name;
  if(big){let ok=false;try{ok=(await fetch(`${TRU().replace(/trash$/,"trq")}/${key}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:base0.t,kind,data})})).ok}catch(e){}
