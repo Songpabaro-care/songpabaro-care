@@ -35,9 +35,11 @@ try { $rtf = Join-Path $env:APPDATA 'songpabaro-lab\rxtrain.txt'; if (Test-Path 
 $PH_HOURS = 24   # 사진 임시 보관 시간
 $PH_MAX   = 8    # 한 번에 올려 줄 최대 장수 (더 있으면 앱이 sk 를 올려 가며 다시 요청)
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'   # 병원 공용 폴더(인투벳 이미지 추가에서 바로 열기용) · 사진을 여기에도 복사하고 24시간 뒤 지움 · 안 쓰려면 빈 글자('')로
-$PH_ARCH  = 'E:\송파바로백업\사진'   # 📦 사진 영구 사본(다른 물리 디스크) · 올라올 때마다 복사하고 자동으로 안 지움 · 안 쓰려면 빈 글자('') · %APPDATA%\songpabaro-lab\photo-arch.txt 첫 줄로 경로 변경
+$PH_ARCH  = 'X:\환축사진백업'   # 📦 사진 영구 사본(서버 PC 탐색기의 X: 사진 백업 네트워크 드라이브) · 올라올 때마다 복사하고 자동으로 안 지움 · 안 쓰려면 빈 글자('') · %APPDATA%\songpabaro-lab\photo-arch.txt 첫 줄로 경로 변경
 try { $paf = Join-Path $env:APPDATA 'songpabaro-lab\photo-arch.txt'; if (Test-Path $paf) { $pa = ([IO.File]::ReadAllText($paf, [Text.Encoding]::UTF8) -split "`r?`n" | Select-Object -First 1); $PH_ARCH = "$pa".Trim() } } catch {}
 $script:AERR = [datetime]::MinValue
+# 백업 위치가 연결돼 있는지 · X: 처럼 드라이브 문자면 그 드라이브 루트, \\서버\공유 처럼 UNC 면 공유 루트를 확인 (안 열리면 지우지 않고 기다림)
+function Arch-Ready { if (-not $PH_ARCH) { return $false }; try { if ($PH_ARCH -match '^[A-Za-z]:') { return (Test-Path ($PH_ARCH.Substring(0, 2) + '\')) } elseif ($PH_ARCH -match '^\\\\[^\\]+\\[^\\]+') { return (Test-Path $Matches[0]) } } catch {}; return $false }
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -435,10 +437,10 @@ function Handle-Photos {
           Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"; $script:PHLAST = Get-Date; $script:PHLASTERR = ''
           if ($PH_ARCH) {
             try {
-              if (-not (Test-Path ($PH_ARCH.Substring(0, 3)))) { throw "드라이브 없음" }
+              if (-not (Arch-Ready)) { throw "백업 드라이브가 안 보여요" }
               $ad = Join-Path $PH_ARCH $dn; New-Item -ItemType Directory -Force -Path $ad | Out-Null
               Copy-Item -Path $f -Destination (Join-Path $ad (Split-Path $f -Leaf)) -Force
-            } catch { if (((Get-Date) - $script:AERR).TotalMinutes -ge 30) { $script:AERR = Get-Date; Log "⚠ E: 사진 사본 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
+            } catch { if (((Get-Date) - $script:AERR).TotalMinutes -ge 30) { $script:AERR = Get-Date; Log "⚠ 사진 백업 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
           }
           if ($PH_SHARE) {
             try {
@@ -455,8 +457,8 @@ function Handle-Photos {
 function Clean-Photos {
   if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -Filter '*.jpg' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
   try {
-    # 지우기 전에 E: 사본이 없으면 먼저 복사 · 복사 못 하면(E: 꺼짐 등) 그 사진은 지우지 않고 다음에 다시
-    $ArchOk = $false; if ($PH_ARCH) { try { $ArchOk = Test-Path ($PH_ARCH.Substring(0, 3)) } catch {} }
+    # 지우기 전에 백업 사본이 없으면 먼저 복사 · 복사 못 하면(E: 꺼짐 등) 그 사진은 지우지 않고 다음에 다시
+    $ArchOk = Arch-Ready
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dd = $_; Get-ChildItem $dd.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | ForEach-Object {
       $ok = $true
       if ($PH_ARCH -and $_.Extension -eq '.jpg') {
