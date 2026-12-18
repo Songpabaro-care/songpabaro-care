@@ -438,7 +438,7 @@ function Handle-Photos {
           if ($PH_ARCH) {
             try {
               if (-not (Arch-Ready)) { throw "백업 드라이브가 안 보여요" }
-              $ad = Join-Path $PH_ARCH $dn; New-Item -ItemType Directory -Force -Path $ad | Out-Null
+              $ad = Join-Path (Join-Path $PH_ARCH $tt.ToString('yyyyMMdd')) $dn; New-Item -ItemType Directory -Force -Path $ad | Out-Null
               Copy-Item -Path $f -Destination (Join-Path $ad (Split-Path $f -Leaf)) -Force
             } catch { if (((Get-Date) - $script:AERR).TotalMinutes -ge 30) { $script:AERR = Get-Date; Log "⚠ 사진 백업 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
           }
@@ -463,7 +463,7 @@ function Clean-Photos {
       $ok = $true
       if ($PH_ARCH -and $_.Extension -eq '.jpg') {
         $ok = $false
-        if ($ArchOk) { try { $ad = Join-Path $PH_ARCH $dd.Name; $af = Join-Path $ad $_.Name; if (-not (Test-Path $af)) { New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $_.FullName -Destination $af -Force }; $ok = $true } catch {} }
+        if ($ArchOk) { try { $dk = if ($_.Name -match '^(\d{8})_') { $Matches[1] } else { $_.LastWriteTime.ToString('yyyyMMdd') }; $ad = Join-Path (Join-Path $PH_ARCH $dk) $dd.Name; $af = Join-Path $ad $_.Name; if (-not (Test-Path $af)) { New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $_.FullName -Destination $af -Force }; $ok = $true } catch {} }
       }
       if ($ok) { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
     } }
