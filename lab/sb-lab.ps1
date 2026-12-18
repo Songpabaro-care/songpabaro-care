@@ -35,6 +35,9 @@ try { $rtf = Join-Path $env:APPDATA 'songpabaro-lab\rxtrain.txt'; if (Test-Path 
 $PH_HOURS = 24   # 사진 임시 보관 시간
 $PH_MAX   = 8    # 한 번에 올려 줄 최대 장수 (더 있으면 앱이 sk 를 올려 가며 다시 요청)
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'   # 병원 공용 폴더(인투벳 이미지 추가에서 바로 열기용) · 사진을 여기에도 복사하고 24시간 뒤 지움 · 안 쓰려면 빈 글자('')로
+$PH_ARCH  = 'E:\송파바로백업\사진'   # 📦 사진 영구 사본(다른 물리 디스크) · 올라올 때마다 복사하고 자동으로 안 지움 · 안 쓰려면 빈 글자('') · %APPDATA%\songpabaro-lab\photo-arch.txt 첫 줄로 경로 변경
+try { $paf = Join-Path $env:APPDATA 'songpabaro-lab\photo-arch.txt'; if (Test-Path $paf) { $pa = ([IO.File]::ReadAllText($paf, [Text.Encoding]::UTF8) -split "`r?`n" | Select-Object -First 1); $PH_ARCH = "$pa".Trim() } } catch {}
+$script:AERR = [datetime]::MinValue
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -430,6 +433,13 @@ function Handle-Photos {
           $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
           [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
           Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"; $script:PHLAST = Get-Date; $script:PHLASTERR = ''
+          if ($PH_ARCH) {
+            try {
+              if (-not (Test-Path ($PH_ARCH.Substring(0, 3)))) { throw "드라이브 없음" }
+              $ad = Join-Path $PH_ARCH $dn; New-Item -ItemType Directory -Force -Path $ad | Out-Null
+              Copy-Item -Path $f -Destination (Join-Path $ad (Split-Path $f -Leaf)) -Force
+            } catch { if (((Get-Date) - $script:AERR).TotalMinutes -ge 30) { $script:AERR = Get-Date; Log "⚠ E: 사진 사본 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
+          }
           if ($PH_SHARE) {
             try {
               New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null
