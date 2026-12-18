@@ -455,7 +455,16 @@ function Handle-Photos {
 function Clean-Photos {
   if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -Filter '*.jpg' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
   try {
-    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue }
+    # 지우기 전에 E: 사본이 없으면 먼저 복사 · 복사 못 하면(E: 꺼짐 등) 그 사진은 지우지 않고 다음에 다시
+    $ArchOk = $false; if ($PH_ARCH) { try { $ArchOk = Test-Path ($PH_ARCH.Substring(0, 3)) } catch {} }
+    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dd = $_; Get-ChildItem $dd.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | ForEach-Object {
+      $ok = $true
+      if ($PH_ARCH -and $_.Extension -eq '.jpg') {
+        $ok = $false
+        if ($ArchOk) { try { $ad = Join-Path $PH_ARCH $dd.Name; $af = Join-Path $ad $_.Name; if (-not (Test-Path $af)) { New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $_.FullName -Destination $af -Force }; $ok = $true } catch {} }
+      }
+      if ($ok) { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
+    } }
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } | Remove-Item -Force -ErrorAction SilentlyContinue
   } catch {}
 }
