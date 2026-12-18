@@ -33,7 +33,7 @@ try { $pdf = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (Test-Pat
 $RTD = Join-Path $HOME_DIR 'rxtrain'; $RT_DAYS = 60   # 📚 학습 자료 폴더·보관 일수 (rxtrain.txt 로 바꿈 · days=0 이면 안 지움)
 try { $rtf = Join-Path $env:APPDATA 'songpabaro-lab\rxtrain.txt'; if (Test-Path $rtf) { foreach ($ln in ([IO.File]::ReadAllText($rtf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*dir\s*=\s*(.+?)\s*$') { $RTD = $Matches[1] } elseif ($ln -match '^\s*days\s*=\s*(\d+)\s*$') { $RT_DAYS = [int]$Matches[1] } } } } catch {}
 $PH_HOURS = 24   # 사진 임시 보관 시간
-$PH_MAX   = 8    # 한 번에 올려 줄 최대 장수
+$PH_MAX   = 8    # 한 번에 올려 줄 최대 장수 (더 있으면 앱이 sk 를 올려 가며 다시 요청)
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'   # 병원 공용 폴더(인투벳 이미지 추가에서 바로 열기용) · 사진을 여기에도 복사하고 24시간 뒤 지움 · 안 쓰려면 빈 글자('')로
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
@@ -615,11 +615,14 @@ function Handle-Requests {
     }
     if ("$rk" -like 'dp-*') {
       try {
-        $no = NoKey ("$rk".Substring(3)); $parts = New-Object 'System.Collections.Generic.List[string]'
+        $no = NoKey ("$rk".Substring(3)); $parts = New-Object 'System.Collections.Generic.List[string]'; $ptot = 0
         if ($no) {
           $dirs = @(PhDirs $no)
           if ($dirs.Count -gt 0) {
-            $fs = @($dirs | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.jpg' -and $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } } | Sort-Object Name | Select-Object -Last $PH_MAX)
+            $fs = @($dirs | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.jpg' -and $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } } | Sort-Object Name)
+            $ptot = $fs.Count; $psk = 0; try { $rv = $req[$rk]; if ($rv -is [System.Collections.IDictionary] -and $rv.ContainsKey('sk')) { $psk = [int]$rv['sk'] } } catch {}
+            if ($psk -lt 0) { $psk = 0 }
+            $fs = @($fs | Select-Object -Skip $psk -First $PH_MAX)
             # JavaScriptSerializer 는 PowerShell 이 감싼 객체를 만나면 'PSParameterizedProperty 순환 참조'로 실패해서, 이 응답은 JSON 글자를 직접 이어 붙여 만듦 (id 는 영문·숫자·-_ 만, 값은 base64 라 따옴표 처리가 필요 없음)
             foreach ($pf in $fs) {
               $pid3 = SafeId (PhId "$($pf.BaseName)")
@@ -629,7 +632,7 @@ function Handle-Requests {
             }
           }
         }
-        $pjson = '{"t":{".sv":"timestamp"},"n":' + $parts.Count.ToString([Globalization.CultureInfo]::InvariantCulture)
+        $pjson = '{"t":{".sv":"timestamp"},"n":' + $parts.Count.ToString([Globalization.CultureInfo]::InvariantCulture) + ',"tot":' + $ptot.ToString([Globalization.CultureInfo]::InvariantCulture)
         if ($parts.Count -gt 0) { $pjson += ',"p":[' + ($parts -join ',') + ']' }
         $pjson += '}'
         Send-J 'Put' "labx/$ROOM/$rk" $pjson | Out-Null; $script:SENT["$rk"] = Get-Date
