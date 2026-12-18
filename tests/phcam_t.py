@@ -1,24 +1,36 @@
-# 📷를 누르면: 터치 기기(폰·태블릿)는 바로 카메라(파일 선택창)가 열리고, PC는 열리지 않는지
-# python3 -m http.server 8123 (index.html 있는 폴더) 후 실행
-import re,asyncio
-from playwright.async_api import async_playwright
-async def run(b,touch):
-    ctx=await b.new_context(viewport={'width':820,'height':1100},has_touch=touch,is_mobile=touch)
-    pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.route(re.compile(r'^https://'),lambda r:r.abort())
-    await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(1500)
-    await pg.evaluate("()=>{S.p.care=[{id:'h1',name:'초코',chartNo:'1',species:'dog',category:'입원'}];window.__clicks=0;const o=HTMLInputElement.prototype.click;HTMLInputElement.prototype.click=function(){if(this.type==='file'&&this.hasAttribute('capture'))window.__clicks++;return o.call(this)}}")
-    coarse=await pg.evaluate("matchMedia('(pointer:coarse)').matches")
-    await pg.evaluate("phOpen('care','h1')");await pg.wait_for_timeout(300)
-    n=await pg.evaluate("window.__clicks");op=await pg.evaluate("$('#phM').classList.contains('open')")
-    await ctx.close();return coarse,n,op,errs
+# 📸 환축 사진 연속 촬영: 카메라 켜고 셔터를 누를 때마다 바로 서버 PC로 · 한 장마다 확인 없음 · 최대 장수 · 완료하면 카메라 꺼짐 (가짜 카메라 사용)
+# `python3 -m http.server 8123` 후 실행
+import asyncio,re,sys,json
+src=open('tests/photo_t.py',encoding='utf-8').read().split('\nasync def main(')[0];exec(src)
 async def main():
+    DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"폰","ok":True}},
+      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"0012345","species":"dog","sex":"M"}}}}})
+    ok=True
+    def check(n,c):
+        nonlocal ok
+        print(("PASS " if c else "FAIL ")+n)
+        if not c: ok=False
     async with async_playwright() as p:
-        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
-        bad=0
-        for touch in (True,False):
-            coarse,n,op,errs=await run(b,touch)
-            ok=op and n==(1 if coarse else 0) and not errs
-            print('OK ' if ok else 'BAD','touch' if touch else 'pc','coarse',coarse,'camera clicks',n,'sheet open',op,errs);bad+=not ok
-        print('bad',bad);await b.close()
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome',args=['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']);errs=[]
+        ctx=await b.new_context(viewport={'width':420,'height':900},permissions=['camera'])
+        pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
+        await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(800)
+        await pg.evaluate("PH.gap=100;PH.tries=20");await pg.evaluate("phOpen('checkup','c1')")
+        check('연속 촬영 버튼',await pg.evaluate("!!document.querySelector('#phS [data-act=phcam]')"))
+        await pg.evaluate("phCamOpen()");await pg.wait_for_timeout(1500)
+        check('카메라 화면 열림',await pg.evaluate("$('#phC').style.display==='flex' && $('#phCv').videoWidth>0"))
+        for i in range(3):
+            await pg.evaluate("phCamShot()");await pg.wait_for_timeout(120)
+        await pg.wait_for_timeout(2500)
+        check('3장 모두 서버 PC로(확인 누름 없이)',len(SRV['files'].get('12345',{}))==3 and await pg.evaluate("phList(find('checkup','c1')).every(x=>x.st==='ok')"))
+        check('이름·번호가 같이 감',all(m[0]=='초코' for m in SRV.get('meta',[])) and len(SRV.get('meta',[]))==3)
+        check('순번이 서로 다름',len({m[1] for m in SRV.get('meta',[])})==3)
+        check('상태 글자',await pg.evaluate("$('#phCs').textContent.includes('3/8')"))
+        await pg.evaluate("phCamClose()")
+        check('완료하면 카메라 꺼짐',await pg.evaluate("$('#phC').style.display==='none' && PHC.st===null"))
+        await b.close()
+        print('errors',errs)
+        sys.exit(0 if ok and not errs else 1)
 asyncio.run(main())
