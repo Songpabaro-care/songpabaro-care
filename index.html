@@ -736,7 +736,9 @@ details.cfold,details.hfold{border:1px solid var(--line,#e4e7ec);border-radius:1
 .ckwrap .soapnav{top:var(--hdrH,64px)!important}body.hdmin .ckwrap .soapnav{top:calc(var(--hdrH,64px) - var(--hdTop,0px))!important}.ckwrap .soaph{scroll-margin-top:calc(var(--hdrH,64px) + 60px)}
 .soapnav{position:sticky;top:calc(var(--hdrH,64px) + 54px);z-index:14;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;background:var(--card,#fff);padding:6px 0;margin:-4px 0 0;border-bottom:1px solid var(--line,#e4e7ec)}
 .soapnav button{display:flex;align-items:center;justify-content:center;gap:5px;height:40px;border:1px solid var(--line,#e4e7ec);border-radius:10px;background:#fff;font:inherit;font-size:13px;font-weight:800;color:#344054;cursor:pointer}.soapnav .sl{width:20px;height:20px;font-size:11.5px;border-radius:6px}.soapnav i{font-style:normal;font-size:11px;color:#4655c9}
-.ckcopy{position:sticky;bottom:10px;z-index:4;padding-top:6px}.ckcopy .btn{box-shadow:0 6px 18px rgba(16,24,40,.18);height:50px;font-size:15.5px}
+.ckcopy{position:sticky;bottom:10px;z-index:4;padding-top:6px;pointer-events:none;margin-top:4px}.ckcopy .btn{pointer-events:auto;box-shadow:0 6px 18px rgba(16,24,40,.18);height:50px;font-size:15.5px}@media(max-height:760px){.ckcopy .btn{height:42px;font-size:14.5px}}
+/* 화면이 작거나 손가락으로 확대 중이면 복사 막대가 그림을 덮지 않게 따라다니지 않고 맨 아래에 둬요 · 치아 그림은 막대·위쪽 막대 사이에 다 들어오게 */
+@media(max-height:620px){.ckcopy{position:static}}html.zm .ckcopy{position:static}.lsvg{max-height:max(240px,calc(100vh - 300px));max-height:max(240px,calc(100dvh - 300px))}
 .phd{font-size:12.5px;font-weight:800;color:#0f766e;margin:10px 0 -2px;padding-top:8px;border-top:1px dashed #d0d5dd}.phd:first-child{border-top:0;margin-top:0;padding-top:0}
 .card[data-r="checkup"] .prow>label{font-size:13px;color:#344054}.card[data-r="checkup"] .sgr>span{font-size:12.5px;color:#344054}
 .card[data-r="checkup"] .chips .chip{font-size:13.5px}
@@ -1288,7 +1290,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 14:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 16:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3696,6 +3698,7 @@ const UP={base:null,snooze:0,ver:null};
 /* 새 버전 판단은 화면 맨 아래 "버전 …" 글자로만 함.
    예전: 서버 표시값(ETag)이 바뀌거나, 잠깐 끊겼을 때 다른 방식 값이 섞여도 '새 버전'이 떴음 (실제 업데이트 없이 뜨던 원인).
    지금: 표시값은 '바뀌었을 수 있다'는 신호로만 쓰고, 실제로 페이지를 받아 버전 글자가 다를 때만 알림. 연결이 안 되면 그냥 넘어감 */
+try{const vv=window.visualViewport;if(vv){const zf=()=>document.documentElement.classList.toggle('zm',vv.scale>1.05);vv.addEventListener('resize',zf);zf()}}catch(e){}
 const upVer=t=>{const m=String(t||"").match(/<span id="appv">([^<]*)<\/span>/);return m?m[1].trim():null};
 async function upCheck(){if(!/^https?:/.test(location.protocol)||!navigator.onLine)return;try{
   if(UP.ver===null){const el=document.getElementById("appv");UP.ver=el?el.textContent.trim():""}if(!UP.ver)return;
