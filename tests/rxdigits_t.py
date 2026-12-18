@@ -17,7 +17,7 @@ async def main():
           const w={setParameters:async o=>{wl.push(o)},recognize:async()=>({data:{text:outs[i++]+'\\n'}})};
           const cv=document.createElement('canvas');cv.width=520;cv.height=40;cv.getContext('2d').fillStyle='#fff';
           const n=await rxsDigits(w,cv,kept);
-          const cat=rxsParse('Clopidogrel 75mg mg/cat 9.375 15 60 2 120 PO 0 0\\nBenazepril 10mg mg/kg 0.25 8.55 60 2 120 PO 0 0');
+          const cat=rxsParse('Metoclopramide 5mg mg/cat 9.375 15 60 2 120 PO 0 0\\nBenazepril 10mg mg/kg 0.25 8.55 60 2 120 PO 0 0');
           const j=cat.length?rxsJudge(cat[0],28.5,false):null;
           return {n,t:kept.map(k=>k.t),wl:wl.map(o=>o.tessedit_char_whitelist),cat:cat.map(c=>[c.name,c.unit,c.d]),j:j&&[j.lv,j.msg]}}""")
         print(json.dumps(r,ensure_ascii=False))
