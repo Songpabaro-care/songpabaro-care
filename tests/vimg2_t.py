@@ -59,7 +59,9 @@ async def handle(route):
 
 async def main():
     now=int(time.time()*1000);H=3600000
-    mk=lambda pid,nm:{"id":pid,"name":nm,"chartNo":pid[1:]+"07","species":"dog","bw":"5","category":"입원","logs":[],"tasks":[{"id":"t1","name":"바이탈 측정","due":now-3*H,"every":1}]}
+    mid=int(time.mktime(time.localtime(now/1000)[:3]+(0,0,0,0,0,-1)))*1000 # 앱은 처치 예정 시각(due)의 날짜로 "오늘" 기록을 가려서, 자정 직후엔 now-3H가 어제가 됨
+    due0=max(now-3*H,mid+1)
+    mk=lambda pid,nm:{"id":pid,"name":nm,"chartNo":pid[1:]+"07","species":"dog","bw":"5","category":"입원","logs":[],"tasks":[{"id":"t1","name":"바이탈 측정","due":due0,"every":1}]}
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"진료실","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":mk("h1","호두"),"h2":mk("h2","콩이")}}}})
     ok=True
     def check(n,c):
@@ -70,7 +72,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':1500,'height':900},permissions=['clipboard-read','clipboard-write'],accept_downloads=True);pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
-        vit=lambda pid,hr,ago:pg.evaluate(f"(()=>{{const p=find('care','{pid}');tDone(p,'t1',{{v:{{hr:{hr},rr:24,t:38.6}},quiet:true,at:Date.now()-{ago}*3600000}});save('care');render()}})()")
+        vit=lambda pid,hr,ago:pg.evaluate(f"(()=>{{const p=find('care','{pid}');tDone(p,'t1',{{v:{{hr:{hr},rr:24,t:38.6}},quiet:true,at:Date.now()-{ago}*Math.min(3600000,(Date.now()-new Date().setHours(0,0,0,0))*0.45)}});save('care');render()}})()")
         card=lambda:pg.evaluate("(()=>{const c=document.querySelector('.pcc.vimg');return c?{t:c.innerText,upd:c.classList.contains('upd'),b:[...c.querySelectorAll('[data-act]')].map(x=>x.dataset.act+(x.dataset.m||''))}:null})()")
         await vit('h1',120,2);await pg.wait_for_timeout(300)
         await pg.evaluate("pcOpen();S.pcSel='h1';pcRender()");await pg.wait_for_timeout(400)

@@ -165,10 +165,17 @@ async def main():
         await pg.evaluate("qRender()");await pg.wait_for_timeout(300)
         w2=await pg.evaluate("document.querySelector('.txwrap').scrollTop")
         check('다시 그려도 스크롤 위치 그대로', w>0 and abs(w2-w)<=1, [w,w2])
-        await pg.evaluate("Q.vs.tm=hhmm(Date.now()-60*60000);qRender()");await pg.wait_for_timeout(300)
-        check('지금보다 전 시각이면 늦게 적음', await pg.locator('.vslt').count()==1)
-        await pg.evaluate("Q.vs.tm=hhmm(Date.now()+30*60000);qRender()");await pg.wait_for_timeout(300)
-        check('지금 이후(미래) 시각에는 늦게 적음 안 붙음', await pg.locator('.vslt').count()==0)
+        # 시각 칸은 "오늘의 시:분"이라 자정 근처엔 60분 전·30분 후가 어제/내일로 넘어가요 → 오늘 안에 들어오게 줄여요
+        mn=await pg.evaluate("(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()})()")
+        back=min(60,mn-1);fwd=min(30,1439-mn-1)
+        if back>=16:
+            await pg.evaluate("Q.vs.tm=hhmm(Date.now()-%d*60000);qRender()"%back);await pg.wait_for_timeout(300)
+            check('지금보다 전 시각이면 늦게 적음', await pg.locator('.vslt').count()==1)
+        else: print('SKIP 늦게 적음(자정 직후 16분 이내라 오늘 안에 지난 시각을 만들 수 없음)')
+        if fwd>=1:
+            await pg.evaluate("Q.vs.tm=hhmm(Date.now()+%d*60000);qRender()"%fwd);await pg.wait_for_timeout(300)
+            check('지금 이후(미래) 시각에는 늦게 적음 안 붙음', await pg.locator('.vslt').count()==0)
+        else: print('SKIP 미래 시각(자정 직전)')
         pl=await pg.evaluate("[...document.querySelectorAll('.vspl td.pl')].map(e=>e.innerText.trim())")
         check('지난 정기는 "지남 N분", 앞으로는 "예정"', any(x.startswith('지남') for x in pl) and any(x=='예정' for x in pl), pl)
         print('errors',errs);check('errors 없음', not errs)
