@@ -38,6 +38,11 @@ async def main():
         if (await pg.evaluate("find('checkup','c1').pe.mur")): bad.append('double clear')
         await pg.click('.grmwrap [data-act=grundo]');await pg.wait_for_timeout(300)
         if (await pg.evaluate("find('checkup','c1').pe.mur"))!='No murmur': bad.append('undo double')
+        # 사진 찍기 버튼: 눌러서 사진 창이 열리고, 안내에 이름_번호가 나옴
+        if '초코_1' not in await pg.evaluate("document.querySelector('.grmwrap').innerText"): bad.append('photo hint')
+        await pg.click('.grmwrap [data-act=phopen]');await pg.wait_for_timeout(400)
+        if not await pg.evaluate("document.querySelector('#phM.open')!==null") or '초코 사진' not in await pg.evaluate("document.querySelector('#phS').innerText"): bad.append('photo open')
+        await pg.evaluate("document.querySelector('#phM').classList.remove('open')")
         # 4) 날짜별 변화 표: 지난 날짜 2개를 보관소에 넣고 열기
         await pg.evaluate("""S.ckHist={};S.ckHist[ckKey(find('checkup','c1'))]={
           '2026-11-01':{gm:{hal:'none',ging:'0',calc:'0',gear_a:'NRF',gear_b:'NRF',grhy:'regular',mur:'No murmur',gskin:'NRF',ghip_a:'NRF',ghip_b:'NRF',mpl_a:'-',mpl_b:'-',gtlf:'NRF',gtrf:'NRF',gtlh:'NRF',gtrh:'NRF'}},
