@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/17 20:18</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 09:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4189,6 +4189,7 @@ const RXS=[
  ["메트로니다졸",["metronidazole","메트로니다졸","flagyl","후라지"],10,15,{day:60}],["아지트로마이신",["azithromycin","아지트로마이신"],5,10],["클래리트로마이신",["clarithromycin","클래리트로마이신"],7.5,7.5],["타일로신",["tylosin","타일로신"],10,20],
  ["젠타마이신",["gentamicin","gentamycin","젠타마이신"],5,9,{day:9}],["아미카신",["amikacin","아미카신"],10,30,{day:30}],["클로람페니콜",["chloramphenicol","클로람페니콜"],12.5,50,{cat:[12.5,20]}],["리팜핀",["rifampin","rifampicin","리팜핀"],5,10],
  ["설파메톡사졸·트리메토프림",["sulfamethoxazole","trimethoprim","sulfatrim","tmpsmx","박트림","설파트림"],15,30],
+ /* ⚠ 잠정값(Plumb's 대조 전 · 원장님 확인 필요): 트릴로스탄 hi2=17(하루 최대 mg/kg, 통상 상한은 3 · 코드맨 지정) · 클로피도그렐 dayRg=[1,4] mg/kg/일 · catMgDay=[18.75,18.75] mg/cat/일(병원은 편의상 BID로 나눠 처방해도 하루 합으로 비교) · 아테놀롤 catMg=[6.25,12.5] mg/cat 한 번 용량 */
  /* 항진균·구충 */
  ["플루코나졸",["fluconazole","플루코나졸"],5,10],["이트라코나졸",["itraconazole","이트라코나졸"],5,10],["케토코나졸",["ketoconazole","케토코나졸"],5,10],["테르비나핀",["terbinafine","테르비나핀"],5,10],
  ["펜벤다졸",["fenbendazole","펜벤다졸","panacur"],50,50],["프라지콴텔",["praziquantel","프라지콴텔"],5,10],["피란텔",["pyrantel","피란텔"],5,10],["톨트라주릴",["toltrazuril","톨트라주릴"],15,30],
@@ -4213,12 +4214,12 @@ const RXS=[
  /* 심장·호흡·비뇨 */
  ["피모벤단",["pimobendan","피모벤단","vetmedin","베트메딘"],.15,.35],["푸로세미드",["furosemide","lasix","푸로세미드","푸로세마이드","라식스"],1,4,{cat:[.5,4]}],["토르세미드",["torsemide","torasemide","토르세미드","토라세미드"],.1,.3],
  ["스피로노락톤",["spironolactone","스피로노락톤"],1,2],["에날라프릴",["enalapril","에날라프릴"],.25,.5],["베나제프릴",["benazepril","베나제프릴"],.25,.5],["라미프릴",["ramipril","라미프릴"],.125,.25],
- ["텔미사르탄",["telmisartan","텔미사르탄","semintra"],.5,2],["암로디핀",["amlodipine","암로디핀","노바스크"],.05,.25,{cat:[.1,.25]}],["아테놀롤",["atenolol","아테놀롤"],.25,1,{cat:[.5,2]}],
- ["딜티아젬",["diltiazem","딜티아젬"],.5,2.5],["실데나필",["sildenafil","실데나필"],1,2],["클로피도그렐",["clopidogrel","clopidogrel","클로피도그렐","plavix"],1,5],["디곡신",["digoxin","디곡신"],.002,.006],
+ ["텔미사르탄",["telmisartan","텔미사르탄","semintra"],.5,2],["암로디핀",["amlodipine","암로디핀","노바스크"],.05,.25,{cat:[.1,.25]}],["아테놀롤",["atenolol","아테놀롤"],.25,1,{cat:[.5,2],catMg:[6.25,12.5]}],
+ ["딜티아젬",["diltiazem","딜티아젬"],.5,2.5],["실데나필",["sildenafil","실데나필"],1,2],["클로피도그렐",["clopidogrel","clopidogrel","클로피도그렐","plavix"],1,5,{dayRg:[1,4],catMgDay:[18.75,18.75]}],["디곡신",["digoxin","디곡신"],.002,.006],
  ["소타롤",["sotalol","소타롤"],1,3.5],["멕실레틴",["mexiletine","멕실레틴"],4,8],["테오필린",["theophylline","테오필린"],5,20],["아미노필린",["aminophylline","아미노필린"],5,10],["독사프람",["doxapram","독사프람"],1,5],
  ["페닐프로판올아민",["phenylpropanolamine","페닐프로판올아민"],1,2],
  /* 내분비·면역·신경 */
- ["트릴로스탄",["trilostane","vetoryl","트릴로스탄"],.5,3],["레보티록신",["levothyroxine","thyroxine","레보티록신","씬지로이드"],.01,.04],["메티마졸",["methimazole","thiamazole","felimazole","메티마졸","티아마졸"],.2,1.5],
+ ["트릴로스탄",["trilostane","vetoryl","트릴로스탄"],.5,3,{hi2:17}],["레보티록신",["levothyroxine","thyroxine","레보티록신","씬지로이드"],.01,.04],["메티마졸",["methimazole","thiamazole","felimazole","메티마졸","티아마졸"],.2,1.5],
  ["사이클로스포린",["cyclosporine","ciclosporin","atopica","사이클로스포린","아토피카"],5,10,{cat:[5,7]}],["아자티오프린",["azathioprine","아자티오프린"],2,2,{catNo:1}],["미코페놀레이트",["mycophenolate","미코페놀레이트"],10,10],
  ["오클라시티닙",["oclacitinib","apoquel","오클라시티닙","아포퀠"],.4,.6],["세티리진",["cetirizine","세티리진"],.5,1],["디펜히드라민",["diphenhydramine","디펜히드라민","benadryl"],1,2],["클로르페니라민",["chlorpheniramine","chlorphenamine","클로르페니라민","클로르페니르아민"],.2,.8,{cat:[.2,1]}],["히드록시진",["hydroxyzine","히드록시진"],2,2],
  ["페노바르비탈",["phenobarbital","phenobarbitone","페노바르비탈"],2,5,{cat:[1,3]}],["레비티라세탐",["levetiracetam","keppra","레비티라세탐","케프라"],10,30],["조니사마이드",["zonisamide","조니사마이드"],5,10],["브롬화칼륨",["potassiumbromide","bromide","브롬화칼륨"],15,40],
@@ -4264,6 +4265,7 @@ function rxsParse(text){const rows=[],amb=[];
   const row={line:L,name,st:stv,unit:m[1].toLowerCase(),d,dq:cand?"":m[3],tot,tq,days,fq,route:((L.match(/\b(PO|IV|SC|IM|IP)\b/i)||[])[1]||"").toUpperCase()};rows.push(row);if(cand&&days&&fq&&stv>0)amb.push({row,cand})});
  rxsRepair(rows.filter(r=>!amb.some(a=>a.row===r)),typeof RXSC!=="undefined"&&RXSC.man?RXSC.bw:0);
  if(amb.length){const bw=rxsBw(rows);amb.forEach(({row,cand})=>{let best=cand[Math.min(1,cand.length-1)];if(bw)best=cand.reduce((a,c)=>{const e=x=>Math.abs(x.tot*row.st/(x.d*row.fq*row.days)-bw);return e(c)<e(a)?c:a},cand[0]);row.d=best.d;row.tot=best.tot})}
+ rows.forEach(r=>{if(r.unit==="mg/cat"&&r.st>0&&r.fq>0&&r.days>0&&r.tot>0&&Math.abs(r.d/r.st*r.fq*r.days/r.tot-1)<.025)r.chk=1});
  return rows}
 /* 총량 칸으로 거꾸로 계산한 체중(kg) · 정제 줄 여러 개의 중앙값 */
 function rxsBw(rows){const a=rows.filter(r=>r.unit==="mg/kg"&&r.st>0&&r.tot>0&&r.days>0&&r.fq>0).map(r=>r.tot*r.st/(r.d*r.fq*r.days)).filter(x=>x>.3&&x<120).sort((x,y)=>x-y);return a.length?Math.round(a[a.length>>1]*100)/100:0}
@@ -4281,7 +4283,7 @@ function rxsJudge(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:-
  else if(r.unit==="ml"||r.unit==="cc"){const c=H&&parseFloat(H.c)>0?parseFloat(H.c):0;if(!(c>0)){o.msg="mL로 적혀 있어요 · 농도를 몰라 못 봤어요 · 직접 확인";return o}if(!(bw>0)){o.msg="체중을 넣어 주세요";return o}d=r.d*c/bw}
  else if(r.unit==="mg/cat"){const XC=(R&&R[4])||{},rg=XC.catMgDay||XC.catMg;
   /* 고양이 마리당(mg/cat) 기준이 있는 약만 판정 (Plumb's 확인 뒤 기준표에 catMg=한 번 용량 · catMgDay=하루 총량 범위를 적으면 켜져요) */
-  if(cat&&rg){const dv=XC.catMgDay?r.d*(r.fq||1):r.d,lo=rg[0],hi=rg[1];o.d=dv;o.dd=+dv.toPrecision(3);o.du=XC.catMgDay?"mg/cat/일":"mg/cat";o.chk=!!r.chk;o.rg=`${lo}~${hi} ${o.du}`;
+  if(rg){const dv=XC.catMgDay?r.d*(r.fq||1):r.d,lo=rg[0],hi=rg[1];o.d=dv;o.dd=+dv.toPrecision(3);o.du=XC.catMgDay?"mg/cat/일":"mg/cat";o.chk=!!r.chk;o.rg=`${lo}~${hi} ${o.du}`;
    if(dv>hi*2){o.lv=2;o.msg=`기준 상한의 ${+(dv/hi).toFixed(1)}배예요 · 소수점·단위 확인`}else if(dv>hi*1.001){o.lv=1;o.msg=`기준 ${o.rg}보다 많아요`}else if(dv<lo/2){o.lv=1;o.msg=`기준 ${o.rg}보다 많이 적어요 · 소수점 확인`}else{o.lv=0;o.msg=dv<lo*.999?`기준 ${o.rg}보다 약간 적어요`:`기준 ${o.rg} 안`}return o}
   o.msg="mg/cat(고양이 한 마리당) 단위라 mg/kg 판정은 못 했어요 · 직접 확인";return o}
  else{o.msg="mL/kg 단위라 못 봤어요 · 직접 확인";return o}
@@ -4296,7 +4298,7 @@ function rxsJudge(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:-
  let lo=R[2],hi=R[3],src="";const hr=rxsHospRg(H&&H.rg!=null&&H.rg!==""?H:null);if(hr){lo=hr[0];hi=hr[1];src=" (병원 설정)"}
  else{if(X.po&&/PO/i.test(r.route)){lo=X.po[0];hi=X.po[1]}if(cat&&X.cat){lo=X.cat[0];hi=X.cat[1]}}
  o.rg=`${lo}~${hi} mg/kg${src}`;const day=r.fq?d*r.fq:0,I=RX_INFO[R[0]];
- if(X.hi2&&d>hi*1.001){if(d>X.hi2*1.001){o.lv=2;o.msg=`최대 ${X.hi2} mg/kg도 넘어요 · 소수점·단위 확인`}else{o.lv=1;o.msg=`통상 상한 ${hi} mg/kg 위 · 최대 ${X.hi2} 이내 · 의도한 용량인지 확인`}}
+ if(X.hi2&&d>hi*1.001){const d2=day||d;if(d2>X.hi2*1.001){o.lv=2;o.msg=`하루 ${+d2.toFixed(1)} mg/kg · 최대 ${X.hi2} mg/kg/일도 넘어요 · 소수점·단위 확인`}else{o.lv=1;o.msg=`통상 상한 ${hi} mg/kg 위 · 더 확인 필요 (하루 ${+d2.toFixed(1)} mg/kg · 최대 ${X.hi2} 이내)`}}
  else if(d>hi*2){o.lv=2;o.msg=`기준 상한의 ${+(d/hi).toFixed(1)}배예요 · 소수점·단위 확인`}else if(d>hi*1.001){o.lv=1;o.msg=`기준 ${o.rg}보다 많아요`}
  else if(d<lo/2){o.lv=1;o.msg=`기준 ${o.rg}보다 많이 적어요 · 소수점 확인`}else{o.lv=0;o.msg=d<lo*.999?`기준 ${o.rg}보다 약간 적어요`:`기준 ${o.rg} 안`}
  if(X.day&&day>X.day){o.lv=2;o.msg=`하루 ${+day.toFixed(1)} mg/kg · 하루 최대 ${X.day}`}
@@ -4460,7 +4462,7 @@ function rxsShow(){const p=rxsPanel();if(!p)return;const el=p.querySelector(".rx
  if(RXSC.pitch>0&&RXSC.pitch<18)h+=`<div style="color:#b42318;font-weight:700;margin:4px 0">⚠ 표 글자가 작게 찍혔어요 (줄 간격 ${RXSC.pitch}px) · 소수점(.)을 놓칠 수 있어요. 인투벳 창을 100% 크기로 다시 가져와 주세요</div>`;
  if(RXSC.auto&&RXSC.man&&Math.abs(RXSC.auto-RXSC.bw)/RXSC.auto>.03)h+=`<div class="meta" style="color:#b42318;font-weight:700">⚠ 처방 총량은 ${RXSC.auto}kg 기준으로 계산돼 있는데 입력한 체중은 ${RXSC.bw}kg이에요 · 처방할 때 체중을 바꾸지 않았는지 확인 (mg/kg 용량 판정은 그대로)</div>`;
  else if(RXSC.auto&&!RXSC.man)h+=`<div class="meta">체중 ${RXSC.auto}kg (표의 총량 칸으로 계산 · 처방할 때 쓴 체중) · 차트 체중과 다르면 위 칸에 넣어 확인하세요</div>`;else if(!RXSC.bw)h+=`<div class="meta" style="color:#b54708">체중을 입력하면 mg로 적힌 줄도 볼 수 있어요</div>`;
- h+=J.map(j=>`<div style="display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);color:${col(j.lv)}"><span>${j.sup?"💊":ic(j.lv)}</span><span style="flex:1;min-width:0"><b>${esc(j.name)}</b>${/\binj/i.test(j.r.name||"")?" 💉주사":""}${j.r.unit==="mg/kg"?(j.chk?' <b style="color:#067647;font-size:12px">✓ 총량 일치</b>':' <b style="color:#b54708;font-size:12px">⚠ 총량으로 확인 못 함</b>'):""} ${j.r.st?esc(String(j.r.st))+"mg":""} · ${j.dd!=null?`${j.dd} ${j.du||"mg/kg"}`:j.r.d?esc(j.r.d+" "+j.r.unit):""}${j.r.fq?` ×${j.r.fq}회`:""}${j.r.route&&!/^PO$/i.test(j.r.route)?" "+esc(j.r.route.toUpperCase()):""}${j.hi?'<span style="background:#7a2e0e;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;margin-left:4px">👥 고위험약 · 두 번째 확인자</span>':""}<small style="display:block;font-size:12px">${esc(j.msg)}${j.fix?` <b>· 소수점 보정 ${esc(j.fix)}</b>`:""}</small>${rxtOn()&&RXSC.rows.indexOf(j.r)>=0?rxtCtl(RXSC.rows.indexOf(j.r),rxtSus(j.r)):""}</span></div>`).join("");
+ h+=J.map(j=>`<div style="display:flex;gap:6px;padding:5px 0;border-top:1px solid var(--line);color:${col(j.lv)}"><span>${j.sup?"💊":ic(j.lv)}</span><span style="flex:1;min-width:0"><b>${esc(j.name)}</b>${/\binj/i.test(j.r.name||"")?" 💉주사":""}${j.r.unit==="mg/kg"||j.r.unit==="mg/cat"?(j.chk?' <b style="color:#067647;font-size:12px">✓ 총량 일치</b>':' <b style="color:#b54708;font-size:12px">⚠ 총량으로 확인 못 함</b>'):""} ${j.r.st?esc(String(j.r.st))+"mg":""} · ${j.dd!=null?`${j.dd} ${j.du||"mg/kg"}`:j.r.d?esc(j.r.d+" "+j.r.unit):""}${j.r.fq?` ×${j.r.fq}회`:""}${j.r.route&&!/^PO$/i.test(j.r.route)?" "+esc(j.r.route.toUpperCase()):""}${j.hi?'<span style="background:#7a2e0e;color:#fff;border-radius:99px;font-size:11px;font-weight:800;padding:1px 7px;margin-left:4px">👥 고위험약 · 두 번째 확인자</span>':""}<small style="display:block;font-size:12px">${esc(j.msg)}${j.fix?` <b>· 소수점 보정 ${esc(j.fix)}</b>`:""}</small>${rxtOn()&&RXSC.rows.indexOf(j.r)>=0?rxtCtl(RXSC.rows.indexOf(j.r),rxtSus(j.r)):""}</span></div>`).join("");
  h+=rxsChartHtml();
  if(rxtOn())h+=`<div class="rxt-w">${rxtBar()}</div>`;
  h+=`<div class="rxsb" style="margin-top:6px">${n1+n2?'<button class="fqc" data-r="share">💬 경고를 채팅에 올리기</button>':""}<button class="fqc" data-r="txt">읽은 글자 보기·고치기</button></div><div class="rxs-t" hidden><textarea class="in" style="width:100%;height:110px;font-size:12px"></textarea><button class="fqc" data-r="re">다시 분석</button></div><div class="meta">참고 범위는 일반 문헌 기준이에요 · 병원 프로토콜이 우선 · 글자 인식이 틀릴 수 있어 줄을 꼭 눈으로 확인하세요</div>`;
