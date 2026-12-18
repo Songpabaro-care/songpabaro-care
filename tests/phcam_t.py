@@ -27,7 +27,13 @@ async def main():
         check('3장 모두 서버 PC로(확인 누름 없이)',len(SRV['files'].get('12345',{}))==3 and await pg.evaluate("phList(find('checkup','c1')).every(x=>x.st==='ok')"))
         check('이름·번호가 같이 감',all(m[0]=='초코' for m in SRV.get('meta',[])) and len(SRV.get('meta',[]))==3)
         check('순번이 서로 다름',len({m[1] for m in SRV.get('meta',[])})==3)
-        check('상태 글자',await pg.evaluate("$('#phCs').textContent.includes('3/8')"))
+        check('상태 글자',await pg.evaluate("$('#phCs').textContent.includes('3/40')"))
+        # 서버 PC에 더 많이 있을 때(한 번에 2장씩 내려줌): 여러 번 나눠 받아 전부 담기
+        SRV['files']['12345']={('x%d'%i):{'t':1700000000000+i,'j':SRV['files']['12345'][list(SRV['files']['12345'])[0]]['j']} for i in range(13)}
+        SRV['page']=2
+        await pg.evaluate("PH.by={};phList(find('checkup','c1')).length");await pg.evaluate("phPull(find('checkup','c1'))");await pg.wait_for_timeout(5000)
+        check('8장 넘는 사진도 나눠서 전부 받음(13장)',await pg.evaluate("phList(find('checkup','c1')).length")==13)
+        check('건너뛰기 값을 올려 가며 요청',[x for x in LOG if x.startswith('PULLSK')][:3]==['PULLSK 0','PULLSK 2','PULLSK 4'])
         await pg.evaluate("phCamClose()")
         check('완료하면 카메라 꺼짐',await pg.evaluate("$('#phC').style.display==='none' && PHC.st===null"))
         await b.close()
