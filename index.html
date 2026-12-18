@@ -908,6 +908,8 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 .t2nx.soon{background:#fff4e5;color:#b54708}.t2nx.late{background:#fee4e2;color:#b42318}.t2nx.none{background:transparent;border:1.5px dashed var(--line);color:var(--mute);font-weight:700;font-size:13px;text-align:center}
 :root[data-theme=dark] .t2nx.soon{background:#3b2d12;color:#f5b74f}:root[data-theme=dark] .t2nx.late{background:#3d1d1d;color:#ff8f86}
 .t2f{display:flex;align-items:center;gap:6px;border-top:1px dashed var(--line);padding-top:6px}.t2s{flex:1;min-width:0;font-size:11px;line-height:1.3;color:var(--mute);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}.t2f .tcopy{flex:none}
+.t2ph{width:100%;height:34px;border-radius:9px;border:1.5px solid #9fd3c8;background:#e8f6f2;color:#0b5f4f;font:inherit;font-size:13px;font-weight:800;cursor:pointer;margin-top:2px}.t2ph.on{background:#d4efe8}
+:root[data-theme=dark] .t2ph,:root[data-theme=dark] .t2ph.on{background:#1d4c48;border-color:#2f7a70;color:#cdeee6}
 
 
 
@@ -1290,7 +1292,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 17:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 19:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3474,6 +3476,7 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
  return `<div class="tile t2 sp-${p.species==="cat"?"cat":"dog"}${cr&&ln?" t2late":""}" role="button" tabindex="0" data-act="sel" data-id="${p.id}">
  <div class="t2h"><div class="av">${spI(p.species==="cat")}</div><div class="tn">${esc(p.name)}</div>${cr&&cat(p)!=="외래"?feTile(p):""}</div>${(()=>{const po=ts.filter(isPO);if(!po.length)return"";const fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·");const ml=[...new Set(po.map(t=>poMeal(t.name)).filter(Boolean))].join("·");return `<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}${ml?" · 🍽 "+ml:""}</span>`})()}
  ${bd||(cr&&p.dx)?`<div class="t2m">${bd}${cr&&p.dx?`<span class="t2dx">${esc(p.dx)}</span>`:""}</div>`:""}${cr?alertRow(p)+vaBand(p)+ioBand(p):""}${nxt}${cr&&cat(p)!=="외래"?feBand(p):""}
+ ${cr?`<button type="button" class="t2ph${phCnt(p)?" on":""}" data-act="phopen" data-id="${p.id}">📷 사진 찍기${phCnt(p)?` · ${phCnt(p)}장`:""}</button>`:""}
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
 /* ---- PC 차트 보드: 넓은 화면에서 환축을 고르고 인투벳에 붙여넣을 글을 바로 복사 ---- */
 S.pc=false;S.pcSel=null;S.pcCk=[];let PCT;
