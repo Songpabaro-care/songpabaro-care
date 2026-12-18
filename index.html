@@ -1288,7 +1288,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 16:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 17:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6559,7 +6559,7 @@ function dentPng(p,copy){const {ms,sets}=dentSets(p),on=ms.filter(m=>sets[m[0]].
    서버 PC 보관소로 보내 24시간만 두고, 방에는 p.ph={t,n}(시각·장수)만 남겨요.
    보내는 길: labx/방/dpu/ID (방 밖 · 다른 기기로 안 퍼짐) → 규칙이 막으면 rooms/방/dpq/ID (방 안 · 서버 PC가 바로 가져가고 지움)
    받는 길: labreq/dp-번호 → 서버 PC가 labx/방/dp-번호 로 올림 → 요청한 기기만 받고 바로 지움 · 사진 지우기: labreq/dpd-ID */
-const PH={by:{},mode:null,cur:null,pull:0,tries:44,gap:1000,ptries:30},PHMAX=8,PHTTL=864e5,PHPX=1600;
+const PH={by:{},mode:null,cur:null,pull:0,tries:44,gap:1000,ptries:30},PHMAX=40,PHTTL=864e5,PHPX=1600;
 const phKey=p=>ckKey(p)||("id:"+p.id),phList=p=>PH.by[phKey(p)]||(PH.by[phKey(p)]=[]);
 const phFresh=p=>{const k=ckKey(p),f=q=>q&&q.ph&&q.ph.t>Date.now()-PHTTL?(q.ph.n||0):0;let n=f(p);if(k)[...(S.p.care||[]),...(S.p.checkup||[])].forEach(q=>{if(q!==p&&ckKey(q)===k)n=Math.max(n,f(q))});return n},phCnt=p=>Math.max(phList(p).length,phFresh(p));
 const phCurP=()=>PH.cur&&find(PH.cur.room,PH.cur.id),phEnc=encodeURIComponent;
@@ -6586,19 +6586,26 @@ async function phSend(p,it,room){const no=ckKey(p);
  let ok=false;for(let i=0;i<PH.tries&&!ok;i++){await new Promise(z=>setTimeout(z,PH.gap));try{const r=await fetch(U[w]+"?shallow=true");if(r.ok)ok=(await r.json())===null}catch(e){}}
  if(!ok){try{await fetch(U[w],{method:"DELETE"})}catch(e){}it.why="사진은 보냈는데 서버 PC가 가져가지 않았어요 · 서버 PC가 꺼져 있거나 아직 새 버전이 아닐 수 있어요(한 시간마다 자동 업데이트)";it.st="bad";phDraw();toast("⚠ "+it.why);return}
  it.st="ok";it.why="";const q=find(room,p.id);if(q){q.ph={t:Date.now(),n:phList(q).filter(x=>x.st==="ok").length};save(room)}phDraw()}
+async function phPullOnce(no,sk){const R=`${base()}/rooms/${phEnc(S.code)}/labreq/dp-${no}.json`,X=`${base()}/labx/${phEnc(S.code)}/dp-${no}.json`;
+ try{await fetch(X,{method:"DELETE"})}catch(e){}
+ const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"사진",sk})});if(!r.ok)throw new Error("req");
+ let got=null;for(let i=0;i<PH.ptries&&!got;i++){await new Promise(z=>setTimeout(z,PH.gap));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
+ if(!got){let seen=true;try{const q=await fetch(R+"?shallow=true");if(q.ok)seen=(await q.json())!==null}catch(e){}
+  try{await fetch(R,{method:"DELETE"})}catch(e){}
+  toast(seen?"⚠ 서버 PC가 요청을 아직 못 봤어요 · 꺼져 있거나 프로그램이 옛 버전일 수 있어요 (1시간마다 자동 업데이트)":"⚠ 서버 PC가 요청은 받았는데 사진을 올리지 못했어요 · 서버 PC 로그의 '사진 요청 처리 실패' 줄을 확인해 주세요");return null}
+ try{await fetch(X,{method:"DELETE"})}catch(e){}return got}
+/* 서버 PC는 한 번에 8장씩만 올려 줘서(방 데이터 한 건이 너무 커지지 않게), 더 있으면 sk(이미 받은 장수)를 올려 가며 다시 요청해요 */
 async function phPull(p){const no=ckKey(p);if(!no){toast("환축 번호가 있어야 서버 PC에서 받을 수 있어요");return}
  if(isEdu()){toast("교육용 방에서는 서버 PC를 쓰지 않아요");return}
- const R=`${base()}/rooms/${phEnc(S.code)}/labreq/dp-${no}.json`,X=`${base()}/labx/${phEnc(S.code)}/dp-${no}.json`;PH.pull=1;phDraw();
- try{try{await fetch(X,{method:"DELETE"})}catch(e){}
-  const r=await fetch(R,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"},by:"사진"})});if(!r.ok)throw new Error("req");
-  let got=null;for(let i=0;i<PH.ptries&&!got;i++){await new Promise(z=>setTimeout(z,PH.gap));const g=await fetch(X);if(g.ok){const j=await g.json().catch(()=>null);if(j&&typeof j.n==="number")got=j}}
-  if(!got){let seen=true;try{const q=await fetch(R+"?shallow=true");if(q.ok)seen=(await q.json())!==null}catch(e){}
-   try{await fetch(R,{method:"DELETE"})}catch(e){}
-   toast(seen?"⚠ 서버 PC가 요청을 아직 못 봤어요 · 꺼져 있거나 프로그램이 옛 버전일 수 있어요 (1시간마다 자동 업데이트)":"⚠ 서버 PC가 요청은 받았는데 사진을 올리지 못했어요 · 서버 PC 로그의 '사진 요청 처리 실패' 줄을 확인해 주세요");return}
-  try{await fetch(X,{method:"DELETE"})}catch(e){}
-  const L=phList(p);let add=0;for(const x of (got.p||[])){if(!x||typeof x.j!=="string"||!/^[A-Za-z0-9+\/=]+$/.test(x.j)||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id)||L.length>=PHMAX)continue;
-   const d="data:image/jpeg;base64,"+x.j,z=await phDim(d);L.push({id:String(x.id),d,w:z[0],h:z[1],kb:Math.round(x.j.length*.75/1024),t:x.t||Date.now(),use:false,st:"ok"});add++}
-  toast(got.n?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
+ PH.pull=1;phDraw();
+ try{const L=phList(p);let add=0,sk=0,tot=0,first=true;
+  for(let round=0;round<12;round++){const got=await phPullOnce(no,sk);if(!got){if(first)return;break}first=false;
+   const arr=got.p||[];tot=typeof got.tot==="number"?got.tot:got.n;
+   for(const x of arr){if(!x||typeof x.j!=="string"||!/^[A-Za-z0-9+\/=]+$/.test(x.j)||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id))continue;
+    if(L.length>=PHMAX){toast(`사진은 한 번에 ${PHMAX}장까지 담아요 · 서버 PC에 더 있어요`);round=99;break}
+    const d="data:image/jpeg;base64,"+x.j,z=await phDim(d);L.push({id:String(x.id),d,w:z[0],h:z[1],kb:Math.round(x.j.length*.75/1024),t:x.t||Date.now(),use:false,st:"ok"});add++}
+   sk+=got.n;phDraw();if(!arr.length||typeof got.tot!=="number"||sk>=tot)break}
+  toast(tot?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
  catch(e){toast("서버 PC에서 받지 못했어요")}finally{PH.pull=0;phDraw()}}
 function phDel(p,id,room){const L=phList(p),i=L.findIndex(x=>x.id===id);if(i<0)return;const it=L.splice(i,1)[0];
  if(it.st==="ok"&&!isEdu()&&S.code)fetch(`${base()}/rooms/${phEnc(S.code)}/labreq/dpd-${it.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"}})}).catch(()=>{});

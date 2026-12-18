@@ -22,6 +22,11 @@ async def handle2(route):
         if mq and r.method=='PUT' and SRV.get('mode')=='eat': return await route.fulfill(json={})
         if mq and r.method=='PUT':
             fs=SRV['files'].get(mq.group(1),{});arr=[{'id':k,'t':v['t'],'j':v['j']} for k,v in fs.items()]
+            if SRV.get('page'):   # 새 서버 PC 흉내: sk 만큼 건너뛰고 page장씩, 전체 장수 tot
+                try: sk=int((json.loads(r.post_data) or {}).get('sk') or 0)
+                except Exception: sk=0
+                tot=len(arr);arr=arr[sk:sk+SRV['page']];LOG.append('PULLSK %d'%sk)
+                setp('/labx/songpa-baro-care/dp-'+mq.group(1),{'t':1,'n':len(arr),'tot':tot,'p':arr} if arr else {'t':1,'n':0,'tot':tot});return await route.fulfill(json={})
             setp('/labx/songpa-baro-care/dp-'+mq.group(1),{'t':1,'n':len(arr),'p':arr} if arr else {'t':1,'n':0});LOG.append('PULL '+path)
             return await route.fulfill(json={})
         if path.startswith('/rooms/songpa-baro-care/labreq/dpd-') and r.method=='PUT':
