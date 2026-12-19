@@ -64,11 +64,13 @@
 - **점검 화면 확장**(⚙ → 서버 PC 점검): 측정 학습 자료 건수·용량, CPU·메모리·그래픽, Python 설치 여부(`py`/`python`, Windows 앱 바로가기 제외)도 보여요. 사양은 켤 때 한 번 읽어 둬요. Windows PowerShell 5.1의 `Get-CimInstance` 동작은 리눅스에서 확인 못 했어요(실패하면 빈 값으로 나와요).
 - **가명 키 소금** `%APPDATA%\songpabaro-lab\vhs-salt.txt`: 백업 대상에 넣어 주세요(`sync-backup.ps1`은 이 저장소에 없어 확인 필요).
 
-## 📡 직접 받기 문 (`sb-recv.ps1`, 1차: 연결 시험만)
+## 📡 직접 받기 문 (`sb-recv.ps1`)
 - 서버 PC는 `192.168.0.200`, `192.168.0.187`은 사진 백업(X:) 드라이브예요(원장님 확인 2026-12-19). 공유기에서 서버 PC IP를 고정(DHCP 예약)해야 해요.
-- `sb-lab.ps1`과 **따로** 도는 프로그램이에요(한쪽이 멈춰도 서로 영향 없음). 지금은 `GET /ping`과 CORS 사전요청(`Access-Control-Allow-Private-Network` 포함)만 답해요. 허용 출처는 `https://songpabaro-care.github.io` 하나뿐이에요.
-- 설치: `lab` 폴더의 `recv-setup.bat`을 관리자 권한으로 실행 → 방화벽 TCP 8443 허용(사설·도메인 망만), 자동 재시작 예약 작업, `sb-recv.ps1` 복사. 설정 파일 `%APPDATA%\songpabaro-lab\recv.txt`(`prefix=`, `origin=`)는 선택이에요. 로그는 `%APPDATA%\songpabaro-lab\recv-log.txt`.
-- **https 인증서가 있어야 폰이 연결해요**(앱이 https라 http 주소는 브라우저가 막음). 계획: `photo.baroah.co.kr` → A 레코드 `192.168.0.200`(Cloudflare, 회색 구름), Let's Encrypt DNS-01 인증서(90일). 인증서를 받은 뒤 `netsh http add sslcert ipport=0.0.0.0:8443 certhash=<지문> appid={d1f6a2c0-5b7e-4c1a-9a55-0c0e4b1a7e21}`로 한 번 묶어야 하고, **갱신할 때마다 다시 묶어야 해요**(자동화는 2차에서). 아직 인증서·DNS는 준비 전이에요.
-- 시험: 앱 ⚙ 설정 → 📡 서버 PC 직접 연결 시험. 폰 브라우저는 실패 이유(DNS·인증서·차단)를 나눠 알려 주지 못하니, 안 되면 서버 PC `recv-log.txt`를 보세요.
-- ⚠ 리눅스 PowerShell 7에서 http로 `/ping`·헤더·404만 확인했어요. **Windows PowerShell 5.1, https 묶기, 방화벽, 실제 폰(삼성 크롬·아이폰 사파리)은 확인 못 했어요.** 이 프로그램은 자동 업데이트 대상(1시간)이지만 첫 설치는 `recv-setup.bat`이 필요해요.
-- 앞으로(2차·3차): 사진은 직접 전송 실패 시 기존 Firebase 길로 되돌리기, 동영상은 서버 PC에서 받아 그대로 저장(최대 60초·150MB, 24시간 보관 + X: 백업, Firebase 거치지 않음).
+- `sb-lab.ps1`과 **따로** 도는 프로그램이에요(한쪽이 멈춰도 서로 영향 없음). 허용 출처는 `https://songpabaro-care.github.io` 하나뿐이에요.
+  - `GET /ping`: 연결 시험(앱 ⚙ 설정 → 📡 서버 PC 직접 연결 시험)
+  - `POST /photo`: 폰이 줄인 JPEG를 바로 보내요(최대 6MB). 헤더 `X-SB-Token`(폰의 Firebase 로그인 토큰)·`X-SB-Meta`(번호·이름·ID·시각·순번을 URL 인코딩한 JSON). 서버 PC는 그 토큰으로 Firebase `devices/<uid>`를 읽어 `ok:true`인 **승인된 기기**만 받고(5분 기억), 아니면 401. 저장 위치·이름·공용 폴더·X: 백업은 `sb-lab.ps1`의 사진 받기와 똑같고, 24시간 정리도 `sb-lab.ps1`이 해요. **공용 폴더·백업 경로 값은 두 파일에 따로 있어서 바꿀 때 둘 다 바꿔야 해요.**
+- 앱은 사진을 보낼 때 먼저 이 길(6초 안)로 시도하고, 안 되면 **기존 Firebase 길**로 보내요. 한 번 실패하면 2분간은 바로 Firebase로 가요(사진 때마다 기다리지 않게). 그래서 서버 직접 길이 막혀도 사진은 사라지지 않아요.
+- 설치: `lab` 폴더의 `recv-setup.bat`을 관리자 권한으로 실행 → 방화벽 TCP 8443 허용(사설·도메인 망만), 자동 재시작 예약 작업, `sb-recv.ps1` 복사. 설정 파일 `%APPDATA%\songpabaro-lab\recv.txt`(`prefix=`, `origin=`)는 선택이에요. 로그는 `%APPDATA%\songpabaro-lab\recv-log.txt`(`📷 #번호 사진 보관 (KB · 직접)`).
+- **https 인증서가 있어야 폰이 연결해요**(앱이 https라 http 주소는 브라우저가 막음). 계획: `photo.baroah.co.kr` → A 레코드 `192.168.0.200`(Cloudflare, 회색 구름), Let's Encrypt DNS-01 인증서(90일). 인증서를 받은 뒤 `netsh http add sslcert ipport=0.0.0.0:8443 certhash=<지문> appid={d1f6a2c0-5b7e-4c1a-9a55-0c0e4b1a7e21}`로 한 번 묶어야 하고, **갱신할 때마다 다시 묶어야 해요**(자동화는 따로). 아직 인증서·DNS는 준비 전이에요.
+- ⚠ 리눅스 PowerShell 7에서 http로 `/ping`·헤더·`/photo` 저장(가짜 승인)만 확인했어요. **Windows PowerShell 5.1, 진짜 Firebase 승인 확인(`devices/<uid>` 읽기 규칙), https 묶기, 방화벽, 실제 폰(삼성 크롬·아이폰 사파리)은 확인 못 했어요.** 이 프로그램은 자동 업데이트 대상(1시간)이지만 첫 설치는 `recv-setup.bat`이 필요해요.
+- 앞으로: "서버 PC에서 받기"를 직접 길로(Firebase 다운로드 줄이기), 처방·측정 학습 자료 직접 전송, 동영상(최대 60초·150MB, 서버 PC에서 받아 그대로 저장, 24시간 보관 + X: 백업, Firebase 거치지 않음).
