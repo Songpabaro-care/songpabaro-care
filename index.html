@@ -1268,6 +1268,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
     <div class="sp"><h1><small>송파바로동물병원</small>케어 노트</h1>
       <div class="sync" id="sync"><span class="dot"></span><span id="syncTxt">실시간 동기화 중</span></div></div>
     <button class="ib" id="mjBtn" data-act="mjopen" aria-label="사전 문진 보기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/></svg></button>
+    <button class="ib" id="txBtn" data-act="qtx" aria-label="처치 현황판 칸 보기"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></button>
     <button class="ib" id="qBtn" data-act="qchat" aria-label="업무 채팅·검사 오더"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg></button>
     <button class="ib" id="qSetBtn" data-act="qset" aria-label="이 기기 화면·알림 설정"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/></svg></button>
     <button class="ib" id="pcBtn" data-act="pcopen" aria-label="PC 차트 보드"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></button>
@@ -1291,7 +1292,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/18 19:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/19 21:55</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6635,24 +6636,47 @@ async function phSaveSel(p,dir){const U=phList(p).filter(x=>x.use&&x.d);if(!U.le
  for(let i=0;i<bl.length;i++){const a=document.createElement("a");a.href=URL.createObjectURL(bl[i]);a.download=names[i];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);await new Promise(r=>setTimeout(r,350))}
  toast(`💾 사진 ${bl.length}장을 다운로드 폴더에 저장했어요 · 인투벳 '이미지 추가'에서 여러 장을 한꺼번에 고르세요`)}
 /* 📸 연속 촬영: 앱 안에서 카메라를 켜 두고 셔터를 누를 때마다 곧장 서버 PC로 보내요(기본 카메라 앱은 한 장마다 '확인'을 눌러야 하고, 앱을 오가다 사진이 사라질 수 있어서) */
-const PHC={st:null};
-async function phCamOpen(){const p=phCurP();if(!p)return;
+const PHC={st:null,n:0,lv:0,rt:0,busy:false,tm:null};
+/* 카메라 요청 단계: 높은 화질 → 기본 후면 → 아무 카메라. 앞 단계에서 화면이 검거나 안 나오면 다음 단계로 내려가요 */
+const PHCS=[{video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1920}},audio:false},{video:{facingMode:{ideal:"environment"}},audio:false},{video:true,audio:false}];
+async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("이 기기에서는 연속 촬영을 쓸 수 없어요 · '기본 카메라로 1장'을 써 주세요");return}
- let st;try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1920}},audio:false})}catch(e){toast("카메라를 켜지 못했어요 · 브라우저에서 카메라를 허용해 주세요");return}
- phCamStop();PHC.st=st;let c=$("#phC");
- if(!c){c=document.createElement("div");c.id="phC";c.style.cssText="position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column";document.body.appendChild(c)}
- c.style.display="flex";
- c.innerHTML=`<video id="phCv" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>
- <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#000;color:#fff">
-  <div id="phCs" style="flex:1;font-size:14px;font-weight:700;line-height:1.4"></div>
-  <button type="button" data-act="phcshot" aria-label="찰칵" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e5e7eb;padding:0"></button>
-  <button type="button" data-act="phcx" class="btn gh" style="flex:1;max-width:120px;height:48px">완료</button></div>`;
- const v=$("#phCv");v.srcObject=st;v.play().catch(()=>{});phCamStat()}
-function phCamStop(){if(PHC.st){try{PHC.st.getTracks().forEach(t=>t.stop())}catch(e){}PHC.st=null}}
-function phCamClose(){phCamStop();const c=$("#phC");if(c)c.style.display="none";phDraw()}
+ if(PHC.busy)return;PHC.busy=true;const my=++PHC.n;if(!keep)PHC.rt=0;
+ try{let st=null,den=false;
+  for(let i=lv0||0;i<PHCS.length&&!st;i++){try{st=await navigator.mediaDevices.getUserMedia(PHCS[i]);PHC.lv=i}catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")){den=true;break}}}
+  if(!st){if(my===PHC.n)toast(den?"카메라를 켜지 못했어요 · 브라우저에서 카메라를 허용해 주세요":"카메라를 켜지 못했어요 · 다른 앱이 카메라를 쓰고 있지 않은지 확인해 주세요");return}
+  if(my!==PHC.n){try{st.getTracks().forEach(t=>t.stop())}catch(e){}return}
+  phCamStop();PHC.st=st;let c=$("#phC");
+  if(!c){c=document.createElement("div");c.id="phC";c.style.cssText="position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column";document.body.appendChild(c)}
+  c.style.display="flex";
+  c.innerHTML=`<video id="phCv" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#000;color:#fff">
+   <div id="phCs" style="flex:1;font-size:14px;font-weight:700;line-height:1.4"></div>
+   <button type="button" data-act="phcshot" aria-label="찰칵" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e5e7eb;padding:0"></button>
+   <button type="button" data-act="phcx" class="btn gh" style="flex:1;max-width:120px;height:48px">완료</button></div>`;
+  const v=$("#phCv");v.srcObject=st;try{await v.play()}catch(e){}
+  phCamStat();phCamWatch(my)}
+ finally{PHC.busy=false}}
+function phCamStop(){clearTimeout(PHC.tm);if(PHC.st){try{PHC.st.getTracks().forEach(t=>t.stop())}catch(e){}PHC.st=null}}
+function phCamClose(){PHC.n++;phCamStop();const c=$("#phC");if(c)c.style.display="none";phDraw()}
+/* 화면이 아예 검은지(밝기 0) 작은 그림으로 확인 */
+function phCamBlack(v){try{const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(v,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let m=0;for(let i=0;i<d.length;i+=4)m=Math.max(m,d[i],d[i+1],d[i+2]);return m<4}catch(e){return false}}
+/* 켠 뒤 1.5초·3.5초에 화면이 정말 나오는지 확인: 안 나오면 같은 단계로 한 번 다시, 그래도 안 되면 낮은 화질 단계로 내려가요 */
+function phCamWatch(my){clearTimeout(PHC.tm);let k=0;
+ const chk=()=>{if(my!==PHC.n)return;const v=$("#phCv"),tr=PHC.st&&PHC.st.getVideoTracks()[0];
+  const ended=!tr||tr.readyState!=="live",nofr=!v||!v.videoWidth||v.readyState<2,blk=!nofr&&phCamBlack(v);
+  if(!ended&&!nofr&&!blk)return;
+  if(++k<2){PHC.tm=setTimeout(chk,2000);return}
+  const last=PHC.lv>=PHCS.length-1;
+  if(!last||(ended&&PHC.rt<1)){const lv=last?PHC.lv:PHC.lv+1;if(last)PHC.rt++;phCamStop();phCamOpen(lv,true);return}
+  if(nofr||ended){toast("카메라 화면이 나오지 않아요 · '기본 카메라로 1장'을 써 주세요");phCamClose()}else toast("화면이 검게 나와요 · 렌즈가 가려졌는지 확인해 주세요")};
+ PHC.tm=setTimeout(chk,1500)}
+/* 앱을 나갔다 오거나 화면이 꺼졌다 켜지면 카메라 줄기가 끊겨 검게 남아요 → 나갈 때 끄고, 돌아오면 다시 켜요 */
+document.addEventListener("visibilitychange",()=>{const c=$("#phC");if(!c||c.style.display==="none")return;
+ if(document.hidden){PHC.n++;phCamStop()}else{phCamOpen(PHC.lv)}});
 function phCamStat(){const e=$("#phCs");if(!e)return;const p=phCurP();if(!p)return;const L=phList(p),ok=L.filter(x=>x.st==="ok").length,bad=L.filter(x=>x.st==="bad").length,up=L.filter(x=>x.st==="up"||x.st==="new").length;
  e.innerHTML=`📷 ${L.length}/${PHMAX}장<br><span style="font-weight:500;font-size:12px">✓ 서버 ${ok}${up?` · ⏳ ${up}`:""}${bad?` · <b style="color:#fda29b">⚠ ${bad}</b>`:""}</span>`}
-async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v||!v.videoWidth)return;
+async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");if(!PHC.busy&&!PHC.st)phCamOpen(PHC.lv);return}
  if(phList(p).length>=PHMAX){toast(`사진은 한 환축에 ${PHMAX}장까지예요`);return}
  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
  try{v.style.opacity=".3";setTimeout(()=>{v.style.opacity=""},90)}catch(e){}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
@@ -8044,7 +8068,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  applycode:()=>{const c=$("#roomCode").value.trim().replace(/[^a-zA-Z0-9_-]/g,"");if(!c){toast("방 코드를 입력해 주세요");return}try{localStorage.setItem("roomCode",c)}catch(e){}toast(`방 코드 '${c}' 적용 · 다시 불러와요`);setTimeout(()=>location.reload(),400)},
  mjopen:()=>{$("#mj").classList.add("open");mjLoad()},
  alopen:()=>alOpen(id),
- qchat:()=>scrOpen("chat",true),scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
+ qchat:()=>scrOpen("chat",true),qtx:()=>{if(qls("txgrid")===null)qls("txgrid","1");scrOpen("tx",true)},scrclose:scrClose,scrhide:scrClose,scrback:()=>scrOpen(qScreen(),false),
  dgopen:()=>dgRun(),svopen:()=>svRun(),
  eyepng:()=>{const p=find("checkup",id);if(p)eyePng(p)},eyepngc:()=>{const p=find("checkup",id);if(p)eyePng(p,1)},
  vwgo:()=>{const i=$(`#vwIn[data-k="${d.k}"]`);vwRun(id,d.k,i?i.value:"")},vwmic:()=>vwMic(id,d.k),vwx:()=>{S.vw=null;render()},
