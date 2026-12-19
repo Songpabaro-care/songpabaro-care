@@ -50,10 +50,12 @@ async def handle(route):
 H=3600*1000;D=24*H
 async def main():
     now=int(time.time()*1000)
+    mid=int(time.mktime(time.localtime(now/1000)[:3]+(0,0,0,0,0,-1)))*1000
+    labt=max(now-2*3600*1000,(mid+now)//2) # 앱의 "오늘"은 자정부터라, 자정 직후엔 2시간 전이 어제로 빠짐
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "munjin":{"1765000000000_1234":{"no":"1234","t":now-60000,"name":"콩이","sp":"dog"}},
       "rooms":{"songpa-baro-care":{"config":{"lab":{"mode":"use"}},
-        "labv":{"20231187":{"ISMART":{"t":now-2*H,"u":"i-Smart300Vet","items":{"Na":"150 mmol/L","K":"2.8 mmol/L","Cl":"112 mmol/L","pH":"7.21","HCO3":"14.2 mmol/L"}}}},
+        "labv":{"20231187":{"ISMART":{"t":labt,"u":"i-Smart300Vet","items":{"Na":"150 mmol/L","K":"2.8 mmol/L","Cl":"112 mmol/L","pH":"7.21","HCO3":"14.2 mmol/L"}}}},
         "care_patients":{"h1":{"id":"h1","name":"초코","chartNo":"20231187","species":"dog","bw":"4.2","category":"입원","logs":[]},
                          "h2":{"id":"h2","name":"보리","chartNo":"55","species":"dog","bw":"3","category":"입원","logs":[]}}}}})
     ok=True
@@ -73,7 +75,7 @@ async def main():
         st=await pg.evaluate("[S.room,S.ck,S.cw.bw,S.cv.kc_k,S.cv.bc_h,S.cv.na_m]");print(st)
         check('opens calc with blood gas tool (pH present)', st[0]=='calc' and st[1]=='bgf')
         check('weight + LIS values filled', st[2]=='4.2' and st[3]=='2.8' and st[4]=='14.2' and st[5]=='150')
-        txt=await pg.evaluate("document.body.innerText");check('K result shown', '칼륨' in txt and 'KCl' in txt)
+        txt=await pg.evaluate("document.body.innerText");check('K result shown', 'KCl' in txt and 'KCl 최대 속도' in txt)
         print('toast:',await pg.evaluate("document.getElementById('toast').textContent"))
         # 문진: 키가 같으면 전체를 다시 받지 않음
         await pg.evaluate("S.mjAll=null");n0=len(FULL)

@@ -22,7 +22,7 @@ async def main():
         await pg.route(re.compile(r'^https://.*firebasedatabase.*'),h)
         await pg.goto('http://localhost:8123/index.html');await pg.wait_for_timeout(800)
         await pg.evaluate("S.code='svtest'")
-        st['reply']={'t':1700000000000,'n':12,'mb':3,'newest':'12-12 09:10','last':'12-12 09:10','lerr':'','share':'ok','shp':'\\\\\\\\pc\\\\Public','free':80,'watch':'ok','up':125,'ver':'12-12 08:00','hrs':24}
+        st['reply']={'t':1700000000000,'n':12,'mb':3,'newest':'12-12 09:10','last':'12-12 09:10','lerr':'','share':'ok','shp':'\\\\\\\\pc\\\\Public','free':80,'watch':'ok','up':125,'ver':'12-12 08:00','hrs':24,'vn':0,'vmb':0,'py':'Python 3.11'}
         await pg.evaluate("svRun()");await pg.wait_for_timeout(2800)
         t=await pg.inner_text('#sv')
         chk('점검 요청을 방에 보냄',bool(st['req']) and '/rooms/svtest/labreq/st-' in st['req'])

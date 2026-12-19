@@ -88,7 +88,7 @@ async def main():
         await fill('rr','');await fill('hr','');await fill('t','')
         # 4) 정기 없는 환자: 과거 칸 '늦게 적음' + 즉석 저장
         await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m]').first.tap();await pg.wait_for_timeout(600)
-        check('과거 칸은 늦게 적음 표시', await pg.locator('.vslt').count()==1)
+        check('과거 칸은 늦게 적음 표시(시간 없이)', await pg.locator('.vslt').count()==1 and (await pg.locator('.vslt').inner_text()).strip().endswith('늦게 적음'))
         check('정기 없으면 머리 모두 회색', await pg.evaluate("document.querySelectorAll('.vsh.on').length===0"))
         await fill('rr','30');await save()
         a2=adh('h2')
@@ -155,6 +155,29 @@ async def main():
         check('엔터는 다음 칸으로', await pg.evaluate("document.activeElement.dataset.k")=='rr')
         n2=len((P('h1')['tasks'][0].get('h') or []))
         check('첫 칸 엔터로는 저장 안 됨', len((P('h1')['tasks'][0].get('h') or []))==n2)
+        # 10) 다시 그려도 보던 스크롤 그대로 · 지난 정기는 '지남', 앞으로는 '예정' · 아래 여백
+        await pg.evaluate("qls('txgrid','1');Q.txgSel=null;Q.vs=null;qRender()");await pg.wait_for_timeout(300)
+        await pg.set_viewport_size({'width':390,'height':640});await pg.wait_for_timeout(300)
+        await pg.locator('td[data-act=txgsel][data-id=h1][data-k=m].now').first.tap();await pg.wait_for_timeout(1500)
+        pb=await pg.evaluate("(()=>{const r=document.querySelector('.vsft').getBoundingClientRect();return innerHeight-r.bottom})()")
+        check('창 아래쪽이 화면 끝에 붙지 않음 (여백 있음)', pb>=10, pb)
+        w=await pg.evaluate("(()=>{const w=document.querySelector('.txwrap');w.scrollTop=Math.max(0,w.scrollTop-15);return w.scrollTop})()")
+        await pg.evaluate("qRender()");await pg.wait_for_timeout(300)
+        w2=await pg.evaluate("document.querySelector('.txwrap').scrollTop")
+        check('다시 그려도 스크롤 위치 그대로', w>0 and abs(w2-w)<=1, [w,w2])
+        # 시각 칸은 "오늘의 시:분"이라 자정 근처엔 60분 전·30분 후가 어제/내일로 넘어가요 → 오늘 안에 들어오게 줄여요
+        mn=await pg.evaluate("(()=>{const d=new Date();return d.getHours()*60+d.getMinutes()})()")
+        back=min(60,mn-1);fwd=min(30,1439-mn-1)
+        if back>=16:
+            await pg.evaluate("Q.vs.tm=hhmm(Date.now()-%d*60000);qRender()"%back);await pg.wait_for_timeout(300)
+            check('지금보다 전 시각이면 늦게 적음', await pg.locator('.vslt').count()==1)
+        else: print('SKIP 늦게 적음(자정 직후 16분 이내라 오늘 안에 지난 시각을 만들 수 없음)')
+        if fwd>=1:
+            await pg.evaluate("Q.vs.tm=hhmm(Date.now()+%d*60000);qRender()"%fwd);await pg.wait_for_timeout(300)
+            check('지금 이후(미래) 시각에는 늦게 적음 안 붙음', await pg.locator('.vslt').count()==0)
+        else: print('SKIP 미래 시각(자정 직전)')
+        pl=await pg.evaluate("[...document.querySelectorAll('.vspl td.pl')].map(e=>e.innerText.trim())")
+        check('지난 정기는 "지남 N분", 앞으로는 "예정"', any(x.startswith('지남') for x in pl) and any(x=='예정' for x in pl), pl)
         print('errors',errs);check('errors 없음', not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')

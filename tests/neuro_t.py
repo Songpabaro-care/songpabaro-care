@@ -17,6 +17,7 @@ async def main():
             await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
             await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1000)
             await pg.evaluate("S.sel.checkup='c1';S.oCat='Neuro';render()");await pg.wait_for_timeout(400)
+            await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
             n=await pg.locator('.nvwrap').count();print(W,'nvwrap',n)
             if n<1: bad.append('nochart');continue
             ov=await pg.evaluate("document.documentElement.scrollWidth-innerWidth");print('overflow',ov)
@@ -74,6 +75,7 @@ async def main():
                 import base64;open('/tmp/nv_png.png','wb').write(base64.b64decode((await pg.evaluate("window._d")).split(',')[1]))
             # ✓ 정상 확인: 통증 none·걸음 normal·검사 칸 0은 채우고, 반사·발 요약·심부 통각은 안 채움
             await pg.evaluate("S.sel.checkup='c3';S.oCat='Neuro';render()");await pg.wait_for_timeout(300)
+            await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
             await tap('[data-act="penorm"][data-c="Neuro"]')
             pe=await pg.evaluate("find('checkup','c3').pe");print('penorm',{k:pe.get(k) for k in ['nvpain','knuck_a','nvwt_a','nvprp_a','nvdpp_a']})
             if pe.get('nvpain')!='none' or pe.get('knuck_a')!='normal' or pe.get('nvwt_a') or pe.get('nvprp_a') or pe.get('nvdpp_a'): bad.append('penorm')
@@ -82,6 +84,7 @@ async def main():
             if g!=[True,True,True,True]: bad.append('core')
             # 고양이
             await pg.evaluate("S.sel.checkup='c2';S.oCat='Neuro';render()");await pg.wait_for_timeout(300)
+            await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
             c=await pg.evaluate("document.querySelectorAll('.nvsvg [data-nv=paw]').length");print('cat paws',c)
             if c!=4: bad.append('cat')
         print('errs',errs);print('ALL OK' if not bad and not errs else 'FAIL '+str(bad))

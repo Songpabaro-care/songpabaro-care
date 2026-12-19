@@ -16,6 +16,7 @@ async def main():
             await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
             await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(1000)
             await pg.evaluate("S.sel.checkup='c1';S.oCat='Skin/LN';render()");await pg.wait_for_timeout(400)
+            await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
             if SHOT: await pg.add_style_tag(content='header,.topbar,.tabs,.soapbar,[class*=sticky]{position:static!important}');await pg.evaluate("document.querySelectorAll('*').forEach(e=>{const c=getComputedStyle(e).position;if((c==='sticky'||c==='fixed')&&!e.classList.contains('mask'))e.style.position='static'})")
             n=await pg.locator('.skwrap').count();print(W,'skwrap',n)
             if n<1: bad.append('nochart');continue
@@ -43,7 +44,7 @@ async def main():
             if SHOT: await pg.locator('#skS').screenshot(path='/tmp/sk_sheet2.png')
             await pg.click('#skS [data-sk="save"]');await pg.wait_for_timeout(300)
             # 병변: 배쪽 배
-            await pg.click('[data-sk="mode"][data-m="l"]');sv=pg.locator('.sksvg[data-v="v"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
+            await pg.click('[data-sk="mode"][data-m="l"]');await pg.wait_for_timeout(500);sv=pg.locator('.sksvg[data-v="v"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
             await pg.mouse.click(bb['x']+100*sc,bb['y']+252*sc);await pg.wait_for_timeout(300)
             v=await pg.input_value('#skLoc');print('new sheet loc',repr(v))
             if v!='': bad.append('locleak')
@@ -60,7 +61,7 @@ async def main():
             if not (pe.get('lesion','').startswith('face, 직접 씀; #2 ventral abdomen: erythema, papule; #3 alopecia RT gluteal') and 'bilateral symmetric' in pe['lesion']): bad.append('lesion')
             if pe.get('skin')!='erythema, papule' or pe.get('alop')!='symmetric' or pe.get('lnps_a')!='enlarged': bad.append('fields')
             pv=await pg.evaluate("oText(find('checkup','c1'))");print(pv)
-            if '#1 LT lateral thorax' not in pv: bad.append('otext')
+            if 'Skin mass #1: LT lateral thorax' not in pv: bad.append('otext')  # 차트 글은 병변마다 한 줄(#143)
             # 탈모 범위(타원)를 눌러도 그 점이 열림
             sv=pg.locator('.sksvg[data-v="d"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
             await pg.mouse.click(bb['x']+(200-128)*sc,bb['y']+288*sc);await pg.wait_for_timeout(300)
@@ -88,6 +89,7 @@ async def main():
                 import base64;open('/tmp/sk_png.png','wb').write(base64.b64decode((await pg.evaluate("window._d")).split(',')[1]))
             # 고양이
             await pg.evaluate("S.sel.checkup='c2';S.oCat='Skin/LN';render()");await pg.wait_for_timeout(300)
+            await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면(#69) 건너뛰기
             ears=await pg.evaluate("[skZone('cat','d',70,45),skZone('cat','d',130,45),skZone('cat','v',72,25),document.querySelector('.sksvg[data-v=d] .skink').getAttribute('d')===SKART.catd.i]");print('cat ears',ears)
             mam=await pg.evaluate("document.querySelectorAll('.sksvg[data-v=v] circle[r=\"2.4\"]').length");print('cat mammary',mam)
             # 고양이: 선 귀(세모, Q 곡선) · 유선 4쌍 / 강아지: 늘어진 귀(둥근 끝, A 호) · 유선 5쌍

@@ -554,12 +554,15 @@ function Parse-Vals([string]$asc) {
 function Lab-Flush([string]$p) {
   $x = $script:LPEND[$p]; $script:LPEND.Remove($p)
   if ($x -and $x.raw) { $vals = Parse-Vals $x.raw; foreach ($k in $vals.Keys) { if (-not $x.items.Contains($k) -and $x.items.Count -lt 60) { $x.items[$k] = $vals[$k] } }; $x.dil = $script:PDIL; $x.rg = $script:PRG }
-  if (-not $x -or -not $x.id -or $x.items.Count -eq 0) { return }
-  $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
+  if (-not $x -or -not $x.id) { return }
   $uk = UnitKey $x.u; if (-not $uk) { $uk = 'ETC' }
   # 어느 기계로 와도 SAA·fSAA 수치가 있으면 SAA 칸으로 (V200·KOIN)
   $saaHit = @($x.items.Keys | Where-Object { $_ -match '^(v-?)?f?SAA$' }).Count -gt 0
   if ($uk -eq 'ETC' -and $saaHit) { $uk = 'SAA' }
+  # 검사 시약·키트 재고 차감 (stock.json 이 있을 때만 · 수치 저장 설정과 상관없이)
+  try { Stk-Event $uk $x.id $x.items ("" + $x.raw) } catch { Log "재고 차감 오류: $($_.Exception.Message)" }
+  if ($x.items.Count -eq 0) { return }
+  $mode = Lab-Mode; if ($mode -ne 'collect' -and $mode -ne 'use') { return }
   $body = @{ t = @{ '.sv' = 'timestamp' }; u = $x.u; items = $x.items }
   if ($x.dil -and $x.dil.Count) { $body.dil = $x.dil }
   if ($x.rg -and $x.rg.Count) { $body.rg = $x.rg }   # 기계 참고범위 {항목: '하한-상한'}
@@ -580,7 +583,149 @@ function Lab-Feed([string]$p, [string]$u, [string]$asc, [string]$id) {
   $x.raw = "$($x.raw)$asc"; $x.t = Get-Date   # 줄이 나뉘어 와도 이어 붙였다가 끝날 때 한 번에 뽑음
   if ($asc -match '(^|[\r\n\x02])\d?L\|' -or $asc -match '\x04') { Lab-Flush $p }
 }
-function Lab-Tick { foreach ($p in @($script:LPEND.Keys)) { if (((Get-Date) - $script:LPEND[$p].t).TotalSeconds -ge 20) { Lab-Flush $p } } }
+function Lab-Tick { foreach ($p in @($script:LPEND.Keys)) { if (((Get-Date) - $script:LPEND[$p].t).TotalSeconds -ge 20) { Lab-Flush $p } }; try { Stk-Drain } catch {} }
+# ---------- 검사 시약·키트 재고 자동 차감 (재고 앱 expiry-app 연결) ----------
+# 켜는 법: 이 PC의 %APPDATA%\songpabaro-lis\stock.json 파일에  {"room":"재고 앱 병원 코드"}  를 넣으면 켜져요.
+#          처음엔  {"room":"병원코드","dry":true}  로 두면 실제로 빼지 않고 기록(log.txt)에만 "이렇게 뺄 거예요"를 남겨요.
+#          파일이 없으면 이 기능은 아무것도 하지 않아요. (그래서 새 버전을 받아도 기존 동작은 그대로예요)
+# 하는 일: 결과가 올 때마다 "기계|항목" 이름으로 재고 앱의 키트(LIS 항목이 연결된 것)를 찾아 개수를 빼요(유통기한 빠른 것부터).
+#          연결된 키트가 없는 처음 보는 항목은 재고 앱에 "새 키트 알림"으로 올려요. 케어 노트 DB·인투벳·LIS에는 아무것도 쓰지 않아요.
+# 한계: QC·재검·버린 슬라이드는 LIS에 안 떠서 못 빼요 (재고 앱의 실사 조정으로 맞춰요).
+$STKF   = Join-Path $DIR 'stock.json'
+$STKAF  = Join-Path $DIR 'stock-auth.json'
+$STKSF  = Join-Path $DIR 'stock-seen.json'
+$STKKEY = 'AIzaSyDHY7Qdry-lY-dBFAx2MlW4MBxA48_jitg'
+$STKDB  = 'https://handoff-7772b-default-rtdb.asia-southeast1.firebasedatabase.app'
+$script:STKROOM = $null; $script:STKDRY = $false; $script:STKCFGT = [datetime]::MinValue
+$script:STKA = $null; $script:STKTOK = $null; $script:STKEXP = [datetime]::MinValue
+$script:STKMAP = $null; $script:STKMAPT = [datetime]::MinValue
+$script:STKSEEN = $null
+$script:STKQ = New-Object System.Collections.ArrayList
+function Stk-Room {
+  if (((Get-Date) - $script:STKCFGT).TotalSeconds -lt 60) { return $script:STKROOM }
+  $script:STKCFGT = Get-Date; $script:STKROOM = $null; $script:STKDRY = $false
+  try {
+    if (Test-Path $STKF) {
+      $c = Get-Content $STKF -Raw -Encoding UTF8 | ConvertFrom-Json
+      $r = ("" + $c.room) -replace '[^A-Za-z0-9_-]', ''
+      if ($r -and $c.on -ne $false) { $script:STKROOM = $r; $script:STKDRY = ($c.dry -eq $true) }
+    }
+  } catch { Log "재고 설정 파일을 읽지 못했어요: $($_.Exception.Message)" }
+  return $script:STKROOM
+}
+function Stk-Tok {
+  if ($script:STKTOK -and (Get-Date) -lt $script:STKEXP) { return $script:STKTOK }
+  if (-not $script:STKA -and (Test-Path $STKAF)) { try { $script:STKA = Get-Content $STKAF -Raw -Encoding UTF8 | ConvertFrom-Json } catch { $script:STKA = $null } }
+  $r = $null
+  if ($script:STKA -and $script:STKA.rt) {
+    try { $r = Invoke-RestMethod -Method Post -Uri "https://securetoken.googleapis.com/v1/token?key=$STKKEY" -ContentType 'application/x-www-form-urlencoded' -Body ("grant_type=refresh_token&refresh_token=" + [uri]::EscapeDataString("$($script:STKA.rt)")) -TimeoutSec 20 } catch { $r = $null }
+  }
+  if ($r -and $r.id_token) {
+    $script:STKA = [pscustomobject]@{ uid = $r.user_id; rt = $r.refresh_token }
+    $script:STKTOK = $r.id_token; $script:STKEXP = (Get-Date).AddSeconds([int]$r.expires_in - 120)
+  } else {
+    $r = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$STKKEY" -ContentType 'application/json' -Body '{"returnSecureToken":true}' -TimeoutSec 20
+    $script:STKA = [pscustomobject]@{ uid = $r.localId; rt = $r.refreshToken }
+    $script:STKTOK = $r.idToken; $script:STKEXP = (Get-Date).AddSeconds([int]$r.expiresIn - 120)
+  }
+  $script:STKA | ConvertTo-Json | Set-Content -Path $STKAF -Encoding UTF8
+  return $script:STKTOK
+}
+function Stk-Api([string]$method, [string]$path, $body) {
+  $room = Stk-Room; if (-not $room) { throw '재고 연결이 꺼져 있어요' }
+  $u = "$STKDB/expiry/$room/$path.json?auth=$(Stk-Tok)"
+  if ($null -ne $body) {
+    $j = if ($body -is [string]) { $body } else { $body | ConvertTo-Json -Depth 8 -Compress }
+    return Invoke-RestMethod -Method $method -Uri $u -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($j)) -TimeoutSec 20
+  }
+  return Invoke-RestMethod -Method $method -Uri $u -TimeoutSec 20
+}
+# 재고 앱이 쓰는 이름 규칙과 같아야 해요: . $ # [ ] / 는 _ 로 바꿈
+function Stk-Key([string]$s) { return (("" + $s).Trim() -replace '[.$#\[\]/]', '_') }
+function Stk-Map {
+  if ($script:STKMAP -and ((Get-Date) - $script:STKMAPT).TotalSeconds -lt 120) { return $script:STKMAP }
+  $m = New-Object System.Collections.Hashtable   # 대소문자 구분
+  $ps = Stk-Api 'Get' 'core/products' $null
+  if ($ps) {
+    foreach ($a in $ps.PSObject.Properties) {
+      $p = $a.Value
+      if ($p -and $p.name -and $p.lis) { foreach ($k in $p.lis.PSObject.Properties) { if ($k.Value -and -not $m.ContainsKey($k.Name)) { $m[$k.Name] = [pscustomobject]@{ pid = $a.Name; name = "$($p.name)" } } } }
+    }
+  }
+  $script:STKMAP = $m; $script:STKMAPT = Get-Date
+  return $m
+}
+# 키트 하나(항목 key)가 n개 쓰였다: 연결된 키트에서 빼고, 없으면 새 키트 알림으로 올린다
+function Stk-Use([string]$key, [int]$n) {
+  $hit = (Stk-Map)[$key]
+  if (-not $hit) {
+    if ($script:STKDRY) { Log "🧪 (시험 중) 재고 앱에 연결 안 된 항목이에요 → 실제로는 새 키트 알림으로 올라가요: $key"; return }
+    Stk-Api 'Patch' ("core/kitunk/" + [uri]::EscapeDataString($key)) @{ n = @{ '.sv' = @{ increment = $n } }; t = @{ '.sv' = 'timestamp' } } | Out-Null
+    Log "🧪 재고 앱에 연결 안 된 항목 → 새 키트 알림으로 올렸어요: $key"
+    return
+  }
+  if ($script:STKDRY) { Log "🧪 (시험 중) 빼려던 것: $($hit.name) −$n ($key)"; return }
+  $lots = Stk-Api 'Get' 'core/lots' $null
+  $today = (Get-Date).ToString('yyyy-MM-dd')
+  $mine = @()
+  if ($lots) { foreach ($a in $lots.PSObject.Properties) { $l = $a.Value; if ($l -and $l.pid -eq $hit.pid -and [int]$l.qty -gt 0 -and "$($l.exp)" -ge $today) { $mine += [pscustomobject]@{ id = $a.Name; exp = "$($l.exp)"; qty = [int]$l.qty } } } }
+  $left = $n
+  foreach ($l in @($mine | Sort-Object exp)) {
+    if ($left -le 0) { break }
+    $take = [Math]::Min($left, $l.qty)
+    Stk-Api 'Patch' "core/lots/$($l.id)" @{ qty = @{ '.sv' = @{ increment = -$take } } } | Out-Null
+    $left -= $take
+    try {
+      $gid = 'gL' + (NowMs) + (Get-Random -Maximum 9999)
+      Stk-Api 'Put' "logs/$gid" @{ t = (NowMs); type = 'open'; pid = $hit.pid; lid = $l.id; d = -$take; from = $l.qty; to = ($l.qty - $take); name = $hit.name; exp = $l.exp; grp = $gid; by = 'LIS 자동' } | Out-Null
+    } catch {}
+  }
+  if ($left -gt 0) { Log "⚠ 재고 부족: $($hit.name) ($key) · ${left}개는 뺄 재고가 없어요" } else { Log "📦 $($hit.name) −$n ($key)" }
+}
+# 같은 결과가 기록 파일·LIS 창 두 곳에서 잡혀도 한 번만 (30분 안 같은 검체·항목). 껐다 켜도 이어지게 파일에 보관
+function Stk-Seen([string]$k) {
+  if ($null -eq $script:STKSEEN) {
+    $script:STKSEEN = @{}
+    try { if (Test-Path $STKSF) { $o = Get-Content $STKSF -Raw -Encoding UTF8 | ConvertFrom-Json; foreach ($p in $o.PSObject.Properties) { $script:STKSEEN[$p.Name] = [int64]$p.Value } } } catch {}
+  }
+  $now = NowMs
+  if ($script:STKSEEN.ContainsKey($k) -and ($now - $script:STKSEEN[$k]) -lt 1800000) { return $true }
+  $script:STKSEEN[$k] = $now
+  foreach ($x in @($script:STKSEEN.Keys)) { if (($now - $script:STKSEEN[$x]) -gt 21600000) { $script:STKSEEN.Remove($x) } }
+  try { $script:STKSEEN | ConvertTo-Json -Compress | Set-Content -Path $STKSF -Encoding UTF8 } catch {}
+  return $false
+}
+# 이 결과로 어떤 키트 항목들이 쓰였나: i-Smart·CBC는 실행 1회 = 1번, 나머지는 항목마다 1번(NX700 슬라이드 1장 등)
+function Stk-Keys([string]$uk, $items, [string]$raw) {
+  if ($uk -eq 'ISMART' -or $uk -eq 'BC2800') { return @("$uk|run") }
+  $out = @()
+  if ($items -and $items.Count) { foreach ($k in $items.Keys) { $out += (Stk-Key "$uk|$k") } }
+  elseif ($raw) { foreach ($m in [regex]::Matches($raw, '(?i),(canine|feline),([A-Za-z][A-Za-z0-9\-\+ ]{0,24}),')) { $out += (Stk-Key "$uk|$($m.Groups[1].Value)_$($m.Groups[2].Value.Trim())") } }
+  return @($out | Select-Object -Unique)
+}
+function Stk-Drain {
+  if (-not $script:STKQ.Count) { return }
+  if (-not (Stk-Room)) { $script:STKQ.Clear(); return }
+  foreach ($e in @($script:STKQ.ToArray())) {
+    try { Stk-Use $e.key $e.n; $script:STKQ.Remove($e) }
+    catch {
+      $e.tries++
+      if ($e.tries -ge 50 -or ((NowMs) - $e.t) -gt 21600000) { $script:STKQ.Remove($e); Log "재고 차감을 포기했어요(6시간 넘게 실패): $($e.key)" }
+      else { Log "재고 차감 실패, 나중에 다시 시도해요: $($e.key) · $(ErrTxt $_)"; break }
+    }
+  }
+}
+function Stk-Event([string]$uk, [string]$id, $items, [string]$raw) {
+  if (-not (Stk-Room)) { return }
+  $nid = NoKey $id; if (-not $nid) { return }
+  foreach ($key in @(Stk-Keys $uk $items $raw)) {
+    if (-not $key) { continue }
+    if (Stk-Seen "$uk|$nid|$key") { continue }
+    [void]$script:STKQ.Add([pscustomobject]@{ key = $key; n = 1; t = (NowMs); tries = 0 })
+  }
+  Stk-Drain
+}
+
 function Parse-LogText([string]$p, [string]$txt) {
   $out = @()
   foreach ($line in ($txt -split "`r?`n")) {
@@ -815,6 +960,7 @@ function Handle([string]$unit, [string]$id, [string]$tm = '') {
   if ($script:RECENT.ContainsKey($rk) -and ((Get-Date) - $script:RECENT[$rk]).TotalSeconds -lt 180) { return }
   $script:RECENT[$rk] = Get-Date
   if (-not $uk) { Log "알 수 없는 기계 $unit · ID $id"; $nm0 = PetName $id; Ev "done" "✅ 검사 완료 · $(if ($nm0) { "$nm0 " })#$id" "$unit 결과 도착"; return }
+  if ($uk -eq 'ISMART' -or $uk -eq 'BC2800') { try { Stk-Event $uk $id $null '' } catch { Log "재고 차감 오류: $($_.Exception.Message)" } }
   $ords = Fb 'Get' "rooms/$ROOM/orders" $null
   $hit = 0; $now = NowMs
   if (-not $ords) { $ords = [pscustomobject]@{} }
@@ -1028,9 +1174,9 @@ if ($Reception) {
         $g = Read-GE $w
         if ($g) {
           $script:readMs = NowMs
-          $key = "$($g.no)|$($g.st)"
-          if ($key -ne $last) {
-            $last = $key
+          $evKey = "$($g.no)|$($g.st)"
+          if ($evKey -ne $last) {
+            $last = $evKey
             if ($Diag) { Log "[진단] 읽음 · 번호 $($g.no) / 이름 $($g.name) / 상태 $($g.st) / $($g.sp) $($g.breed) $($g.sex) $($g.bw)kg" }
             if ($g.st -match '수납\s*완료|진료\s*완료|귀가') { Opd-Out $g }
             elseif ($g.st -match '약\s*처방|전화\s*문의|수납\s*대기|면회') { if ($Diag) { Log "[진단] 외래 제외 항목($($g.st)) · #$($g.no) · 등록 안 함" } }
@@ -1089,9 +1235,9 @@ while ($true) {
     try { Lab-Tick } catch {}
     try { Urine-Scan } catch { Log "🧫 요검사 확인 실패: $($_.Exception.Message)" }
     foreach ($r in (Tail-Logs)) {
-      $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
-      if ($seen.ContainsKey($key)) { continue }
-      $seen[$key] = 1
+      $evKey = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
+      if ($seen.ContainsKey($evKey)) { continue }
+      $seen[$evKey] = 1
       Handle $r.u $r.id $r.tm
     }
     if (((Get-Date) - $script:lastUia).TotalSeconds -ge 8) {
@@ -1105,9 +1251,9 @@ while ($true) {
       if ($Diag -and $chg) { Log "[진단] 읽은 글자: $txt" }
       $lastTxt = $txt
       foreach ($m in [regex]::Matches($txt, $RX)) {
-        $key = "$($m.Groups['u'].Value)|$($m.Groups['d'].Value)|$($m.Groups['tm'].Value)|$($m.Groups['id'].Value)"
-        if ($seen.ContainsKey($key)) { continue }
-        $seen[$key] = 1
+        $evKey = "$($m.Groups['u'].Value)|$($m.Groups['d'].Value)|$($m.Groups['tm'].Value)|$($m.Groups['id'].Value)"
+        if ($seen.ContainsKey($evKey)) { continue }
+        $seen[$evKey] = 1
         if ($first) { continue }   # 시작 전에 이미 떠 있던 줄은 처리하지 않음
         Handle $m.Groups['u'].Value $m.Groups['id'].Value $m.Groups['tm'].Value
       }
@@ -1119,9 +1265,9 @@ while ($true) {
         $today = Get-Date -Format 'yyyy-MM-dd'
         foreach ($r in (Get-Rows $names)) {
           if ($r.d -and $r.d -ne $today) { continue }
-          $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
-          if ($seen.ContainsKey($key)) { continue }
-          $seen[$key] = 1
+          $evKey = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
+          if ($seen.ContainsKey($evKey)) { continue }
+          $seen[$evKey] = 1
           if ($first) { continue }
           Handle $r.u $r.id $r.tm
         }
