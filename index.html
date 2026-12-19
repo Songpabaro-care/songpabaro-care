@@ -242,7 +242,7 @@ body.pcmode.ckfull #toast,body.scron #toast{left:50%}/* 전체 폭(--pcw:100vw)�
 #pcsplit{display:none;position:fixed;top:0;bottom:0;left:calc(var(--pcw,560px) - 5px);width:10px;z-index:32;cursor:col-resize;touch-action:none}#pcsplit::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#c8ccd8}#pcsplit:hover::after,#pcsplit.on::after{background:var(--brand)}body.pcmode #pcsplit{display:block}body.pcdrag{user-select:none;cursor:col-resize}
 body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}
 .uaimg img{display:block;width:100%;max-height:260px;object-fit:contain;background:#eee;border-radius:10px;cursor:zoom-in}.uaimg img.big{max-height:none;cursor:zoom-out}.uaimg .meta{display:block;margin-top:3px}
-.qcntw{position:sticky;top:-18px;z-index:5;background:var(--card);margin:-6px 0 0;padding:6px 0}.qcntw:empty{display:none}
+.qcntw{position:sticky;top:46px;z-index:5;background:var(--card);margin:-6px 0 0;padding:6px 0}/* 제목 줄(sticky, 약 64px)이 -18px에 붙으니 그 바로 아래(46px)에 붙임 */.qcntw:empty{display:none}
 .qcnt{margin:0;box-shadow:0 4px 10px rgba(0,0,0,.08);padding:9px 12px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5b70a;font-size:14px;font-weight:700;color:#8a5200}.qcnt b{font-size:16px}.qcnt.ok{background:#e9f8ef;border-color:#12b76a;color:#127a4a}.qcnt.over{background:#fdecec;border-color:#e5484d;color:#b42318}.qplr{margin:0 0 8px;font-size:12.5px}.qplr summary{cursor:pointer;color:var(--mute);font-weight:700}
 .uash{max-width:760px!important;width:min(760px,96vw)!important}.uah{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.uah b{font-size:17px}
 .uash,.uain{container-type:inline-size}.uain{border:1px solid #c9e7d8;background:#f6fcf9;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.uag{display:grid;grid-template-columns:1fr;gap:12px}@container (min-width:620px){.uag{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
@@ -1276,7 +1276,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/19 17:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/19 18:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
