@@ -1174,9 +1174,9 @@ if ($Reception) {
         $g = Read-GE $w
         if ($g) {
           $script:readMs = NowMs
-          $key = "$($g.no)|$($g.st)"
-          if ($key -ne $last) {
-            $last = $key
+          $evKey = "$($g.no)|$($g.st)"
+          if ($evKey -ne $last) {
+            $last = $evKey
             if ($Diag) { Log "[진단] 읽음 · 번호 $($g.no) / 이름 $($g.name) / 상태 $($g.st) / $($g.sp) $($g.breed) $($g.sex) $($g.bw)kg" }
             if ($g.st -match '수납\s*완료|진료\s*완료|귀가') { Opd-Out $g }
             elseif ($g.st -match '약\s*처방|전화\s*문의|수납\s*대기|면회') { if ($Diag) { Log "[진단] 외래 제외 항목($($g.st)) · #$($g.no) · 등록 안 함" } }
@@ -1235,9 +1235,9 @@ while ($true) {
     try { Lab-Tick } catch {}
     try { Urine-Scan } catch { Log "🧫 요검사 확인 실패: $($_.Exception.Message)" }
     foreach ($r in (Tail-Logs)) {
-      $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
-      if ($seen.ContainsKey($key)) { continue }
-      $seen[$key] = 1
+      $evKey = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
+      if ($seen.ContainsKey($evKey)) { continue }
+      $seen[$evKey] = 1
       Handle $r.u $r.id $r.tm
     }
     if (((Get-Date) - $script:lastUia).TotalSeconds -ge 8) {
@@ -1251,9 +1251,9 @@ while ($true) {
       if ($Diag -and $chg) { Log "[진단] 읽은 글자: $txt" }
       $lastTxt = $txt
       foreach ($m in [regex]::Matches($txt, $RX)) {
-        $key = "$($m.Groups['u'].Value)|$($m.Groups['d'].Value)|$($m.Groups['tm'].Value)|$($m.Groups['id'].Value)"
-        if ($seen.ContainsKey($key)) { continue }
-        $seen[$key] = 1
+        $evKey = "$($m.Groups['u'].Value)|$($m.Groups['d'].Value)|$($m.Groups['tm'].Value)|$($m.Groups['id'].Value)"
+        if ($seen.ContainsKey($evKey)) { continue }
+        $seen[$evKey] = 1
         if ($first) { continue }   # 시작 전에 이미 떠 있던 줄은 처리하지 않음
         Handle $m.Groups['u'].Value $m.Groups['id'].Value $m.Groups['tm'].Value
       }
@@ -1265,9 +1265,9 @@ while ($true) {
         $today = Get-Date -Format 'yyyy-MM-dd'
         foreach ($r in (Get-Rows $names)) {
           if ($r.d -and $r.d -ne $today) { continue }
-          $key = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
-          if ($seen.ContainsKey($key)) { continue }
-          $seen[$key] = 1
+          $evKey = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
+          if ($seen.ContainsKey($evKey)) { continue }
+          $seen[$evKey] = 1
           if ($first) { continue }
           Handle $r.u $r.id $r.tm
         }
