@@ -1292,7 +1292,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/19 22:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/19 23:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6594,9 +6594,18 @@ async function phAdd(p,files,room){const L=phList(p),add=[];
  for(const f of files){if(f.type&&!/^image\//.test(f.type))continue;if(L.length>=PHMAX){toast(`사진은 한 환축에 ${PHMAX}장까지예요`);break}
   try{const s=await phShrink(f),it={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),d:s.d,w:s.w,h:s.h,kb:s.kb,t:Date.now(),s:(PH.sq=((PH.sq||0)%99)+1),use:false,st:"new"};L.push(it);add.push(it);phDraw()}catch(e){toast("사진을 읽지 못했어요")}}
  await Promise.all(add.map(it=>phSend(p,it,room)))}
+/* 📡 병원 안이면 폰이 서버 PC로 바로 보내요(Firebase 안 거침). 안 되면 false → 기존 Firebase 길로. 한 번 실패하면 2분간 바로 Firebase로 가요 */
+async function phDirect(p,it,no){if(PH.dfail&&Date.now()<PH.dfail)return false;
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),6000);
+ try{let u=RCURL;try{u=(localStorage.getItem("sbrecv")||RCURL).replace(/\/+$/,"")}catch(e){}
+  const tok=await auTok(),bin=atob(it.d.split(",")[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);
+  const r=await fetch(u+"/photo",{method:"POST",signal:c.signal,headers:{"Content-Type":"image/jpeg","X-SB-Token":tok,"X-SB-Meta":encodeURIComponent(JSON.stringify({t:it.t||Date.now(),s:it.s||1,nm:String(p.name||"").slice(0,20),no,id:it.id}))},body:a});
+  if(r.ok){PH.dfail=0;return true}PH.dfail=Date.now()+12e4;return false}
+ catch(e){PH.dfail=Date.now()+12e4;return false}finally{clearTimeout(tm)}}
 async function phSend(p,it,room){const no=ckKey(p);
  if(!no||isEdu()||!S.code||!navigator.onLine){it.st="loc";phDraw();return}
  it.st="up";phDraw();
+ if(await phDirect(p,it,no)){it.st="ok";it.why="";const q0=find(room,p.id);if(q0){q0.ph={t:Date.now(),n:phList(q0).filter(x=>x.st==="ok").length};save(room)}phDraw();return}
  const body=JSON.stringify({t:it.t||Date.now(),s:it.s||1,nm:String(p.name||"").slice(0,20),no,id:it.id,j:it.d.split(",")[1]}),H={"Content-Type":"application/json"},
   U={out:`${base()}/labx/${phEnc(S.code)}/dpu/${it.id}.json`,room:`${base()}/rooms/${phEnc(S.code)}/dpq/${it.id}.json`},
   put=async u=>{try{const r=await fetch(u,{method:"PUT",headers:H,body});return r.ok?200:r.status}catch(e){return 0}};
