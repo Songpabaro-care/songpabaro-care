@@ -87,10 +87,10 @@ def tess_ready():
 async def main():
     pe={"wt":"3.0","mur":"Grade IV/VI"}
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
-      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"호피","chartNo":"8454","species":"dog","breed":"말티즈","sex":"M","neu":True,"birth":"2014-03-01","pe":pe,"soap":{"s":"","o":"","a":"","p":""}},
+      "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"하늘","chartNo":"8454","species":"dog","breed":"말티즈","sex":"M","neu":True,"birth":"2014-03-01","pe":pe,"soap":{"s":"","o":"","a":"","p":""}},
         "c3":{"id":"c3","name":"보리","chartNo":"0012345","species":"dog","sex":"M","neu":True,"birth":"2014-03-01","pe":{"wt":"5"},"soap":{"s":"","o":"","a":"","p":""}},
-        "c4":{"id":"c4","name":"모리","chartNo":"2496","species":"dog","sex":"M","neu":True,"birth":"2016-03-01","pe":{"wt":"4"},"soap":{"s":"","o":"","a":"","p":""}},
-        "c5":{"id":"c5","name":"베리","chartNo":"11904","species":"dog","sex":"F","neu":True,"birth":"2016-03-01","pe":{"wt":"6"},"soap":{"s":"","o":"","a":"","p":""}},
+        "c4":{"id":"c4","name":"보라","chartNo":"2496","species":"dog","sex":"M","neu":True,"birth":"2016-03-01","pe":{"wt":"4"},"soap":{"s":"","o":"","a":"","p":""}},
+        "c5":{"id":"c5","name":"두리","chartNo":"11904","species":"dog","sex":"F","neu":True,"birth":"2016-03-01","pe":{"wt":"6"},"soap":{"s":"","o":"","a":"","p":""}},
         "c2":{"id":"c2","name":"나비","chartNo":"0022222","species":"cat","sex":"F","neu":True,"birth":"2018-03-01","pe":{"wt":"4.2","eLA":"19","eAo":"9.5","eIVSd":"6.8","eLVPWd":"5.5"},"soap":{"s":"","o":"","a":"","p":""}}}}}})
     if not tess_ready():
         print('FAIL 글자 인식(tesseract.js) 파일을 못 받음 → 사진 읽기 확인 불가. 인터넷이 막힌 곳이면: mkdir -p /tmp/tj && cd /tmp/tj && npm i tesseract.js@5.1.1 @tesseract.js-data/eng (또는 TJ=폴더/node_modules/)');print('SOME FAILED');return
@@ -160,9 +160,9 @@ async def main():
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("!!find('checkup','c3').echoRd"): break
         n=await pg.evaluate("find('checkup','c3').echoRd.note");print(n)
-        check('warns photo chart no is other patient', '호피' in n)
+        check('warns photo chart no is other patient', '하늘' in n)
         # 두 번째 묶음 (2026-12-10 보고서 2마리): 값 26개씩 + 사진 속 차트번호(흰 글자) 확인
-        for who,pid,other in (('b','c5','모리'),('m','c4','베리')):
+        for who,pid,other in (('b','c5','보라'),('m','c4','두리')):
             for src,want in ((who,''),('m' if who=='b' else 'b',other)):
                 await pg.evaluate(f"(()=>{{const p=find('checkup','{pid}');p.pe={{wt:'5'}};delete p.echoRd;S.sel.checkup='{pid}';S.oCat='Echo';render()}})()");await pg.wait_for_timeout(400)
                 await pg.evaluate("(document.querySelector('[data-act=pqall]')||{click(){}}).click()");await pg.wait_for_timeout(300)  # 빠른검진 파트 고르기 화면 건너뛰기
