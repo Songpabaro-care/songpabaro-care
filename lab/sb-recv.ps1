@@ -1,9 +1,15 @@
-# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (1차: 연결 시험 /ping 만)
+# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기)
 # 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
 # 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
-param([string]$Prefix = '', [string]$Origin = '', [int]$MaxSec = 0, [switch]$NoUpdate)
+param([string]$Prefix = '', [string]$Origin = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
 $ErrorActionPreference = 'Continue'
-$VER = '2026-12-19-a'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+$DBU = 'https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app'
+$HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
+$PHD = Join-Path $HOME_DIR 'photo'
+$PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
+if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
+$VER = '2026-12-19-b'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -17,6 +23,10 @@ $cfg = @{ prefix = 'https://+:8443/'; origin = 'https://songpabaro-care.github.i
 try { $cf = Join-Path $DIR 'recv.txt'; if (Test-Path $cf) { foreach ($ln in ([IO.File]::ReadAllText($cf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*(prefix|origin)\s*=\s*(\S+)\s*$') { $cfg[$Matches[1]] = $Matches[2] } } } } catch {}
 if ($Prefix) { $cfg.prefix = $Prefix }; if ($Origin) { $cfg.origin = $Origin }
 if (-not $cfg.prefix.EndsWith('/')) { $cfg.prefix += '/' }
+
+# 사진 폴더·백업 폴더 변경 파일(sb-lab.ps1 과 같은 파일)
+try { $x = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (-not $TestHome -and (Test-Path $x)) { $l = ([IO.File]::ReadAllText($x, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1); if ($l) { $PHD = $l.Trim() } } } catch {}
+try { $x = Join-Path $env:APPDATA 'songpabaro-lab\photo-arch.txt'; if (-not $TestHome -and (Test-Path $x)) { $l = ([IO.File]::ReadAllText($x, [Text.Encoding]::UTF8) -split "`r?`n" | Select-Object -First 1); if ($l -ne $null) { $PH_ARCH = $l.Trim() } } } catch {}
 
 # 한 번만 실행
 $script:MTX = New-Object System.Threading.Mutex($false, 'Global\SongpaBaroRECV')
@@ -66,12 +76,59 @@ function Send-Resp($ctx, [int]$code, [string]$body) {
   try { $r.OutputStream.Close() } catch {}
   try { $r.Close() } catch {}
 }
+
+# ---------- 환축 사진 받기 (/photo) ----------
+function SafeId([string]$v) { return ($v -replace '[^\w-]', '') }
+function PhName([string]$v) { $t = ("$v" -replace '[\\/:*?"<>|_\s\.]', ''); if ($t.Length -gt 20) { $t = $t.Substring(0, 20) }; return $t }
+$script:OKTOK = @{}
+# 보낸 기기가 승인된 기기인지: 폰이 보낸 로그인 토큰으로 Firebase 의 devices/<uid> 를 읽어 ok 인지 확인 (토큰이 가짜면 Firebase 가 거절) · 5분 기억
+function Dev-Ok([string]$tok) {
+  if (-not $tok -or $tok.Length -lt 100) { return $false }
+  try {
+    $pl = $tok.Split('.')[1].Replace('-', '+').Replace('_', '/'); while ($pl.Length % 4) { $pl += '=' }
+    $uid = ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($pl)) | ConvertFrom-Json).user_id
+    if (-not $uid -or $uid -notmatch '^[\w-]{10,60}$') { return $false }
+    $k = $uid + ':' + $tok.Substring($tok.Length - 12)
+    if ($script:OKTOK.ContainsKey($k) -and $script:OKTOK[$k] -gt (Get-Date)) { return $true }
+    if ($TestAuth) { $d = [pscustomobject]@{ ok = ($tok.EndsWith('TESTOK')) } }
+    else { $d = Invoke-RestMethod -Uri ($DBU + '/devices/' + $uid + '.json?auth=' + [uri]::EscapeDataString($tok)) -TimeoutSec 10 }
+    if ($d -and $d.ok -eq $true) { $script:OKTOK[$k] = (Get-Date).AddMinutes(5); return $true }
+  } catch {}
+  return $false
+}
+function Save-Photo([byte[]]$b, $m) {
+  $no = ("$($m.no)" -replace '\D', '').TrimStart('0'); $id = SafeId "$($m.id)"
+  if (-not $no -or -not $id) { throw '번호·ID 가 없어요' }
+  $nm = PhName "$($m.nm)"; $dn = if ($nm) { $nm + '_' + $no } else { $no }
+  $old = @(Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $no -or $_.Name -match ('_' + [regex]::Escape($no) + '$') } | Select-Object -First 1)
+  $d = if ($old.Count -gt 0 -and $old[0].Name -eq $dn) { $old[0].FullName } else { Join-Path $PHD $dn }
+  New-Item -ItemType Directory -Force -Path $d | Out-Null
+  $tt = Get-Date; try { $tms = [int64]$m.t; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+  $sq = 0; try { $sq = [int]$m.s } catch {}
+  $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
+  [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+  if ($PH_ARCH) { try { $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force } catch { Log "⚠ 사진 백업 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
+  if ($PH_SHARE) { try { New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null; Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg')) -Force } catch { Log "⚠ 공용 폴더에 사진 복사 실패 ($PH_SHARE): $($_.Exception.Message)" } }
+  Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB · 직접)"
+}
+function Handle-Photo($ctx) {
+  $req = $ctx.Request
+  if (-not (Dev-Ok ($req.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  if ($req.ContentLength64 -le 0 -or $req.ContentLength64 -gt 6000000) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
+  if (-not $m) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
+  $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
+  if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
+  try { Save-Photo $b $m } catch { Log "⚠ 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
 function Handle-Ctx($ctx) {
   $req = $ctx.Request; $path = $req.Url.AbsolutePath.TrimEnd('/')
   if ($req.HttpMethod -eq 'OPTIONS') { Send-Resp $ctx 204 ''; return }
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/ping') {
     Send-Resp $ctx 200 ('{"ok":1,"v":"' + $VER + '","t":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + '}'); return
   }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/photo') { Handle-Photo $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }
 
