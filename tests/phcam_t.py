@@ -17,7 +17,7 @@ async def main():
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(800)
-        await pg.evaluate("PH.gap=100;PH.tries=20");await pg.evaluate("phOpen('checkup','c1')")
+        await pg.evaluate("PH.gap=100;PH.tries=20;PH.dfail=Date.now()+1e9");await pg.evaluate("phOpen('checkup','c1')")
         check('연속 촬영 버튼',await pg.evaluate("!!document.querySelector('#phS [data-act=phcam]')"))
         await pg.evaluate("phCamOpen()");await pg.wait_for_timeout(1500)
         check('카메라 화면 열림',await pg.evaluate("$('#phC').style.display==='flex' && $('#phCv').videoWidth>0"))
