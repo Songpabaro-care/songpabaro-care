@@ -81,8 +81,9 @@ body{padding-bottom:78px}
       <div id="getM" role="menu" hidden>
        <button id="bScreen" role="menuitem" title="인투팍스 창을 한 번 골라 두면 다음부터 바로 찍어요">🖥 화면 공유 시작</button>
        <button id="bFile" role="menuitem">📂 사진 파일 열기</button>
+       <button id="bFolder" role="menuitem" title="폴더를 하나 고르면 그 안의 사진을 차례로 열어요. 확정하면 다음 사진으로 넘어가요">🗂 사진 폴더 한꺼번에 열기</button>
        <div class="hint">Ctrl+V 붙여넣기 · 사진 끌어 놓기도 돼요</div>
-      </div><input id="file" type="file" accept="image/*" hidden></span>
+      </div><input id="file" type="file" accept="image/*" hidden><input id="bfolder" type="file" webkitdirectory multiple hidden></span>
      <button id="bSnap" class="pri" hidden title="공유 중인 화면을 지금 찍어요">📸 지금 찍기</button>
      <button id="bUndo">↩ 되돌리기</button>
      <button id="bPeek" title="누르고 있는 동안 선·점을 숨겨 사진만 봐요 (키보드 H)">👁 숨김</button><button id="bZm">－</button><button id="bZp">＋</button><button id="bFit">맞춤</button>
@@ -125,6 +126,7 @@ body{padding-bottom:78px}
   </div>
   <div class="card">
    <h2>확정</h2>
+   <div class="row" id="batchBar" hidden style="margin-bottom:6px;flex-wrap:wrap"><b id="batchTxt"></b><button id="bBPrev">◀ 이전</button><button id="bBSkip" title="이 사진은 저장하지 않고 넘어가요">건너뛰기 ▶</button><button id="bBEnd">끝내기</button></div>
    <button class="pri" id="bOk" style="width:100%" disabled>✅ 확정 (값 복사 + 학습 자료 저장)</button>
    <div class="row" style="margin-top:6px"><button id="bDir">📁 저장 폴더 고르기</button><span class="hint" id="dirName">폴더 없음 → 파일로 내려받아요</span></div>
    <div class="row" style="margin-top:6px"><button id="bModel" title="이 PC에서 학습한 눈금 모델 파일(.vhsm)을 넣으면 자동 눈금을 모델이 찍어요. 파일은 이 브라우저에만 저장돼요.">🧠 눈금 모델 넣기</button><button id="bModelDel" hidden>모델 빼기</button><input type="file" id="mfile" accept=".vhsm,.json" hidden><span class="hint" id="modelName">모델 없음 → 기본 방식</span></div>
@@ -165,7 +167,30 @@ function setImage(src){window.__gvAsked=false;const c=document.createElement("ca
  $("empty").style.display="none";fit();redraw();ui()}
 function applyCrop(f){crop=f;const x=Math.round(f.x*full.width),y=Math.round(f.y*full.height),w=Math.max(8,Math.round(f.w*full.width)),h=Math.max(8,Math.round(f.h*full.height));
  const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(full,x,y,w,h,0,0,w,h);base=c;mode="measure";T0=Date.now();UD=MV=0;P=newP();cur=0;msg("점을 찍으세요: "+STEPS[0].t)}
-function loadBlob(b){const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{setImage(im);URL.revokeObjectURL(u)};im.src=u}
+/* 🗂 사진 폴더 한꺼번에: 폴더를 고르면 안의 사진을 차례로 열고, ✅ 확정하면 바로 다음 사진으로 넘어가요. 끝낸 사진은 기억해서 다시 열어도 건너뛰어요 */
+const BAT={on:false,L:[],i:0,cur:null,done:new Set()};
+const batK=f=>(f.webkitRelativePath||f.name)+"|"+f.size;
+const batLoad=()=>{try{return new Set(JSON.parse(localStorage.getItem("sb_vhs_bdone")||"[]"))}catch(e){return new Set()}};
+const batSaveDone=()=>{try{localStorage.setItem("sb_vhs_bdone",JSON.stringify([...BAT.done].slice(-5000)))}catch(e){}};
+function batUi(){$("batchBar").hidden=!BAT.on;if(!BAT.on)return;const n=BAT.L.length,d=BAT.L.filter(f=>BAT.done.has(batK(f))).length;
+ $("batchTxt").textContent="🗂 "+(BAT.i+1)+"/"+n+"번째 · 끝낸 것 "+d+"장";$("bBPrev").disabled=BAT.i<=0;$("bBSkip").disabled=BAT.i>=n-1}
+function batShow(i,note){if(!BAT.on||i<0||i>=BAT.L.length)return;BAT.i=i;const f=BAT.L[i],u=URL.createObjectURL(f),im=new Image();BAT.cur=f;batUi();
+ im.onload=()=>{setImage(im);URL.revokeObjectURL(u);BAT.cur=f;batUi();if(note)msg(note+" · "+$("msg").textContent)};
+ im.onerror=()=>{URL.revokeObjectURL(u);BAT.cur=null;msg("⚠ 이 사진은 열 수 없어요: "+f.name+" · 건너뛰어요");const j=batNextIdx(i);if(j>=0)batShow(j)};im.src=u}
+function batNextIdx(i){for(let j=i+1;j<BAT.L.length;j++)if(!BAT.done.has(batK(BAT.L[j])))return j;return -1}
+function batAfterConfirm(txt){/* 확정 직후: 이 사진을 끝낸 것으로 적고 다음 사진을 열어요 */
+ if(!BAT.on||!BAT.cur)return false;BAT.done.add(batK(BAT.cur));batSaveDone();const j=batNextIdx(BAT.i);
+ if(j<0){BAT.cur=null;batUi();msg("🎉 "+txt+" · 폴더의 사진을 모두 끝냈어요 ("+BAT.L.length+"장 중 "+BAT.L.filter(f=>BAT.done.has(batK(f))).length+"장 저장)");return true}
+ batShow(j,"✅ "+txt+" 저장");return true}
+$("bFolder").onclick=()=>{getMenu(false);$("bfolder").click()};
+$("bfolder").onchange=e=>{const L=[...e.target.files].filter(f=>/\.(jpe?g|png)$/i.test(f.name)).sort((a,b)=>(a.webkitRelativePath||a.name).localeCompare(b.webkitRelativePath||b.name,"ko",{numeric:true}));e.target.value="";
+ if(!L.length){msg("그 폴더에는 사진(jpg·png)이 없어요.");return}
+ BAT.on=true;BAT.L=L;BAT.done=batLoad();const d=L.filter(f=>BAT.done.has(batK(f))).length,j=L.findIndex(f=>!BAT.done.has(batK(f)));
+ if(j<0){BAT.i=0;batShow(0,"이 폴더의 "+L.length+"장은 이미 모두 끝냈어요 (처음 사진을 열었어요)");return}
+ batShow(j,"폴더 "+L.length+"장"+(d?" (끝낸 "+d+"장은 건너뛰어요)":"")+" · 종(강아지·고양이)은 사진마다 확인하세요")};
+$("bBPrev").onclick=()=>batShow(BAT.i-1);$("bBSkip").onclick=()=>{const j=batNextIdx(BAT.i);batShow(j>=0?j:BAT.i+1)};
+$("bBEnd").onclick=()=>{BAT.on=false;BAT.cur=null;batUi();msg("폴더 열기를 끝냈어요.")};
+function loadBlob(b){BAT.cur=null;const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{setImage(im);URL.revokeObjectURL(u)};im.src=u}
 /* 📥 영상 가져오기: 메뉴 하나에 화면 공유·사진 파일 (폰·태블릿은 화면 공유가 없어 바로 파일 열기) */
 function getMenu(on){$("getM").hidden=!on;$("bGet").setAttribute("aria-expanded",on?"true":"false")}
 $("bGet").onclick=e=>{e.stopPropagation();if(matchMedia("(pointer:coarse)").matches||!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)){getMenu(false);$("file").click();return}getMenu($("getM").hidden)};
@@ -569,12 +594,12 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  const sent=await vinSend(r);
  {const qi={id,meta:mS,jpg,no:noP},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
- msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 서버 PC로 보내는 중"+(by?"":" · ⚠ 측정자 미지정")+" · 다음 영상을 가져오세요."); $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
- P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});ECHO=null;$("echoRow").hidden=true;$("eSame").checked=false;redraw();ui()}
+ msg("✅ "+txt+" 복사됨 · "+how+" · "+sent+" · 서버 PC로 보내는 중"+(by?"":" · ⚠ 측정자 미지정")+" · 다음 영상을 가져오세요."); const batHold=BAT.on&&BAT.cur; $("no").value="";$("noHint").textContent="넣으면 케어 노트 📏 대기함으로 보내요";try{localStorage.removeItem("sbVhsNo")}catch(e){}
+ P=newP();cur=0;fixBack=null;T0=Date.now();UD=MV=0;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});["pBr","pBw","pAg","pCf"].forEach(i=>{$(i).value="";$(i).dataset.man=""});ECHO=null;$("echoRow").hidden=true;$("eSame").checked=false;redraw();ui();if(batHold)batAfterConfirm(txt+" · "+how)}
 $("bOk").onclick=confirmSave;
 addEventListener("resize",()=>{fit();redraw()});
 (async()=>{const m=await idbGet("model");if(modelOk(m))modelUse(m)})(); /* 저장해 둔 모델 불러오기 (idb 준비 뒤) */
-window.__vhs={modelUse,extraWarn,gridGv,confirmSave,get atGv(){return AT?AT.gv:null},autoGvBad,gapBad,dupMsg,gapTest:(B,seed)=>{quick=true;P.seed=seed;AT=B?{B:B,pa:null}:null;const b=gapBad();return{b:b,msg:b?dupMsg(b.i):''}},get model(){return AT&&AT.model||null},get ticksS(){return AT?AT.B.slice():null},tap:p=>placeAt(p),shift:d=>fixShift(d),get atPeriod(){return AT?AT.period:null},pdir:sv=>{const pa=spPath();return pa?atP(pa,sv).d:null},echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
+window.__vhs={BAT,batAfterConfirm,modelUse,extraWarn,gridGv,confirmSave,get atGv(){return AT?AT.gv:null},autoGvBad,gapBad,dupMsg,gapTest:(B,seed)=>{quick=true;P.seed=seed;AT=B?{B:B,pa:null}:null;const b=gapBad();return{b:b,msg:b?dupMsg(b.i):''}},get model(){return AT&&AT.model||null},get ticksS(){return AT?AT.B.slice():null},tap:p=>placeAt(p),shift:d=>fixShift(d),get atPeriod(){return AT?AT.period:null},pdir:sv=>{const pa=spPath();return pa?atP(pa,sv).d:null},echoMeta,ticksMeta,ptInfo,ahash,vqTries:n=>{VQT=n},vqRun:()=>vqRun(),tick:i=>{if(!AT||i>=AT.B.length)return null;return atP(AT.pa,AT.B[i]).p},sentence:v=>{PV=v;return sentence()},get at(){return AT?AT.B.length:0},get tp(){return TP.size},get pinch(){return !!pinch},units,calc,get P(){return P},get z(){return z},get mode(){return mode},get base(){return base}};
 ui();
 })();
 </script>
