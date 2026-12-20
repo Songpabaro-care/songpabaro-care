@@ -1,0 +1,90 @@
+# 💊 처방 화면: 서버 PC(/rx)에서 받은 처방을 종이 모양으로 · 환자별/같은 처방 묶기 · 용량 경고(처방전 체중 기준) · 지우기+되돌리기 · 소리
+# `python3 -m http.server 8123` 후 실행
+import asyncio,re,sys,json
+src=open('tests/photo_t.py',encoding='utf-8').read().split('\nasync def main(')[0];exec(src)
+def R(id,no,t,bw,items,sp='Canine',ow='김○수'):
+    return {'id':id,'no':no,'ow':ow,'t':t,'sp':sp,'sx':'Castrated Male','age':'11Y','bw':bw,'days':5,'items':items}
+CEPH={'n':'Cephalexin 500mg','u':'mg/kg','q':20,'qt':520,'ea':1.04,'dy':2,'tt':10,'rt':'PO'}
+FAMO_BAD={'n':'Famotidine 20mg','u':'mg/kg','q':3.0,'qt':156,'ea':7.8,'dy':2,'tt':10,'rt':'PO'}
+FAMO_OK={'n':'Famotidine 20mg','u':'mg/kg','q':0.5,'qt':26,'ea':1.3,'dy':2,'tt':10,'rt':'PO'}
+async def main():
+    DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"폰","ok":True}},"rooms":{"songpa-baro-care":{}}})
+    ok=True
+    def check(n,c):
+        nonlocal ok
+        print(("PASS " if c else "FAIL ")+n)
+        if not c: ok=False
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
+        ctx=await b.new_context(viewport={'width':820,'height':1180});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+        await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        # 서버 PC 흉내(/rx): 목록 · 지우기 기록
+        S={'list':[],'del':[]}
+        async def rx(route):
+            r=route.request
+            if r.method=='GET': return await route.fulfill(json={'ok':1,'list':S['list']},headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='POST': S['del'].append(json.loads(r.post_data)['q']);return await route.fulfill(json={'ok':1},headers={'Access-Control-Allow-Origin':'*'})
+            return await route.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})
+        await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),rx)
+        await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
+        # 설정 버튼으로 열려요
+        await pg.evaluate("(()=>{qsRender();document.querySelector('#qs').classList.add('open');return 1})()")
+        check('설정에 💊 처방 화면 버튼이 있어요',await pg.evaluate("!!document.querySelector('#qsBody [data-act=rxvopen]')"))
+        S['list']=[]
+        await pg.evaluate("(()=>{document.querySelector('#qsBody [data-act=rxvopen]').click();return 1})()");await pg.wait_for_timeout(1200)
+        t=await pg.evaluate("document.querySelector('#rxv')?document.querySelector('#rxv').innerText:''")
+        check('열리고, 비어 있으면 안내가 떠요','처방전이 오면 여기에 떠요' in t)
+        # 처방 도착: 같은 환자(20481) 처방 A 두 번 + 고친 B / 다른 환자(19873) 고양이
+        A=R('idA','20481','2026-12-20T18:17:00',5.2,[CEPH,FAMO_BAD]);B=R('idB','20481','2026-12-20T18:20:52',5.2,[CEPH,FAMO_OK])
+        C=R('idC','19873','2026-12-20T18:12:00',3.4,[{'n':'Cephalexin 500mg','u':'mg/kg','q':20,'qt':68,'ea':0.14,'dy':2,'tt':2,'rt':'PO'}],sp='Feline',ow='이○')
+        # 소리를 세려고 가짜 소리 장치를 끼우고, 이미 처방이 있는 상태로 다시 열어요(처음 읽을 땐 소리 안 나요)
+        await pg.evaluate("(()=>{rxvClose();window.__beeps=0;return 1})()")
+        S['list']=[{'q':1,'at':1,'r':C}]
+        await pg.evaluate("(()=>{RXV.snd=1;RXV.ac={currentTime:0,destination:{},createOscillator(){window.__beeps++;return{frequency:{},connect(){},start(){},stop(){}}},createGain(){return{gain:{setValueAtTime(){},exponentialRampToValueAtTime(){}},connect(){}}},resume(){}};rxvOpen();RXV.snd=1;return 1})()");await pg.wait_for_timeout(1000)
+        check('처음 읽을 땐 소리 안 나요(이미 있던 것)',await pg.evaluate("window.__beeps")==0)
+        S['list']=[{'q':1,'at':1,'r':C},{'q':2,'at':2,'r':A},{'q':3,'at':3,'r':A},{'q':4,'at':4,'r':B}]
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(600)
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('20481')).click();return 1})()")
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('환자 카드 두 개(번호 20481, 19873)','20481' in t and '19873' in t)
+        check('같은 환자의 처방은 "처방 2종"으로 묶여요','처방 2종' in t)
+        check('종이 모양: 처 방 전 · 처방일 · 표 머리글','처 방 전' in t and '처방일 : 2026-12-20 18:20:52' in t and 'Qty_T' in t)
+        check('가린 보호자 이름만 보여요','김○수' in t)
+        check('최근 장(B)이 먼저: 경고 없음',await pg.evaluate("!document.querySelector('#rxv .alert')"))
+        n=await pg.evaluate("window.__beeps");check('새 처방 소리: 같은 환자는 한 번만(딩동 2음 + 경고 장 3음 = 최대 5)',n>=2 and n<=5)
+        # 이전 장(A) 탭: 같은 처방 2번 출력 · 경고 · 달라짐
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .tab')].find(x=>x.innerText.includes('18:17')).click();return 1})()")
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('이전 장: 2번 출력됨','2번 출력됨' in t)
+        check('이전 장: 달라짐 표시','달라짐' in t)
+        check('이전 장: 용량 경고(처방전 체중 5.2kg 기준)',await pg.evaluate("!!document.querySelector('#rxv .alert')") and 'Famotidine' in t)
+        check('체중은 처방전 값(5.2 KG)','5.2 KG' in t)
+        # 케어 앱 체중과 상관없음: 같은 약 같은 용량이어도 처방전 체중이 다르면 판정이 달라져요
+        J=await pg.evaluate("JSON.stringify(rxvJudge({id:'zz1',bw:2,sp:'Canine',days:5,items:[{n:'Famotidine 20mg',u:'mg/kg',q:1.0,qt:20,ea:1,dy:2,tt:10,rt:'PO'}]}).map(o=>o.lv))")
+        check('판정은 처방전 체중·종·용량만 써요(오류 없음)',J.startswith('['))
+        # 지우기: 7초 안엔 서버 PC에 안 보내고 되돌릴 수 있어요
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=del]').click();return 1})()")
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('지우면 바로 가려지고 되돌리기가 떠요','되돌리기' in t and S['del']==[])
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=undo]').click();return 1})()")
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('되돌리면 다시 나타나요',('Famotidine' in t) and S['del']==[])
+        # 다 지었어요 → 묶인 출력(q 2,3) 모두 지움 · 다른 장도 지울지 물어요 · 7초 뒤 서버 PC에서 지워요
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();return 1})()")
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('다 지었어요 → 다른 장도 지울지 물어요','다른 장' in t and '같이 지우기' in t)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=askno]').click();return 1})()")
+        await pg.wait_for_timeout(7500)
+        check('7초 뒤 서버 PC에 지우기 요청(같은 처방 2번 출력 = q 2,3)',S['del']==[[2,3]])
+        # 서버 PC가 꺼져 있으면 안내
+        await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),lambda r:r.abort())
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(800)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('서버 PC에 못 닿으면 이유를 알려요','닿지 않아요' in t)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=x]').click();return 1})()")
+        check('닫으면 화면이 사라져요',await pg.evaluate("!document.querySelector('#rxv')"))
+        print('errors',errs)
+        check('페이지 오류 없음',not errs)
+        await b.close()
+    print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
+asyncio.run(main())
