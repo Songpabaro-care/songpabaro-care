@@ -1,0 +1,59 @@
+# 처방 받는 문(sb-recv.ps1 /rx) + 읽기 프로그램(sb-rx.ps1 -Send) 시험: 읽기 → 보내기 → 가져가기 → 지우기
+import subprocess,time,json,os,sys,shutil,base64,tempfile,urllib.request,urllib.error
+pw='/tmp/pwsh7/pwsh' if os.path.exists('/tmp/pwsh7/pwsh') else shutil.which('pwsh')
+ok=True
+def check(n,c):
+    global ok
+    print(('PASS ' if c else 'FAIL ')+n)
+    if not c: ok=False
+if not pw: print('SKIP pwsh 없음'); sys.exit(0)
+tmp=tempfile.mkdtemp(); shutil.rmtree('/tmp/sbhome2',ignore_errors=True)
+U='http://127.0.0.1:18444'
+pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','40','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+time.sleep(4)
+def jwt(uid):
+    e=lambda d:base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
+    return e({'alg':'none'})+'.'+e({'user_id':uid})+'.'+'x'*60+'TESTOK'
+def rq(m,path,body=None,hd=None):
+    r=urllib.request.Request(U+path,data=body,method=m,headers=hd or {})
+    try: x=urllib.request.urlopen(r,timeout=8);return x.status,x.read()
+    except urllib.error.HTTPError as e: return e.code,e.read()
+TOK=jwt('UID1234567890')
+rec={'id':'abc123abc123','no':'9999','ow':'홍○동','t':'2026-12-20 18:20','sp':'Canine','bw':5,'items':[{'n':'Cephalexin 500mg','u':'mg/kg','q':20,'ea':0.4}]}
+B=json.dumps(rec,ensure_ascii=False).encode()
+s,_=rq('POST','/rx',B,{'X-SB-Key':'WRONG'});check('비밀글자가 틀리면 401',s==401)
+s,_=rq('POST','/rx',B);check('비밀글자 없으면 401',s==401)
+s,_=rq('GET','/rx');check('가져가기: 승인 안 된 기기는 401',s==401)
+s,b=rq('POST','/rx',b'{bad',{'X-SB-Key':'SECRET1'});check('JSON 아니면 400',s==400)
+s,b=rq('POST','/rx',B,{'X-SB-Key':'SECRET1'});check('정상이면 200',s==200 and json.loads(b)['q']==1)
+rq('POST','/rx',B,{'X-SB-Key':'SECRET1'})
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});L=json.loads(b)['list'] if s==200 else []
+check('승인된 기기는 2장을 받아요',len(L)==2 and L[0]['r']['no']=='9999' and L[0]['r']['ow']=='홍○동' and L[0]['q']==1 and L[1]['q']==2)
+s,b=rq('POST','/rx/del',json.dumps({'q':[1]}).encode(),{'X-SB-Token':TOK});check('지우기 200',s==200 and json.loads(b)['n']==1)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});L=json.loads(b)['list']
+check('지운 것만 사라져요',len(L)==1 and L[0]['q']==2)
+s,_=rq('POST','/rx/del',json.dumps({'q':[2]}).encode());check('지우기도 승인 안 된 기기는 401',s==401)
+# 읽기 프로그램이 읽어서 보내요(-File 으로 가짜 처방 바이트)
+def rxb(an='7777'):
+    def line(s): return s.encode('cp949')
+    o=b'\x1b@'+line('송파바로동물병원\n')+line('처 방 전\n')+line('==========\n')
+    for k,v in (('담 당 의 ','가짜의사'),('고객 번호','1'),('고객 이름','김철수'),('동물 번호',an),('축     종','Canine'),('동물 이름','가나다'),('성     별','Castrated Male'),('나     이','11Y'),('몸 무 게 ','5 KG'),('처방 일수','1 일')):
+        o+=line(k+' : '+v+'\n')
+    o+=line('Unit Qty Qty_T EA Dy Tt RT\n')+line('Cephalexin 500mg\n')+line('  mg/kg 20 100 0.2 2 2 PO\n')
+    o+=line('처방일 : 2026년 12월 20일 18시 20분 52초\n')+b'\x1bi'
+    return o
+f=os.path.join(tmp,'raw.bin');open(f,'wb').write(rxb())
+r=subprocess.run([pw,'-NoProfile','-File','rx/sb-rx.ps1','-File',f,'-Send',U+'/rx','-Key','SECRET1','-Out',os.path.join(tmp,'o.jsonl')],capture_output=True,text=True,timeout=60)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});L=json.loads(b)['list']
+check('읽기 프로그램이 서버 PC로 보냈어요(대기 2장)',len(L)==2 and L[1]['r']['no']=='7777' and L[1]['r']['ow']=='김○수' and L[1]['r']['items'][0]['n']=='Cephalexin 500mg')
+check('전체 이름·동물 이름·담당의는 서버 PC에도 없어요','김철수' not in b.decode() and '가나다' not in b.decode() and '가짜의사' not in b.decode())
+# 보내는 설정이 있고 -Out 을 안 주면 이 PC엔 기록 파일을 안 남겨요
+home=os.path.join(tmp,'appdata');os.makedirs(home+'/songpabaro-rx')
+env=dict(os.environ,APPDATA=home)
+r=subprocess.run([pw,'-NoProfile','-File','rx/sb-rx.ps1','-File',f,'-Send',U+'/rx','-Key','SECRET1'],capture_output=True,text=True,timeout=60,env=env)
+check('보낼 땐 이 PC에 기록 파일을 안 남겨요',not os.path.exists(home+'/songpabaro-rx/rx-log.jsonl'))
+# 서버 PC가 꺼져 있으면 못 보내고 메모리에만 모아요(죽지 않아요)
+r=subprocess.run([pw,'-NoProfile','-File','rx/sb-rx.ps1','-File',f,'-Send','http://127.0.0.1:1/rx','-Key','x','-Out',os.path.join(tmp,'o2.jsonl')],capture_output=True,text=True,timeout=60)
+check('서버 PC에 못 보내도 읽기는 계속돼요(경고만)','못 보냈어요' in r.stdout and '처방전 1장 기록' in r.stdout)
+pr.wait(timeout=60)
+print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
