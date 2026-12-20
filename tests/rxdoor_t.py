@@ -10,7 +10,9 @@ if not pw: print('SKIP pwsh 없음'); sys.exit(0)
 tmp=tempfile.mkdtemp(); shutil.rmtree('/tmp/sbhome2',ignore_errors=True)
 U='http://127.0.0.1:18444'
 pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','40','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-time.sleep(4)
+for _ in range(60):
+    try: urllib.request.urlopen(U+'/ping',timeout=1);break
+    except Exception: time.sleep(0.5)
 def jwt(uid):
     e=lambda d:base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
     return e({'alg':'none'})+'.'+e({'user_id':uid})+'.'+'x'*60+'TESTOK'
