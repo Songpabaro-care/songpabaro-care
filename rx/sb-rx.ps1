@@ -1,0 +1,130 @@
+﻿# [SB-RX] 처방전 읽기
+# 인투벳이 단말기(KIS-1410)로 보내는 처방전 글자를 "엿보기 전용 포트"에서 받아, 약 이름·용량으로 나눠 이 PC 에 기록해요.
+#  - 읽기만 해요: 인투벳이 쓰는 COM 포트(COM3)는 절대 열지 않아요. 엿보기용 변환기의 포트(예: COM4)만 열어요.
+#  - 고객 이름·동물 이름·고객 번호는 읽어도 버려요(기록하지 않아요). 환자는 동물 번호로만 찾아요.
+#  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
+# 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
+# 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
+param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '')
+$ErrorActionPreference = 'Stop'
+$VER = '2026-12-20-a'
+try { [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance) } catch {}
+$ENC = [Text.Encoding]::GetEncoding(949)
+if (-not $Out) { $Out = Join-Path $env:APPDATA 'songpabaro-rx\rx-log.jsonl' }
+$od = Split-Path -Parent $Out
+if ($od -and -not (Test-Path $od)) { New-Item -ItemType Directory -Force -Path $od | Out-Null }
+
+function Log([string]$m) { Write-Host ((Get-Date).ToString('MM-dd HH:mm:ss') + '  ' + $m) }
+
+# 프린터 명령(ESC/POS)을 빼고 글자만 남겨요. 용지 자르기 명령은 처방전 사이 구분(0x03)으로 바꿔요.
+function Strip-Esc([byte[]]$b) {
+  $o = New-Object System.Collections.Generic.List[byte]
+  $i = 0; $n = $b.Length
+  $esc3 = @(0x21,0x2D,0x33,0x45,0x4D,0x4A,0x61,0x64,0x74,0x7B,0x20,0x47,0x56,0x52,0x55)
+  while ($i -lt $n) {
+    $c = $b[$i]
+    if ($c -eq 0x1B) {
+      $k = 0; if ($i + 1 -lt $n) { $k = $b[$i + 1] }
+      if ($k -eq 0x69 -or $k -eq 0x6D) { $o.Add(3); $i += 2; continue }
+      if ($k -eq 0x24 -or $k -eq 0x5C) { $i += 4; continue }
+      if ($esc3 -contains $k) { $i += 3; continue }
+      $i += 2; continue
+    }
+    if ($c -eq 0x1D) {
+      $k = 0; if ($i + 1 -lt $n) { $k = $b[$i + 1] }
+      if ($k -eq 0x56) {
+        $m = 0; if ($i + 2 -lt $n) { $m = $b[$i + 2] }
+        $o.Add(3)
+        if ($m -eq 65 -or $m -eq 66) { $i += 4 } else { $i += 3 }
+        continue
+      }
+      if ($k -eq 0x4C) { $i += 4; continue }
+      $i += 3; continue
+    }
+    if ($c -eq 0x0A -or $c -ge 0x20) { $o.Add($c) }
+    $i++
+  }
+  return $o.ToArray()
+}
+
+function Js([string]$s) { return '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
+function Num([string]$s) { if ($s -match '^[0-9]+(\.[0-9]+)?$') { return $s } else { return '"' + $s + '"' } }
+
+# 처방전 글자 한 장 → 기록 한 줄(JSON). 처방전이 아니거나 약이 없으면 $null
+function Parse-Rx([string]$txt) {
+  if ($txt -notmatch '처\s*방\s*전') { return $null }
+  $F = @{}; $items = @(); $name = ''; $inTab = $false
+  foreach ($raw in ($txt -split "`n")) {
+    $line = $raw.TrimEnd("`r")
+    if ($line -match '^\s*-{5,}\s*$' -or $line -match '^\s*={5,}\s*$') { continue }
+    if ($line -match '^\s*Unit\s+Qty') { $inTab = $true; continue }
+    if ($line -match '^\s*처\s*방\s*일\s*:') { $inTab = $false }
+    if ($inTab) {
+      $tok = @($line.Trim() -split '\s+')
+      if ($line -match '^\s' -and $tok.Count -ge 4 -and $tok[1] -match '^[0-9.]+$') {
+        $rt = ''; if ($tok.Count -ge 7) { $rt = $tok[6] }
+        $items += , @($name.Trim(), $tok[0], $tok[1], $tok[2], $tok[3], $tok[4], $tok[5], $rt)
+        $name = ''
+      } elseif ($line.Trim()) { if ($name) { $name += ' ' }; $name += $line.Trim() }
+      continue
+    }
+    if ($line -match '^\s*(.+?)\s*:\s*(.*)$') {
+      $k = ($Matches[1] -replace '\s', ''); $F[$k] = $Matches[2].Trim()
+    }
+  }
+  if ($items.Count -eq 0) { return $null }
+  $t = ''
+  if ($F['처방일'] -match '(\d{4})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})\D+(\d{1,2})') {
+    $t = ('{0}-{1:00}-{2:00}T{3:00}:{4:00}:{5:00}' -f [int]$Matches[1], [int]$Matches[2], [int]$Matches[3], [int]$Matches[4], [int]$Matches[5], [int]$Matches[6])
+  }
+  $bw = ''; if ($F['몸무게'] -match '([0-9.]+)') { $bw = $Matches[1] }
+  $days = ''; if ($F['처방일수'] -match '([0-9]+)') { $days = $Matches[1] }
+  $j = '{"t":' + (Js $t) + ',"an":' + (Js "$($F['동물번호'])") + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
+  if ($bw) { $j += ',"bw":' + (Num $bw) }
+  if ($days) { $j += ',"days":' + (Num $days) }
+  $j += ',"vet":' + (Js "$($F['담당의'])") + ',"items":['
+  $first = $true
+  foreach ($it in $items) {
+    if (-not $first) { $j += ',' }; $first = $false
+    $j += '{"n":' + (Js $it[0]) + ',"u":' + (Js $it[1]) + ',"q":' + (Num $it[2]) + ',"qt":' + (Num $it[3]) + ',"ea":' + (Num $it[4]) + ',"dy":' + (Num $it[5]) + ',"tt":' + (Num $it[6]) + ',"rt":' + (Js $it[7]) + '}'
+  }
+  return $j + ']}'
+}
+
+$script:LASTKEY = ''
+function Handle-Bytes([byte[]]$raw) {
+  $txt = $ENC.GetString((Strip-Esc $raw))
+  foreach ($part in ($txt -split [string][char]3)) {
+    $r = $null
+    try { $r = Parse-Rx $part } catch { Log ('읽기 실패: ' + $_.Exception.Message) }
+    if (-not $r) { continue }
+    if ($r -eq $script:LASTKEY) { continue }
+    $script:LASTKEY = $r
+    [IO.File]::AppendAllText($Out, $r + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    $cnt = ([regex]::Matches($r, '"n":')).Count
+    Log ('📄 처방전 1장 기록 · 약 ' + $cnt + '개')
+  }
+}
+
+Log ('📖 처방전 읽기 시작 ' + $VER + ' · 기록 파일 ' + $Out)
+if ($File) {
+  Handle-Bytes ([IO.File]::ReadAllBytes($File))
+  return
+}
+if (-not $Port) { Log '포트를 알려 주세요. 예: -Port COM4 (엿보기용 변환기의 포트예요. 인투벳이 쓰는 COM3이 아니에요)'; exit 2 }
+if ($Port -eq 'COM3') { Log '⚠️ COM3은 인투벳이 쓰는 포트예요. 엿보기용 변환기 포트(COM4 등)를 쓰세요.'; exit 2 }
+$sp = New-Object IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
+$sp.DtrEnable = $false; $sp.RtsEnable = $false
+$sp.Open()
+Log ('📡 ' + $Port + ' 듣는 중 (' + $Baud + ') · 읽기만 해요')
+$buf = New-Object IO.MemoryStream; $last = Get-Date
+while ($true) {
+  $n = $sp.BytesToRead
+  if ($n -gt 0) {
+    $a = New-Object byte[] $n; [void]$sp.Read($a, 0, $n); $buf.Write($a, 0, $n); $last = Get-Date
+  } elseif ($buf.Length -gt 0 -and ((Get-Date) - $last).TotalMilliseconds -gt 1500) {
+    $bytes = $buf.ToArray(); $buf.SetLength(0)
+    Handle-Bytes $bytes
+  }
+  Start-Sleep -Milliseconds 50
+}
