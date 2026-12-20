@@ -18,7 +18,13 @@ async def main():
         ctx=await b.new_context(viewport={'width':360,'height':800});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
-        check('설정에 시험 버튼 연결',await pg.evaluate("typeof rcRun==='function' && !!ACT.rcopen") if False else await pg.evaluate("typeof rcRun==='function'"))
+        check('rcRun 있음',await pg.evaluate("typeof rcRun==='function'"))
+        # 실제 버튼 클릭: 예전엔 CPR 기록 열기(rcopen)와 이름이 겹쳐 "환축을 찾지 못했어요"만 떴어요
+        await pg.evaluate("(()=>{window.fetch="+MODES['ok']+";qsRender();document.querySelector('#qs').classList.add('open');return 1})()")
+        await pg.evaluate("(()=>{document.querySelector('#qsBody [data-act=rctest]').click();return 1})()");await pg.wait_for_timeout(1500)
+        t=await pg.evaluate("document.querySelector('#sv')?document.querySelector('#sv').innerText:''")
+        check('설정 버튼을 누르면 시험 결과 창이 떠요','직접 연결됐어요' in t)
+        await pg.evaluate("document.querySelector('#sv')&&document.querySelector('#sv').remove()")
         for m,want in (('ok','직접 연결됐어요'),('cors','브라우저가 응답을 막았어요'),('down','닿지 않아요')):
             await pg.evaluate("(()=>{window.fetch="+MODES[m]+";return 1})()");await pg.evaluate("(()=>{rcRun();return 1})()");await pg.wait_for_timeout(1500)
             t=await pg.evaluate("document.querySelector('#sv')?document.querySelector('#sv').innerText:''")
