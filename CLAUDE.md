@@ -49,6 +49,7 @@ python3 tests/<파일>_t.py
 - `docs/vhs-handover.md` — **📏 X-ray 자동 측정(VHS·VLAS) 개발 전체 인수인계**(먼저 읽기: 구성·흐름·결과·못 확인한 것·다음 할 일)
 - `docs/vhs.md` — **📏 VHS·VLAS 측정 프로그램 현재 상황**(쓰는 법, 되는 것, 알려진 문제, 앞으로 할 일)
 - `docs/vhs-t4-rule.md` — **📐 T4(4번째 흉추) 찾는 법 측정 규칙**(초안, 기준 수의사 확인 전 · 측정 창 안내와 앞으로의 T4 자동 제안 기준)
+- `docs/vhs-ai-app.md` — **🤖 노트북 `VHS_AI`(AI가 먼저 점 찍는 프로그램) 인수인계**(두 계정이 같이 쓰는 작업 기록 포함, VHS 작업 이어받을 때 먼저 읽기)
 - `docs/vhs-train.md` — **🧠 척추 경계 GPU 학습 도구 현재 상황**(되는 것·안 되는 것·알게 된 문제·다음 할 일)
 - `docs/ci.md` — **PR마다 자동 테스트(GitHub Actions)와 안전한 자동 머지(문서·테스트만, 기본 꺼짐)**
 - `docs/status.md` — 알려진 문제와 앞으로 할 일
