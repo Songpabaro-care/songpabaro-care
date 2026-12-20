@@ -1294,7 +1294,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 11:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 13:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3154,14 +3154,17 @@ function rcDose(p){const bw=num(p.bw)||0;return AN_EMG.map(([n,d,c,r])=>({n,d,c,
 function rcStart(id){const p=find("care",id);if(!p)return;if(!rcOf(p)){if(p.cpr==="CPR 안 함"&&!confirm(`${p.name}는 보호자가 'CPR 안 함'을 골랐어요. 그래도 시작할까요?`))return;
   const now=Date.now();p.rc={start:now,cyc:now,ev:[{t:now,k:"start",x:"CPR 시작 · 압박 시작",by:whoBy()}]};save("care");try{callGo("emg",{pname:p.name,pid:p.id,proc:"CPR"})}catch(e){}}
  rcOpen(id)}
-function rcOpen(id){S.rcId=id;let m=$("#rcM");if(!m){m=document.createElement("div");m.id="rcM";document.body.appendChild(m)}m.classList.add("open");rcRender();clearInterval(S.rcT);S.rcT=setInterval(rcTick,1000)}
+function rcOpen(id){if(!find("care",id)){toast("이 환축을 찾지 못했어요 · 잠시 뒤 다시 눌러 주세요");return}S.rcId=id;let m=$("#rcM");if(!m){m=document.createElement("div");m.id="rcM";document.body.appendChild(m)}m.classList.add("open");rcRender();clearInterval(S.rcT);S.rcT=setInterval(rcTick,1000)}
 function rcClose(){const m=$("#rcM");if(m)m.classList.remove("open");clearInterval(S.rcT);S.rcId=null}
 const rcMS=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s2=Math.floor(ms%60000/1000);return `${m}:${String(s2).padStart(2,"0")}`};
 function rcTick(){const p=find("care",S.rcId),R=rcOf(p);if(!R){if(S.rcN!==-1){S.rcN=-1;rcRender()}return}if(S.rcN!==R.ev.length){S.rcN=R.ev.length;rcRender();return}const left=R.cyc+RC_CYC-Date.now();
  if(left<=0&&S.rcBeep!==R.cyc){S.rcBeep=R.cyc;try{qBeep("urg")}catch(e){}if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}}
  const t=$("#rcTm");if(t){t.textContent=left>0?rcMS(left):"맥박 확인!";t.classList.toggle("due",left<=0)}const b=$("#rcBar");if(b)b.style.width=Math.min(100,(Date.now()-R.cyc)/RC_CYC*100)+"%";
  const e=$("#rcEl");if(e)e.textContent=rcMS(Date.now()-R.start);const ep=$("#rcEpi");if(ep){const le=[...R.ev].reverse().find(x=>x.k==="epi");ep.innerHTML=le?(Date.now()-le.t>=RC_EPI?`마지막 ${rcMS(Date.now()-le.t)} 전 · <b>지금 가능</b>`:`마지막 ${rcMS(Date.now()-le.t)} 전 · ${rcMS(RC_EPI-(Date.now()-le.t))} 뒤 가능`):"아직 안 줌 · 지금 가능";ep.parentElement.classList.toggle("ready",!le||Date.now()-le.t>=RC_EPI)}}
-function rcRender(){const m=$("#rcM"),p=find("care",S.rcId);if(!m||!p)return;const R=p.rc,D=rcDose(p),cyc=R?R.ev.filter(x=>x.k==="cyc").length+1:0;
+/* CPR 화면이 빈 채로 남아 못 닫던 문제 방지: 환축을 못 찾거나 그리다 오류가 나면 닫기 버튼이 있는 안내를 보여요 */
+const rcFail=(m,t)=>{m.innerHTML=`<div class="rcw"><div class="rch"><b>🫀 CPR</b><button class="rcx" data-act="rcclose">닫기</button></div><div class="rcres">${t}</div></div>`};
+function rcRender(){const m=$("#rcM");if(!m)return;try{if(!find("care",S.rcId)){rcFail(m,"이 환축 정보를 찾지 못했어요 · 닫고 다시 열어 주세요");return}rcRender0(m)}catch(e){rcFail(m,"화면을 그리지 못했어요 · 닫고 다시 열어 주세요")}}
+function rcRender0(m){const p=find("care",S.rcId);const R=p.rc,D=rcDose(p),cyc=R?R.ev.filter(x=>x.k==="cyc").length+1:0;
  if(!R||R.end){m.innerHTML=`<div class="rcw"><div class="rch"><b>🫀 CPR · ${esc(p.name)}</b><button class="rcx" data-act="rcclose">닫기</button></div>${R&&R.end?`<div class="rcres">끝남 · ${esc(R.out||"")} · ${hhmm(R.end)} (총 ${rcMS(R.end-R.start)})</div><button class="btn" style="height:54px;font-size:18px" data-act="rccopy">📋 CPR 기록 인투벳 복사</button>`:""}</div>`;return}
  const at=R.ev.filter(x=>x.k==="atr").length;
  m.innerHTML=`<div class="rcw"><div class="rch"><b>🚨 CPR · ${esc(p.name)} ${p.bw?esc(p.bw)+" kg":"<span style='color:#ffb020'>체중 없음</span>"}</b><span class="rcm">시작 ${hhmm(R.start)} · 경과 <b id="rcEl">${rcMS(Date.now()-R.start)}</b></span><button class="rcx" data-act="rcclose">화면 닫기</button><button class="rcx w" data-act="rcend">${S.rcAsk?"계속하기":"끝내기 · 결과 고르기"}</button></div>${S.rcAsk?`<div class="rcask"><b>CPR 결과</b>${["자발 순환 회복 (ROSC)","중단 (보호자 요청)","중단 (반응 없음)","사망"].map(o=>`<button data-act="rcout" data-v="${o}">${o}</button>`).join("")}</div>`:""}

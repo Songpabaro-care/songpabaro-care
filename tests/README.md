@@ -53,6 +53,7 @@
 | planpkg_t.py | 🩺 Plan의 마취전검사·건강검진 실버/골드/프리미엄 → 병원 표대로 혈청화학 자동 선택, 1살 미만 간 ALP→AST, 나이·종 모를 때 확인 표시 (python3 -m http.server 8123 후 실행) |
 | phmini_t.py | 📷 처치 현황판·처치 현황 카드·펼친 칸 제목줄·처치표 머리에 이름 옆 📷 버튼, 누르면 사진 창 (python3 -m http.server 8123 후 실행) |
 | tabcard_t.py | 처치 태블릿 왼쪽 카드의 📷·⋯ 버튼, 더보기에서 체중·성별 고치기 (python3 -m http.server 8123 후 실행) |
+| rcblank_t.py | 🫀 CPR 화면이 빈 채로 남아 못 닫던 문제: 환축을 못 찾으면 안 열고, 오류가 나도 닫기 버튼 안내 (python3 -m http.server 8123 후 실행) |
 | echo_t.py | ❤️ 건강검진 심장 초음파 탭: Canon ECHO 보고서 사진 3장 + 2마리 6장(echo_img2) → 26개 값 정확히 읽기(글자 인식)·보고서 안 계산 확인(⚠)·다른 환축 번호면 안내·되돌리기 · 📥 연결한 폴더에서 방금 저장된 묶음(10분 안) 가져오기·폴더 기억 · LVIDDN·LA/Ao·FS·E/A·TR PG 계산 · MMVD B1/B2·HCM·폐고혈압 제안 — `python3 -m http.server 8123` 후 실행(📥 가져오기용 가짜 사진은 테스트가 `tests/echo_img`로 알아서 내줘요) (인터넷 막힌 곳은 먼저 `mkdir -p /tmp/tj && cd /tmp/tj && npm i tesseract.js@5.1.1 @tesseract.js-data/eng`) |
 | ckh_t.py | 🗂 지난 검진 요약을 방에서 빼기: 카드 열면 서버 PC 보관소에서 한 번만 미리 받아 📂 지난 검진 · 저장해도 방 ckh에 안 씀 · 재검 작은 목록(rcl) 올리고 지움 · 옛 ckh는 보관소에 없을 때만 대신 · 재검 예정 목록 — `python3 -m http.server 8123` 후 실행 |
 | trashslim_t.py | 🗑 휴지통 큰 항목은 방에 요약만 + trq로 서버 PC · 복구는 trq 또는 labreq tr-키 · 작은 항목은 그대로 — `python3 -m http.server 8123` 후 실행 |
