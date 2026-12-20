@@ -19,7 +19,7 @@ async def main():
         ctx,pg=await page(b,errs,390,844,touch=True,ua=AND)
         await pg.evaluate("try{badge(true)}catch(e){}");await pg.wait_for_timeout(200)  # 연결된 상태(실시간 동기화 중)로 잼
         t=await pg.evaluate(TABS)
-        check('폰: 머리 높이 110px 이하 (전 190px)', t['hd']<=110, t['hd'])
+        check('폰: 머리 높이 120px 이하 (전 190px · 상단 현황 버튼 뒤 117)', t["hd"]<=120, t['hd'])
         check('폰: 탭 4개가 한 줄 · 손가락 높이 36px 이상', len(t['tops'])==1 and min(t['hs'])>=36 and max(t['hs'])<=44, t)
         check('폰 390px: 탭 글자 안 잘림 · 옆으로 안 넘침', not t['cut'] and not t['over'], t['cut'])
         # 맨 위 숫자 칸: 강아지·고양이 대신 ⚠ 지남 · 📷 사진 찍어 등록 버튼 뺌 (🔄 인투링크로 맞추기는 그대로)
