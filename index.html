@@ -1294,7 +1294,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 14:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 15:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6647,17 +6647,17 @@ async function phPullOnce(no,sk){const R=`${base()}/rooms/${phEnc(S.code)}/labre
   toast(seen?"⚠ 서버 PC가 요청을 아직 못 봤어요 · 꺼져 있거나 프로그램이 옛 버전일 수 있어요 (1시간마다 자동 업데이트)":"⚠ 서버 PC가 요청은 받았는데 사진을 올리지 못했어요 · 서버 PC 로그의 '사진 요청 처리 실패' 줄을 확인해 주세요");return null}
  try{await fetch(X,{method:"DELETE"})}catch(e){}return got}
 /* 서버 PC는 한 번에 8장씩만 올려 줘서(방 데이터 한 건이 너무 커지지 않게), 더 있으면 sk(이미 받은 장수)를 올려 가며 다시 요청해요 */
-async function phPull(p){const no=ckKey(p);if(!no){toast("환축 번호가 있어야 서버 PC에서 받을 수 있어요");return}
+async function phPull(p,auto){const no=ckKey(p);if(!no){if(!auto)toast("환축 번호가 있어야 서버 PC에서 받을 수 있어요");return}
  if(isEdu()){toast("교육용 방에서는 서버 PC를 쓰지 않아요");return}
  PH.pull=1;phDraw();
  try{const L=phList(p);let add=0,sk=0,tot=0,first=true;
-  for(let round=0;round<12;round++){const got=await phPullOnce(no,sk);if(!got){if(first)return;break}first=false;
+  for(let round=0;round<(auto?1:12);round++){const got=await phPullOnce(no,sk);if(!got){if(first)return;break}first=false;
    const arr=got.p||[];tot=typeof got.tot==="number"?got.tot:got.n;
    for(const x of arr){if(!x||typeof x.j!=="string"||!/^[A-Za-z0-9+\/=]+$/.test(x.j)||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id))continue;
     if(L.length>=PHMAX){toast(`사진은 한 번에 ${PHMAX}장까지 담아요 · 서버 PC에 더 있어요`);round=99;break}
     const d="data:image/jpeg;base64,"+x.j,z=await phDim(d);L.push({id:String(x.id),d,w:z[0],h:z[1],kb:Math.round(x.j.length*.75/1024),t:x.t||Date.now(),use:false,st:"ok"});add++}
    sk+=got.n;phDraw();if(!arr.length||typeof got.tot!=="number"||sk>=tot)break}
-  toast(tot?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
+  if(tot||!auto)toast(tot?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
  catch(e){toast("서버 PC에서 받지 못했어요")}finally{PH.pull=0;phDraw()}}
 function phDel(p,id,room){const L=phList(p),i=L.findIndex(x=>x.id===id);if(i<0)return;const it=L.splice(i,1)[0];
  if(it.st==="ok"&&!isEdu()&&S.code)fetch(`${base()}/rooms/${phEnc(S.code)}/labreq/dpd-${it.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"}})}).catch(()=>{});
@@ -6760,7 +6760,9 @@ function phOpen(room,id){const p=find(room,id);if(!p)return;PH.cur={room,id};let
   m.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.ph!=="add")return;const q=phCurP(),fs=[...t.files];t.value="";if(q&&fs.length)phAdd(q,fs,PH.cur.room)});document.body.appendChild(m)}
  m.classList.add("open");phDraw();
  /* 폰·태블릿(터치 기기): 📷를 누르면 바로 카메라가 켜지고, 찍으면 곧장 서버 PC로 올라가요. 취소하면 이 창이 그대로 보여요 */
- try{if(matchMedia("(pointer:coarse)").matches){phCamOpen()}}catch(e){}}
+ try{if(matchMedia("(pointer:coarse)").matches){phCamOpen()}
+  /* 💻 PC에서 열면(사진이 아직 없을 때만) 서버 PC 사진을 한 번 자동으로 받아 와요 · 같은 환축은 10분에 한 번, 최대 8장 (트래픽 늘지 않게) */
+  else if(!phList(p).length&&ckKey(p)&&!isEdu()&&S.code&&navigator.onLine){const k=phKey(p);PH.auto=PH.auto||{};if(!PH.auto[k]||Date.now()-PH.auto[k]>6e5){PH.auto[k]=Date.now();phPull(p,true)}}}catch(e){}}
 function phDraw(){phCamStat();const m=$("#phM");if(!m||!m.classList.contains("open"))return;const p=phCurP();if(!p)return;const L=phList(p),no=ckKey(p),n=L.filter(x=>x.use).length;
  const SL={new:"⏳ 준비 중",up:"⏳ 서버 PC로 보내는 중",ok:"✓ 서버 PC에 임시 보관(24시간)",bad:"⚠ 못 보냄 · 이 기기에만 있어요",loc:"이 기기에만 있어요"};
  const sc=$("#phS"),sy=sc.scrollTop;
