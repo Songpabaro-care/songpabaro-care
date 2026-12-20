@@ -34,7 +34,7 @@ async def main():
         # ---- 카메라
         await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(600)
         await pg.evaluate(BLACK);await pg.evaluate("window.__blackN=0")
-        await pg.evaluate("phOpen('checkup','c1')");await pg.wait_for_timeout(800)
+        await pg.evaluate("PH.dfail=Date.now()+1e9;phOpen('checkup','c1')");await pg.wait_for_timeout(800)
         await pg.evaluate("Promise.all([phCamOpen(),phCamOpen(),phCamOpen()])");await pg.wait_for_timeout(1200)
         check('동시에 여러 번 눌러도 카메라 요청은 1번',await pg.evaluate("window.__gum.length")==1)
         await pg.evaluate("phCamClose()");await pg.wait_for_timeout(200)
