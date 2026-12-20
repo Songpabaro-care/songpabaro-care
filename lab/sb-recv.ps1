@@ -1,7 +1,7 @@
-﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기)
+﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기)
 # 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
 # 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
-param([string]$Prefix = '', [string]$Origin = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
+param([string]$Prefix = '', [string]$Origin = '', [string]$RxKey = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
 $ErrorActionPreference = 'Continue'
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
 $DBU = 'https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app'
@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-20-a'
+$VER = '2026-12-20-b'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -19,9 +19,9 @@ function Log([string]$m) { $l = "$(Get-Date -Format 'MM-dd HH:mm:ss')  $m"; Writ
 try { if ((Test-Path $LOGF) -and (Get-Item $LOGF).Length -gt 1MB) { Move-Item $LOGF (Join-Path $DIR 'recv-log.old.txt') -Force } } catch {}
 
 # 설정: 매개변수 > recv.txt > 기본값
-$cfg = @{ prefix = 'https://+:8443/'; origin = 'https://songpabaro-care.github.io' }
-try { $cf = Join-Path $DIR 'recv.txt'; if (Test-Path $cf) { foreach ($ln in ([IO.File]::ReadAllText($cf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*(prefix|origin)\s*=\s*(\S+)\s*$') { $cfg[$Matches[1]] = $Matches[2] } } } } catch {}
-if ($Prefix) { $cfg.prefix = $Prefix }; if ($Origin) { $cfg.origin = $Origin }
+$cfg = @{ prefix = 'https://+:8443/'; origin = 'https://songpabaro-care.github.io'; rxkey = '' }
+try { $cf = Join-Path $DIR 'recv.txt'; if (Test-Path $cf) { foreach ($ln in ([IO.File]::ReadAllText($cf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*(prefix|origin|rxkey)\s*=\s*(\S+)\s*$') { $cfg[$Matches[1]] = $Matches[2] } } } } catch {}
+if ($Prefix) { $cfg.prefix = $Prefix }; if ($Origin) { $cfg.origin = $Origin }; if ($RxKey) { $cfg.rxkey = $RxKey }
 if (-not $cfg.prefix.EndsWith('/')) { $cfg.prefix += '/' }
 
 # 사진 폴더·백업 폴더 변경 파일(sb-lab.ps1 과 같은 파일)
@@ -65,7 +65,7 @@ function Send-Resp($ctx, [int]$code, [string]$body) {
       $r.Headers['Vary'] = 'Origin'
       $r.Headers['Access-Control-Allow-Private-Network'] = 'true'
       $r.Headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, OPTIONS'
-      $r.Headers['Access-Control-Allow-Headers'] = 'Content-Type, X-SB-Token, X-SB-Meta, X-SB-Ext'
+      $r.Headers['Access-Control-Allow-Headers'] = 'Content-Type, X-SB-Token, X-SB-Meta, X-SB-Ext, X-SB-Key'
       $r.Headers['Access-Control-Max-Age'] = '600'
     }
     $r.Headers['Cache-Control'] = 'no-store'
@@ -159,6 +159,45 @@ function Handle-Video($ctx) {
   } catch { Log "⚠ 동영상 보관 실패: $($_.Exception.Message)"; try { Remove-Item $tmp -Force -ErrorAction SilentlyContinue } catch {}; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
   Send-Resp $ctx 200 '{"ok":1}'
 }
+# ---------- 처방전 받기 (/rx) · 진료실 PC의 처방 읽기 프로그램(rx/sb-rx.ps1)이 보낸 처방을 모아 두고, 승인된 기기(처방 화면)가 가져가요 ----------
+# 병원 안에서만 오가요(Firebase 안 거침). 메모리에만 두고 디스크에 안 써요 · 이 프로그램을 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
+# 보내는 쪽 비밀글자: recv.txt 의 rxkey=글자 (읽기 프로그램 send.txt 의 key= 와 같아야 해요). 비워 두면 /rx 는 아무도 못 보내요.
+$script:RXQ = New-Object System.Collections.ArrayList   # 항목: @{ q = 번호; at = 받은 시각; raw = 처방 JSON 한 줄 }
+$script:RXSEQ = 0
+function Rx-Clean { $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
+function Read-Body($req, [int]$max) {
+  if ($req.ContentLength64 -gt $max) { return $null }
+  $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8); $t = $sr.ReadToEnd(); $sr.Close(); return $t
+}
+function Handle-RxPost($ctx) {
+  $req = $ctx.Request
+  if (-not $cfg.rxkey -or $req.Headers['X-SB-Key'] -ne $cfg.rxkey) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  $t = Read-Body $req 30000; if ($null -eq $t) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  if (-not $o -or -not $o.id -or -not $o.items) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Rx-Clean
+  $script:RXSEQ++
+  $raw = ($t -replace '[\r\n]+', ' ').Trim()
+  [void]$script:RXQ.Add(@{ q = $script:RXSEQ; at = (Get-Date); raw = $raw })
+  while ($script:RXQ.Count -gt 300) { $script:RXQ.RemoveAt(0) }
+  Log "📄 처방 받음 · 약 $(@($o.items).Count)개 (대기 $($script:RXQ.Count)장)"
+  Send-Resp $ctx 200 ('{"ok":1,"q":' + $script:RXSEQ + '}')
+}
+function Handle-RxGet($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  Rx-Clean
+  $p = @(); foreach ($e in $script:RXQ.ToArray()) { $p += ('{"q":' + $e.q + ',"at":' + ([DateTimeOffset]$e.at).ToUnixTimeMilliseconds() + ',"r":' + $e.raw + '}') }
+  Send-Resp $ctx 200 ('{"ok":1,"list":[' + ($p -join ',') + ']}')
+}
+function Handle-RxDel($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 5000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  if (-not $o -or -not $o.q) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  $del = @{}; foreach ($x in @($o.q)) { $del["$x"] = 1 }
+  $n = 0; foreach ($e in @($script:RXQ.ToArray())) { if ($del.ContainsKey("$($e.q)")) { [void]$script:RXQ.Remove($e); $n++ } }
+  Log "🗑 처방 $n장 지움 (대기 $($script:RXQ.Count)장)"
+  Send-Resp $ctx 200 ('{"ok":1,"n":' + $n + '}')
+}
 function Handle-Ctx($ctx) {
   $req = $ctx.Request; $path = $req.Url.AbsolutePath.TrimEnd('/')
   if ($req.HttpMethod -eq 'OPTIONS') { Send-Resp $ctx 204 ''; return }
@@ -167,6 +206,9 @@ function Handle-Ctx($ctx) {
   }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/photo') { Handle-Photo $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/video') { Handle-Video $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx') { Handle-RxPost $ctx; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/rx') { Handle-RxGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/del') { Handle-RxDel $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }
 

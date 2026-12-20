@@ -7,11 +7,18 @@
 #  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
 # 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
 # 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
-param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '')
+param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '', [string]$Send = '', [string]$Key = '')
 $ErrorActionPreference = 'Stop'
 $VER = '2026-12-20-a'
 try { [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance) } catch {}
 $ENC = [Text.Encoding]::GetEncoding(949)
+# 서버 PC로 보내기 설정: -Send 주소 -Key 비밀글자, 또는 %APPDATA%\songpabaro-rx\send.txt 에  url=https://photo.baroah.co.kr:8443/rx  /  key=비밀글자
+$SENDF = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-rx\send.txt' } else { '' }
+try { if ($SENDF -and (Test-Path $SENDF)) { foreach ($ln in ([IO.File]::ReadAllText($SENDF, [Text.Encoding]::UTF8) -split "`r?`n")) {
+  if (-not $Send -and $ln -match '^\s*url\s*=\s*(\S+)') { $Send = $Matches[1] }
+  if (-not $Key -and $ln -match '^\s*key\s*=\s*(\S+)') { $Key = $Matches[1] } } } } catch {}
+# 서버 PC로 보내는 설정이 있으면 이 PC에는 기록 파일을 남기지 않아요(번호·가린 이름이 디스크에 안 남게). -Out 을 직접 주면 파일도 남겨요.
+$KEEPFILE = [bool]$Out -or -not $Send
 if (-not $Out) { $Out = Join-Path $env:APPDATA 'songpabaro-rx\rx-log.jsonl' }
 $od = Split-Path -Parent $Out
 if ($od -and -not (Test-Path $od)) { New-Item -ItemType Directory -Force -Path $od | Out-Null }
@@ -106,13 +113,27 @@ function Parse-Rx([string]$txt) {
   return $j + ']}'
 }
 
+# 서버 PC 받는 문(/rx)으로 보내요. 못 보내면 10분 동안 모아 두고 다시 시도해요(메모리에만 · 디스크에 안 남김)
+$script:UPQ = New-Object System.Collections.ArrayList
+function Flush-Up {
+  foreach ($e in @($script:UPQ.ToArray())) {
+    if (((Get-Date) - $e.at).TotalMinutes -gt 10) { [void]$script:UPQ.Remove($e); Log '⚠️ 서버 PC로 못 보낸 처방전 1장을 버렸어요(10분 넘게 실패)'; continue }
+    try {
+      $wc = New-Object Net.WebClient
+      $wc.Headers['Content-Type'] = 'application/json; charset=utf-8'; $wc.Headers['X-SB-Key'] = $Key
+      [void]$wc.UploadData($Send, 'POST', [Text.Encoding]::UTF8.GetBytes($e.r))
+      [void]$script:UPQ.Remove($e); Log '📤 서버 PC로 보냈어요'
+    } catch { $e.tries++; if ($e.tries -le 1) { Log ('⚠️ 서버 PC로 못 보냈어요 · 다시 시도해요: ' + $_.Exception.Message) }; break }
+  }
+}
 function Handle-Bytes([byte[]]$raw) {
   $txt = $ENC.GetString((Strip-Esc $raw))
   foreach ($part in ($txt -split [string][char]3)) {
     $r = $null
     try { $r = Parse-Rx $part } catch { Log ('읽기 실패: ' + $_.Exception.Message) }
     if (-not $r) { continue }
-    [IO.File]::AppendAllText($Out, $r + "`r`n", (New-Object Text.UTF8Encoding($false)))
+    if ($KEEPFILE) { [IO.File]::AppendAllText($Out, $r + "`r`n", (New-Object Text.UTF8Encoding($false))) }
+    if ($Send) { [void]$script:UPQ.Add(@{ r = $r; at = Get-Date; tries = 0 }); Flush-Up }
     $cnt = ([regex]::Matches($r, '"n":')).Count
     Log ('📄 처방전 1장 기록 · 약 ' + $cnt + '개')
   }
@@ -129,7 +150,7 @@ $sp = New-Object IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
 $sp.DtrEnable = $false; $sp.RtsEnable = $false
 $sp.Open()
 Log ('📡 ' + $Port + ' 듣는 중 (' + $Baud + ') · 읽기만 해요')
-$buf = New-Object IO.MemoryStream; $last = Get-Date
+$buf = New-Object IO.MemoryStream; $last = Get-Date; $script:LASTUP = Get-Date
 while ($true) {
   $n = $sp.BytesToRead
   if ($n -gt 0) {
@@ -137,6 +158,8 @@ while ($true) {
   } elseif ($buf.Length -gt 0 -and ((Get-Date) - $last).TotalMilliseconds -gt 1500) {
     $bytes = $buf.ToArray(); $buf.SetLength(0)
     Handle-Bytes $bytes
+  } elseif ($script:UPQ.Count -gt 0 -and ((Get-Date) - $script:LASTUP).TotalSeconds -gt 10) {
+    $script:LASTUP = Get-Date; Flush-Up
   }
   Start-Sleep -Milliseconds 50
 }
