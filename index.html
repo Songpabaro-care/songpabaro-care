@@ -1295,7 +1295,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 00:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 01:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6773,7 +6773,7 @@ function rxvIngest(list){RXV.list=list;const first=RXV.seen===null;if(first)RXV.
 async function rxvPoll(){if(!RXV.on)return;if(!document.hidden)try{const tok=await auTok(),c=new AbortController(),tm=setTimeout(()=>c.abort(),4000);
   const r=await fetch(phRecv()+"/rx",{headers:{"X-SB-Token":tok},signal:c.signal,cache:"no-store"});clearTimeout(tm);
   if(r.status===401)throw new Error("이 기기가 아직 승인되지 않았어요 · 원장님 기기에서 🔐 기기 승인을 해 주세요");if(!r.ok)throw new Error("서버 PC가 이상해요 (http "+r.status+")");
-  const j=await r.json();RXV.err="";rxvIngest(j.list||[])}catch(e){RXV.err=e&&e.name==="AbortError"?"서버 PC에 닿지 않아요 · 병원 와이파이인지 확인해 주세요":(e&&e.message&&!/Failed to fetch|NetworkError|Load failed/i.test(e.message)?e.message:"서버 PC에 닿지 않아요 · 병원 와이파이·크롬 \"로컬 네트워크\" 허용을 확인해 주세요")}
+  const j=await r.json();RXV.err="";RXV.hb=j.hb===undefined?undefined:j.hb;RXV.hbAt=Date.now();rxvIngest(j.list||[])}catch(e){RXV.err=e&&e.name==="AbortError"?"서버 PC에 닿지 않아요 · 병원 와이파이인지 확인해 주세요":(e&&e.message&&!/Failed to fetch|NetworkError|Load failed/i.test(e.message)?e.message:"서버 PC에 닿지 않아요 · 병원 와이파이·크롬 \"로컬 네트워크\" 허용을 확인해 주세요")}
  rxvRender();clearTimeout(RXV.tm);if(RXV.on)RXV.tm=setTimeout(rxvPoll,3000)}
 async function rxvDelNow(qs){try{const tok=await auTok();await fetch(phRecv()+"/rx/del",{method:"POST",headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify({q:qs})})}catch(e){}}
 /* 지우기: 바로 가리고, 7초 안에 [되돌리기]가 없으면 서버 PC에서 지워요 */
@@ -6812,9 +6812,11 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 #rxv .alert{margin-top:10px;background:var(--bad-s,#fbe4e4);border:2px solid var(--bad,#c93a3a);border-radius:12px;padding:10px 14px;color:var(--bad,#c93a3a);font-weight:700}
 #rxv .btns{display:flex;gap:10px;margin-top:12px}#rxv .btns button{font:inherit;border:0;border-radius:12px;padding:15px;font-size:17px;cursor:pointer}#rxv .go{background:var(--brand,#0b7a75);color:#fff;flex:1;font-weight:700}#rxv .gh{background:#e4ebea}#rxv .dl{background:#fff;border:1px solid var(--line,#dfe6e4)!important;color:var(--bad,#c93a3a)}
 #rxv .bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:3;max-width:92%}#rxv .bar button{background:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+#rxv .rxv-hb{background:var(--warn-s,#fbeed6);color:var(--warn,#a8680f);font-weight:700;padding:9px 14px;border-bottom:1px solid #e9d3a6}#rxv .rxv-hb small{font-weight:400}
 #rxv .empty{color:var(--mute,#566664);text-align:center;padding:60px 10px}`;document.head.appendChild(s)}
 function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),p=gs.find(x=>x.pk===RXV.sel)||gs[0];
- const top=`<div class="rxv-top"><b>💊 처방 화면</b><button class="pill${RXV.snd?"":" bad"}" data-rv="snd">${RXV.snd?"🔔 소리 켜짐":"🔕 소리 켜기"}</button><span class="sp"></span><span class="meta" style="font-size:13px">${RXV.err?"":"서버 PC 연결됨 ● "}대기 ${gs.reduce((a,x)=>a+x.list.length,0)}장</span><button class="pill" data-rv="x">닫기</button></div>`;
+ const hb=RXV.hb,hbBad=!RXV.err&&hb!==undefined&&(!hb||hb.st!=="ok"||hb.age>90),hbMsg=!hb?"진료실 처방 읽기 프로그램 신호가 없어요 · 아직 연결된 적이 없거나 꺼져 있어요":hb.st!=="ok"?"진료실 읽기 프로그램은 켜져 있는데 엿보기 선(USB 변환기)을 못 찾고 있어요":`진료실 읽기 프로그램 신호가 ${Math.max(1,Math.round(hb.age/60))}분 전에 끊겼어요 · 꺼졌는지 확인해 주세요`,
+ top=`<div class="rxv-top"><b>💊 처방 화면</b><button class="pill${RXV.snd?"":" bad"}" data-rv="snd">${RXV.snd?"🔔 소리 켜짐":"🔕 소리 켜기"}</button><span class="sp"></span><span class="meta" style="font-size:13px">${RXV.err?"":"서버 PC 연결됨 ● "}${!RXV.err&&hb&&!hbBad?"진료실 읽기 연결됨 ● ":""}대기 ${gs.reduce((a,x)=>a+x.list.length,0)}장</span><button class="pill" data-rv="x">닫기</button></div>${hbBad?`<div class="rxv-hb">⚠️ ${esc(hbMsg)}<br><small>처방전을 출력해도 이 화면에 안 올라올 수 있어요</small></div>`:""}`;
  let body;
  if(RXV.err)body=`<div class="empty">⚠️ ${esc(RXV.err)}</div>`;
  else if(!gs.length)body=`<div class="empty">처방전이 오면 여기에 떠요.<br><small>진료실에서 처방전을 출력하면 몇 초 안에 나타나요.</small></div>`;
@@ -6839,8 +6841,10 @@ function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b)return;const a=
  const g=p&&p.list.find(x=>x.id===i);if(!g)return;
  if(a==="del"){RXV.ask=null;return rxvHide(g.qs,"이 장을 지웠어요")}
  if(a==="done"){const others=p.list.length>1;RXV.note="";rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 재고에서 빼요",{k:(g.r.id||"")+":"+(g.r.no||""),items:(g.r.items||[]).map(it=>({n:it.n,ea:+it.ea||0}))});if(others)RXV.ask={pk:k};rxvRender()}}
-function rxvOpen(){if(RXV.on)return;rxvCss();const o=document.createElement("div");o.id="rxv";document.body.appendChild(o);o.addEventListener("click",rxvClick);RXV.on=true;RXV.seen=null;RXV.err="";RXV.hid=new Map();rxvRender();rxvPoll()}
-function rxvClose(){RXV.on=false;clearTimeout(RXV.tm);const o=rxvEl();if(o)o.remove();try{if(location.hash==="#rx")history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
+async function rxvWake(){try{if(!RXV.on||document.hidden||!navigator.wakeLock)return;if(RXV.wl&&!RXV.wl.released)return;RXV.wl=await navigator.wakeLock.request("screen")}catch(e){}}
+document.addEventListener("visibilitychange",()=>{if(RXV.on)rxvWake()});
+function rxvOpen(){if(RXV.on)return;rxvCss();const o=document.createElement("div");o.id="rxv";document.body.appendChild(o);o.addEventListener("click",rxvClick);RXV.on=true;RXV.seen=null;RXV.err="";RXV.hid=new Map();rxvWake();rxvRender();rxvPoll()}
+function rxvClose(){RXV.on=false;clearTimeout(RXV.tm);try{if(RXV.wl)RXV.wl.release()}catch(e){}RXV.wl=null;const o=rxvEl();if(o)o.remove();try{if(location.hash==="#rx")history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 
 const phRecv=()=>{let u=RCURL;try{u=(localStorage.getItem("sbrecv")||RCURL).replace(/\/+$/,"")}catch(e){}return u};
 async function phVidOk(p){if(!ckKey(p)){toast("🎥 환축 번호가 있어야 동영상을 서버 PC로 보낼 수 있어요 · 엔박스를 사용해 주세요");return false}

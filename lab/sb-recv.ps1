@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-20-c'
+$VER = '2026-12-21-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -164,6 +164,7 @@ function Handle-Video($ctx) {
 # 보내는 쪽 비밀글자: recv.txt 의 rxkey=글자 (읽기 프로그램 send.txt 의 key= 와 같아야 해요). 비워 두면 /rx 는 아무도 못 보내요.
 $script:RXQ = New-Object System.Collections.ArrayList   # 항목: @{ q = 번호; at = 받은 시각; raw = 처방 JSON 한 줄 }
 $script:RXSEQ = 0
+$script:RXHB = $null   # 진료실 읽기 프로그램의 마지막 "살아 있어요" 신호: @{ at = 시각; st = ok|noport }
 function Rx-Clean { $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
 function Read-Body($req, [int]$max) {
   if ($req.ContentLength64 -gt $max) { return $null }
@@ -183,11 +184,20 @@ function Handle-RxPost($ctx) {
   Log "📄 처방 받음 · 약 $(@($o.items).Count)개 (대기 $($script:RXQ.Count)장)"
   Send-Resp $ctx 200 ('{"ok":1,"q":' + $script:RXSEQ + '}')
 }
+function Handle-RxHb($ctx) {
+  $req = $ctx.Request
+  if (-not $cfg.rxkey -or $req.Headers['X-SB-Key'] -ne $cfg.rxkey) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  $t = Read-Body $req 2000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $st = 'ok'; if ($o -and "$($o.st)" -eq 'noport') { $st = 'noport' }
+  $script:RXHB = @{ at = (Get-Date); st = $st }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
 function Handle-RxGet($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
   Rx-Clean
   $p = @(); foreach ($e in $script:RXQ.ToArray()) { $p += ('{"q":' + $e.q + ',"at":' + ([DateTimeOffset]$e.at).ToUnixTimeMilliseconds() + ',"r":' + $e.raw + '}') }
-  Send-Resp $ctx 200 ('{"ok":1,"list":[' + ($p -join ',') + ']}')
+  $hb = 'null'; if ($script:RXHB) { $hb = '{"age":' + [int]((Get-Date) - $script:RXHB.at).TotalSeconds + ',"st":"' + $script:RXHB.st + '"}' }
+  Send-Resp $ctx 200 ('{"ok":1,"hb":' + $hb + ',"list":[' + ($p -join ',') + ']}')
 }
 function Handle-RxDel($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
@@ -337,6 +347,7 @@ function Handle-Ctx($ctx) {
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/video') { Handle-Video $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx') { Handle-RxPost $ctx; return }
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/rx') { Handle-RxGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/hb') { Handle-RxHb $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/del') { Handle-RxDel $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'

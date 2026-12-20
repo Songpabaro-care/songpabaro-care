@@ -19,10 +19,10 @@ async def main():
         ctx=await b.new_context(viewport={'width':820,'height':1180});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
         # 서버 PC 흉내(/rx): 목록 · 지우기 기록
-        S={'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200}
+        S={'hb':None,'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200}
         async def rx(route):
             r=route.request
-            if r.method=='GET': return await route.fulfill(json={'ok':1,'list':S['list']},headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='GET': return await route.fulfill(json=({'ok':1,'list':S['list']} if S['hb']==False else {'ok':1,'hb':S['hb'],'list':S['list']}),headers={'Access-Control-Allow-Origin':'*'})
             if r.method=='POST' and r.url.endswith('/rx/used'):
                 S['used'].append(json.loads(r.post_data))
                 return await route.fulfill(status=S['usedCode'],json=S['usedResp'] if S['usedCode']==200 else {'ok':0},headers={'Access-Control-Allow-Origin':'*'})
@@ -105,6 +105,17 @@ async def main():
         await pg.wait_for_timeout(8500)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
+        # 읽기 프로그램 신호 안내줄
+        async def hbtest(hb,must,no=None):
+            S['hb']=hb;await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
+            t=await pg.evaluate("document.querySelector('#rxv').innerText")
+            return must in t and (no is None or no not in t)
+        await pg.unroute(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'))
+        await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),rx)
+        check('신호가 한 번도 없으면 안내가 떠요',await hbtest(None,'신호가 없어요'))
+        check('선을 못 찾으면 그렇게 알려요',await hbtest({'age':5,'st':'noport'},'엿보기 선'))
+        check('신호가 오래 끊기면 몇 분 전인지 알려요',await hbtest({'age':400,'st':'ok'},'7분 전에 끊겼어요'))
+        check('정상이면 경고 없이 연결됨 표시',await hbtest({'age':10,'st':'ok'},'진료실 읽기 연결됨','⚠️'))
         # 서버 PC가 꺼져 있으면 안내
         await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),lambda r:r.abort())
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(800)
@@ -112,6 +123,12 @@ async def main():
         check('서버 PC에 못 닿으면 이유를 알려요','닿지 않아요' in t)
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=x]').click();return 1})()")
         check('닫으면 화면이 사라져요',await pg.evaluate("!document.querySelector('#rxv')"))
+        # 화면 꺼짐 방지
+        await pg.evaluate("(()=>{window.__wl=0;window.__wlrel=0;Object.defineProperty(navigator,'wakeLock',{configurable:true,value:{request:async()=>{window.__wl++;return{released:false,release(){window.__wlrel++;this.released=true}}}}});return 1})()")
+        await pg.evaluate("rxvOpen()");await pg.wait_for_timeout(800)
+        check('열면 화면 꺼짐 방지를 요청해요',await pg.evaluate("window.__wl")==1)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=x]').click();return 1})()")
+        check('닫으면 화면 꺼짐 방지를 풀어요',await pg.evaluate("window.__wlrel")==1)
         print('errors',errs)
         check('페이지 오류 없음',not errs)
         await b.close()
