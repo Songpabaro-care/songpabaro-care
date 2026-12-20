@@ -77,6 +77,31 @@ async def main():
         s,h=post('/photo',J,jwt('UID1234567890'),{'nm':'x'});check('번호·ID 없으면 500(저장 안 함)',s==500)
         s,h=post('/photo',J,jwt('UID1234567890'),M);fs2=[os.path.join(d,f) for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl]
         check('같은 사진 다시 받으면 덮어씀(1장)',s==200 and len(fs2)==1)
+        # ---- 🎥 동영상 (/video): mp4·webm, 승인된 기기만, 사진과 같은 폴더·백업
+        def postv(body,tok,meta,ext,o='https://songpabaro-care.github.io'):
+            hd={'Origin':o,'Content-Type':'video/'+(ext or 'mp4')}
+            if tok: hd['X-SB-Token']=tok
+            if ext: hd['X-SB-Ext']=ext
+            if meta is not None: hd['X-SB-Meta']=up.quote(json.dumps(meta,ensure_ascii=False),safe='')
+            r=urllib.request.Request('http://127.0.0.1:18443/video',data=body,method='POST',headers=hd)
+            try: x=urllib.request.urlopen(r,timeout=8);return x.status,dict(x.headers)
+            except urllib.error.HTTPError as e: return e.code,dict(e.headers)
+        V=b'\x00\x00\x00\x18ftypmp42'+b'0'*3000; W=b'\x1a\x45\xdf\xa3'+b'0'*3000
+        MV={'no':'00123','nm':'초코','id':'vid111','t':1797687100000,'s':1}
+        s,h=postv(V,jwt('UID1234567890'),MV,'mp4');check('동영상(mp4) 받기 200',s==200)
+        s,h=postv(W,jwt('UID1234567890'),dict(MV,id='vid222'),'webm');check('동영상(webm) 받기 200',s==200)
+        vf=sorted(f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith(('.mp4','.webm')))
+        check('같은 환축 폴더에 날짜_시각_순번_ID.mp4/.webm',len(vf)==2 and vf[0].endswith('_01_vid111.mp4') and vf[1].endswith('_01_vid222.webm'))
+        check('임시 파일(.tmp) 안 남음',not [f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith('.tmp')])
+        va=[f for d,_,fl in os.walk('/tmp/sbhome/arch') for f in fl if f.endswith(('.mp4','.webm'))]
+        check('동영상도 백업 폴더에 복사',len(va)==2)
+        s,h=postv(V,None,MV,'mp4');check('토큰 없으면 401',s==401)
+        s,h=postv(W,jwt('UID1234567890'),MV,'mp4');check('확장자와 내용이 다르면 415',s==415)
+        s,h=postv(V,jwt('UID1234567890'),MV,'exe');check('mp4·webm이 아니면 415',s==415)
+        s,h=postv(b'',jwt('UID1234567890'),MV,'mp4');check('빈 내용이면 413(크기)',s in (411,413))
+        s,h=postv(V,jwt('UID1234567890'),None,'mp4');check('메타 없으면 400',s==400)
+        s,h=postv(V,jwt('UID1234567890'),{'nm':'x'},'mp4');check('번호·ID 없으면 500(저장 안 함)',s==500 and not [f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith('.tmp')])
+        s,h=postv(V,jwt('UID1234567890'),MV,'mp4',o='https://evil.example');check('다른 출처엔 CORS 허용 안 줌(받긴 함)',('Access-Control-Allow-Origin' not in h))
         pr.wait(timeout=30)
     else: print('SKIP 서버 쪽 시험(pwsh 없음)')
     print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)

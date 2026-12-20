@@ -557,6 +557,7 @@ details.qwind{margin-top:10px}details.qwind summary{cursor:pointer;font-weight:8
 body.tkdock .qbody.tabl{width:300px}
 .tabls{display:grid;gap:6px}
 .tabi .tbh{display:flex;align-items:center;gap:7px;min-width:0}.tabi .tbh b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px}.tabi .tbc{font-style:normal;font-size:11.5px;font-weight:800;border-radius:99px;padding:2px 8px;flex:none}
+.tabi .tbx{flex:none;display:inline-grid;grid-auto-flow:column;gap:2px;place-items:center;min-width:36px;height:32px;padding:0 6px;border-radius:99px;border:1px solid var(--line);background:var(--soft);font-weight:800;font-size:15px;line-height:1;cursor:pointer}.tabi .tbx.on{border-color:#f5c2bf;background:#fff4f3;color:#b42318}.tabi .tbx i{font-style:normal;font-size:12px}
 .tabi .tbdx{font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tabi .tbs{font-size:11px;color:var(--mute)}.tabi .t2po{justify-self:start}
 .tabi .tbn{display:grid;border-radius:9px;padding:5px 9px;background:var(--brand-s,#e6f4f1);color:var(--brand-d,#0f766e);font-weight:900;font-size:14px;line-height:1.25}.tabi .tbn small{font-size:11px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabi .tbn.soon{background:#fff4e5;color:#b54708}.tabi .tbn.late{background:#fee4e2;color:#b42318}.tabi .tbn.none{background:transparent;border:1.5px dashed var(--line);color:var(--mute);font-weight:700;font-size:12.5px;text-align:center}
@@ -1293,7 +1294,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 10:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 16:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3153,14 +3154,17 @@ function rcDose(p){const bw=num(p.bw)||0;return AN_EMG.map(([n,d,c,r])=>({n,d,c,
 function rcStart(id){const p=find("care",id);if(!p)return;if(!rcOf(p)){if(p.cpr==="CPR 안 함"&&!confirm(`${p.name}는 보호자가 'CPR 안 함'을 골랐어요. 그래도 시작할까요?`))return;
   const now=Date.now();p.rc={start:now,cyc:now,ev:[{t:now,k:"start",x:"CPR 시작 · 압박 시작",by:whoBy()}]};save("care");try{callGo("emg",{pname:p.name,pid:p.id,proc:"CPR"})}catch(e){}}
  rcOpen(id)}
-function rcOpen(id){S.rcId=id;let m=$("#rcM");if(!m){m=document.createElement("div");m.id="rcM";document.body.appendChild(m)}m.classList.add("open");rcRender();clearInterval(S.rcT);S.rcT=setInterval(rcTick,1000)}
+function rcOpen(id){if(!find("care",id)){toast("이 환축을 찾지 못했어요 · 잠시 뒤 다시 눌러 주세요");return}S.rcId=id;let m=$("#rcM");if(!m){m=document.createElement("div");m.id="rcM";document.body.appendChild(m)}m.classList.add("open");rcRender();clearInterval(S.rcT);S.rcT=setInterval(rcTick,1000)}
 function rcClose(){const m=$("#rcM");if(m)m.classList.remove("open");clearInterval(S.rcT);S.rcId=null}
 const rcMS=ms=>{ms=Math.max(0,ms);const m=Math.floor(ms/60000),s2=Math.floor(ms%60000/1000);return `${m}:${String(s2).padStart(2,"0")}`};
 function rcTick(){const p=find("care",S.rcId),R=rcOf(p);if(!R){if(S.rcN!==-1){S.rcN=-1;rcRender()}return}if(S.rcN!==R.ev.length){S.rcN=R.ev.length;rcRender();return}const left=R.cyc+RC_CYC-Date.now();
  if(left<=0&&S.rcBeep!==R.cyc){S.rcBeep=R.cyc;try{qBeep("urg")}catch(e){}if(navigator.vibrate)try{navigator.vibrate([300,150,300])}catch(e){}}
  const t=$("#rcTm");if(t){t.textContent=left>0?rcMS(left):"맥박 확인!";t.classList.toggle("due",left<=0)}const b=$("#rcBar");if(b)b.style.width=Math.min(100,(Date.now()-R.cyc)/RC_CYC*100)+"%";
  const e=$("#rcEl");if(e)e.textContent=rcMS(Date.now()-R.start);const ep=$("#rcEpi");if(ep){const le=[...R.ev].reverse().find(x=>x.k==="epi");ep.innerHTML=le?(Date.now()-le.t>=RC_EPI?`마지막 ${rcMS(Date.now()-le.t)} 전 · <b>지금 가능</b>`:`마지막 ${rcMS(Date.now()-le.t)} 전 · ${rcMS(RC_EPI-(Date.now()-le.t))} 뒤 가능`):"아직 안 줌 · 지금 가능";ep.parentElement.classList.toggle("ready",!le||Date.now()-le.t>=RC_EPI)}}
-function rcRender(){const m=$("#rcM"),p=find("care",S.rcId);if(!m||!p)return;const R=p.rc,D=rcDose(p),cyc=R?R.ev.filter(x=>x.k==="cyc").length+1:0;
+/* CPR 화면이 빈 채로 남아 못 닫던 문제 방지: 환축을 못 찾거나 그리다 오류가 나면 닫기 버튼이 있는 안내를 보여요 */
+const rcFail=(m,t)=>{m.innerHTML=`<div class="rcw"><div class="rch"><b>🫀 CPR</b><button class="rcx" data-act="rcclose">닫기</button></div><div class="rcres">${t}</div></div>`};
+function rcRender(){const m=$("#rcM");if(!m)return;try{if(!find("care",S.rcId)){rcFail(m,"이 환축 정보를 찾지 못했어요 · 닫고 다시 열어 주세요");return}rcRender0(m)}catch(e){rcFail(m,"화면을 그리지 못했어요 · 닫고 다시 열어 주세요")}}
+function rcRender0(m){const p=find("care",S.rcId);const R=p.rc,D=rcDose(p),cyc=R?R.ev.filter(x=>x.k==="cyc").length+1:0;
  if(!R||R.end){m.innerHTML=`<div class="rcw"><div class="rch"><b>🫀 CPR · ${esc(p.name)}</b><button class="rcx" data-act="rcclose">닫기</button></div>${R&&R.end?`<div class="rcres">끝남 · ${esc(R.out||"")} · ${hhmm(R.end)} (총 ${rcMS(R.end-R.start)})</div><button class="btn" style="height:54px;font-size:18px" data-act="rccopy">📋 CPR 기록 인투벳 복사</button>`:""}</div>`;return}
  const at=R.ev.filter(x=>x.k==="atr").length;
  m.innerHTML=`<div class="rcw"><div class="rch"><b>🚨 CPR · ${esc(p.name)} ${p.bw?esc(p.bw)+" kg":"<span style='color:#ffb020'>체중 없음</span>"}</b><span class="rcm">시작 ${hhmm(R.start)} · 경과 <b id="rcEl">${rcMS(Date.now()-R.start)}</b></span><button class="rcx" data-act="rcclose">화면 닫기</button><button class="rcx w" data-act="rcend">${S.rcAsk?"계속하기":"끝내기 · 결과 고르기"}</button></div>${S.rcAsk?`<div class="rcask"><b>CPR 결과</b>${["자발 순환 회복 (ROSC)","중단 (보호자 요청)","중단 (반응 없음)","사망"].map(o=>`<button data-act="rcout" data-v="${o}">${o}</button>`).join("")}</div>`:""}
@@ -3734,7 +3738,7 @@ function tabPts(){return (S.p.care||[]).filter(p=>cat(p)!=="외래"||tasksOf(p).
 function tabList(){const L=tabPts(),cur=$("#tk").classList.contains("open")?S.tkId:null;
  return `<div class="tabls">${L.map(x=>{const p=x.p,c=cat(p),po=x.ts.filter(isPO),fq=[...new Set(po.map(t=>(String(t.name).match(/\((SID|BID|TID)\)/)||[])[1]).filter(Boolean))].join("·"),nx=x.ts[0],g=sexOf(p),sx=g.sx?(g.sx==="M"?"♂":"♀")+(g.neu?"중성":""):"";
   const band=x.late?`<span class="tbn late">⚠ 처치 ${x.late}건 지남<small>${esc(txShort(x.ts.find(t=>tStat(t).c==="late").name))}</small></span>`:nx?`<span class="tbn${x.soon?" soon":""}">⏰ ${(st=>st.m>0?`${lateTxt(st.m)} 지남`:`다음 ${hhmm(nx.due)}`)(tStat(nx))}<small>${tStat(nx).m>0?hhmm(nx.due)+" ":""}${esc(txShort(nx.name))}${x.ts.length>1?` 외 ${x.ts.length-1}`:""}</small></span>`:`<span class="tbn none">처치표 없음</span>`;
-  return `<button class="tabi c-${c==="호텔"?"h":c==="외래"?"o":"i"}${cur===p.id?" on":""}${x.late?" late":x.soon?" soon":""}" data-act="tabsel" data-id="${p.id}"><span class="tbh"><span class="av">${spI(p.species==="cat")}</span><b>${esc(p.name)}</b><i class="tbc">${esc(c)}${c==="외래"?"":dayN(p)}</i></span>${p.dx?`<span class="tbdx">${esc(p.dx)}</span>`:""}${po.length?`<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`:""}${c!=="외래"?feTabTxt(p):""}${band}<small class="tbs">${[esc(pno(p)),sx,p.bw?esc(p.bw)+"kg":""].filter(Boolean).join(" · ")}</small></button>`}).join("")||'<div class="meta" style="padding:12px">입원·호텔 환축이 없어요</div>'}</div>`}
+  return `<button class="tabi c-${c==="호텔"?"h":c==="외래"?"o":"i"}${cur===p.id?" on":""}${x.late?" late":x.soon?" soon":""}" data-act="tabsel" data-id="${p.id}"><span class="tbh"><span class="av">${spI(p.species==="cat")}</span><b>${esc(p.name)}</b><i class="tbc">${esc(c)}${c==="외래"?"":dayN(p)}</i><span class="tbx${phCnt(p)?" on":""}" data-act="phopen" data-id="${p.id}" title="사진 찍기 (서버 PC로 보내기)" aria-label="사진 찍기">📷${phCnt(p)?`<i>${phCnt(p)}</i>`:""}</span><span class="tbx" data-act="pmore" data-id="${p.id}" title="더보기 (체중·성별 고치기, 재검, CPR…)" aria-label="더보기">⋯</span></span>${p.dx?`<span class="tbdx">${esc(p.dx)}</span>`:""}${po.length?`<span class="t2po">💊 경구약${po.length>1?" "+po.length:""}${fq?" · "+fq:""}</span>`:""}${c!=="외래"?feTabTxt(p):""}${band}<small class="tbs">${[esc(pno(p)),sx,p.bw?esc(p.bw)+"kg":""].filter(Boolean).join(" · ")}</small></button>`}).join("")||'<div class="meta" style="padding:12px">입원·호텔 환축이 없어요</div>'}</div>`}
 /* 처치 태블릿 글씨 크기: 직접 정한 값이 있으면 그 값, 없으면 화면 폭으로 자동 (큰 모니터는 조금 크게) */
 function scrZ(k){const v=+(qls(k+"z")||0);if(v)return v;const w=innerWidth;return w>=2400?1.25:w>=1800?1.12:1}
 const tabZ=()=>scrZ("tab");
@@ -5286,8 +5290,9 @@ function head(p,r){
  return `<div class="top"><div class="av">${spI(p.species==="cat")}</div><div class="sp"><div class="nm">${esc(p.name)}${r==="care"||r==="checkup"?`<button type="button" class="mjno${p.mjNo?(p.mjAt?"":" wait"):" add"}" data-act="mjnum" data-id="${p.id}" title="${p.mjNo?(p.mjAt?"문진 연결됨 · 눌러서 수정":"문진 도착 전 · 도착하면 자동 연결"):"문진번호 입력"}">${p.mjNo?"#"+esc(p.mjNo)+(p.mjAt?"":" 대기"):"+ 문진번호"}</button>`:""}</div>
  <div class="meta">${b}<span class="badge n">${esc(pno(p))}</span>${esc(p.breed||"")}${sxw(p)}${r==="care"?"":(p.owner?" · 보호자 "+esc(p.owner):"")}</div>${r==="care"?`<div class="meta" id="dxm-${p.id}">${p.dx?"병명 "+esc(p.dx):""}</div>`+alertRow(p):""}</div>
  <div class="act">${d}${lc?"":`<button class="btn-s morb" data-act="pmore" data-id="${p.id}" aria-label="더보기 (삭제)" title="더보기">⋯</button>`}</div></div>${bar}`}
+const pmClose=()=>{const m=document.getElementById("pmM");if(m)m.classList.remove("open")};
 function pMore(id){const p=find(S.room,id);if(!p)return;let m=$("#pmM");if(!m){m=document.createElement("div");m.className="mask";m.id="pmM";m.innerHTML='<div class="sheet" id="pmS" style="max-width:360px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
- $("#pmS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(p.name)}</b><button class="btn gh" data-act="pmx">닫기</button></div><button class="btn gh" style="height:46px" data-act="phopen" data-id="${p.id}">📷 사진 (찍기·복사)${phCnt(p)?` · ${phCnt(p)}장`:""}</button><button class="btn" style="height:46px;background:#fff;color:#b42318;border:1.5px solid #fecdca" data-act="pmdel" data-id="${p.id}">🗑 카드 삭제</button>${S.room==="care"?`<button class="btn" style="height:46px;background:#7a1020;border-color:#7a1020" data-act="rcstart" data-id="${p.id}">🫀 ${rcOf(p)?"CPR 화면 열기":"CPR 시작"}</button>${p.rc&&p.rc.end?`<button class="btn gh" data-act="rcopen" data-id="${p.id}">🫀 지난 CPR 기록 (${hhmm(p.rc.start)})</button>`:""}`:""}<button class="btn gh" style="height:46px" data-act="rkset" data-id="${p.id}">📅 재검 걸기${(ST.rechecks&&ST.rechecks.v||{})["rk-"+p.id]?` <small>(${esc((ST.rechecks.v["rk-"+p.id].d||"").slice(5))})</small>`:""}</button><div class="meta">잘못 만든 카드만 지우세요. 휴지통에 7일 보관돼요. 진료가 끝난 아이는 '퇴원'을 쓰세요.</div>`;m.classList.add("open")}
+ $("#pmS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(p.name)}</b><button class="btn gh" data-act="pmx">닫기</button></div><button class="btn gh" style="height:46px" data-act="phopen" data-id="${p.id}">📷 사진 (찍기·복사)${phCnt(p)?` · ${phCnt(p)}장`:""}</button>${S.room==="care"?`<div class="row" style="gap:8px"><button class="btn gh" style="height:46px;flex:1" data-act="bwpick" data-id="${p.id}">⚖ 체중${p.bw?" "+esc(p.bw)+"kg":""} 고치기</button><button class="btn gh" style="height:46px;flex:1" data-act="sxpick" data-id="${p.id}">♂♀ 성별 고치기</button></div>`:""}<button class="btn" style="height:46px;background:#fff;color:#b42318;border:1.5px solid #fecdca" data-act="pmdel" data-id="${p.id}">🗑 카드 삭제</button>${S.room==="care"?`<button class="btn" style="height:46px;background:#7a1020;border-color:#7a1020" data-act="rcstart" data-id="${p.id}">🫀 ${rcOf(p)?"CPR 화면 열기":"CPR 시작"}</button>${p.rc&&p.rc.end?`<button class="btn gh" data-act="rcopen" data-id="${p.id}">🫀 지난 CPR 기록 (${hhmm(p.rc.start)})</button>`:""}`:""}<button class="btn gh" style="height:46px" data-act="rkset" data-id="${p.id}">📅 재검 걸기${(ST.rechecks&&ST.rechecks.v||{})["rk-"+p.id]?` <small>(${esc((ST.rechecks.v["rk-"+p.id].d||"").slice(5))})</small>`:""}</button><div class="meta">잘못 만든 카드만 지우세요. 휴지통에 7일 보관돼요. 진료가 끝난 아이는 '퇴원'을 쓰세요.</div>`;m.classList.add("open")}
 
 function soapList(raw){
  return String(raw||"").split(",").map(x=>x.trim()).filter(Boolean);
@@ -6642,17 +6647,17 @@ async function phPullOnce(no,sk){const R=`${base()}/rooms/${phEnc(S.code)}/labre
   toast(seen?"⚠ 서버 PC가 요청을 아직 못 봤어요 · 꺼져 있거나 프로그램이 옛 버전일 수 있어요 (1시간마다 자동 업데이트)":"⚠ 서버 PC가 요청은 받았는데 사진을 올리지 못했어요 · 서버 PC 로그의 '사진 요청 처리 실패' 줄을 확인해 주세요");return null}
  try{await fetch(X,{method:"DELETE"})}catch(e){}return got}
 /* 서버 PC는 한 번에 8장씩만 올려 줘서(방 데이터 한 건이 너무 커지지 않게), 더 있으면 sk(이미 받은 장수)를 올려 가며 다시 요청해요 */
-async function phPull(p){const no=ckKey(p);if(!no){toast("환축 번호가 있어야 서버 PC에서 받을 수 있어요");return}
+async function phPull(p,auto){const no=ckKey(p);if(!no){if(!auto)toast("환축 번호가 있어야 서버 PC에서 받을 수 있어요");return}
  if(isEdu()){toast("교육용 방에서는 서버 PC를 쓰지 않아요");return}
  PH.pull=1;phDraw();
  try{const L=phList(p);let add=0,sk=0,tot=0,first=true;
-  for(let round=0;round<12;round++){const got=await phPullOnce(no,sk);if(!got){if(first)return;break}first=false;
+  for(let round=0;round<(auto?1:12);round++){const got=await phPullOnce(no,sk);if(!got){if(first)return;break}first=false;
    const arr=got.p||[];tot=typeof got.tot==="number"?got.tot:got.n;
    for(const x of arr){if(!x||typeof x.j!=="string"||!/^[A-Za-z0-9+\/=]+$/.test(x.j)||!/^[\w-]+$/.test(String(x.id))||L.some(y=>y.id===x.id))continue;
     if(L.length>=PHMAX){toast(`사진은 한 번에 ${PHMAX}장까지 담아요 · 서버 PC에 더 있어요`);round=99;break}
     const d="data:image/jpeg;base64,"+x.j,z=await phDim(d);L.push({id:String(x.id),d,w:z[0],h:z[1],kb:Math.round(x.j.length*.75/1024),t:x.t||Date.now(),use:false,st:"ok"});add++}
    sk+=got.n;phDraw();if(!arr.length||typeof got.tot!=="number"||sk>=tot)break}
-  toast(tot?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
+  if(tot||!auto)toast(tot?`📥 서버 PC에서 사진 ${add}장을 받았어요`:"서버 PC에 보관된 사진이 없어요 (24시간이 지나면 지워져요)")}
  catch(e){toast("서버 PC에서 받지 못했어요")}finally{PH.pull=0;phDraw()}}
 function phDel(p,id,room){const L=phList(p),i=L.findIndex(x=>x.id===id);if(i<0)return;const it=L.splice(i,1)[0];
  if(it.st==="ok"&&!isEdu()&&S.code)fetch(`${base()}/rooms/${phEnc(S.code)}/labreq/dpd-${it.id}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:{".sv":"timestamp"}})}).catch(()=>{});
@@ -6678,7 +6683,7 @@ async function phSaveSel(p,dir){const U=phList(p).filter(x=>x.use&&x.d);if(!U.le
  for(let i=0;i<bl.length;i++){const a=document.createElement("a");a.href=URL.createObjectURL(bl[i]);a.download=names[i];document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);await new Promise(r=>setTimeout(r,350))}
  toast(`💾 사진 ${bl.length}장을 다운로드 폴더에 저장했어요 · 인투벳 '이미지 추가'에서 여러 장을 한꺼번에 고르세요`)}
 /* 📸 연속 촬영: 앱 안에서 카메라를 켜 두고 셔터를 누를 때마다 곧장 서버 PC로 보내요(기본 카메라 앱은 한 장마다 '확인'을 눌러야 하고, 앱을 오가다 사진이 사라질 수 있어서) */
-const PHC={st:null,n:0,lv:0,rt:0,busy:false,tm:null};
+const PHC={st:null,n:0,lv:0,rt:0,busy:false,tm:null,mode:"photo",rec:null,chunks:[],vn:0,aud:null,vt:0,t0:0};
 /* 카메라 요청 단계: 높은 화질 → 기본 후면 → 아무 카메라. 앞 단계에서 화면이 검거나 안 나오면 다음 단계로 내려가요 */
 const PHCS=[{video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1920}},audio:false},{video:{facingMode:{ideal:"environment"}},audio:false},{video:true,audio:false}];
 async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
@@ -6692,15 +6697,18 @@ async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
   if(!c){c=document.createElement("div");c.id="phC";c.style.cssText="position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column";document.body.appendChild(c)}
   c.style.display="flex";
   c.innerHTML=`<video id="phCv" autoplay playsinline muted style="flex:1;min-height:0;width:100%;object-fit:contain;background:#000"></video>
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px calc(14px + env(safe-area-inset-bottom));background:#000;color:#fff">
+  <div id="phCrec" style="display:none;position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;font-weight:800;border-radius:99px;padding:5px 14px;font-size:15px"></div>
+  <div style="display:grid;gap:10px;padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:#000;color:#fff">
+   <div id="phCm" style="display:flex;justify-content:center;gap:6px"><button type="button" data-act="phcmode" data-v="photo" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">📷 사진</button><button type="button" data-act="phcmode" data-v="video" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">🎥 동영상</button></div>
+   <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
    <div id="phCs" style="flex:1;font-size:14px;font-weight:700;line-height:1.4"></div>
-   <button type="button" data-act="phcshot" aria-label="찰칵" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e5e7eb;padding:0"></button>
-   <button type="button" data-act="phcx" class="btn gh" style="flex:1;max-width:120px;height:48px">완료</button></div>`;
+   <button type="button" id="phCsh" data-act="phcshot" aria-label="찰칵" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e5e7eb;padding:0"></button>
+   <button type="button" data-act="phcx" class="btn gh" style="flex:1;max-width:120px;height:48px">완료</button></div></div>`;
   const v=$("#phCv");v.srcObject=st;try{await v.play()}catch(e){}
-  phCamStat();phCamWatch(my)}
+  phCamStat();phCamUi();phCamWatch(my)}
  finally{PHC.busy=false}}
 function phCamStop(){clearTimeout(PHC.tm);if(PHC.st){try{PHC.st.getTracks().forEach(t=>t.stop())}catch(e){}PHC.st=null}}
-function phCamClose(){PHC.n++;phCamStop();const c=$("#phC");if(c)c.style.display="none";phDraw()}
+function phCamClose(){PHC.n++;if(PHC.rec){try{PHC.rec.stop()}catch(e){}}phCamStop();const c=$("#phC");if(c)c.style.display="none";phDraw()}
 /* 화면이 아예 검은지(밝기 0) 작은 그림으로 확인 */
 function phCamBlack(v){try{const c=document.createElement("canvas");c.width=c.height=16;const x=c.getContext("2d");x.drawImage(v,0,0,16,16);const d=x.getImageData(0,0,16,16).data;let m=0;for(let i=0;i<d.length;i+=4)m=Math.max(m,d[i],d[i+1],d[i+2]);return m<4}catch(e){return false}}
 /* 켠 뒤 1.5초·3.5초에 화면이 정말 나오는지 확인: 안 나오면 같은 단계로 한 번 다시, 그래도 안 되면 낮은 화질 단계로 내려가요 */
@@ -6717,8 +6725,44 @@ function phCamWatch(my){clearTimeout(PHC.tm);let k=0;
 document.addEventListener("visibilitychange",()=>{const c=$("#phC");if(!c||c.style.display==="none")return;
  if(document.hidden){PHC.n++;phCamStop()}else{phCamOpen(PHC.lv)}});
 function phCamStat(){const e=$("#phCs");if(!e)return;const p=phCurP();if(!p)return;const L=phList(p),ok=L.filter(x=>x.st==="ok").length,bad=L.filter(x=>x.st==="bad").length,up=L.filter(x=>x.st==="up"||x.st==="new").length;
- e.innerHTML=`📷 ${L.length}/${PHMAX}장<br><span style="font-weight:500;font-size:12px">✓ 서버 ${ok}${up?` · ⏳ ${up}`:""}${bad?` · <b style="color:#fda29b">⚠ ${bad}</b>`:""}</span>`}
-async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");if(!PHC.busy&&!PHC.st)phCamOpen(PHC.lv);return}
+ e.innerHTML=`📷 ${L.length}/${PHMAX}장<br><span style="font-weight:500;font-size:12px">✓ 서버 ${ok}${up?` · ⏳ ${up}`:""}${bad?` · <b style="color:#fda29b">⚠ ${bad}</b>`:""}${PHC.vs?` · ⏳ 🎥 보내는 중`:""}${PHC.vn?` · 🎥 ${PHC.vn}개 서버로`:""}</span>`}
+/* 🎥 사진 ↔ 동영상 전환 · 동영상은 이 기기에 파일로 저장돼요 (서버 PC로는 안 보내요) */
+function phCamUi(){const m=PHC.mode==="video",r=!!PHC.rec;
+ document.querySelectorAll("#phCm [data-act=phcmode]").forEach(b=>{const on=b.dataset.v===PHC.mode;b.style.background=on?"#fff":"#2b2f36";b.style.color=on?"#111":"#fff";b.disabled=r});
+ const sh=$("#phCsh");if(sh){sh.style.background=m?(r?"#fff":"#d92d20"):"#e5e7eb";sh.style.borderRadius=r?"18px":"50%";sh.setAttribute("aria-label",m?(r?"녹화 끝내기":"녹화 시작"):"찰칵")}
+ const rc=$("#phCrec");if(rc){rc.style.display=r?"block":"none";if(r){const t=Math.floor((Date.now()-PHC.t0)/1000);rc.textContent=`● 녹화 중 ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}}}
+async function phVidToggle(){const p=phCurP();if(!p)return;
+ if(PHC.rec){try{PHC.rec.stop()}catch(e){}return}
+ if(!PHC.st||!window.MediaRecorder){toast("이 기기에서는 동영상을 찍을 수 없어요 · 사진만 쓸 수 있어요");return}
+ const tr=[...PHC.st.getVideoTracks()];PHC.aud=null;
+ try{const a=await navigator.mediaDevices.getUserMedia({audio:true});PHC.aud=a;tr.push(...a.getAudioTracks())}catch(e){}
+ const mt=["video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";let r;
+ try{r=new MediaRecorder(new MediaStream(tr),mt?{mimeType:mt}:undefined)}catch(e){toast("동영상을 시작하지 못했어요");return}
+ PHC.chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)PHC.chunks.push(e.data)};r.onstop=()=>phVidDone(p,r.mimeType||mt);
+ PHC.rec=r;PHC.t0=Date.now();r.start(1000);clearInterval(PHC.vt);PHC.vt=setInterval(()=>{phCamUi();if(Date.now()-PHC.t0>PHVSEC*1e3)phVidToggle()},500);phCamUi()}
+/* 🎥 동영상은 병원 안에서 서버 PC로 바로 보낼 수 있을 때만 (Firebase로는 안 보내요 · 최대 60초 · 150MB) · 안 되면 엔박스 안내 */
+const PHVMAX=157286400,PHVSEC=60,PHVNO="동영상은 병원 와이파이에서 서버 PC로 바로 보낼 때만 쓸 수 있어요";
+const phRecv=()=>{let u=RCURL;try{u=(localStorage.getItem("sbrecv")||RCURL).replace(/\/+$/,"")}catch(e){}return u};
+async function phVidOk(p){if(!ckKey(p)){toast("🎥 환축 번호가 있어야 동영상을 서버 PC로 보낼 수 있어요 · 엔박스를 사용해 주세요");return false}
+ if(isEdu()||!navigator.onLine){toast("🎥 "+PHVNO+" · 지금은 안 돼요 · 엔박스를 사용해 주세요");return false}
+ const c=new AbortController(),tm=setTimeout(()=>c.abort(),4000);
+ try{const r=await fetch(phRecv()+"/ping?x="+Date.now(),{signal:c.signal,cache:"no-store"});if(r.ok)return true}catch(e){}finally{clearTimeout(tm)}
+ toast("🎥 "+PHVNO+" · 지금은 서버 PC에 연결이 안 돼요 · 엔박스를 사용해 주세요");return false}
+async function phVidSend(p,b,ext){const c=new AbortController(),tm=setTimeout(()=>c.abort(),3e5);
+ try{const tok=await auTok(),r=await fetch(phRecv()+"/video",{method:"POST",signal:c.signal,headers:{"Content-Type":b.type||"video/"+ext,"X-SB-Token":tok,"X-SB-Ext":ext,"X-SB-Meta":encodeURIComponent(JSON.stringify({t:Date.now(),s:(PH.sq=((PH.sq||0)%99)+1),nm:String(p.name||"").slice(0,20),no:ckKey(p),id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}))},body:b});return r.ok}
+ catch(e){return false}finally{clearTimeout(tm)}}
+function phVidSave(p,b,ext){const d=new Date(),z=n=>String(n).padStart(2,"0"),nm=String(p.name||"").replace(/[\\\/:*?"<>|_\s.]/g,"").slice(0,20),no=ckKey(p)||"",
+  fn=`${nm}${no?"_"+no:""}_${d.getFullYear()}${z(d.getMonth()+1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}.${ext}`,a=document.createElement("a");
+ a.href=URL.createObjectURL(b);a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(a.href)},4000)}
+async function phVidDone(p,mt){clearInterval(PHC.vt);const ch=PHC.chunks;PHC.chunks=[];PHC.rec=null;if(PHC.aud){try{PHC.aud.getTracks().forEach(t=>t.stop())}catch(e){}PHC.aud=null}
+ phCamUi();if(!ch.length){toast("동영상이 비어 있어요");return}
+ const b=new Blob(ch,{type:mt||"video/webm"}),ext=/mp4/.test(mt||"")?"mp4":"webm",mb=Math.round(b.size/1048576*10)/10;
+ if(b.size>PHVMAX){phVidSave(p,b,ext);toast(`🎥 동영상이 너무 커요 (${mb}MB · 최대 150MB) · 이 기기에 파일로 저장했어요 · 엔박스를 사용해 주세요`);return}
+ PHC.vs=(PHC.vs||0)+1;phCamStat();toast(`⏳ 동영상 ${mb}MB를 서버 PC로 보내는 중이에요 · 이 화면을 닫지 마세요`);
+ const ok=await phVidSend(p,b,ext);PHC.vs--;
+ if(ok){PHC.vn++;phCamStat();toast(`🎥 동영상 ${mb}MB를 서버 PC로 보냈어요 (24시간 보관)`)}
+ else{phVidSave(p,b,ext);phCamStat();toast("⚠ 동영상을 서버 PC로 못 보냈어요 · 이 기기에 파일로 저장했어요 · 엔박스에 올려 주세요")}}
+async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(PHC.mode==="video"){phVidToggle();return}if(!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");if(!PHC.busy&&!PHC.st)phCamOpen(PHC.lv);return}
  if(phList(p).length>=PHMAX){toast(`사진은 한 환축에 ${PHMAX}장까지예요`);return}
  const c=document.createElement("canvas");c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0);
  try{v.style.opacity=".3";setTimeout(()=>{v.style.opacity=""},90)}catch(e){}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
@@ -6727,29 +6771,35 @@ async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(!v.
 function phOpen(room,id){const p=find(room,id);if(!p)return;PH.cur={room,id};let m=$("#phM");
  if(!m){m=document.createElement("div");m.className="mask";m.id="phM";m.innerHTML='<div class="sheet" id="phS" style="max-width:560px"></div>';
   m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});
+  m.addEventListener("toggle",e=>{if(e.target&&e.target.classList&&e.target.classList.contains("phmore"))PH.more=e.target.open},true);
   m.addEventListener("change",e=>{const t=e.target;if(!t.dataset||t.dataset.ph!=="add")return;const q=phCurP(),fs=[...t.files];t.value="";if(q&&fs.length)phAdd(q,fs,PH.cur.room)});document.body.appendChild(m)}
  m.classList.add("open");phDraw();
  /* 폰·태블릿(터치 기기): 📷를 누르면 바로 카메라가 켜지고, 찍으면 곧장 서버 PC로 올라가요. 취소하면 이 창이 그대로 보여요 */
- try{if(matchMedia("(pointer:coarse)").matches){phCamOpen()}}catch(e){}}
+ try{if(matchMedia("(pointer:coarse)").matches){phCamOpen()}
+  /* 💻 PC에서 열면(사진이 아직 없을 때만) 서버 PC 사진을 한 번 자동으로 받아 와요 · 같은 환축은 10분에 한 번, 최대 8장 (트래픽 늘지 않게) */
+  else if(!phList(p).length&&ckKey(p)&&!isEdu()&&S.code&&navigator.onLine){const k=phKey(p);PH.auto=PH.auto||{};if(!PH.auto[k]||Date.now()-PH.auto[k]>6e5){PH.auto[k]=Date.now();phPull(p,true)}}}catch(e){}}
 function phDraw(){phCamStat();const m=$("#phM");if(!m||!m.classList.contains("open"))return;const p=phCurP();if(!p)return;const L=phList(p),no=ckKey(p),n=L.filter(x=>x.use).length;
  const SL={new:"⏳ 준비 중",up:"⏳ 서버 PC로 보내는 중",ok:"✓ 서버 PC에 임시 보관(24시간)",bad:"⚠ 못 보냄 · 이 기기에만 있어요",loc:"이 기기에만 있어요"};
  const sc=$("#phS"),sy=sc.scrollTop;
+ const U0=L.filter(x=>x.use),dn=U0.filter(x=>x.cp).length,nxtLb=!U0.length?"👇 복사할 사진을 눌러 고르세요":dn>=U0.length?`✓ 모두 복사함 (${U0.length}/${U0.length}) · 다시 처음부터`:`▶ 다음 사진 복사 (${dn+1}/${U0.length})`;
+ const folder=esc(String(p.name||"").replace(/[\\\/:*?"<>|_\s.]/g,"").slice(0,20))+"_"+esc(no||"");
  sc.innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">📷 ${esc(p.name)} 사진</b><button class="btn gh" data-act="phx">닫기</button></div>
- <button class="btn" data-act="phcam" style="width:100%">📸 연속 촬영 (찍을 때마다 바로 서버로)</button>
+ <div class="g2"><button class="btn" data-act="phcam" style="height:56px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2">📸 찍기<small style="display:block;font-weight:500;font-size:11px;opacity:.9">사진 · 동영상</small></button>
+ <button class="btn ind" data-act="phpull"${PH.pull||!no?" disabled":""} style="height:56px;font-size:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.2">${PH.pull?"⏳ 찾는 중…":"📥 서버에서 받기"}<small style="display:block;font-weight:500;font-size:11px;opacity:.9">다른 기기에서 찍은 사진</small></button></div>
+ ${L.length?`<div class="row" style="align-items:center;gap:8px"><span class="meta" style="flex:1">사진을 눌러 고르세요 · ${L.length}장</span>${L.length>1?`<button class="btn-xs" data-act="phall">${n===L.length?"☐ 선택 해제":"☑ 전체 선택"}</button>`:""}</div>
+ <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px">${L.map(x=>`<div style="border:2px solid ${x.use?"var(--brand,#0e7c66)":"var(--line)"};border-radius:12px;padding:5px;display:grid;gap:4px;min-width:0">
+  <div data-act="phuse" data-pid="${x.id}" style="position:relative;cursor:pointer"><img src="${x.d}" alt="사진 (눌러서 선택)" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block;opacity:${x.use?1:.8}">${x.use?`<span style="position:absolute;top:5px;left:5px;background:var(--brand,#0e7c66);color:#fff;border-radius:999px;min-width:24px;height:24px;display:grid;place-items:center;font-weight:800;font-size:12px">${L.filter(y=>y.use).indexOf(x)+1}</span>`:""}<span style="position:absolute;right:4px;bottom:4px;background:rgba(0,0,0,.55);color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;font-weight:700">${x.st==="ok"?"✓ 서버":x.st==="up"||x.st==="new"?"⏳":x.st==="bad"?"⚠ 못 보냄":"이 기기"}</span></div>
+  ${x.st==="bad"&&x.why?`<div class="meta" style="font-size:11px;color:var(--bad,#b42318);font-weight:700;overflow-wrap:anywhere">${esc(x.why)}</div>`:""}
+  <div class="row" style="gap:4px"><button class="btn-xs" style="flex:1" data-act="phone" data-pid="${x.id}">${x.cp?"✓ 복사함":"📋 복사"}</button>${x.st==="bad"&&no?`<button class="btn-xs" data-act="phretry" data-pid="${x.id}">📤</button>`:""}<button class="btn-xs" data-act="phdel" data-pid="${x.id}" aria-label="사진 지우기">🗑</button></div></div>`).join("")}</div>
+ <div style="position:sticky;bottom:-18px;margin:0 -2px;padding:8px 2px 4px;background:var(--card);display:grid;gap:6px;grid-template-columns:1fr 1fr"><button class="btn ind" data-act="phnext"${n?"":" disabled"}>${nxtLb}</button><button class="btn ind" data-act="phsavedl"${n?"":" disabled"}>💾 고른 ${n||""}장 파일 저장</button></div>
+ <div class="meta" style="font-size:11.5px">📎 한 장: 📋 복사 → 인투벳 <b>파일 올리는 곳</b>을 누르고 Ctrl+V (글씨 입력창이 아니에요) · 여러 장: 💾 저장 → 인투벳 Objective의 <b>이미지 추가</b>에서 Ctrl/Shift로 여러 장 선택</div>`
+ :`<div class="meta" style="text-align:center;padding:14px 0">아직 사진이 없어요 · <b>📸 찍기</b>를 누르거나 <b>📥 서버에서 받기</b>를 눌러 보세요</div>`}
+ <details class="phmore"${PH.more?" open":""}><summary style="cursor:pointer;font-weight:700;padding:6px 0">⋯ 더 보기 (기본 카메라 · 앨범 · 폴더 저장 · 사용법)</summary><div style="display:grid;gap:8px;padding-top:6px">
  <div class="g2"><label class="btn gh" style="display:grid;place-items:center;cursor:pointer">📷 기본 카메라로 1장<input type="file" accept="image/*" capture="environment" data-ph="add" hidden></label>
  <label class="btn gh" style="display:grid;place-items:center;cursor:pointer">🖼 앨범에서 (여러 장)<input type="file" accept="image/*" multiple data-ph="add" hidden></label></div>
- <button class="btn ind" data-act="phnext"${n?"":" disabled"} style="width:100%">${(()=>{const U=L.filter(x=>x.use),dn=U.filter(x=>x.cp).length;return !U.length?"👇 아래 사진을 눌러 복사할 사진을 고르세요":dn>=U.length?`✓ 모두 복사함 (${U.length}/${U.length}) · 다시 처음부터`:`▶ 다음 사진 복사 (${dn+1}/${U.length}) · 한 장씩 인투벳에`})()}</button>
- <div class="g2"><button class="btn ind" data-act="phsavedl"${n?"":" disabled"}>💾 고른 ${n||""}장 파일로 저장 (다운로드 폴더)</button>${window.showDirectoryPicker?`<button class="btn gh" data-act="phsavedir"${n?"":" disabled"}>📁 폴더를 골라 저장</button>`:"<span></span>"}</div>
- ${L.length>1?`<button class="btn gh" data-act="phall" style="width:100%">${n===L.length?"☐ 전체 선택 해제":"☑ 전체 선택"} · 사진을 눌러도 골라져요</button>`:""}
- <button class="btn gh" data-act="phpull"${PH.pull||!no?" disabled":""} style="width:100%">${PH.pull?"⏳ 서버 PC에서 찾는 중…":"📥 서버 PC에서 받기 (다른 기기에서 찍은 사진)"}</button>
- <div class="meta" style="font-size:11px">💡 서버 PC 공유 폴더에는 「${esc(String(p.name||"").replace(/[\\\/:*?"<>|_\s.]/g,"").slice(0,20))}_${esc(no||"")}」 폴더로 날짜·시각 순서로 24시간 보관돼요</div>
- ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px">${L.map(x=>`<div style="border:1.5px solid ${x.use?"var(--brand,#0e7c66)":"var(--line)"};border-radius:12px;padding:6px;display:grid;gap:4px;min-width:0;opacity:${x.use?1:.55}">
-  <div data-act="phuse" data-pid="${x.id}" style="position:relative;cursor:pointer"><img src="${x.d}" alt="사진 (눌러서 선택)" style="width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block">${x.use?`<span style="position:absolute;top:6px;left:6px;background:var(--brand,#0e7c66);color:#fff;border-radius:999px;min-width:26px;height:26px;display:grid;place-items:center;font-weight:800;font-size:13px">${L.filter(y=>y.use).indexOf(x)+1}</span>`:""}</div>
-  <div class="meta" style="font-size:11px;overflow-wrap:anywhere;word-break:keep-all">${SL[x.st]||""} · ${x.kb}KB${x.st==='bad'&&x.why?`<br><b style="color:var(--bad,#b42318)">${esc(x.why)}</b>`:""}</div>
-  <div class="row" style="gap:4px;flex-wrap:wrap"><button class="btn-xs" data-act="phone" data-pid="${x.id}">${x.cp?"✓ 복사함 · 또 복사":"📋 이 사진만 복사"}</button><button class="btn-xs" data-act="phuse" data-pid="${x.id}">${x.use?"✔ 선택됨":"＋ 선택"}</button><button class="btn-xs" data-act="phdel" data-pid="${x.id}" aria-label="사진 지우기">🗑</button>${x.st==="bad"&&no?`<button class="btn-xs" data-act="phretry" data-pid="${x.id}">📤 다시 보내기</button>`:""}</div></div>`).join("")}</div>`:`<div class="meta">아직 사진이 없어요 · 위 버튼으로 찍거나 고르세요</div>`}
- <div class="meta" style="font-weight:700">🖼 여러 장을 따로따로 붙이려면: ① 사진을 눌러 고르기 → ② 💾 파일로 저장 → ③ 인투벳 Objective의 <b>이미지 추가</b> → 저장된 파일(이름 끝 _01, _02…)을 Ctrl 또는 Shift를 누르고 여러 장 선택 → 열기. 한 장씩 붙일 땐 ▶ 다음 사진 복사.</div>
- <div class="meta" style="font-weight:700">📎 한 장 복사 붙이는 곳: 인투벳 창을 열고 <b>파일 올리는 곳</b>을 누른 뒤 Ctrl+V (글씨 입력창이 아니에요). 복사가 실패하면 글이 대신 붙을 수 있어서, 복사했다는 알림이 뜬 것만 붙이세요.</div>
- <div class="meta">🔒 사진은 방(클라우드)에 저장되지 않아요. 서버 PC에 24시간만 두고 자동으로 지워요.${no?"":" · 환축 번호가 없어서 이 기기에서만 쓸 수 있어요."} 새로고침하면 이 기기에 있던 사진은 사라져요(서버 PC에서 다시 받을 수 있어요).</div>`}
+ ${window.showDirectoryPicker?`<button class="btn gh" data-act="phsavedir"${n?"":" disabled"}>📁 폴더를 골라 저장</button>`:""}
+ <div class="meta">💡 서버 PC 공유 폴더 「${folder}」 에 날짜·시각 순서로 24시간 보관돼요</div>
+ <div class="meta">🔒 사진은 방(클라우드)에 저장되지 않아요. 서버 PC에 24시간만 두고 자동으로 지워요.${no?"":" · 환축 번호가 없어서 이 기기에서만 쓸 수 있어요."} 새로고침하면 이 기기에 있던 사진은 사라져요(서버 PC에서 다시 받을 수 있어요).</div></div></details>`}
 
 /* 탭마다 이상 소견 개수 (NRF·정상값과 다른 선택, 종괴·병변 같은 글 입력) */
 /* 종·성별: p.sx (M/F), p.neu (중성화) · 인투벳에서 온 성별 글자로 기본값 */
@@ -8036,7 +8086,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  note:()=>commitDraft(id),
  discharge:()=>dnOpen(id),ioopen:()=>ioOpen(id,d.v),ioclose:ioClose,iosave:ioSave,iok:()=>{if(S.io){S.io.k=d.v==="소변"?"uo":"in";ioRender()}},iosrc:()=>{if(S.io){S.io.src=d.v;ioRender()}},ioik:()=>{if(S.io){S.io.ik=d.v;ioRender()}},rkset:()=>{const m=$("#pmM");if(m)m.classList.remove("open");rkSetOpen(id)},rksx:()=>{const m=$("#rkM");if(m)m.classList.remove("open")},rksd:()=>{if(S.rks){S.rks.d=d.v;S.rks.why=(($("#rkW")||{}).value||S.rks.why);rkSetRender()}},rksok:rkSetOk,
  rkst:()=>rkPatch(d.k,{st:d.v||"",stAt:Date.now(),stBy:whoBy()}),rkdel:()=>{const x=(ST.rechecks&&ST.rechecks.v||{})[d.k];if(x&&confirm(`${x.name} 재검(${x.d})을 목록에서 지울까요?`))rkDel(d.k)},rkall:()=>{S.ordF="rk";render()},dnclose:dnClose,dnok:dnConfirm,dncopy:dnCopy,dnsave:dnSave,dntxt:dnTxt,dnskip:()=>dnGo(1),dngo:()=>dnGo(0),
- dnmt:()=>dnAct("mt",d),dnmm:()=>dnAct("mm",d),dnmdel:()=>dnAct("mdel",d),dnmadd:()=>dnAct("madd",d),dnw:()=>dnAct("w",d),dnrc:()=>dnAct("rc",d),rptopen:()=>rptOpen(id),labcalc:()=>labCalcOpen(id),rptclose:rptClose,pmore:()=>pMore(id),phopen:()=>{const m=$("#pmM");if(m)m.classList.remove("open");phOpen(S.room,id)},phx:()=>{const m=$("#phM");if(m)m.classList.remove("open");phCamStop()},phcam:()=>phCamOpen(),phcshot:()=>phCamShot(),phcx:phCamClose,phpull:()=>{const p=phCurP();if(p)phPull(p)},phone:()=>{const p=phCurP();if(p)phOne(p,d.pid)},phnext:()=>{const p=phCurP();if(p)phNext(p)},phall:()=>{const p=phCurP();if(!p)return;const L=phList(p),on=L.every(x=>x.use);L.forEach(x=>{x.use=!on;x.cp=false});phDraw()},phsavedl:()=>{const p=phCurP();if(p)phSaveSel(p,false)},phsavedir:()=>{const p=phCurP();if(p)phSaveSel(p,true)},phuse:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x){x.use=!x.use;phDraw()}},phdel:()=>{const p=phCurP();if(p)phDel(p,d.pid,PH.cur.room)},phretry:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x)phSend(p,x,PH.cur.room)},
+ dnmt:()=>dnAct("mt",d),dnmm:()=>dnAct("mm",d),dnmdel:()=>dnAct("mdel",d),dnmadd:()=>dnAct("madd",d),dnw:()=>dnAct("w",d),dnrc:()=>dnAct("rc",d),rptopen:()=>rptOpen(id),labcalc:()=>labCalcOpen(id),rptclose:rptClose,pmore:()=>pMore(id),phopen:()=>{const m=$("#pmM");if(m)m.classList.remove("open");phOpen(S.room,id)},phx:()=>{const m=$("#phM");if(m)m.classList.remove("open");phCamStop()},phcam:()=>phCamOpen(),phcshot:()=>phCamShot(),phcmode:async()=>{if(PHC.rec)return;if(d.v==="video"){const p=phCurP();if(!p||!await phVidOk(p))return;PHC.mode="video"}else PHC.mode="photo";phCamUi()},phcx:phCamClose,phpull:()=>{const p=phCurP();if(p)phPull(p)},phone:()=>{const p=phCurP();if(p)phOne(p,d.pid)},phnext:()=>{const p=phCurP();if(p)phNext(p)},phall:()=>{const p=phCurP();if(!p)return;const L=phList(p),on=L.every(x=>x.use);L.forEach(x=>{x.use=!on;x.cp=false});phDraw()},phsavedl:()=>{const p=phCurP();if(p)phSaveSel(p,false)},phsavedir:()=>{const p=phCurP();if(p)phSaveSel(p,true)},phuse:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x){x.use=!x.use;phDraw()}},phdel:()=>{const p=phCurP();if(p)phDel(p,d.pid,PH.cur.room)},phretry:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x)phSend(p,x,PH.cur.room)},
  tkundolog:()=>{const p=find("care",id);if(!p)return;if((p.tasks||[]).reduce((n,t)=>n+(t.h||[]).filter(y=>y.lid===d.lid).length,0)>1){vsUndo(p,d.lid);return}for(const t of (p.tasks||[])){const h=(t.h||[]).find(y=>y.lid===d.lid);if(h){tUndo(p,t,h.due,h);return}}
   const l=(p.logs||[]).find(x=>x.id===d.lid);if(!l||!confirm(`이 기록을 지울까요?\n\n${l.time} ${l.text}`))return;p.logs=p.logs.filter(x=>x.id!==d.lid);save("care");render();tkRender()},
  feopen:()=>feOpen(id),feclose:()=>{const m=$("#feM");if(m)m.classList.remove("open")},fenpo:()=>{S.fd.npo=!S.fd.npo;feDraw()},fenw:()=>{S.fd.nw=d.v==="1";feDraw()},fenu:()=>{S.fd.nu=d.v;const t=$("#feNt");if(t)t.value="";feDraw()},feon:feNpoOn,feoff:feNpoOff,fefood:()=>{S.fd.food=d.v;feDraw()},feamt:()=>{S.fd.amt=d.v;feDraw()},fem:()=>{S.fd.m=d.v;feDraw()},fegive:feGive,feusual:()=>feUsual(d.v),feundo:feUndo,feur:()=>{S.fd.ur=d.v;feDraw()},feusave:()=>feUseSave(d.v),fece:()=>{S.fd.ce=d.v==="later"?"":d.v;feDraw()},feefo:()=>{S.fd.efo=!S.fd.efo;feDraw()},feef:()=>{const p=find("care",S.fd.id);if(!p)return;if(d.v==="auto")delete p.ef;else p.ef=+d.v;feSave(p,d.v==="auto"?"계수를 자동으로 돌렸어요":"계수를 RER×"+d.v+"로 고쳤어요")},fedm:()=>feDmTap(d.v),fedmo:()=>feDmOpen(d.v),fedmx:()=>{S.fd.dv=null;feDraw()},fedmn:()=>{S.fd.dmn=d.v;feDraw();feDmRes()},fedmf:()=>{S.fd.dmf=+d.v;feDraw();feDmRes()},fedmsave:()=>feDmSave(false),fedmgive:()=>feDmSave(true),fefold:()=>{S.fd.op=S.fd.op||{};S.fd.op[d.v]=!S.fd.op[d.v];feDraw()},femode:()=>{const p=find("care",S.fd.id);if(!p)return;p.fmode=d.v==="care"?"care":"usual";save("care");render();feDraw()},feuv:()=>{S.fd.uv=!S.fd.uv;feDraw()},femeals:()=>{const p=find("care",S.fd.id);if(!p)return;p.meals=+d.v;feSave(p);if(S.fd.dv)feDmRes()},feusug:()=>feUseSug(d.v,d.g),fekapply:feKApply,fekreset:feKReset,fecty:()=>{S.fd.cty=d.v;feDraw()},fesp:()=>{const a=S.fd.sp||[],i=a.indexOf(d.v);i>=0?a.splice(i,1):a.push(d.v);S.fd.sp=a;feDraw()},fesetg:()=>{S.fd.u="g";S.fd.q=+d.g;feDraw()},chsw:()=>{qls("chartMode",d.v);const p=((S.p.care||[]).concat(S.p.checkup||[])).find(x=>x.id===S.chartPid);if(p)chartGoto(p);else chartSw()},chsx:()=>{S.chartPid=null;chartSw()},vgopen:()=>vgOpen(id),vimgcp:()=>vitImgCopy(id,d.m),vimgundo:()=>vitImgUndo(id),vimgsave:()=>vitImgSave(id),tkat:()=>tkOpenAt(id,d.v),ck2:()=>ckOpenQuick(id),ckrep:()=>ckRepOpen(id),ckrclose:()=>{const m=$("#ckrM");if(m)m.classList.remove("open");S.ckr=null},ckrcopy:ckRepCopy,ckrreset:()=>{const p=S.ckr&&find("checkup",S.ckr.id);if(!p)return;p.rep={d:todayStr(),hide:{},txt:{},note:""};save("checkup");ckRepDraw()},ckrsave:ckRepSave,ckrhist:async()=>{const p=S.ckr&&find("checkup",S.ckr.id);if(!p)return;S.ckArcOff=false;S.ckr.st="🗄 서버 PC에 요청하는 중…";ckRepStat();const h=await ckHistLoad(p);if(!S.ckr)return;S.ckr.st=h?(Object.keys(h).length?`🗄 지난 검진 ${Object.keys(h).length}회를 불러왔어요`:"🗄 보관된 지난 검진이 없어요"):"서버 PC 보관소가 응답하지 않아요 (꺼져 있거나 설치 전)";ckRepStat();ckRepImg()},vgclose:()=>{const m=$("#vgM");if(m)m.classList.remove("open")},vgh:()=>{S.vg.h=+d.v;vgDraw()},vgk:()=>{const k=S.vg.k;k.has(d.v)?k.delete(d.v):k.add(d.v);vgDraw()},vgcopy:vgCopy,vgsave:vgSave,ivopen:()=>ivOpen(id||null,Date.now()),ivclose:()=>{const m=$("#ivM");if(m)m.classList.remove("open")},ivfrom:()=>{S.iv.from+=(+d.v)*36e5;ivDraw()},ivback:()=>{S.iv.back=!S.iv.back;ivDraw()},ivset:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);ivSave(ivApply(p,t,+d.v)?1:0)},ivall:()=>{let n=0;(S.p.care||[]).filter(p=>cat(p)!=="외래").forEach(p=>ivTasks(p).filter(t=>t.every===1).forEach(t=>{if(ivApply(p,t,+d.v))n++}));ivSave(n);if(!n)toast("1h 측정이 없어요")},feed:()=>{S.fd.ed=S.fd.ed===d.f?null:d.f;feDraw();if(S.fd.ed)setTimeout(()=>{const e=document.querySelector(".fer.on .fefx")||document.querySelector(".fer.on");if(e)e.scrollIntoView({block:"nearest",behavior:"smooth"})},40)},fedel:()=>feDel(d.f),fefix:()=>feFix(d.f,d.k),feodel:()=>feOutDel(d.f),feu:()=>{const F=S.fd;if(F.u!==d.v){F.q=d.v==="mL"?10:d.v==="g"?20:1;F.fine=false}F.u=d.v;feDraw()},feq:()=>{const F=S.fd,st=+d.v,frac=!(F.u==="mL"||F.u==="g");let q=Math.max(0,(+F.q||0)+st);q=frac?Math.round(q*4)/4:Math.round(q*10)/10;F.q=q;feDraw()},feqs:()=>{S.fd.q=+d.v;feDraw()},fefine:()=>{S.fd.fine=!S.fd.fine;feDraw()},feout:()=>feOut(d.k,d.v),feeat:()=>feEat(d.f,d.v),txgrid:()=>{qls("txgrid",d.v==="1"?"1":null);Q.txgSel=null;qRender()},txgnav:()=>{Q.txgOff=d.v==="0"?0:(Q.txgOff||0)+(+d.v);qRender()},txgmgt:()=>{Q.txgMg=!Q.txgMg;qRender()},txgsel:()=>{const k=`${id}|${d.k}|${d.i}`;Q.txgSel=Q.txgSel===k?null:k;Q.txgMg=false;Q.txgAct=null;Q.vs=null;Q.vsCfg=null;qRender();if(Q.txgSel)setTimeout(()=>{const e=document.querySelector(".txgpr");if(e)e.scrollIntoView({block:"nearest",behavior:"smooth"})},60)},
@@ -8262,9 +8312,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  cksx:()=>{const p=find("checkup",id);if(!p)return;if(d.v==="neu")p.neu=!sexOf(p).neu;else p.sx=sexOf(p).sx===d.v?"":d.v;render();save("checkup")},
  axt:()=>{const p=find("checkup",id);if(!p||!p.soap)return;const s=p.soap,v=d.v;s.ax=s.ax||{};const nx=axOf(s,v)==="Dx"?"DDx":"Dx";delete s.ax[v];s.ax[fk(v)]=nx;renderKeep(`[data-act=axt][data-v="${CSS.escape(v)}"]`);save("checkup")},axx:()=>{const p=find("checkup",id);if(!p||!p.soap)return;const s=p.soap,v=d.v;s.a=soapList(s.a).filter(x=>x!==v).join(", ");if((s.aAuto||[]).includes(v)){s.aAuto=s.aAuto.filter(x=>x!==v);s.aNo=[...new Set([...(s.aNo||[]),v])]}if(s.ax){delete s.ax[v];delete s.ax[fk(v)]}render();save("checkup")},ahintx:()=>{qls("aHintOff","1");render()},aano:()=>{const p=find("checkup",id);if(!p||!p.soap)return;const s=p.soap,v=d.v;s.a=soapList(s.a).filter(x=>x!==v).join(", ");s.aAuto=(s.aAuto||[]).filter(x=>x!==v);s.aNo=[...new Set([...(s.aNo||[]),v])];render();save("checkup");toast("자동 평가에서 뺐어요 · 이 검진에서는 다시 안 넣어요")},asug:()=>{const p=find("checkup",id);if(!p)return;const v=d.v,k=stOf(v);if(k){S.wp={st:1,id,key:k};stSel(v);const s=p.soap;if(s&&soapList(s.a).includes(v)){s.ax=s.ax||{};s.ax[fk(v)]="DDx";render();save("checkup")}}else{toggleSoapChip(id,"A",v);const s=p.soap;if(soapList(s.a).includes(v)){s.ax=s.ax||{};s.ax[fk(v)]="DDx";render();save("checkup")}}},
  tkmon:()=>tkOpen(id,"mon"),lpsel:()=>lpApply(d.v),
- sxpick:()=>{const p=find(S.room,id)||find("care",id);if(!p)return;const g=sexOf(p),cur=g.sx?(g.sx+(g.neu?"N":"")):"",L=[["M","♂ 수컷"],["MN","♂ 수컷 · 중성화"],["F","♀ 암컷"],["FN","♀ 암컷 · 중성화"]];const m=peSheet();S.wp={sx:1,id,room:S.room};
+ sxpick:()=>{pmClose();const p=find(S.room,id)||find("care",id);if(!p)return;const g=sexOf(p),cur=g.sx?(g.sx+(g.neu?"N":"")):"",L=[["M","♂ 수컷"],["MN","♂ 수컷 · 중성화"],["F","♀ 암컷"],["FN","♀ 암컷 · 중성화"]];const m=peSheet();S.wp={sx:1,id,room:S.room};
   $("#wpS").innerHTML=`<div class="row"><b style="flex:1;font-size:17px">${esc(p.name)} 성별</b></div><div class="pml">${L.map(([v,l])=>`<button type="button" class="pmi one${cur===v?" on":""}" data-act="sxset" data-v="${v}"><span class="ck">${cur===v?"●":""}</span><span>${l}</span></button>`).join("")}</div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="sxset" data-v="">비우기</button><button class="btn gh" style="flex:1" data-act="pecx">닫기</button></div>`;m.classList.add("open")},
- bwpick:()=>{const p=find(S.room,id)||find("care",id);if(!p)return;const m=peSheet();S.wp={bw:1,id,room:S.room};
+ bwpick:()=>{pmClose();const p=find(S.room,id)||find("care",id);if(!p)return;const m=peSheet();S.wp={bw:1,id,room:S.room};
   $("#wpS").innerHTML=`<div class="row"><b style="flex:1;font-size:17px">${esc(p.name)} 체중</b></div><div class="row" style="gap:6px;align-items:center"><input class="in" id="bwIn" inputmode="decimal" style="flex:1;height:44px;font-size:18px" placeholder="예: 4.2" value="${esc(p.bw||"")}"><b>kg</b></div><div id="bwPv" style="display:grid;gap:4px"></div><div class="row" style="gap:6px"><button class="btn gh" style="flex:1" data-act="pecx">닫기</button><button class="btn" style="flex:2" data-act="bwset">저장</button></div>`;m.classList.add("open");
   setTimeout(()=>{const i=$("#bwIn");bwPrev();if(i){i.focus();i.select();i.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();const b=document.querySelector("#wpS [data-act=bwset]");if(b)b.click()}}}},50)},
  bwset:()=>{const W=S.wp;if(!W||!W.bw)return;const v=num(String(($("#bwIn")||{}).value||"").replace(",","."));if(!(v>0.04&&v<200)){toast("체중을 kg 숫자로 넣어 주세요 (예: 4.2)");return}

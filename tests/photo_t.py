@@ -99,6 +99,7 @@ async def main():
         check('care card shows count from same-chart checkup card','<i>' in bt)
         check('care list tile has always-visible photo button',await pg2.evaluate("!!document.querySelector('.tile .t2ph[data-act=phopen][data-id=h1]')"))
         await pg2.evaluate("PH.gap=100;PH.ptries=8;phOpen('care','h1')")
+        await pg2.wait_for_timeout(1800)  # PC에서 열면 사진이 없을 때 서버 사진을 한 번 자동으로 받아 와요 (끝나길 기다림)
         await pg2.evaluate("async()=>{await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
         n2=await pg2.evaluate("phList(find('care','h1')).length")
         check('pulled photos on other device',n2>=1)
