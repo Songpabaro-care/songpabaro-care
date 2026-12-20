@@ -455,11 +455,11 @@ function Handle-Photos {
   }
 }
 function Clean-Photos {
-  if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -Filter '*.jpg' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
+  if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.mp4' -or $_.Extension -eq '.webm') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
   try {
     # 지우기 전에 백업 사본이 없으면 먼저 복사 · 복사 못 하면(백업 드라이브 꺼짐 등) 그 사진은 지우지 않고 다음에 다시
     $ArchOk = Arch-Ready
-    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dd = $_; Get-ChildItem $dd.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | ForEach-Object {
+    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dd = $_; Get-ChildItem $dd.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp' -or $_.Extension -eq '.mp4' -or $_.Extension -eq '.webm') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | ForEach-Object {
       $ok = $true
       if ($PH_ARCH -and $_.Extension -eq '.jpg') {
         $ok = $false

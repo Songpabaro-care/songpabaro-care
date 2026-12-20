@@ -1,4 +1,4 @@
-# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기)
+# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기)
 # 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
 # 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
 param([string]$Prefix = '', [string]$Origin = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-19-b'
+$VER = '2026-12-20-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -65,7 +65,7 @@ function Send-Resp($ctx, [int]$code, [string]$body) {
       $r.Headers['Vary'] = 'Origin'
       $r.Headers['Access-Control-Allow-Private-Network'] = 'true'
       $r.Headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, OPTIONS'
-      $r.Headers['Access-Control-Allow-Headers'] = 'Content-Type, X-SB-Token, X-SB-Meta'
+      $r.Headers['Access-Control-Allow-Headers'] = 'Content-Type, X-SB-Token, X-SB-Meta, X-SB-Ext'
       $r.Headers['Access-Control-Max-Age'] = '600'
     }
     $r.Headers['Cache-Control'] = 'no-store'
@@ -122,6 +122,43 @@ function Handle-Photo($ctx) {
   try { Save-Photo $b $m } catch { Log "⚠ 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
   Send-Resp $ctx 200 '{"ok":1}'
 }
+# ---------- 환축 동영상 받기 (/video) · 폰이 병원 안에서 서버 PC로 바로 보낸 것만 (최대 150MB · mp4/webm) · 사진과 같은 폴더·공용 폴더·X: 백업 · 24시간 뒤 정리는 sb-lab.ps1 ----------
+function Save-Video([string]$tmp, $m, [string]$ext) {
+  $no = ("$($m.no)" -replace '\D', '').TrimStart('0'); $id = SafeId "$($m.id)"
+  if (-not $no -or -not $id) { throw '번호·ID 가 없어요' }
+  $nm = PhName "$($m.nm)"; $dn = if ($nm) { $nm + '_' + $no } else { $no }
+  $old = @(Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $no -or $_.Name -match ('_' + [regex]::Escape($no) + '$') } | Select-Object -First 1)
+  $d = if ($old.Count -gt 0 -and $old[0].Name -eq $dn) { $old[0].FullName } else { Join-Path $PHD $dn }
+  New-Item -ItemType Directory -Force -Path $d | Out-Null
+  $tt = Get-Date; try { $tms = [int64]$m.t; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+  $sq = 0; try { $sq = [int]$m.s } catch {}
+  $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext)
+  Move-Item -Path $tmp -Destination $f -Force
+  if ($PH_ARCH) { try { $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force } catch { Log "⚠ 동영상 백업 복사 실패: $($_.Exception.Message)" } }
+  if ($PH_SHARE) { try { New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null; Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext)) -Force } catch { Log "⚠ 공용 폴더에 동영상 복사 실패: $($_.Exception.Message)" } }
+  Log "🎥 #$no 동영상 보관 ($([int]((Get-Item $f).Length / 1MB))MB · 직접)"
+}
+function Handle-Video($ctx) {
+  $req = $ctx.Request
+  if (-not (Dev-Ok ($req.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $len = $req.ContentLength64
+  if ($len -le 0 -or $len -gt 157286400) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $ext = ("$($req.Headers['X-SB-Ext'])").ToLower()
+  if ($ext -ne 'mp4' -and $ext -ne 'webm') { Send-Resp $ctx 415 '{"ok":0,"err":"type"}'; return }
+  $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
+  if (-not $m) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
+  New-Item -ItemType Directory -Force -Path $PHD | Out-Null
+  $tmp = Join-Path $PHD ('vid_' + [guid]::NewGuid().ToString('N') + '.tmp')
+  try {
+    $fs = [IO.File]::Create($tmp); try { $req.InputStream.CopyTo($fs) } finally { $fs.Close() }
+    $h = New-Object byte[] 12; $rs = [IO.File]::OpenRead($tmp); try { [void]$rs.Read($h, 0, 12) } finally { $rs.Close() }
+    $isMp4 = ($h[4] -eq 0x66 -and $h[5] -eq 0x74 -and $h[6] -eq 0x79 -and $h[7] -eq 0x70)   # 'ftyp'
+    $isWebm = ($h[0] -eq 0x1A -and $h[1] -eq 0x45 -and $h[2] -eq 0xDF -and $h[3] -eq 0xA3)
+    if (($ext -eq 'mp4' -and -not $isMp4) -or ($ext -eq 'webm' -and -not $isWebm)) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue; Send-Resp $ctx 415 '{"ok":0,"err":"format"}'; return }
+    Save-Video $tmp $m $ext
+  } catch { Log "⚠ 동영상 보관 실패: $($_.Exception.Message)"; try { Remove-Item $tmp -Force -ErrorAction SilentlyContinue } catch {}; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
 function Handle-Ctx($ctx) {
   $req = $ctx.Request; $path = $req.Url.AbsolutePath.TrimEnd('/')
   if ($req.HttpMethod -eq 'OPTIONS') { Send-Resp $ctx 204 ''; return }
@@ -129,6 +166,7 @@ function Handle-Ctx($ctx) {
     Send-Resp $ctx 200 ('{"ok":1,"v":"' + $VER + '","t":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + '}'); return
   }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/photo') { Handle-Photo $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/video') { Handle-Video $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }
 
