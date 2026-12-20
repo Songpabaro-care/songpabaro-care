@@ -52,8 +52,17 @@ async def main():
         check('가린 보호자 이름만 보여요','김○수' in t)
         check('최근 장(B)이 먼저: 경고 없음',await pg.evaluate("!document.querySelector('#rxv .alert')"))
         n=await pg.evaluate("window.__beeps");check('새 처방 소리: 같은 환자는 한 번만(딩동 2음 + 경고 장 3음 = 최대 5)',n>=2 and n<=5)
+        # 시각 탭마다 삭제 버튼이 있고(잘못 찍힌 장을 바로 지움), 7초 안엔 되돌릴 수 있어요
+        check('탭마다 🗑 삭제 버튼 2개',await pg.evaluate("document.querySelectorAll('#rxv .tab .tdel').length")==2)
+        tt=await pg.evaluate("[...document.querySelectorAll('#rxv .tab .tl')].map(x=>x.innerText).join(' / ')")
+        check('탭에 시각·약 개수·출력 횟수·최근과 다른 곳 수가 보여요','18:20' in tt and '약 2개' in tt and '2번 출력' in tt and '최근과 1곳 다름' in tt)
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .tab')].find(x=>x.innerText.includes('18:17')).querySelector('.tdel').click();return 1})()")
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('탭의 🗑 → 그 장만 사라지고 되돌리기가 떠요','되돌리기' in t and '18:17' not in t.split('되돌리기')[0].split('최근')[-1] and S['del']==[])
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=undo]').click();return 1})()")
+        check('되돌리면 두 장이 다시 보여요',await pg.evaluate("document.querySelectorAll('#rxv .tab').length")==2)
         # 이전 장(A) 탭: 같은 처방 2번 출력 · 경고 · 달라짐
-        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .tab')].find(x=>x.innerText.includes('18:17')).click();return 1})()")
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .tab')].find(x=>x.innerText.includes('18:17')).querySelector('.tl').click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('이전 장: 2번 출력됨','2번 출력됨' in t)
         check('이전 장: 달라짐 표시','달라짐' in t)
