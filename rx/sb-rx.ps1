@@ -1,8 +1,9 @@
 ﻿# [SB-RX] 처방전 읽기
 # 인투벳이 단말기(KIS-1410)로 보내는 처방전 글자를 "엿보기 전용 포트"에서 받아, 약 이름·용량으로 나눠 이 PC 에 기록해요.
 #  - 읽기만 해요: 인투벳이 쓰는 COM 포트(COM3)는 절대 열지 않아요. 엿보기용 변환기의 포트(예: COM4)만 열어요.
-#  - 환자를 알 수 있는 건 전부 버려요: 고객 이름·동물 이름·고객 번호·동물 번호·담당의는 기록하지 않아요.
-#    남기는 것: 처방 시각·종·성별·나이·체중·처방 일수·약(이름·용량·총량·알 수·횟수·경로)과 같은 처방 묶음용 id.
+#  - 보호자 이름은 읽자마자 가운데를 가려요(김철수→김○수). 전체 이름·동물 이름·고객 번호·담당의는 기록하지 않아요.
+#    남기는 것: 동물 번호(화면에서 환자를 찾는 용)·가린 보호자 이름·처방 시각·종·성별·나이·체중·처방 일수·약·같은 처방 묶음용 id.
+#    이 기록은 처방 화면에서 [다 지었어요]/삭제를 누르면 지우고, 안 눌러도 하루 뒤 지워요(앱 쪽 담당).
 #  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
 # 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
 # 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
@@ -52,6 +53,13 @@ function Js([string]$s) { return '"' + ($s -replace '\\', '\\' -replace '"', '\"
 function Num([string]$s) { if ($s -match '^[0-9]+(\.[0-9]+)?$') { return $s } else { return '"' + $s + '"' } }
 
 # 처방전 글자 한 장 → 기록 한 줄(JSON). 처방전이 아니거나 약이 없으면 $null
+# 보호자 이름은 읽자마자 가운데를 가려요: 김철수→김○수 · 김철→김○ (전체 이름은 어디에도 남기지 않아요)
+function Mask-Name([string]$n) {
+  $n = ($n -replace '\s', '')
+  if ($n.Length -le 1) { return $n }
+  if ($n.Length -eq 2) { return $n.Substring(0, 1) + '○' }
+  return $n.Substring(0, 1) + ('○' * ($n.Length - 2)) + $n.Substring($n.Length - 1)
+}
 function Parse-Rx([string]$txt) {
   if ($txt -notmatch '처\s*방\s*전') { return $null }
   $F = @{}; $items = @(); $name = ''; $inTab = $false
@@ -85,7 +93,8 @@ function Parse-Rx([string]$txt) {
   $sha = [Security.Cryptography.SHA1]::Create()
   $hb = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($sig))
   $id = (($hb | ForEach-Object { $_.ToString('x2') }) -join '').Substring(0, 12)
-  $j = '{"id":' + (Js $id) + ',"t":' + (Js $t) + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
+  $no = ''; if ($F['동물번호'] -match '([0-9]+)') { $no = $Matches[1] }
+  $j = '{"id":' + (Js $id) + ',"no":' + (Js $no) + ',"ow":' + (Js (Mask-Name "$($F['고객이름'])")) + ',"t":' + (Js $t) + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
   if ($bw) { $j += ',"bw":' + (Num $bw) }
   if ($days) { $j += ',"days":' + (Num $days) }
   $j += ',"items":['
