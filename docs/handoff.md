@@ -35,4 +35,4 @@
 ## 6. 새 계정에서 시작하는 순서
 1. 이 저장소를 연결하고 `CLAUDE.md` → 이 파일 → 작업과 관련된 `docs/` 순서로 읽기. (이전 계정의 프로젝트 메모는 넘어오지 않아요.)
 2. 열린 PR 확인 → 코드맨에게 이번에 할 일 묻기.
-3. 문서 목록: `docs/app-features.md`(기능표), `traffic.md`(트래픽·방 데이터), `server-pc.md`, `features.md`(스캐너·사진), `vhs-handover.md`(📏 X-ray 측정), `ci.md`, `status.md`.
+3. 문서 목록: `docs/app-features.md`(기능표), `traffic.md`(트래픽·방 데이터), `server-pc.md`, `features.md`(스캐너·사진), `vhs-handover.md`(📏 X-ray 측정), `vhs-ai-app.md`(🤖 노트북 VHS_AI·두 계정 작업 기록), `ci.md`, `status.md`.
