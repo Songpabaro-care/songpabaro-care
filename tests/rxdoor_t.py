@@ -57,5 +57,18 @@ check('보낼 땐 이 PC에 기록 파일을 안 남겨요',not os.path.exists(h
 # 서버 PC가 꺼져 있으면 못 보내고 메모리에만 모아요(죽지 않아요)
 r=subprocess.run([pw,'-NoProfile','-File','rx/sb-rx.ps1','-File',f,'-Send','http://127.0.0.1:1/rx','-Key','x','-Out',os.path.join(tmp,'o2.jsonl')],capture_output=True,text=True,timeout=60)
 check('서버 PC에 못 보내도 읽기는 계속돼요(경고만)','못 보냈어요' in r.stdout and '처방전 1장 기록' in r.stdout)
+# 읽기 프로그램 살아있음 신호(/rx/hb)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});check('신호 오기 전엔 hb 가 비어 있어요',s==200 and json.loads(b).get('hb') is None)
+s,_=rq('POST','/rx/hb',b'{"st":"ok","v":"t"}',{'X-SB-Key':'WRONG'});check('신호도 비밀글자가 틀리면 401',s==401)
+s,_=rq('POST','/rx/hb',b'{"st":"noport","v":"t"}',{'X-SB-Key':'SECRET1'});check('신호 받기 200',s==200)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});H=json.loads(b).get('hb') or {}
+check('가져가면 상태(noport)와 몇 초 전인지가 와요',H.get('st')=='noport' and 0<=H.get('age',-1)<30)
+# 가짜 처방 보내기 도구(fake-send.ps1): 환자 정보 없이 여러 장
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});n0=len(json.loads(b)['list'])
+r=subprocess.run([pw,'-NoProfile','-File','rx/fake-send.ps1','-Case','warn','-Url',U+'/rx','-Key','SECRET1','-Hb'],capture_output=True,text=True,timeout=60)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});J=json.loads(b);L2=J['list']
+check('가짜 처방 1장이 올라가요',len(L2)==n0+1 and L2[-1]['r']['no'] in('90001','90002'))
+check('-Hb 를 주면 신호가 ok 로 바뀌어요',(J.get('hb') or {}).get('st')=='ok')
+check('가짜 처방에도 큰 이름·번호 없이 가운데 가린 이름만',all('○' in x['r']['ow'] for x in L2[n0:]))
 pr.wait(timeout=60)
 print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)

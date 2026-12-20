@@ -5,18 +5,22 @@
 #    남기는 것: 동물 번호(화면에서 환자를 찾는 용)·가린 보호자 이름·처방 시각·종·성별·나이·체중·처방 일수·약·같은 처방 묶음용 id.
 #    이 기록은 처방 화면에서 [다 지었어요]/삭제를 누르면 지우고, 안 눌러도 하루 뒤 지워요(앱 쪽 담당).
 #  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
-# 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
+# 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1            (포트는 알아서 찾아요 · 못 찾으면 send.txt 에 port=COM4)
+#          powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
 # 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
-param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '', [string]$Send = '', [string]$Key = '')
+param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '', [string]$Send = '', [string]$Key = '', [switch]$NoUpdate)
 $ErrorActionPreference = 'Stop'
-$VER = '2026-12-20-a'
+$VER = '2026-12-21-a'
+$SELF = $MyInvocation.MyCommand.Path
+$UPURL = 'https://songpabaro-care.github.io/songpabaro-care/rx/sb-rx.ps1'
 try { [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance) } catch {}
 $ENC = [Text.Encoding]::GetEncoding(949)
 # 서버 PC로 보내기 설정: -Send 주소 -Key 비밀글자, 또는 %APPDATA%\songpabaro-rx\send.txt 에  url=https://photo.baroah.co.kr:8443/rx  /  key=비밀글자
 $SENDF = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-rx\send.txt' } else { '' }
 try { if ($SENDF -and (Test-Path $SENDF)) { foreach ($ln in ([IO.File]::ReadAllText($SENDF, [Text.Encoding]::UTF8) -split "`r?`n")) {
   if (-not $Send -and $ln -match '^\s*url\s*=\s*(\S+)') { $Send = $Matches[1] }
-  if (-not $Key -and $ln -match '^\s*key\s*=\s*(\S+)') { $Key = $Matches[1] } } } } catch {}
+  if (-not $Key -and $ln -match '^\s*key\s*=\s*(\S+)') { $Key = $Matches[1] }
+  if (-not $Port -and $ln -match '^\s*port\s*=\s*(COM\d+)') { $Port = $Matches[1] } } } } catch {}
 # 서버 PC로 보내는 설정이 있으면 이 PC에는 기록 파일을 남기지 않아요(번호·가린 이름이 디스크에 안 남게). -Out 을 직접 주면 파일도 남겨요.
 $KEEPFILE = [bool]$Out -or -not $Send
 if (-not $Out) { $Out = Join-Path $env:APPDATA 'songpabaro-rx\rx-log.jsonl' }
@@ -139,27 +143,91 @@ function Handle-Bytes([byte[]]$raw) {
   }
 }
 
+# 서버 PC에 "읽기 프로그램이 살아 있어요"를 30초마다 알려요(처방 화면이 꺼짐을 알려 주려고) · st: ok=선 연결됨 / noport=변환기를 못 찾음
+$script:PORTST = 'noport'
+function Send-Hb {
+  if (-not $Send) { return }
+  try {
+    $wc = New-Object Net.WebClient
+    $wc.Headers['Content-Type'] = 'application/json; charset=utf-8'; $wc.Headers['X-SB-Key'] = $Key
+    [void]$wc.UploadData(($Send.TrimEnd('/') + '/hb'), 'POST', [Text.Encoding]::UTF8.GetBytes('{"st":"' + $script:PORTST + '","v":"' + $VER + '"}'))
+  } catch {}
+}
+function Restart-Self {
+  try { $script:MTX.ReleaseMutex() } catch {}
+  try { Start-Process powershell -ArgumentList @('-WindowStyle', 'Hidden', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $SELF + '"')) } catch {}
+  exit
+}
+# 자동 업데이트(서버 PC 프로그램과 같은 방식 · 문법 오류면 건너뜀)
+function Try-Update {
+  try {
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) 'sb-rx.new.ps1'
+    Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) -OutFile $tmp -TimeoutSec 30
+    if ((Get-Item $tmp).Length -lt 3000) { return }
+    if ([IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8) -notmatch '\[SB-RX\]') { return }
+    if ((Get-FileHash $tmp -Algorithm SHA256).Hash -eq (Get-FileHash $SELF -Algorithm SHA256).Hash) { return }
+    $perr = $null; $ptok = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr)
+    if ($perr -and $perr.Count -gt 0) { Log ('⚠️ 새 버전에 문법 오류가 있어 업데이트를 건너뛰어요: ' + $perr[0].Message); return }
+    Copy-Item $tmp $SELF -Force; Log '새 버전을 받았어요 · 다시 시작합니다'; Restart-Self
+  } catch { Log ('업데이트 확인 실패: ' + $_.Exception.Message) }
+}
+# 엿보기용 변환기 포트 찾기: COM3(인투벳)을 뺀 나머지가 딱 하나면 그걸 써요. 여러 개면 send.txt 에 port=COM4 처럼 적어야 해요.
+function Pick-Port {
+  $c = @([IO.Ports.SerialPort]::GetPortNames() | Where-Object { $_ -ne 'COM3' } | Sort-Object)
+  if ($c.Count -eq 1) { return $c[0] }
+  if ($c.Count -gt 1 -and -not $script:WARNMULTI) { $script:WARNMULTI = $true; Log ('⚠️ 포트가 여러 개예요: ' + ($c -join ', ') + ' · send.txt 에 port=COM4 처럼 엿보기용 포트를 적어 주세요') }
+  return $null
+}
+
 Log ('📖 처방전 읽기 시작 ' + $VER + ' · 기록 파일 ' + $Out)
 if ($File) {
   Handle-Bytes ([IO.File]::ReadAllBytes($File))
   return
 }
-if (-not $Port) { Log '포트를 알려 주세요. 예: -Port COM4 (엿보기용 변환기의 포트예요. 인투벳이 쓰는 COM3이 아니에요)'; exit 2 }
 if ($Port -eq 'COM3') { Log '⚠️ COM3은 인투벳이 쓰는 포트예요. 엿보기용 변환기 포트(COM4 등)를 쓰세요.'; exit 2 }
-$sp = New-Object IO.Ports.SerialPort $Port, $Baud, 'None', 8, 'One'
-$sp.DtrEnable = $false; $sp.RtsEnable = $false
-$sp.Open()
-Log ('📡 ' + $Port + ' 듣는 중 (' + $Baud + ') · 읽기만 해요')
-$buf = New-Object IO.MemoryStream; $last = Get-Date; $script:LASTUP = Get-Date
+# 한 번에 하나만 실행
+$script:MTX = New-Object System.Threading.Mutex($false, 'Global\SongpaBaroRX')
+$got = $false
+try { $got = $script:MTX.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true }
+if (-not $got) { Write-Host '이미 실행 중이에요.'; exit }
+if (-not $NoUpdate) { Try-Update }
+$script:LASTUP = Get-Date; $script:LASTHB = [datetime]::MinValue; $script:LASTUPD = Get-Date; $script:WARNMULTI = $false
+# 선이 빠지거나 변환기가 뽑혀도 죽지 않고 5초마다 다시 찾아요
 while ($true) {
-  $n = $sp.BytesToRead
-  if ($n -gt 0) {
-    $a = New-Object byte[] $n; [void]$sp.Read($a, 0, $n); $buf.Write($a, 0, $n); $last = Get-Date
-  } elseif ($buf.Length -gt 0 -and ((Get-Date) - $last).TotalMilliseconds -gt 1500) {
-    $bytes = $buf.ToArray(); $buf.SetLength(0)
-    Handle-Bytes $bytes
-  } elseif ($script:UPQ.Count -gt 0 -and ((Get-Date) - $script:LASTUP).TotalSeconds -gt 10) {
-    $script:LASTUP = Get-Date; Flush-Up
+  $pn = if ($Port) { $Port } else { Pick-Port }
+  if (-not $pn) {
+    $script:PORTST = 'noport'
+    if (((Get-Date) - $script:LASTHB).TotalSeconds -gt 30) { $script:LASTHB = Get-Date; Send-Hb }
+    if ($script:UPQ.Count -gt 0) { Flush-Up }
+    if (-not $NoUpdate -and ((Get-Date) - $script:LASTUPD).TotalMinutes -ge 60) { $script:LASTUPD = Get-Date; Try-Update }
+    Start-Sleep -Seconds 5; continue
   }
-  Start-Sleep -Milliseconds 50
+  $sp = $null
+  try {
+    $sp = New-Object IO.Ports.SerialPort $pn, $Baud, 'None', 8, 'One'
+    $sp.DtrEnable = $false; $sp.RtsEnable = $false
+    $sp.Open()
+    $script:PORTST = 'ok'; Send-Hb; $script:LASTHB = Get-Date
+    Log ('📡 ' + $pn + ' 듣는 중 (' + $Baud + ') · 읽기만 해요')
+    $buf = New-Object IO.MemoryStream; $last = Get-Date
+    while ($true) {
+      $n = $sp.BytesToRead
+      if ($n -gt 0) {
+        $a = New-Object byte[] $n; [void]$sp.Read($a, 0, $n); $buf.Write($a, 0, $n); $last = Get-Date
+      } elseif ($buf.Length -gt 0 -and ((Get-Date) - $last).TotalMilliseconds -gt 1500) {
+        $bytes = $buf.ToArray(); $buf.SetLength(0)
+        try { Handle-Bytes $bytes } catch { Log ('처리 실패: ' + $_.Exception.Message) }
+      } elseif ($script:UPQ.Count -gt 0 -and ((Get-Date) - $script:LASTUP).TotalSeconds -gt 10) {
+        $script:LASTUP = Get-Date; Flush-Up
+      }
+      if (((Get-Date) - $script:LASTHB).TotalSeconds -gt 30) { $script:LASTHB = Get-Date; Send-Hb }
+      if (-not $NoUpdate -and $buf.Length -eq 0 -and ((Get-Date) - $script:LASTUPD).TotalMinutes -ge 60) { $script:LASTUPD = Get-Date; try { $sp.Close() } catch {}; Try-Update; $sp.Open() }
+      Start-Sleep -Milliseconds 50
+    }
+  } catch {
+    Log ('⚠️ ' + $pn + ' 연결이 끊겼어요 · 5초 뒤 다시 찾아요: ' + $_.Exception.Message)
+    $script:PORTST = 'noport'
+  } finally { try { if ($sp) { $sp.Close() } } catch {} }
+  Start-Sleep -Seconds 5
 }
