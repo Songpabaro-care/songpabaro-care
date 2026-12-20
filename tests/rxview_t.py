@@ -19,10 +19,13 @@ async def main():
         ctx=await b.new_context(viewport={'width':820,'height':1180});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
         # 서버 PC 흉내(/rx): 목록 · 지우기 기록
-        S={'list':[],'del':[]}
+        S={'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200}
         async def rx(route):
             r=route.request
             if r.method=='GET': return await route.fulfill(json={'ok':1,'list':S['list']},headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='POST' and r.url.endswith('/rx/used'):
+                S['used'].append(json.loads(r.post_data))
+                return await route.fulfill(status=S['usedCode'],json=S['usedResp'] if S['usedCode']==200 else {'ok':0},headers={'Access-Control-Allow-Origin':'*'})
             if r.method=='POST': S['del'].append(json.loads(r.post_data)['q']);return await route.fulfill(json={'ok':1},headers={'Access-Control-Allow-Origin':'*'})
             return await route.fulfill(status=204,headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'*','Access-Control-Allow-Methods':'*'})
         await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),rx)
@@ -83,8 +86,25 @@ async def main():
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('다 지었어요 → 다른 장도 지울지 물어요','다른 장' in t and '같이 지우기' in t)
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=askno]').click();return 1})()")
-        await pg.wait_for_timeout(7500)
-        check('7초 뒤 서버 PC에 지우기 요청(같은 처방 2번 출력 = q 2,3)',S['del']==[[2,3]])
+        await pg.wait_for_timeout(8500)
+        check('7초 뒤 서버 PC에 "나간 약" 알림: 처방 키·약 이름·알 수',len(S['used'])==1 and S['used'][0]['k']=='idA:20481' and S['used'][0]['items'][0]=={'n':'Cephalexin 500mg','ea':1.04} and S['used'][0]['items'][1]['ea']==7.8)
+        check('성공하면 서버 PC에 지우기 요청(같은 처방 2번 출력 = q 2,3)',S['del']==[[2,3]])
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('결과를 알려요(약장 앱 재고에서 뺐어요)','약장 앱 재고에서 뺐어요' in t)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=noteok]').click();return 1})()")
+        # 재고 차감이 실패하면 처방을 남겨 두고 다시 누르게 해요(지우지 않음)
+        S['usedCode']=502;S['used'].clear();S['del'].clear()
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500)
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('20481')).click();document.querySelector('#rxv [data-rv=done]').click();return 1})()")
+        await pg.wait_for_timeout(8500)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('차감 실패: 처방을 지우지 않고 다시 누르라고 안내',S['del']==[] and '재고 차감에 실패했어요' in t and '다 지었어요' in t)
+        # 시험 모드 응답이면 그렇게 알려요
+        S['usedCode']=200;S['usedResp']={'ok':1,'dry':1,'n':2,'unk':1,'skip':1};S['used'].clear()
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=noteok]').click();document.querySelector('#rxv [data-rv=done]').click();return 1})()")
+        await pg.wait_for_timeout(8500)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
         # 서버 PC가 꺼져 있으면 안내
         await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),lambda r:r.abort())
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(800)

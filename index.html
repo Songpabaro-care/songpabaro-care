@@ -1295,7 +1295,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/20 23:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 00:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6747,7 +6747,7 @@ const PHVMAX=157286400,PHVSEC=60,PHVNO="동영상은 병원 와이파이에서 �
    · 용량 경고는 처방전에 찍힌 체중·종·약·용량으로만 판단해요(케어 앱 체중은 안 써요) · 판단 규칙은 처방 스캐너(rxsJudge)와 같아요
    · 병원 안(서버 PC)에서만 오가고 이 기기에도 저장하지 않아요(화면을 닫으면 사라져요)
    · 지울 땐 7초 동안 되돌릴 수 있고, 그 뒤에 서버 PC에서 지워요 · 자동으로 지우는 건 없어요(서버 PC가 24시간 뒤 비움)
-   · [다 지었어요]는 지금은 화면에서 지우기만 해요(약장 앱 재고 차감은 다음 단계) */
+   · [다 지었어요]: 7초 되돌리기가 지나면 서버 PC(/rx/used)가 약장 앱 재고에서 빼고(켜져 있을 때만), 성공하면 화면에서 지워요 · 실패하면 처방을 남겨 두고 다시 누르게 해요 */
 const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,ask:null,lastSnd:{},cache:new Map()};
 const rxvEl=()=>document.getElementById("rxv");
 const rxvHm=t=>{const m=String(t||"").match(/T(\d\d:\d\d)/);return m?m[1]:""};
@@ -6777,8 +6777,16 @@ async function rxvPoll(){if(!RXV.on)return;if(!document.hidden)try{const tok=awa
  rxvRender();clearTimeout(RXV.tm);if(RXV.on)RXV.tm=setTimeout(rxvPoll,3000)}
 async function rxvDelNow(qs){try{const tok=await auTok();await fetch(phRecv()+"/rx/del",{method:"POST",headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify({q:qs})})}catch(e){}}
 /* 지우기: 바로 가리고, 7초 안에 [되돌리기]가 없으면 서버 PC에서 지워요 */
-function rxvHide(qs,label,after){qs.forEach(q=>RXV.hid.set(q,1));const key="u"+Date.now()+Math.random();
- const tm=setTimeout(()=>{rxvDelNow(qs);RXV.undo=null;rxvRender()},7000);RXV.undo={qs,label,tm,after};rxvRender()}
+function rxvHide(qs,label,used){qs.forEach(q=>RXV.hid.set(q,1));
+ const tm=setTimeout(async()=>{RXV.undo=null;let fail=false;
+  if(used){try{const tok=await auTok(),c=new AbortController(),t2=setTimeout(()=>c.abort(),25000);
+    const r=await fetch(phRecv()+"/rx/used",{method:"POST",signal:c.signal,headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify(used)});clearTimeout(t2);
+    const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error("stock");
+    RXV.note=j.off?"약장 앱 재고 연결이 아직 꺼져 있어요 · 재고는 안 빠졌어요":j.dup?"이미 뺀 처방이에요 · 두 번 안 빼요":(j.dry?"🧪 시험 모드예요 · 재고는 안 빠졌어요 (서버 PC 로그에 '빼려던 것'이 남아요)":`📦 약장 앱 재고에서 뺐어요`)+((j.unk>0?` · 연결 안 된 약 ${j.unk}개는 약장 앱에서 연결해 주세요`:"")+(j.skip>0?` · 낱개로 안 세는 약 ${j.skip}개는 안 뺐어요`:"")+(j.short>0?` · 재고가 모자란 약이 있어요`:""))
+   }catch(e){fail=true}}
+  if(fail){qs.forEach(q=>RXV.hid.delete(q));RXV.note="⚠ 재고 차감에 실패했어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 약장 앱에서 직접 빼 주세요)";RXV.nt=0}
+  else{await rxvDelNow(qs);RXV.nt=Date.now()}
+  rxvRender()},7000);RXV.undo={qs,label,tm,used};rxvRender()}
 function rxvUndo(){const u=RXV.undo;if(!u)return;clearTimeout(u.tm);u.qs.forEach(q=>RXV.hid.delete(q));RXV.undo=null;RXV.ask=null;rxvRender()}
 function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),f=(a,b)=>`<div class="f"><span>${a}</span><span>: ${esc(String(b))}</span></div>`,nw=newest&&newest.r;
  const same=it=>nw&&(nw.items||[]).some(x=>x.n===it.n&&x.q===it.q&&x.dy===it.dy&&x.tt===it.tt&&x.qt===it.qt),dt=String(r.t||"").replace("T"," ");
@@ -6818,11 +6826,11 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
   const ask=RXV.ask&&RXV.ask.pk===p.pk&&p.list.length?`<div class="alert" style="background:#fff;border-color:var(--brand);color:#14201f">같은 환자의 다른 장 ${p.list.length}개도 지울까요? <button class="pill" data-rv="askyes">같이 지우기</button> <button class="pill" data-rv="askno">남기기</button></div>`:"";
   body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${rxvPaper(cur,nw)}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
    <div class="btns"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 이 장 삭제</button></div>
-   <div class="meta" style="margin-top:6px;font-size:12px">약장 앱 재고 차감은 다음 단계에서 연결돼요 · 지금은 누르면 이 화면에서만 지워져요</div>${ask}</div></div>`}
- const u=RXV.undo?`<div class="bar">${esc(RXV.undo.label)} <button data-rv="undo">되돌리기</button></div>`:"";
+   <div class="meta" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>${ask}</div></div>`}
+ const u=RXV.undo?`<div class="bar">${esc(RXV.undo.label)} <button data-rv="undo">되돌리기</button></div>`:RXV.note?`<div class="bar"${RXV.nt?"":" style=\"background:#a33\""}>${esc(RXV.note)} <button data-rv="noteok">확인</button></div>`:"";
  const sc=o.scrollTop;o.innerHTML=top+body+u;o.scrollTop=sc}
 function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b)return;const a=b.dataset.rv,k=b.dataset.k,i=b.dataset.i;
- if(a==="x")return rxvClose();if(a==="undo")return rxvUndo();
+ if(a==="x")return rxvClose();if(a==="undo")return rxvUndo();if(a==="noteok"){RXV.note="";return rxvRender()}
  if(a==="snd"){RXV.snd=RXV.snd?0:1;if(RXV.snd){try{(RXV.ac||(RXV.ac=new (window.AudioContext||window.webkitAudioContext)())).resume()}catch(er){}rxvBeep(false)}return rxvRender()}
  if(a==="pt"){RXV.sel=k;RXV.ask=null;return rxvRender()}
  if(a==="tab"){RXV.tab[k]=i;return rxvRender()}
@@ -6830,7 +6838,7 @@ function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b)return;const a=
  if(a==="askno"){RXV.ask=null;return rxvRender()}
  const g=p&&p.list.find(x=>x.id===i);if(!g)return;
  if(a==="del"){RXV.ask=null;return rxvHide(g.qs,"이 장을 지웠어요")}
- if(a==="done"){const others=p.list.length>1;rxvHide(g.qs,"✅ 다 지었어요로 처리했어요");if(others)RXV.ask={pk:k};rxvRender()}}
+ if(a==="done"){const others=p.list.length>1;RXV.note="";rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 재고에서 빼요",{k:(g.r.id||"")+":"+(g.r.no||""),items:(g.r.items||[]).map(it=>({n:it.n,ea:+it.ea||0}))});if(others)RXV.ask={pk:k};rxvRender()}}
 function rxvOpen(){if(RXV.on)return;rxvCss();const o=document.createElement("div");o.id="rxv";document.body.appendChild(o);o.addEventListener("click",rxvClick);RXV.on=true;RXV.seen=null;RXV.err="";RXV.hid=new Map();rxvRender();rxvPoll()}
 function rxvClose(){RXV.on=false;clearTimeout(RXV.tm);const o=rxvEl();if(o)o.remove();try{if(location.hash==="#rx")history.replaceState(null,"",location.pathname+location.search)}catch(e){}}
 
