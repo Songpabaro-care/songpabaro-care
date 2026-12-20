@@ -1,7 +1,8 @@
 ﻿# [SB-RX] 처방전 읽기
 # 인투벳이 단말기(KIS-1410)로 보내는 처방전 글자를 "엿보기 전용 포트"에서 받아, 약 이름·용량으로 나눠 이 PC 에 기록해요.
 #  - 읽기만 해요: 인투벳이 쓰는 COM 포트(COM3)는 절대 열지 않아요. 엿보기용 변환기의 포트(예: COM4)만 열어요.
-#  - 고객 이름·동물 이름·고객 번호는 읽어도 버려요(기록하지 않아요). 환자는 동물 번호로만 찾아요.
+#  - 환자를 알 수 있는 건 전부 버려요: 고객 이름·동물 이름·고객 번호·동물 번호·담당의는 기록하지 않아요.
+#    남기는 것: 처방 시각·종·성별·나이·체중·처방 일수·약(이름·용량·총량·알 수·횟수·경로)과 같은 처방 묶음용 id.
 #  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
 # 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
 # 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
@@ -79,10 +80,15 @@ function Parse-Rx([string]$txt) {
   }
   $bw = ''; if ($F['몸무게'] -match '([0-9.]+)') { $bw = $Matches[1] }
   $days = ''; if ($F['처방일수'] -match '([0-9]+)') { $days = $Matches[1] }
-  $j = '{"t":' + (Js $t) + ',"an":' + (Js "$($F['동물번호'])") + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
+  $sig = $t + '|' + "$($F['축종'])" + '|' + $bw + '|' + $days
+  foreach ($it in $items) { $sig += '|' + ($it -join '~') }
+  $sha = [Security.Cryptography.SHA1]::Create()
+  $hb = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($sig))
+  $id = (($hb | ForEach-Object { $_.ToString('x2') }) -join '').Substring(0, 12)
+  $j = '{"id":' + (Js $id) + ',"t":' + (Js $t) + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
   if ($bw) { $j += ',"bw":' + (Num $bw) }
   if ($days) { $j += ',"days":' + (Num $days) }
-  $j += ',"vet":' + (Js "$($F['담당의'])") + ',"items":['
+  $j += ',"items":['
   $first = $true
   foreach ($it in $items) {
     if (-not $first) { $j += ',' }; $first = $false
@@ -91,15 +97,12 @@ function Parse-Rx([string]$txt) {
   return $j + ']}'
 }
 
-$script:LASTKEY = ''
 function Handle-Bytes([byte[]]$raw) {
   $txt = $ENC.GetString((Strip-Esc $raw))
   foreach ($part in ($txt -split [string][char]3)) {
     $r = $null
     try { $r = Parse-Rx $part } catch { Log ('읽기 실패: ' + $_.Exception.Message) }
     if (-not $r) { continue }
-    if ($r -eq $script:LASTKEY) { continue }
-    $script:LASTKEY = $r
     [IO.File]::AppendAllText($Out, $r + "`r`n", (New-Object Text.UTF8Encoding($false)))
     $cnt = ([regex]::Matches($r, '"n":')).Count
     Log ('📄 처방전 1장 기록 · 약 ' + $cnt + '개')
