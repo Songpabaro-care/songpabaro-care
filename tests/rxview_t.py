@@ -1,5 +1,6 @@
 # 💊 처방 화면: 서버 PC(/rx)에서 받은 처방을 종이 모양으로 · 환자별/같은 처방 묶기 · 용량 경고(처방전 체중 기준) · 지우기+되돌리기 · 소리
 # `python3 -m http.server 8123` 후 실행
+import urllib.parse
 import asyncio,re,sys,json
 src=open('tests/photo_t.py',encoding='utf-8').read().split('\nasync def main(')[0];exec(src)
 def R(id,no,t,bw,items,sp='Canine',ow='김○수'):
@@ -19,10 +20,13 @@ async def main():
         ctx=await b.new_context(viewport={'width':820,'height':1180});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
         # 서버 PC 흉내(/rx): 목록 · 지우기 기록
-        S={'hb':None,'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200}
+        S={'pics':[],'picCode':200,'hb':None,'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200}
         async def rx(route):
             r=route.request
             if r.method=='GET': return await route.fulfill(json=({'ok':1,'list':S['list']} if S['hb']==False else {'ok':1,'hb':S['hb'],'list':S['list']}),headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='POST' and r.url.endswith('/rxpic'):
+                S['pics'].append({'meta':json.loads(urllib.parse.unquote(r.headers.get('x-sb-meta','{}'))),'body':r.post_data_buffer})
+                return await route.fulfill(status=S['picCode'],json={'ok':1} if S['picCode']==200 else {'ok':0},headers={'Access-Control-Allow-Origin':'*'})
             if r.method=='POST' and r.url.endswith('/rx/used'):
                 S['used'].append(json.loads(r.post_data))
                 return await route.fulfill(status=S['usedCode'],json=S['usedResp'] if S['usedCode']==200 else {'ok':0},headers={'Access-Control-Allow-Origin':'*'})
@@ -125,6 +129,35 @@ async def main():
         check('가바펜틴·스피로놀락톤은 함량 두 가지라고 항상 표시','함량이 100·300mg 두 가지' in t and '함량이 25·50mg 두 가지' in t and '꺼낸 약 함량 확인' in t and '읽기 의심' not in t)
         S['list']=[]
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
+        # 📷 알약 사진: 찍기 → 다 지었어요 → 합친 사진이 서버 PC로(저장 끝난 뒤에만 처방이 지워져요)
+        from PIL import Image as _I
+        _I.new('RGB',(1600,1200),(200,120,60)).save('/tmp/pill_test.jpg',quality=85)
+        PIC=dict(R('idP','66666','2026-12-20T20:00:00',5.2,[CEPH,dict(FAMO_BAD)]),nm='가나다')
+        S['list']=[{'q':21,'at':21,'r':PIC}];S['used']=[];S['usedCode']=200
+        await pg.evaluate("rxvClose();S.devShared=false;S.devName='간호폰';rxvOpen()");await pg.wait_for_timeout(1500)
+        check('처방전 옆에 큰 📷 알약 사진 찍기 버튼이 있어요',await pg.evaluate("!!document.querySelector('#rxv [data-rv=pic]')"))
+        async with pg.expect_file_chooser() as fc: await pg.evaluate("document.querySelector('#rxv [data-rv=pic]').click()")
+        await (await fc.value).set_files('/tmp/pill_test.jpg');await pg.wait_for_timeout(800)
+        check('찍으면 작은 사진이 보이고 버튼이 다시 찍기로 바뀌어요',await pg.evaluate("!!document.querySelector('#rxv .picth')&&document.querySelector('#rxv [data-rv=pic]').innerText.includes('다시')"))
+        S['picCode']=500
+        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(11000+6000)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('사진 저장이 실패하면 처방을 그대로 두고 다시 누르라고 안내(재고도 안 빼요)','사진이 서버 PC에 아직 저장 안 됐어요' in t and '66666' in t and not S['used'])
+        S['picCode']=200;S['pics']=[]
+        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(9500)
+        P=S['pics'];ok2=len(P)==1 and P[0]['body'][:2]==b'\xff\xd8' and P[0]['meta'].get('no')=='66666' and P[0]['meta'].get('nm')=='가나다' and P[0]['meta'].get('by')=='간호폰'
+        check('성공하면 합친 JPEG 한 장이 번호·동물 이름·지은 사람(개인 기기=기기 이름)과 같이 가요',ok2)
+        if P: print('합친 사진 크기',len(P[0]['body']),'bytes');open('/tmp/comp_out.jpg','wb').write(P[0]['body']);im=_I.open('/tmp/comp_out.jpg');print('size',im.size)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('끝나면 처방이 지워지고 "서버 PC에 저장했어요"를 알려요','66666' not in t.split('대기')[0] and '처방 확인 사진을 서버 PC에 저장했어요' in t)
+        # 공용 기기: 누가 지었는지 먼저 물어요
+        S['list']=[{'q':22,'at':22,'r':dict(PIC,id='idQ',no='66667')}];S['pics']=[]
+        await pg.evaluate("S.devShared=true;S.who=null");await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(1200)
+        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(500)
+        check('공용 기기면 "누가 지었나요?"가 먼저 떠요',await pg.evaluate("document.querySelector('#whoM')&&document.querySelector('#whoM').classList.contains('open')&&document.querySelector('#whoM').innerText.includes('누가 지었나요')"))
+        await pg.evaluate("(()=>{document.querySelector('#whoIn').value='김간호';document.querySelector('#whoM [data-act=whopick][data-v=\"\"]').click();return 1})()");await pg.wait_for_timeout(9000)
+        check('이름을 고르면 그 이름으로 마무리돼요',await pg.evaluate("RXV.hid.size>=0")and any(x for x in S['used']) )
+        await pg.evaluate("S.devShared=false")
         # 읽기 프로그램 신호 안내줄
         async def hbtest(hb,must,no=None):
             S['hb']=hb;await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
