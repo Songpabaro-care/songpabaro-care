@@ -1298,7 +1298,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 20:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 22:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6756,7 +6756,7 @@ const PHVMAX=157286400,PHVSEC=60,PHVNO="동영상은 병원 와이파이에서 �
    · 병원 안(서버 PC)에서만 오가고 이 기기에도 저장하지 않아요(화면을 닫으면 사라져요)
    · 지울 땐 7초 동안 되돌릴 수 있고, 그 뒤에 서버 PC에서 지워요 · 자동으로 지우는 건 없어요(서버 PC가 24시간 뒤 비움)
    · [다 지었어요]: 7초 되돌리기가 지나면 서버 PC(/rx/used)가 약장 앱 재고에서 빼고(켜져 있을 때만), 성공하면 화면에서 지워요 · 실패하면 처방을 남겨 두고 다시 누르게 해요 */
-const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,ask:null,lastSnd:{},cache:new Map(),pic:{},vok:{},vc:null,st:{},mk:{}};
+const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,ask:null,lastSnd:{},cache:new Map(),pic:{},vok:{},vc:null,st:{},mk:{},ck:{}};
 const rxvEl=()=>document.getElementById("rxv");
 const rxvHm=t=>{const m=String(t||"").match(/T(\d\d:\d\d)/);return m?m[1]:""};
 function rxvRows(r){return(r.items||[]).map(it=>{const st=(String(it.n||"").match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b/gi)||[]).pop(),stv=st?parseFloat(st)*(/mcg/i.test(st)?.001:/\dg\b/i.test(st)?1000:1):0,fq=+it.dy||0,days=+r.days||(fq&&+it.tt?Math.round(+it.tt/fq):0);
@@ -6812,7 +6812,8 @@ function rxvUndo(){const u=RXV.undo;if(!u)return;clearTimeout(u.tm);u.qs.forEach
 function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),MU=(r.items||[]).map(rxvMulti),f=(a,b)=>`<div class="f"><span>${a}</span><span>: ${esc(String(b))}</span></div>`,nw=newest&&newest.r;
  const same=it=>nw&&(nw.items||[]).some(x=>x.n===it.n&&x.q===it.q&&x.dy===it.dy&&x.tt===it.tt&&x.qt===it.qt),dt=String(r.t||"").replace("T"," ");
  const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},w=o.lv>=1,mu=MU[i]?`<tr class="rxv-mu"><td class="wm" colspan="8">🔶 ${esc(MU[i])}</td></tr>`:"",ck=(CK[i]||[]).length?`<tr class="rxv-w l2"><td class="wm" colspan="8">⚠️ 읽기 의심 · ${esc(CK[i].join(" / "))}</td></tr>`:"",chg=newest&&newest!==g&&!same(it)?'<span class="rxv-chg">달라짐</span>':"";
-  return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td class="dn" colspan="8">${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td></td><td>${esc(it.u)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+mu+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
+  const ckk=g.id+"|"+i,ck0=RXV.ck[ckk],cc=ck0?" ckd":"";
+  return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}${cc}"><td class="dn" colspan="8" data-rv="ckrow" data-c="${esc(ckk)}">${ck0?"✅":"⬜"} ${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}${cc}"><td></td><td>${esc(it.u)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+mu+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
  return `<div class="rxv-paper"><div class="stamp">${g.qs.length>1?g.qs.length+"번 출력됨":"1번 출력"}</div><div class="hosp">송파바로동물병원</div><h3>처 방 전</h3><div class="eq"></div>
  <div class="fg">${f("고객 이름",r.ow||"-")}${f("동물 이름",r.nm||"-")}${f("동물 번호",r.no||"-")}${f("몸 무 게",(r.bw!=null&&r.bw!==""?r.bw+" KG":"-"))}${f("축　　종",r.sp||"-")}${f("나　　이",r.age||"-")}${f("성　　별",r.sx||"-")}${f("처방 일수",(r.days?r.days+" 일":"-"))}</div><div class="eq"></div>
  <table class="tbl"><tr><th>약</th><th>Unit</th><th>Qty</th><th>Qty_T</th><th>EA</th><th>Dy</th><th>Tt</th><th>RT</th></tr>${rows}</table><div class="eq"></div><div class="foot">처방일 : ${esc(dt)}</div></div>`}
@@ -6827,7 +6828,7 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 .rxv-paper{background:#fff;border:1px solid #cfd6d4;border-radius:4px;padding:20px 22px;font-family:"Noto Sans Mono CJK KR","D2Coding",ui-monospace,monospace;font-size:15px;line-height:1.55;box-shadow:0 3px 10px #0002;position:relative;color:#111}
 .rxv-paper h3{text-align:center;margin:0;font-size:19px;letter-spacing:.3em}.rxv-paper .hosp{text-align:center;font-size:14px}.rxv-paper .eq{border-top:2px dashed #333;margin:8px 0}.rxv-paper .f{display:flex}.rxv-paper .f span:first-child{width:112px;flex:none}.rxv-paper .fg{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}.rxv-paper .fg .f span:first-child{width:84px}.rxv-paper .fg .f span:last-child{min-width:0;overflow-wrap:anywhere}@media(max-width:640px){.rxv-paper{padding:16px 14px}.rxv-paper .fg .f span:first-child{width:70px}.rxv-paper .fg{font-size:14px}}
 .rxv-paper .tbl{width:100%;border-collapse:collapse}.rxv-paper .tbl th{text-align:right;border-bottom:1px solid #333;padding:3px 4px;font-weight:600}.rxv-paper .tbl th:first-child{text-align:left}.rxv-paper .tbl td{text-align:right;padding:2px 4px}.rxv-paper .tbl td.dn{font-weight:700;text-align:left;padding-top:7px}
-.rxv-paper .rxv-w{background:var(--bad-s,#fbe4e4)}.rxv-paper .rxv-w.l2{outline:1px solid var(--bad,#c93a3a)}.rxv-paper .wm{text-align:left!important;color:var(--bad,#c93a3a);font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:14px;padding:3px 6px 6px}.rxv-paper .wm.gr{color:#666;font-weight:400}
+.rxv-paper .tbl td.dn[data-rv]{cursor:pointer;padding-top:10px;padding-bottom:4px}.rxv-paper tr.ckd:not(.rxv-w){background:#e2f6e6}.rxv-paper .rxv-w{background:var(--bad-s,#fbe4e4)}.rxv-paper .rxv-w.l2{outline:1px solid var(--bad,#c93a3a)}.rxv-paper .wm{text-align:left!important;color:var(--bad,#c93a3a);font-family:"Noto Sans KR",sans-serif;font-weight:700;font-size:14px;padding:3px 6px 6px}.rxv-paper .wm.gr{color:#666;font-weight:400}
 .rxv-paper .foot{text-align:right;font-size:14px}.rxv-paper .stamp{position:absolute;right:14px;top:12px;border:2px solid var(--brand,#0b7a75);color:var(--brand,#0b7a75);border-radius:6px;padding:2px 8px;font-family:"Noto Sans KR",sans-serif;font-size:12px;font-weight:700;transform:rotate(4deg)}
 .rxv-chg{background:var(--warn-s,#fbeed6);color:var(--warn,#a8680f);border-radius:6px;font-size:12px;padding:1px 7px;font-family:"Noto Sans KR",sans-serif;font-weight:500}
 #rxv .alert{margin-top:10px;background:var(--bad-s,#fbe4e4);border:2px solid var(--bad,#c93a3a);border-radius:12px;padding:10px 14px;color:var(--bad,#c93a3a);font-weight:700}
@@ -6859,6 +6860,7 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
  const u=RXV.undo?`<div class="bar">${esc(RXV.undo.label)} <button data-rv="undo">되돌리기</button></div>`:RXV.note?`<div class="bar"${RXV.nt?"":" style=\"background:#a33\""}>${esc(RXV.note)} <button data-rv="noteok">확인</button></div>`:"";
  const sc=o.scrollTop;o.innerHTML=top+body+u;try{o.style.setProperty("--rxt",(o.querySelector(".rxv-top").offsetHeight+6)+"px")}catch(e){}o.scrollTop=sc}
 function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b)return;const a=b.dataset.rv,k=b.dataset.k,i=b.dataset.i;
+ if(a==="ckrow"){RXV.ck[b.dataset.c]=!RXV.ck[b.dataset.c];return rxvRender()}
  if(a==="x")return rxvClose();if(a==="undo")return rxvUndo();if(a==="noteok"){RXV.note="";return rxvRender()}
  if(a==="snd"){RXV.snd=RXV.snd?0:1;if(RXV.snd){try{(RXV.ac||(RXV.ac=new (window.AudioContext||window.webkitAudioContext)())).resume()}catch(er){}rxvBeep(false)}return rxvRender()}
  if(a==="pt"){RXV.sel=k;RXV.ask=null;return rxvRender()}
