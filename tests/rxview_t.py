@@ -271,6 +271,12 @@ async def main():
         S['list']=[{'q':61,'at':61,'r':dict(NRM,id='tabA')},{'q':62,'at':62,'r':dict(NRM,id='tabB',t='2026-12-20T21:30:00')}];S['st']={};S['done']=[]
         await pg.evaluate("rxvOpen()");await pg.wait_for_timeout(1200)
         check('폰에서 처방 탭 글자가 보여요(글자 크기 0 아님)',await pg.evaluate("(()=>{const t=document.querySelector('#rxv .tab .tl');return !!t&&parseFloat(getComputedStyle(t).fontSize)>=12&&t.getBoundingClientRect().width>60})()"))
+        # 약 줄 ✔ 메모(강제 아님): 누르면 ✅·초록, 다시 누르면 풀림 · 다 지었어요는 ✔ 없이도 그대로
+        await pg.evaluate("document.querySelector('#rxv td.dn[data-rv=ckrow]').click()");await pg.wait_for_timeout(200)
+        check('약 이름을 누르면 ✅로 바뀌고 줄이 초록이 돼요',await pg.evaluate("(()=>{const t=document.querySelector('#rxv td.dn[data-rv=ckrow]');return t.innerText.includes('✅')&&t.parentElement.classList.contains('ckd')})()"))
+        await pg.evaluate("document.querySelector('#rxv td.dn[data-rv=ckrow]').click()");await pg.wait_for_timeout(200)
+        check('다시 누르면 ⬜로 돌아가요',await pg.evaluate("document.querySelector('#rxv td.dn[data-rv=ckrow]').innerText.includes('⬜')"))
+        check('✔ 없이도 [다 지었어요]가 막히지 않아요(확인 창 없음)',await pg.evaluate("!!document.querySelector('#rxv [data-rv=done]')&&!document.querySelector('#rxv .vcp')"))
         await pg.evaluate("RXV.note='시험';rxvRender()")
         check('알림 바 [확인] 글자 색이 배경(흰색)과 달라요',await pg.evaluate("(()=>{const b=document.querySelector('#rxv .bar button');return !!b&&getComputedStyle(b).color!==getComputedStyle(b).backgroundColor})()"))
         await pg.evaluate("rxvClose()")
