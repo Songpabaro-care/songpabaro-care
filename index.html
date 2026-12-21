@@ -1295,7 +1295,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 01:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 02:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6756,6 +6756,14 @@ function rxvRows(r){return(r.items||[]).map(it=>{const st=(String(it.n||"").matc
 function rxvJudge(r){const k=r.id+"|"+(r.items||[]).length;if(RXV.cache.has(k))return RXV.cache.get(k);
  const bw=+r.bw||0,cat=/feline|cat|고양이/i.test(String(r.sp||"")),out=rxvRows(r).map(row=>{try{return rxsJudge(row,bw,cat)}catch(e){return{lv:-1,msg:"판정 못 했어요 · 직접 확인",name:row.name}}});
  RXV.cache.set(k,out);return out}
+/* 검산: 처방전 숫자끼리 서로 맞는지(읽기가 틀렸는지 의심) — 용량×체중×횟수≈총량, 총량÷함량≈알 수, 하루 횟수×일수=총 횟수 */
+function rxvCheck(r){const bw=+r.bw||0,days=+r.days||0,near=(a,b,t)=>Math.abs(a-b)<=Math.max(.06*Math.max(Math.abs(a),Math.abs(b)),t),num=v=>v===null||v===undefined||v===""||isNaN(+v)?null:+v;
+ return(r.items||[]).map(it=>{const m=[],q=num(it.q),qt=num(it.qt),ea=num(it.ea),dy=num(it.dy),tt=num(it.tt);
+  if(/mg\/kg/i.test(it.u||"")&&q!=null&&qt!=null&&bw>0){const c=[tt,dy,days,1].filter(x=>x>0).map(x=>q*bw*x);if(!c.some(x=>near(qt,x,.6)))m.push("총량 "+qt+"mg이 용량×체중×횟수(또는 일수)와 안 맞아요")}
+  const st=[...String(it.n||"").matchAll(/(\d+(?:\.\d+)?)\s*(mg|g)\b/gi)].pop();
+  if(st&&qt!=null&&ea!=null){const mg=+st[1]*(/^g$/i.test(st[2])?1000:1);if(mg>0&&!near(ea,qt/mg,.03))m.push("알 수 "+ea+"이 총량÷함량("+Math.round(qt/mg*100)/100+")과 안 맞아요")}
+  if(dy!=null&&tt!=null&&days>0&&tt!==dy*days)m.push("총 횟수 "+tt+"이 하루 "+dy+"회×"+days+"일과 안 맞아요");
+  return m})}
 const rxvLv=a=>Math.max(-1,...a.map(o=>o.lv));
 /* 환자(동물 번호)별 → 같은 내용(id)끼리 묶음 */
 function rxvGroups(){const P=new Map();
@@ -6788,10 +6796,10 @@ function rxvHide(qs,label,used){qs.forEach(q=>RXV.hid.set(q,1));
   else{await rxvDelNow(qs);RXV.nt=Date.now()}
   rxvRender()},7000);RXV.undo={qs,label,tm,used};rxvRender()}
 function rxvUndo(){const u=RXV.undo;if(!u)return;clearTimeout(u.tm);u.qs.forEach(q=>RXV.hid.delete(q));RXV.undo=null;RXV.ask=null;rxvRender()}
-function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),f=(a,b)=>`<div class="f"><span>${a}</span><span>: ${esc(String(b))}</span></div>`,nw=newest&&newest.r;
+function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),f=(a,b)=>`<div class="f"><span>${a}</span><span>: ${esc(String(b))}</span></div>`,nw=newest&&newest.r;
  const same=it=>nw&&(nw.items||[]).some(x=>x.n===it.n&&x.q===it.q&&x.dy===it.dy&&x.tt===it.tt&&x.qt===it.qt),dt=String(r.t||"").replace("T"," ");
- const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},w=o.lv>=1,chg=newest&&newest!==g&&!same(it)?'<span class="rxv-chg">달라짐</span>':"";
-  return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td class="dn" colspan="8">${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td></td><td>${esc(it.u)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
+ const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},w=o.lv>=1,ck=(CK[i]||[]).length?`<tr class="rxv-w l2"><td class="wm" colspan="8">⚠️ 읽기 의심 · ${esc(CK[i].join(" / "))}</td></tr>`:"",chg=newest&&newest!==g&&!same(it)?'<span class="rxv-chg">달라짐</span>':"";
+  return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td class="dn" colspan="8">${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td></td><td>${esc(it.u)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
  return `<div class="rxv-paper"><div class="stamp">${g.qs.length>1?g.qs.length+"번 출력됨":"1번 출력"}</div><div class="hosp">송파바로동물병원</div><h3>처 방 전</h3><div class="eq"></div>
  ${f("고객 이름",r.ow||"-")}${f("동물 번호",r.no||"-")}${f("축　　종",r.sp||"-")}${f("성　　별",r.sx||"-")}${f("나　　이",r.age||"-")}${f("몸 무 게",(r.bw!=null&&r.bw!==""?r.bw+" KG":"-"))}${f("처방 일수",(r.days?r.days+" 일":"-"))}<div class="eq"></div>
  <table class="tbl"><tr><th>약</th><th>Unit</th><th>Qty</th><th>Qty_T</th><th>EA</th><th>Dy</th><th>Tt</th><th>RT</th></tr>${rows}</table><div class="eq"></div><div class="foot">처방일 : ${esc(dt)}</div></div>`}
@@ -6822,11 +6830,11 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
  else if(!gs.length)body=`<div class="empty">처방전이 오면 여기에 떠요.<br><small>진료실에서 처방전을 출력하면 몇 초 안에 나타나요.</small></div>`;
  else{const left=gs.map(x=>{const J=x.lv,ic=/feline|cat|고양이/i.test(x.sp)?"🐱":/canine|dog|개/i.test(x.sp)?"🐶":"🐾",g0=x.list[0],bad=J>=1;
    return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="bdg">경고</span>':'<span class="bdg n">새</span>'}<b>${ic} ${x.bw!=null&&x.bw!==""?esc(String(x.bw))+"kg":""}</b><small>No. ${esc(x.no||"-")}</small><small>${esc(x.ow||"")} · ${esc(rxvHm(g0.r.t))}</small>${x.list.length>1?`<small>처방 ${x.list.length}종</small>`:""}</div>`}).join("");
-  const cur=RXV.tab[p.pk]&&p.list.find(g=>g.id===RXV.tab[p.pk])||p.list[0],nw=p.list[0],J=rxvJudge(cur.r),wl=J.filter(x=>x.lv>=1);
+  const cur=RXV.tab[p.pk]&&p.list.find(g=>g.id===RXV.tab[p.pk])||p.list[0],nw=p.list[0],J=rxvJudge(cur.r),wl=J.filter(x=>x.lv>=1),ck=rxvCheck(cur.r).map((m,i)=>m.length?(cur.r.items[i].n||"")+": "+m.join(", "):"").filter(Boolean);
   const dif=g=>{if(g===nw)return"";const k=x=>[x.n,x.q,x.dy,x.tt,x.qt].join("|"),m=l=>{const o={};(l||[]).forEach(x=>{o[x.n]=k(x)});return o},A=m(g.r.items),B=m(nw.r.items),n=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(x=>A[x]!==B[x]).length;return n?` · 최근과 ${n}곳 다름`:""};
   const tabs=p.list.length>1?`<div class="tabs">${p.list.map((g,i)=>`<span class="tab${g===cur?" on":""}"><span class="tl" data-rv="tab" data-k="${esc(p.pk)}" data-i="${esc(g.id)}"><b>${esc(rxvHm(g.r.t))}</b> ${i?"이전":"최근"} · 약 ${(g.r.items||[]).length}개${g.qs.length>1?" · "+g.qs.length+"번 출력":""}${esc(dif(g))}</span><button type="button" class="tdel" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(g.id)}" title="이 장 삭제">🗑</button></span>`).join("")}</div>`:"";
   const ask=RXV.ask&&RXV.ask.pk===p.pk&&p.list.length?`<div class="alert" style="background:#fff;border-color:var(--brand);color:#14201f">같은 환자의 다른 장 ${p.list.length}개도 지울까요? <button class="pill" data-rv="askyes">같이 지우기</button> <button class="pill" data-rv="askno">남기기</button></div>`:"";
-  body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${rxvPaper(cur,nw)}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
+  body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${rxvPaper(cur,nw)}${ck.length?`<div class="alert">⚠️ 숫자가 서로 안 맞아요 · 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
    <div class="btns"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 이 장 삭제</button></div>
    <div class="meta" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>${ask}</div></div>`}
  const u=RXV.undo?`<div class="bar">${esc(RXV.undo.label)} <button data-rv="undo">되돌리기</button></div>`:RXV.note?`<div class="bar"${RXV.nt?"":" style=\"background:#a33\""}>${esc(RXV.note)} <button data-rv="noteok">확인</button></div>`:"";

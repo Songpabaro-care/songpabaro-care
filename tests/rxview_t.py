@@ -105,6 +105,19 @@ async def main():
         await pg.wait_for_timeout(8500)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
+        # 검산: 숫자끼리 안 맞으면 읽기 의심 표시, 맞으면 안 떠요
+        GOOD=R('idG','55555','2026-12-20T19:00:00',5.2,[CEPH,FAMO_OK])
+        BAD=R('idX','55556','2026-12-20T19:01:00',5.2,[dict(CEPH,qt=700),dict(FAMO_OK,ea=9.9),dict(FAMO_OK,tt=7)])
+        S['list']=[{'q':11,'at':11,'r':GOOD},{'q':12,'at':12,'r':BAD}]
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('55555')).click();return 1})()");await pg.wait_for_timeout(300)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('숫자가 다 맞으면 읽기 의심이 안 떠요','읽기 의심' not in t and '서로 안 맞아요' not in t)
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('55556')).click();return 1})()");await pg.wait_for_timeout(300)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('총량·알 수·총 횟수가 틀리면 줄마다 읽기 의심 + 종이와 맞춰 보라고 안내','종이 처방전과 꼭 맞춰' in t and '총량 700mg' in t and '알 수 9.9' in t and '총 횟수 7' in t)
+        S['list']=[]
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
         # 읽기 프로그램 신호 안내줄
         async def hbtest(hb,must,no=None):
             S['hb']=hb;await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
