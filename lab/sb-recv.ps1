@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-21-b'
+$VER = '2026-12-21-c'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -297,28 +297,20 @@ function Rs-Key([string]$s) { return (("" + $s).Trim() -replace '[.$#\[\]/]', '_
 function Rs-Js([string]$s) { return '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
 function Rs-Read([string]$f) { try { if (Test-Path $f) { return ([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) | ConvertFrom-Json) } } catch {} ; return $null }
 function Rs-Write([string]$f, $o) { try { [IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding($false))) } catch { Log "⚠ 파일 저장 실패: $f" } }
-# 처방 이름 키 → 약(pid) 표. p.rx = {키:1} 로 연결된 약만 (약장 앱 쪽에서 연결해요)
+# 처방 이름 키 → 약(pid) 표. p.rx = {키:1} 로 연결된 약만 (약장 앱 쪽에서 연결해요) · acc = 모아 둔 소수 알(100배 정수, p.rxAcc)
 function Rs-Map {
   $m = New-Object System.Collections.Hashtable
   $ps = Rs-Api 'Get' 'core/products' ''
   if ($ps) {
     foreach ($a in $ps.PSObject.Properties) {
       $p = $a.Value
-      if ($p -and $p.name -and $p.rx) { foreach ($k in $p.rx.PSObject.Properties) { if ($k.Value -and -not $m.ContainsKey($k.Name)) { $m[$k.Name] = [pscustomobject]@{ pid = $a.Name; name = "$($p.name)"; kit = ($p.kit -eq $true) } } } }
+      if ($p -and $p.name -and $p.rx) { foreach ($k in $p.rx.PSObject.Properties) { if ($k.Value -and -not $m.ContainsKey($k.Name)) { $m[$k.Name] = [pscustomobject]@{ pid = $a.Name; name = "$($p.name)"; ok = (($p.pill -eq $true) -or ($p.kit -eq $true)); acc = [int]$p.rxAcc } } } }
     }
   }
   return $m
 }
-# 몇 알 뺄지: up = 올림 / frac = 소수는 약마다 모아 두었다가 1알이 되면 (시험 중엔 저장 안 함)
-function Rs-Amount([string]$pid0, [double]$ea, [bool]$dry, [string]$round) {
-  if ($round -eq 'up') { return [int][Math]::Ceiling($ea - 1e-9) }
-  $fr = Rs-Read $RSFR; $old = 0.0
-  if ($fr -and $fr.PSObject.Properties[$pid0]) { $old = [double]$fr.$pid0 }
-  $tot = $old + $ea; $whole = [Math]::Floor($tot + 1e-9); $rem = [Math]::Round($tot - $whole, 4)
-  if (-not $dry) { $h = @{}; if ($fr) { foreach ($q in $fr.PSObject.Properties) { $h[$q.Name] = $q.Value } }; $h[$pid0] = $rem; Rs-Write $RSFR $h }
-  return [int]$whole
-}
-# 약 하나(처방 이름 키)가 ea 알 나갔다 → 'ok' | 'unk'(연결 안 됨) | 'skip'(낱개 약 아님/0알) | 'short'(재고 모자람) | 'dry'
+# 약 하나(처방 이름 키)가 ea 알 나갔다 → 'ok' | 'unk'(연결 안 됨) | 'skip'(알 단위로 안 세는 약/0알) | 'short'(재고 모자람) | 'dry'
+# 약장 앱(PR #9)과 같은 규칙: 소수 알은 100배 정수(rxAcc)로 약 칸에 모아 두었다가 1알이 되면 기한 빠른 로트부터 빼요 · 기록에 rxU(이번 처방 ×100)를 남겨 앱의 [취소]가 모아 둔 값까지 되돌려요
 function Rs-Use([string]$name, [double]$ea, $map, $c) {
   $key = Rs-Key $name; if (-not $key -or -not ($ea -gt 0)) { return 'skip' }
   $hit = $map[$key]
@@ -327,25 +319,37 @@ function Rs-Use([string]$name, [double]$ea, $map, $c) {
     Rs-Api 'Patch' ("core/rxunk/" + [uri]::EscapeDataString($key)) '{"n":{".sv":{"increment":1}},"t":{".sv":"timestamp"}}' | Out-Null
     Log "💊 약장 앱에 연결 안 된 처방 이름 → 새 처방 약 알림으로 올렸어요: $key"; return 'unk'
   }
-  if (-not $hit.kit) { Log "⏭ $($hit.name): 상자 단위로 세는 약이라 안 뺐어요(약장 앱에서 낱개로 세는 약으로 바꾸면 빠져요) · 처방 ${ea}알"; return 'skip' }
-  $n = Rs-Amount $hit.pid $ea ([bool]$c.dry) $c.round
-  if ($n -le 0) { Log "➕ $($hit.name): ${ea}알은 모아 두었어요(1알이 되면 빼요)"; return 'ok' }
-  if ($c.dry) { Log "🧪 (시험 중) 빼려던 것: $($hit.name) −$n 알 (처방 ${ea}알)"; return 'dry' }
+  if (-not $hit.ok) { Log "⏭ $($hit.name): 알 단위로 세는 약이 아니라 안 뺐어요(약장 앱에서 '낱알로 세기'를 켜면 빠져요) · 처방 ${ea}알"; return 'skip' }
+  $U = if ($c.round -eq 'up') { 100 * [int][Math]::Ceiling($ea - 1e-9) } else { [int][Math]::Floor($ea * 100 + 0.5) }
+  if ($U -le 0) { return 'skip' }
+  $total = [int]$hit.acc + $U; $n = [int][Math]::Floor($total / 100); $newAcc = $total - $n * 100
+  if ($c.dry) { $hit.acc = $newAcc; if ($n -le 0) { Log "🧪 (시험 중) $($hit.name): 처방 ${ea}알은 모아 두기만 해요" } else { Log "🧪 (시험 중) 빼려던 것: $($hit.name) −$n 알 (처방 ${ea}알)" }; return 'dry' }
   $lots = Rs-Api 'Get' 'core/lots' ''; $today = (Get-Date).ToString('yyyy-MM-dd'); $mine = @()
-  if ($lots) { foreach ($a in $lots.PSObject.Properties) { $l = $a.Value; if ($l -and $l.pid -eq $hit.pid -and [int]$l.qty -gt 0 -and "$($l.exp)" -ge $today) { $mine += [pscustomobject]@{ id = $a.Name; exp = "$($l.exp)"; qty = [int]$l.qty } } } }
-  $left = $n
-  foreach ($l in @($mine | Sort-Object exp)) {
+  if ($lots) { foreach ($a in $lots.PSObject.Properties) { $l = $a.Value; if ($l -and $l.pid -eq $hit.pid -and "$($l.exp)" -ge $today) { $mine += [pscustomobject]@{ id = $a.Name; exp = "$($l.exp)"; qty = [int]$l.qty } } } }
+  $mine = @($mine | Sort-Object exp)
+  $gid = 'gR' + (NowMs) + (Get-Random -Maximum 9999); $left = $n; $taken = 0; $first = $true
+  foreach ($l in @($mine | Where-Object { $_.qty -gt 0 })) {
     if ($left -le 0) { break }
     $take = [Math]::Min($left, $l.qty)
     Rs-Api 'Patch' "core/lots/$($l.id)" ('{"qty":{".sv":{"increment":-' + $take + '}}}') | Out-Null
-    $left -= $take
-    try {
-      $gid = 'gR' + (NowMs) + (Get-Random -Maximum 9999)
-      Rs-Api 'Put' "logs/$gid" ('{"t":' + (NowMs) + ',"type":"open","pid":' + (Rs-Js $hit.pid) + ',"lid":' + (Rs-Js $l.id) + ',"d":-' + $take + ',"from":' + $l.qty + ',"to":' + ($l.qty - $take) + ',"name":' + (Rs-Js $hit.name) + ',"exp":' + (Rs-Js $l.exp) + ',"grp":' + (Rs-Js $gid) + ',"by":"처방 자동"}') | Out-Null
-    } catch {}
+    $left -= $take; $taken += $take
+    try { Rs-Api 'Put' ('logs/' + $gid + $(if ($first) { '' } else { 'b' + $l.id })) (Rs-Log $hit $l (-$take) $l.qty ($l.qty - $take) $gid $(if ($first) { $U } else { 0 })) | Out-Null } catch {}
+    $first = $false
   }
+  if ($n -le 0 -and $mine.Count -gt 0) {   # 안 빠져도(모아 두기만) 취소할 수 있게 d:0 기록을 남겨요
+    $l = $mine[0]; try { Rs-Api 'Put' "logs/$gid" (Rs-Log $hit $l 0 $l.qty $l.qty $gid $U) | Out-Null } catch {}
+  }
+  if ($left -gt 0) { $newAcc = [Math]::Min(99, $total - $taken * 100) }
+  Rs-Api 'Patch' "core/products/$($hit.pid)" ('{"rxAcc":' + $newAcc + '}') | Out-Null
+  $hit.acc = $newAcc
   if ($left -gt 0) { Log "⚠ 재고 부족: $($hit.name) · ${left}알은 뺄 재고가 없어요"; return 'short' }
+  if ($n -le 0) { Log "➕ $($hit.name): 처방 ${ea}알은 모아 두었어요(1알이 되면 빼요)"; return 'ok' }
   Log "📦 $($hit.name) −$n 알 (처방 ${ea}알)"; return 'ok'
+}
+function Rs-Log($hit, $l, [int]$d, [int]$from, [int]$to, [string]$gid, [int]$u) {
+  $j = '{"t":' + (NowMs) + ',"type":"open","pid":' + (Rs-Js $hit.pid) + ',"lid":' + (Rs-Js $l.id) + ',"d":' + $d + ',"from":' + $from + ',"to":' + $to + ',"name":' + (Rs-Js $hit.name) + ',"exp":' + (Rs-Js $l.exp) + ',"grp":' + (Rs-Js $gid) + ',"by":"처방 자동"'
+  if ($u -gt 0) { $j += ',"rxU":' + $u }
+  return $j + '}'
 }
 function Handle-RxUsed($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
