@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-21-d'
+$VER = '2026-12-21-e'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -245,7 +245,7 @@ function Handle-RxStart($ctx) {
   if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
   Rx-Clean
   if ($o.cancel) { $script:RXST.Remove($k); Log "↩ 짓는 중 해제"; Send-Resp $ctx 200 '{"ok":1}'; return }
-  $by = Rx-Txt $o.by 12; if (-not $by) { $by = '미상' }
+  $by = Rx-Txt $o.by 25; if (-not $by) { $by = '미상' }
   $script:RXST[$k] = @{ by = $by; at = (Get-Date); nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', '') }
   Log "🔵 짓기 시작 · #$($script:RXST[$k].no) · $by"
   Send-Resp $ctx 200 '{"ok":1}'
@@ -256,9 +256,9 @@ function Handle-RxDone($ctx) {
   $k = if ($o) { ("$($o.k)" -replace '[^\w:-]', '') } else { '' }
   if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
   Rx-Clean; $script:RXST.Remove($k)
-  [void]$script:RXDONE.Add(@{ at = (Get-Date); k = $k; nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', ''); by = (Rx-Txt $o.by 12) })
+  [void]$script:RXDONE.Add(@{ at = (Get-Date); k = $k; nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', ''); by = (Rx-Txt $o.by 25) })
   while ($script:RXDONE.Count -gt 50) { $script:RXDONE.RemoveAt(0) }
-  Log "✅ 다 지었어요 알림 · #$((("$($o.no)") -replace '\D', '')) · $(Rx-Txt $o.by 12)"
+  Log "✅ 다 지었어요 알림 · #$((("$($o.no)") -replace '\D', '')) · $(Rx-Txt $o.by 25)"
   Send-Resp $ctx 200 '{"ok":1}'
 }
 function Handle-RxDel($ctx) {
