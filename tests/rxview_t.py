@@ -86,7 +86,7 @@ async def main():
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('되돌리면 다시 나타나요',('Famotidine' in t) and S['del']==[])
         # 다 지었어요 → 묶인 출력(q 2,3) 모두 지움 · 다른 장도 지울지 물어요 · 7초 뒤 서버 PC에서 지워요
-        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();return 1})()")
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('다 지었어요 → 다른 장도 지울지 물어요','다른 장' in t and '같이 지우기' in t)
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=askno]').click();return 1})()")
@@ -99,13 +99,13 @@ async def main():
         # 재고 차감이 실패하면 처방을 남겨 두고 다시 누르게 해요(지우지 않음)
         S['usedCode']=502;S['used'].clear();S['del'].clear()
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500)
-        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('20481')).click();document.querySelector('#rxv [data-rv=done]').click();return 1})()")
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('20481')).click();document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()")
         await pg.wait_for_timeout(8500)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('차감 실패: 처방을 지우지 않고 다시 누르라고 안내',S['del']==[] and '재고 차감에 실패했어요' in t and '다 지었어요' in t)
         # 시험 모드 응답이면 그렇게 알려요
         S['usedCode']=200;S['usedResp']={'ok':1,'dry':1,'n':2,'unk':1,'skip':1};S['used'].clear()
-        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=noteok]').click();document.querySelector('#rxv [data-rv=done]').click();return 1})()")
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=noteok]').click();document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()")
         await pg.wait_for_timeout(8500)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
@@ -140,11 +140,11 @@ async def main():
         await (await fc.value).set_files('/tmp/pill_test.jpg');await pg.wait_for_timeout(800)
         check('찍으면 작은 사진이 보이고 버튼이 다시 찍기로 바뀌어요',await pg.evaluate("!!document.querySelector('#rxv .picth')&&document.querySelector('#rxv [data-rv=pic]').innerText.includes('다시')"))
         S['picCode']=500
-        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(11000+6000)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()");await pg.wait_for_timeout(11000+6000)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('사진 저장이 실패하면 처방을 그대로 두고 다시 누르라고 안내(재고도 안 빼요)','사진이 서버 PC에 아직 저장 안 됐어요' in t and '66666' in t and not S['used'])
         S['picCode']=200;S['pics']=[]
-        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(9500)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()");await pg.wait_for_timeout(9500)
         P=S['pics'];ok2=len(P)==1 and P[0]['body'][:2]==b'\xff\xd8' and P[0]['meta'].get('no')=='66666' and P[0]['meta'].get('nm')=='가나다' and P[0]['meta'].get('by')=='간호폰'
         check('성공하면 합친 JPEG 한 장이 번호·동물 이름·지은 사람(개인 기기=기기 이름)과 같이 가요',ok2)
         if P: print('합친 사진 크기',len(P[0]['body']),'bytes');open('/tmp/comp_out.jpg','wb').write(P[0]['body']);im=_I.open('/tmp/comp_out.jpg');print('size',im.size)
@@ -153,7 +153,7 @@ async def main():
         # 공용 기기: 누가 지었는지 먼저 물어요
         S['list']=[{'q':22,'at':22,'r':dict(PIC,id='idQ',no='66667')}];S['pics']=[]
         await pg.evaluate("S.devShared=true;S.who=null");await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(1200)
-        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(500)
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()");await pg.wait_for_timeout(500)
         check('공용 기기면 "누가 지었나요?"가 먼저 떠요',await pg.evaluate("document.querySelector('#whoM')&&document.querySelector('#whoM').classList.contains('open')&&document.querySelector('#whoM').innerText.includes('누가 지었나요')"))
         await pg.evaluate("(()=>{document.querySelector('#whoIn').value='김간호';document.querySelector('#whoM [data-act=whopick][data-v=\"\"]').click();return 1})()");await pg.wait_for_timeout(9000)
         check('이름을 고르면 그 이름으로 마무리돼요',await pg.evaluate("RXV.hid.size>=0")and any(x for x in S['used']) )
@@ -182,6 +182,39 @@ async def main():
         check('열면 화면 꺼짐 방지를 요청해요',await pg.evaluate("window.__wl")==1)
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=x]').click();return 1})()")
         check('닫으면 화면 꺼짐 방지를 풀어요',await pg.evaluate("window.__wlrel")==1)
+        await pg.unroute(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'));await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),rx);S['hb']=False
+        # 이중 체크: 🔴은 수의사 확인 필수, 🟠은 권장(그냥 끝내기 가능), 정상은 바로
+        RED=R('idR','77701','2026-12-20T21:00:00',5.2,[dict(FAMO_BAD)]);ORG=R('idO','77702','2026-12-20T21:01:00',5.2,[dict(FAMO_OK,q=1.5,qt=78,ea=3.9)]);NRM=R('idN','77703','2026-12-20T21:02:00',5.2,[FAMO_OK])
+        S['list']=[{'q':31,'at':31,'r':RED},{'q':32,'at':32,'r':ORG},{'q':33,'at':33,'r':NRM}];S['del']=[]
+        await pg.evaluate("rxvClose();S.devShared=false;rxvOpen()");await pg.wait_for_timeout(1500)
+        async def sel(no): await pg.evaluate("(n=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes(n)).click();return 1})('%s')"%no);await pg.wait_for_timeout(300)
+        await sel('77701');await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(300)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('🔴 처방은 [다 지었어요]에서 수의사 확인을 물어요(그냥 끝내기는 없어요)','수의사에게 확인했나요' in t and await pg.evaluate("!document.querySelector('#rxv [data-rv=vcskip]')&&!!document.querySelector('#rxv [data-rv=vcyes]')"))
+        await pg.evaluate("document.querySelector('#rxv [data-rv=vcno]').click()");await pg.wait_for_timeout(200)
+        check('취소하면 그대로 돌아와요(안 지워져요)',await pg.evaluate("!!document.querySelector('#rxv [data-rv=done]')")and not S['del'])
+        await sel('77702');await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(300)
+        check('🟠 처방은 확인을 권하고 [그냥 끝내기]도 있어요',await pg.evaluate("!!document.querySelector('#rxv [data-rv=vcskip]')&&document.querySelector('#rxv .vcp').innerText.includes('더 안전')"))
+        await pg.evaluate("document.querySelector('#rxv [data-rv=vcno]').click()")
+        await sel('77703');await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(300)
+        check('정상 처방은 확인 없이 바로 끝나요(7초 되돌리기 안내)',await pg.evaluate("!document.querySelector('#rxv .vcp')&&!!document.querySelector('#rxv .bar')"))
+        await pg.wait_for_timeout(8500)
+        # 우측 하단 알림: 첫 확인은 조용히 · 새 처방이 오면 색깔 카드 · 삭제하면 카드도 사라져요
+        S['list']=[{'q':41,'at':41,'r':NRM}]
+        await pg.evaluate("rxvClose();qls('rxn','1');RXN.cards.forEach((c,k)=>rxnDrop(k));RXN.kn=new Map();RXN.seen=null;RXN.on=false;rxnStart()");await pg.wait_for_timeout(1200)
+        check('처음 확인할 땐 이미 있던 처방은 조용해요(알림 없음)',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==0)
+        S['list']=[{'q':41,'at':41,'r':NRM},{'q':42,'at':42,'r':RED},{'q':43,'at':43,'r':ORG},{'q':44,'at':44,'r':dict(R('idZ','77704','2026-12-20T21:10:00',5.2,[CEPH]),nm='가나다')}]
+        await pg.evaluate("rxnTick()");await pg.wait_for_timeout(1200)
+        n=await pg.evaluate("({r:document.querySelectorAll('#rxn .rc.r').length,o:document.querySelectorAll('#rxn .rc.o').length,n:document.querySelectorAll('#rxn .rc.n').length,t:document.querySelector('#rxn').innerText})")
+        check('🔴 빨강·🟠 주황·정상 카드가 각각 떠요(정상은 작게)',n['r']==1 and n['o']==1 and n['n']==1)
+        check('빨강 카드에 이유가 한 줄 떠요',('Famotidine' in n['t'] or '파모티딘' in n['t']) and '처방 확인하세요' in n['t'])
+        S['list']=S['list']+[{'q':45,'at':45,'r':RED}];await pg.evaluate("rxnTick()");await pg.wait_for_timeout(800)
+        check('같은 처방을 또 출력해도 카드가 늘지 않아요',await pg.evaluate("document.querySelectorAll('#rxn .rc.r').length")==1)
+        S['list']=[x for x in S['list'] if x['r'] is not RED];await pg.evaluate("rxnTick()");await pg.wait_for_timeout(800)
+        check('서버 PC에서 처방이 지워지면(삭제·다 지었어요) 카드도 사라져요',await pg.evaluate("document.querySelectorAll('#rxn .rc.r').length")==0 and await pg.evaluate("document.querySelectorAll('#rxn .rc.o').length")==1)
+        await pg.evaluate("document.querySelector('#rxn .rc.o i').click()");await pg.wait_for_timeout(200)
+        check('× 를 누르면 그 컴퓨터에서 카드가 닫혀요',await pg.evaluate("document.querySelectorAll('#rxn .rc.o').length")==0)
+        await pg.evaluate("rxnStop();qls('rxn','0')")
         print('errors',errs)
         check('페이지 오류 없음',not errs)
         await b.close()
