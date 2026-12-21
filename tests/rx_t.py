@@ -36,7 +36,7 @@ try:
     check('소수 용량 0.5',a['items'][1]['q']==0.5)
     check('둘째 처방전: 고양이 3.4kg 약 1개',b['sp']=='Feline' and b['bw']==3.4 and len(b['items'])==1)
     s=open(out,encoding='utf-8').read()
-    check('보호자 전체 이름·동물 이름·담당의·고객 번호는 기록에 없어요','홍길동' not in s and '가나다' not in s and '가짜의사' not in s and '"vet"' not in s and '"cn"' not in s)
+    check('동물 이름은 남기고, 보호자 전체 이름·담당의·고객 번호는 기록에 없어요','홍길동' not in s and '"nm":"가나다"' in s and '가짜의사' not in s and '"vet"' not in s and '"cn"' not in s)
     check('동물 번호는 기록에 있고, 보호자 이름은 가운데가 가려져요',a['no']=='9999' and b['no']=='8888' and a['ow']=='홍○동')
     check('처방마다 id 가 있고 서로 달라요',len(a['id'])==12 and a['id']!=b['id'])
     # 같은 처방전을 여러 번 출력하면 같은 id 로 여러 줄 남아요(고르는 화면에서 묶어 보여 주려고)

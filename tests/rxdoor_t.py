@@ -48,7 +48,7 @@ f=os.path.join(tmp,'raw.bin');open(f,'wb').write(rxb())
 r=subprocess.run([pw,'-NoProfile','-File','rx/sb-rx.ps1','-File',f,'-Send',U+'/rx','-Key','SECRET1','-Out',os.path.join(tmp,'o.jsonl')],capture_output=True,text=True,timeout=60)
 s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});L=json.loads(b)['list']
 check('읽기 프로그램이 서버 PC로 보냈어요(대기 2장)',len(L)==2 and L[1]['r']['no']=='7777' and L[1]['r']['ow']=='김○수' and L[1]['r']['items'][0]['n']=='Cephalexin 500mg')
-check('전체 이름·동물 이름·담당의는 서버 PC에도 없어요','김철수' not in b.decode() and '가나다' not in b.decode() and '가짜의사' not in b.decode())
+check('동물 이름은 오고, 보호자 전체 이름·담당의는 서버 PC에도 없어요','김철수' not in b.decode() and '가나다' in b.decode() and '가짜의사' not in b.decode())
 # 보내는 설정이 있고 -Out 을 안 주면 이 PC엔 기록 파일을 안 남겨요
 home=os.path.join(tmp,'appdata');os.makedirs(home+'/songpabaro-rx')
 env=dict(os.environ,APPDATA=home)
