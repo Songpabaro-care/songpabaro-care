@@ -246,6 +246,14 @@ async def main():
         await pg.evaluate("rxnTick()");await pg.wait_for_timeout(600)
         check('같은 알림이 또 뜨지 않아요',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==2)
         await pg.evaluate("rxnStop();qls('rxn','0')")
+        # 폰 화면 회귀: 같은 환자 탭 글자가 보이고(전체 앱의 .tl 글자 크기와 안 겹침) 알림 바 [확인] 글자가 안 사라져요
+        await pg.set_viewport_size({'width':412,'height':860})
+        S['list']=[{'q':61,'at':61,'r':dict(NRM,id='tabA')},{'q':62,'at':62,'r':dict(NRM,id='tabB',t='2026-12-20T21:30:00')}];S['st']={};S['done']=[]
+        await pg.evaluate("rxvOpen()");await pg.wait_for_timeout(1200)
+        check('폰에서 처방 탭 글자가 보여요(글자 크기 0 아님)',await pg.evaluate("(()=>{const t=document.querySelector('#rxv .tab .tl');return !!t&&parseFloat(getComputedStyle(t).fontSize)>=12&&t.getBoundingClientRect().width>60})()"))
+        await pg.evaluate("RXV.note='시험';rxvRender()")
+        check('알림 바 [확인] 글자 색이 배경(흰색)과 달라요',await pg.evaluate("(()=>{const b=document.querySelector('#rxv .bar button');return !!b&&getComputedStyle(b).color!==getComputedStyle(b).backgroundColor})()"))
+        await pg.evaluate("rxvClose()")
         print('errors',errs)
         check('페이지 오류 없음',not errs)
         await b.close()
