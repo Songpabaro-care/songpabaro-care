@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-21-c'
+$VER = '2026-12-21-d'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -195,10 +195,12 @@ function Handle-Video($ctx) {
 # ---------- 처방전 받기 (/rx) · 진료실 PC의 처방 읽기 프로그램(rx/sb-rx.ps1)이 보낸 처방을 모아 두고, 승인된 기기(처방 화면)가 가져가요 ----------
 # 병원 안에서만 오가요(Firebase 안 거침). 메모리에만 두고 디스크에 안 써요 · 이 프로그램을 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
 # 보내는 쪽 비밀글자: recv.txt 의 rxkey=글자 (읽기 프로그램 send.txt 의 key= 와 같아야 해요). 비워 두면 /rx 는 아무도 못 보내요.
+$script:RXST = @{}                                       # 지금 짓는 중인 처방: k(처방 묶음 id:번호) → @{ by; at; nm; no }  (메모리만)
+$script:RXDONE = New-Object System.Collections.ArrayList   # 다 지은 알림(접수 데스크용): @{ at; k; nm; no; by }  (2시간만 · 메모리만)
 $script:RXQ = New-Object System.Collections.ArrayList   # 항목: @{ q = 번호; at = 받은 시각; raw = 처방 JSON 한 줄 }
 $script:RXSEQ = 0
 $script:RXHB = $null   # 진료실 읽기 프로그램의 마지막 "살아 있어요" 신호: @{ at = 시각; st = ok|noport }
-function Rx-Clean { $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
+function Rx-Clean { foreach ($k in @($script:RXST.Keys)) { if ($script:RXST[$k].at -lt (Get-Date).AddHours(-24)) { $script:RXST.Remove($k) } }; foreach ($e in @($script:RXDONE.ToArray())) { if ($e.at -lt (Get-Date).AddHours(-2)) { [void]$script:RXDONE.Remove($e) } }; $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
 function Read-Body($req, [int]$max) {
   if ($req.ContentLength64 -gt $max) { return $null }
   $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8); $t = $sr.ReadToEnd(); $sr.Close(); return $t
@@ -230,7 +232,34 @@ function Handle-RxGet($ctx) {
   Rx-Clean
   $p = @(); foreach ($e in $script:RXQ.ToArray()) { $p += ('{"q":' + $e.q + ',"at":' + ([DateTimeOffset]$e.at).ToUnixTimeMilliseconds() + ',"r":' + $e.raw + '}') }
   $hb = 'null'; if ($script:RXHB) { $hb = '{"age":' + [int]((Get-Date) - $script:RXHB.at).TotalSeconds + ',"st":"' + $script:RXHB.st + '"}' }
-  Send-Resp $ctx 200 ('{"ok":1,"hb":' + $hb + ',"list":[' + ($p -join ',') + ']}')
+  $st = @(); foreach ($k in $script:RXST.Keys) { $v = $script:RXST[$k]; $st += ((Rs-Js $k) + ':{"by":' + (Rs-Js $v.by) + ',"nm":' + (Rs-Js $v.nm) + ',"no":' + (Rs-Js $v.no) + ',"at":' + ([DateTimeOffset]$v.at).ToUnixTimeMilliseconds() + '}') }
+  $dn = @(); foreach ($e in $script:RXDONE.ToArray()) { $dn += ('{"k":' + (Rs-Js $e.k) + ',"nm":' + (Rs-Js $e.nm) + ',"no":' + (Rs-Js $e.no) + ',"by":' + (Rs-Js $e.by) + ',"at":' + ([DateTimeOffset]$e.at).ToUnixTimeMilliseconds() + '}') }
+  Send-Resp $ctx 200 ('{"ok":1,"hb":' + $hb + ',"st":{' + ($st -join ',') + '},"done":[' + ($dn -join ',') + '],"list":[' + ($p -join ',') + ']}')
+}
+# 짓는 중 / 다 지었어요 (처방 화면 → 서버 PC 메모리 → 다른 컴퓨터 알림) · 승인된 기기만 · 이름은 사람 이름만(12자), 보호자 이름은 없어요
+function Rx-Txt([string]$v, [int]$n) { $t = ("$v" -replace '[\x00-\x1f"\\]', '').Trim(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) }; return $t }
+function Handle-RxStart($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 3000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $k = if ($o) { ("$($o.k)" -replace '[^\w:-]', '') } else { '' }
+  if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Rx-Clean
+  if ($o.cancel) { $script:RXST.Remove($k); Log "↩ 짓는 중 해제"; Send-Resp $ctx 200 '{"ok":1}'; return }
+  $by = Rx-Txt $o.by 12; if (-not $by) { $by = '미상' }
+  $script:RXST[$k] = @{ by = $by; at = (Get-Date); nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', '') }
+  Log "🔵 짓기 시작 · #$($script:RXST[$k].no) · $by"
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+function Handle-RxDone($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 3000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $k = if ($o) { ("$($o.k)" -replace '[^\w:-]', '') } else { '' }
+  if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Rx-Clean; $script:RXST.Remove($k)
+  [void]$script:RXDONE.Add(@{ at = (Get-Date); k = $k; nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', ''); by = (Rx-Txt $o.by 12) })
+  while ($script:RXDONE.Count -gt 50) { $script:RXDONE.RemoveAt(0) }
+  Log "✅ 다 지었어요 알림 · #$((("$($o.no)") -replace '\D', '')) · $(Rx-Txt $o.by 12)"
+  Send-Resp $ctx 200 '{"ok":1}'
 }
 function Handle-RxDel($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
@@ -387,6 +416,8 @@ function Handle-Ctx($ctx) {
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/rx') { Handle-RxGet $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/hb') { Handle-RxHb $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/del') { Handle-RxDel $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/start') { Handle-RxStart $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/done') { Handle-RxDone $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }

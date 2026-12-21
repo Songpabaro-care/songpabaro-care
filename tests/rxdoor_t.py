@@ -84,5 +84,16 @@ s,b=rq('POST','/rxpic',JPG,{'X-SB-Token':TOK,'X-SB-Meta':meta});check('저장 20
 fs=[os.path.join(dp,f) for dp,_,fn in os.walk(RXD) for f in fn if f.startswith('20481_')]
 check('폴더 20481_초코 안에 20481_초코_김간호_날짜시간.jpg 로 저장',len(fs)==1 and os.path.basename(os.path.dirname(fs[0]))=='20481_초코' and os.path.basename(fs[0]).startswith('20481_초코_김간호_') and fs[0].endswith('.jpg') and open(fs[0],'rb').read()==JPG)
 check('60일 지난 파일(과 빈 폴더)은 정리돼요',not os.path.exists(oldf) and not os.path.exists(oldd))
+# 짓는 중(/rx/start) · 다 지었어요 알림(/rx/done): 승인 기기만 · 가져가면 st/done 에 보여요
+s,_=rq('POST','/rx/start',json.dumps({'k':'abc:1','by':'김간호'}).encode());check('짓기 시작도 승인 안 된 기기는 401',s==401)
+s,_=rq('POST','/rx/start',b'{}',{'X-SB-Token':TOK});check('k 없으면 400',s==400)
+s,_=rq('POST','/rx/start',json.dumps({'k':'abc123abc123:9999','by':'김 간호"\\','nm':'초코','no':'9999'},ensure_ascii=False).encode(),{'X-SB-Token':TOK});check('짓기 시작 200',s==200)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});J=json.loads(b);ST=J.get('st',{}).get('abc123abc123:9999')
+check('가져가면 st 에 누가 짓는 중인지 와요(이상한 글자는 걸러져요)',ST and ST['by']=='김 간호' and ST['nm']=='초코' and ST['no']=='9999' and ST['at']>0)
+s,_=rq('POST','/rx/done',json.dumps({'k':'abc123abc123:9999','by':'김간호','nm':'초코','no':'9999'},ensure_ascii=False).encode(),{'X-SB-Token':TOK});check('다 지었어요 알림 200',s==200)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});J=json.loads(b)
+check('done 에 알림이 생기고 짓는 중 표시는 사라져요',J['done'] and J['done'][-1]['by']=='김간호' and J['done'][-1]['no']=='9999' and 'abc123abc123:9999' not in J['st'])
+s,_=rq('POST','/rx/start',json.dumps({'k':'zz:1','by':'박'}).encode(),{'X-SB-Token':TOK});rq('POST','/rx/start',json.dumps({'k':'zz:1','cancel':1}).encode(),{'X-SB-Token':TOK})
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});check('취소하면 짓는 중이 풀려요','zz:1' not in json.loads(b)['st'])
 pr.wait(timeout=60)
 print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
