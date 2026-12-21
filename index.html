@@ -845,6 +845,20 @@ body.scron .mask{right:0!important;width:auto!important;left:0!important}
 .feedit{width:100%;background:#fff3e0;border:2px solid #f79009;color:#93370d;font-weight:800}.feedit span{font-weight:500;font-size:12px}
 .febigs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.febig.dm{background:#6941c6}.chip.dm{border-color:#6941c6;color:#6941c6;font-size:12px}.fedmsm{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}
 .lb2{font-weight:800;font-size:14px}.fer5{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.fer5 .chip{text-align:center;white-space:nowrap;padding:0 2px;font-size:13px}@media(min-width:520px){.fer5{grid-template-columns:repeat(6,minmax(0,1fr))}}.fekc{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:13px;background:#f2f4f7;border-radius:10px;padding:8px 10px}
+/* 🍎 식이 팝업만 아이폰 스타일(모양만 · 기능·저장값은 그대로): 회색 바탕 + 흰 카드 · 손잡이 · 둥근 분할 스위치 · 알약 칩 · 접이식 줄 */
+#feM .sheet.fesh{background:#f2f2f7;padding:8px 14px calc(18px + env(safe-area-inset-bottom,0));border-radius:26px 26px 0 0;gap:10px}
+#feM .sheet.fesh::before{content:"";display:block;width:40px;height:5px;border-radius:3px;background:#c7c7cc;margin:0 auto -2px}
+#feM .sheet.fesh>.row:first-of-type{background:#f2f2f7;border-bottom:0;margin:-8px -14px 0;padding:12px 16px 6px;border-radius:26px 26px 0 0}
+#feM .fesh h3{font-size:22px;font-weight:800;letter-spacing:-.3px}#feM .fesh .ib{width:34px;height:34px;border-radius:50%;background:#e5e5ea;border:0;color:#6c6c70;font-size:15px}
+#feM .fesh .feseg{border:0;background:#e3e3e8;padding:2px;border-radius:11px;gap:2px}#feM .fesh .feseg button{background:transparent;border-radius:9px;font-weight:600;font-size:15px;padding:10px 4px}#feM .fesh .feseg button.on,#feM .fesh .feseg button.on.p{background:#fff;color:#14201f;box-shadow:0 1px 4px #0003}#feM .fesh .feseg button.on.p{color:#b54708}
+#feM .fesh .fekc{background:#fff;border-radius:14px;padding:11px 14px;box-shadow:0 1px 2px #0001}
+#feM .fesh .lb2{font-size:13px;font-weight:600;color:#6c6c70;margin:4px 6px -2px}
+#feM .fesh .febigs{gap:10px}#feM .fesh .febig{border-radius:18px;min-height:76px;font-size:19px;box-shadow:0 2px 8px #0002}#feM .fesh .febig small{font-size:13px;opacity:.92}
+#feM .fesh .feedit{background:#fff;border:0;border-radius:14px;color:#b54708;font-weight:600;padding:13px 14px;box-shadow:0 1px 2px #0001}
+#feM .fesh .chips{gap:8px}#feM .fesh .chip{border:0;background:#fff;border-radius:99px;min-height:42px;font-weight:600;box-shadow:0 1px 2px #0001}#feM .fesh .chip.sel{background:#1D9E75;color:#fff}#feM .fesh .fer5{background:#fff;border-radius:16px;padding:8px;gap:6px;box-shadow:0 1px 2px #0001}#feM .fesh .fer5 .chip{box-shadow:none;background:#f2f2f7}#feM .fesh .fer5 .chip.sel{background:#1D9E75}
+#feM .fesh .chd{margin:0;background:none;padding:0}#feM .fesh .fefold{display:block;width:100%;background:#fff;border-radius:14px;padding:14px 16px;font-weight:600;box-shadow:0 1px 2px #0001}
+#feM .fesh .btn{border-radius:14px;min-height:50px;font-weight:700}#feM .fesh .in{border:0;border-radius:12px;background:#fff;box-shadow:0 0 0 1px #e5e5ea inset}
+#feM .fesh .fepd,#feM .fesh .fenpo,#feM .fesh .feuv{background:#fff;border-radius:14px;box-shadow:0 1px 2px #0001}
 .febar{height:12px;border-radius:6px;background:#eaecf0;overflow:hidden}.febar i{display:block;height:100%;background:#b54708}.fefold{font:inherit;font-weight:700;background:none;border:0;color:inherit;padding:6px 0;cursor:pointer;text-align:left}
 .feuv{display:grid;gap:6px;padding:10px;border-radius:12px;border:1px solid #d0d5dd}.feco{background:#b54708;color:#fff}
 .feeat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}.feeat button{font:inherit;font-size:12px;font-weight:700;display:grid;justify-items:center;gap:3px;padding:8px 2px;border-radius:10px;border:1px solid #d0d5dd;background:var(--card);color:inherit;cursor:pointer;min-height:58px}
@@ -1298,7 +1312,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 22:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 22:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
