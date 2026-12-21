@@ -1295,7 +1295,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 02:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 03:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6771,7 +6771,7 @@ function rxvMulti(it){const n=String(it.n||""),e=RXV_MULTI.find(x=>x.re.test(n))
 const rxvLv=a=>Math.max(-1,...a.map(o=>o.lv));
 /* 환자(동물 번호)별 → 같은 내용(id)끼리 묶음 */
 function rxvGroups(){const P=new Map();
- RXV.list.filter(e=>!RXV.hid.has(e.q)).forEach(e=>{const r=e.r||{},pk=r.no||("?"+(r.sp||"")+(r.bw||""));let p=P.get(pk);if(!p){p={pk,no:r.no||"",ow:r.ow||"",sp:r.sp||"",bw:r.bw,sx:r.sx||"",age:r.age||"",prints:new Map(),at:0};P.set(pk,p)}
+ RXV.list.filter(e=>!RXV.hid.has(e.q)).forEach(e=>{const r=e.r||{},pk=r.no||("?"+(r.sp||"")+(r.bw||""));let p=P.get(pk);if(!p){p={pk,no:r.no||"",nm:r.nm||"",ow:r.ow||"",sp:r.sp||"",bw:r.bw,sx:r.sx||"",age:r.age||"",prints:new Map(),at:0};P.set(pk,p)}
   let g=p.prints.get(r.id);if(!g){g={id:r.id,r,qs:[],at:0};p.prints.set(r.id,g)}g.qs.push(e.q);g.at=Math.max(g.at,e.at||0);p.at=Math.max(p.at,e.at||0);if(e.at>=g.at)g.r=r});
  const L=[...P.values()].map(p=>{p.list=[...p.prints.values()].sort((a,b)=>(b.r.t||"").localeCompare(a.r.t||"")||b.at-a.at);p.lv=Math.max(...p.list.map(g=>rxvLv(rxvJudge(g.r))));return p}).sort((a,b)=>b.at-a.at);return L}
 /* 소리: 새 처방 = 딩동, 경고 있음 = 낮은 삐삐삐 · 같은 환자는 10초 안에 한 번만 · 화면에서 🔔를 눌러야 켜져요(브라우저 규칙) */
@@ -6805,7 +6805,7 @@ function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),MU=(r.items
  const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},w=o.lv>=1,mu=MU[i]?`<tr class="rxv-mu"><td class="wm" colspan="8">🔶 ${esc(MU[i])}</td></tr>`:"",ck=(CK[i]||[]).length?`<tr class="rxv-w l2"><td class="wm" colspan="8">⚠️ 읽기 의심 · ${esc(CK[i].join(" / "))}</td></tr>`:"",chg=newest&&newest!==g&&!same(it)?'<span class="rxv-chg">달라짐</span>':"";
   return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td class="dn" colspan="8">${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}"><td></td><td>${esc(it.u)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+mu+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
  return `<div class="rxv-paper"><div class="stamp">${g.qs.length>1?g.qs.length+"번 출력됨":"1번 출력"}</div><div class="hosp">송파바로동물병원</div><h3>처 방 전</h3><div class="eq"></div>
- ${f("고객 이름",r.ow||"-")}${f("동물 번호",r.no||"-")}${f("축　　종",r.sp||"-")}${f("성　　별",r.sx||"-")}${f("나　　이",r.age||"-")}${f("몸 무 게",(r.bw!=null&&r.bw!==""?r.bw+" KG":"-"))}${f("처방 일수",(r.days?r.days+" 일":"-"))}<div class="eq"></div>
+ ${f("고객 이름",r.ow||"-")}${f("동물 이름",r.nm||"-")}${f("동물 번호",r.no||"-")}${f("축　　종",r.sp||"-")}${f("성　　별",r.sx||"-")}${f("나　　이",r.age||"-")}${f("몸 무 게",(r.bw!=null&&r.bw!==""?r.bw+" KG":"-"))}${f("처방 일수",(r.days?r.days+" 일":"-"))}<div class="eq"></div>
  <table class="tbl"><tr><th>약</th><th>Unit</th><th>Qty</th><th>Qty_T</th><th>EA</th><th>Dy</th><th>Tt</th><th>RT</th></tr>${rows}</table><div class="eq"></div><div class="foot">처방일 : ${esc(dt)}</div></div>`}
 function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.createElement("style");s.id="rxvCss";s.textContent=`
 #rxv{position:fixed;inset:0;z-index:99998;background:var(--bg,#eef2f1);color:var(--ink,#14201f);overflow:auto;font-size:15px}
@@ -6834,7 +6834,7 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
  if(RXV.err)body=`<div class="empty">⚠️ ${esc(RXV.err)}</div>`;
  else if(!gs.length)body=`<div class="empty">처방전이 오면 여기에 떠요.<br><small>진료실에서 처방전을 출력하면 몇 초 안에 나타나요.</small></div>`;
  else{const left=gs.map(x=>{const J=x.lv,ic=/feline|cat|고양이/i.test(x.sp)?"🐱":/canine|dog|개/i.test(x.sp)?"🐶":"🐾",g0=x.list[0],bad=J>=1;
-   return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="bdg">경고</span>':'<span class="bdg n">새</span>'}<b>${ic} ${x.bw!=null&&x.bw!==""?esc(String(x.bw))+"kg":""}</b><small>No. ${esc(x.no||"-")}</small><small>${esc(x.ow||"")} · ${esc(rxvHm(g0.r.t))}</small>${x.list.length>1?`<small>처방 ${x.list.length}종</small>`:""}</div>`}).join("");
+   return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="bdg">경고</span>':'<span class="bdg n">새</span>'}<b>${ic} ${x.nm?esc(x.nm)+" ":""}${x.bw!=null&&x.bw!==""?'<span style="font-weight:400;font-size:13px">'+esc(String(x.bw))+"kg</span>":""}</b><small>No. ${esc(x.no||"-")}</small><small>보호자 ${esc(x.ow||"-")} · ${esc(rxvHm(g0.r.t))}</small>${x.list.length>1?`<small>처방 ${x.list.length}종</small>`:""}</div>`}).join("");
   const cur=RXV.tab[p.pk]&&p.list.find(g=>g.id===RXV.tab[p.pk])||p.list[0],nw=p.list[0],J=rxvJudge(cur.r),wl=J.filter(x=>x.lv>=1),mu=(cur.r.items||[]).map(it=>rxvMulti(it)?(it.n||""):"").filter(Boolean),ck=rxvCheck(cur.r).map((m,i)=>m.length?(cur.r.items[i].n||"")+": "+m.join(", "):"").filter(Boolean);
   const dif=g=>{if(g===nw)return"";const k=x=>[x.n,x.q,x.dy,x.tt,x.qt].join("|"),m=l=>{const o={};(l||[]).forEach(x=>{o[x.n]=k(x)});return o},A=m(g.r.items),B=m(nw.r.items),n=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(x=>A[x]!==B[x]).length;return n?` · 최근과 ${n}곳 다름`:""};
   const tabs=p.list.length>1?`<div class="tabs">${p.list.map((g,i)=>`<span class="tab${g===cur?" on":""}"><span class="tl" data-rv="tab" data-k="${esc(p.pk)}" data-i="${esc(g.id)}"><b>${esc(rxvHm(g.r.t))}</b> ${i?"이전":"최근"} · 약 ${(g.r.items||[]).length}개${g.qs.length>1?" · "+g.qs.length+"번 출력":""}${esc(dif(g))}</span><button type="button" class="tdel" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(g.id)}" title="이 장 삭제">🗑</button></span>`).join("")}</div>`:"";

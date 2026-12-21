@@ -24,7 +24,7 @@ function Rx([string]$no, [string]$ow, [string]$t, [string]$sp, [string]$bw, [str
   $sig = "$t|$sp|$bw|$days"; foreach ($it in $items) { $sig += '|' + ($it -join '~') }
   $hb = [Security.Cryptography.SHA1]::Create().ComputeHash([Text.Encoding]::UTF8.GetBytes($sig))
   $id = (($hb | ForEach-Object { $_.ToString('x2') }) -join '').Substring(0, 12)
-  $j = '{"id":' + (Js $id) + ',"no":' + (Js $no) + ',"ow":' + (Js $ow) + ',"t":' + (Js $t) + ',"sp":' + (Js $sp) + ',"sx":"Castrated Male","age":"7Y","bw":' + $bw + ',"days":' + $days + ',"items":['
+  $j = '{"id":' + (Js $id) + ',"no":' + (Js $no) + ',"nm":' + (Js $(if ($no -eq '90001') { '초코' } else { '나비' })) + ',"ow":' + (Js $ow) + ',"t":' + (Js $t) + ',"sp":' + (Js $sp) + ',"sx":"Castrated Male","age":"7Y","bw":' + $bw + ',"days":' + $days + ',"items":['
   $first = $true
   foreach ($it in $items) {
     if (-not $first) { $j += ',' }; $first = $false
