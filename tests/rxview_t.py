@@ -106,13 +106,16 @@ async def main():
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
         # 검산: 숫자끼리 안 맞으면 읽기 의심 표시, 맞으면 안 떠요
-        GOOD=R('idG','55555','2026-12-20T19:00:00',5.2,[CEPH,FAMO_OK])
+        GOOD=dict(R('idG','55555','2026-12-20T19:00:00',5.2,[CEPH,FAMO_OK]),nm='가나다')
         MU=R('idM','55557','2026-12-20T19:02:00',5.2,[{'n':'Gabapentin 100mg','u':'mg/kg','q':10,'qt':520,'ea':5.2,'dy':2,'tt':10,'rt':'PO'},{'n':'Spironolactone 25mg','u':'mg/kg','q':2,'qt':104,'ea':4.16,'dy':2,'tt':10,'rt':'PO'},CEPH])
         BAD=R('idX','55556','2026-12-20T19:01:00',5.2,[dict(CEPH,qt=3000),dict(FAMO_OK,ea=9.9),dict(FAMO_OK,tt=7)])
         S['list']=[{'q':11,'at':11,'r':GOOD},{'q':12,'at':12,'r':BAD},{'q':13,'at':13,'r':MU}]
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
         await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('55555')).click();return 1})()");await pg.wait_for_timeout(300)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        card=await pg.evaluate("[...document.querySelectorAll('#rxv [data-rv=pt]')].map(x=>x.innerText).find(x=>x.includes('55555'))||''")
+        check('왼쪽 카드에 동물 이름·환축 번호·가린 보호자 이름이 떠요','가나다' in card and '55555' in card and '보호자 김○수' in card)
+        check('종이에도 동물 이름 줄이 있어요','동물 이름' in t and '가나다' in t)
         check('숫자가 다 맞으면 읽기 의심이 안 떠요','읽기 의심' not in t and '서로 안 맞아요' not in t)
         await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('55556')).click();return 1})()");await pg.wait_for_timeout(300)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")

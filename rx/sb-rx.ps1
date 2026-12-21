@@ -1,8 +1,8 @@
 ﻿# [SB-RX] 처방전 읽기
 # 인투벳이 단말기(KIS-1410)로 보내는 처방전 글자를 "엿보기 전용 포트"에서 받아, 약 이름·용량으로 나눠 이 PC 에 기록해요.
 #  - 읽기만 해요: 인투벳이 쓰는 COM 포트(COM3)는 절대 열지 않아요. 엿보기용 변환기의 포트(예: COM4)만 열어요.
-#  - 보호자 이름은 읽자마자 가운데를 가려요(김철수→김○수). 전체 이름·동물 이름·고객 번호·담당의는 기록하지 않아요.
-#    남기는 것: 동물 번호(화면에서 환자를 찾는 용)·가린 보호자 이름·처방 시각·종·성별·나이·체중·처방 일수·약·같은 처방 묶음용 id.
+#  - 보호자 이름은 읽자마자 가운데를 가려요(김철수→김○수). 전체 보호자 이름·고객 번호·담당의는 기록하지 않아요.
+#    남기는 것: 동물 번호(화면에서 환자를 찾는 용)·동물 이름(처방 화면 카드·사진 파일 이름용)·가린 보호자 이름·처방 시각·종·성별·나이·체중·처방 일수·약·같은 처방 묶음용 id.
 #    이 기록은 처방 화면에서 [다 지었어요]/삭제를 누르면 지우고, 안 눌러도 하루 뒤 지워요(앱 쪽 담당).
 #  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
 # 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1            (포트는 알아서 찾아요 · 못 찾으면 send.txt 에 port=COM4)
@@ -71,6 +71,8 @@ function Mask-Name([string]$n) {
   if ($n.Length -eq 2) { return $n.Substring(0, 1) + '○' }
   return $n.Substring(0, 1) + ('○' * ($n.Length - 2)) + $n.Substring($n.Length - 1)
 }
+# 동물 이름: 앞뒤·가운데 공백 정리, 20자까지만
+function Pet-Name([string]$n) { $n = ($n -replace '\s', ''); if ($n.Length -gt 20) { $n = $n.Substring(0, 20) }; return $n }
 function Parse-Rx([string]$txt) {
   if ($txt -notmatch '처\s*방\s*전') { return $null }
   $F = @{}; $items = @(); $name = ''; $inTab = $false
@@ -105,7 +107,7 @@ function Parse-Rx([string]$txt) {
   $hb = $sha.ComputeHash([Text.Encoding]::UTF8.GetBytes($sig))
   $id = (($hb | ForEach-Object { $_.ToString('x2') }) -join '').Substring(0, 12)
   $no = ''; if ($F['동물번호'] -match '([0-9]+)') { $no = $Matches[1] }
-  $j = '{"id":' + (Js $id) + ',"no":' + (Js $no) + ',"ow":' + (Js (Mask-Name "$($F['고객이름'])")) + ',"t":' + (Js $t) + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
+  $j = '{"id":' + (Js $id) + ',"no":' + (Js $no) + ',"nm":' + (Js (Pet-Name "$($F['동물이름'])")) + ',"ow":' + (Js (Mask-Name "$($F['고객이름'])")) + ',"t":' + (Js $t) + ',"sp":' + (Js "$($F['축종'])") + ',"sx":' + (Js "$($F['성별'])") + ',"age":' + (Js "$($F['나이'])")
   if ($bw) { $j += ',"bw":' + (Num $bw) }
   if ($days) { $j += ',"days":' + (Num $days) }
   $j += ',"items":['
