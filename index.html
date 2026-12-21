@@ -1295,7 +1295,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 06:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 08:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6748,7 +6748,7 @@ const PHVMAX=157286400,PHVSEC=60,PHVNO="동영상은 병원 와이파이에서 �
    · 병원 안(서버 PC)에서만 오가고 이 기기에도 저장하지 않아요(화면을 닫으면 사라져요)
    · 지울 땐 7초 동안 되돌릴 수 있고, 그 뒤에 서버 PC에서 지워요 · 자동으로 지우는 건 없어요(서버 PC가 24시간 뒤 비움)
    · [다 지었어요]: 7초 되돌리기가 지나면 서버 PC(/rx/used)가 약장 앱 재고에서 빼고(켜져 있을 때만), 성공하면 화면에서 지워요 · 실패하면 처방을 남겨 두고 다시 누르게 해요 */
-const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,ask:null,lastSnd:{},cache:new Map(),pic:{},vok:{},vc:null};
+const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,ask:null,lastSnd:{},cache:new Map(),pic:{},vok:{},vc:null,st:{},mk:{}};
 const rxvEl=()=>document.getElementById("rxv");
 const rxvHm=t=>{const m=String(t||"").match(/T(\d\d:\d\d)/);return m?m[1]:""};
 function rxvRows(r){return(r.items||[]).map(it=>{const st=(String(it.n||"").match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b/gi)||[]).pop(),stv=st?parseFloat(st)*(/mcg/i.test(st)?.001:/\dg\b/i.test(st)?1000:1):0,fq=+it.dy||0,days=+r.days||(fq&&+it.tt?Math.round(+it.tt/fq):0);
@@ -6785,11 +6785,11 @@ function rxvIngest(list){RXV.list=list;const first=RXV.seen===null;if(first)RXV.
 async function rxvPoll(){if(!RXV.on)return;if(!document.hidden)try{const tok=await auTok(),c=new AbortController(),tm=setTimeout(()=>c.abort(),4000);
   const r=await fetch(phRecv()+"/rx",{headers:{"X-SB-Token":tok},signal:c.signal,cache:"no-store"});clearTimeout(tm);
   if(r.status===401)throw new Error("이 기기가 아직 승인되지 않았어요 · 원장님 기기에서 🔐 기기 승인을 해 주세요");if(!r.ok)throw new Error("서버 PC가 이상해요 (http "+r.status+")");
-  const j=await r.json();RXV.err="";RXV.hb=j.hb===undefined?undefined:j.hb;RXV.hbAt=Date.now();rxvIngest(j.list||[])}catch(e){RXV.err=e&&e.name==="AbortError"?"서버 PC에 닿지 않아요 · 병원 와이파이인지 확인해 주세요":(e&&e.message&&!/Failed to fetch|NetworkError|Load failed/i.test(e.message)?e.message:"서버 PC에 닿지 않아요 · 병원 와이파이·크롬 \"로컬 네트워크\" 허용을 확인해 주세요")}
+  const j=await r.json();RXV.err="";RXV.hb=j.hb===undefined?undefined:j.hb;RXV.hbAt=Date.now();RXV.st=j.st||{};rxvIngest(j.list||[])}catch(e){RXV.err=e&&e.name==="AbortError"?"서버 PC에 닿지 않아요 · 병원 와이파이인지 확인해 주세요":(e&&e.message&&!/Failed to fetch|NetworkError|Load failed/i.test(e.message)?e.message:"서버 PC에 닿지 않아요 · 병원 와이파이·크롬 \"로컬 네트워크\" 허용을 확인해 주세요")}
  rxvRender();clearTimeout(RXV.tm);if(RXV.on)RXV.tm=setTimeout(rxvPoll,3000)}
 async function rxvDelNow(qs){try{const tok=await auTok();await fetch(phRecv()+"/rx/del",{method:"POST",headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify({q:qs})})}catch(e){}}
 /* 지우기: 바로 가리고, 7초 안에 [되돌리기]가 없으면 서버 PC에서 지워요 */
-function rxvHide(qs,label,used,job){qs.forEach(q=>RXV.hid.set(q,1));
+function rxvHide(qs,label,used,job,ok){qs.forEach(q=>RXV.hid.set(q,1));
  const tm=setTimeout(async()=>{RXV.undo=null;let fail=false,picNote="";
   if(job){try{picNote=await job()}catch(e){qs.forEach(q=>RXV.hid.delete(q));RXV.note="⚠ 사진이 서버 PC에 아직 저장 안 됐어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 서버 PC가 켜져 있는지 확인해 주세요)";RXV.nt=0;rxvRender();return}}
   if(used){try{const tok=await auTok(),c=new AbortController(),t2=setTimeout(()=>c.abort(),25000);
@@ -6798,7 +6798,7 @@ function rxvHide(qs,label,used,job){qs.forEach(q=>RXV.hid.set(q,1));
     RXV.note=j.off?"약장 앱 재고 연결이 아직 꺼져 있어요 · 재고는 안 빠졌어요":j.dup?"이미 뺀 처방이에요 · 두 번 안 빼요":(j.dry?"🧪 시험 모드예요 · 재고는 안 빠졌어요 (서버 PC 로그에 '빼려던 것'이 남아요)":`📦 약장 앱 재고에서 뺐어요`)+((j.unk>0?` · 연결 안 된 약 ${j.unk}개는 약장 앱에서 연결해 주세요`:"")+(j.skip>0?` · 낱개로 안 세는 약 ${j.skip}개는 안 뺐어요`:"")+(j.short>0?` · 재고가 모자란 약이 있어요`:""))
    }catch(e){fail=true}}
   if(fail){qs.forEach(q=>RXV.hid.delete(q));RXV.note="⚠ 재고 차감에 실패했어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 약장 앱에서 직접 빼 주세요)";RXV.nt=0}
-  else{await rxvDelNow(qs);RXV.nt=Date.now();if(job&&job.fin)job.fin();if(picNote)RXV.note=picNote+(RXV.note?" · "+RXV.note:"")}
+  else{await rxvDelNow(qs);RXV.nt=Date.now();if(job&&job.fin)job.fin();if(ok)ok();if(picNote)RXV.note=picNote+(RXV.note?" · "+RXV.note:"")}
   rxvRender()},7000);RXV.undo={qs,label,tm,used};rxvRender()}
 function rxvUndo(){const u=RXV.undo;if(!u)return;clearTimeout(u.tm);u.qs.forEach(q=>RXV.hid.delete(q));RXV.undo=null;RXV.ask=null;rxvRender()}
 function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),MU=(r.items||[]).map(rxvMulti),f=(a,b)=>`<div class="f"><span>${a}</span><span>: ${esc(String(b))}</span></div>`,nw=newest&&newest.r;
@@ -6825,6 +6825,7 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 #rxv .alert{margin-top:10px;background:var(--bad-s,#fbe4e4);border:2px solid var(--bad,#c93a3a);border-radius:12px;padding:10px 14px;color:var(--bad,#c93a3a);font-weight:700}
 #rxv .btns{display:flex;gap:10px;margin-top:12px}#rxv .btns button{font:inherit;border:0;border-radius:12px;padding:15px;font-size:17px;cursor:pointer}#rxv .go{background:var(--brand,#0b7a75);color:#fff;flex:1;font-weight:700}#rxv .gh{background:#e4ebea}#rxv .dl{background:#fff;border:1px solid var(--line,#dfe6e4)!important;color:var(--bad,#c93a3a)}
 #rxv .bar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:#222;color:#fff;border-radius:12px;padding:10px 16px;display:flex;gap:12px;align-items:center;z-index:3;max-width:92%}#rxv .bar button{background:#fff;border:0;border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+#rxv .mkbar{position:sticky;top:56px;z-index:1;display:flex;gap:8px;align-items:center;margin-bottom:10px;padding:8px;border-radius:14px;background:#fff;box-shadow:0 2px 8px #0002}#rxv .mkbar.on{background:#e3eefc;color:#0b4fa8}#rxv .mkbar .mkt{flex:1;font-size:16px}#rxv .mkbar button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:#fff;cursor:pointer;font-weight:700}#rxv .mkbar .mkgo{flex:1;background:#1a6fe0;color:#fff;font-size:19px;padding:14px}
 #rxv .rxv-mu{background:#fff3cf}.rxv-paper .rxv-mu .wm{color:#8a5a00}
 #whoM{z-index:100001}#rxv .vcp{background:#fff;border-color:var(--bad,#c93a3a)}#rxv .vcp.o{border-color:#d9a21b;color:#8a5a00}#rxv .vcp small{font-weight:400}#rxv .picrow{display:flex;gap:10px;align-items:center;margin-top:10px}#rxv .picbtn{font:inherit;flex:1;border:2px dashed var(--brand,#0b7a75);background:#f3fbfa;color:var(--brand-d,#085c58);border-radius:14px;padding:18px;font-size:19px;font-weight:700;cursor:pointer}#rxv .picbtn.has{border-style:solid;background:#fff;padding:8px 14px;font-size:15px}#rxv .picth{height:76px;border-radius:10px;border:1px solid #cfd6d4}#rxv .picx{background:#fff;border:1px solid var(--line,#dfe6e4);border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
 #rxv .rxv-hb{background:var(--warn-s,#fbeed6);color:var(--warn,#a8680f);font-weight:700;padding:9px 14px;border-bottom:1px solid #e9d3a6}#rxv .rxv-hb small{font-weight:400}
@@ -6836,12 +6837,14 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
  if(RXV.err)body=`<div class="empty">⚠️ ${esc(RXV.err)}</div>`;
  else if(!gs.length)body=`<div class="empty">처방전이 오면 여기에 떠요.<br><small>진료실에서 처방전을 출력하면 몇 초 안에 나타나요.</small></div>`;
  else{const left=gs.map(x=>{const J=x.lv,ic=/feline|cat|고양이/i.test(x.sp)?"🐱":/canine|dog|개/i.test(x.sp)?"🐶":"🐾",g0=x.list[0],bad=J>=1;
-   return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="bdg">경고</span>':'<span class="bdg n">새</span>'}<b>${ic} ${x.nm?esc(x.nm)+" ":""}${x.bw!=null&&x.bw!==""?'<span style="font-weight:400;font-size:13px">'+esc(String(x.bw))+"kg</span>":""}</b><small>No. ${esc(x.no||"-")}</small><small>보호자 ${esc(x.ow||"-")} · ${esc(rxvHm(g0.r.t))}</small>${x.list.length>1?`<small>처방 ${x.list.length}종</small>`:""}</div>`}).join("");
+   return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="bdg">경고</span>':'<span class="bdg n">새</span>'}<b>${ic} ${x.nm?esc(x.nm)+" ":""}${x.bw!=null&&x.bw!==""?'<span style="font-weight:400;font-size:13px">'+esc(String(x.bw))+"kg</span>":""}</b>${(m=>m?`<small style="color:#0b4fa8;font-weight:700">🔵 ${esc(m.by||"")} 짓는 중</small>`:"")(RXV.st[rxvKey(g0.r)])}<small>No. ${esc(x.no||"-")}</small><small>보호자 ${esc(x.ow||"-")} · ${esc(rxvHm(g0.r.t))}</small>${x.list.length>1?`<small>처방 ${x.list.length}종</small>`:""}</div>`}).join("");
   const cur=RXV.tab[p.pk]&&p.list.find(g=>g.id===RXV.tab[p.pk])||p.list[0],nw=p.list[0],J=rxvJudge(cur.r),wl=J.filter(x=>x.lv>=1),mu=(cur.r.items||[]).map(it=>rxvMulti(it)?(it.n||""):"").filter(Boolean),ck=rxvCheck(cur.r).map((m,i)=>m.length?(cur.r.items[i].n||"")+": "+m.join(", "):"").filter(Boolean);
   const dif=g=>{if(g===nw)return"";const k=x=>[x.n,x.q,x.dy,x.tt,x.qt].join("|"),m=l=>{const o={};(l||[]).forEach(x=>{o[x.n]=k(x)});return o},A=m(g.r.items),B=m(nw.r.items),n=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(x=>A[x]!==B[x]).length;return n?` · 최근과 ${n}곳 다름`:""};
   const tabs=p.list.length>1?`<div class="tabs">${p.list.map((g,i)=>`<span class="tab${g===cur?" on":""}"><span class="tl" data-rv="tab" data-k="${esc(p.pk)}" data-i="${esc(g.id)}"><b>${esc(rxvHm(g.r.t))}</b> ${i?"이전":"최근"} · 약 ${(g.r.items||[]).length}개${g.qs.length>1?" · "+g.qs.length+"번 출력":""}${esc(dif(g))}</span><button type="button" class="tdel" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(g.id)}" title="이 장 삭제">🗑</button></span>`).join("")}</div>`:"";
   const ask=RXV.ask&&RXV.ask.pk===p.pk&&p.list.length?`<div class="alert" style="background:#fff;border-color:var(--brand);color:#14201f">같은 환자의 다른 장 ${p.list.length}개도 지울까요? <button class="pill" data-rv="askyes">같이 지우기</button> <button class="pill" data-rv="askno">남기기</button></div>`:"";
-  body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${rxvPaper(cur,nw)}${mu.length?`<div class="alert" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 함량이 여러 가지인 약이 있어요 · ${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 숫자가 서로 안 맞아요 · 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
+  const mkS=RXV.st[rxvKey(cur.r)],me=mkS&&RXV.mk[rxvKey(cur.r)],mkHm=mkS?new Date(mkS.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false}):"",
+  mkbar=`<div class="mkbar${mkS?" on":""}">${!mkS?`<button type="button" class="mkgo" data-rv="mkstart" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">▶ 짓기 시작했어요</button>`:`<span class="mkt">🔵 <b>${esc(mkS.by||"누군가")}</b> 짓는 중 · ${esc(mkHm)}</span>${me?"":`<button type="button" data-rv="mkstart" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">내가 이어서</button>`}<button type="button" data-rv="mkstop" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button>`}</div>`;
+  body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${mkbar}${rxvPaper(cur,nw)}${mu.length?`<div class="alert" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 함량이 여러 가지인 약이 있어요 · ${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 숫자가 서로 안 맞아요 · 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
    <div class="picrow"><button type="button" class="picbtn${RXV.pic[cur.id]?" has":""}" data-rv="pic" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">${RXV.pic[cur.id]?"📷 다시 찍기":"📷 알약 사진 찍기"}</button>${RXV.pic[cur.id]?`<img class="picth" src="${RXV.pic[cur.id].url}" alt=""><button type="button" class="picx" data-rv="picx" data-i="${esc(cur.id)}">사진 빼기</button>`:""}</div>
    ${RXV.vc&&RXV.vc.id===cur.id?`<div class="alert vcp${RXV.vc.lv>=2?"":" o"}"><b>${RXV.vc.lv>=2?"🔴 수의사에게 확인했나요?":"🟠 수의사에게 확인하면 더 안전해요"}</b><br><small>${RXV.vc.lv>=2?"용량이 많이 벗어난 처방이에요 · 수의사에게 꼭 확인한 뒤 눌러 주세요":"용량이 기준을 벗어난 약이 있어요 · 수의사에게 물어봤나요?"}</small><div class="btns"><button class="go" data-rv="vcyes" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 수의사에게 확인했어요</button>${RXV.vc.lv>=2?"":`<button class="gh" data-rv="vcskip" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">그냥 끝내기</button>`}<button class="gh" data-rv="vcno" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button></div></div>`:`<div class="btns"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 이 장 삭제</button></div>`}
    ${RXV.vc&&RXV.vc.id===cur.id?"":`<div class="meta" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>`}${ask}</div></div>`}
@@ -6855,6 +6858,7 @@ function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b)return;const a=
  const p=rxvGroups().find(x=>x.pk===k);if(a==="askyes"){const q=[];(RXV.ask&&p?p.list:[]).forEach(g=>g.qs.forEach(x=>q.push(x)));RXV.ask=null;if(q.length)rxvHide(q,"같은 환자의 다른 장 "+q.length+"개를 지웠어요");else rxvRender();return}
  if(a==="askno"){RXV.ask=null;return rxvRender()}
  const g=p&&p.list.find(x=>x.id===i);if(!g)return;
+ if(a==="mkstart")return rxvStart(g);if(a==="mkstop")return rxvStop(g);
  if(a==="del"){RXV.ask=null;return rxvHide(g.qs,"이 장을 지웠어요")}
  if(a==="pic")return rxvPick(g);
  if(a==="picx"){delete RXV.pic[g.id];return rxvRender()}
@@ -6885,12 +6889,20 @@ async function rxvUpPic(blob,meta){let err;for(let i=0;i<3;i++){try{const tok=aw
    const r=await fetch(phRecv()+"/rxpic",{method:"POST",signal:ct.signal,headers:{"X-SB-Token":tok,"X-SB-Meta":encodeURIComponent(JSON.stringify(meta)),"Content-Type":"image/jpeg"},body:blob});clearTimeout(t2);
    const j=await r.json().catch(()=>({}));if(r.ok&&j.ok)return true;err=new Error("rxpic "+r.status)}catch(e){err=e}await new Promise(z=>setTimeout(z,1200*(i+1)))}throw err}
 /* [다 지었어요]: 공용 기기면 누가 지었는지 먼저 묻고 → 사진이 있으면 합쳐서 서버 PC에 저장이 끝난 뒤에만 처방을 지워요(실패하면 그대로 두고 다시 누르게 해요) */
+/* 🔵 짓기 시작: 누가 짓는 중인지 서버 PC 메모리에 남겨 다른 기기에도 보여요 · 다 지으면 접수 데스크에 알림이 가요 */
+const rxvKey=r=>(r.id||"")+":"+(r.no||"");
+async function rxvPost(path,o){try{const tok=await auTok(),c=new AbortController(),t2=setTimeout(()=>c.abort(),5000);const r=await fetch(phRecv()+path,{method:"POST",signal:c.signal,headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify(o)});clearTimeout(t2);return r.ok}catch(e){return false}}
+function rxvStart(g){if(isShared()&&!whoOk())return whoOpen(()=>rxvStart(g),"누가 지으나요?","고르면 '짓는 중'에 이 이름이 보여요");
+ const by=whoBy(),k=rxvKey(g.r);RXV.st[k]={by,nm:g.r.nm||"",no:g.r.no||"",at:Date.now()};RXV.mk[k]=1;rxvRender();rxvPost("/rx/start",{k,by,nm:g.r.nm||"",no:g.r.no||""})}
+function rxvStop(g){const k=rxvKey(g.r);delete RXV.st[k];delete RXV.mk[k];rxvRender();rxvPost("/rx/start",{k,cancel:1})}
 function rxvWorst(r){return Math.max(0,rxvLv(rxvJudge(r)),rxvCheck(r).some(m=>m.length)?1:0)}
 function rxvDone(p,g){const wl=rxvWorst(g.r);if(wl>=1&&!RXV.vok[g.id]){RXV.vc={id:g.id,lv:wl};return rxvRender()}
+ const sk=rxvKey(g.r),ss=RXV.st[sk];if(ss&&RXV.mk[sk]&&isShared()&&ss.by)S.who={n:ss.by,t:Date.now()};
  if(isShared()&&!whoOk())return whoOpen(()=>rxvDone(p,g),"누가 지었나요?","고르면 처방 확인 사진 파일 이름과 기록에 이 이름이 남아요");
  const by=whoBy(),others=p.list.length>1,pic=RXV.pic[g.id];RXV.note="";
  const job=pic?async()=>{if(!pic.sent){const blob=await rxvCompose(g,by);await rxvUpPic(blob,{no:g.r.no,nm:g.r.nm||"",by,vc:RXV.vok[g.id]||0,t:Date.now()});pic.sent=1}return"🧾 처방 확인 사진을 서버 PC에 저장했어요 · "+by}:null;if(job)job.fin=()=>{delete RXV.pic[g.id]};
- rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 재고에서 빼요",{k:(g.r.id||"")+":"+(g.r.no||""),items:(g.r.items||[]).map(it=>({n:it.n,ea:+it.ea||0}))},job);if(others)RXV.ask={pk:p.pk};rxvRender()}
+ const dn=()=>{rxvPost("/rx/done",{k:sk,by,nm:g.r.nm||"",no:g.r.no||""});delete RXV.st[sk];delete RXV.mk[sk]};
+ rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 재고에서 빼요",{k:rxvKey(g.r),items:(g.r.items||[]).map(it=>({n:it.n,ea:+it.ea||0}))},job,dn);if(others)RXV.ask={pk:p.pk};rxvRender()}
 /* 🔔 처방 알림(우측 하단): 케어 노트가 켜진 컴퓨터가 서버 PC에서 직접 처방을 확인해서(인터넷 안 거쳐요) 새 처방이 오면 알려요.
    정상 처방은 작은 카드가 8초만 · 🟠 주황/🔴 빨강은 색깔 카드가 확인할 때까지 남고 소리 · 서버 PC에서 처방이 지워지면(삭제·다 지었어요) 카드도 사라져요 · 컴퓨터마다 ⚙ 설정에서 켜요 */
 const RXN={on:false,seen:null,tm:null,cards:new Map(),kn:new Map(),ic:{}};
@@ -6899,7 +6911,7 @@ function rxnInfo(r){const J=rxvJudge(r),CK=rxvCheck(r),mu=(r.items||[]).map(rxvM
  (r.items||[]).forEach((it,i)=>{if(mu[i])ms.push((it.n||"")+": 함량이 여러 가지예요 · 꺼낸 약 확인")});return{lv,msg:ms[0]||"",more:Math.max(0,ms.length-1)}}
 function rxnIcon(lv){if(RXN.ic[lv])return RXN.ic[lv];try{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),col=lv>=2?"#c93a3a":lv===1?"#e08a00":"#0b7a75";
   x.fillStyle=col;x.beginPath();x.arc(48,48,46,0,7);x.fill();x.fillStyle="#fff";x.font="700 60px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(lv>=1?"!":"+",48,52);return RXN.ic[lv]=c.toDataURL("image/png")}catch(e){return""}}
-function rxnBox(){let b=document.getElementById("rxn");if(!b){const st=document.createElement("style");st.textContent="#rxn{position:fixed;right:14px;bottom:14px;z-index:100000;display:flex;flex-direction:column;gap:10px;width:340px;max-width:92vw;pointer-events:none}#rxn .rc{pointer-events:auto;cursor:pointer;border-radius:12px;padding:11px 36px 11px 14px;box-shadow:0 4px 16px #0004;background:#fff;border-left:8px solid #0b7a75;position:relative;font-size:13px;color:#445}#rxn .rc b{font-size:15px;color:#14201f;display:block}#rxn .rc.n{padding:7px 30px 7px 12px;opacity:.95}#rxn .rc.o{background:#fff3cf;border-left-color:#e08a00}#rxn .rc.o b{color:#8a5a00}#rxn .rc.r{background:#fbe4e4;border-left-color:#c93a3a}#rxn .rc.r b,#rxn .rc.r div{color:#c93a3a;font-weight:700}#rxn .rc i{position:absolute;right:8px;top:6px;font-style:normal;font-size:20px;line-height:1;color:#667;padding:2px 6px}";document.head.appendChild(st);
+function rxnBox(){let b=document.getElementById("rxn");if(!b){const st=document.createElement("style");st.textContent="#rxn{position:fixed;right:14px;bottom:14px;z-index:100000;display:flex;flex-direction:column;gap:10px;width:340px;max-width:92vw;pointer-events:none}#rxn .rc{pointer-events:auto;cursor:pointer;border-radius:12px;padding:11px 36px 11px 14px;box-shadow:0 4px 16px #0004;background:#fff;border-left:8px solid #0b7a75;position:relative;font-size:13px;color:#445}#rxn .rc b{font-size:15px;color:#14201f;display:block}#rxn .rc.n{padding:7px 30px 7px 12px;opacity:.95}#rxn .rc.b{background:#e3eefc;border-left-color:#1a6fe0}#rxn .rc.b b{color:#0b4fa8}#rxn .rc.g{background:#e2f6e6;border-left-color:#1f9d4a}#rxn .rc.g b{color:#14702f;font-size:17px}#rxn .rc.o{background:#fff3cf;border-left-color:#e08a00}#rxn .rc.o b{color:#8a5a00}#rxn .rc.r{background:#fbe4e4;border-left-color:#c93a3a}#rxn .rc.r b,#rxn .rc.r div{color:#c93a3a;font-weight:700}#rxn .rc i{position:absolute;right:8px;top:6px;font-style:normal;font-size:20px;line-height:1;color:#667;padding:2px 6px}";document.head.appendChild(st);
   b=document.createElement("div");b.id="rxn";b.addEventListener("click",e=>{const c=e.target.closest(".rc");if(!c)return;const k=c.dataset.k;if(e.target.closest("i")){rxnDrop(k);return}rxnDrop(k);try{RXV.sel=c.dataset.no||RXV.sel}catch(x){}rxvOpen()});document.body.appendChild(b)}rxnPos();return b}
 function rxnPos(){const b=document.getElementById("rxn"),f=document.getElementById("fchat");if(!b)return;const h=f&&f.style.display!=="none"&&f.offsetHeight?f.offsetHeight+28:14;b.style.bottom=h+"px"}
 function rxnDrop(k){const c=RXN.cards.get(k);if(c){clearTimeout(c.tm);try{c.el.remove()}catch(e){}try{c.n&&c.n.close()}catch(e){}RXN.cards.delete(k)}}
@@ -6914,13 +6926,18 @@ function rxnShow(r,qs){const k=(r.id||"")+"|"+(r.no||""),I=rxnInfo(r),old=RXN.ca
 async function rxnTick(){clearTimeout(RXN.tm);if(!RXN.on)return;
  try{if(RXV.on){RXN.cards.forEach((c,k)=>rxnDrop(k))}else{const tok=await auTok(),ct=new AbortController(),t2=setTimeout(()=>ct.abort(),4000);
   const r=await fetch(phRecv()+"/rx",{headers:{"X-SB-Token":tok},signal:ct.signal,cache:"no-store"});clearTimeout(t2);
-  if(r.ok){const j=await r.json(),L=j.list||[],live=new Set(L.map(e=>e.q)),first=RXN.seen===null;if(first)RXN.seen=new Set();
-   RXN.cards.forEach((c,k)=>{if(![...c.qs].some(q=>live.has(q)))rxnDrop(k)});RXN.kn.forEach((qs,k)=>{if(!qs.some(q=>live.has(q)))RXN.kn.delete(k)});
+  if(r.ok){const j=await r.json(),L=j.list||[],live=new Set(L.map(e=>e.q)),first=RXN.seen===null;if(first)RXN.seen=new Set();rxnFlow(j);
+   RXN.cards.forEach((c,k)=>{if(!c.sim&&![...c.qs].some(q=>live.has(q)))rxnDrop(k)});RXN.kn.forEach((qs,k)=>{if(!qs.some(q=>live.has(q)))RXN.kn.delete(k)});
    const by=new Map();L.forEach(e=>{if(RXN.seen.has(e.q))return;RXN.seen.add(e.q);const r2=e.r||{},k=(r2.id||"")+"|"+(r2.no||"");if(first){if(!RXN.kn.has(k))RXN.kn.set(k,[]);RXN.kn.get(k).push(e.q);return}if(RXN.kn.has(k)){RXN.kn.get(k).push(e.q);return}if(!by.has(k))by.set(k,{r:r2,qs:[]});by.get(k).qs.push(e.q)});
    by.forEach((v,k)=>{RXN.kn.set(k,v.qs.slice());rxnShow(v.r,v.qs)})}}}catch(e){}
  rxnPos();RXN.tm=setTimeout(rxnTick,6000)}
-function rxnStart(){if(RXN.on)return;RXN.on=true;RXN.seen=null;rxnTick()}
-function rxnStop(){RXN.on=false;clearTimeout(RXN.tm);RXN.cards.forEach((c,k)=>rxnDrop(k))}
+function rxnSimple(k,cls,html,ms,snd){if(RXN.cards.has(k))return;const el=document.createElement("div");el.className="rc "+cls;el.dataset.k=k;el.innerHTML=html+"<i title=\"닫기\">×</i>";rxnBox().appendChild(el);const c={el,qs:new Set(),tm:setTimeout(()=>rxnDrop(k),ms),n:null,sim:1};RXN.cards.set(k,c);if(snd){try{qBeep("res")}catch(e){}}}
+/* 🔵 짓는 중 · ✅ 다 지었어요 알림(접수 데스크용) · 처음 확인할 땐 조용히 */
+function rxnFlow(j){const first=RXN.stSeen===undefined;if(first)RXN.stSeen=new Set();const S2=RXN.stSeen,st=j.st||{};
+ Object.keys(st).forEach(k=>{const v=st[k],id="s"+k+"@"+v.at;if(S2.has(id))return;S2.add(id);if(first)return;rxnSimple("st|"+k,"b n","<b>🔵 "+esc(v.nm||("No. "+(v.no||"")))+" 약 짓는 중</b><div>"+esc(v.by||"")+"</div>",8000,false)});
+ (j.done||[]).forEach(v=>{const id="d"+v.k+"@"+v.at;if(S2.has(id))return;S2.add(id);if(first)return;rxnDrop("st|"+v.k);rxnSimple("dn|"+v.k+"@"+v.at,"g","<b>✅ "+esc(v.nm||("No. "+(v.no||"")))+" 약 다 지었어요</b><div>"+esc(v.by||"")+" · 접수에서 내 드리세요</div>",120000,true)})}
+function rxnStart(){if(RXN.on)return;RXN.on=true;RXN.seen=null;RXN.stSeen=undefined;rxnTick()}
+function rxnStop(){RXN.on=false;RXN.stSeen=undefined;clearTimeout(RXN.tm);RXN.cards.forEach((c,k)=>rxnDrop(k))}
 function rxnToggle(){const on=qls("rxn")==="1";if(on){qls("rxn","0");rxnStop();toast("처방 알림을 껐어요");}else{qls("rxn","1");rxnStart();try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("🔔 이 기기에서 처방 알림을 켰어요 · 새 처방이 오면 우측 하단에 떠요");}try{qsRender()}catch(e){}}
 setTimeout(()=>{try{if(qls("rxn")==="1")rxnStart()}catch(e){}},5000);
 async function rxvWake(){try{if(!RXV.on||document.hidden||!navigator.wakeLock)return;if(RXV.wl&&!RXV.wl.released)return;RXV.wl=await navigator.wakeLock.request("screen")}catch(e){}}

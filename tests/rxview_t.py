@@ -20,13 +20,17 @@ async def main():
         ctx=await b.new_context(viewport={'width':820,'height':1180});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
         # 서버 PC 흉내(/rx): 목록 · 지우기 기록
-        S={'pics':[],'picCode':200,'hb':None,'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200}
+        S={'pics':[],'picCode':200,'hb':None,'list':[],'del':[],'used':[],'usedResp':{'ok':1,'dry':0,'n':2,'unk':0,'skip':0},'usedCode':200,'st':{},'done':[],'starts':[],'dones':[]}
         async def rx(route):
             r=route.request
-            if r.method=='GET': return await route.fulfill(json=({'ok':1,'list':S['list']} if S['hb']==False else {'ok':1,'hb':S['hb'],'list':S['list']}),headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='GET': return await route.fulfill(json=({'ok':1,'st':S['st'],'done':S['done'],'list':S['list']} if S['hb']==False else {'ok':1,'hb':S['hb'],'st':S['st'],'done':S['done'],'list':S['list']}),headers={'Access-Control-Allow-Origin':'*'})
             if r.method=='POST' and r.url.endswith('/rxpic'):
                 S['pics'].append({'meta':json.loads(urllib.parse.unquote(r.headers.get('x-sb-meta','{}'))),'body':r.post_data_buffer})
                 return await route.fulfill(status=S['picCode'],json={'ok':1} if S['picCode']==200 else {'ok':0},headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='POST' and r.url.endswith('/rx/start'):
+                S['starts'].append(json.loads(r.post_data));return await route.fulfill(json={'ok':1},headers={'Access-Control-Allow-Origin':'*'})
+            if r.method=='POST' and r.url.endswith('/rx/done'):
+                S['dones'].append(json.loads(r.post_data));return await route.fulfill(json={'ok':1},headers={'Access-Control-Allow-Origin':'*'})
             if r.method=='POST' and r.url.endswith('/rx/used'):
                 S['used'].append(json.loads(r.post_data))
                 return await route.fulfill(status=S['usedCode'],json=S['usedResp'] if S['usedCode']==200 else {'ok':0},headers={'Access-Control-Allow-Origin':'*'})
@@ -214,6 +218,33 @@ async def main():
         check('서버 PC에서 처방이 지워지면(삭제·다 지었어요) 카드도 사라져요',await pg.evaluate("document.querySelectorAll('#rxn .rc.r').length")==0 and await pg.evaluate("document.querySelectorAll('#rxn .rc.o').length")==1)
         await pg.evaluate("document.querySelector('#rxn .rc.o i').click()");await pg.wait_for_timeout(200)
         check('× 를 누르면 그 컴퓨터에서 카드가 닫혀요',await pg.evaluate("document.querySelectorAll('#rxn .rc.o').length")==0)
+        await pg.evaluate("rxnStop();qls('rxn','0')")
+        # 🔵 짓기 시작했어요 · 접수 데스크 알림
+        S['list']=[{'q':51,'at':51,'r':NRM}];S['st']={};S['done']=[];S['starts']=[];S['dones']=[]
+        await pg.evaluate("rxvOpen()");await pg.wait_for_timeout(1200)
+        check('처방전 위쪽에 [짓기 시작했어요] 버튼이 있어요',await pg.evaluate("!!document.querySelector('#rxv .mkbar .mkgo')"))
+        await pg.evaluate("document.querySelector('#rxv .mkgo').click()");await pg.wait_for_timeout(500)
+        check('누르면 서버 PC에 알리고 "짓는 중"으로 바뀌어요',len(S['starts'])==1 and S['starts'][0]['k']=='idN:77703' and await pg.evaluate("document.querySelector('#rxv .mkbar').innerText.includes('짓는 중')"))
+        await pg.evaluate("document.querySelector('#rxv [data-rv=mkstop]').click()");await pg.wait_for_timeout(400)
+        check('취소하면 다시 시작 버튼이 나와요',S['starts'][-1].get('cancel')==1 and await pg.evaluate("!!document.querySelector('#rxv .mkgo')"))
+        S['st']={'idN:77703':{'by':'박간호','nm':'','no':'77703','at':1766300000000}};await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('다른 기기가 짓는 중이면 이름이 보이고 "내가 이어서"가 있어요',t.count('박간호')>=2 and await pg.evaluate("!!document.querySelector('#rxv [data-rv=mkstart]')"))
+        S['st']={}
+        await pg.evaluate("rxvStart(rxvGroups()[0].list[0])");await pg.wait_for_timeout(300);S['dones']=[]
+        await pg.evaluate("document.querySelector('#rxv [data-rv=done]').click()");await pg.wait_for_timeout(8800)
+        check('다 지으면 서버 PC에 "다 지었어요" 알림을 보내요',len(S['dones'])==1 and S['dones'][0]['k']=='idN:77703' and S['dones'][0]['no']=='77703')
+        # 데스크 쪽: 처음엔 조용 · 짓는 중 카드 · 다 지었어요 초록 카드
+        await pg.evaluate("rxvClose();qls('rxn','1');RXN.cards.forEach((c,k)=>rxnDrop(k));RXN.kn=new Map();RXN.seen=null;RXN.on=false;rxnStart()");await pg.wait_for_timeout(1200)
+        S['list']=[];S['st']={'a:1':{'by':'오간호','nm':'초코','no':'1','at':5}};S['done']=[{'k':'b:2','nm':'나비','no':'2','by':'김간호','at':6}]
+        await pg.evaluate("RXN.stSeen=undefined;rxnTick()");await pg.wait_for_timeout(1200)
+        check('처음 확인할 땐 이전 알림이 조용해요',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==0)
+        S['st']={'a:1':{'by':'오간호','nm':'초코','no':'1','at':5},'c:3':{'by':'오간호','nm':'보리','no':'3','at':7}};S['done']=S['done']+[{'k':'d:4','nm':'두부','no':'4','by':'김간호','at':8}]
+        await pg.evaluate("rxnTick()");await pg.wait_for_timeout(1200)
+        n=await pg.evaluate("({g:document.querySelectorAll('#rxn .rc.g').length,b:document.querySelectorAll('#rxn .rc.b').length,t:document.querySelector('#rxn').innerText})")
+        check('새 "다 지었어요"는 초록 카드, 새 "짓는 중"은 파랑 작은 카드',n['g']==1 and n['b']==1 and '두부' in n['t'] and '내 드리세요' in n['t'] and '보리' in n['t'])
+        await pg.evaluate("rxnTick()");await pg.wait_for_timeout(600)
+        check('같은 알림이 또 뜨지 않아요',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==2)
         await pg.evaluate("rxnStop();qls('rxn','0')")
         print('errors',errs)
         check('페이지 오류 없음',not errs)
