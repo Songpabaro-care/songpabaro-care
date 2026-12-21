@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-21-a'
+$VER = '2026-12-21-b'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -120,6 +120,39 @@ function Handle-Photo($ctx) {
   $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
   if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
   try { Save-Photo $b $m } catch { Log "⚠ 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+# ---------- 처방 확인 사진 받기 (/rxpic) · 처방 화면에서 [다 지었어요] 때 주문서+알약 사진을 합친 JPEG 한 장 · 승인된 기기만 ----------
+# 저장: <홈>\처방확인\<번호>_<동물이름>\<번호>_<동물이름>_<지은사람>_<날짜시간>.jpg · 60일 지나면 하루 한 번 정리 · (보호자 이름은 사진에도 안 들어가요)
+$RXP_DIR = Join-Path $HOME_DIR '처방확인'; $RXP_DAYS = 60; $script:RXP_CLEAN = [datetime]::MinValue
+function RxPic-Clean {
+  if ((Get-Date) -lt $script:RXP_CLEAN.AddHours(24)) { return }
+  $script:RXP_CLEAN = Get-Date; $lim = (Get-Date).AddDays(-$RXP_DAYS); $n = 0
+  try {
+    foreach ($f in @(Get-ChildItem $RXP_DIR -Recurse -File -Filter *.jpg -ErrorAction SilentlyContinue)) { if ($f.LastWriteTime -lt $lim) { Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue; $n++ } }
+    foreach ($d in @(Get-ChildItem $RXP_DIR -Directory -ErrorAction SilentlyContinue)) { if (-not (Get-ChildItem $d.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item $d.FullName -Force -ErrorAction SilentlyContinue } }
+  } catch {}
+  if ($n -gt 0) { Log "🧹 처방 확인 사진 $n장 정리 ($RXP_DAYS일 지남)" }
+}
+function Handle-RxPic($ctx) {
+  $req = $ctx.Request
+  if (-not (Dev-Ok ($req.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  if ($req.ContentLength64 -le 0 -or $req.ContentLength64 -gt 3000000) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
+  $no = ''; if ($m) { $no = ("$($m.no)" -replace '\D', '').TrimStart('0') }
+  if (-not $m -or -not $no) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
+  $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
+  if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
+  try {
+    $nm = PhName "$($m.nm)"; $by = PhName "$($m.by)"; if (-not $nm) { $nm = '이름없음' }; if (-not $by) { $by = '미상' }
+    $base = $no + '_' + $nm
+    $d = Join-Path $RXP_DIR $base; New-Item -ItemType Directory -Force -Path $d | Out-Null
+    $tt = Get-Date; try { $tms = [int64]$m.t; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+    $f = Join-Path $d ($base + '_' + $by + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '.jpg'); $tmp = "$f.tmp"
+    [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+    Log "🧾 #$no 처방 확인 사진 보관 ($([int]($b.Length / 1024))KB · $by)"
+    RxPic-Clean
+  } catch { Log "⚠ 처방 확인 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
   Send-Resp $ctx 200 '{"ok":1}'
 }
 # ---------- 환축 동영상 받기 (/video) · 폰이 병원 안에서 서버 PC로 바로 보낸 것만 (최대 150MB · mp4/webm) · 사진과 같은 폴더·공용 폴더·X: 백업 · 24시간 뒤 정리는 sb-lab.ps1 ----------
@@ -344,6 +377,7 @@ function Handle-Ctx($ctx) {
     Send-Resp $ctx 200 ('{"ok":1,"v":"' + $VER + '","t":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + '}'); return
   }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/photo') { Handle-Photo $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rxpic') { Handle-RxPic $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/video') { Handle-Video $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx') { Handle-RxPost $ctx; return }
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/rx') { Handle-RxGet $ctx; return }

@@ -70,5 +70,19 @@ s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});J=json.loads(b);L2=J['list']
 check('가짜 처방 1장이 올라가요',len(L2)==n0+1 and L2[-1]['r']['no'] in('90001','90002'))
 check('-Hb 를 주면 신호가 ok 로 바뀌어요',(J.get('hb') or {}).get('st')=='ok')
 check('가짜 처방에도 큰 이름·번호 없이 가운데 가린 이름만',all('○' in x['r']['ow'] for x in L2[n0:]))
+# 처방 확인 사진(/rxpic): 승인 기기만 · JPEG만 · 폴더/파일 이름 = 번호_이름 / 번호_이름_지은사람_날짜 · 60일 지난 건 정리
+import urllib.parse,datetime
+RXD='/tmp/sbhome2/처방확인'
+oldd=RXD+'/1_옛날';os.makedirs(oldd,exist_ok=True);oldf=oldd+'/1_옛날_x_20200101_000000.jpg';open(oldf,'wb').write(b'\xff\xd8old')
+old=time.time()-70*86400;os.utime(oldf,(old,old))
+JPG=b'\xff\xd8\xff\xe0'+b'0'*2000+b'\xff\xd9'
+meta=urllib.parse.quote(json.dumps({'no':'20481','nm':'초 코','by':'김 간호','t':int(time.time()*1000)},ensure_ascii=False))
+s,_=rq('POST','/rxpic',JPG,{'X-SB-Meta':meta});check('처방 확인 사진: 승인 안 된 기기는 401',s==401)
+s,_=rq('POST','/rxpic',b'notjpeg123',{'X-SB-Token':TOK,'X-SB-Meta':meta});check('JPEG 아니면 415',s==415)
+s,_=rq('POST','/rxpic',JPG,{'X-SB-Token':TOK,'X-SB-Meta':urllib.parse.quote('{"nm":"x"}')});check('번호 없으면 400',s==400)
+s,b=rq('POST','/rxpic',JPG,{'X-SB-Token':TOK,'X-SB-Meta':meta});check('저장 200',s==200)
+fs=[os.path.join(dp,f) for dp,_,fn in os.walk(RXD) for f in fn if f.startswith('20481_')]
+check('폴더 20481_초코 안에 20481_초코_김간호_날짜시간.jpg 로 저장',len(fs)==1 and os.path.basename(os.path.dirname(fs[0]))=='20481_초코' and os.path.basename(fs[0]).startswith('20481_초코_김간호_') and fs[0].endswith('.jpg') and open(fs[0],'rb').read()==JPG)
+check('60일 지난 파일(과 빈 폴더)은 정리돼요',not os.path.exists(oldf) and not os.path.exists(oldd))
 pr.wait(timeout=60)
 print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
