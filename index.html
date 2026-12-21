@@ -1295,7 +1295,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 06:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 06:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6843,8 +6843,8 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
   const ask=RXV.ask&&RXV.ask.pk===p.pk&&p.list.length?`<div class="alert" style="background:#fff;border-color:var(--brand);color:#14201f">같은 환자의 다른 장 ${p.list.length}개도 지울까요? <button class="pill" data-rv="askyes">같이 지우기</button> <button class="pill" data-rv="askno">남기기</button></div>`:"";
   body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${rxvPaper(cur,nw)}${mu.length?`<div class="alert" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 함량이 여러 가지인 약이 있어요 · ${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 숫자가 서로 안 맞아요 · 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
    <div class="picrow"><button type="button" class="picbtn${RXV.pic[cur.id]?" has":""}" data-rv="pic" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">${RXV.pic[cur.id]?"📷 다시 찍기":"📷 알약 사진 찍기"}</button>${RXV.pic[cur.id]?`<img class="picth" src="${RXV.pic[cur.id].url}" alt=""><button type="button" class="picx" data-rv="picx" data-i="${esc(cur.id)}">사진 빼기</button>`:""}</div>
-   ${RXV.vc&&RXV.vc.id===cur.id?`<div class="alert vcp${RXV.vc.lv>=2?"":" o"}"><b>${RXV.vc.lv>=2?"🔴 수의사에게 확인했나요?":"🟠 수의사에게 확인하면 더 안전해요"}</b><br><small>${RXV.vc.lv>=2?"용량이 많이 벗어난 처방이에요 · 수의사에게 꼭 확인한 뒤 눌러 주세요":"용량이 기준을 벗어난 약이 있어요 · 수의사에게 물어봤나요?"}</small><div class="btns"><button class="go" data-rv="vcyes" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 확인했어요</button>${RXV.vc.lv>=2?"":`<button class="gh" data-rv="vcskip" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">그냥 끝내기</button>`}<button class="gh" data-rv="vcno" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button></div></div>`:`<div class="btns"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 이 장 삭제</button></div>`}
-   <div class="meta" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>${ask}</div></div>`}
+   ${RXV.vc&&RXV.vc.id===cur.id?`<div class="alert vcp${RXV.vc.lv>=2?"":" o"}"><b>${RXV.vc.lv>=2?"🔴 수의사에게 확인했나요?":"🟠 수의사에게 확인하면 더 안전해요"}</b><br><small>${RXV.vc.lv>=2?"용량이 많이 벗어난 처방이에요 · 수의사에게 꼭 확인한 뒤 눌러 주세요":"용량이 기준을 벗어난 약이 있어요 · 수의사에게 물어봤나요?"}</small><div class="btns"><button class="go" data-rv="vcyes" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 수의사에게 확인했어요</button>${RXV.vc.lv>=2?"":`<button class="gh" data-rv="vcskip" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">그냥 끝내기</button>`}<button class="gh" data-rv="vcno" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button></div></div>`:`<div class="btns"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 이 장 삭제</button></div>`}
+   ${RXV.vc&&RXV.vc.id===cur.id?"":`<div class="meta" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>`}${ask}</div></div>`}
  const u=RXV.undo?`<div class="bar">${esc(RXV.undo.label)} <button data-rv="undo">되돌리기</button></div>`:RXV.note?`<div class="bar"${RXV.nt?"":" style=\"background:#a33\""}>${esc(RXV.note)} <button data-rv="noteok">확인</button></div>`:"";
  const sc=o.scrollTop;o.innerHTML=top+body+u;o.scrollTop=sc}
 function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b)return;const a=b.dataset.rv,k=b.dataset.k,i=b.dataset.i;
@@ -6900,15 +6900,16 @@ function rxnInfo(r){const J=rxvJudge(r),CK=rxvCheck(r),mu=(r.items||[]).map(rxvM
 function rxnIcon(lv){if(RXN.ic[lv])return RXN.ic[lv];try{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),col=lv>=2?"#c93a3a":lv===1?"#e08a00":"#0b7a75";
   x.fillStyle=col;x.beginPath();x.arc(48,48,46,0,7);x.fill();x.fillStyle="#fff";x.font="700 60px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(lv>=1?"!":"+",48,52);return RXN.ic[lv]=c.toDataURL("image/png")}catch(e){return""}}
 function rxnBox(){let b=document.getElementById("rxn");if(!b){const st=document.createElement("style");st.textContent="#rxn{position:fixed;right:14px;bottom:14px;z-index:100000;display:flex;flex-direction:column;gap:10px;width:340px;max-width:92vw;pointer-events:none}#rxn .rc{pointer-events:auto;cursor:pointer;border-radius:12px;padding:11px 36px 11px 14px;box-shadow:0 4px 16px #0004;background:#fff;border-left:8px solid #0b7a75;position:relative;font-size:13px;color:#445}#rxn .rc b{font-size:15px;color:#14201f;display:block}#rxn .rc.n{padding:7px 30px 7px 12px;opacity:.95}#rxn .rc.o{background:#fff3cf;border-left-color:#e08a00}#rxn .rc.o b{color:#8a5a00}#rxn .rc.r{background:#fbe4e4;border-left-color:#c93a3a}#rxn .rc.r b,#rxn .rc.r div{color:#c93a3a;font-weight:700}#rxn .rc i{position:absolute;right:8px;top:6px;font-style:normal;font-size:20px;line-height:1;color:#667;padding:2px 6px}";document.head.appendChild(st);
-  b=document.createElement("div");b.id="rxn";b.addEventListener("click",e=>{const c=e.target.closest(".rc");if(!c)return;const k=c.dataset.k;if(e.target.closest("i")){rxnDrop(k);return}rxnDrop(k);try{RXV.sel=c.dataset.no||RXV.sel}catch(x){}rxvOpen()});document.body.appendChild(b)}return b}
+  b=document.createElement("div");b.id="rxn";b.addEventListener("click",e=>{const c=e.target.closest(".rc");if(!c)return;const k=c.dataset.k;if(e.target.closest("i")){rxnDrop(k);return}rxnDrop(k);try{RXV.sel=c.dataset.no||RXV.sel}catch(x){}rxvOpen()});document.body.appendChild(b)}rxnPos();return b}
+function rxnPos(){const b=document.getElementById("rxn"),f=document.getElementById("fchat");if(!b)return;const h=f&&f.style.display!=="none"&&f.offsetHeight?f.offsetHeight+28:14;b.style.bottom=h+"px"}
 function rxnDrop(k){const c=RXN.cards.get(k);if(c){clearTimeout(c.tm);try{c.el.remove()}catch(e){}try{c.n&&c.n.close()}catch(e){}RXN.cards.delete(k)}}
 function rxnShow(r,qs){const k=(r.id||"")+"|"+(r.no||""),I=rxnInfo(r),old=RXN.cards.get(k);if(old){qs.forEach(q=>old.qs.add(q));return}
- const nm=(r.nm||"")+(r.no?" (No. "+r.no+")":""),el=document.createElement("div"),cls=I.lv>=2?"r":I.lv===1?"o":"n";
+ const nm=r.nm?r.nm+(r.no?" (No. "+r.no+")":""):(r.no?"No. "+r.no:"이름 없음"),el=document.createElement("div"),cls=I.lv>=2?"r":I.lv===1?"o":"n";
  el.className="rc "+cls;el.dataset.k=k;el.dataset.no=r.no||"";
  el.innerHTML=I.lv===0?`<b>💊 새 처방 · ${esc(nm)}</b>`:`<b>${I.lv>=2?"🔴 처방 확인하세요":"🟠 처방 확인하세요"} · ${esc(nm)}</b><div>${esc(I.msg)}${I.more?` 외 ${I.more}건`:""}</div>`;
  el.insertAdjacentHTML("beforeend","<i title=\"닫기\">×</i>");rxnBox().appendChild(el);const c={el,qs:new Set(qs),tm:null,n:null};RXN.cards.set(k,c);
  if(I.lv===0)c.tm=setTimeout(()=>rxnDrop(k),8000);
- else{try{if(qSndPlay("ord"))qBeep(I.lv>=2?"urg":"ord")}catch(e){}}
+ else{try{qBeep(I.lv>=2?"urg":"ord")}catch(e){}}
  if(I.lv>=1&&document.hidden&&innerWidth>=761&&window.Notification&&Notification.permission==="granted"){try{const n=new Notification((I.lv>=2?"🔴 처방 확인하세요 · ":"🟠 처방 확인하세요 · ")+(r.nm||"No. "+(r.no||"")),{body:I.msg+(I.more?" 외 "+I.more+"건":""),icon:rxnIcon(I.lv),tag:"rx"+k,requireInteraction:true,silent:true});c.n=n;n.onclick=()=>{try{window.focus()}catch(e){}n.close();rxnDrop(k);rxvOpen()}}catch(e){}}}
 async function rxnTick(){clearTimeout(RXN.tm);if(!RXN.on)return;
  try{if(RXV.on){RXN.cards.forEach((c,k)=>rxnDrop(k))}else{const tok=await auTok(),ct=new AbortController(),t2=setTimeout(()=>ct.abort(),4000);
@@ -6917,7 +6918,7 @@ async function rxnTick(){clearTimeout(RXN.tm);if(!RXN.on)return;
    RXN.cards.forEach((c,k)=>{if(![...c.qs].some(q=>live.has(q)))rxnDrop(k)});RXN.kn.forEach((qs,k)=>{if(!qs.some(q=>live.has(q)))RXN.kn.delete(k)});
    const by=new Map();L.forEach(e=>{if(RXN.seen.has(e.q))return;RXN.seen.add(e.q);const r2=e.r||{},k=(r2.id||"")+"|"+(r2.no||"");if(first){if(!RXN.kn.has(k))RXN.kn.set(k,[]);RXN.kn.get(k).push(e.q);return}if(RXN.kn.has(k)){RXN.kn.get(k).push(e.q);return}if(!by.has(k))by.set(k,{r:r2,qs:[]});by.get(k).qs.push(e.q)});
    by.forEach((v,k)=>{RXN.kn.set(k,v.qs.slice());rxnShow(v.r,v.qs)})}}}catch(e){}
- RXN.tm=setTimeout(rxnTick,6000)}
+ rxnPos();RXN.tm=setTimeout(rxnTick,6000)}
 function rxnStart(){if(RXN.on)return;RXN.on=true;RXN.seen=null;rxnTick()}
 function rxnStop(){RXN.on=false;clearTimeout(RXN.tm);RXN.cards.forEach((c,k)=>rxnDrop(k))}
 function rxnToggle(){const on=qls("rxn")==="1";if(on){qls("rxn","0");rxnStop();toast("처방 알림을 껐어요");}else{qls("rxn","1");rxnStart();try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}toast("🔔 이 기기에서 처방 알림을 켰어요 · 새 처방이 오면 우측 하단에 떠요");}try{qsRender()}catch(e){}}
