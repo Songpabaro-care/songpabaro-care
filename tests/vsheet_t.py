@@ -90,8 +90,10 @@ async def main():
         await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m]').first.tap();await pg.wait_for_timeout(600)
         check('과거 칸은 늦게 적음 표시(시간 없이)', await pg.locator('.vslt').count()==1 and (await pg.locator('.vslt').inner_text()).strip().endswith('늦게 적음'))
         check('정기 없으면 머리 모두 회색', await pg.evaluate("document.querySelectorAll('.vsh.on').length===0"))
+        ts0=int(await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m]').first.get_attribute('data-ts'))
         await fill('rr','30');await save()
         a2=adh('h2')
+        check('24시간 전 칸에 적으면 그 칸의 날짜·시간으로 저장', ts0<=a2['h'][0]['t']<ts0+H, [ts0,a2['h'][0]['t']])
         check('정기 없는 항목은 즉석으로만 저장', a2 and a2['h'][0]['v']=={'rr':30}, a2)
         # 5) 1시간에 3번 → ⚡ 요약
         await pg.locator('td[data-act=txgsel][data-id=h2][data-k=m].now').first.tap();await pg.wait_for_timeout(600)
