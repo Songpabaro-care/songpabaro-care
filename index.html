@@ -1330,7 +1330,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 20:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 20:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -8725,7 +8725,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  shadd:()=>{const p=find("care",id);if(!p)return;if(d.k==="drug")dpOpen(p,+d.a);else obOpen(p,+d.a)},
  shrow:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;const m=shMask("shR");m.querySelector(".sheet").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:16px">${esc(txShort(t.name))}</b><button class="btn gh" data-act="shclose">닫기</button></div><div class="meta">${esc(t.name)}</div><div class="meta">${evTxt(t.every)} · 다음 ${hhmm(t.due)}</div><button class="btn" style="background:#d92d20;height:46px" data-act="shrdel" data-id="${p.id}" data-t="${t.id}">🗑 이 줄 빼기 (휴지통 7일)</button>`;m.classList.add("open")},
  shrdel:()=>{const p=find("care",id);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;p.tasks=p.tasks.filter(x=>x.id!==d.t);save("care");render();shClose();tkRender();trashed("task",`${p.name} · ${t.name}`,{pid:id,task:t},`'${t.name}' 처치를 뺐어요`)},
- dppick:()=>{const D=S.dp,x=rxCfg().list[+d.k];if(!D||!x)return;D.k=+d.k;D.d=String(x.d);D.c=String(x.c||"");D.f=x.f;D.i=num(x.i);dpRender(find("care",S.tkId));const m=$("#dpM .sheet");if(m)m.scrollTop=0},
+ dppick:()=>{const D=S.dp,x=rxCfg().list[+d.k];if(!D||!x)return;D.k=+d.k;D.d=String(x.d);D.c=String(x.c||"");D.f=D.sh?"1회":x.f;D.i=num(x.i);dpRender(find("care",S.tkId));const m=$("#dpM .sheet");if(m)m.scrollTop=0},
  dpfq:()=>{S.dp.f=d.v;dpRender(find("care",S.tkId))},
  dpgo:()=>{const p=find("care",id),D=S.dp,x=D&&rxCfg().list[D.k];if(!p||!x)return;const it={...x,d:num(D.d),c:num(D.c),f:D.f,i:num(D.i)};S.rx=S.rx||{};const nw=Date.now();S.rx.atMs=D.sh?(nw>=D.a&&nw<D.a+H1?0:D.a+30*60000):(D.a>nw?D.a:0);S.dpSh=D.sh?1:0;cartOf(p).length=0;cartRx(p,it);if(!cartOf(p).length)return;S.cartOpen=true;shClose();cartGo(p);S.tkTab="plan";tkRender()},
  dppo:()=>{const p=find("care",id);if(!p)return;const D=S.dp;cartOf(p).length=0;const P={fq:d.f,m:"",n:"",f:"",q:"",at:D.a>Date.now()?D.a:0};cartOf(p).push({key:"po:"+poName(P),kind:"po",P,name:poName(P),every:RX_FQ[P.fq]??12,at:P.at});S.cartOpen=true;shClose();cartGo(p);S.tkTab="plan";tkRender()},
