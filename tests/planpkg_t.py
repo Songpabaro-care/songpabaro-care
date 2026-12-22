@@ -87,6 +87,10 @@ async def main():
         r=await pg.evaluate("[Q.sel.size,Q.chemN,Q.sel.has('v-AMYL')]");check('고양이 골드 → 15종(AMYL·LIP 포함)',r==[15,15,True],r)
         await pg.click('[data-act=qpkgsp][data-v=dog]');r=await pg.evaluate("[Q.sel.size,Q.sel.has('v-AMYL')]");check('강아지로 바꾸면 13종',r==[13,False],r)
         await pg.click('[data-act=qpkg][data-v=go]');r=await pg.evaluate("[Q.sel.size,Q.chemN]");check('다시 누르면 해제',r==[0,0],r)
+        # 실제 청구: 묶음(0원) + Chemistry(항목당) 13개 → 목표 13 (26 아님), 순서 바꿔도 같게
+        for rows in (["검사-건강검진-강아지-골드 할인","검사-혈액(혈청)-Chemistry(항목당)"],["검사-혈액(혈청)-Chemistry(항목당)","검사-건강검진-강아지-골드 할인"]):
+            r=await pg.evaluate("""(rows)=>{const j={qx:500,rows:rows.map((t,i)=>({y:40*i,c:[{x:120,t},{x:500,t:i==(rows[0].includes('Chem')?0:1)?'13':'1'}]}))};const R=planParse(j,{species:'dog'});return [R.tests.size,R.chem]}""",rows)
+            check('청구 묶음+Chem 13개 → 고른 13 · 목표 13',r==[13,13],r)
         print('errors',errs);check('errors 없음',not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')
