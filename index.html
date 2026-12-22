@@ -1312,7 +1312,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 17:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 18:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6958,7 +6958,7 @@ function rxvDone(p,g){const pn=rxpNeed(g.r);if(pn.length&&!RXV.pic[g.id]){RXV.no
  const by=whoBy(),others=p.list.length>1,pic=RXV.pic[g.id];RXV.note="";
  const job=pic?async()=>{if(!pic.sent){const blob=await rxvCompose(g,by);await rxvUpPic(blob,{no:g.r.no,nm:g.r.nm||"",by,vc:RXV.vok[g.id]||0,t:Date.now()});pic.sent=1}return"🧾 처방 확인 사진을 서버 PC에 저장했어요 · "+by}:null;if(job)job.fin=()=>{delete RXV.pic[g.id]};
  const dn=()=>{rxvPost("/rx/done",{k:sk,by,nm:g.r.nm||"",no:g.r.no||""});delete RXV.st[sk];delete RXV.mk[sk]};
- rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 재고에서 빼요",{k:rxvKey(g.r),items:(g.r.items||[]).map(it=>({n:it.n,ea:+it.ea||0}))},job,dn);if(others)RXV.ask={pk:p.pk};rxvRender()}
+ rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 재고에서 빼요",{k:rxvKey(g.r),by,items:(g.r.items||[]).map(it=>({n:it.n,ea:+it.ea||0}))},job,dn);if(others)RXV.ask={pk:p.pk};rxvRender()}
 /* 🔔 처방 알림(우측 하단): 케어 노트가 켜진 컴퓨터가 서버 PC에서 직접 처방을 확인해서(인터넷 안 거쳐요) 새 처방이 오면 알려요.
    정상 처방은 작은 카드가 8초만 · 🟠 주황/🔴 빨강은 색깔 카드가 확인할 때까지 남고 소리 · 서버 PC에서 처방이 지워지면(삭제·다 지었어요) 카드도 사라져요 · 컴퓨터마다 ⚙ 설정에서 켜요 */
 const RXN={on:false,seen:null,tm:null,cards:new Map(),kn:new Map(),ic:{}};
