@@ -71,6 +71,15 @@ async def main():
         await ck('수시 처치 바로 기록',await pg.evaluate("()=>"+T+".filter(x=>x.sh&&(x.h||[]).length===1).length")==1 and not await vis('#shM'))
         await pg.click('.sht td.on[data-t=t3]:not(.dn)');await pg.wait_for_timeout(300)
         await ck('칸 눌러 완료',await pg.evaluate("()=>"+T+".find(x=>x.id==='t3').n")==1)
+        # 지난 처치 빨강 · 시간 눌러 한 번에 완료 · 수액 · 복사
+        await pg.evaluate("()=>{const p=find('care','h1'),n=Date.now(),h=new Date();h.setMinutes(0,0,0);const due=h.getTime()-36e5;p.tasks.push({id:'lt1',name:'지난 처치 A',every:0,due,c:due,h:[]},{id:'lt2',name:'지난 처치 B',every:0,due,c:due,h:[]},{id:'fx1',name:'💧 수액 확인 · 시험',every:4,due:n+36e5,c:n,h:[],fl:{bag:500,left:500,mlh:20,st:n}});tkRender()}");await pg.wait_for_timeout(300)
+        await ck('지난 처치 빨간색',await pg.locator('.sht td.on.late[data-t=lt1]').count()==1)
+        a=await pg.get_attribute('.sht td.on.late[data-t=lt1]','data-x');h=await pg.evaluate("x=>{const d=new Date(+x);d.setMinutes(0,0,0);return d.getTime()}",a)
+        await pg.click('.sht th[data-a="%d"]'%h);o=await vis('#shH');await pg.click('#shH [data-act=shhrgo]');await pg.wait_for_timeout(400)
+        await ck('시간 눌러 한 번에 완료',o and not await vis('#shH') and await pg.evaluate("()=>"+T+".filter(x=>/^lt/.test(x.id)&&(x.h||[]).length===1).length")==2)
+        await ck('끝낸 줄 이름은 빨갛지 않음',await pg.locator('.sht td.shl.late').count()==0)
+        await pg.click('tr.shbd [data-k=tx].nw');await ck('수시 처치 팝업에 수액',await pg.locator('#shM [data-act=fxbag]').count()==1 and await pg.locator('#shM [data-act=fxfix]').count()==1);await pg.click('#shM [data-act=shclose]')
+        await ck('표 아래 복사 버튼',await vis('.shw [data-act=tkcopy][data-v=new]'))
         await pg.screenshot(path='/tmp/sh_table.png')
         # 폰: 닫기가 화면 안에 있고 눌림
         await pg.set_viewport_size({'width':390,'height':780});await pg.wait_for_timeout(400)
