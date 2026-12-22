@@ -559,7 +559,7 @@ async function aiRun(auto){if(!quick||!base||mode!=="measure"){msg("영상을 �
   const p=j.pts,N=newP();N.t4=[p[0],p[6]];N.path=p.slice(1,6);N.long=[p[7],p[8]];
   /* 단축을 장축에 직각으로 (길이는 그대로) */{const a=p[7],b=p[8],ux=b[0]-a[0],uy=b[1]-a[1],L=Math.hypot(ux,uy)||1,vx=-uy/L,vy=ux/L,m=[(p[9][0]+p[10][0])/2,(p[9][1]+p[10][1])/2],h=dist(p[9],p[10])/2,s=(p[10][0]-p[9][0])*vx+(p[10][1]-p[9][1])*vy>=0?1:-1;N.short=[[m[0]-s*vx*h,m[1]-s*vy*h],[m[0]+s*vx*h,m[1]+s*vy*h]]}
   if(p.length>11&&$("sp").value!=="cat"){N.vlas=[p[7].slice(),p[11]];N.vsh=true}
-  N.ai={pts:p,flag:j.flag};P=N;fixBack=null;PSC=1;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});AT=BD=autoBoundaries();cur=Math.max(0,STEPS.findIndex(s=>s.k==="vlas"));redraw();ui();
+  N.ai={pts:p,flag:j.flag};P=N;fixBack=null;PSC=1;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});AT=BD=autoBoundaries();cur=Math.max(0,STEPS.findIndex(s=>s.k===(P.vlas.length===2?"vlas":"short")))/* 다 찍힌 단계에 둬야 다른 점도 끌 수 있어요(고양이는 VLAS 없음) */;redraw();ui();
   msg("🤖 AI가 먼저 찍었어요"+(j.flag>=2?" · ⚠ AI가 자신 없어해요":"")+". 점을 하나씩 확인하고 틀린 곳은 끌어서 고친 뒤 확정하세요.")}
  catch(e){if(img!==base)return;aiStat("AI 프로그램이 꺼져 있어요 · 손으로 찍어도 돼요");if(!auto)msg("AI 프로그램에 연결하지 못했어요. 이 PC에서 VHS_AI를 켜 주세요. 손으로 찍어도 돼요. ("+e.message+")")}
  finally{$("bAI").disabled=false}}
@@ -635,6 +635,11 @@ function ptInfo(){const br=String($("pBr").value||"").replace(/[\u0000-\u001f<>"
 function echoMeta(){if(!ECHO)return null;const o={};Object.keys(ECHO).slice(0,20).forEach(k=>{const v=ECHO[k];if(typeof v==="string")o[k]=v.slice(0,40);else if(typeof v==="number"&&isFinite(v))o[k]=v});o.sameVisit=$("eSame").checked;o.src="care";o.asOf=new Date().toISOString().slice(0,10);return o}
 /* 학습 자료용: 화면에 그려진 척추 칸 눈금 위치(자동 또는 경계 점으로 고친 결과). 없으면 null */
 function ticksMeta(){if(!quick||!AT||!AT.B||AT.B.length<2)return null;const r1d=v=>Math.round(v*10)/10;return{pts:AT.B.map(p=>{const q=atP(AT.pa,p).p;return[r1d(q[0]),r1d(q[1])]}),period:AT.period,conf:Math.round(AT.conf*100)/100,seeds:P.seed.length,manual:P.seedN.slice(),checked:P.checked,fixed:P.seed.length>0||P.checked,model:AT.model||null}}
+/* 확정할 때 AI가 찍은 점과 사람이 고친 점을 이 PC의 VHS_AI "화면결과"에도 같은 형식으로 남겨요(다음 학습용). 프로그램이 꺼져 있으면 건너뛰고, 서버 PC 자료에는 ai 가 그대로 들어가요 */
+function aiKeep(r){if(!quick||!P.ai||!AT||!AT.B||AT.B.length<7||P.long.length!==2||P.short.length!==2)return;const rd=p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10];
+ const fin=[...AT.B.slice(0,7).map(b=>atP(AT.pa,b).p),...P.long,...P.short];if(P.vlas.length===2)fin.push(P.vlas[1]);
+ const m={ai:P.ai.pts,final:fin.map(rd),vhs:r.vhs,vlas:r.vlas,vlas_status:fin.length>11?"찍음":"안 찍음",vlas_start:P.vlas.length===2?rd(P.vlas[0]):null,w:base.width,h:base.height,time:new Date().toISOString(),source:"care",species:$("sp").value,spine_fixed:P.seed.length>0,conf:$("pCf").value||null};
+ base.toBlob(b=>{if(b)fetch(AI_URL+"/save",{method:"POST",headers:{"X-Meta":encodeURIComponent(JSON.stringify(m))},body:b}).then(x=>{if(x.ok)aiStat("이 PC에도 학습 자료로 남겼어요")}).catch(()=>{})},"image/png")}
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
   {const dt=dupTick();if(dt!=null&&!confirm(dupMsg(dt)+"\n그래도 저장할까요?"))return}
   if(autoUnedited()&&!window.__gvAsked){/* 자동 눈금을 한 번도 안 고치고 확정할 때: 대조했는지 한 번만 물어요(막지 않아요) */if(!confirm((autoGvBad()?autoGvMsg()+"\n\n":"")+"자동 눈금을 고치지 않고 확정해요. 눈금이 실제 척추 사이와 맞는지 사진과 대조해 보셨나요?\n\n[확인] 대조했어요, 저장 · [취소] 다시 볼게요"))return;window.__gvAsked=true}
@@ -650,6 +655,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
    await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
   else throw 0}catch(e){const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(jpg)});
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
+ aiKeep(r);
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  const sent=await vinSend(r);
  {const qi={id,meta:mS,jpg,no:noP},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
