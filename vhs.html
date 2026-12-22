@@ -85,6 +85,7 @@ input[type=checkbox],input[type=range]{accent-color:var(--brand)}
 #fbar{background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
 #fbar button{border-radius:14px}
 .aiNote{color:#ffb3ae}
+/* 큰 창(전체 화면): 영상 칸을 넓고 높게 */@media(min-width:1400px) and (pointer:fine){.wrap{max-width:1900px}#stage{height:calc(100vh - 270px)}#cv{display:block;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -243,7 +244,8 @@ async function clipAuto(){if(Date.now()-tookAt<4000)return;if(document.hidden||!
 addEventListener("focus",clipAuto);document.addEventListener("visibilitychange",clipAuto);setTimeout(clipAuto,400);
 /* 화면 맞춤·그리기 */
 function zMax(){const b=mode==="crop"?full:base;if(!b)return 4;return Math.max(.1,Math.min(6,Math.sqrt(9e6/(b.width*b.height)),7000/Math.max(b.width,b.height)))}
-function fit(){const b=mode==="crop"?full:base;if(!b)return;z=Math.min(1.6,Math.max(.1,(stage.clientWidth-4)/b.width))}
+function fit(){const b=mode==="crop"?full:base;if(!b)return;const big=matchMedia(BIGWIN).matches;/* 큰 창에서는 세로도 함께 맞춰 영상 전체가 한눈에 */z=Math.min(big?3:1.6,Math.max(.1,Math.min((stage.clientWidth-4)/b.width,big?(stage.clientHeight-4)/b.height:9)))}
+const BIGWIN="(min-width:1400px) and (pointer:fine)";
 let HIDE=false,TK=1;try{TK=localStorage.getItem("sb_vhs_thin")==="1"?.45:1}catch(e){}
 function redraw(){requestAnimationFrame(()=>tip());const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.round(b.width*z);cv.height=Math.round(b.height*z);
  ctx.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";ctx.drawImage(b,0,0,cv.width,cv.height);ctx.filter="none";
