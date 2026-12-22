@@ -16,7 +16,7 @@ async def main():
         await pg.goto('file:///home/claude/songpabaro-care/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2200)
         await pg.evaluate("()=>{tkOpen('h1');S.tkTab='plan';tkRender()}");await pg.wait_for_timeout(500)
         r=await pg.evaluate("()=>({cols:document.querySelectorAll('.sht thead th').length,rows:[...document.querySelectorAll('.sht tbody tr')].map(t=>t.className+':'+t.querySelector('.shl b').textContent)})");print(json.dumps(r,ensure_ascii=False))
-        if r['cols']!=13:errs.append('12시간 칸이 아님 %s'%r['cols'])
+        if r['cols']!=19:errs.append('18시간 칸이 아님 %s'%r['cols'])
         k=[x.split(':')[0].split(' ')[0] for x in r['rows']]
         if k!=['','','shadd','shbd','shbd','','shadd']:errs.append('줄 순서 이상 %s'%k)
         # 팝업은 실제 클릭과 실제로 보이는지로 확인 (open 글자만 보면 .ioc 충돌처럼 화면에 남아 있는 걸 놓침)
@@ -80,6 +80,10 @@ async def main():
         await ck('끝낸 줄 이름은 빨갛지 않음',await pg.locator('.sht td.shl.late').count()==0)
         await pg.click('tr.shbd [data-k=tx].nw');await ck('수시 처치 팝업에 수액',await pg.locator('#shM [data-act=fxbag]').count()==1 and await pg.locator('#shM [data-act=fxfix]').count()==1);await pg.click('#shM [data-act=shclose]')
         await ck('표 아래 복사 버튼',await vis('.shw [data-act=tkcopy][data-v=new]'))
+        await ck('18칸',await pg.locator('.sht thead th[data-a]').count()==18)
+        sl=await pg.evaluate("()=>{const g=document.querySelector('.shg');g.scrollLeft=9999;const v=g.scrollLeft;tkRender();return [v,document.querySelector('.shg').scrollLeft]}")
+        await ck('옆으로 밀 수 있고 다시 그려도 유지',sl[0]>50 and abs(sl[0]-sl[1])<2)
+        await pg.click('[data-act=shnav][data-v="0"]');await ck('지금 누르면 처음으로',await pg.evaluate("document.querySelector('.shg').scrollLeft")==0)
         await pg.screenshot(path='/tmp/sh_table.png')
         # 폰: 닫기가 화면 안에 있고 눌림
         await pg.set_viewport_size({'width':390,'height':780});await pg.wait_for_timeout(400)
