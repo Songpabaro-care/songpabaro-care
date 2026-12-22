@@ -80,6 +80,8 @@ async def main():
         check('no inner vertical scroll in table', r and r['dock'] and r['gIn']<=1)
         await pg.screenshot(path='/tmp/tab1.png')
         await pg.evaluate("document.querySelector('[data-act=tksub][data-v=mon]')&&document.querySelector('[data-act=tksub][data-v=mon]').click()");await pg.wait_for_timeout(500)
+        # 표에 뜨는 줄 수가 시각마다 달라서, 어떤 시각엔 머리줄이 붙는 자리까지 스크롤이 안 닿아요(12px 모자람). 아래 여백을 넣어 항상 닿게 해요
+        await pg.evaluate("(()=>{const s=document.querySelector('#tk .sheet'),d=document.createElement('div');d.style.cssText='height:60px;flex:none';s.appendChild(d)})()")
         await pg.evaluate("document.querySelector('#tk .sheet').scrollTop=99999");await pg.wait_for_timeout(300)
         r3=await pg.evaluate("(()=>{const th=document.querySelector('#tk .grid thead th'),hd=document.querySelector('#tk .tkhd');return [Math.round(th.getBoundingClientRect().top),Math.round(hd.getBoundingClientRect().bottom)]})()");print('th top vs head bottom',r3)
         check('table header sticks right under fixed head', abs(r3[0]-r3[1])<=3)
