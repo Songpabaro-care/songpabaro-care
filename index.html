@@ -1289,11 +1289,15 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
 body.tkdock .sht .shl{min-width:170px;width:170px}body.tkdock .sht th,body.tkdock .sht td{min-width:30px}
 body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkplan .tabi .tabi-x,body.tkdock.tkplan .tabi small{font-size:11px}
 .shsheet{max-width:760px}.shsheet::before{content:"";display:block;width:44px;height:5px;border-radius:3px;background:#c4cccb;margin:-8px auto 0}
-.shch{display:flex;flex-wrap:wrap;gap:8px}.shchip{padding:11px 16px;border-radius:99px;border:1px solid var(--line);background:#fff;font:inherit;font-weight:700;color:var(--ink)}.shchip:active{background:var(--brand-s)}
-.mask.ioc{align-items:center;padding:12px}.mask.ioc .sheet{border-radius:22px;max-width:640px;max-height:86vh;max-height:86dvh}.shsheet::before{display:none}
+.shch{display:flex;flex-wrap:wrap;gap:8px}.shchip{padding:11px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);font:inherit;font-weight:700;color:var(--ink)}.shchip:active{background:var(--brand-s)}
+.mask.shmk{align-items:center;padding:12px}.mask.shmk .sheet{border-radius:22px;max-width:640px;max-height:86vh;max-height:86dvh}.shsheet::before{display:none}
 .shold{border:1px dashed var(--line);border-radius:12px;padding:6px 10px;margin-top:6px}.shold>summary{cursor:pointer;font-weight:700;padding:6px 0}
-.dpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dpc{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:#fff;font:inherit;color:var(--ink);min-height:62px}.dpc b{font-size:14px}.dpc span{font-weight:800;color:var(--brand)}.dpc small{color:var(--mute)}.dpc.on{border-color:var(--brand);background:var(--brand-s)}.dpc:active{background:var(--brand-s)}
-.dpd{display:grid;gap:8px;background:#f3fbf9;border:1.5px solid #c7e5df;border-radius:16px;padding:12px}.dpml{font-size:26px;font-weight:900;color:var(--brand)}.dpml small{font-size:13px;margin-left:2px}
+.dpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dpc{display:grid;gap:2px;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);font:inherit;color:var(--ink);min-height:62px}.dpc b{font-size:14px}.dpc span{font-weight:800;color:var(--brand)}.dpc small{color:var(--mute)}.dpc.on{border-color:var(--brand);background:var(--brand-s)}.dpc:active{background:var(--brand-s)}
+.dpq{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:700}.dpq .in{width:84px;height:44px;text-align:center;font-size:17px;font-weight:800}.dpst{width:48px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:22px;font-weight:800;cursor:pointer}.dpst:active{background:var(--brand-s)}@media(min-width:700px){.sht th,.sht td{min-width:28px}}
+:root[data-theme=dark] .sht .shl{background:#26302f}:root[data-theme=dark] .sht th.am{background:#3a3423}:root[data-theme=dark] .sht th.pm{background:#28304a}:root[data-theme=dark] .sht th.nwh{background:#a8680f}:root[data-theme=dark] .sht td.shp{background:#1f2626;color:#8f99e6}:root[data-theme=dark] .sht td.on{color:#8fe3d8}:root[data-theme=dark] .sht td.dn{background:#1d5a52}
+:root[data-theme=dark] .sht tr.shadd td.shl,:root[data-theme=dark] .sht tr.shbd .shl{background:#2a2f55;color:#c3c9ff}
+.shsheet .sg{display:flex;gap:6px;flex-wrap:wrap}.shsheet .sg button{flex:1;min-width:52px;height:42px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;cursor:pointer}.shsheet .sg button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.dpd{display:grid;gap:8px;background:var(--soft);border:1.5px solid var(--brand);border-radius:16px;padding:12px}.dpml{font-size:26px;font-weight:900;color:var(--brand)}.dpml small{font-size:13px;margin-left:2px}
 .shchip.on{background:var(--brand-s);border-color:var(--brand)}
 .sht tr.shadd td.shl{color:var(--soap);background:var(--soap-s);cursor:pointer}.sht td.shp{color:#b8bff0;font-size:16px;cursor:pointer;background:#fbfbff}.sht td.shn{cursor:pointer}
 .shg{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
@@ -1330,7 +1334,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 21:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 21:35</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2808,7 +2812,7 @@ function rxSafety(p,C){const W=[],cat=p.species==="cat",cur=tasksOf(p).filter(t=
  if(ns.length&&st.length&&(inC(isNsaid)||inC(isSter)))W.push({lv:1,m:"NSAID + 스테로이드 함께",d:`${[...new Set([...ns,...st].map(n=>noRt(txShort(n)).split(" ")[0]))].join(" · ")} · 위장관 궤양·출혈 위험`});
  const nsN=[...new Set(ns.map(n=>(n.match(/멜록시캄|카프로펜|로베나콕스|피로콕시브|피로콕시|케토프로펜/)||[n])[0]))];if(nsN.length>1&&inC(isNsaid))W.push({lv:1,m:"NSAID 두 가지",d:`${nsN.join(" · ")} · 같이 쓰면 안 돼요 (바꿀 땐 휴약)`});
  return W.sort((a,b)=>b.lv-a.lv)}
-function rxSafeOpen(p,W){let m=$("#rsM");if(!m){m=document.createElement("div");m.className="mask";m.id="rsM";m.innerHTML='<div class="sheet" id="rsS" style="max-width:560px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
+function rxSafeOpen(p,W){let m=$("#rsM");if(!m){m=document.createElement("div");m.className="mask";m.id="rsM";m.innerHTML='<div class="sheet" id="rsS" style="max-width:560px"></div>';m.addEventListener("click",e=>{if(e.target===m){m.classList.remove("open");dpBack(find("care",S.rsP))}});document.body.appendChild(m)}
  const red=W.some(w=>w.lv>1);S.rsP=p.id;S.rsW=W;
  $("#rsS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:18px">💊 처치표에 넣기 전에 ${W.length}가지 확인해 주세요</b></div><div class="meta" style="margin:2px 0 8px">${esc(p.name)} · ${esc([p.species==="cat"?"고양이":"강아지",p.breed,p.bw?p.bw+"kg":""].filter(Boolean).join(" · "))}</div>
  ${W.map(w=>`<div class="rsw${w.lv>1?" r":""}"><span>${w.lv>1?"⛔":"⚠"}</span><div><b>${esc(w.m)}</b><br>${esc(w.d)}</div></div>`).join("")}
@@ -2820,9 +2824,9 @@ function cartGo(p,ok){const C=cartOf(p);if(!C.length)return;if(!S.cartOpen&&C.so
   if(rx.length&&!rxCfg().ok&&!confirm(`아직 원장님 확인 전인 약 기본값이에요. 맞나요?\n\n${rx.map(i=>i.name).join("\n")}`))return;
  const now=Date.now();
  C.forEach(it=>{const dd={getTime:()=>it.at||now};if(it.kind==="rx"){tAddOne(p,it.name,it.every,dd.getTime());const t=p.tasks[p.tasks.length-1];t.rx={n:it.x.n,d:num(it.x.d),c:num(it.x.c),f:it.x.f,i:num(it.x.i),r:it.x.r||"IV"}}else tAddOne(p,it.name,it.every,dd.getTime())});
- if(S.dpSh){S.dpSh=0;const n0=Date.now();(p.tasks||[]).slice(-C.length).forEach(t=>{t.sh=1;t.every=0;if(t.due<=n0+60000)tDone(p,t.id,{at:t.due,quiet:true})})}
+ const dp=C.some(i=>i.dp);if(C.some(i=>i.sh)){const n0=Date.now();(p.tasks||[]).slice(-C.length).forEach(t=>{t.sh=1;t.every=0;if(t.due<=n0+60000)tDone(p,t.id,{at:t.due,quiet:true})})}
  if(ok&&ok.W){const k0=(p.tasks||[]).length-C.length;(p.tasks||[]).slice(k0).forEach(t=>{t.why={w:ok.W.map(w=>w.m).slice(0,6),r:ok.r||"",by:whoBy(),at:now}});p.logs=p.logs||[];p.logs.unshift({id:`l${now}rs`,time:hhmm(now),d:todayStr(),at:now,text:`💊 약 안전 확인: ${ok.W.map(w=>(w.lv>1?"⛔ ":"⚠ ")+w.m).join(" / ")}${ok.r?" · 이유: "+ok.r:""} · ${whoBy()}`})}
-  const bw=rxBwOf(p);if(!p.bw&&bw)p.bw=String(bw);const n=C.length;S.cart[p.id]=[];S.cartAt="";save("care");render();S.tkTab="do";tkRender();toast(`${p.name} · 처치 ${n}개를 처치표에 넣었어요`)}
+  const bw=rxBwOf(p);if(!p.bw&&bw)p.bw=String(bw);const n=C.length;S.cart[p.id]=dp?S.dpKeep||[]:[];if(dp){S.dpKeep=null;S.cartOpen=false}S.cartAt="";save("care");render();S.tkTab=dp?"plan":"do";tkRender();toast(`${p.name} · 처치 ${n}개를 처치표에 넣었어요`)}
 /* ---- 처치 묶음 (수술 후 기본 등) · 병원 전체에서 고칠 수 있음 ---- */
 const tbCfg=()=>{const v=ST.bundles&&ST.bundles.v;return v&&Array.isArray(v.list)?v.list:Object.entries(TTPL).map(([n,items])=>({n,items}))};
 function tbEditOpen(){let m=$("#tbM");if(!m){m=document.createElement("div");m.className="mask";m.id="tbM";m.innerHTML='<div class="sheet" id="tbS" style="max-width:460px"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}
@@ -2874,7 +2878,7 @@ function rxDiff(A,B){const F={d:"용량",c:"농도",f:"간격",r:"경로",i:"주
  Object.keys(b).forEach(n=>{if(!a[n]){out.push(`＋ ${n} 추가`);return}Object.keys(F).forEach(k=>{const o=k==="rg"?rgOf(a[n]):a[n][k],v=k==="rg"?rgOf(b[n]):b[n][k];if(String(o??"")!==String(v??""))out.push(`${n} ${F[k]} ${o===""||o==null?"-":o}→${v===""||v==null?"-":v}`)})});
  Object.keys(a).forEach(n=>{if(!b[n])out.push(`－ ${n} 삭제`)});return out}
 function rxCollect(){return [...document.querySelectorAll("#rxRows [data-rxr]")].map(r=>{const g=f=>(r.querySelector(`[data-rxf=${f}]`)||{}).value||"";return {n:g("n").trim().slice(0,30),d:num(g("d")),c:num(g("c")),f:g("f")||"BID",r:g("r")||"IV",i:num(g("i")),rg:g("rg").trim().slice(0,60),...(g("g")?{g:g("g")}:{})}}).filter(x=>x.n)}
-document.addEventListener("input",e=>{const t=e.target;if(t.id==="feR"&&S.fd){S.fd.q=+t.value;const b=$("#feQv");if(b)b.textContent=`${+(+t.value).toFixed(1)} ${S.fd.u}`;return}if((t.id==="feDmK"||t.id==="feDmKg"||t.id==="feDmF")&&S.fd){if(t.id==="feDmK"){S.fd.dmk=t.value;const g=$("#feDmKg");if(g)g.value=parseFloat(t.value)>0?+(parseFloat(t.value)*10).toFixed(0):""}else if(t.id==="feDmKg"){const v=parseFloat(t.value);S.fd.dmk=v>0?String(+(v/10).toFixed(2)):"";const h=$("#feDmK");if(h)h.value=S.fd.dmk}else if(+t.value>0)S.fd.dmf=+t.value;feDmRes();return}if(t.id==="stimIn"){stimPv();return}if(t.id==="bwIn"){bwPrev();return}if(t.id==="rxBw"){const p=find("care",S.tkId);if(p){S.rxBw[p.id]=t.value;rxRefresh()}}else if(t.id==="rxD"||t.id==="rxC"){S.rx[t.id==="rxD"?"d":"c"]=t.value;rxRefresh()}else if(t.id==="rxAt")S.rx.at=t.value;else if(t.id==="tName")S.tAddV.n=t.value;else if(t.id==="tpName"&&S.tp)S.tp.n=t.value;else if(t.id==="poN"&&S.po)S.po.n=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
+document.addEventListener("input",e=>{const t=e.target;if((t.id==="dpD"||t.id==="dpC"||t.id==="dpB")&&S.dp){const p=find("care",S.tkId);if(!p)return;if(t.id==="dpB")S.rxBw[p.id]=t.value;else S.dp[t.id==="dpD"?"d":"c"]=t.value;dpRes(p);return}if(t.id==="feR"&&S.fd){S.fd.q=+t.value;const b=$("#feQv");if(b)b.textContent=`${+(+t.value).toFixed(1)} ${S.fd.u}`;return}if((t.id==="feDmK"||t.id==="feDmKg"||t.id==="feDmF")&&S.fd){if(t.id==="feDmK"){S.fd.dmk=t.value;const g=$("#feDmKg");if(g)g.value=parseFloat(t.value)>0?+(parseFloat(t.value)*10).toFixed(0):""}else if(t.id==="feDmKg"){const v=parseFloat(t.value);S.fd.dmk=v>0?String(+(v/10).toFixed(2)):"";const h=$("#feDmK");if(h)h.value=S.fd.dmk}else if(+t.value>0)S.fd.dmf=+t.value;feDmRes();return}if(t.id==="stimIn"){stimPv();return}if(t.id==="bwIn"){bwPrev();return}if(t.id==="rxBw"){const p=find("care",S.tkId);if(p){S.rxBw[p.id]=t.value;rxRefresh()}}else if(t.id==="rxD"||t.id==="rxC"){S.rx[t.id==="rxD"?"d":"c"]=t.value;rxRefresh()}else if(t.id==="rxAt")S.rx.at=t.value;else if(t.id==="tName")S.tAddV.n=t.value;else if(t.id==="tpName"&&S.tp)S.tp.n=t.value;else if(t.id==="poN"&&S.po)S.po.n=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.classList&&(t.classList.contains("tpsel")||t.classList.contains("tpmin"))){let v;if(t.classList.contains("tpsel")){if(!t.value)return;v=+t.value}else{const [h,m]=t.value.split(":").map(Number);const dd=new Date();dd.setHours(h,m,0,0);if(dd.getTime()<Date.now()-6*3600000)dd.setDate(dd.getDate()+1);v=dd.getTime()}if(t.dataset.tgt==="rx"){S.rx.atMs=v;rxRefresh()}else if(t.dataset.tgt==="po"&&S.po){S.po.at=v;rxRefresh()}else if(S.tp){S.tp.at=v;tkRender()}return}
  if(t.id==="tEvery")S.tAddV.e=t.value;else if(t.id==="cartAt")S.cartAt=t.value;else if(t.classList&&t.classList.contains("tke")){const r=t.closest("[data-tke]");if(r){const k=r.dataset.tke;S.tkEd[k]={...(S.tkEd[k]||{}),[t.dataset.k]:t.value}}}});
 function vSplitOld(p){let ch=false;(p.tasks||[]).slice().forEach(t=>{if(!t||t.adhoc||!/바이탈/.test(t.name||""))return;ch=true;const i=p.tasks.indexOf(t),ks=["hr","rr","t"];
@@ -2942,24 +2946,40 @@ function tkTimeTable(p){const s0=shStart(p),now=Date.now(),C=[...Array(12).keys(
  return `<div class="shw"><div class="row" style="align-items:center;gap:6px"><div class="otitle" style="margin:0;flex:1">🗓 처치표 <span class="meta" style="font-weight:500">· ${d1.getMonth()+1}/${d1.getDate()} · ● 걸림 ✓ 끝남</span></div><button class="btn-xs" data-act="shnav" data-v="-6">‹ 6시간</button><button class="btn-xs" data-act="shnav" data-v="0">지금</button><button class="btn-xs" data-act="shnav" data-v="6">6시간 ›</button></div>
  <div class="shg"><table class="sht"><thead><tr><th class="shl">약 · 처치</th>${hd}</tr></thead><tbody>${top.map(rowH).join("")}${addRow("drug","약 추가")}${addRow("drug","약 추가")}${shRow("inj","수시 주사","아무 칸이나",isDrug)}${shRow("tx","수시 처치","아무 칸이나",t=>!isDrug(t))}${bot.map(rowH).join("")}${addRow("obs","관찰·처치 추가")}${addRow("obs","관찰·처치 추가")}</tbody></table></div>
  <div class="meta">빈 ＋ 칸을 누르면 그 시각부터 들어가요 · 줄 이름을 누르면 빼기</div></div>`}
-function shMask(id){let m=$("#"+id);if(!m){m=document.createElement("div");m.className="mask ioc";m.id=id;m.innerHTML='<div class="sheet shsheet"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
-function shClose(){document.querySelectorAll(".mask.ioc").forEach(m=>m.classList.remove("open"))}
+function shMask(id){let m=$("#"+id);if(!m){m=document.createElement("div");m.className="mask shmk";m.id=id;m.innerHTML='<div class="sheet shsheet"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
+function shClose(){document.querySelectorAll(".mask.shmk").forEach(m=>m.classList.remove("open"))}
 const SHPRE=["심박수 측정","호흡수 측정","체온 측정","혈압 측정","점막·CRT·의식","혈당 측정","배변·배뇨 확인","식이 급여","통증 평가","수액 확인","드레싱","RJ 드레싱"];
 /* 약 고르기 팝업 */
 function dpOpen(p,a,sh){S.dp={a:+a,k:null,f:sh?"1회":"BID",d:"",c:"",i:0,sh:!!sh};dpRender(p)}
+/* 실제로 들어갈 첫 시각: 지난 칸은 지금부터 · BID는 09:30·20:30에 맞춤 · 수시는 누른 칸 */
+function dpAt(){const D=S.dp,n=Date.now();if(D.sh)return n>=D.a&&n<D.a+H1?n:D.a+30*60000;const t=Math.max(D.a,n);return RX_FQ[D.f]===12?bidSnap(t):t}
+const dpCur=()=>{const D=S.dp,x=rxCfg().list[D.k];return x&&{...x,d:D.d,c:D.c,f:D.f,i:D.i}};
+/* 숫자를 바꿀 때마다 mL·범위·주의만 다시 그림 (입력칸은 그대로 두어 키보드가 안 튕김) */
+function dpRes(p){const D=S.dp,cur=dpCur(),bw=rxBwOf(p),r=cur&&rxCalc(cur,bw),g=cur&&rgOf(cur),out=g&&rgOut(g,D.d),q=(k,h)=>{const e=$(k);if(e)e.innerHTML=h};if(!cur)return;
+ q("#dpMl",r?(D.f==="CRI"?`${r.mlh}<small>mL/h</small>`:`${r.ml}<small>mL</small>`):`<small>${!bw?"체중을 넣어 주세요":!(num(D.d)>0)?"용량을 넣어 주세요":"농도를 넣어 주세요"}</small>`);
+ q("#dpSub",`${esc(p.name)}${bw?` ${bw}kg`:""}${r?` · ${r.mg}mg${D.f==="CRI"?"/일":""}`:""}${r&&num(D.i)&&D.f!=="CRI"?` · ${Math.round(r.ml/(num(D.i)/60)*10)/10}mL/h로 ${D.i}분`:""}`);
+ q("#dpRg",(g?`<div class="rgbox${out?" out":""}">📏 참고 범위 <b>${esc(g)}</b>${out?` · ⚠ 지금 ${esc(D.d)} 은(는) 범위 밖`:""}</div>`:"")+rxInfoHtml(p,cur,D.d,D.f))}
+function dpStep(v,s){v=num(v)||0;const w=s<0?v-1e-9:v,st=w>=10?1:w>=2?.5:w>=.2?.1:w>=.02?.01:.001,n=Math.round((v+s*st)*1000)/1000;return n>0?n:v}
+/* 팝업에서 고른 한 줄만 넣기: 예전 방식 바구니에 담아 둔 것은 따로 빼 두었다가 돌려놓음 */
+function dpAdd(p,it,sh){S.dpKeep=cartOf(p).filter(x=>!x.dp);it.dp=1;it.sh=!!sh;S.cart[p.id]=[it];S.cartOpen=true;shClose();cartGo(p);const m=$("#rsM");if(cartOf(p).some(x=>x.dp)&&!(m&&m.classList.contains("open")))dpBack(p)}
+function dpBack(p){if(!p||!cartOf(p).some(x=>x.dp))return false;S.cart[p.id]=S.dpKeep||[];S.dpKeep=null;S.cartOpen=false;if(S.dp)dpRender(p);return true}
 function dpRender(p){const m=shMask("dpM"),sh=m.querySelector(".sheet"),L=rxCfg().list,bw=rxBwOf(p),D=S.dp,F=rxFreq(),at=D.a,h=new Date(at).getHours();
  const fav=L.map((x,k)=>({x,k})).filter(o=>F[o.x.n]).sort((a,b)=>F[b.x.n]-F[a.x.n]).slice(0,6);
  const card=o=>{const r=rxCalc(o.x,bw);return `<button type="button" class="dpc rg${rxGi(o.x)}${D.k===o.k?" on":""}" data-act="dppick" data-k="${o.k}"><b>${esc(o.x.n)}</b><span>${r?(o.x.f==="CRI"?r.mlh+" mL/h":r.ml+" mL"):"-"}</span><small>${o.x.d}mg/kg · ${esc(o.x.f)}</small></button>`};
- const x=D.k!=null?L[D.k]:null,cur=x&&{...x,d:D.d,c:D.c,f:D.f,i:D.i},cr=cur&&rxCalc(cur,bw),sub=D.po;
- const det=x?`<div class="dpd"><div class="row" style="align-items:center;gap:8px"><b style="flex:1;font-size:16px">${esc(x.n)} ${x.r&&x.r!=="IV"?rtBadge(" "+x.r+" "):""}</b><span class="dpml">${cr?(D.f==="CRI"?cr.mlh+"<small>mL/h</small>":cr.ml+"<small>mL</small>"):`<small>${bw?"농도 필요":"체중 필요"}</small>`}</span></div>
-  <div class="meta">${esc(p.name)} ${bw?bw+"kg":""} · ${esc(String(D.d))}mg/kg ÷ ${esc(String(D.c))}mg/mL</div>
+ const x=D.k!=null?L[D.k]:null,ta=dpAt();
+ const det=x?`<div class="dpd"><div class="row" style="align-items:center;gap:8px"><b style="flex:1;font-size:16px">${esc(x.n)} ${x.r&&x.r!=="IV"?rtBadge(" "+x.r+" "):""}</b><span class="dpml" id="dpMl"></span></div>
+  <div class="meta" id="dpSub"></div>
+  <div class="dpq"><span>용량</span><button type="button" class="dpst" data-act="dpstep" data-v="-1" aria-label="용량 줄이기">−</button><input class="in" id="dpD" inputmode="decimal" value="${esc(D.d)}"><button type="button" class="dpst" data-act="dpstep" data-v="1" aria-label="용량 늘리기">＋</button><span>mg/kg${D.f==="CRI"?"/일":""}</span></div>
+  <div class="dpq"><span>농도</span><input class="in" id="dpC" inputmode="decimal" value="${esc(D.c)}"><span>mg/mL</span>${num(p.bw)?"":`<span style="margin-left:8px">체중</span><input class="in" id="dpB" inputmode="decimal" value="${bw||""}"><span>kg</span>`}</div>
+  <div id="dpRg"></div>
   ${D.sh?"":`<div class="sg">${Object.keys(RX_FQ).map(f=>`<button type="button" class="${D.f===f?"on":""}" data-act="dpfq" data-v="${f}">${f}</button>`).join("")}</div>`}
-  <button type="button" class="btn" style="height:50px;font-size:16px" data-act="dpgo" data-id="${p.id}">✓ 처치 · ${a2t(at)}${D.sh?(at<=Date.now()?" 바로 기록":" 예정"):"부터"+(D.f==="BID"?" (BID 09:30·20:30)":"")}</button></div>`:"";
+  ${D.f==="CRI"?"":`<div class="sg">${[0,30,60].map(v=>`<button type="button" class="${(num(D.i)||0)===v?"on":""}" data-act="dpinf" data-v="${v}">${v?v+"분 주입":"바로 주사"}</button>`).join("")}</div>`}
+  <button type="button" class="btn" style="height:50px;font-size:16px" data-act="dpgo" data-id="${p.id}">✓ 처치 · ${D.sh?(ta<=Date.now()?`${hhmm(ta)} 바로 기록`:`${fxWhen(ta)} 예정`):`${fxWhen(ta)}부터`}</button></div>`:"";
  sh.innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">${D.sh?"⚡ 수시 주사":"💉 약 고르기"} · ${h<12?"오전":"오후"} ${h%12||12}시</b><button class="btn gh" data-act="shclose">닫기</button></div>
- ${det}${fav.length?`<div class="rxh">자주 쓴 약</div><div class="dpg">${fav.map(card).join("")}</div>`:""}
+ ${D.sh&&!x?shList(p,D.a,isDrug):""}${det}${fav.length?`<div class="rxh">자주 쓴 약</div><div class="dpg">${fav.map(card).join("")}</div>`:""}
  ${[...RX_GRP.map(g=>g[0]),"기타"].map(g=>[g,L.map((x,k)=>({x,k})).filter(o=>rxGrp(o.x)===g)]).filter(g=>g[1].length).map(([g,it])=>`<div class="rxh">${esc(g)}</div><div class="dpg">${it.map(card).join("")}</div>`).join("")}
- <div class="rxh">💊 경구약</div><div class="dpg"><button type="button" class="dpc" data-act="dppo" data-id="${p.id}" data-f="SID"><b>경구약 SID</b><small>하루 1번</small></button><button type="button" class="dpc" data-act="dppo" data-id="${p.id}" data-f="BID"><b>경구약 BID</b><small>하루 2번</small></button><button type="button" class="dpc" data-act="dppo" data-id="${p.id}" data-f="TID"><b>경구약 TID</b><small>하루 3번</small></button></div>
- <div class="meta">약 목록은 ⚙ 약물 설정에서 고친 것이에요 · 넣을 때 약 안전 확인이 떠요 · 수액·CRI는 아래 '예전 방식'</div>`;m.classList.add("open")}
+ <div class="rxh">💊 경구약</div><div class="dpg">${(D.sh?[["1회","지금 한 번"]]:[["SID","하루 1번"],["BID","하루 2번"],["TID","하루 3번"]]).map(([f,l])=>`<button type="button" class="dpc" data-act="dppo" data-id="${p.id}" data-f="${f}"><b>경구약 ${f}</b><small>${l}</small></button>`).join("")}</div>
+ <div class="meta">약 목록은 ⚙ 약물 설정에서 고친 것이에요 · 넣을 때 약 안전 확인이 떠요 · 수액·CRI는 아래 '예전 방식'</div>`;m.classList.add("open");if(x)dpRes(p)}
 const a2t=ms=>{const d=new Date(ms);return `${d.getHours()<12?"오전":"오후"} ${d.getHours()%12||12}시`};
 /* 관찰·처치 팝업 */
 function obOpen(p,a){S.ob={a:+a,n:"",e:4};obRender(p)}
@@ -2970,12 +2990,13 @@ function obRender(p){const m=shMask("obM"),sh=m.querySelector(".sheet"),O=S.ob,h
  <input class="in" id="obName" style="height:42px" maxlength="40" placeholder="다른 이름 직접 쓰기" value="${SHPRE.includes(O.n)?"":esc(O.n)}">
  <div class="sg">${EVS.map(([v,l])=>`<button type="button" class="${+O.e===v?"on":""}" data-act="obev" data-v="${v}">${l}</button>`).join("")}</div>
  <button type="button" class="btn" style="height:50px;font-size:16px" data-act="obgo" data-id="${p.id}">✓ 처치 · ${a2t(O.a)}부터</button>`;m.classList.add("open")}
+/* 이 시간 칸에 이미 넣은 수시 처치: 예정이면 완료, 잘못 넣었으면 빼기 */
+function shList(p,a,F){const L=(p.tasks||[]).filter(t=>t&&t.sh&&F(t)&&t.due>=a&&t.due<a+H1);return L.length?`<div class="otitle" style="margin:0">이 시간에 넣은 것</div>${L.map(t=>{const dn=(t.h||[]).length;return `<div style="display:flex;align-items:center;gap:6px"><span style="flex:1">${hhmm(t.due)} ${esc(t.name)}${dn?" ✓":""}</span>${dn?"":`<button class="btn-xs tdone" data-act="shdone" data-id="${p.id}" data-t="${t.id}">✓ 완료</button>`}<button class="btn-xs" data-act="shdel" data-id="${p.id}" data-t="${t.id}">✕ 빼기</button></div>`}).join("")}`:""}
 /* ⚡ 수시 처치 팝업 */
-function shOpen(p,a){S.shA=+a;const m=shMask("shM"),sh=m.querySelector(".sheet"),h=new Date(a).getHours(),L=(p.tasks||[]).filter(t=>t&&t.sh&&t.due>=a&&t.due<a+H1),drugs=[...new Set((p.tasks||[]).filter(t=>t&&!t.sh&&!t.adhoc&&isDrug(t)).map(t=>t.name))];
+function shOpen(p,a){S.shA=+a;const m=shMask("shM"),sh=m.querySelector(".sheet"),h=new Date(a).getHours();
  sh.innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">⚡ 수시 처치 (주사 외) · ${h<12?"오전":"오후"} ${h%12||12}시</b><button class="btn gh" data-act="shclose">닫기</button></div>
  <div class="meta" style="margin-top:-4px">${esc(p.name)}${p.bw?" · "+esc(p.bw)+"kg":""} · ${a<=Date.now()?"지금·지난 시간이라 누르면 바로 한 걸로 기록돼요":"앞으로 할 일로 예정돼요"}</div>
- ${L.length?`<div class="otitle" style="margin:0">이 시간에 넣은 것</div>${L.map(t=>`<div class="row" style="align-items:center;gap:6px"><span style="flex:1">${hhmm(t.due)} ${esc(t.name)}${(t.h||[]).length?" ✓":""}</span><button class="btn-xs" data-act="shdel" data-id="${p.id}" data-t="${t.id}">✕ 빼기</button></div>`).join("")}`:""}
- ${drugs.length?`<div class="otitle" style="margin:0">이 아이 처치표의 약 (같은 용량)</div><div class="shch">${drugs.map(n=>`<button class="shchip" data-act="shpick" data-id="${p.id}" data-a="${a}" data-n="${esc(n)}">${esc(txShort(n))}</button>`).join("")}</div>`:""}
+ ${shList(p,a,t=>!isDrug(t))}
  <div class="otitle" style="margin:0">자주 쓰는 처치</div><div class="shch">${SHPRE.map(n=>`<button class="shchip" data-act="shpick" data-id="${p.id}" data-a="${a}" data-n="${esc(n)}">${esc(n)}</button>`).join("")}</div>
  <div class="row" style="gap:6px"><input class="in" id="shName" style="flex:1;height:42px" maxlength="40" placeholder="다른 처치 이름 직접 쓰기"><button class="btn" style="height:42px" data-act="shpick" data-id="${p.id}" data-a="${a}" data-n="">＋ 넣기</button></div>`;m.classList.add("open")}
 function shPick(p,a,n){n=String(n||"").trim()||String((($("#shName")||{}).value)||"").trim();if(!n){toast("처치 이름을 골라 주세요");return}
@@ -8581,7 +8602,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  tbsave:async()=>{if(!S.adm)return;const L=[...document.querySelectorAll("#tbS [data-tb]")].map(r=>({n:r.querySelector("[data-k=n]").value.trim(),items:r.querySelector("[data-k=i]").value.split("\n").map(l=>l.split(/[,，]/)).map(([n,e])=>[String(n||"").trim(),num(e)]).filter(([n])=>n)})).filter(b=>b.n&&b.items.length);
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/bundles.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({list:L,by:qMe(),at:Date.now()})});if(!r.ok)throw 0;ST.bundles={v:{list:L},got:true};$("#tbM").classList.remove("open");tkRender();toast("처치 묶음을 저장했어요 · 모든 기기에 반영")}catch(e){toast("저장하지 못했어요")}},
  cartdel:()=>{const p=find("care",id);if(!p)return;cartOf(p).splice(+d.i,1);S.cartEd=null;tkRender()},carted:()=>{S.cartEd=S.cartEd===+d.i?null:+d.i;tkRender()},cartev:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.every=+d.v;tkRender()},cartnow:()=>{const p=find("care",id),it=p&&cartOf(p)[+d.i];if(!it)return;it.at=0;tkRender()},cartclr:()=>{S.cartEd=null;const p=find("care",id);if(p){S.cart[p.id]=[];tkRender()}},cartgo:()=>{const p=find("care",id);if(p)cartGo(p)},
- rsback:()=>{const m=$("#rsM");if(m)m.classList.remove("open");S.cartOpen=true;tkRender()},
+ rsback:()=>{const m=$("#rsM");if(m)m.classList.remove("open");if(dpBack(find("care",S.rsP)))return;S.cartOpen=true;tkRender()},
  rsok:()=>{const p=find("care",S.rsP),W=S.rsW||[],r=(($("#rsWhy")||{}).value||"").trim();if(!p)return;if(W.some(w=>w.lv>1)&&!r){toast("빨간 항목이 있어요 · 이유를 한 줄 써 주세요");const i=$("#rsWhy");if(i)i.focus();return}$("#rsM").classList.remove("open");cartGo(p,{W,r})},
  rcstart:()=>{const m=$("#pmM");if(m)m.classList.remove("open");const a=$("#an");if(a)a.classList.remove("open");rcStart(id)},rcopen:()=>{const m=$("#pmM");if(m)m.classList.remove("open");const s0=$("#sosM");if(s0)s0.remove();rcOpen(id)},rcclose:rcClose,rcev:()=>rcEv(d.v),rccopy:rcCopy,
  rcend:()=>{S.rcAsk=!S.rcAsk;rcRender()},rcout:()=>{const p=find("care",S.rcId);S.rcAsk=false;if(p)rcFinish(p,d.v)},
@@ -8741,11 +8762,15 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  shrdel:()=>{const p=find("care",id);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;p.tasks=p.tasks.filter(x=>x.id!==d.t);save("care");render();shClose();tkRender();trashed("task",`${p.name} · ${t.name}`,{pid:id,task:t},`'${t.name}' 처치를 뺐어요`)},
  dppick:()=>{const D=S.dp,x=rxCfg().list[+d.k];if(!D||!x)return;D.k=+d.k;D.d=String(x.d);D.c=String(x.c||"");D.f=D.sh?"1회":x.f;D.i=num(x.i);dpRender(find("care",S.tkId));const m=$("#dpM .sheet");if(m)m.scrollTop=0},
  dpfq:()=>{S.dp.f=d.v;dpRender(find("care",S.tkId))},
- dpgo:()=>{const p=find("care",id),D=S.dp,x=D&&rxCfg().list[D.k];if(!p||!x)return;const it={...x,d:num(D.d),c:num(D.c),f:D.f,i:num(D.i)};S.rx=S.rx||{};const nw=Date.now();S.rx.atMs=D.sh?(nw>=D.a&&nw<D.a+H1?0:D.a+30*60000):(D.a>nw?D.a:0);S.dpSh=D.sh?1:0;cartOf(p).length=0;cartRx(p,it);if(!cartOf(p).length)return;S.cartOpen=true;shClose();cartGo(p);S.tkTab="plan";tkRender()},
- dppo:()=>{const p=find("care",id);if(!p)return;const D=S.dp;cartOf(p).length=0;const P={fq:d.f,m:"",n:"",f:"",q:"",at:D.a>Date.now()?D.a:0};cartOf(p).push({key:"po:"+poName(P),kind:"po",P,name:poName(P),every:RX_FQ[P.fq]??12,at:P.at});S.cartOpen=true;shClose();cartGo(p);S.tkTab="plan";tkRender()},
+ dpinf:()=>{S.dp.i=+d.v;dpRender(find("care",S.tkId))},
+ dpstep:()=>{const D=S.dp,i=$("#dpD"),p=find("care",S.tkId);if(!D||!p)return;D.d=String(dpStep(D.d,+d.v));if(i)i.value=D.d;dpRes(p)},
+ dpgo:()=>{const p=find("care",id),D=S.dp,x=D&&dpCur();if(!p||!x)return;const it={...x,d:num(D.d),c:num(D.c),i:num(D.i)},r=rxCalc(it,rxBwOf(p));if(!r){toast(!rxBwOf(p)?"체중을 먼저 넣어 주세요":!(it.d>0)?"용량을 넣어 주세요":`${x.n} 농도를 넣어 주세요`);return}
+  dpAdd(p,{key:"rx:"+x.n,kind:"rx",x:it,name:rxName(it,r),every:RX_FQ[D.f]??12,at:dpAt()},D.sh)},
+ dppo:()=>{const p=find("care",id),D=S.dp;if(!p||!D)return;const P={fq:D.sh?"1회":d.f,m:"",n:"",f:"",q:""},n=Date.now();dpAdd(p,{key:"po:"+poName(P),kind:"po",P,name:poName(P),every:RX_FQ[P.fq]??12,at:D.sh?dpAt():Math.max(D.a,n)},D.sh)},
  obpick:()=>{const O=S.ob;O.n=d.v;O.e=TPRE_EV[d.v]??4;obRender(find("care",S.tkId))},obev:()=>{S.ob.e=+d.v;const i=$("#obName");if(i&&i.value.trim()&&!SHPRE.includes(S.ob.n))S.ob.n=i.value.trim();obRender(find("care",S.tkId))},
  obgo:()=>{const p=find("care",id),O=S.ob;if(!p||!O)return;const n=(O.n&&SHPRE.includes(O.n)?O.n:(($("#obName")||{}).value||O.n)).trim();if(!n){toast("처치 이름을 골라 주세요");return}tAddOne(p,n,+O.e,O.a>Date.now()?O.a:Date.now());save("care");render();shClose();tkRender();toast(`${txShort(n)} · ${a2t(O.a)}부터 처치표에 넣었어요`)},
- shdel:()=>{const p=find("care",id);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===d.t);if(!t||!confirm(`${txShort(t.name)} ${hhmm(t.due)}를 뺄까요?`))return;(t.h||[]).forEach(h=>{p.logs=(p.logs||[]).filter(l=>l.id!==h.lid)});p.tasks=p.tasks.filter(x=>x!==t);save("care");render();tkRender();shOpen(p,S.shA)},
+ shdone:()=>{const p=find("care",id);if(!p)return;shClose();tDone(p,d.t);tkRender()},
+ shdel:()=>{const p=find("care",id);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===d.t);if(!t||!confirm(`${txShort(t.name)} ${hhmm(t.due)}를 뺄까요?`))return;(t.h||[]).forEach(h=>{p.logs=(p.logs||[]).filter(l=>l.id!==h.lid)});p.tasks=p.tasks.filter(x=>x!==t);save("care");render();tkRender();isDrug(t)?dpOpen(p,S.dp.a,true):shOpen(p,S.shA)},
  gcell:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;const x=+d.x;if((t.h||[]).some(h=>h.due===x)){tUndo(p,t,x);return}
   if(x!==t.due)return;if(vKinds(t).length){vitOpen(p,t);return}if(chFor(t)){chOpen(p,t);return}if(x>Date.now()+60*60000&&!confirm(`${hhmm(x)} 처치를 미리 완료로 할까요?`))return;tDone(p,t.id);tkRender()},
  fxack:()=>{const b=$("#fxWarn");if(b){qls("fxAck",b.dataset.k);b.remove()}},
