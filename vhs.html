@@ -67,6 +67,25 @@ details.more .row{margin-top:6px}
 body{padding-bottom:78px}
 @media(max-width:900px){h1 .hint{display:none}h1{font-size:15px;margin:0 0 4px}.wrap{padding:6px}.card{padding:8px;border-radius:10px}#stage{height:calc(100dvh - 215px);min-height:300px}}
 @media(pointer:coarse){#bScreen,#bSnap,.kbd,#getM .hint{display:none}button,select,input{min-height:48px}button{min-width:48px}.row,#bar .top,#tools{gap:8px}#steps{gap:8px}#steps .step button{padding:8px 14px}details.more summary{padding:12px 0;min-height:44px}}
+/* ── 아이폰 느낌(색·모서리만. 크기·여백·테두리 두께는 그대로라 배치와 조작 위치가 안 바뀌어요) ── */
+:root{--bg:#000;--card:#1c1c1e;--ink:#f2f2f7;--sub:#98989f;--line:#38383a;--brand:#0a84ff;--brand2:#2c2c2e;--onbrand:#fff;--ok:#30d158;--warn:#ff9f0a}
+body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Apple SD Gothic Neo",Pretendard,"Malgun Gothic",sans-serif;-webkit-font-smoothing:antialiased}
+.card{border-color:transparent;border-radius:16px}
+.card h2{color:var(--sub)}
+button,select,input{border-radius:12px;border-color:transparent;background:var(--brand2)}
+button:hover{border-color:transparent;filter:brightness(1.18)}
+button.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+button.on{background:#48484a;border-color:transparent}
+input[type=checkbox],input[type=range]{accent-color:var(--brand)}
+#steps .step button{background:var(--brand2);border-color:transparent}#steps .step button[data-opt="1"]{border-color:var(--line)}#steps .step button.fix{border-color:#fff}
+#msg{border-left-color:transparent;border-radius:12px;background:var(--brand2)}
+#stage{border-color:transparent}
+#getM{border-color:transparent;border-radius:14px;background:#2c2c2e}
+.res div{border-top-color:transparent;background:var(--brand2);border-radius:14px}
+#fbar{background:rgba(28,28,30,.82);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+#fbar button{border-radius:14px}
+.aiNote{color:#ffb3ae}
+/* 큰 창(전체 화면): 영상 칸을 넓고 높게 */@media(min-width:1400px) and (pointer:fine){.wrap{max-width:1900px}#stage{height:calc(100vh - 270px)}#cv{display:block;margin:0 auto}}
 </style>
 </head>
 <body>
@@ -120,7 +139,7 @@ body{padding-bottom:78px}
    <div class="row" id="echoRow" hidden style="flex-direction:column;align-items:flex-start;gap:4px"><div class="hint" id="echoTx"></div><label><input type="checkbox" id="eSame"> 이 심초음파는 이번 방문(이 영상과 같은 시기) 것이에요</label></div>
    <div class="row" id="cond"><select id="cIn" title="흡기 정도"><option value="">흡기 모름</option><option value="ok">흡기 충분</option><option value="low">흡기 부족</option></select><label><input type="checkbox" id="cRot"> 몸 틀어짐</label><label><input type="checkbox" id="cUn"> 심장 경계 불명확</label></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
-   <div id="qin"><div class="row"><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button><button id="bAutoN" title="자동 눈금 간격을 1% 좁혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 넓을 때)">간격 좁게</button><button id="bAutoW" title="자동 눈금 간격을 1% 넓혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 촘촘할 때)">간격 넓게</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
+   <div id="qin"><div class="hint aiNote">⚠ AI는 참고용이에요. T4·긴 축·짧은 축·VLAS 좌표를 꼭 직접 확인하고 고쳐 주세요.</div><div class="hint" id="aiStat" role="status"></div><div class="row"><label><input type="checkbox" id="cAI" checked> 영상을 열면 AI가 먼저 찍기</label></div><div class="row"><button id="bAI" class="pri" title="이 PC의 VHS_AI 프로그램이 점을 먼저 찍어 줘요. 사진은 이 PC 밖으로 안 나가요">🤖 AI 먼저 찍기</button><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button><button id="bAutoN" title="자동 눈금 간격을 1% 좁혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 넓을 때)">간격 좁게</button><button id="bAutoW" title="자동 눈금 간격을 1% 넓혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 촘촘할 때)">간격 넓게</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
    <div class="hint" id="sen"></div><div class="row"><button id="bSen">📋 차트용 문장 복사</button></div>
    <div class="warn" id="wn"></div>
   </div>
@@ -166,7 +185,7 @@ function setImage(src){window.__gvAsked=false;const c=document.createElement("ca
  const s=saved();if(s&&s.w>0.02&&s.h>0.02)applyCrop(s);else{crop=null;mode="crop";base=full;msg("영상 부분만 드래그해서 자르세요. (환자 이름 등이 안 보이게)")}
  $("empty").style.display="none";fit();redraw();ui()}
 function applyCrop(f){crop=f;const x=Math.round(f.x*full.width),y=Math.round(f.y*full.height),w=Math.max(8,Math.round(f.w*full.width)),h=Math.max(8,Math.round(f.h*full.height));
- const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(full,x,y,w,h,0,0,w,h);base=c;mode="measure";T0=Date.now();UD=MV=0;P=newP();cur=0;msg("점을 찍으세요: "+STEPS[0].t)}
+ const c=document.createElement("canvas");c.width=w;c.height=h;c.getContext("2d").drawImage(full,x,y,w,h,0,0,w,h);base=c;mode="measure";T0=Date.now();UD=MV=0;P=newP();cur=0;autoAI();msg("점을 찍으세요: "+STEPS[0].t)}
 /* 🗂 사진 폴더 한꺼번에: 폴더를 고르면 안의 사진을 차례로 열고, ✅ 확정하면 바로 다음 사진으로 넘어가요. 끝낸 사진은 기억해서 다시 열어도 건너뛰어요 */
 const BAT={on:false,L:[],i:0,cur:null,done:new Set()};
 const batK=f=>(f.webkitRelativePath||f.name)+"|"+f.size;
@@ -208,7 +227,7 @@ $("bScreen").onclick=async()=>{getMenu(false);try{if(stream)stream.getTracks().f
 $("bSnap").onclick=()=>{if(stream&&window._v&&window._v.videoWidth)setImage(window._v)};
 /* 케어 노트의 📏가 화면에서 잘라 보낸 영상 받기 (같은 크롬의 창끼리만) */
 let tookAt=0;
-function setCropped(im){const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);full=c;crop={x:0,y:0,w:1,h:1};base=c;mode="measure";T0=Date.now();UD=MV=0;P=newP();cur=0;$("empty").style.display="none";fit();redraw();ui();msg("📺 화면에서 자른 영상이에요. 환축번호를 확인하고 점을 찍으세요: "+STEPS[0].t)}
+function setCropped(im){autoAI();const c=document.createElement("canvas");c.width=im.width;c.height=im.height;c.getContext("2d").drawImage(im,0,0);full=c;crop={x:0,y:0,w:1,h:1};base=c;mode="measure";T0=Date.now();UD=MV=0;P=newP();cur=0;$("empty").style.display="none";fit();redraw();ui();msg("📺 화면에서 자른 영상이에요. 환축번호를 확인하고 점을 찍으세요: "+STEPS[0].t)}
 function take(){const o=window.opener;let pd=null;try{pd=o&&!o.closed&&o.__vhsPending}catch(e){}if(!pd)return false;o.__vhsPending=null;tookAt=Date.now();try{window.focus()}catch(e){}MASKED=!!pd.masked;
  const u=URL.createObjectURL(pd.blob),im=new Image();im.onload=()=>{setCropped(im);URL.revokeObjectURL(u);noAuto()};im.src=u;return true}
 window.__vhsTake=take;window.__vhsSetNo=r=>{if(!r||!r.no)return;$("no").value=r.no;$("noHint").textContent=(r.nm?r.nm+" · ":"")+r.how;$("noHint").style.color=r.bad?"#c2410c":"";prevUpd()};{let n=0;const iv=setInterval(()=>{if(take()||++n>40)clearInterval(iv)},250)}
@@ -225,12 +244,14 @@ async function clipAuto(){if(Date.now()-tookAt<4000)return;if(document.hidden||!
 addEventListener("focus",clipAuto);document.addEventListener("visibilitychange",clipAuto);setTimeout(clipAuto,400);
 /* 화면 맞춤·그리기 */
 function zMax(){const b=mode==="crop"?full:base;if(!b)return 4;return Math.max(.1,Math.min(6,Math.sqrt(9e6/(b.width*b.height)),7000/Math.max(b.width,b.height)))}
-function fit(){const b=mode==="crop"?full:base;if(!b)return;z=Math.min(1.6,Math.max(.1,(stage.clientWidth-4)/b.width))}
+function fit(){const b=mode==="crop"?full:base;if(!b)return;const big=matchMedia(BIGWIN).matches;/* 큰 창에서는 세로도 함께 맞춰 영상 전체가 한눈에 */z=Math.min(big?3:1.6,Math.max(.1,Math.min((stage.clientWidth-4)/b.width,big?(stage.clientHeight-4)/b.height:9)))}
+const BIGWIN="(min-width:1400px) and (pointer:fine)";
 let HIDE=false,TK=1;try{TK=localStorage.getItem("sb_vhs_thin")==="1"?.45:1}catch(e){}
 function redraw(){requestAnimationFrame(()=>tip());const b=mode==="crop"?full:base;if(!b)return;cv.width=Math.round(b.width*z);cv.height=Math.round(b.height*z);
  ctx.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";ctx.drawImage(b,0,0,cv.width,cv.height);ctx.filter="none";
  if(HIDE&&mode!=="crop")return;
  if(mode==="crop"){if(drag&&drag.rect){const r=drag.rect;ctx.strokeStyle="#ffd33d";ctx.lineWidth=2;ctx.setLineDash([6,4]);ctx.strokeRect(r.x*z,r.y*z,r.w*z,r.h*z);ctx.setLineDash([])}return}
+ /* AI가 찍은 상태에서는 VHS_AI 프로그램처럼 깔끔하게 그려요. 눈금을 직접 고치는 중이면 원래 눈금 화면으로 */const ai=aiPts();if(ai){aiDraw(ai);return}
  STEPS.forEach((s,i)=>{const pts=P[s.k];ctx.strokeStyle=s.c;ctx.fillStyle=s.c;ctx.lineWidth=(i===cur?2.5:1.5)*TK;
   if(pts.length>1){ctx.beginPath();pts.forEach((p,j)=>j?ctx.lineTo(p[0]*z,p[1]*z):ctx.moveTo(p[0]*z,p[1]*z));ctx.stroke()}
   pts.forEach((p,j)=>{ctx.beginPath();ctx.arc(p[0]*z,p[1]*z,(i===cur?5:4)*(TK<1?.65:1),0,7);ctx.fill();
@@ -239,6 +260,16 @@ function redraw(){requestAnimationFrame(()=>tip());const b=mode==="crop"?full:ba
  if(quick&&spPath()&&P.path.length){const pa=spPath();ctx.save();ctx.strokeStyle="#f5c542";ctx.setLineDash([5,4]);ctx.lineWidth=1.5*TK;ctx.beginPath();pa.pts.forEach((q,j)=>j?ctx.lineTo(q[0]*z,q[1]*z):ctx.moveTo(q[0]*z,q[1]*z));ctx.stroke();ctx.restore()}
 
  guide();overlay();if(quick&&AT)ticks()}
+/* VHS_AI 프로그램과 같은 그리기: 초록 척추선·눈금, 빨강 장축, 하늘 단축, 노랑 VLAS, 속 빈 점 + 이름 */
+function aiPts(){if(!(quick&&P.ai&&!P.seed.length&&STEPS[cur].k!=="seed"))return null;const pa=spPath();return pa&&pa.pts.length===7?pa.pts:null}
+function aiDraw(s,ctx=cv.getContext("2d"),T=p=>[p[0]*z,p[1]*z]){const line=(a,b,c,w)=>{ctx.strokeStyle=c;ctx.lineWidth=(w||2)*TK;ctx.beginPath();ctx.moveTo(...T(a));ctx.lineTo(...T(b));ctx.stroke()};
+ s.forEach((p,i)=>{if(i)line(s[i-1],p,"rgba(61,224,106,.5)");const a=s[Math.max(i-1,0)],b=s[Math.min(i+1,6)],L=dist(a,b);if(!L)return;const h=L/(Math.min(i+1,6)-Math.max(i-1,0))*.4,nx=-(b[1]-a[1])/L*h,ny=(b[0]-a[0])/L*h;line([p[0]-nx,p[1]-ny],[p[0]+nx,p[1]+ny],"#3de06a")});
+ const lg=P.long,sh=P.short,va=P.vlas;
+ if(lg.length===2){line(lg[0],lg[1],"#ff5a5a");const a=lg[0],ux=lg[1][0]-a[0],uy=lg[1][1]-a[1];[1/3,5/12,1/2,7/12,2/3].forEach(f=>{const o=[a[0]+ux*f,a[1]+uy*f];line([o[0]+uy*.4,o[1]-ux*.4],[o[0]-uy*.4,o[1]+ux*.4],"rgba(255,255,255,.3)")})}
+ if(sh.length===2)line(sh[0],sh[1],"#4fd8ff");if(va.length===2)line(va[0],va[1],"#ffd83d");
+ const dot=(p,c,name)=>{const q=T(p),r=5*(TK<1?.7:1);ctx.strokeStyle=ctx.fillStyle=c;ctx.lineWidth=2*TK;ctx.beginPath();ctx.arc(q[0],q[1],r,0,7);ctx.stroke();ctx.font="bold 13px sans-serif";ctx.fillText(name,q[0]+r+2,q[1]-r-2)};
+ s.forEach((p,i)=>dot(p,"#3de06a","T"+(4+i)));
+ lg.forEach((p,i)=>dot(p,i?"#c28bff":"#ffd83d",i?"심첨":"기관 갈림"));sh.forEach((p,i)=>dot(p,"#c28bff","단축"+(i+1)));if(va.length===2)dot(va[1],"#ffd83d","VLAS")}
 /* 짧은 축 단계: 긴 축에 수직인 보조선과 가운데 1/3 표시 */
 function guide(){if(!quick||STEPS[cur].k!=="short"||P.long.length<2||!$("cSnap").checked)return;const a=P.long[0],b=P.long[1],L=dist(a,b);if(L<5)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]],R=L*.9;ctx.save();ctx.strokeStyle="rgba(74,168,255,.55)";ctx.lineWidth=1;ctx.setLineDash([6,5]);[1/3,.5,2/3].forEach((f,i)=>{const c=[a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f];ctx.beginPath();ctx.moveTo((c[0]-n[0]*R)*z,(c[1]-n[1]*R)*z);ctx.lineTo((c[0]+n[0]*R)*z,(c[1]+n[1]*R)*z);ctx.globalAlpha=i===1?1:.5;ctx.stroke()});ctx.restore()}
 /* 척추 길: T4 → 방향 점 → (선택) 길 점들을 이은 꺾은선. 눈금·L'S'V' 선이 이 길을 따라가요 */
@@ -356,7 +387,7 @@ cv.addEventListener("pointerdown",e=>{lastPT=e.pointerType;if(!full||e.button!==
 function placeAt(p){const s=STEPS[cur];if(s.k==="t4")P.checked=false;if(quick&&s.k==="vlas"&&!P.vlas.length&&P.long.length)P.vsh=true,P.vlas.push([P.long[0][0],P.long[0][1]]);if(quick&&s.k==="seed"&&AT){fixPlace(p);return}if(P[s.k].length<s.max){if(quick&&s.k==="short"&&P.short.length===1&&P.long.length===2&&$("cSnap").checked){const a=P.long[0],b=P.long[1],L=dist(a,b);if(L>5){const n=[-(b[1]-a[1])/L,(b[0]-a[0])/L],s0=P.short[0],t=(p[0]-s0[0])*n[0]+(p[1]-s0[1])*n[1];p=[s0[0]+n[0]*t,s0[1]+n[1]*t]}}P[s.k].push(p);sel={k:s.k,i:P[s.k].length-1};if(AT&&(s.k==="path"||s.k==="seed"))AT=BD=autoBoundaries();if(P[s.k].length>=s.max&&cur<STEPS.length-1){cur++;msg(STEPS[cur].h)}if(s.k==="seed"&&P.seed.length>=s.max&&fixBack!=null){cur=fixBack;fixBack=null;msg("🪜 경계 "+s.max+"개 완료. 이어서: "+STEPS[cur].h)}if(quick&&s.k==="t4"&&P.t4.length>=2&&!AT&&base){AT=BD=autoBoundaries();if(AT){$("fixFab").classList.add("pulse")}if(AT)msg("🪜 눈금 자동 표시(신뢰도 "+AT.conf.toFixed(2)+"). 안 맞으면 사진 위 [눈금이 안 맞아요]. 맞으면 이어서: "+STEPS[cur].h)}redraw();ui()}}
 cv.addEventListener("pointermove",e=>{if(e.pointerType==="touch"&&TP.has(e.pointerId)){TP.set(e.pointerId,[e.clientX,e.clientY]);if(pinch){pinchMove();return}}if(!drag)return;const p=pos(e);if(drag.pend){drag.p=p;return}if(drag.newp&&!drag.moved){if(Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<4)return;drag.moved=true}
  if(drag.rect){const o=drag.o;drag.rect={x:Math.min(o[0],p[0]),y:Math.min(o[1],p[1]),w:Math.abs(p[0]-o[0]),h:Math.abs(p[1]-o[1])};redraw()}
- else if(drag.h){if(!drag.cnt){drag.cnt=1;MV++}P[drag.h.k][drag.h.i]=p;if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
+ else if(drag.h){if(!drag.cnt){drag.cnt=1;MV++}{const old=P[drag.h.k][drag.h.i];P[drag.h.k][drag.h.i]=p;aiFollow(drag.h.k,drag.h.i,old)}if(AT&&(drag.h.k==="t4"||drag.h.k==="path"||drag.h.k==="seed")){AT=BD=autoBoundaries()}redraw();ui()}});
 cv.addEventListener("pointerup",()=>{if(!drag)return;if(drag.pend){const q=drag.p;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.newp&&!drag.moved){const q=drag.newp;drag=null;$("lp").style.display="none";placeAt(q);return}if(drag.h)$("lp").style.display="none";if(drag.rect){const r=drag.rect;drag=null;
   if(r.w>20&&r.h>20){const f={x:r.x/full.width,y:r.y/full.height,w:r.w/full.width,h:r.h/full.height};localStorage.setItem("sb_vhs_crop",JSON.stringify(f));applyCrop(f);fit();redraw();ui()}else redraw()}
  else drag=null});
@@ -377,7 +408,7 @@ addEventListener("keydown",e=>{if(e.target.tagName==="SELECT"||e.target.tagName=
  if(e.key.toLowerCase()==="s"&&!e.ctrlKey&&!e.repeat){SLOWK=!SLOWK;try{localStorage.setItem("sb_vhs_slowon",SLOWK?"1":"0")}catch(x){}if(LE&&LE.pointerType==="mouse"){slowSync(LE);loupe(LE)}msg(SLOWK?"🐢 천천히 모드 켬 (1/"+slowF()+" 속도) · 계속 켜 둬요 · S로 끄기 · D로 속도 바꾸기":"천천히 모드 끔");return}
  if(e.key.toLowerCase()==="d"&&!e.ctrlKey&&!e.repeat){const n=SLOWS[(SLOWS.indexOf(slowF())+1)%SLOWS.length];try{localStorage.setItem("sb_vhs_slow",String(n))}catch(x){}msg("🐢 천천히 속도: 1/"+n+(n===1.5?" (조금만 느리게)":n===2?" (약간 느리게)":n===3?" (보통)":" (아주 느리게)"));return}
  if(e.key.toLowerCase()==="l"&&!e.ctrlKey){loupeOn=!loupeOn;msg(loupeOn?"돋보기 켬":"돋보기 끔");return}
- if(e.key.startsWith("Arrow")&&sel&&P[sel.k]&&P[sel.k][sel.i]){e.preventDefault();const st=e.shiftKey?5:1,q=P[sel.k][sel.i];if(e.key==="ArrowLeft")q[0]-=st;else if(e.key==="ArrowRight")q[0]+=st;else if(e.key==="ArrowUp")q[1]-=st;else q[1]+=st;if(AT&&(sel.k==="t4"||sel.k==="path"||sel.k==="seed"))AT=BD=autoBoundaries();redraw();ui();return}
+ if(e.key.startsWith("Arrow")&&sel&&P[sel.k]&&P[sel.k][sel.i]){e.preventDefault();const st=e.shiftKey?5:1,q=P[sel.k][sel.i],old=q.slice();if(e.key==="ArrowLeft")q[0]-=st;else if(e.key==="ArrowRight")q[0]+=st;else if(e.key==="ArrowUp")q[1]-=st;else q[1]+=st;aiFollow(sel.k,sel.i,old);if(AT&&(sel.k==="t4"||sel.k==="path"||sel.k==="seed"))AT=BD=autoBoundaries();redraw();ui();return}
  if(e.key==="Backspace"){e.preventDefault();undo()}else if(e.key==="Enter"){if(e.ctrlKey&&!$("bOk").disabled)confirmSave();else if(fixBack!=null&&STEPS[cur].k==="seed"){cur=fixBack;fixBack=null;msg(STEPS[cur].h);redraw();ui()}else if(cur<STEPS.length-1){cur++;msg(STEPS[cur].h);redraw();ui()}}});
 $("bCrop").onclick=()=>{if(!full)return;mode="crop";drag=null;fit();redraw();msg("영상 부분만 드래그해서 자르세요.")};
 $("bZp").onclick=()=>{z=Math.min(zMax(),z*1.25);redraw()};$("bZm").onclick=()=>{z=Math.max(.1,z/1.25);redraw()};$("bFit").onclick=()=>{fit();redraw()};
@@ -439,7 +470,8 @@ function gridGv(f2,B){const I=B.slice(1,-1).filter(v=>v>=0&&v<f2.length);if(!I.l
 function autoUnedited(){return !!(quick&&AT&&AT.gv!=null&&!AT.model)}
 function autoGvBad(){return autoUnedited()&&AT.gv>GV_WARN}
 function autoGvMsg(){return "⚠️ 자동 눈금이 척추 사이 틈에 안 맞아 보여요(눈금이 뼈 위에 놓인 것 같아요). 사진과 꼭 대조하고, 틀린 곳은 [눈금이 안 맞아요]로 고쳐 주세요."}
-function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(),W=D.width,H=D.height,dt=D.data;
+function autoBoundaries(){const pa=spPath();if(!pa)return null;
+ /* 🤖 AI가 찍은 척추점(T4..T10)이 있고 사람이 눈금을 직접 고치지 않았으면, 그 점 자리를 그대로 눈금으로 써요(점을 끌면 따라 움직여요) */if(P.ai&&!P.seed.length&&PSC===1&&pa.pts.length===7){const B=pa.L.slice(),g=B[6]-B[5];for(let k=1;k<=6;k++)B.push(B[6]+g*k);return{pa,B,period:Math.round(B[6]/6),conf:1,model:"VHS_AI"}}const D=baseData(),W=D.width,H=D.height,dt=D.data;
  const px=(x,y)=>{const ix=Math.round(x),iy=Math.round(y);if(ix<0||iy<0||ix>=W||iy>=H)return null;const i=(iy*W+ix)*4;return dt[i]*.3+dt[i+1]*.59+dt[i+2]*.11};
  const SMAX=Math.min(4000,Math.ceil(pa.tot+Math.hypot(W,H)));
  const seeds=P.seed.map(q=>{let bs=0,bd=1e9;for(let i=0;i<SMAX;i++){const d=dist(atP(pa,i).p,q);if(d<bd){bd=d;bs=i}}return bs}).sort((a,b)=>a-b).filter((v,i,a)=>v>8&&(i===0||v-a[i-1]>8));
@@ -506,16 +538,44 @@ function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2*TK;ctx.font=
 function autoRun(){if(!quick||!base){return}["nA","nB","nL"].forEach(i=>{$(i).dataset.man=""});BD=autoBoundaries();AT=BD;if(!BD){msg("T4 점과 방향 점을 먼저 찍어 주세요 (방향 점은 척추를 따라 충분히 멀리).");redraw();return}
  const set=(id,pts)=>{if(pts.length===2){const u=bUnits(dist(pts[0],pts[1]));if(u!=null)$(id).value=(Math.round(u*10)/10).toFixed(1)}};set("nA",P.long);set("nB",P.short);set("nL",P.vlas);
  msg(`🪜 자동 눈금: 척추 한 칸 약 ${BD.period}px · 눈금 ${BD.B.length-1}칸 (신뢰도 ${BD.conf.toFixed(2)}) ${PSC!==1?'· 간격 조정 ×'+PSC.toFixed(3)+' ':''}· 눈금이 실제 척추 사이와 맞는지 꼭 확인하고, 틀리면 숫자를 직접 고치세요.`);redraw();ui();sen()}
+const AI_URL="http://127.0.0.1:8300";
+/* AI가 찍은 점을 고칠 때(손으로 처음부터 찍은 점은 그대로): 단축은 장축에 직각 유지("직각으로 맞추기" 체크 시), VLAS 시작점은 장축 시작점을 따라감(따로 옮겨 둔 경우는 그대로) */
+function aiFollow(k,i,old){if(!P.ai||(k!=="long"&&k!=="short"))return;
+ if(k==="long"&&i===0&&P.vsh&&P.vlas.length===2&&dist(P.vlas[0],old)<1)P.vlas[0]=P.long[0].slice();
+ if(!$("cSnap").checked||P.long.length<2||P.short.length<2)return;
+ const a=P.long[0],b=P.long[1],L=dist(a,b);if(L<5)return;const d=[(b[0]-a[0])/L,(b[1]-a[1])/L],n=[-d[1],d[0]];
+ if(k==="short"){/* 끌고 있는 점은 그대로 두고, 반대쪽 점을 장축 방향으로만 옮겨 직각을 맞춤 */const p=P.short[i],o=P.short[1-i],t=(o[0]-p[0])*n[0]+(o[1]-p[1])*n[1];P.short[1-i]=[p[0]+n[0]*t,p[1]+n[1]*t]}
+ else{/* 장축을 옮기면 단축을 가운데·길이 그대로 돌려 직각을 맞춤 */const s=P.short,m=[(s[0][0]+s[1][0])/2,(s[0][1]+s[1][1])/2],h=dist(s[0],s[1])/2,g=(s[1][0]-s[0][0])*n[0]+(s[1][1]-s[0][1])*n[1]>=0?1:-1;P.short=[[m[0]-g*n[0]*h,m[1]-g*n[1]*h],[m[0]+g*n[0]*h,m[1]+g*n[1]*h]]}}
+/* 🤖 AI 먼저 찍기: 이 PC의 VHS_AI 프로그램에만 영상을 보내고 점을 받아요(인터넷으로 안 나가요). 값은 사람이 확인·확정해야 저장돼요 */
+function aiStat(t){$("aiStat").textContent=t}
+/* 영상이 열리면 AI가 먼저 찍어요(기본). 병원 앱 주소이거나 이 PC에서 AI를 한 번 써 본 경우만 · 폰·태블릿(손가락 화면)은 프로그램이 없어서 건너뜀 */
+function autoAI(){let ok=location.hostname.endsWith("github.io");try{ok=ok||localStorage.getItem("sb_vhs_ai_ok")==="1"}catch(e){}
+ if(!ok||matchMedia("(pointer:coarse)").matches)return;aiStat("");
+ setTimeout(()=>{if($("cAI").checked&&quick&&mode==="measure"&&base&&!aiTouched())aiRun(true)},0)}
+function aiTouched(){return ["t4","long","short","vlas","path","seed"].some(k=>P[k].length)}
+async function aiRun(auto){if(!quick||!base||mode!=="measure"){msg("영상을 먼저 불러와 자른 뒤에 눌러 주세요.");return}
+ if(!auto&&(P.t4.length||P.long.length||P.short.length)&&!confirm("지금 찍은 점을 지우고 AI가 다시 찍을까요?"))return;
+ const img=base;aiStat("🤖 AI가 점을 찍는 중…");if(!auto)msg("🤖 AI가 점을 찍는 중… (처음 한 번은 몇 초 더 걸려요)");$("bAI").disabled=true;
+ try{const blob=await toBlob(img,"image/png"),r=await fetch(AI_URL+"/measure",{method:"POST",body:blob}),j=await r.json();if(j.error)throw new Error(j.error);if(img!==base)return;try{localStorage.setItem("sb_vhs_ai_ok","1")}catch(e){}if(auto&&aiTouched()){aiStat("직접 찍고 있어서 AI 점은 넣지 않았어요");return}aiStat("");
+  const p=j.pts,N=newP();N.t4=[p[0],p[6]];N.path=p.slice(1,6);N.long=[p[7],p[8]];
+  /* 단축을 장축에 직각으로 (길이는 그대로) */{const a=p[7],b=p[8],ux=b[0]-a[0],uy=b[1]-a[1],L=Math.hypot(ux,uy)||1,vx=-uy/L,vy=ux/L,m=[(p[9][0]+p[10][0])/2,(p[9][1]+p[10][1])/2],h=dist(p[9],p[10])/2,s=(p[10][0]-p[9][0])*vx+(p[10][1]-p[9][1])*vy>=0?1:-1;N.short=[[m[0]-s*vx*h,m[1]-s*vy*h],[m[0]+s*vx*h,m[1]+s*vy*h]]}
+  if(p.length>11&&$("sp").value!=="cat"){N.vlas=[p[7].slice(),p[11]];N.vsh=true}
+  N.ai={pts:p,flag:j.flag};P=N;fixBack=null;PSC=1;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});AT=BD=autoBoundaries();cur=Math.max(0,STEPS.findIndex(s=>s.k===(P.vlas.length===2?"vlas":"short")))/* 다 찍힌 단계에 둬야 다른 점도 끌 수 있어요(고양이는 VLAS 없음) */;redraw();ui();
+  msg("🤖 AI가 먼저 찍었어요"+(j.flag>=2?" · ⚠ AI가 자신 없어해요":"")+". 점을 하나씩 확인하고 틀린 곳은 끌어서 고친 뒤 확정하세요.")}
+ catch(e){if(img!==base)return;aiStat("AI 프로그램이 꺼져 있어요 · 손으로 찍어도 돼요");if(!auto)msg("AI 프로그램에 연결하지 못했어요. 이 PC에서 VHS_AI를 켜 주세요. 손으로 찍어도 돼요. ("+e.message+")")}
+ finally{$("bAI").disabled=false}}
+$("bAI").onclick=()=>aiRun(false);
+try{$("cAI").checked=localStorage.getItem("sb_vhs_autoai")!=="0"}catch(e){}$("cAI").onchange=()=>{try{localStorage.setItem("sb_vhs_autoai",$("cAI").checked?"1":"0")}catch(e){}if($("cAI").checked)autoAI()};
 $("bAuto").onclick=()=>{PSC=1;autoRun()};const pstep=e=>e&&e.shiftKey?.002:.01;/* 누르면 1%, Shift+누르면 0.2% */
 $("bAutoN").onclick=e=>{PSC=Math.max(.4,PSC*(1-pstep(e)));autoRun()};$("bAutoW").onclick=e=>{PSC=Math.min(2.5,PSC*(1+pstep(e)));autoRun()};
 /* 🔍 돋보기: 점을 찍을 곳 주변을 4배로 */
 function loupe(e){const L=$("lp");if(pinch||(TP.size>1)){L.style.display="none";return}if(!loupeOn||mode!=="measure"||!base||!e){L.style.display="none";return}const p=drag&&drag.pend?drag.p:pos(e),big=quick&&STEPS[cur]&&STEPS[cur].k==="vlas",LSZ=Math.min(+(localStorage.getItem("sb_vhs_lps")||1.7),Math.max(0.6,Math.min(innerWidth,innerHeight)*0.6/(big?230:150))),S=Math.round((big?230:150)*LSZ),k=big?230/76:4,r=S/(2*k),h=S/2;if(L.width!==S){L.width=S;L.height=S}const g=L.getContext("2d");
  g.save();g.filter="brightness("+$("rBr").value+"%) contrast("+$("rCo").value+"%)";g.fillStyle="#000";g.fillRect(0,0,S,S);g.imageSmoothingQuality="high";g.drawImage(base,p[0]-r,p[1]-r,r*2,r*2,0,0,S,S);g.restore();
  /* 이미 찍은 점과 선도 같이 보여서, 어디에 이어 찍는지 바로 보이게 */
- const tx=q=>[(q[0]-p[0])*k+h,(q[1]-p[1])*k+h];STEPS.forEach(st=>{const pts=P[st.k].map(tx);g.strokeStyle=g.fillStyle=st.c;g.lineWidth=1.5;if(pts.length>1){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}pts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()})});
- if(AT&&quick){g.strokeStyle="#fff";g.lineWidth=1.5;AT.B.forEach(pos2=>{const a=atP(AT.pa,pos2),c=tx(a.p);g.beginPath();g.moveTo(c[0]+a.q[0]*14*k/ (1),c[1]+a.q[1]*14*k);g.lineTo(c[0]-a.q[0]*14*k,c[1]-a.q[1]*14*k);g.stroke()})}
+ const tx=q=>[(q[0]-p[0])*k+h,(q[1]-p[1])*k+h],ai=aiPts();if(ai)aiDraw(ai,g,tx);else STEPS.forEach(st=>{const pts=P[st.k].map(tx);g.strokeStyle=g.fillStyle=st.c;g.lineWidth=1.5;if(pts.length>1){g.beginPath();pts.forEach((q,j)=>j?g.lineTo(q[0],q[1]):g.moveTo(q[0],q[1]));g.stroke()}pts.forEach(q=>{g.beginPath();g.arc(q[0],q[1],3.5,0,7);g.fill()})});
+ if(AT&&quick&&!ai){g.strokeStyle="#fff";g.lineWidth=1.5;AT.B.forEach(pos2=>{const a=atP(AT.pa,pos2),c=tx(a.p);g.beginPath();g.moveTo(c[0]+a.q[0]*14*k/ (1),c[1]+a.q[1]*14*k);g.lineTo(c[0]-a.q[0]*14*k,c[1]-a.q[1]*14*k);g.stroke()})}
  const cc=(STEPS[cur]&&STEPS[cur].c)||"#ff4d4d";L.style.borderColor=cc;g.strokeStyle=cc;g.lineWidth=1.5;g.beginPath();g.moveTo(h,h-20);g.lineTo(h,h+20);g.moveTo(h-20,h);g.lineTo(h+20,h);g.stroke();
- const touch=e.pointerType!=="mouse";let x,y;if(touch){x=e.clientX-h;y=e.clientY-(S+100);if(y<4)y=e.clientY+70}else{x=e.clientX+26;y=e.clientY-(S+26);if(y<4)y=e.clientY+26}
+ const touch=e.pointerType!=="mouse";let x,y;if(touch){x=e.clientX-h;y=e.clientY-(S+100);if(y<4)y=e.clientY+70}else{/* 마우스·펜: 돋보기는 영상 밖 한자리에 고정. 넓은 화면은 오른쪽 결과 칸 자리, 좁은 화면은 마우스 반대쪽 위 구석 */const A=document.querySelector(".grid").children[1].getBoundingClientRect();if(A.left>=stage.getBoundingClientRect().right-1){x=A.left;y=Math.max(8,Math.min(A.top,innerHeight-S-8))}else{x=e.clientX<innerWidth/2?innerWidth-S-8:8;y=8}}
  if(SA&&e.pointerType==="mouse"){g.font="bold 13px sans-serif";g.fillStyle="#fff";g.strokeStyle="#000";g.lineWidth=3;const tx2="🐢 천천히 1/"+slowF();g.strokeText(tx2,6,S-8);g.fillText(tx2,6,S-8)}
  const vc=$("vcur");if(vc){if(SA&&e.pointerType==="mouse"){const r=cv.getBoundingClientRect();vc.style.left=(r.left+p[0]*z-9)+"px";vc.style.top=(r.top+p[1]*z-9)+"px";vc.style.display="block"}else vc.style.display="none"}
  L.style.left=Math.max(4,Math.min(innerWidth-S-4,x))+"px";L.style.top=y+"px";L.style.display="block"}
@@ -576,6 +636,11 @@ function ptInfo(){const br=String($("pBr").value||"").replace(/[\u0000-\u001f<>"
 function echoMeta(){if(!ECHO)return null;const o={};Object.keys(ECHO).slice(0,20).forEach(k=>{const v=ECHO[k];if(typeof v==="string")o[k]=v.slice(0,40);else if(typeof v==="number"&&isFinite(v))o[k]=v});o.sameVisit=$("eSame").checked;o.src="care";o.asOf=new Date().toISOString().slice(0,10);return o}
 /* 학습 자료용: 화면에 그려진 척추 칸 눈금 위치(자동 또는 경계 점으로 고친 결과). 없으면 null */
 function ticksMeta(){if(!quick||!AT||!AT.B||AT.B.length<2)return null;const r1d=v=>Math.round(v*10)/10;return{pts:AT.B.map(p=>{const q=atP(AT.pa,p).p;return[r1d(q[0]),r1d(q[1])]}),period:AT.period,conf:Math.round(AT.conf*100)/100,seeds:P.seed.length,manual:P.seedN.slice(),checked:P.checked,fixed:P.seed.length>0||P.checked,model:AT.model||null}}
+/* 확정할 때 AI가 찍은 점과 사람이 고친 점을 이 PC의 VHS_AI "화면결과"에도 같은 형식으로 남겨요(다음 학습용). 프로그램이 꺼져 있으면 건너뛰고, 서버 PC 자료에는 ai 가 그대로 들어가요 */
+function aiKeep(r){if(!quick||!P.ai||!AT||!AT.B||AT.B.length<7||P.long.length!==2||P.short.length!==2)return;const rd=p=>[Math.round(p[0]*10)/10,Math.round(p[1]*10)/10];
+ const fin=[...AT.B.slice(0,7).map(b=>atP(AT.pa,b).p),...P.long,...P.short];if(P.vlas.length===2)fin.push(P.vlas[1]);
+ const m={ai:P.ai.pts,final:fin.map(rd),vhs:r.vhs,vlas:r.vlas,vlas_status:fin.length>11?"찍음":"안 찍음",vlas_start:P.vlas.length===2?rd(P.vlas[0]):null,w:base.width,h:base.height,time:new Date().toISOString(),source:"care",species:$("sp").value,spine_fixed:P.seed.length>0,conf:$("pCf").value||null};
+ base.toBlob(b=>{if(b)fetch(AI_URL+"/save",{method:"POST",headers:{"X-Meta":encodeURIComponent(JSON.stringify(m))},body:b}).then(x=>{if(x.ok)aiStat("이 PC에도 학습 자료로 남겼어요")}).catch(()=>{})},"image/png")}
 async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
   {const dt=dupTick();if(dt!=null&&!confirm(dupMsg(dt)+"\n그래도 저장할까요?"))return}
   if(autoUnedited()&&!window.__gvAsked){/* 자동 눈금을 한 번도 안 고치고 확정할 때: 대조했는지 한 번만 물어요(막지 않아요) */if(!confirm((autoGvBad()?autoGvMsg()+"\n\n":"")+"자동 눈금을 고치지 않고 확정해요. 눈금이 실제 척추 사이와 맞는지 사진과 대조해 보셨나요?\n\n[확인] 대조했어요, 저장 · [취소] 다시 볼게요"))return;window.__gvAsked=true}
@@ -584,13 +649,14 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,seed:P.seed,seedN:P.seedN,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),masked:MASKED,conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
+  points:{t4:P.t4,path:P.path,seed:P.seed,seedN:P.seedN,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),masked:MASKED,ai:P.ai||null,conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
  const noP=($("no").value||"").replace(/\D/g,"").replace(/^0+/,""),by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
    await writeFile(id+".jpg",jpg);await writeFile(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="폴더에 저장"}
   else throw 0}catch(e){const url=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.readAsDataURL(jpg)});
    meta.imageDataUrl=url;dl(id+".json",new Blob([JSON.stringify(meta)],{type:"application/json"}));how="파일로 내려받음"}
+ aiKeep(r);
  localStorage.setItem("sb_vhs_n",(+localStorage.getItem("sb_vhs_n")||0)+1);
  const sent=await vinSend(r);
  {const qi={id,meta:mS,jpg,no:noP},q0=(await idbGet("vq"))||[];q0.push(qi);if(await idbPut("vq",q0))vqRun();else vqSend(qi).then(x=>srvUpd(x==="ok"?"":VQWHY[x]||x))}
