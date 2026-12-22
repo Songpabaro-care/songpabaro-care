@@ -280,6 +280,23 @@ async def main():
         await pg.evaluate("RXV.note='시험';rxvRender()")
         check('알림 바 [확인] 글자 색이 배경(흰색)과 달라요',await pg.evaluate("(()=>{const b=document.querySelector('#rxv .bar button');return !!b&&getComputedStyle(b).color!==getComputedStyle(b).backgroundColor})()"))
         await pg.evaluate("rxvClose()")
+        # 📷 사진 필수 약: 목록에 있으면 사진 없이 [다 지었어요]가 안 되고, 스테로이드는 기본 목록에 없어요
+        await pg.evaluate("(()=>{S.devShared=false;qls('rxpic',null);return 1})()")
+        PIM={'n':'Pimobendan 5mg','u':'mg/kg','q':0.25,'qt':1.3,'ea':0.26,'dy':2,'tt':10,'rt':'PO'}
+        PRED={'n':'Prednisolone 5mg','u':'mg/kg','q':0.5,'qt':2.6,'ea':0.52,'dy':2,'tt':10,'rt':'PO'}
+        FLUDRO={'n':'Fludrocortisone 0.1mg','u':'mg','q':0.1,'qt':0.1,'ea':1,'dy':1,'tt':5,'rt':'PO'}
+        check('기본 목록: 피모벤단은 사진 필수',await pg.evaluate("rxpNeed({items:[%s]}).length"%json.dumps(PIM))==1)
+        check('기본 목록: 스테로이드(프레드니솔론·플루드로코티손)는 사진 필수 아님',await pg.evaluate("rxpNeed({items:[%s,%s]}).length"%(json.dumps(PRED),json.dumps(FLUDRO)))==0)
+        S['list']=[{'q':31,'at':31,'r':R('idP','77771','2026-12-22T09:00:00',6.0,[PIM],ow='박○')}];S['pics']=[];S['used']=[];S['del']=[]
+        await pg.evaluate("(()=>{rxvClose();rxvOpen();return 1})()");await pg.wait_for_timeout(1500)
+        await pg.evaluate("(()=>{const b=[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('77771'));if(b)b.click();return 1})()")
+        check('필수 약이면 사진 버튼에 (필수)가 붙어요','(필수)' in await pg.evaluate("document.querySelector('#rxv [data-rv=pic]').innerText"))
+        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();return 1})()");await pg.wait_for_timeout(500)
+        t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        check('사진 없이 다 지었어요 → 막히고 안내가 떠요(지워지지 않아요)','사진이 꼭 필요한 약' in t and '77771' in t and S['del']==[])
+        await pg.evaluate("(()=>{rxvClose();qls('rxpic','');rxvOpen();return 1})()");await pg.wait_for_timeout(1500)
+        check('목록을 비우면 사진 필수가 꺼져요',await pg.evaluate("rxpNeed({items:[%s]}).length"%json.dumps(PIM))==0)
+        await pg.evaluate("qls('rxpic',null)")
         print('errors',errs)
         check('페이지 오류 없음',not errs)
         await b.close()
