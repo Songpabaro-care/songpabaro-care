@@ -1312,7 +1312,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 14:49</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 15:05</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4669,14 +4669,14 @@ function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.re
   if(!(n&&n.w>=12&&n.h>=8)&&!am.checked&&!go._w){go._w=1;hint.textContent="⚠ 번호 칸을 지정하지 않으면 영상에 찍힌 이름·번호가 그대로 학습 자료에 저장돼요. 🔢 번호 칸 지정으로 머리글을 감싸 주세요 (괜찮으면 한 번 더 누르세요)";return}const r={x:s.x/sc,y:s.y/sc,w:s.w/sc,h:s.h/sc};
   try{qls("vhsSel",JSON.stringify({fx:r.x/src.width,fy:r.y/src.height,fw:r.w/src.width,fh:r.h/src.height}))}catch(e){}
   if(n&&n.w>=12&&n.h>=8)try{qls("vhsNoSel",JSON.stringify({fx:n.x/sc/src.width,fy:n.y/sc/src.height,fw:n.w/sc/src.width,fh:n.h/sc/src.height}))}catch(e){}
-  const w=vhsOpenW(),c=document.createElement("canvas");c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext("2d").drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
+  const w=vhsOpenW();if(!w){/* 자동 안내 문구보다 나중에 적어요 */setTimeout(()=>{hint.textContent="⚠ 크롬이 측정 창을 막았어요 · ③을 누르면 열려요. 다음부터 바로 열리게 하려면 주소창 오른쪽의 팝업 차단 표시를 눌러 '항상 허용'을 골라 주세요"},0);return}const c=document.createElement("canvas");c.width=Math.max(1,Math.round(r.w));c.height=Math.max(1,Math.round(r.h));c.getContext("2d").drawImage(src,r.x,r.y,r.w,r.h,0,0,c.width,c.height);
   /* 머리글(이름·번호) 칸이 영상 안에 걸치면 그 부분을 검게 가려서, 환자 정보가 측정 창·학습 자료로 가지 않게 해요 (번호 읽기는 가리기 전 원본에서 해요) */
   let masked=false;if(n&&n.w>=12&&n.h>=8){const nr={x:n.x/sc,y:n.y/sc,w:n.w/sc,h:n.h/sc},ix=Math.max(r.x,nr.x),iy=Math.max(r.y,nr.y),ix2=Math.min(r.x+r.w,nr.x+nr.w),iy2=Math.min(r.y+r.h,nr.y+nr.h);if(ix2>ix&&iy2>iy){const g2=c.getContext("2d");g2.fillStyle="#000";g2.fillRect(ix-r.x-3,iy-r.y-3,ix2-ix+6,iy2-iy+6);masked=true}}
   if(am.checked){const g3=c.getContext("2d");g3.fillStyle="#000";g3.fillRect(0,0,Math.ceil(c.width*.26),Math.ceil(c.height*.21));masked=true}close();
   c.toBlob(bl=>{window.__vhsPending={blob:bl,t:Date.now(),masked};try{if(w&&w.__vhsTake)w.__vhsTake()}catch(x){}},"image/png");
   (window.__vhsPacsOn&&window.__vhsTitle?Promise.resolve(vhsTitleNo(window.__vhsTitle)).then(r=>r&&!r.bad?r:vhsReadNo(src).then(o=>o||r)):vhsReadNo(src)).then(async rd=>{if(!rd||!w)return;for(let i=0;i<40;i++){try{if(w.closed)return;if(w.__vhsSetNo){w.__vhsSetNo(rd);return}}catch(x){}await new Promise(r=>setTimeout(r,300))}})}
- /* 인투팍스 창을 프로그램이 직접 찍어 왔고 영상 칸을 찾았으면 확인 화면 없이 바로 측정 창으로 (이름 자리는 위에서 가려요). Shift+📏 = 직접 잡기. 팝업이 막힐 만큼 늦었으면 화면에 남겨 ③을 누르게 해요 */
- if(window.__vhsPacsOn&&au&&au.s&&!window.__vhsManual&&(!navigator.userActivation||navigator.userActivation.isActive)){go.click();toast("왼쪽 위 이름 자리를 가리고 바로 열었어요 · 영상 칸이 틀리면 Shift를 누르고 📏")}}
+ /* 인투팍스 창을 프로그램이 직접 찍어 왔고 영상 칸을 찾았으면 확인 화면 없이 바로 측정 창으로 (이름 자리는 위에서 가려요). Shift+📏 = 직접 잡기. 크롬이 새 창을 막으면(작은 채팅창에서 눌렀을 때 등) 이 화면에 남아 ③을 누르게 해요 */
+ if(window.__vhsPacsOn&&au&&au.s&&!window.__vhsManual){go.click();if(!ov.isConnected)toast("왼쪽 위 이름 자리를 가리고 바로 열었어요 · 영상 칸이 틀리면 Shift를 누르고 📏")}}
 (()=>{const b=document.getElementById("fcVh");if(!b)return;b.title=(b.title?b.title+" · ":"")+"Shift+누르기: 영상 칸 직접 잡기";b.onclick=async e=>{e.stopPropagation();window.__vhsManual=e.shiftKey;vhsNoteNo();let c=null;try{c=await vhsShot()}catch(x){}
  if(!c||!c.width){vhsOpenW();return}vhsCrop(c)}})();
 /* ---- 이 기기 설정 ---- */
