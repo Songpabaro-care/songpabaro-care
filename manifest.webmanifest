@@ -8,6 +8,9 @@
  "background_color": "#eef2f1",
  "theme_color": "#0b7a75",
  "lang": "ko",
+ "shortcuts": [
+  {"name": "사진 먼저 찍기", "short_name": "케어 사진", "url": "./#phq"}
+ ],
  "icons": [
   {
    "src": "icon-192.png",
