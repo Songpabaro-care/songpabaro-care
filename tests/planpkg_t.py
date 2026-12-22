@@ -55,6 +55,9 @@ EXP={
  ("고양이 건강검진 골드","dog",5):"ALT AST ALP GGT BUN CRE IP Ca TP ALB TG TCHO GLU v-AMYL v-LIP",
  ("건강검진 프리미엄","cat",5):"ALT AST ALP GGT TBIL BUN CRE IP Ca TP ALB TG TCHO GLU CPK v-AMYL v-LIP",
  ("개 건강검진 프리미엄","cat",5):"ALT AST ALP GGT TBIL BUN CRE IP Ca TP ALB TG TCHO GLU CPK v-AMYL v-LIP",
+ ("검사-건강검진-강아지-골드 할인","cat",5):"ALT AST ALP GGT BUN CRE IP Ca TP ALB TG TCHO GLU",
+ ("검사-건강검진-고양이-실버","dog",5):"ALT AST ALP GGT BUN CRE IP Ca TP ALB TG TCHO GLU",
+ ("검사-건강검진-강아지-프리미엄 할인","cat",5):"ALT AST ALP GGT TBIL BUN CRE IP Ca TP ALB TG TCHO GLU CPK v-AMYL v-LIP",
  ("Silver 검진 고양이","dog",5):"ALT AST ALP GGT BUN CRE IP Ca TP ALB TG TCHO GLU"}
 COUNT={"마취전검사":None}
 async def main():
