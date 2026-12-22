@@ -1334,7 +1334,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 21:35</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 21:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3082,7 +3082,7 @@ function vsRows(p){const now=Date.now(),m=new Map(),t0=now-24*36e5,t1=now+12*36e
  (p.tasks||[]).forEach(t=>{if(!t)return;(t.h||[]).forEach(h=>{if(!h||!h.v||h.skip||h.t<t0)return;const ks=VKEYS.filter(k=>h.v[k]!=null);if(!ks.length)return;const mn=Math.floor(h.t/6e4);let r=m.get("d"+mn);if(!r){r={at:mn*6e4,v:{},reg:{},lids:[],by:h.by||"",done:1};m.set("d"+mn,r)}ks.forEach(k=>{r.v[k]=h.v[k];if(!t.adhoc)r.reg[k]=1});if(h.lid&&!r.lids.includes(h.lid))r.lids.push(h.lid)})});
  (p.tasks||[]).forEach(t=>{if(!t||t.off||t.adhoc||!t.every||!t.due||isDrug(t)||isFx(t))return;const ks=vKinds(t);if(!ks.length)return;let d=t.due,n=0;while(d<t1&&n++<30){const mn=Math.floor(d/6e4);let r=m.get("p"+mn);if(!r){r={at:mn*6e4,plan:{}};m.set("p"+mn,r)}ks.forEach(k=>r.plan[k]=1);d=t.every===12?bidAfter(d):d+t.every*36e5}});
  return [...m.values()].sort((a,b)=>a.at-b.at)}
-function vsAt(D){const m=/^(\d{1,2}):(\d{2})$/.exec(D.tm||"");if(!m)return NaN;const d=new Date();d.setHours(+m[1],+m[2],0,0);let at=d.getTime();if(at>Date.now()+5*6e4)at-=864e5;return at}
+function vsAt(D){const m=/^(\d{1,2}):(\d{2})$/.exec(D.tm||"");if(!m)return NaN;/* 누른 칸과 같은 시(時)면 그 칸의 날짜로 (24시간 전 칸에 적은 값이 오늘로 들어가던 것) */const s0=new Date(D.s0||Date.now()),d=+m[1]===s0.getHours()?s0:new Date();d.setHours(+m[1],+m[2],0,0);let at=d.getTime();if(at>Date.now()+5*6e4)at-=864e5;return at}
 function vsDraft(p,i,st){const H=36e5,s0=st+i*H,now=Date.now(),D=Q.vs;if(D&&D.pid===p.id&&D.i===i&&D.s0===s0)return D;
  const cur=now>=s0&&now<s0+H;let at=cur?now:s0;if(!cur){const pl=vsRows(p).find(r=>r.plan&&r.at>=s0&&r.at<s0+H);if(pl)at=pl.at}
  return Q.vs={pid:p.id,i,s0,tm:hhmm(at),v:{},re:false}}
