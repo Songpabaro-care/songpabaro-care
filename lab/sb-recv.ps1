@@ -380,10 +380,35 @@ function Rs-Log($hit, $l, [int]$d, [int]$from, [int]$to, [string]$gid, [int]$u) 
   if ($u -gt 0) { $j += ',"rxU":' + $u }
   return $j + '}'
 }
+# ---------- 🧾 페노바르비탈 나간 기록 (향정 앱과 눈으로 맞춰 보는 용도) ----------
+# [✅ 다 지었어요]가 보낸 약 중 페노바르비탈이 있으면 환축번호별 파일로 따로 남겨요: %APPDATA%\songpabaro-lab\페노기록\<번호>.csv 와 전체.csv
+# 약장 앱 재고 연결(rxstock.json)과 상관없이 늘 해요 · 향정 앱에는 아무것도 안 보내고 읽지도 않아요 · 보호자·동물 이름은 안 남겨요(번호·약·알 수·지은 사람·시각만)
+$PNDIR = Join-Path $DIR '페노기록'; $PNDN = Join-Path $DIR 'peno-done.json'
+function Peno-Log($o) {
+  try {
+    $rows = @()
+    foreach ($it in @($o.items)) { if (("" + $it.n) -match '(?i)phenobarb|페노|barbital') { $rows += $it } }
+    if (-not $rows.Count) { return }
+    $k = "" + $o.k; $now = NowMs; $done = Rs-Read $PNDN; $dh = @{}
+    if ($done) { foreach ($q in $done.PSObject.Properties) { if (($now - [int64]$q.Value) -lt 259200000) { $dh[$q.Name] = [int64]$q.Value } } }
+    if ($dh.ContainsKey($k)) { return }
+    $no = if ($k -match ':([^:]*)$') { $Matches[1] } else { '' }; $no = $no -replace '[^0-9A-Za-z_-]', ''; if (-not $no) { $no = '번호없음' }
+    $by = ("" + $o.by) -replace '[,"\r\n]', ' '
+    if (-not (Test-Path $PNDIR)) { New-Item -ItemType Directory -Path $PNDIR -Force | Out-Null }
+    $enc = New-Object Text.UTF8Encoding($true); $hd = '시각,환축번호,약,알 수,지은 사람' + "`r`n"; $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+    foreach ($f in @((Join-Path $PNDIR "$no.csv"), (Join-Path $PNDIR '전체.csv'))) {
+      if (-not (Test-Path $f)) { [IO.File]::WriteAllText($f, $hd, $enc) }
+      foreach ($it in $rows) { [IO.File]::AppendAllText($f, ($ts + ',' + $no + ',"' + (("" + $it.n) -replace '"', '""') + '",' + $it.ea + ',' + $by + "`r`n"), $enc) }
+    }
+    $dh[$k] = $now; Rs-Write $PNDN $dh
+    Log "🧾 페노 나간 기록을 남겼어요: 번호 $no · $($rows.Count)줄 (페노기록 폴더)"
+  } catch { Log "⚠ 페노 기록 실패: $($_.Exception.Message)" }
+}
 function Handle-RxUsed($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
   $t = Read-Body $ctx.Request 8000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
   if (-not $o -or -not $o.k -or -not $o.items) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Peno-Log $o
   $c = Rs-Cfg
   if (-not $c.room) { Send-Resp $ctx 200 '{"ok":1,"off":1}'; return }
   $dk = (Rs-Key "$($o.k)"); $now = NowMs; $done = Rs-Read $RSDN; $dh = @{}
