@@ -120,7 +120,7 @@ body{padding-bottom:78px}
    <div class="row" id="echoRow" hidden style="flex-direction:column;align-items:flex-start;gap:4px"><div class="hint" id="echoTx"></div><label><input type="checkbox" id="eSame"> 이 심초음파는 이번 방문(이 영상과 같은 시기) 것이에요</label></div>
    <div class="row" id="cond"><select id="cIn" title="흡기 정도"><option value="">흡기 모름</option><option value="ok">흡기 충분</option><option value="low">흡기 부족</option></select><label><input type="checkbox" id="cRot"> 몸 틀어짐</label><label><input type="checkbox" id="cUn"> 심장 경계 불명확</label></div>
    <div class="res"><div><small>VHS</small><b id="oV">-</b><small id="oVs"></small></div><div><small>VLAS</small><b id="oL">-</b><small id="oLs"></small></div></div>
-   <div id="qin"><div class="row"><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button><button id="bAutoN" title="자동 눈금 간격을 1% 좁혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 넓을 때)">간격 좁게</button><button id="bAutoW" title="자동 눈금 간격을 1% 넓혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 촘촘할 때)">간격 넓게</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
+   <div id="qin"><div class="hint" style="color:#ffb3b3">⚠ AI는 참고용이에요. T4·긴 축·짧은 축·VLAS 좌표를 꼭 직접 확인하고 고쳐 주세요.</div><div class="row"><button id="bAI" style="background:#1d5f8a;color:#fff" title="이 PC의 VHS_AI 프로그램이 점을 먼저 찍어 줘요. 사진은 이 PC 밖으로 안 나가요">🤖 AI 먼저 찍기</button><button id="bAuto" title="T4 점·방향을 따라 척추 사이를 찾아 눈금을 그리고 척추 수를 채워 줘요 (시험 기능 · 꼭 확인)">🪜 눈금 다시 계산 (시험)</button><button id="bAutoN" title="자동 눈금 간격을 1% 좁혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 넓을 때)">간격 좁게</button><button id="bAutoW" title="자동 눈금 간격을 1% 넓혀서 다시 계산 (Shift+누르면 0.2%씩 · 눈금이 척추보다 촘촘할 때)">간격 넓게</button></div><div class="row"><label>긴 축 L' 척추 수</label><input id="nA" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>짧은 축 S' 척추 수</label><input id="nB" type="number" step="0.1" min="0" max="15" style="width:90px"></div><div class="row"><label>VLAS 척추 수 (V' 선 아래)</label><input id="nL" type="number" step="0.1" min="0" max="10" style="width:90px"></div><div class="hint">T4 앞 끝에서 시작한 각 선(L'·S'·V')이 덮는 척추 개수를 눈으로 세어 입력하세요 (소수 가능). VHS = L' + S'.</div></div>
    <div class="hint" id="sen"></div><div class="row"><button id="bSen">📋 차트용 문장 복사</button></div>
    <div class="warn" id="wn"></div>
   </div>
@@ -439,7 +439,8 @@ function gridGv(f2,B){const I=B.slice(1,-1).filter(v=>v>=0&&v<f2.length);if(!I.l
 function autoUnedited(){return !!(quick&&AT&&AT.gv!=null&&!AT.model)}
 function autoGvBad(){return autoUnedited()&&AT.gv>GV_WARN}
 function autoGvMsg(){return "⚠️ 자동 눈금이 척추 사이 틈에 안 맞아 보여요(눈금이 뼈 위에 놓인 것 같아요). 사진과 꼭 대조하고, 틀린 곳은 [눈금이 안 맞아요]로 고쳐 주세요."}
-function autoBoundaries(){const pa=spPath();if(!pa)return null;const D=baseData(),W=D.width,H=D.height,dt=D.data;
+function autoBoundaries(){const pa=spPath();if(!pa)return null;
+ /* 🤖 AI가 찍은 척추점(T4..T10)이 있고 사람이 눈금을 직접 고치지 않았으면, 그 점 자리를 그대로 눈금으로 써요(점을 끌면 따라 움직여요) */if(P.ai&&!P.seed.length&&PSC===1&&pa.pts.length===7){const B=pa.L.slice(),g=B[6]-B[5];for(let k=1;k<=6;k++)B.push(B[6]+g*k);return{pa,B,period:Math.round(B[6]/6),conf:1,model:"VHS_AI"}}const D=baseData(),W=D.width,H=D.height,dt=D.data;
  const px=(x,y)=>{const ix=Math.round(x),iy=Math.round(y);if(ix<0||iy<0||ix>=W||iy>=H)return null;const i=(iy*W+ix)*4;return dt[i]*.3+dt[i+1]*.59+dt[i+2]*.11};
  const SMAX=Math.min(4000,Math.ceil(pa.tot+Math.hypot(W,H)));
  const seeds=P.seed.map(q=>{let bs=0,bd=1e9;for(let i=0;i<SMAX;i++){const d=dist(atP(pa,i).p,q);if(d<bd){bd=d;bs=i}}return bs}).sort((a,b)=>a-b).filter((v,i,a)=>v>8&&(i===0||v-a[i-1]>8));
@@ -506,6 +507,20 @@ function ticks(){const A=AT;if(!A)return;ctx.save();ctx.lineWidth=2*TK;ctx.font=
 function autoRun(){if(!quick||!base){return}["nA","nB","nL"].forEach(i=>{$(i).dataset.man=""});BD=autoBoundaries();AT=BD;if(!BD){msg("T4 점과 방향 점을 먼저 찍어 주세요 (방향 점은 척추를 따라 충분히 멀리).");redraw();return}
  const set=(id,pts)=>{if(pts.length===2){const u=bUnits(dist(pts[0],pts[1]));if(u!=null)$(id).value=(Math.round(u*10)/10).toFixed(1)}};set("nA",P.long);set("nB",P.short);set("nL",P.vlas);
  msg(`🪜 자동 눈금: 척추 한 칸 약 ${BD.period}px · 눈금 ${BD.B.length-1}칸 (신뢰도 ${BD.conf.toFixed(2)}) ${PSC!==1?'· 간격 조정 ×'+PSC.toFixed(3)+' ':''}· 눈금이 실제 척추 사이와 맞는지 꼭 확인하고, 틀리면 숫자를 직접 고치세요.`);redraw();ui();sen()}
+const AI_URL="http://127.0.0.1:8300";
+/* 🤖 AI 먼저 찍기: 이 PC의 VHS_AI 프로그램에만 영상을 보내고 점을 받아요(인터넷으로 안 나가요). 값은 사람이 확인·확정해야 저장돼요 */
+async function aiRun(){if(!quick||!base||mode!=="measure"){msg("영상을 먼저 불러와 자른 뒤에 눌러 주세요.");return}
+ if((P.t4.length||P.long.length||P.short.length)&&!confirm("지금 찍은 점을 지우고 AI가 다시 찍을까요?"))return;
+ const img=base;msg("🤖 AI가 점을 찍는 중… (처음 한 번은 몇 초 더 걸려요)");$("bAI").disabled=true;
+ try{const blob=await toBlob(img,"image/png"),r=await fetch(AI_URL+"/measure",{method:"POST",body:blob}),j=await r.json();if(j.error)throw new Error(j.error);if(img!==base)return;
+  const p=j.pts,N=newP();N.t4=[p[0],p[6]];N.path=p.slice(1,6);N.long=[p[7],p[8]];
+  /* 단축을 장축에 직각으로 (길이는 그대로) */{const a=p[7],b=p[8],ux=b[0]-a[0],uy=b[1]-a[1],L=Math.hypot(ux,uy)||1,vx=-uy/L,vy=ux/L,m=[(p[9][0]+p[10][0])/2,(p[9][1]+p[10][1])/2],h=dist(p[9],p[10])/2,s=(p[10][0]-p[9][0])*vx+(p[10][1]-p[9][1])*vy>=0?1:-1;N.short=[[m[0]-s*vx*h,m[1]-s*vy*h],[m[0]+s*vx*h,m[1]+s*vy*h]]}
+  if(p.length>11&&$("sp").value!=="cat"){N.vlas=[p[7].slice(),p[11]];N.vsh=true}
+  N.ai={pts:p,flag:j.flag};P=N;fixBack=null;PSC=1;["nA","nB","nL"].forEach(i=>{$(i).value="";$(i).dataset.man=""});AT=BD=autoBoundaries();cur=Math.max(0,STEPS.findIndex(s=>s.k==="vlas"));redraw();ui();
+  msg("🤖 AI가 먼저 찍었어요"+(j.flag>=2?" · ⚠ AI가 자신 없어해요":"")+". 점을 하나씩 확인하고 틀린 곳은 끌어서 고친 뒤 확정하세요.")}
+ catch(e){msg("AI 프로그램에 연결하지 못했어요. 이 PC에서 VHS_AI를 켜 주세요. 손으로 찍어도 돼요. ("+e.message+")")}
+ finally{$("bAI").disabled=false}}
+$("bAI").onclick=aiRun;
 $("bAuto").onclick=()=>{PSC=1;autoRun()};const pstep=e=>e&&e.shiftKey?.002:.01;/* 누르면 1%, Shift+누르면 0.2% */
 $("bAutoN").onclick=e=>{PSC=Math.max(.4,PSC*(1-pstep(e)));autoRun()};$("bAutoW").onclick=e=>{PSC=Math.min(2.5,PSC*(1+pstep(e)));autoRun()};
 /* 🔍 돋보기: 점을 찍을 곳 주변을 4배로 */
@@ -584,7 +599,7 @@ async function confirmSave(){const r=calc();if(r.vhs==null&&r.vlas==null)return;
  try{await navigator.clipboard.writeText(txt)}catch(e){}
  const meta={v:1,id,ts:new Date().toISOString(),species:$("sp").value,view:$("vw").value,source:"manual",image:{w:base.width,h:base.height,file:id+".jpg"},crop:crop,
   mode:quick?"t4count":"spine",counts:quick?{long:parseFloat($("nA").value)||null,short:parseFloat($("nB").value)||null,vlas:parseFloat($("nL").value)||null}:null,
-  points:{t4:P.t4,path:P.path,seed:P.seed,seedN:P.seedN,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),masked:MASKED,conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
+  points:{t4:P.t4,path:P.path,seed:P.seed,seedN:P.seedN,spine:P.spine,long:P.long,short:P.short,vlas:P.vlas},vhs:r.vhs,vlas:r.vlas,warn:r.w,ticks:ticksMeta(),pt:ptInfo(),echo:echoMeta(),masked:MASKED,ai:P.ai||null,conf:$("pCf").value||null,hash:{full:ahash(full),crop:ahash(base)},work:{sec:Math.round((Date.now()-T0)/1000),undo:UD,moved:MV},cond:{insp:$("cIn").value||null,rot:$("cRot").checked,unclear:$("cUn").checked}};
  const noP=($("no").value||"").replace(/\D/g,"").replace(/^0+/,""),by=whoNow();meta.by=by;const mS=JSON.parse(JSON.stringify(meta));
  const jpg=await toBlob(base,"image/jpeg",.92);let how="";
  try{if(dirH){if(dirH.requestPermission&&await dirH.requestPermission({mode:"readwrite"})!=="granted")throw 0;
