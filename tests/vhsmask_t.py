@@ -1,4 +1,4 @@
-# 📏 영상 크롭: 번호 머리글 칸이 영상 안에 걸치면 그 부분이 검게 가려져 측정 창으로 가는지, 번호 칸이 없으면 경고하는지 (index.html → vhs.html 팝업 · 가짜 Firebase · 8123 서버 필요)
+# 📏 영상 크롭: 번호 머리글 칸이 영상 안에 걸치면 그 부분이 검게 가려져 측정 창으로 가는지, 번호 칸이 없어도 왼쪽 위 이름 자리는 가려지는지, 가리기를 끄면 경고하는지 (index.html → vhs.html 팝업 · 가짜 Firebase · 8123 서버 필요)
 import json,re,asyncio,glob
 from urllib.parse import unquote
 from playwright.async_api import async_playwright
@@ -23,7 +23,7 @@ async def handle(route):
     return await route.fulfill(json={})
 SHOT="""()=>{navigator.mediaDevices.getDisplayMedia=async()=>{const c=document.createElement('canvas');c.width=1200;c.height=700;const x=c.getContext('2d');
  const d=()=>{x.fillStyle='#000';x.fillRect(0,0,1200,700);x.fillStyle='#8899aa';x.fillRect(100,110,700,560);x.fillStyle='#fff';x.font='bold 26px sans-serif';x.fillText('PATIENT NAME 3305',130,150)};d();setInterval(d,100);return c.captureStream(10)}}"""
-async def run(sel,nosel):
+async def run(sel,nosel,am=True):
     async with async_playwright() as p:
         ex=(glob.glob('/opt/pw-browsers/chromium-*/chrome-linux*/chrome')+[None])[0]
         b=await p.chromium.launch(executable_path=ex,args=['--no-sandbox']);ctx=await b.new_context(viewport={'width':1300,'height':800});pg=await ctx.new_page()
@@ -36,7 +36,8 @@ async def run(sel,nosel):
         await pg.evaluate(SHOT)
         await pg.evaluate('window.vhsAuto=()=>null')  # 자동 제안을 꺼서, 저장된 칸(또는 번호 칸 없음)만으로 확인
         await pg.evaluate("document.getElementById('fcVh').click()");await pg.wait_for_selector('#vhsCrop canvas',timeout=8000)
-        if not nosel:
+        if not am:await pg.uncheck('#vhsAm')
+        if not nosel and not am:
             await pg.click('#vhsGo');await pg.wait_for_timeout(300)
             warn=await pg.inner_text('#vhsCrop div')
             still=await pg.locator('#vhsCrop').count()
@@ -56,7 +57,9 @@ async def main():
     r,warn,still,e1=await run(sel,nos);print('가림',r)
     if r['topleft']!=[0,0,0] or r['text']!=[0,0,0]:bad.append('머리글 걸친 부분이 안 가려짐 %s'%r)
     if r['mid']==[0,0,0]:bad.append('영상 전체가 검게 됨 %s'%r)
-    r2,warn2,still2,e2=await run(sel,None);print('번호 칸 없음 경고:',warn2[:60])
+    r2,warn2,still2,e2=await run(sel,None,False);print('가리기 끄고 번호 칸 없음 경고:',warn2[:60])
     if '번호 칸을 지정하지 않으면' not in warn2:bad.append('번호 칸 없을 때 경고가 안 뜸')
-    print('bad',bad,'errors',e1+e2)
+    r3,warn3,still3,e3=await run(sel,None);print('번호 칸 없어도 이름 자리 가림',r3)
+    if r3['topleft']!=[0,0,0] or r3['text']!=[0,0,0] or r3['mid']==[0,0,0]:bad.append('번호 칸 없을 때 이름 자리 가림 이상 %s'%r3)
+    print('bad',bad,'errors',e1+e2+e3)
 asyncio.run(main())
