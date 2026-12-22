@@ -1,4 +1,4 @@
-# 처치표 만들기 = 시간표 한 화면: 약 줄 → ＋ 빈 줄 → ⚡수시 처치 경계줄 → 관찰 줄 → ＋ 빈 줄, 팝업으로 약·관찰·수시 처치 넣기
+# 처치표 만들기 = 시간표 한 화면: 약 줄 → ＋ 줄 하나 → ⚡수시 처치 경계줄 → 관찰 줄 → ＋ 줄 하나, 팝업으로 약·관찰·수시 처치 넣기
 import asyncio,re,json,time
 src=open('/home/claude/songpabaro-care/tests/lis_t.py',encoding='utf-8').read()
 exec(src[:src.index('async def main():')])
@@ -18,7 +18,7 @@ async def main():
         r=await pg.evaluate("()=>({cols:document.querySelectorAll('.sht thead th').length,rows:[...document.querySelectorAll('.sht tbody tr')].map(t=>t.className+':'+t.querySelector('.shl b').textContent)})");print(json.dumps(r,ensure_ascii=False))
         if r['cols']!=13:errs.append('12시간 칸이 아님 %s'%r['cols'])
         k=[x.split(':')[0].split(' ')[0] for x in r['rows']]
-        if k!=['','','shadd','shadd','shbd','shbd','','shadd','shadd']:errs.append('줄 순서 이상 %s'%k)
+        if k!=['','','shadd','shbd','shbd','','shadd']:errs.append('줄 순서 이상 %s'%k)
         # 팝업은 실제 클릭과 실제로 보이는지로 확인 (open 글자만 보면 .ioc 충돌처럼 화면에 남아 있는 걸 놓침)
         async def vis(sel):return await pg.locator(sel).count()>0 and await pg.locator(sel).first.is_visible()
         async def ck(n,ok,x=''):

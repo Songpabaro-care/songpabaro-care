@@ -1334,7 +1334,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 22:15</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 22:35</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2930,7 +2930,7 @@ function tkDoHtml(p){const ts=tasksOf(p),dn=tkToday(p),cp=p.tkCopied===todayStr(
  ${dn.length?`<div style="display:grid;gap:3px">${dn.map((l,i)=>`<div class="row tdl" style="gap:6px;align-items:center${i<cp?";opacity:.55":""}"><span class="meta" style="flex:1;color:var(--ink);font-size:12.5px">${esc(l.time)} ${esc(l.text)}</span><button class="btn-xs" data-act="tkundolog" data-id="${p.id}" data-lid="${esc(l.id)}" title="잘못 누른 기록 지우기 (완료 취소)">✕</button></div>`).join("")}</div>
  <div class="row tkcprow" style="gap:6px"><button class="btn" style="flex:1" data-act="tkcopy" data-id="${p.id}" data-v="new">📋 새로 한 처치 복사${dn.length-cp>0?` (${dn.length-cp})`:""}</button><button class="btn gh" data-act="tkcopy" data-id="${p.id}" data-v="all">오늘 전체 복사</button></div>
  <div class="meta">복사한 뒤 인투벳 차트에 붙여 넣으세요. 처치한 사람은 완료를 누른 기기 이름으로 남아요.</div>`:`<div class="meta">완료를 누르면 여기에 쌓여요.</div>`}`}
-/* ---- 🗓 처치표 만들기 = 시간표 한 화면 (12시간 칸) · 위: 약 줄 + ＋ 빈 줄 → 가운데 ⚡수시 처치 경계줄 → 아래: 관찰 줄 + ＋ 빈 줄
+/* ---- 🗓 처치표 만들기 = 시간표 한 화면 (12시간 칸) · 위: 약 줄 + ＋ 줄 하나 → 가운데 ⚡수시 처치 경계줄 → 아래: 관찰 줄 + ＋ 줄 하나
    칸·＋ 줄을 누르면 가운데 아이폰식 팝업: 약(우리가 설정해 둔 목록) / 관찰·처치 → 골라서 '처치' 누르면 바로 한 줄씩 들어감 ---- */
 const dayS=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()},H1=3600000;
 function shStart(p){const k=p.id+"|"+(S.tkDay||0);if(S.shK!==k||S.shS==null){S.shK=k;const n=new Date();n.setMinutes(0,0,0);S.shS=n.getTime()-H1+(S.tkDay||0)*864e5}return S.shS}
@@ -2944,7 +2944,7 @@ function tkTimeTable(p){const s0=shStart(p),now=Date.now(),C=[...Array(12).keys(
  shRow=(k,lab,sub,F)=>`<tr class="shbd${k==="inj"?" shinj":""}"><td class="shl"><b>⚡ ${lab}</b><small>${sub}</small></td>${C.map(a=>{const L=shs.filter(t=>F(t)&&t.due>=a&&t.due<a+H1);return `<td class="shc shx${L.length?" on":""}${isNow(a)?" nw":""}" data-act="shcell" data-id="${p.id}" data-a="${a}" data-k="${k}">${L.length?`<b>${esc(txShort(L[0].name).slice(0,3))}</b>${L.length>1?`<small>+${L.length-1}</small>`:""}`:"＋"}</td>`}).join("")}</tr>`,
  d1=new Date(s0);
  return `<div class="shw"><div class="row" style="align-items:center;gap:6px"><div class="otitle" style="margin:0;flex:1">🗓 처치표 <span class="meta" style="font-weight:500">· ${d1.getMonth()+1}/${d1.getDate()} · ● 걸림 ✓ 끝남</span></div><button class="btn-xs" data-act="shnav" data-v="-6">‹ 6시간</button><button class="btn-xs" data-act="shnav" data-v="0">지금</button><button class="btn-xs" data-act="shnav" data-v="6">6시간 ›</button></div>
- <div class="shg"><table class="sht"><thead><tr><th class="shl">약 · 처치</th>${hd}</tr></thead><tbody>${top.map(rowH).join("")}${addRow("drug","약 추가")}${addRow("drug","약 추가")}${shRow("inj","수시 주사","아무 칸이나",isDrug)}${shRow("tx","수시 처치","아무 칸이나",t=>!isDrug(t))}${bot.map(rowH).join("")}${addRow("obs","관찰·처치 추가")}${addRow("obs","관찰·처치 추가")}</tbody></table></div>
+ <div class="shg"><table class="sht"><thead><tr><th class="shl">약 · 처치</th>${hd}</tr></thead><tbody>${top.map(rowH).join("")}${addRow("drug","약 추가")}${shRow("inj","수시 주사","아무 칸이나",isDrug)}${shRow("tx","수시 처치","아무 칸이나",t=>!isDrug(t))}${bot.map(rowH).join("")}${addRow("obs","관찰·처치 추가")}</tbody></table></div>
  <div class="meta">빈 ＋ 칸을 누르면 그 시각부터 들어가요 · 줄 이름을 누르면 빼기</div></div>`}
 function shMask(id){let m=$("#"+id);if(!m){m=document.createElement("div");m.className="mask shmk";m.id=id;m.innerHTML='<div class="sheet shsheet"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
 function shClose(){document.querySelectorAll(".mask.shmk").forEach(m=>m.classList.remove("open"))}
