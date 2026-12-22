@@ -44,8 +44,16 @@ async def case(ctx,mode):
     await pg.route('http://127.0.0.1:47831/**',tool)
     await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
     await pg.evaluate("setRoom('checkup')");await pg.wait_for_timeout(500);await pg.evaluate(SHOT)
-    await pg.evaluate("document.getElementById('fcVh').click()");await pg.wait_for_selector('#vhsCrop canvas',timeout=10000)
+    direct=None
+    if mode=='tool':
+        async with pg.expect_popup(timeout=10000) as pi:await pg.evaluate("document.getElementById('fcVh').click()")
+        pop=await pi.value;await pop.wait_for_function("window.__vhs&&window.__vhs.base",timeout=15000)
+        direct={'left':await pg.locator('#vhsCrop').count(),'px':await pop.evaluate("Array.from(__vhs.base.getContext('2d').getImageData(5,5,1,1).data).slice(0,3)")};await pop.close()
+        await pg.evaluate("document.getElementById('fcVh').dispatchEvent(new MouseEvent('click',{shiftKey:true,bubbles:true}))")
+    else:await pg.evaluate("document.getElementById('fcVh').click()")
+    await pg.wait_for_selector('#vhsCrop canvas',timeout=10000)
     r=await pg.evaluate("({gdm:window.__gdm,on:window.__vhsPacsOn,hint:document.querySelector('#vhsCrop div').textContent.slice(0,40),w:document.querySelector('#vhsCrop canvas').width,no:vhsTitleNo('IntoPACS [3305] 테스트견'),no2:vhsTitleNo('IntoPACS [987654]'),no3:vhsTitleNo('IntoPACS'),no4:vhsTitleNo('고객번호[ 3305 ], 동물번호[ 777777 ], 동물이름[ 가나 ], 몸무게[1.96]'),no5:vhsTitleNo('고객번호[ 987654 ], 동물번호[ 3305 ], 동물이름[ 테스트견 ], 몸무게[1.96]')})")
+    r['direct']=direct
     return r,errs
 async def main():
     bad=[]
@@ -59,6 +67,7 @@ async def main():
                 if r['gdm']!=0:bad.append('프로그램이 있으면 화면 공유를 묻지 않아야 함')
                 if r['on']!=1 or '인투팍스 창을 바로' not in r['hint']:bad.append('도구로 가져왔다는 안내가 없음')
                 if r['w']<300:bad.append('사진이 안 열림')
+                if r['direct']!={'left':0,'px':[0,0,0]}:bad.append('확인 화면 없이 바로 열고 이름 자리를 가려야 함 %s'%r['direct'])
                 if not r['no'] or r['no']['no']!='3305' or r['no']['nm']!='테스트견' or r['no'].get('bad'):bad.append('제목 번호를 카드와 못 맞춤 %s'%r['no'])
                 if not r['no2'] or not r['no2'].get('bad'):bad.append('카드에 없는 번호는 확인 표시여야 함')
                 if r['no3'] is not None:bad.append('번호 없는 제목은 null이어야 함')
