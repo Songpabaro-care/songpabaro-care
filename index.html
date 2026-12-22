@@ -1337,7 +1337,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 01:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 02:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -8923,7 +8923,7 @@ async function startGate(){
  OKD=false;stopAll();clearCache();try{localStorage.removeItem("sbok")}catch(e){}
  $("#gateBody").innerHTML=gateView(st);$("#gate").classList.add("open");
  if(st.dev&&st.dev.name)GPOLL=setInterval(()=>{if(!document.hidden)startGate()},5000)}
-function openApp(online){$("#gate").classList.remove("open");$("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
+function openApp(online){$("#gate").classList.remove("open");try{phqGo()}catch(e){}$("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
  try{$("#roomCode").value=S.code}catch(e){}render();load("care");loadDis();if(isEdu())setTimeout(()=>{const t=document.querySelector("[data-r=checkup][data-act=room]");if(t)t.click()},0);startPoll();mjPoll();{const w=(location.search.match(/[?&]w=(\w+)/)||[])[1];if(w&&["clinic","chat","lab","xray","mj","tx","tab","nurse","basic"].includes(w)){try{sessionStorage.setItem("sbw",w)}catch(e){}history.replaceState(null,"",location.pathname)}}
  {const m=(location.search.match(/[?&]screen=(\w+)/)||[])[1];if(m&&["auto","clinic","chat","lab","xray","mj","tx","tab","nurse","basic"].includes(m)){if(m==="auto")qls("screen",null);else qls("screen",m);history.replaceState(null,"",location.pathname)}}qStart();qScreenApply();clearInterval(MJI);MJI=setInterval(mjPoll,90000);setInterval(()=>{if((Q.view||qScreen())==="mj")mjPoll()},15000)}
 let RCK=0;async function recheck(){if(Date.now()-RCK<15000)return;RCK=Date.now();try{const st=await devState();if(!st.ok){OKD=false;startGate()}}catch(e){}}
@@ -9053,8 +9053,9 @@ $("#an").addEventListener("click",e=>{const b=e.target.closest("[data-an]");if(!
 setInterval(()=>{if(document.hidden)return;const an=$("#an");if(an&&an.classList.contains("open")&&!anTyping())anRender()},30000);
 startGate();
 try{if(location.hash==="#rx")setTimeout(rxvOpen,1200)}catch(e){}
-/* 홈 화면 바로가기(…/#phq): 열자마자 📸 사진 먼저 찍고 환축 고르기 */
-try{if(location.hash==="#phq")setTimeout(()=>{try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}phOpen("__q","__q")},2500)}catch(e){}
+/* 홈 화면 바로가기(…/#phq): 열자마자 📸 사진 먼저 찍고 환축 고르기 · 이미 승인된 기기(sbok)는 기다리지 않고 바로 열어요(카메라가 켜지는 동안 환축 목록을 불러와요) · 처음이면 승인 확인 뒤(openApp)에 열어요 */
+function phqGo(){if(!PH.qgo)return;PH.qgo=0;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}phOpen("__q","__q")}
+try{if(location.hash==="#phq"){PH.qgo=1;if(localStorage.getItem("sbok")==="1")setTimeout(phqGo,0)}}catch(e){}
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
