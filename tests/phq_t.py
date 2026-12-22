@@ -29,6 +29,13 @@ async def main():
         check('moved 1 to 보리',await pg.evaluate("phqN()===1&&phList(find('care','h1')).length===1"))
         check('sent to server',any('PHOTO-PUT' in x for x in LOG) and '12345' in SRV['files'])
         check('card count',await pg.evaluate("phCnt(find('care','h1'))===1"))
+        # 전용 아이콘 페이지(photo.html): 탭으로 열면 안내, ?go 또는 앱으로 열면 곧바로 사진 화면
+        pg2=await ctx.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)))
+        await pg2.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        await pg2.goto('http://127.0.0.1:8123/photo.html',wait_until='domcontentloaded');await pg2.wait_for_timeout(400)
+        check('photo.html 탭: 안내만 보임',await pg2.evaluate("location.pathname.endsWith('photo.html')&&document.body.textContent.includes('홈 화면')"))
+        await pg2.goto('http://127.0.0.1:8123/photo.html?go',wait_until='domcontentloaded');await pg2.wait_for_timeout(2000)
+        check('photo.html?go → 사진 먼저 화면',await pg2.evaluate("location.pathname.endsWith('index.html')&&$('#phM')&&$('#phM').classList.contains('open')"))
         print('errors',errs);ok=ok and not errs
         await b.close()
     sys.exit(0 if ok else 1)

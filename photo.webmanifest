@@ -1,0 +1,25 @@
+{
+ "name": "케어 사진 (사진 먼저 찍고 환축 고르기)",
+ "short_name": "케어 사진",
+ "id": "./photo.html",
+ "start_url": "./photo.html",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#eef2f1",
+ "theme_color": "#0b7a75",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "photo-icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "photo-icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  }
+ ]
+}
