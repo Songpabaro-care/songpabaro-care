@@ -1323,7 +1323,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 19:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 20:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4029,7 +4029,7 @@ function ideaRender(){const el=$("#ideaBody");if(!el)return;const keep=$("#ideaT
 async function qSendChat(){const t=$("#qtxt"),v=(t.value||"").trim();if(!v)return;Q.jump=Date.now();t.value="";try{await qPost(QCH(),{text:v.slice(0,1000)})}catch(e){t.value=v;toast("보내지 못했어요")}}
 /* ---- 오더 보내기 창 ---- */
 function fcPlanBtn(){const b=document.getElementById("fcPl")||(FC.pip&&FC.pip.document.getElementById("fcPl"));if(b)b.style.display=planOn()?"":"none";try{fcChartBtn()}catch(e){}}
-function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;qomRender();$("#qom").classList.add("open")}
+function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";qomRender();$("#qom").classList.add("open")}
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
 const planOn=()=>true;
 const CHEMI=Object.values(CHEM).flat();
@@ -4037,7 +4037,7 @@ const CHEMI=Object.values(CHEM).flat();
 const EYE_STT=/눈물\s*(량|검사|측정)|쉬[르ㄹ]?[머마]|스키머|스키마|schirmer|\bSTT\b|tear\s*(test|production|volume)/i,EYE_FLU=/형광\s*(염색|검사)?|플[로루]로신|플루오[레로]|플로레세인|fluoresc|fluor|\bFL?S\s*test/i,EYE_ANY=/안압|\bIOP\b|tonomet|tonovet|tonopen|토노/i;
 const PLMAP=[["안압",EYE_ANY],["눈물량 검사",EYE_STT],["형광 염색",EYE_FLU],/* 눈 검사는 혈압(압측·압주정) 규칙보다 먼저 — "안압측정"이 혈압으로 잡히지 않게 */["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/압.?[측주즉축]정|압측/],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["레이저",/레이[저져]|레[^\s]?이저|laser/i]];
 /* 🩺 병원 검사 묶음: 플랜에 "고양이 건강검진 실버"·"마취전검사" 같은 0원 항목이 있으면 병원 표대로 혈청화학 항목을 자동 선택 (1살 미만은 간 ALP→AST) */
-const PKG_RE=/(마취\s*전|pre.?anes)|((건강\s*)?검진|health|check.?up)\s*[-:·]?\s*(실[버벼]|silver|골드|gold|프리미엄|프[리레]미|premium)|(실[버벼]|silver|골드|gold|프리미엄|premium)\s*(건강\s*)?검진/i;
+const PKG_RE=/(마취\s*전|pre.?anes)|((건강\s*)?검진|health|check.?up)[\s\-:·]*((강아지|고양이|냥이?|묘|캣|개|견|독|dog|cat)[\s\-:·]*)?(실[버벼]|silver|골드|gold|프리미엄|프[리레]미|premium)|(실[버벼]|silver|골드|gold|프리미엄|premium)\s*(건강\s*)?검진/i;
 const PKG_L2=["ALT","ALP"],PKG_L2Y=["ALT","AST"],PKG_L4=["ALT","AST","ALP","GGT"],PKG_L5=[...PKG_L4,"TBIL"],PKG_K2=["BUN","CRE"],PKG_K4=["BUN","CRE","IP","Ca"],PKG_R=["TP","ALB","TG","TCHO","GLU"];
 function planPkgItems(lv,cat,young){const liv=a=>young&&a===PKG_L2?PKG_L2Y:a;
  if(lv==="an")return [...liv(PKG_L2),...PKG_K2,...(cat?["TP"]:[]),"ALB","GLU"];
@@ -4051,6 +4051,17 @@ function planPkg(nm,p){if(!PKG_RE.test(nm))return null;
  const ag=p?ageY(p):null,young=ag!=null&&ag<1,cat=sp==="cat",items=planPkgItems(lv,cat,young);
  return {items,label:`${cat?"🐱":"🐶"} ${LB} · ${items.length}종`+(young&&(lv==="an"||(lv==="si"&&!cat))?" · 1살 미만이라 간: ALP 대신 AST":"")+(ag==null&&(lv==="an"||(lv==="si"&&!cat))?" · 나이를 몰라 1살 이상 기준 (확인 필요)":"")}}
 const planCnt=()=>[...Q.sel].filter(x=>CHEMI.includes(x)).length;
+/* 🩺 오더 창 묶음 버튼: 마취전·건강검진 실버/골드/프리미엄을 눌러 병원 표대로 혈청화학 선택 (종·나이는 고른 환축에서, 모르면 🐶/🐱 직접) */
+const PKG_LV=[["an","마취전"],["si","실버"],["go","골드"],["pr","프리미엄"]];
+function qPkgPt(){const id=(Q.pre&&Q.pre.pid)||Q.prePid||(document.getElementById("qPt")||{}).value||"";return id?[...(S.p.care||[]),...(S.p.checkup||[]),...(S.pcCk||[])].find(p=>p.id===id)||null:null}
+function qPkgSp(){const p=qPkgPt();return Q.pkgSp||(p&&p.species?(p.species==="cat"?"cat":"dog"):"")}
+function qPkgHtml(){if(Q.edit)return "";const sp=qPkgSp(),p=qPkgPt(),ag=p?ageY(p):null;
+ const lb=Q.pkg?(()=>{const it=planPkgItems(Q.pkg,sp==="cat",ag!=null&&ag<1);return `${sp==="cat"?"🐱":"🐶"} ${PKG_LV.find(x=>x[0]===Q.pkg)[1]} ${it.length}종`+(ag==null&&(Q.pkg==="an"||(Q.pkg==="si"&&sp!=="cat"))?" · 나이를 몰라 1살 이상 기준":"")})():"";
+ return `<div class="qgrp">🩺 검진 묶음 <span style="font-weight:500">· 누르면 병원 표대로 혈청화학이 골라져요 (다시 누르면 해제)</span></div><div class="chips"><button type="button" class="chip qmini${sp==="dog"?" qsel":""}" data-act="qpkgsp" data-v="dog">🐶 강아지</button><button type="button" class="chip qmini${sp==="cat"?" qsel":""}" data-act="qpkgsp" data-v="cat">🐱 고양이</button>${PKG_LV.map(([k,n])=>`<button type="button" class="chip qtc qpn${Q.pkg===k?" qsel":""}" data-act="qpkg" data-v="${k}">${n}</button>`).join("")}</div>${lb?`<div class="meta" style="margin:4px 0">${esc(lb)}</div>`:!sp?'<div class="meta" style="margin:4px 0">강아지·고양이를 먼저 골라 주세요</div>':""}`}
+function qPkgApply(lv){const sp=qPkgSp();if(!sp){toast("강아지·고양이를 먼저 골라 주세요");return}
+ (Q.pkgIt||[]).forEach(x=>Q.sel.delete(x));Q.pkgIt=[];
+ if(Q.pkg===lv){Q.pkg="";Q.chemN=0}else{const p=qPkgPt(),ag=p?ageY(p):null,it=planPkgItems(lv,sp==="cat",ag!=null&&ag<1);Q.pkg=lv;Q.pkgIt=it.filter(x=>!Q.sel.has(x));it.forEach(x=>Q.sel.add(x));Q.chemN=it.length}
+ qTestsUpd()}
 /* 영상 검사: 글자 인식이 흉→흄·홍·흥, 복→북·폭으로 틀리기 쉬워 부위 글자를 넓게 봄 · 부위를 못 알아보면 넣지 않고 '부위 확인 필요'로 보여 줌 */
 const RX_CH=/[흉흄홍흥훙횽흡흘][\s.·]*부|thorax|chest/i,RX_AB=/[복북폭볶목][\s.·]*부|abdom/i,RX_CHAB=/[흉흄홍흥훙횽흡흘][\s.·]*[복북폭볶목]/;
 function planImg(nm){const xr=/방사|X-?ray|엑스|xr|방\s*사\s*선/i.test(nm),us=/초음|US\b|sono|echo/i.test(nm);if(!xr&&!us)return null;
@@ -4137,14 +4148,14 @@ function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((
  <label style="display:flex;align-items:center;gap:8px;font-weight:800;color:#c93a3a;margin-top:8px"><input type="checkbox" id="qUrg"> 🚨 긴급</label>
  ${Q.edit?`<div class="row"><button class="btn" style="flex:2;background:#4655c9" data-act="qedsave">✏️ 수정 저장</button><button class="btn" style="flex:1;background:#fff;color:#c93a3a;border:1.5px solid #f0c4c4" data-act="qedcx">🗑 오더 취소</button></div>`:`<button class="btn" style="width:100%;background:#4655c9" data-act="qosend">검사 오더 보내기</button>`}`;
  const h3=$("#qom h3");if(h3)h3.textContent=Q.edit?"✏️ 검사 오더 수정":"🧪 검사 오더 보내기";
- const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}}}
+ const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}Q.pkgSp="";if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()}}
 const qAuto=x=>"";/* 기계 이름 표시는 뺌 · 어느 기계인지는 앱이 알아서 인식(qAnOf) */
 function qCntHtml(){return Q.chemN>0?(()=>{const n=planCnt(),ok=n===Q.chemN;return `<div class="qcnt${ok?" ok":n>Q.chemN?" over":""}">🧪 혈청화학 <b>${n} / ${Q.chemN}</b> ${ok?"✓ 다 골랐어요":n>Q.chemN?"· Plan보다 많이 골랐어요":"· Plan 개수만큼 골라 주세요"}</div>`})():""}
 function qTestsUpd(){const t=$("#qTests");if(t)t.innerHTML=qTestsHtml();const c=$("#qCnt");if(c)c.innerHTML=qCntHtml()}
 function qTestsHtml(){const pc="";const pr=Q.planRaw&&Q.planRaw.length?`<details class="qplr"><summary>📋 인투벳 Plan에서 읽은 줄 ${Q.planRaw.length}개</summary>${Q.planRaw.map(([a,b])=>`<div class="meta">${a?`<b>${esc(a)}</b> ← `:"(못 맞춤) "}${esc(b)}</div>`).join("")}</details>`:"";const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
  const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
  const sg=a=>a.map(x=>`<button type="button" class="chip qmini${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}</button>`).join("");
- const chem=`<div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
+ const chem=qPkgHtml()+`<div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
   <div class="qchem"><div class="qcr2"><span>묶음</span><div class="chips">${pn("묶음")}</div></div>${Object.entries(CHEM).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}</div>`;
  const uri=`<div class="qgrp">요·분변</div><div class="qchem">${Object.entries(URINE).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}
   <div class="qcr2"><span>채뇨 방법</span><div class="chips">${UCOL.map(x=>`<button type="button" class="chip qmini${Q.uc===x?" qsel":""}" data-act="quc" data-v="${x}">${x}</button>`).join("")}<span class="meta" style="align-self:center">선택 · 요배양할 때 필요</span></div></div></div>`;
@@ -8573,7 +8584,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qord:()=>{const p=id&&find(S.room,id);qomOpen(p?{pid:p.id,name:p.name,room:p.room||"",chart:p.chartNo||""}:null)},qomclose:()=>$("#qom").classList.remove("open"),
  qtest:()=>{Q.sel.has(d.v)?Q.sel.delete(d.v):Q.sel.add(d.v);qTestsUpd()},
  quc:()=>{Q.uc=Q.uc===d.v?"":d.v;qTestsUpd()},
- qpanel:()=>{const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));qTestsUpd()},qosend:qoSend,plango:()=>planGo(),qplan:()=>{qls("planbtn",planOn()?"0":"1");qsRender();fcPlanBtn()},qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
+ qpkg:()=>qPkgApply(d.v),qpkgsp:()=>{Q.pkgSp=Q.pkgSp===d.v?"":d.v;if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()},qpanel:()=>{const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));qTestsUpd()},qosend:qoSend,plango:()=>planGo(),qplan:()=>{qls("planbtn",planOn()?"0":"1");qsRender();fcPlanBtn()},qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
  qtab:()=>{Q.tab=d.v;qRender()},ordf:()=>{S.ordF=d.k;render()},
  qst:async()=>{try{const r=await fetch(`${QOR()}/${d.k}/parts/${d.d}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:d.v,by:qMe(),t:Date.now()})});if(!r.ok)throw 0;if(d.v==="ing"&&d.d==="lab")stimStart(d.k)}catch(e){toast("바꾸지 못했어요")}},
  stimok:async()=>{try{await fetch(`${QOR()}/${encodeURIComponent(d.k)}/stim/ok/${+d.i}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Date.now())});const o=Q.ords[d.k];if(o&&o.stim){o.stim.ok=o.stim.ok||{};o.stim.ok[+d.i]=Date.now()}stimTick();toast("채혈 기록했어요")}catch(e){toast("기록하지 못했어요")}},
