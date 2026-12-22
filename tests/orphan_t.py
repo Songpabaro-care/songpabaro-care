@@ -27,5 +27,22 @@ async def main():
         chk('카드를 만들면 목록에서 빠짐(앞 0 있는 번호도 같은 번호로)',await pg.evaluate("labOrphans().length===0"))
         chk('만든 카드에서 그 결과가 바로 보임',await pg.evaluate("uaList(S.p.checkup[1]).length===1"))
         h=await pg.evaluate("labHtml()");chk('주인 없는 결과가 없으면 안내 제목이 사라짐','카드가 없는 번호' not in h)
+        # 검진 화면을 안 열어도(S.p.checkup이 빈 채) 방에서 받은 검진 카드와 비교하는지 · 지운 카드·48시간 지난 퇴원은 빼는지
+        r=await pg.evaluate("""()=>{const n=Date.now(),u={NX700:{t:n-3600000,u:'x',items:{ALB:'2.7'}}},c=(id,no,k)=>({id,name:'카드'+no,chartNo:no,species:'dog',...k});stopAll();
+          S.p.care=[];S.dis=[];S.p.checkup=[c('old','500')];SO.checkup={old:c('old','500')};
+          ST.care_patients={got:true,v:{a:c('a','100')}};ST.checkup_patients={got:true,v:{k:c('k','0200')}};
+          ST.discharged_patients={got:true,v:{d:c('d','300',{dischargedTs:n-3600000}),e:c('e','400',{dischargedTs:n-49*3600000})}};
+          ST.labv={got:true,v:{'100':u,'200':u,'300':u,'400':u,'500':u,'600':u}};
+          const r1=labOrphans().map(o=>o.id).sort();S.p.checkup.push(c('new','600'));return [r1,labOrphans().map(o=>o.id).sort()]}""")
+        print('  검진 화면 안 연 상태',r)
+        chk('검진 화면을 안 열어도 카드 있는 번호(100·200·300)는 목록에 없음',r[0]==['400','500','600'])
+        chk('아직 못 올린 새 카드(600)도 카드로 봄',r[1]==['400','500'])
+        # 요검사 도착 알림도 검진 화면을 안 연 상태에서 뜨고, [보기]가 그 검진 카드를 여는지
+        r=await pg.evaluate("""()=>{const n=Date.now();S.room='care';S.p.checkup=[];SO.checkup={};localStorage.setItem(UASK(),'{}');UAW.told={};UAW.base=true;
+          ST.labv.v={'200':{URINE:{t:n-60000,u:'fluidlab',items:{USG:'1.030'}}}};let msg='',act=null;const t0=window.toast;window.toast=(m,o)=>{msg=m;act=o};
+          uaWatch();window.toast=t0;RSgot=true;if(act)act.fn();return [msg,S.room,S.sel.checkup,S.oCat,!!uaSeen()['200']]}""")
+        print('  요검사 알림',r)
+        chk('요검사 도착 알림이 뜸','카드0200' in r[0])
+        chk('[보기]가 검진 카드의 요검사 탭을 열고 본 것으로 표시',r[1:]==['checkup','k','Urinalysis',True])
         print('errors',errs,'bad',len(bad));await b.close()
 asyncio.run(main())

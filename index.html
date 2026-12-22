@@ -1312,7 +1312,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/21 23:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 09:49</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1906,7 +1906,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 function rsRoute(seg,path,data,patch){
  if(seg==="dpq")return;
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv"||seg===PATHS.care||seg===PATHS.checkup||seg==="discharged_patients")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
@@ -4771,7 +4771,10 @@ let RPTL=null;function rptLive(){if(!$("#rptF"))return;clearTimeout(RPTL);RPTL=s
 function rptClose(){const m=$("#rptM");if(m){m.classList.remove("open");$("#rptW").innerHTML=""}}
 window.sbReport=no=>{no=String(no||"");const pts=[...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])],p=pts.find(x=>ckKey(x)===no),all={};Object.keys(ST.labv&&ST.labv.v||{}).forEach(k=>{all[k]=labHist(k)});return {hist:labHist(no),all,pet:p?{name:p.name||"",species:p.species||"",bw:p.bw||""}:null,groom:p?groomAbn(p):null,names:Object.fromEntries(pts.filter(x=>ckKey(x)).map(x=>[ckKey(x),{name:x.name||"",species:x.species||""}]))}};
 /* 📭 주인 없는 결과: 검사기 결과는 왔는데 그 환축번호의 카드(입원·호텔·검진·퇴원 48시간)가 앱에 없는 것. 번호는 그대로 보관되니(마지막 결과 뒤 2일) 그 번호로 카드를 만들면 바로 붙어요 */
-function labOrphans(){const v=(ST.labv&&ST.labv.v)||{},have=new Set([...(S.p.care||[]),...(S.p.checkup||[]),...(S.dis||[])].map(ckKey).filter(Boolean)),now=Date.now();
+/* 카드 목록: S.p는 그 화면을 열어야 채워지고 떠나면 멈춰서, 지금 안 보는 목록은 방에서 이미 받아 둔 것(ST)을 봄 (추가 트래픽 없음) · 아직 못 올린 새 카드는 이 기기 목록에서 더함 */
+function cardPts(n){const k=PK[n],st=ST[k];if(SUB[k]||!(st&&st.got))return getL(n)||[];const so=SO[n]||{},L=Object.entries(st.v||{}).filter(([,x])=>x&&typeof x==="object").map(([i,x])=>x.id?x:{...x,id:i}),ids=new Set(L.map(x=>String(x.id)));
+ return [...L,...(getL(n)||[]).filter(p=>p&&!so[p.id]&&!ids.has(String(p.id)))].filter(p=>n!=="dis"||!p.dischargedTs||Date.now()-p.dischargedTs<=DIS_KEEP)}
+function labOrphans(){const v=(ST.labv&&ST.labv.v)||{},have=new Set([...cardPts("care"),...cardPts("checkup"),...cardPts("dis")].map(ckKey).filter(Boolean)),now=Date.now();
  return Object.keys(v).filter(no=>!have.has(String(no).replace(/\D/g,"").replace(/^0+/,""))).map(no=>{const h=labHist(no)[0];return h&&now-h.t<LAB_KEEP?{id:no,uk:h.uk,x:h}:null}).filter(Boolean).sort((a,b)=>b.x.t-a.x.t)}
 function labHtml(){const m=labMode(),L=Object.keys(ST.labv&&ST.labv.v||{}).flatMap(id=>labHist(id).map(x=>({id,uk:x.uk,x}))).sort((a,b)=>(b.x.t||0)-(a.x.t||0)).slice(0,6);
  const btn=(v,t)=>`<button class="qtg${m===v?" on":""}" data-act="labmode" data-v="${v}"${S.adm?"":" disabled"}>${t}</button>`;
@@ -5228,13 +5231,13 @@ function uaSeenSet(o){try{localStorage.setItem(UASK(),JSON.stringify(o))}catch(e
 const uaLast=p=>{const L=uaList(p);return L.length?L[0].t:0};
 const uaNewOf=p=>{const t=uaLast(p),k=ckKey(p);return !!(t&&k&&Date.now()-t<UAH&&t>(uaSeen()[k]||0))};
 function uaMark(p){const t=uaLast(p),k=ckKey(p);if(!t||!k)return;const o=uaSeen();if((o[k]||0)>=t)return;o[k]=t;uaSeenSet(o);softRender()}
-function uaWatch(){const v=ST.labv&&ST.labv.v;if(!v||!S.code)return;const o=uaSeen(),first=localStorage.getItem(UASK())===null&&!UAW.base,pts=[...(S.p.checkup||[]),...(S.p.care||[])];let ch=false;
+function uaWatch(){const v=ST.labv&&ST.labv.v;if(!v||!S.code)return;const o=uaSeen(),first=localStorage.getItem(UASK())===null&&!UAW.base,pts=[...cardPts("checkup"),...cardPts("care")];let ch=false;
  Object.keys(v).forEach(no=>{const L=labHist(no).filter(x=>x.uk==="URINE");if(!L.length)return;const t=L[0].t;
   if(first){o[no]=t;ch=true;return}
   if(t<=(o[no]||0)||UAW.told[no]===t||Date.now()-t>UAH)return;
   const p=pts.find(x=>ckKey(x)===no);if(!p)return;UAW.told[no]=t;
   if(S.room==="checkup"&&S.sel.checkup===p.id&&S.oCat==="Urinalysis"){o[no]=t;ch=true;return}
-  toast(`🧫 ${p.name||"환축"} 요검사 결과가 도착했어요`,{label:"보기",fn:()=>{const q=find("checkup",p.id);if(q){if(S.room!=="checkup")setRoom("checkup");S.sel.checkup=p.id;S.oCat="Urinalysis";render();uaMark(q)}else uaOpen(p.id)}})});
+  toast(`🧫 ${p.name||"환축"} 요검사 결과가 도착했어요`,{label:"보기",fn:()=>{if(cardPts("checkup").some(x=>x.id===p.id)){if(S.room!=="checkup")setRoom("checkup");S.sel.checkup=p.id;S.oCat="Urinalysis";render();uaMark(p)}else{if(!find("care",p.id))setRoom("care");uaOpen(p.id)}}})});
  UAW.base=true;if(ch||first)uaSeenSet(o)}
 function uaBtn(p){const L=uaList(p);return L.length?`<button class="hb on" style="${uaNewOf(p)?"border-color:#f0a24b;background:#fff1dc;color:#8a5200":"border-color:#c9e7d8;background:#ecf8f1;color:#127a4a"}" data-act="uaopen" data-id="${p.id}">🧫 요검사${uaNewOf(p)?" · 새 결과":""}${L.length>1?`<i>${L.length}</i>`:""}</button>`:""}
 const uaN=v=>{const m=/^\s*(\d+(?:\.\d+)?)/.exec(String(v||""));return m?+m[1]:null};
