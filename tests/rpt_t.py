@@ -1,4 +1,6 @@
 # 결과지·수치 회차 기록·48시간 정리 테스트 (가짜 Firebase)
+# 실행 시각에 따라 '오늘' 칸이 달라져 실패하지 않게, 항상 낮 12시대인 시간대에서 돌려요 (브라우저도 같은 TZ를 이어받음)
+import os,time;os.environ['TZ']='Etc/GMT%+d'%(time.gmtime().tm_hour-12);time.tzset()
 import json,re,asyncio,time,random,string,sys
 from playwright.async_api import async_playwright
 DB={};LOG=[];ARCH={'mode':'ok'}

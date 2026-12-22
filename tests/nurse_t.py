@@ -1,5 +1,7 @@
 # ⚙ 이 기기 용도(화면·소리·공용 기기·설치 파일 한 번에) + ⏰ 간호사 폰(할 처치 늦은 순서 · 두 번 눌러 완료 · 숫자판) (가짜 Firebase)
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/nurse_t.py [--shots]
+# 실행 시각에 따라 '오늘' 칸이 달라져 실패하지 않게, 항상 낮 12시대인 시간대에서 돌려요 (브라우저도 같은 TZ를 이어받음)
+import os,time;os.environ['TZ']='Etc/GMT%+d'%(time.gmtime().tm_hour-12);time.tzset()
 import json,re,asyncio,time,sys
 from playwright.async_api import async_playwright
 DB={}

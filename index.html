@@ -208,6 +208,10 @@ body.scrlock{position:fixed;left:0;right:0;overflow:hidden;width:100%}
 .copy{text-align:center;font-size:11.5px;color:var(--mute);padding:8px 16px 0;font-weight:500}
 #dis{padding-right:150px}/* 오른쪽 아래 떠 있는 환축 등록 버튼이 퇴원 안내 글을 가리지 않게 */
 :root:not([data-theme=dark]) .badge{color:var(--brand-d)}/* 연한 배경 위 글자 대비 4.5:1 이상 */
+/* 📸 촬영 버튼 줄: 어떤 안드로이드 폰은 앱이 아래 내비게이션 바(뒤로·홈, 약 48px) 뒤까지 그려지는데도 바 높이를 0으로 알려 줘요 → 터치 기기는 그 값과 상관없이 항상 62px 이상 띄워요 */
+#phCb{display:grid;gap:10px;padding:10px 18px calc(14px + env(safe-area-inset-bottom,0px));background:#000;color:#fff}
+#phCm button{white-space:nowrap;flex:none}
+@media(pointer:coarse){#phCb{padding-bottom:max(62px,calc(14px + env(safe-area-inset-bottom,0px)))}#phS{padding-bottom:max(62px,calc(18px + env(safe-area-inset-bottom,0px)))}}
 body.phcam #toast{z-index:9600;bottom:auto;top:max(70px,calc(env(safe-area-inset-top) + 56px))}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 18px;border-radius:99px;font-weight:700;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;max-width:92vw;text-align:center}
 #toast.show{opacity:1}
@@ -1337,7 +1341,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 02:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 08:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6857,8 +6861,8 @@ async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
   c.style.display="flex";document.body.classList.add("phcam");
   c.innerHTML=`<div id="phCw" style="flex:1;min-height:0;width:100%;overflow:hidden;display:flex;background:#000;touch-action:none"><video id="phCv" autoplay playsinline muted style="flex:1;min-width:0;width:100%;height:100%;object-fit:contain;background:#000"></video></div>
   <div id="phCrec" style="display:none;position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;font-weight:800;border-radius:99px;padding:5px 14px;font-size:15px"></div>
-  <div style="display:grid;gap:10px;padding:10px 18px calc(14px + env(safe-area-inset-bottom));background:#000;color:#fff">
-   <div id="phCm" style="display:flex;justify-content:center;gap:6px"><button type="button" data-act="phcmode" data-v="photo" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">📷 사진</button><button type="button" data-act="phcmode" data-v="video" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">🎥 동영상</button></div>
+  <div id="phCb">
+   <div id="phCm" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px"><button type="button" data-act="phcmode" data-v="photo" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">📷 사진</button><button type="button" data-act="phcmode" data-v="video" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">🎥 동영상</button></div>
    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
    <div id="phCs" style="flex:1;font-size:14px;font-weight:700;line-height:1.4"></div>
    <button type="button" id="phCsh" data-act="phcshot" aria-label="찰칵" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e5e7eb;padding:0"></button>
