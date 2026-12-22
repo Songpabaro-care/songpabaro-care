@@ -76,6 +76,14 @@ async def main():
         # 일반 줄은 그대로
         r=await pg.evaluate("""()=>{const R=planParse({qx:500,rows:[{y:40,c:[{x:120,t:'검사-털압주정'},{x:500,t:'1'}]},{y:80,c:[{x:120,t:'진찰비(~10kg)'}]}]},{species:'dog'});return [...R.tests].join(' ')}""")
         check('다른 Plan 줄은 영향 없음(혈압만)',r=='혈압',r)
+        # 오더 창 묶음 버튼: 종 안 정하면 안내, 🐱 + 골드 → 15종, 다시 누르면 해제
+        await pg.evaluate("qomOpen(null)");await pg.wait_for_timeout(300)
+        await pg.click('[data-act=qpkg][data-v=go]');n=await pg.evaluate("Q.sel.size")
+        check('종 모름 → 묶음 눌러도 선택 없음',n==0,n)
+        await pg.click('[data-act=qpkgsp][data-v=cat]');await pg.click('[data-act=qpkg][data-v=go]')
+        r=await pg.evaluate("[Q.sel.size,Q.chemN,Q.sel.has('v-AMYL')]");check('고양이 골드 → 15종(AMYL·LIP 포함)',r==[15,15,True],r)
+        await pg.click('[data-act=qpkgsp][data-v=dog]');r=await pg.evaluate("[Q.sel.size,Q.sel.has('v-AMYL')]");check('강아지로 바꾸면 13종',r==[13,False],r)
+        await pg.click('[data-act=qpkg][data-v=go]');r=await pg.evaluate("[Q.sel.size,Q.chemN]");check('다시 누르면 해제',r==[0,0],r)
         print('errors',errs);check('errors 없음',not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')
