@@ -66,12 +66,21 @@ async def main():
         pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'^https://'),handle)
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2500)
-        print('base',await pg.evaluate("UP.base"))
-        await pg.evaluate("upCheck()");await pg.wait_for_timeout(500)
-        print('same version banner',await pg.evaluate("document.querySelector('#upBan').className"))
-        import time as _t;_t.sleep(1.2);open('/tmp/srv/index.html','a').write('<!-- new -->')
-        await pg.evaluate("upCheck()");await pg.wait_for_timeout(800)
-        print('new version banner',await pg.evaluate("document.querySelector('#upBan').className"))
-        await pg.screenshot(path='up.png')
+        import shutil
+        F='/tmp/srv/index.html';orig=open(F,encoding='utf-8').read()
+        async def banner(edit,first=False):
+            # 서버 파일을 바꾸고 확인. first=True: 화면을 열고 처음 확인하기 전에 이미 새 버전이 올라온 경우
+            _t=__import__('time');_t.sleep(1.2);open(F,'w',encoding='utf-8').write(edit)
+            if first: await pg.evaluate("UP.base=null")
+            await pg.evaluate("document.querySelector('#upBan').classList.remove('on')")
+            await pg.evaluate("upCheck()");await pg.wait_for_timeout(1000)
+            return await pg.evaluate("document.querySelector('#upBan').classList.contains('on')")
+        code=orig.replace('const UP={','/*new*/const UP={',1)
+        ver=re.sub(r'(<span id="appv">)[^<]*(</span></footer>)',r'\1버전 99/99\2',orig)
+        for name,edit,first,want in [('같은 내용',orig,False,False),('설명 줄만 바뀜',orig+'<!-- n -->',False,False),
+                ('버전 글자만 바뀜',ver,False,True),('버전 글자 그대로, 코드만 바뀜',code,False,True),('처음 확인 전에 새 버전이 올라옴',code,True,True),('처음 확인, 같은 내용',orig,True,False)]:
+            got=await banner(edit,first);print(('PASS' if got==want else 'FAIL'),name,got)
+            if got!=want: errs.append(name)
+        open(F,'w',encoding='utf-8').write(orig)
         print('errors',errs);await b.close()
 asyncio.run(main())

@@ -1334,7 +1334,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 21:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/22 22:35</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2930,7 +2930,7 @@ function tkDoHtml(p){const ts=tasksOf(p),dn=tkToday(p),cp=p.tkCopied===todayStr(
  ${dn.length?`<div style="display:grid;gap:3px">${dn.map((l,i)=>`<div class="row tdl" style="gap:6px;align-items:center${i<cp?";opacity:.55":""}"><span class="meta" style="flex:1;color:var(--ink);font-size:12.5px">${esc(l.time)} ${esc(l.text)}</span><button class="btn-xs" data-act="tkundolog" data-id="${p.id}" data-lid="${esc(l.id)}" title="잘못 누른 기록 지우기 (완료 취소)">✕</button></div>`).join("")}</div>
  <div class="row tkcprow" style="gap:6px"><button class="btn" style="flex:1" data-act="tkcopy" data-id="${p.id}" data-v="new">📋 새로 한 처치 복사${dn.length-cp>0?` (${dn.length-cp})`:""}</button><button class="btn gh" data-act="tkcopy" data-id="${p.id}" data-v="all">오늘 전체 복사</button></div>
  <div class="meta">복사한 뒤 인투벳 차트에 붙여 넣으세요. 처치한 사람은 완료를 누른 기기 이름으로 남아요.</div>`:`<div class="meta">완료를 누르면 여기에 쌓여요.</div>`}`}
-/* ---- 🗓 처치표 만들기 = 시간표 한 화면 (12시간 칸) · 위: 약 줄 + ＋ 빈 줄 → 가운데 ⚡수시 처치 경계줄 → 아래: 관찰 줄 + ＋ 빈 줄
+/* ---- 🗓 처치표 만들기 = 시간표 한 화면 (12시간 칸) · 위: 약 줄 + ＋ 줄 하나 → 가운데 ⚡수시 처치 경계줄 → 아래: 관찰 줄 + ＋ 줄 하나
    칸·＋ 줄을 누르면 가운데 아이폰식 팝업: 약(우리가 설정해 둔 목록) / 관찰·처치 → 골라서 '처치' 누르면 바로 한 줄씩 들어감 ---- */
 const dayS=ms=>{const d=new Date(ms);d.setHours(0,0,0,0);return d.getTime()},H1=3600000;
 function shStart(p){const k=p.id+"|"+(S.tkDay||0);if(S.shK!==k||S.shS==null){S.shK=k;const n=new Date();n.setMinutes(0,0,0);S.shS=n.getTime()-H1+(S.tkDay||0)*864e5}return S.shS}
@@ -2944,7 +2944,7 @@ function tkTimeTable(p){const s0=shStart(p),now=Date.now(),C=[...Array(12).keys(
  shRow=(k,lab,sub,F)=>`<tr class="shbd${k==="inj"?" shinj":""}"><td class="shl"><b>⚡ ${lab}</b><small>${sub}</small></td>${C.map(a=>{const L=shs.filter(t=>F(t)&&t.due>=a&&t.due<a+H1);return `<td class="shc shx${L.length?" on":""}${isNow(a)?" nw":""}" data-act="shcell" data-id="${p.id}" data-a="${a}" data-k="${k}">${L.length?`<b>${esc(txShort(L[0].name).slice(0,3))}</b>${L.length>1?`<small>+${L.length-1}</small>`:""}`:"＋"}</td>`}).join("")}</tr>`,
  d1=new Date(s0);
  return `<div class="shw"><div class="row" style="align-items:center;gap:6px"><div class="otitle" style="margin:0;flex:1">🗓 처치표 <span class="meta" style="font-weight:500">· ${d1.getMonth()+1}/${d1.getDate()} · ● 걸림 ✓ 끝남</span></div><button class="btn-xs" data-act="shnav" data-v="-6">‹ 6시간</button><button class="btn-xs" data-act="shnav" data-v="0">지금</button><button class="btn-xs" data-act="shnav" data-v="6">6시간 ›</button></div>
- <div class="shg"><table class="sht"><thead><tr><th class="shl">약 · 처치</th>${hd}</tr></thead><tbody>${top.map(rowH).join("")}${addRow("drug","약 추가")}${addRow("drug","약 추가")}${shRow("inj","수시 주사","아무 칸이나",isDrug)}${shRow("tx","수시 처치","아무 칸이나",t=>!isDrug(t))}${bot.map(rowH).join("")}${addRow("obs","관찰·처치 추가")}${addRow("obs","관찰·처치 추가")}</tbody></table></div>
+ <div class="shg"><table class="sht"><thead><tr><th class="shl">약 · 처치</th>${hd}</tr></thead><tbody>${top.map(rowH).join("")}${addRow("drug","약 추가")}${shRow("inj","수시 주사","아무 칸이나",isDrug)}${shRow("tx","수시 처치","아무 칸이나",t=>!isDrug(t))}${bot.map(rowH).join("")}${addRow("obs","관찰·처치 추가")}</tbody></table></div>
  <div class="meta">빈 ＋ 칸을 누르면 그 시각부터 들어가요 · 줄 이름을 누르면 빼기</div></div>`}
 function shMask(id){let m=$("#"+id);if(!m){m=document.createElement("div");m.className="mask shmk";m.id=id;m.innerHTML='<div class="sheet shsheet"></div>';m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")});document.body.appendChild(m)}return m}
 function shClose(){document.querySelectorAll(".mask.shmk").forEach(m=>m.classList.remove("open"))}
@@ -3821,18 +3821,20 @@ Q.urgT={};setInterval(()=>{if(!OKD)return;const n=Date.now();Object.entries(Q.or
 /* 새 버전 알림 */
 const UPB=document.createElement("div");UPB.id="upBan";UPB.innerHTML='<span>🔄 새 버전이 올라왔어요 · F5(새로고침)를 누르면 적용돼요</span><button type="button">지금 새로고침</button><button type="button" class="x" aria-label="닫기">✕</button>';document.body.appendChild(UPB);
 UPB.querySelector("button").onclick=()=>location.reload();UPB.querySelector(".x").onclick=()=>{UPB.classList.remove("on");UP.snooze=Date.now()};
-const UP={base:null,snooze:0,ver:null};
-/* 새 버전 판단은 화면 맨 아래 "버전 …" 글자로만 함.
+const UP={base:null,snooze:0,ver:null,src:document.currentScript?document.currentScript.textContent:""};
+/* 새 버전 판단은 화면 맨 아래 "버전 …" 글자 + 앱 코드(<script>) 내용으로 함. 글자를 안 올리거나 두 작업이 같은 글자를 쓴 PR도 코드가 다르면 알림.
    예전: 서버 표시값(ETag)이 바뀌거나, 잠깐 끊겼을 때 다른 방식 값이 섞여도 '새 버전'이 떴음 (실제 업데이트 없이 뜨던 원인).
-   지금: 표시값은 '바뀌었을 수 있다'는 신호로만 쓰고, 실제로 페이지를 받아 버전 글자가 다를 때만 알림. 연결이 안 되면 그냥 넘어감 */
+   지금: 표시값은 '바뀌었을 수 있다'는 신호로만 쓰고, 실제로 페이지를 받아 버전 글자나 코드가 다를 때만 알림. 연결이 안 되면 그냥 넘어감 */
 try{const vv=window.visualViewport;if(vv){const zf=()=>document.documentElement.classList.toggle('zm',vv.scale>1.05);vv.addEventListener('resize',zf);zf()}}catch(e){}
 const upVer=t=>{const m=String(t||"").match(/<span id="appv">([^<]*)<\/span>/);return m?m[1].trim():null};
+const upCode=t=>{try{return [...new DOMParser().parseFromString(t,"text/html").scripts].reduce((a,x)=>x.textContent.length>a.length?x.textContent:a,"")}catch(e){return ""}};
 async function upCheck(){if(!/^https?:/.test(location.protocol)||!navigator.onLine)return;try{
   if(UP.ver===null){const el=document.getElementById("appv");UP.ver=el?el.textContent.trim():""}if(!UP.ver)return;
   let e=null;try{const h=await fetch(location.pathname,{method:"HEAD",cache:"no-store"});if(!h.ok)return;e=h.headers.get("etag")||h.headers.get("last-modified")}catch(x){return}
-  if(e&&UP.base===null){UP.base=e;return}if(e&&e===UP.base)return;
-  const r=await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return;const v=upVer(await r.text());if(!v)return;
-  if(v===UP.ver){if(e)UP.base=e;return}/* 표시값만 바뀌고 내용은 같음 → 알림 없음 */
+  if(e&&e===UP.base)return;/* 처음에도 내용을 비교: 표시값만 저장하면, 옛 화면이 열린 경우 끝까지 알림이 안 떴음 */
+  const r=UP.base===null?await fetch(location.pathname,{cache:"no-cache"}):await fetch(location.pathname+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)return;const t=await r.text(),v=upVer(t);if(!v)return;
+  const c=UP.src?upCode(t):"";
+  if(v===UP.ver&&(!c||c===UP.src)){if(e)UP.base=e;return}/* 표시값만 바뀌고 내용은 같음 → 알림 없음 */
   if(Date.now()-UP.snooze>1800000)UPB.classList.add("on")}catch(err){}}
 upCheck();setInterval(()=>{if(!document.hidden)upCheck()},300000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)upCheck()});
 /* 연결 끊김 경고 */
