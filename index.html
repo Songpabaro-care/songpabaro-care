@@ -6357,7 +6357,7 @@ const SKF={m:[["con","촉감",["firm","soft","cystic"]],["mob","움직임",["mob
  a:[["pat","모양",["focal","multifocal","symmetric","diffuse"]],["deg","정도",["partial (hypotrichosis)","complete"]],["sk","털 빠진 피부 (여러 개)",["normal skin","scaly","erythema","hyperpigmentation","crust"],1]]};
 const SKPROF={dog:[[18,7],[34,13],[52,20],[70,27],[86,28],[98,22],[110,19],[128,24],[146,40],[175,46],[205,45],[232,37],[255,34],[275,38],[296,42],[316,36],[332,16]],
  cat:[[24,8],[34,15],[48,25],[62,31],[76,30],[90,22],[104,17],[120,22],[142,35],[172,41],[202,41],[230,36],[255,33],[278,37],[298,39],[318,32],[332,14]]};
-const SKMAM={dog:[[186,21],[212,22],[240,22],[264,22],[288,21]],cat:[[188,18],[218,19],[246,19],[272,18]]};
+const SKMAM={dog:[[165,21],[190,22],[214,22],[239,22],[264,22]],cat:[[188,18],[218,19],[246,19],[272,18]]};
 const SKCX=100,SKPOS=["cranial","caudal","dorsal","ventral","medial","lateral","proximal","distal"];
 function skHw(sp,y){const P=SKPROF[sp];if(y<=P[0][0])return P[0][1];for(let i=1;i<P.length;i++){const[a,wa]=P[i-1],[b,wb]=P[i];if(y<=b){const t=(y-a)/(b-a),s=(1-Math.cos(Math.PI*t))/2;return wa+(wb-wa)*s}}return P[P.length-1][1]}
 function skBand(sp,y0,y1,f0,f1){const n=14,L=[],R=[];for(let i=0;i<=n;i++){const y=y0+(y1-y0)*i/n,w=skHw(sp,y);L.push([SKCX+f0*w,y]);R.push([SKCX+f1*w,y])}return "M"+[...L,...R.reverse()].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join("L")+"Z"}
