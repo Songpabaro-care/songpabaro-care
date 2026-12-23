@@ -1346,7 +1346,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 06:28</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 06:33</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1975,14 +1975,14 @@ const qSmall=()=>innerWidth<761;
 let RVMIN=15000,RVH=0;/* 15초 넘게 쉬었다 켜면 연결이 죽어 있을 수 있어 확인해요(예전엔 최대 2분 옛 화면) */
 /* 📉 확인 방법: 예전엔 무조건 새로 연결해 방 전체(수백 KB)를 다시 받았는데, 인투벳에 갔다 올 때마다 일어나 전송량이 컸어요.
    · PC는 창이 가려져 있어도 서버 신호(30초마다)를 계속 받으므로, 마지막 신호가 40초 안이면 살아 있는 연결이라 그대로 씀
-   · 폰·태블릿(뒤로 가면 연결이 얼 수 있음)과 신호가 오래된 PC는 아주 작은 신호를 방(pg/기기)에 써서 실시간으로 되돌아오는지 봄 → 2.5초 안에 안 돌아오면 예전처럼 새로 연결 */
+   · 폰·태블릿(뒤로 가면 연결이 얼 수 있음)과 신호가 오래된 PC는 아주 작은 신호를 방(pg/기기)에 써서 실시간으로 되돌아오는지 봄 → 1.5초 안에 안 돌아오면 예전처럼 새로 연결 */
 const RSMOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
 let RSPG=null,RSPV=null;
 function rsReopen(){if(RS){try{RS.close()}catch(e){}RS=null}return rsOpen()}
 function rsCheck(){const es=RS;if(!es)return;if(es.readyState!==1||!AU.uid){rsReopen();return}
  if(!RSMOB&&Date.now()-(Q.lastEv||0)<40000)return;
  if(RSPG)clearTimeout(RSPG.tm);const v=Date.now(),g=RSPG={v},bad=()=>{clearTimeout(g.tm);if(RSPG!==g)return;RSPG=null;if(RS===es)rsReopen()};
- g.tm=setTimeout(bad,2500);Q.lastEv=v;/* 확인하는 동안은 '끊김'으로 보지 않게 */
+ g.tm=setTimeout(bad,1500);Q.lastEv=v;/* 확인하는 동안은 '끊김'으로 보지 않게 */
  fetch(url("pg/"+AU.uid)+"?print=silent",{method:"PUT",headers:{"Content-Type":"application/json"},body:String(v)}).then(r=>{if(!r.ok)bad()}).catch(bad)}
 document.addEventListener("visibilitychange",()=>{if(document.hidden){RVH=Date.now();try{if(DIRTY.size)retryAll()}catch(e){}stopAll();clearTimeout(RSH);if(qSmall())RSH=setTimeout(()=>{if(document.hidden)rsClose()},600000)}else{clearTimeout(RSH);if(OKD){if(RVH&&Date.now()-RVH>RVMIN&&RS)rsCheck();rsOpen();load(S.room);try{retryAll()}catch(e){}}}});
 
