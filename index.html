@@ -1346,7 +1346,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 07:37</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 08:15</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1938,11 +1938,13 @@ const myMark=(o,k)=>({k,t:Date.now(),del:o.m==="DELETE",body:o.m==="PATCH"?clone
   tk:o.tk?o.tk.loc.map(t=>{const b=o.tk.base.find(x=>x.id===t.id);if(b&&sj(b)===sj(t))return null;const h=(t.h||[]).slice(-1)[0],nw=h&&h.lid&&!(b&&(b.h||[]).some(x=>x&&x.lid===h.lid));return {id:t.id,off:!!t.off,lid:nw?h.lid:"",name:t.name,due:t.due}}).filter(Boolean):[]});
 /* 같은 카드에 잇따라 저장하면 앞 표시에서 겹치는 칸은 지움 (나중 값만 기다림) */
 function myAdd(key,M){const L=(MY[key]||[]).filter(x=>!M.some(m=>m.del&&m.k===x.k));M.forEach(m=>L.forEach(x=>{if(x.k!==m.k)return;Object.keys(m.body).forEach(p=>delete x.body[p]);x.tk=x.tk.filter(q=>!m.tk.some(z=>z.id===q.id))}));MY[key]=[...L,...M]}
+/* 서버는 {0:…,1:…} 같은 숫자 열쇠 묶음을 배열로 바꿔 돌려주므로, 비교할 때는 배열도 열쇠 묶음으로 맞춤 */
+const ixO=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,ixO(x)]).filter(e=>e[1]!=null)):isO(v)?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ixO(x)])):v;
 /* 내가 저장한 것이 모두 되돌아왔나 (되돌아온 것·오래된 것은 표시를 지움) */
 function myBack(key){const L=MY[key];if(!L||!L.length)return true;const v=(ST[key]&&ST[key].v)||{},lim=RS&&RS.readyState===1?6000:60000,now=Date.now();
  MY[key]=L.filter(m=>{if(now-m.t>lim)return false;const x=v[m.k];if(m.del)return !!x;if(!x)return true;
   const at=p=>p.split("/").reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,x),G=new Set(lgNorm(x.logs).map(lgK)),T=new Map(tkArr(x.tasks).map(t=>[t.id,t]));
-  return !(Object.entries(m.body).every(([p,a])=>sj(at(p))===sj(a))&&m.lg.every(k=>G.has(k))&&m.tk.every(q=>{const t=T.get(q.id);return t&&!!t.off===q.off&&(q.lid?(t.h||[]).some(h=>h&&h.lid===q.lid):t.name===q.name&&t.due===q.due)}))});
+  return !(Object.entries(m.body).every(([p,a])=>sj(ixO(at(p)))===sj(ixO(a)))&&m.lg.every(k=>G.has(k))&&m.tk.every(q=>{const t=T.get(q.id);return t&&!!t.off===q.off&&(q.lid?(t.h||[]).some(h=>h&&h.lid===q.lid):t.name===q.name&&t.due===q.due)}))});
  return !MY[key].length}
 /* 저장이 끝나면, 저장하는 동안 들어온 다른 기기의 변경을 곧바로 보여 줌 (예전엔 '저장 중 60초'로 잡아 둔 타이머가 남아 다른 기기의 처치 완료가 최대 1분 늦게 보였음) */
 const flushSoon=key=>{if(FP[key])flush(key,FP[key])};

@@ -1,7 +1,7 @@
 # 처치표 실시간 공유: 한 기기가 바꾼 처치가 다른 기기에 실시간으로 보이고, 동시에 고쳐도 사라지지 않는지
 # tk_t.py와 달리 가짜 서버가 바뀐 부분을 실시간(SSE put/patch)으로 모든 기기에 밀어줍니다.
 # python3 -m http.server 8123 (index.html 있는 폴더) 후 실행 · 옵션 --noetag
-import json,re,asyncio,hashlib,sys,random
+import json,re,asyncio,hashlib,sys,random,time
 from playwright.async_api import async_playwright
 ETAG='--noetag' not in sys.argv
 ROOM='/rooms/songpa-baro-care'
@@ -44,12 +44,12 @@ def push(typ,path,data):
     # 실제 Firebase처럼: 바뀐 부분만, 모든 기기(쓴 기기 포함)에, 기기마다 순서대로·조금씩 늦게
     if not path.startswith(ROOM): return
     rel=path[len(ROOM):] or '/'
-    for q in QS: q.put_nowait((typ,{"path":rel,"data":data}))
+    for q in QS: q.put_nowait((typ,{"path":rel,"data":data},time.time()))
 async def pump(pg,q):
     while True:
-        typ,d=await q.get()
+        typ,d,t0=await q.get()
         await asyncio.sleep(random.uniform(0.03,0.4))
-        if LAG and PGS and pg is PGS[0] and '/h1' in d['path']: await asyncio.sleep(3)  # 실시간 신호가 늦게 되돌아오는 와이파이
+        if LAG and PGS and pg is PGS[0] and '/h1' in d['path']: await asyncio.sleep(max(0,t0+3-time.time()))  # 실시간 신호가 저장 3초 뒤에 되돌아오는 와이파이
         try: await pg.evaluate("([t,d])=>window.__esPush(t,d)",[typ,d])
         except Exception: pass
 OFF=set();SLOW=set()
