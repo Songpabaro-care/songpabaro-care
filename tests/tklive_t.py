@@ -34,7 +34,7 @@ def setp(path,v):
     else: o[lk]=v
 def et(v): return 'null_etag' if v is None else hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 H={"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag"}
-PGS=[];QS=[]
+PGS=[];QS=[];PUTS=[]
 INIT="""(()=>{const L=window.__ES=[];
  class FES{constructor(u){window.__esN=(window.__esN||0)+1;this.url=u;this.readyState=0;this.L={};L.push(this);setTimeout(async()=>{const d=await window.__esInit(u);this.readyState=1;if(this.onopen)this.onopen();this._f('put',{path:'/',data:d})},50)}
   addEventListener(t,f){(this.L[t]=this.L[t]||[]).push(f)}_f(t,d){(this.L[t]||[]).forEach(f=>f({data:JSON.stringify(d)}))}close(){this.readyState=2;const i=L.indexOf(this);if(i>=0)L.splice(i,1)}}
@@ -51,7 +51,7 @@ async def pump(pg,q):
         await asyncio.sleep(random.uniform(0.03,0.4))
         try: await pg.evaluate("([t,d])=>window.__esPush(t,d)",[typ,d])
         except Exception: pass
-OFF=set()
+OFF=set();SLOW=set()
 async def handle(route,who=0):
     r=route.request;u=r.url
     if who in OFF and r.method!='GET' and 'firebasedatabase' in u: return await route.abort()
@@ -71,11 +71,13 @@ async def handle(route,who=0):
     if ETAG and r.method=='PUT' and hd.get('if-match') and hd.get('if-match')!=et(get(path)):
         return await route.fulfill(status=412,headers=H,json=get(path))
     v=json.loads(body) if body else None
+    if r.method=='PUT': PUTS.append(path)
     if r.method=='PATCH':
         for k,x in (v or {}).items(): setp(path+'/'+k,x)
         push('patch',path,v)
     else:
         setp(path,v if r.method!='DELETE' else None);push('put',path,v if r.method!='DELETE' else None)
+    if who in SLOW: await asyncio.sleep(1.5)  # 저장은 됐는데 응답이 늦게 오는 와이파이
     return await route.fulfill(headers=H,json=v)
 def esinit(src,u):
     m=re.match(r'https://[^/]+firebasedatabase\.app(/.*?)\.json',u)
@@ -202,7 +204,18 @@ async def main():
         ra,rb=await A.evaluate(c10),await B.evaluate(c10);Ls=get(ROOM+'/care_patients/h2/tasks') or []
         print('  10 처치 수: A',ra,'B',rb,'서버',len([x for x in (Ls if isinstance(Ls,list) else Ls.values()) if x]))
         chk('10 처치표 처음 만들기: B에도 처치 4개',rb['t']==4 and ra['t']==4)
+        # 11) 내가 저장하는 순간에 들어온 다른 기기의 완료도 곧바로 보임 (예전엔 '저장 중 60초' 타이머가 남아 최대 1분 늦게 보여 같은 약을 또 줄 수 있었음)
+        await B.evaluate(add,'겹침 처치');await both(3500);SLOW.add(0)
+        await A.evaluate("""()=>{const p=S.p.care.find(x=>x.id==='h2');p.dx='구토';(p.logs=p.logs||[]).unshift({id:'l'+Date.now()+'mm',d:todayStr(),time:now(),text:'메모'});save('care')}""")
+        await A.wait_for_timeout(150);await B.evaluate(done,'겹침 처치');await A.wait_for_timeout(9000);SLOW.discard(0)
+        va=await A.evaluate(view);print('  11',[x for x in va if x['n']=='겹침 처치'])
+        chk('11 내가 저장하는 순간 다른 기기가 완료해도 바로 보임 (1분 뒤가 아니라)',any(x['n']=='겹침 처치' and x['h']==1 for x in va))
+        # 12) 기록 한 줄·처치 한 개는 그 칸만 저장 (목록 전체를 다시 쓰지 않음 → 켜진 모든 기기로 가는 양이 줄어듦)
+        PUTS.clear();await A.evaluate(add,'한 칸 처치');await A.wait_for_timeout(2500);await A.evaluate(done,'한 칸 처치');await A.wait_for_timeout(3000)
+        whole=[x for x in PUTS if re.search(r'/(tasks|logs)$',x)];slot=[x for x in PUTS if re.search(r'/(tasks|logs)/\d+$',x)]
+        print('  12',PUTS)
+        if ETAG: chk('12 처치 추가·완료가 한 칸씩만 저장됨',not whole and len(slot)==3)
         print('ETag' if ETAG else 'noETag','bad',len(bad))
-        print('errors',errs)
+        print('errors',errs+bad)
         await b.close()
 asyncio.run(main())
