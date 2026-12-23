@@ -33,12 +33,14 @@ echo "$LIST" | xargs -P "$JOBS" -I{} bash -c 'one {}' | tee "$OUT/summary.txt"
 if [ "$#" -eq 0 ] || printf '%s\n' "$@" | grep -qx up_t; then
   [ -n "$SRVPID" ] && kill "$SRVPID" 2>/dev/null; sleep 1
   rm -rf /tmp/srv; mkdir -p /tmp/srv; cp index.html sw.js /tmp/srv/ 2>/dev/null
-  (cd /tmp/srv && python3 -m http.server 8123 >/dev/null 2>&1 & echo $! > /tmp/srv.pid); sleep 1
+  python3 -m http.server 8123 -d /tmp/srv >/dev/null 2>&1 & UPPID=$!; sleep 1   # 괄호로 감싸면 번호가 어긋나 서버가 안 꺼지고 남아요
   one tests/up_t.py | tee -a "$OUT/summary.txt"
-  kill "$(cat /tmp/srv.pid)" 2>/dev/null
+  kill "$UPPID" 2>/dev/null
 fi
 # 동시에 돌리다 흔들린 것(느린 서버)을 가려내려고, 실패한 것만 한 개씩 천천히 한 번 더 돌려요. 다시 통과해도 "RETRY-PASS"로 표시해 둬요.
 if [ "$#" -eq 0 ]; then
+  # up_t 서버에는 index.html·sw.js만 있었어요 → 저장소 전체를 보여 주는 서버로 다시 켠 뒤 재시도
+  if ! curl -s -o /dev/null http://127.0.0.1:8123/index.html; then python3 -m http.server 8123 >/dev/null 2>&1 & sleep 1; fi
   for n in $(grep '^FAIL' "$OUT/summary.txt" | awk '{print $2}' | grep -v -x -e ua_inline_t -e echo_t -e up_t); do
     r=$(one "tests/$n.py")
     if [ "${r%% *}" = "PASS" ]; then sed -i "s/^FAIL $n .*/RETRY-PASS $n (처음엔 실패, 혼자 다시 돌리니 통과)/" "$OUT/summary.txt"; echo "RETRY-PASS $n"; fi
