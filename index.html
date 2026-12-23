@@ -1346,7 +1346,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 06:33</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 07:37</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1928,9 +1928,24 @@ function applyEv(st,d,patch){
  if(patch)o[k]=merge(o[k]&&typeof o[k]==="object"?o[k]:{},data);else if(data===null)delete o[k];else o[k]=data;
 }
 function softRender(){clearTimeout(RT);RT=setTimeout(()=>{if(typing()||S.eyeDrag){softRender();return}render()},typing()?700:120)}
-function flush(key,fn){const w=(QT[key]||0)-Date.now();if(w>0){FP[key]=fn;clearTimeout(FT[key]);FT[key]=setTimeout(()=>flush(key,fn),w+60);return}FP[key]=null;if(!ST[key]||!ST[key].got)return;fn(ST[key].v)}
+/* 서버에서 온 것을 화면 목록에 반영. 두 가지일 때는 잠깐 미룸:
+   ① 저장 중(QT)  ② 방 사본(ST)에 방금 내가 저장한 내용이 아직 안 되돌아옴 → 그대로 그리면 방금 누른 완료·확인이 잠깐 사라져 보임 (0.4초마다 다시 봄 · 6초까지, 실시간 연결이 끊겨 있으면 60초까지) */
+function flush(key,fn){const w=(QT[key]||0)-Date.now(),ms=w>0?w+60:myBack(key)?0:400;if(ms){FP[key]=fn;clearTimeout(FT[key]);FT[key]=setTimeout(()=>flush(key,fn),ms);return}FP[key]=null;if(!ST[key]||!ST[key].got)return;fn(ST[key].v)}
+const FP={},MY={};
+/* 저장에 성공한 내용 표시: 카드 본문 값 · 새 기록 번호 · 바뀐 처치(새 완료 번호, 없으면 이름·시각) */
+const myMark=(o,k)=>({k,t:Date.now(),del:o.m==="DELETE",body:o.m==="PATCH"?clone(o.body):{},
+  lg:o.lg?o.lg.loc.filter(l=>l&&!o.lg.base.some(b=>lgK(b)===lgK(l))).map(lgK):[],
+  tk:o.tk?o.tk.loc.map(t=>{const b=o.tk.base.find(x=>x.id===t.id);if(b&&sj(b)===sj(t))return null;const h=(t.h||[]).slice(-1)[0],nw=h&&h.lid&&!(b&&(b.h||[]).some(x=>x&&x.lid===h.lid));return {id:t.id,off:!!t.off,lid:nw?h.lid:"",name:t.name,due:t.due}}).filter(Boolean):[]});
+/* 같은 카드에 잇따라 저장하면 앞 표시에서 겹치는 칸은 지움 (나중 값만 기다림) */
+function myAdd(key,M){const L=(MY[key]||[]).filter(x=>!M.some(m=>m.del&&m.k===x.k));M.forEach(m=>L.forEach(x=>{if(x.k!==m.k)return;Object.keys(m.body).forEach(p=>delete x.body[p]);x.tk=x.tk.filter(q=>!m.tk.some(z=>z.id===q.id))}));MY[key]=[...L,...M]}
+/* 내가 저장한 것이 모두 되돌아왔나 (되돌아온 것·오래된 것은 표시를 지움) */
+function myBack(key){const L=MY[key];if(!L||!L.length)return true;const v=(ST[key]&&ST[key].v)||{},lim=RS&&RS.readyState===1?6000:60000,now=Date.now();
+ MY[key]=L.filter(m=>{if(now-m.t>lim)return false;const x=v[m.k];if(m.del)return !!x;if(!x)return true;
+  const at=p=>p.split("/").reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,x),G=new Set(lgNorm(x.logs).map(lgK)),T=new Map(tkArr(x.tasks).map(t=>[t.id,t]));
+  return !(Object.entries(m.body).every(([p,a])=>sj(at(p))===sj(a))&&m.lg.every(k=>G.has(k))&&m.tk.every(q=>{const t=T.get(q.id);return t&&!!t.off===q.off&&(q.lid?(t.h||[]).some(h=>h&&h.lid===q.lid):t.name===q.name&&t.due===q.due)}))});
+ return !MY[key].length}
 /* 저장이 끝나면, 저장하는 동안 들어온 다른 기기의 변경을 곧바로 보여 줌 (예전엔 '저장 중 60초'로 잡아 둔 타이머가 남아 다른 기기의 처치 완료가 최대 1분 늦게 보였음) */
-const FP={},flushSoon=key=>{if(FP[key])flush(key,FP[key])};
+const flushSoon=key=>{if(FP[key])flush(key,FP[key])};
 function onRoom(r){return v=>{ingest(r,v,r==="care");try{vinAuto()}catch(e){}if(S.room===r)softRender()}}
 const onDis=v=>{ingest("dis",v,false);pruneDis();if(S.room==="care")softRender()};
 const DAY=864e5,DIS_KEEP=2*DAY;/* 퇴원 명단 보관 48시간 */
@@ -1991,7 +2006,7 @@ async function put(key,o){
  try{const x=await fetch(url(key),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
   if(!x.ok)throw new Error("HTTP "+x.status);badge(true)}
  catch(e){badge(false)}
- finally{QT[key]=Date.now()+1200;flushSoon(key)}
+ finally{QT[key]=Date.now()+1200}
 }
 /* ---- 환축 단위 저장: 바뀐 환축(바뀐 항목)만 서버에 쓰고, 다른 사람이 바꾼 내용은 덮어쓰지 않습니다 ---- */
 const SO={},PD={},DIRTY=new Set(),WQ={};let RETRY;
@@ -2149,7 +2164,7 @@ async function syncNow(n){
  Object.keys(old).forEach(id=>{if(!ids.has(id))pd.add(id)});
  pd.forEach(id=>ops.push({id,m:"DELETE"}));
  if(!ops.length)return;
- QT[key]=Date.now()+60000;let fail=false;LGCH=false;
+ QT[key]=Date.now()+60000;let fail=false;LGCH=false;const mine=[];
  await Promise.all(ops.map(async o=>{try{
   const ks=skeys(n,o.id);o.st="준비";
   if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
@@ -2160,8 +2175,8 @@ async function syncNow(n){
   if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
   o.st="카드 본문("+o.m+")";for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
   if(!x.ok)throw new Error("HTTP "+x.status+await errTx(x))}}
-  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,140),t:Date.now(),id:o.id}}}));
- QT[key]=Date.now()+1200;flushSoon(key);if(LGCH)softRender();
+  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent;mine.push(myMark(o,ks[0]))}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,140),t:Date.now(),id:o.id}}}));
+ QT[key]=Date.now()+1200;myAdd(key,mine);flushSoon(key);if(LGCH)softRender();
  if(!fail)pendUpd(n);
  if(fail){DIRTY.add(n);badge(false);clearTimeout(RETRY);RETRY=setTimeout(retryAll,6000)}else{DIRTY.delete(n);if(!DIRTY.size)badge(true)}}
 const retryAll=()=>{[...DIRTY].forEach(sync)};

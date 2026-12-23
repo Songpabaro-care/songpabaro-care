@@ -34,7 +34,7 @@ def setp(path,v):
     else: o[lk]=v
 def et(v): return 'null_etag' if v is None else hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 H={"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag"}
-PGS=[];QS=[];PUTS=[]
+PGS=[];QS=[];PUTS=[];LAG=set()
 INIT="""(()=>{const L=window.__ES=[];
  class FES{constructor(u){window.__esN=(window.__esN||0)+1;this.url=u;this.readyState=0;this.L={};L.push(this);setTimeout(async()=>{const d=await window.__esInit(u);this.readyState=1;if(this.onopen)this.onopen();this._f('put',{path:'/',data:d})},50)}
   addEventListener(t,f){(this.L[t]=this.L[t]||[]).push(f)}_f(t,d){(this.L[t]||[]).forEach(f=>f({data:JSON.stringify(d)}))}close(){this.readyState=2;const i=L.indexOf(this);if(i>=0)L.splice(i,1)}}
@@ -49,6 +49,7 @@ async def pump(pg,q):
     while True:
         typ,d=await q.get()
         await asyncio.sleep(random.uniform(0.03,0.4))
+        if LAG and PGS and pg is PGS[0] and '/h1' in d['path']: await asyncio.sleep(3)  # 실시간 신호가 늦게 되돌아오는 와이파이
         try: await pg.evaluate("([t,d])=>window.__esPush(t,d)",[typ,d])
         except Exception: pass
 OFF=set();SLOW=set()
@@ -210,6 +211,13 @@ async def main():
         await A.wait_for_timeout(150);await B.evaluate(done,'겹침 처치');await A.wait_for_timeout(9000);SLOW.discard(0)
         va=await A.evaluate(view);print('  11',[x for x in va if x['n']=='겹침 처치'])
         chk('11 내가 저장하는 순간 다른 기기가 완료해도 바로 보임 (1분 뒤가 아니라)',any(x['n']=='겹침 처치' and x['h']==1 for x in va))
+        # 13) 내 저장이 실시간으로 늦게 되돌아와도: 방금 누른 완료가 화면에서 사라졌다 나타나지 않고, 그 사이 다른 기기의 변경도 보임
+        await A.evaluate(add,'늦은 메아리');await both(3500);LAG.add(1)
+        await A.evaluate("""()=>{const p=S.p.care.find(x=>x.id==='h1'),t=p.tasks.find(x=>x.name==='늦은 메아리');tDone(p,t.id);window.__gone=0;window.__iv=setInterval(()=>{const q=S.p.care.find(x=>x.id==='h1').tasks.find(x=>x&&x.name==='늦은 메아리');if(!(q&&(q.h||[]).length))window.__gone++},25)}""")
+        setp(ROOM+'/care_patients/h2/dx','다른 기기가 고침');push('put',ROOM+'/care_patients/h2/dx','다른 기기가 고침')
+        await A.wait_for_timeout(9500);LAG.clear()
+        g=await A.evaluate("()=>{clearInterval(window.__iv);return [window.__gone,S.p.care.find(x=>x.id==='h2').dx]}");print('  13',g)
+        chk('13 신호가 늦어도 방금 완료한 처치가 사라져 보이지 않음',g[0]==0);chk('13 그 사이 다른 기기의 변경도 보임',g[1]=='다른 기기가 고침')
         # 12) 기록 한 줄·처치 한 개는 그 칸만 저장 (목록 전체를 다시 쓰지 않음 → 켜진 모든 기기로 가는 양이 줄어듦)
         PUTS.clear();await A.evaluate(add,'한 칸 처치');await A.wait_for_timeout(2500);await A.evaluate(done,'한 칸 처치');await A.wait_for_timeout(3000)
         whole=[x for x in PUTS if re.search(r'/(tasks|logs)$',x)];slot=[x for x in PUTS if re.search(r'/(tasks|logs)/\d+$',x)]
