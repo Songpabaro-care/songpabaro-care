@@ -23,7 +23,7 @@ async def main():
         await pg.evaluate("async f=>{await phAdd(PHQ,[...f],'__q')}",files);await pg.wait_for_timeout(400)
         check('2 queued, nothing sent',await pg.evaluate("phqN()===2")and not any('PHOTO-PUT' in x for x in LOG))
         check('patients listed',await pg.evaluate("document.querySelectorAll('.phqp').length===2"))
-        check('badge',await pg.evaluate("document.getElementById('phqBdg').textContent==='2'"))
+        check('맨 위 📸 버튼 없음',await pg.evaluate("!document.getElementById('phqBtn')"))
         await pg.evaluate("phList(PHQ)[0].use=true;phDraw()")
         await pg.click('.phqp[data-id=h1]');await pg.wait_for_timeout(1500)
         check('moved 1 to 보리',await pg.evaluate("phqN()===1&&phList(find('care','h1')).length===1"))
