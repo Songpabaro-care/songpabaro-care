@@ -39,6 +39,15 @@ async def main():
         check('photo.html 탭: 안내만 보임',await pg2.evaluate("location.pathname.endsWith('photo.html')&&document.body.textContent.includes('홈 화면')"))
         await pg2.goto('http://127.0.0.1:8123/photo.html?go',wait_until='domcontentloaded');await pg2.wait_for_timeout(2000)
         check('photo.html?go → 사진 먼저 화면',await pg2.evaluate("location.pathname.endsWith('index.html')&&$('#phM')&&$('#phM').classList.contains('open')"))
+        # 폰: 카메라가 켜지는 동안 검은 가림막 → 중간 창(📸 사진 찍기 버튼)이 안 보이고, 켜지면 걷힘
+        m=await b.new_context(viewport={'width':412,'height':915},has_touch=True,is_mobile=True)
+        await m.add_init_script("try{localStorage.setItem('sbok','1')}catch(e){};navigator.mediaDevices.getUserMedia=()=>new Promise((res,rej)=>setTimeout(()=>rej(new DOMException('x','NotAllowedError')),2500))")
+        pg3=await m.new_page();pg3.on('pageerror',lambda e:errs.append(str(e)))
+        await pg3.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        await pg3.goto('http://127.0.0.1:8123/index.html#phq',wait_until='domcontentloaded');await pg3.wait_for_timeout(900)
+        check('카메라 켜는 동안 가림막이 맨 위',await pg3.evaluate("!!document.elementFromPoint(200,450).closest('#phqCv')"))
+        await pg3.wait_for_timeout(3000)
+        check('카메라가 안 켜지면 가림막 걷힘',await pg3.evaluate("!document.getElementById('phqCv')&&$('#phM').classList.contains('open')"))
         print('errors',errs);ok=ok and not errs
         await b.close()
     sys.exit(0 if ok else 1)
