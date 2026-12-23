@@ -29,6 +29,9 @@ async def main():
         check('moved 1 to 보리',await pg.evaluate("phqN()===1&&phList(find('care','h1')).length===1"))
         check('sent to server',any('PHOTO-PUT' in x for x in LOG) and '12345' in SRV['files'])
         check('card count',await pg.evaluate("phCnt(find('care','h1'))===1"))
+        # 앱이 켜진 채 바로가기를 누른 경우(주소 끝만 바뀜)
+        await pg.evaluate("$('#phM').classList.remove('open');location.hash='phq'");await pg.wait_for_timeout(500)
+        check('켜져 있을 때 #phq 로 바뀌어도 열림',await pg.evaluate("$('#phM').classList.contains('open')&&$('#phS').textContent.includes('먼저 찍고')"))
         # 전용 아이콘 페이지(photo.html): 탭으로 열면 안내, ?go 또는 앱으로 열면 곧바로 사진 화면
         pg2=await ctx.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)))
         await pg2.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)

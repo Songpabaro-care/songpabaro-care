@@ -1341,7 +1341,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 08:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 09:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -9060,6 +9060,8 @@ try{if(location.hash==="#rx")setTimeout(rxvOpen,1200)}catch(e){}
 /* 홈 화면 바로가기(…/#phq): 열자마자 📸 사진 먼저 찍고 환축 고르기 · 이미 승인된 기기(sbok)는 기다리지 않고 바로 열어요(카메라가 켜지는 동안 환축 목록을 불러와요) · 처음이면 승인 확인 뒤(openApp)에 열어요 */
 function phqGo(){if(!PH.qgo)return;PH.qgo=0;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}phOpen("__q","__q")}
 try{if(location.hash==="#phq"){PH.qgo=1;if(localStorage.getItem("sbok")==="1")setTimeout(phqGo,0)}}catch(e){}
+/* 앱이 이미 켜진 채 바로가기를 누르면 새로 안 불러오고 주소 끝만 바뀌어요 → 그때도 열어요 */
+addEventListener("hashchange",()=>{if(location.hash!=="#phq")return;PH.qgo=1;if(OKD||localStorage.getItem("sbok")==="1")phqGo()});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
