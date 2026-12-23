@@ -15,11 +15,13 @@ def get(path):
     return o
 def setp(path,v,patch=False):
     ks=[x for x in path.split('/') if x];o=DB
-    for k in ks[:-1]: o=o.setdefault(k,{})
-    if v is None: o.pop(ks[-1],None)
+    for k in ks[:-1]: o=o[int(k)] if isinstance(o,list) else o.setdefault(k,{})
+    if isinstance(o,list):  # 배열의 한 칸만 쓰기 (tasks/3, logs/57)
+        i=int(ks[-1]);o.extend([None]*(i+1-len(o)));o[i]={**(o[i] or {}),**v} if patch else v
+    elif v is None: o.pop(ks[-1],None)
     elif patch: o.setdefault(ks[-1],{}).update(v)
     else: o[ks[-1]]=v
-def et(v): return hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def et(v): return 'null_etag' if v is None else hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 H={"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag"}
 async def handle(route):
     r=route.request;u=r.url

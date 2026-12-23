@@ -32,13 +32,14 @@ def setp(path,v):
             o[i]=v
     elif v is None: o.pop(lk,None)
     else: o[lk]=v
-def et(v): return hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def et(v): return 'null_etag' if v is None else hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 H={"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag"}
 PGS=[];QS=[]
 INIT="""(()=>{const L=window.__ES=[];
- class FES{constructor(u){this.url=u;this.readyState=0;this.L={};L.push(this);setTimeout(async()=>{const d=await window.__esInit(u);this.readyState=1;if(this.onopen)this.onopen();this._f('put',{path:'/',data:d})},50)}
+ class FES{constructor(u){window.__esN=(window.__esN||0)+1;this.url=u;this.readyState=0;this.L={};L.push(this);setTimeout(async()=>{const d=await window.__esInit(u);this.readyState=1;if(this.onopen)this.onopen();this._f('put',{path:'/',data:d})},50)}
   addEventListener(t,f){(this.L[t]=this.L[t]||[]).push(f)}_f(t,d){(this.L[t]||[]).forEach(f=>f({data:JSON.stringify(d)}))}close(){this.readyState=2;const i=L.indexOf(this);if(i>=0)L.splice(i,1)}}
- window.EventSource=FES;window.__esPush=(t,d)=>{if(window.__dead)return;L.forEach(e=>{if(e.readyState===1)e._f(t,d)})}})()"""
+ window.EventSource=FES;window.__esKill=()=>L.forEach(e=>e.dead=true);/* 지금 연결이 말없이 죽음: 이 연결로는 앞으로 아무것도 안 옴 */
+ window.__esPush=(t,d)=>L.forEach(e=>{if(e.readyState===1&&!e.dead)e._f(t,d)})})()"""
 def push(typ,path,data):
     # 실제 Firebase처럼: 바뀐 부분만, 모든 기기(쓴 기기 포함)에, 기기마다 순서대로·조금씩 늦게
     if not path.startswith(ROOM): return
@@ -148,17 +149,26 @@ async def main():
         chk('6 B 처치 창이 열린 채로 A 추가 → B 창에 보임','산책 처치' in txt)
 
         # 7) 쉬었다 켠 기기: 연결이 죽어 있어 다른 기기의 완료를 못 받았어도, 화면을 다시 켜면 곧바로 최신으로
-        await A.evaluate("()=>{window.__dead=true}")
+        await A.evaluate("()=>{window.__esKill()}")
         await B.evaluate(add,'쉼 처치');await B.wait_for_timeout(2500)
         await B.evaluate(done,'쉼 처치');await B.wait_for_timeout(2500)
         stale=await A.evaluate(view)
         chk('7 (준비) 죽은 연결의 A는 아직 모름',not any(x['n']=='쉼 처치' and x['h']==1 for x in stale))
-        await A.evaluate("()=>{RVMIN=300;window.__dead=false;Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+        n0=await A.evaluate("()=>{RVMIN=300;Q.lastEv=Date.now()-60000;return window.__esN}")
+        await A.evaluate("()=>{Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
         await A.wait_for_timeout(600)
         await A.evaluate("()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
-        await A.wait_for_timeout(3500)
+        await A.wait_for_timeout(6000)
         va=await A.evaluate(view)
         chk('7 화면을 다시 켜면 A에 B의 완료가 보임',any(x['n']=='쉼 처치' and x['h']==1 for x in va))
+        chk('7 죽은 연결은 새로 맺음',await A.evaluate("()=>window.__esN")==n0+1)
+        # 7-2) 연결이 살아 있으면 쉬었다 켜도 방 전체를 다시 받지 않음 (방금 신호가 왔던 PC / 신호가 오래돼 작은 신호로 확인하는 경우)
+        for lbl,ago in [('방금 신호',5000),('오래된 신호',60000)]:
+            n1=await B.evaluate("(ago)=>{RVMIN=300;Q.lastEv=Date.now()-ago;Object.defineProperty(document,'hidden',{value:true,configurable:true});document.dispatchEvent(new Event('visibilitychange'));return window.__esN}",ago)
+            await B.wait_for_timeout(600)
+            await B.evaluate("()=>{Object.defineProperty(document,'hidden',{value:false,configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
+            await B.wait_for_timeout(4000)
+            chk('7-2 살아 있는 연결은 그대로 씀 ('+lbl+')',await B.evaluate("()=>window.__esN")==n1)
         # 8) 전송이 실패한 채 앱을 닫았다 다시 열어도 처치 완료가 사라지지 않음
         OFF.add(1)
         await B.evaluate(add,'끊김 처치');await B.wait_for_timeout(1500)

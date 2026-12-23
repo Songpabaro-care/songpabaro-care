@@ -1596,8 +1596,7 @@ async function mjAttach(p,r,ask){const o=await mjFetch(),hit=mjFind(o,p.mjNo);
  if(nz(d.name)!==nz(p.name)){if(!ask)return false;if(!confirm(`문진 #${d.no}의 이름은 '${d.name}'인데 환축은 '${p.name}'이에요.\n그래도 연결할까요?`))return false}
  mjPut(p,r,k,d);return true}
 /* 사용이 끝난 문진·번호 정리: 연결된 문진은 연결한 날 자정 뒤, 연결 안 된 문진은 7일 뒤 삭제 */
-async function allPts(){const out=[];for(const n of ["care","checkup","dis"]){let l=S.live&&S.live[n]?getL(n):null;
-  if(!l){try{const r=await fetch(url(PK[n]));if(!r.ok)return null;l=toList(await r.json())}catch(e){return null}}out.push(...l)}return out}
+async function allPts(){if(!RSgot||!(S.live&&S.live.care))return null;/* 아직 방을 받는 중이면 다음 차례에 */const out=[];for(const n of ["care","checkup","dis"])out.push(...(cardPts(n)||[]));return out}
 let MJC=0;
 async function mjClean(o){const now=Date.now(),mid=new Date();mid.setHours(0,0,0,0);
  for(const [k,d] of Object.entries(o||{})){if(!d)continue;if((d.linked&&(d.linked.t||0)<mid.getTime())||now-(d.t||0)>7*864e5){fetch(`${mjUrl()}/${k}.json`,{method:"DELETE"}).catch(()=>{});delete o[k]}}
@@ -1939,6 +1938,7 @@ let EGEN=0,RSG=0,RS=null,RSgot=false;const SUB={},RSW=[];
 /* 방 전체를 실시간 연결 1개로 받고, 하위 경로별로 나눠 전달 */
 function rsRoute(seg,path,data,patch){
  if(seg==="dpq")return;
+ if(seg==="pg"){if(path==="/"&&!patch)RSPV=data&&typeof data==="object"?data:null;if(RSPG&&path==="/"+AU.uid&&+data===RSPG.v){clearTimeout(RSPG.tm);RSPG=null}return}/* 연결 확인 신호: 화면에는 안 씀 */
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
  const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv"||seg===PATHS.care||seg===PATHS.checkup||seg==="discharged_patients")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
 function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
@@ -1970,8 +1970,19 @@ async function loadDis(){}
 function startPoll(){}
 const qSmall=()=>innerWidth<761;
 /* 폰: 화면을 꺼도 3분은 연결 유지 → 금방 다시 켜면 전체를 다시 받지 않음 */let RSH=null;
-let RVMIN=15000,RVH=0;/* 15초 넘게 쉬었다 켜면 연결이 죽어 있을 수 있어 새로 맺어요(예전엔 최대 2분 옛 화면) */
-document.addEventListener("visibilitychange",()=>{if(document.hidden){RVH=Date.now();try{if(DIRTY.size)retryAll()}catch(e){}stopAll();clearTimeout(RSH);if(qSmall())RSH=setTimeout(()=>{if(document.hidden)rsClose()},600000)}else{clearTimeout(RSH);if(OKD){if(RVH&&Date.now()-RVH>RVMIN&&RS){try{RS.close()}catch(e){}RS=null}rsOpen();load(S.room);try{retryAll()}catch(e){}}}});
+let RVMIN=15000,RVH=0;/* 15초 넘게 쉬었다 켜면 연결이 죽어 있을 수 있어 확인해요(예전엔 최대 2분 옛 화면) */
+/* 📉 확인 방법: 예전엔 무조건 새로 연결해 방 전체(수백 KB)를 다시 받았는데, 인투벳에 갔다 올 때마다 일어나 전송량이 컸어요.
+   · PC는 창이 가려져 있어도 서버 신호(30초마다)를 계속 받으므로, 마지막 신호가 40초 안이면 살아 있는 연결이라 그대로 씀
+   · 폰·태블릿(뒤로 가면 연결이 얼 수 있음)과 신호가 오래된 PC는 아주 작은 신호를 방(pg/기기)에 써서 실시간으로 되돌아오는지 봄 → 2.5초 안에 안 돌아오면 예전처럼 새로 연결 */
+const RSMOB=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||!!(window.matchMedia&&matchMedia("(pointer:coarse)").matches);
+let RSPG=null,RSPV=null;
+function rsReopen(){if(RS){try{RS.close()}catch(e){}RS=null}return rsOpen()}
+function rsCheck(){const es=RS;if(!es)return;if(es.readyState!==1||!AU.uid){rsReopen();return}
+ if(!RSMOB&&Date.now()-(Q.lastEv||0)<40000)return;
+ if(RSPG)clearTimeout(RSPG.tm);const v=Date.now(),g=RSPG={v},bad=()=>{clearTimeout(g.tm);if(RSPG!==g)return;RSPG=null;if(RS===es)rsReopen()};
+ g.tm=setTimeout(bad,2500);Q.lastEv=v;/* 확인하는 동안은 '끊김'으로 보지 않게 */
+ fetch(url("pg/"+AU.uid)+"?print=silent",{method:"PUT",headers:{"Content-Type":"application/json"},body:String(v)}).then(r=>{if(!r.ok)bad()}).catch(bad)}
+document.addEventListener("visibilitychange",()=>{if(document.hidden){RVH=Date.now();try{if(DIRTY.size)retryAll()}catch(e){}stopAll();clearTimeout(RSH);if(qSmall())RSH=setTimeout(()=>{if(document.hidden)rsClose()},600000)}else{clearTimeout(RSH);if(OKD){if(RVH&&Date.now()-RVH>RVMIN&&RS)rsCheck();rsOpen();load(S.room);try{retryAll()}catch(e){}}}});
 
 async function put(key,o){
  QT[key]=Date.now()+60000;
@@ -2011,7 +2022,7 @@ function ingest(n,v,enrich){
  S.live=S.live||{};S.cached=S.cached||{};const fc=S.cached[n];S.cached[n]=false;S.live[n]=true;
  /* 서버 열쇠(key)와 카드 id가 다른 옛 데이터(배열 저장 등)도 지울 수 있게 열쇠를 기억 */
  const ent=!v?[]:Array.isArray(v)?v.map((x,k)=>[String(k),x]):Object.entries(v),sk=SK[n]={};
- const incoming=[],iseen=new Map(),ghost=[];ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;if((n==="checkup"||n==="care")&&!x.name&&!x.chartNo){ghost.push(x.id||k);return}const i=clone(enrich?{...x,category:cat(x)}:x);if(n==="checkup"||n==="care")roMig(i);if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
+ const incoming=[],iseen=new Map(),ghost=[];ent.forEach(([k,x])=>{if(!x||typeof x!=="object")return;if((n==="checkup"||n==="care")&&!x.name&&!x.chartNo){ghost.push(x.id||k);return}const i=clone(enrich?{...x,category:cat(x)}:x);if(n==="checkup"||n==="care")roMig(i);if(i.logs){i.logs=lgNorm(i.logs);if(!i.logs.length)delete i.logs}if(i.tasks){i.tasks=tkArr(i.tasks);if(!i.tasks.length)delete i.tasks}if(i.id==null||i.id==="")i.id=k;i.id=String(i.id);(sk[i.id]=sk[i.id]||[]).push(k);if(iseen.has(i.id))return;iseen.set(i.id,1);incoming.push(i)});
  const loc=new Map((fc?[]:getL(n)).map(p=>[p.id,p])),old=SO[n]||{},pd=PD[n]||(PD[n]=new Set()),out=[],seen=new Set();
  const pnd=PENDX[n]?null:(PENDX[n]=1,pendLoad(n));if(pnd){Object.entries(pnd.items).forEach(([id,l])=>{loc.set(id,l);if(pnd.base[id])old[id]=pnd.base[id]});(pnd.del||[]).forEach(id=>pd.add(id))}
  incoming.forEach(i=>{seen.add(i.id);if(pd.has(i.id))return;
@@ -2038,6 +2049,7 @@ function sync(n){noOwner(getL(n));if(S.cached&&S.cached[n]){toast("오프라인(
  const g=GONE[n],o=SO[n]||{};if(g&&g.size)getL(n).forEach(p=>{if(!o[p.id])g.delete(p.id)});return WQ[n]=(WQ[n]||Promise.resolve()).then(()=>syncNow(n),()=>syncNow(n))}
 /* 같은 환축에 두 기기가 동시에 기록해도 사라지지 않게: 기록(logs)은 서버 최신본에 내 변경만 합쳐서 조건부로 저장 */
 const lgK=l=>l&&l.id?String(l.id):JSON.stringify(l),lgT=l=>{const m=/^l(\d+)/.exec(l&&l.id||"");return m?+m[1]:0};
+const lgNorm=v=>(Array.isArray(v)?v:isO(v)?Object.keys(v).sort((x,y)=>x-y).map(k=>v[k]):[]).filter(Boolean).map((l,i)=>[l,i]).sort((x,y)=>(lgT(y[0])-lgT(x[0]))||(x[1]-y[1])).map(x=>x[0]);
 function lgMerge(srv,base,loc){srv=Array.isArray(srv)?srv.filter(Boolean):(srv&&typeof srv==="object"?Object.values(srv):[]);base=base||[];loc=loc||[];
  const bm=new Map(base.map(l=>[lgK(l),l])),lm=new Map(loc.map(l=>[lgK(l),l])),rm=new Set([...bm.keys()].filter(k=>!lm.has(k)));
  const out=srv.filter(l=>!rm.has(lgK(l))).map(l=>{const k=lgK(l),x=lm.get(k),b=bm.get(k);return x&&b&&sj(x)!==sj(b)?clone(x):l}),have=new Set(out.map(lgK));
@@ -2082,6 +2094,41 @@ async function tkWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
    const ck=new Set(tkArr(await v.json()).map(t=>t.id)),bk=new Set(tkArr(base).map(t=>t.id)),lk=new Set(tkArr(loc).map(t=>t.id));
    if([...lk].every(k=>bk.has(k)||ck.has(k))&&[...bk].every(k=>lk.has(k)||!ck.has(k)))return m}}
  throw new Error("tasks conflict")}
+/* ---- 📉 트래픽 절약: 목록 전체(환축당 수십 KB)를 다시 쓰지 않고, 바뀐 처치 칸·새 기록 줄만 씀 ----
+   서버가 쓴 만큼 켜진 모든 기기로 보내므로 작게 쓸수록 전체 전송량이 줄어요. 조건부 저장(if-match)이라 동시에 적어도 안 겹치고,
+   지운 것이 있거나 칸 번호가 어긋났거나 조건부 저장을 못 쓰는 환경이면 null을 돌려줘서 예전 방식(전체를 합쳐 저장)으로 저장해요. */
+const rawOf=(key,id,f)=>{const st=ST[key],p=st&&st.got&&st.v&&st.v[id],a=p&&p[f];return Array.isArray(a)&&a.length?a:null};
+const JH={"Content-Type":"application/json"},slotU=(key,id,f,i)=>url(`${key}/${encodeURIComponent(id)}/${f}/${i}`);
+/* 배열 맨 끝 빈 칸에 하나씩 덧붙이기 · 다른 기기가 먼저 그 칸을 썼으면 다음 칸으로 · 돌려주는 값: 도중에 알게 된 다른 기기의 새 항목 */
+let ETOK=false;/* 이 기기에서 조건부 저장이 되는 걸 확인했는지 */
+async function slotAdd(key,id,f,n0,add,same){const got=[];let i=n0;
+ /* 바로 앞 칸이 비었으면 다른 기기가 막 지워 칸이 당겨진 것, ETag을 못 읽으면 조건부 저장을 못 믿는 것 → 둘 다 예전 방식 */
+ const c=await fetch(slotU(key,id,f,(n0-1)+(f==="tasks"?"/id":"")),{headers:ETOK?{}:{"X-Firebase-ETag":"true"},cache:"no-store"});if(!c.ok)return null;
+ if(!ETOK){if(!c.headers.get("ETag"))return null;ETOK=true}if((await c.json())===null)return null;
+ for(const x of add){let ok=false;
+  for(let t=0;t<6&&!ok;t++){const w=await fetch(slotU(key,id,f,i),{method:"PUT",headers:{...JH,"if-match":"null_etag"},body:JSON.stringify(x)});
+   if(w.ok){ok=true;i++;continue}if(w.status!==412)throw new Error("HTTP "+w.status+await errTx(w));
+   const g=await fetch(slotU(key,id,f,i),{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);const v=await g.json();if(v===null)continue;/* 그사이 비었으면 같은 칸에 다시 (빈칸을 남기지 않게) */
+   i++;if(same(v,x))ok=true;/* 앞서 보낸 것이 이미 들어가 있음 */else got.push(v)}
+  if(!ok)return null}
+ return got}
+async function lgAdd(key,id,base,loc){const raw=LGNOET?null:rawOf(key,id,"logs");if(!raw)return null;
+ const lm=new Map(loc.map(l=>[lgK(l),l])),bk=new Set(base.map(lgK));if(base.some(l=>{const x=lm.get(lgK(l));return !x||sj(x)!==sj(l)}))return null;/* 지우거나 고친 줄이 있음 */
+ const srv=raw.filter(Boolean).slice(),rk=new Set(srv.map(lgK)),add=loc.filter(l=>l&&!bk.has(lgK(l))&&!rk.has(lgK(l)));if(!add.length)return lgMerge(srv,base,loc);/* 다시 보내기: 이미 서버에 있음 */if(add.length>6)return null;
+ let got;try{got=await slotAdd(key,id,"logs",raw.length,add,(a,b)=>lgK(a)===lgK(b))}catch(e){if(e&&/^HTTP/.test(e.message))throw e;return null}if(!got)return null;
+ const have=new Set(),all=[...srv,...got,...add].filter(l=>{const k=lgK(l);if(have.has(k))return false;have.add(k);return true});return lgMerge(all,base,loc)}
+async function tkPart(key,id,base,loc){const raw=LGNOET?null:rawOf(key,id,"tasks");if(!raw)return null;
+ const bm=new Map(base.map(t=>[t.id,t])),lm=new Map(loc.map(t=>[t.id,t]));if(base.some(t=>!lm.has(t.id)))return null;/* 지운 처치가 있음 */
+ const srv=raw.filter(Boolean).slice(),chg=loc.filter(t=>bm.has(t.id)&&sj(t)!==sj(bm.get(t.id))),add=loc.filter(t=>!bm.has(t.id)&&!srv.some(r=>r.id===t.id));
+ if(!(chg.length+add.length)||chg.length+add.length>8)return null;
+ const SHIFT={},one=async t=>{const i=raw.findIndex(r=>r&&r.id===t.id);if(i<0)throw SHIFT;const u=slotU(key,id,"tasks",i);
+  for(let k=0;k<5;k++){const g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);const et=g.headers.get("ETag"),v=await g.json();if(!et||!v||v.id!==t.id)throw SHIFT;
+   const m=tkMerge([v],[bm.get(t.id)],[t])[0],w=await fetch(u,{method:"PUT",headers:{...JH,"if-match":et},body:JSON.stringify(m)});if(w.ok)return m;if(w.status!==412)throw new Error("HTTP "+w.status+await errTx(w))}
+  throw SHIFT};
+ try{const done=new Map((await Promise.all(chg.map(one))).map(t=>[t.id,t]));let got=[];
+  if(add.length){got=await slotAdd(key,id,"tasks",raw.length,add,(a,b)=>a.id===b.id);if(!got)return null}
+  const have=new Set();return [...srv.map(t=>done.get(t.id)||t),...got,...add].filter(t=>{if(have.has(t.id))return false;have.add(t.id);return true})}
+ catch(e){if(e&&/^HTTP/.test(e.message))throw e;return null}}
 /* 검진 S·O·A·P 칩 글: 서버 최신값 + 내가 넣고 뺀 것만, ETag 조건부 저장(동시에 고치면 다시 읽어 합침) */
 async function soapWrite(key,id,x){const u=url(key+"/"+encodeURIComponent(id)+"/"+x.k),B=soapList(x.base),L=soapList(x.loc),add=L.filter(v=>!B.includes(v)),rm=B.filter(v=>!L.includes(v));
  for(let i=0;i<6;i++){let g;if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}if(LGNOET)g=await fetch(u,{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);
@@ -2104,9 +2151,9 @@ async function syncNow(n){
  await Promise.all(ops.map(async o=>{try{
   const ks=skeys(n,o.id);o.st="준비";
   if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
-  if(o.lg){o.st="기록(logs)";const m=await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
+  if(o.lg){o.st="기록(logs)";const m=await lgAdd(key,ks[0],o.lg.base,o.lg.loc)||await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nl=clone(lgMerge(m,o.lg.loc,lv.logs||[]));if(sj(nl)!==sj(lv.logs)){if(nl.length)lv.logs=nl;else delete lv.logs;LGCH=true}}}
-  if(o.tk){o.st="처치(tasks)";const m=await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
+  if(o.tk){o.st="처치(tasks)";const m=await tkPart(key,ks[0],o.tk.base,o.tk.loc)||await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nt=clone(tkMerge(m,o.tk.loc,lv.tasks||[]));if(sj(nt)!==sj(lv.tasks||[])){if(nt.length)lv.tasks=nt;else delete lv.tasks;LGCH=true}}}
   if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
   o.st="카드 본문("+o.m+")";for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
@@ -4934,6 +4981,7 @@ function hk(){if(!navigator.onLine||!S.code)return;const now=Date.now(),R=`${bas
  const cq=v("ckq");if(cq)del("ckq",o(cq,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const gc=v("gc");if(gc)del("gc",o(gc,(k,x)=>x&&(x.t||0)>now-14*864e5));
  const rk=v("rechecks");if(rk)del("rechecks",o(rk,(k,x)=>x&&!(x.st==="왔음"&&(x.stAt||0)<now-30*864e5)&&!(x.d&&new Date(x.d).getTime()<now-90*864e5)));
+ {const pgv=RSPV;if(pgv)del("pg",o(pgv,(k,x)=>+x>now-3*864e5));RSPV=null}
  const ca=v("calls");if(ca)del("calls",o(ca,(k,x)=>x&&typeof x==="object"&&(x.t||x.at||now)>now-864e5));
  try{labPrune()}catch(e){}}
 setTimeout(hk,90000+Math.random()*120000);setInterval(hk,3600000+Math.random()*600000);
