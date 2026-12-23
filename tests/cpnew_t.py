@@ -38,7 +38,7 @@ async def handle(route):
 now=int(time.time()*1000);H=3600000
 ROOM='songpa-baro-care'
 DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"진료실 PC","ok":True}},"rooms":{ROOM:{
- "care_patients":{"h1":{"id":"h1","name":"초코","chartNo":"1111","species":"dog","bw":"3.4","category":"입원","logs":[{"id":"l%d"%(now-9*H),"time":"01:00","d":"2020-01-01","text":"처음 기록"}]}},
+ "care_patients":{"h1":{"id":"h1","name":"초코","chartNo":"1111","species":"dog","bw":"3.4","category":"입원","logs":[{"id":"l%d"%(now-60*H),"time":"01:00","d":"2020-01-01","text":"처음 기록"}]}},
  "checkup_patients":{"c1":{"id":"c1","name":"보리","chartNo":"2222","species":"dog","bw":"5","pe":{"wt":"5","bcs":"5/9","ment":"BAR"},"soap":{"s":"","o":"","a":"MMVD ACVIM stage B2","p":"Recheck in 1 month"}}}}}})
 ok=True
 def check(n,c,info=''):
@@ -71,7 +71,7 @@ async def main():
         # 3) '오늘 기록'만 복사해도 어제 밤에 남은 기록은 새 기록에 그대로
         yd=await pg.evaluate("dStr(new Date(dayS(Date.now())-36e5))")
         await pg.evaluate("([d])=>{const p=find('care','h1'),t=dayS(Date.now())-36e5;p.cpAt=t-36e5;p.logs.unshift({id:'l'+t+'yy',time:hhmm(t),d,at:t,text:'어제 밤 기록'})}",[yd])
-        await pg.evaluate(ADD,['오늘 아침 기록',-60000,None])
+        await pg.evaluate(ADD,['오늘 아침 기록',await pg.evaluate("Math.max(dayS(Date.now())+1000-Date.now(),-60000)"),None])
         r=await pg.evaluate("copyCare(find('care','h1'),'today')");n=await pg.evaluate(NEW);t=await pg.evaluate("window.__cp.pop()");tx=await pg.evaluate("document.querySelector('#toast').textContent")
         check('오늘 기록만 복사: 오늘 것만 들어감',r and '오늘 아침 기록' in t and '어제 밤 기록' not in t)
         check('오늘 기록을 복사해도 어제 남은 기록은 새 기록에 남음 · 안내도 뜸',n==['어제 밤 기록'] and '1건' in tx and '남겨' in tx,(n,tx))
