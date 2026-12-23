@@ -1346,7 +1346,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 13:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/23 22:46</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4783,7 +4783,7 @@ function vhsAuto(src,win){try{const W=Math.min(960,src.width),k=W/src.width,H=Ma
  /* 창만 찍은 사진: 머리글이 영상 바로 왼쪽이라, 번호 칸이 영상 가장자리를 조금 덮으면 영상 칸을 그만큼 안쪽으로 줄여서(8% 이내) 영상 모서리가 검게 가려지지 않게 해요 */
  if(win&&S&&N){const nr=N.x+N.w;if(nr>S.x&&nr-S.x<S.w*.08){S={x:nr,y:S.y,w:S.w-(nr-S.x),h:S.h}}}
  return S||N?{s:f(S),n:f(N)}:null}catch(e){return null}}
-function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.remove();try{window.focus()}catch(e){}
+function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.remove();
  const ov=document.createElement("div");ov.id="vhsCrop";ov.style.cssText="position:fixed;inset:0;z-index:9700;background:rgba(8,16,15,.94);display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;color:#fff;font:inherit";
  const hint=document.createElement("div");hint.style.cssText="font-weight:800;font-size:15px;text-align:center";hint.textContent="① 방사선 영상 부분을 드래그로 감싸 주세요 · ② (선택) 🔢 번호 칸 지정을 누르고 환축번호가 보이는 머리글(이름·번호 줄)을 감싸면 번호를 자동으로 읽어요 · 한 번 고르면 다음엔 같은 영역이 미리 잡혀 있어요 · Enter = 측정 시작";const pcN=window.__vhsPacsOn?"🪟 인투팍스 창을 바로 가져왔어요(화면 공유 선택 없음) · ":"";if(pcN)hint.textContent=pcN+hint.textContent;
  const wrap=document.createElement("div");wrap.style.cssText="flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%";
@@ -4810,7 +4810,9 @@ function vhsCrop(src){const old=document.getElementById("vhsCrop");if(old)old.re
   c.toBlob(bl=>{window.__vhsPending={blob:bl,t:Date.now(),masked};try{if(w&&w.__vhsTake)w.__vhsTake()}catch(x){}},"image/png");
   (window.__vhsPacsOn&&window.__vhsTitle?Promise.resolve(vhsTitleNo(window.__vhsTitle)).then(r=>r&&!r.bad?r:vhsReadNo(src).then(o=>o||r)):vhsReadNo(src)).then(async rd=>{if(!rd||!w)return;for(let i=0;i<40;i++){try{if(w.closed)return;if(w.__vhsSetNo){w.__vhsSetNo(rd);return}}catch(x){}await new Promise(r=>setTimeout(r,300))}})}
  /* 인투팍스 창을 프로그램이 직접 찍어 왔고 영상 칸을 찾았으면 확인 화면 없이 바로 측정 창으로 (이름 자리는 위에서 가려요). Shift+📏 = 직접 잡기. 크롬이 새 창을 막으면(작은 채팅창에서 눌렀을 때 등) 이 화면에 남아 ③을 누르게 해요 */
- if(window.__vhsPacsOn&&au&&au.s&&!window.__vhsManual){go.click();if(!ov.isConnected)toast("왼쪽 위 이름 자리를 가리고 바로 열었어요 · 영상 칸이 틀리면 Shift를 누르고 📏")}}
+ if(window.__vhsPacsOn&&au&&au.s&&!window.__vhsManual){go.click();if(!ov.isConnected)toast("왼쪽 위 이름 자리를 가리고 바로 열었어요 · 영상 칸이 틀리면 Shift를 누르고 📏")}
+ /* 확인 화면이 남았을 때만 케어 노트를 앞으로. 바로 연 때 앞으로 부르면 인투팍스를 덮어요 */
+ if(ov.isConnected)try{window.focus()}catch(e){}}
 (()=>{const b=document.getElementById("fcVh");if(!b)return;b.title=(b.title?b.title+" · ":"")+"Shift+누르기: 영상 칸 직접 잡기";b.onclick=async e=>{e.stopPropagation();window.__vhsManual=e.shiftKey;vhsNoteNo();let c=null;try{c=await vhsShot()}catch(x){}
  if(!c||!c.width){vhsOpenW();return}vhsCrop(c)}})();
 /* ---- 이 기기 설정 ---- */
