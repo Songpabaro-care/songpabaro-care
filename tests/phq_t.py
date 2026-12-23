@@ -30,8 +30,10 @@ async def main():
         check('sent to server',any('PHOTO-PUT' in x for x in LOG) and '12345' in SRV['files'])
         check('card count',await pg.evaluate("phCnt(find('care','h1'))===1"))
         # 앱이 켜진 채 바로가기를 누른 경우(주소 끝만 바뀜)
-        await pg.evaluate("$('#phM').classList.remove('open');location.hash='phq'");await pg.wait_for_timeout(500)
-        check('켜져 있을 때 #phq 로 바뀌어도 열림',await pg.evaluate("$('#phM').classList.contains('open')&&$('#phS').textContent.includes('먼저 찍고')"))
+        await pg.evaluate("$('#phM').classList.remove('open');location.hash='phq'")
+        try: await pg.wait_for_function("$('#phM').classList.contains('open')&&$('#phS').textContent.includes('먼저 찍고')",timeout=8000);op=True
+        except Exception: op=False
+        check('켜져 있을 때 #phq 로 바뀌어도 열림',op)
         # 전용 아이콘 페이지(photo.html): 탭으로 열면 안내, ?go 또는 앱으로 열면 곧바로 사진 화면
         pg2=await ctx.new_page();pg2.on('pageerror',lambda e:errs.append(str(e)))
         await pg2.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
@@ -39,6 +41,16 @@ async def main():
         check('photo.html 탭: 안내만 보임',await pg2.evaluate("location.pathname.endsWith('photo.html')&&document.body.textContent.includes('홈 화면')"))
         await pg2.goto('http://127.0.0.1:8123/photo.html?go',wait_until='domcontentloaded');await pg2.wait_for_timeout(2000)
         check('photo.html?go → 사진 먼저 화면',await pg2.evaluate("location.pathname.endsWith('index.html')&&$('#phM')&&$('#phM').classList.contains('open')"))
+        # 폰: 카메라가 켜지는 동안 검은 가림막 → 중간 창(📸 사진 찍기 버튼)이 안 보이고, 켜지면 걷힘
+        m=await b.new_context(viewport={'width':412,'height':915},has_touch=True,is_mobile=True)
+        await m.add_init_script("try{localStorage.setItem('sbok','1')}catch(e){};navigator.mediaDevices.getUserMedia=()=>new Promise((res,rej)=>setTimeout(()=>rej(new DOMException('x','NotAllowedError')),2500))")
+        pg3=await m.new_page();pg3.on('pageerror',lambda e:errs.append(str(e)))
+        await pg3.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle2)
+        await pg3.goto('http://127.0.0.1:8123/index.html#phq',wait_until='domcontentloaded');await pg3.wait_for_timeout(900)
+        check('카메라 켜는 동안 가림막이 맨 위',await pg3.evaluate("!!document.elementFromPoint(200,450).closest('#phqCv')"))
+        try: await pg3.wait_for_function("!document.getElementById('phqCv')&&$('#phM').classList.contains('open')",timeout=8500);un=True   # 10초 자동 걷힘보다 먼저여야 함 · 느린 서버도 기다림
+        except Exception: un=False
+        check('카메라가 안 켜지면 가림막 걷힘',un)
         print('errors',errs);ok=ok and not errs
         await b.close()
     sys.exit(0 if ok else 1)
