@@ -1,0 +1,134 @@
+# 🔑 🧾 한 번 → 인투벳에 로그인한 사람(수의사/간호사)에 따라 그 사람 몫의 새 기록만 바로 복사
+#  이름 찾기(맨 아래 줄 글자 여러 모양) · 처음 보는 이름 한 번 묻기 · 상대 쪽 기록은 '새 기록'에 남기 · 다시 누르면 같은 내용 · ↩ 안 붙였어요 · 이 PC 고정 · 보드만 · 예전 프로그램
+#  메모·식이·수액 확인이 간호 기록으로 들어가는지 · 예전 버전이 남긴 복사 표시와 섞여도 빠지거나 겹치지 않는지
+# 화면 읽기 프로그램(splan.ps1)은 흉내만 냄 → 진짜 프로그램은 tests/splan_t.py
+import asyncio,re,json,time
+from urllib.parse import unquote
+src=open('/home/claude/songpabaro-care/tests/lis_t.py',encoding='utf-8').read()
+exec(src[:src.index('async def main():')].replace("path=m.group(1)","path=unquote(m.group(1))"))   # 진짜 서버처럼 주소의 한글 이름(%EB…)을 풀어서 저장
+from playwright.async_api import async_playwright
+errs=[]
+def ck(n,c,x=''):
+    print(('PASS ' if c else 'FAIL ')+n+('' if c else f'  ← {x}'))
+    if not c: errs.append(n)
+NOW=int(time.time()*1000);H=3600000
+def lg(h,text,**k): t=NOW-int(h*H);return {"id":f"l{t}{k.pop('s','')}","time":time.strftime('%H:%M',time.localtime(t/1000)),"d":time.strftime('%Y-%m-%d',time.localtime(t/1000)),"text":text,**k}
+V=[lg(3,"✓ 세포탁심 IV 30 mg/kg · 0.9 mL (BID) · 처치: 박간호"),lg(2.9,"✓ 드레싱 교체 · 처치: 김수의")]
+N=[lg(2.8,"✓ 바이탈 HR 120 RR 24 T 38.5 · 처치: 박간호"),lg(2.7,"메모 · 물을 잘 마심"),lg(2.6,"🍽 a/d 캔 1/2캔 줌 → 다 먹음 · 박간호"),lg(2.5,"✓ 수액 확인 · 처치: 박간호"),lg(2.4,"🤮 구토 1회 · 박간호")]
+def pt(i,name,no,logs,**k): return {"id":i,"name":name,"species":"cat","category":"입원","chartNo":no,"adm":time.strftime('%Y-%m-%d'),"logs":sorted(logs,key=lambda l:l['id'],reverse=True),**k}
+LOGIN=[(["박간호"],"박간호","n"),(["사용자 : 박간호","2026-12-24","오전 08:36","CAPS","NUM"],"박간호","n"),(["홍길동","송파바로동물병원","Ver 3.2.1","NUM"],"홍길동",""),(["로그인 : 이수의","서버 : 192.0.2.10"],"이수의",""),(["김원장님"],"김원장","v"),(["홍길동 원장님"],"홍길동","v"),
+ (["홍길동(수의사)"],"홍길동","v"),(["박 간 호","2026 년 12 월 24 일"],"박간호","n"),(["사용자:홍길동 | 접속서버:본원 | 2026-12-24 (목)"],"홍길동",""),(["사용자 홍길동","담당 김철수"],"홍길동",""),([],"",""),(["CAPS","NUM","오후 3:20"],"",""),(["원장님","NUM"],"",""),(["vet01","NUM"],"vet01","v"),
+ (["kimdh","CAPS","NUM","Ver 3.1"],"kimdh",""),(["대기중","연결됨"],"",""),(["입원 12","호텔 3","홍길동"],"홍길동",""),(["홍길동","김철수"],"","")]
+KIND=[("메모 · 드레싱 교체함","nurse"),("BT · 38.5°C / HR · 120 bpm","nurse"),("메모 · 5mL/hr 로 변경","nurse"),("구토/특이사항 · 노란 거품","nurse"),("🍽 k/d 습식 40g 줌 → 3/4 먹음 · 박간호","nurse"),("🤮 구토 1회 · 박간호","nurse"),("🚫 NPO ~09:00 시작 · 박간호","nurse"),("체중 5 → 5.2kg (1진료실)","nurse"),("✓ 수액 확인 · 처치: 박간호","nurse"),
+ ("⏱ 체온 측정 간격 4h → 6h · 박간호","nurse"),("✓ 아목시클라브 정 PO 12.5 mg/kg · 0.5정 (BID) · 처치: 박간호","nurse"),("✓ 세포탁심 IV 30 mg/kg · 0.9 mL (BID) · 처치: 박간호","vet"),("✓ 복부 초음파 · 처치: 김수의","vet"),("💊 약 안전 확인: ⚠ 경구약 같이 쓰면 위험 · 김수의","vet"),("📄 퇴원 안내문 확인: 김수의 · 재검 통증 재평가","vet"),
+ ("💉 마취 종료 · 스케일링 (60분) · 약물 5건 · HR 90~120","vet"),("수액 처방 (체중 5kg) · 하트만 20 mL/h","vet"),("[사전 문진 #12] 구름 - 상태: 대변 설사 - 사료·간식: k/d","vet"),("체중 변경으로 용량 수정: 세포탁심 IV 30 mg/kg · 0.9 mL → 세포탁심 IV 30 mg/kg · 1 mL","vet")]
+# 채팅창(항상 위 작은 창)·클립보드·화면 읽기 프로그램 흉내
+FAKE="""(pip)=>{window.KB={v:'',log:[],win:'인투벳'};
+ /* 프로그램 부르기(sbplan://·sbintovet://)는 적기만 함: 진짜로 열면 크롬이 '열까요?' 창을 띄워 마우스가 막힘 */
+ const NO=W=>{const D=W.Document.prototype,o=D.createElement;D.createElement=function(t){const el=o.apply(this,arguments);if(String(t).toLowerCase()==='iframe')Object.defineProperty(el,'src',{set(v){if(/^sb/.test(v))KB.log.push(v);else this.setAttribute('src',v)}});return el}};NO(window);const mk=()=>({readText:async()=>KB.v,writeText:async t=>{if(KB.fail){throw new Error('no focus')}KB.v=String(t);KB.log.push(KB.v.slice(0,40))},write:async()=>{}});
+ Object.defineProperty(navigator,'clipboard',{value:mk(),configurable:true});FC.pip=null;
+ if(pip){const f=document.createElement('iframe');f.style.cssText='position:fixed;left:0;bottom:0;width:340px;height:440px';document.body.appendChild(f);const d=f.contentDocument;d.head.innerHTML='<style>'+[...document.querySelectorAll('style')].map(s=>s.textContent).join('')+'</style>';NO(f.contentWindow);d.hasFocus=()=>true;document.hasFocus=()=>false;FC.pip={document:d,navigator:{clipboard:mk()},close(){},closed:false,outerWidth:340,outerHeight:440,screenX:0,screenY:0}}
+ else document.hasFocus=()=>true;
+ window.card=()=>{const c=document.getElementById('chCard')||(FC.pip&&FC.pip.document.getElementById('chCard'));return c?c.innerText.replace(/\\s+/g,' ').trim():''};
+ window.tapc=s=>{const c=(document.getElementById('chCard')||FC.pip.document.getElementById('chCard')).querySelector(s);c.click()};
+ /* 🧾 누르기 → 프로그램이 결과를 넣고 답을 기다림 */
+ window.iv=async(o)=>{KB.v=o.prev==null?'원래 글':o.prev;KB.log=[];KB.win='?';const go=chartGo(),z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<50&&!KB.v.startsWith('SBMODE:id');i++)await z(20);const q=KB.v;await z(60);
+  const j={v:o.v||2,t:Date.now(),rows:[],err:o.err||'IDONLY',id:o.err?undefined:1,pet:o.pet,nums:o.nums};if(/\\+u/.test(q)&&j.v>1){j.bot=o.bot||[];j.bn=o.bo?o.bn:j.bot.length;if(o.bo)j.bo=1}KB.v='SBPLAN:'+JSON.stringify(j);
+  if(/\\+copy/.test(q)&&j.v>1&&j.id){for(let i=0;i<70;i++){await z(50);if(KB.v.startsWith('SBPLAN:'))continue;if(KB.v.startsWith('SBMODE:')){KB.win=KB.v.slice(7,11);KB.v=KB.v.slice(KB.v.indexOf('|')+1)}else KB.win='인투벳';break}}else KB.win='케어노트';
+  await go;await z(250);return {q,win:KB.win,clip:KB.v,card:card(),toast:document.getElementById('toast').textContent,pip:!!(FC.pip&&FC.pip.document.getElementById('chCard'))}}}"""
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
+        async def openp(db_extra=None,pip=1,name='1진료실 PC',**dev):
+            pts={"a":pt("a","구름","8985",V+N),"b":pt("b","보리","20037",V+N),"c":pt("c","콩이","301",V)}
+            if db_extra: pts.update(db_extra)
+            DB.clear();DB.update({"admins":{},"devices":{"UIDtest99ZZ":{"name":name,"ok":True,**dev}},"rooms":{"songpa-baro-care":{"staff":{"list":["김수의","박간호","최테크"],"role":{"김수의":"v","vet01":"v"}},"care_patients":pts}}})
+            ctx=await b.new_context(viewport={'width':1300,'height':900},locale='ko-KR',user_agent='Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36')
+            pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));await pg.route(re.compile(r'^https?://'),handle)
+            await pg.goto('file:///home/claude/songpabaro-care/index.html?screen=clinic',wait_until='domcontentloaded');await pg.wait_for_timeout(2300);await pg.evaluate(FAKE,pip);return ctx,pg
+        room=lambda:DB['rooms']['songpa-baro-care']
+        cnt=lambda pg,i:pg.evaluate("i=>{const p=find('care',i);return ['vet','nurse','all'].map(k=>careRows(p,'new',k).length)}",i)
+        c,pg=await openp()
+        print('── 이름 찾기 · 기록 나누기')
+        for bot,n,r in LOGIN:
+            x=await pg.evaluate("b=>{const l=ivLogin({bot:b});return [l.n,l.r,l.pick]}",bot)
+            if x[:2]!=[n,r]: ck(f'이름 찾기 {bot}',False,x)
+        ck(f'맨 아래 줄 글자 {len(LOGIN)}가지 모양에서 이름을 찾거나, 없으면 없다고 함',not errs)
+        bad=[(t,w,k) for t,w in KIND for k in [await pg.evaluate("t=>logKind({text:t})",t)] if k!=w]
+        ck(f'기록 {len(KIND)}가지가 맞는 쪽(수의 처치/간호 기록)으로 나뉨',not bad,bad)
+        ck('수의사가 쓴 메모만 수의 처치 · 수의사가 잰 바이탈은 간호 기록',await pg.evaluate("()=>[logKind({text:'메모 · 심잡음 3/6',k:'v'}),logKind({text:'BT · 38.5°C',k:'v'})]")==['vet','nurse'])
+        print('── 🧾 한 번에 복사 (간호사 로그인)')
+        P={"pet":"구름","nums":["12","8985"]}
+        r=await pg.evaluate("o=>iv(o)",{**P,"bot":["사용자 : 박간호","NUM"]})
+        ck('프로그램에 로그인 이름도 읽어 달라고 함',r['q']=='SBMODE:id+u+copy',r['q'])
+        ck('간호 기록 5건만 복사되고 인투벳이 앞으로',r['win']=='인투벳' and r['clip'].startswith('[IntoVet 입원/간호 기록 - 구름 (8985)]') and r['clip'].count('- [')==5 and '세포탁심' not in r['clip'] and '물을 잘 마심' in r['clip'] and '수액 확인' in r['clip'],r)
+        ck('결과 카드가 채팅창에 뜨고 누구 기준인지·남은 수의 처치를 알려 줌',r['pip'] and '구름 · 🩺 간호 기록 새 기록 5건 복사했어요' in r['card'] and '박간호(간호사) 로그인 기준' in r['card'] and '💉 수의 처치 2건도' in r['card'],r['card'])
+        ck("수의 처치는 '새 기록'에 그대로 남음",await cnt(pg,'a')==[2,0,2],await cnt(pg,'a'))
+        await pg.wait_for_timeout(500);ck('서버에도 간호 쪽만 복사 표시',room()['care_patients']['a'].get('cpN2') and not room()['care_patients']['a'].get('cpV2') and not room()['care_patients']['a'].get('cpAt'),{k:v for k,v in room()['care_patients']['a'].items() if k.startswith('cp')})
+        r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});ck('바로 또 누르면 같은 5건을 다시 복사',r['clip'].count('- [')==5 and '다시 복사' in r['card'] and r['win']=='인투벳',r)
+        await pg.evaluate("()=>tapc('[data-ch=undo]')");await pg.wait_for_timeout(500);ck("↩ 안 붙였어요 → '새 기록'에 다시 나옴 (서버 표시도 지워짐)",await cnt(pg,'a')==[2,5,7] and not room()['care_patients']['a'].get('cpN2'),[await cnt(pg,'a'),{k:v for k,v in room()['care_patients']['a'].items() if k.startswith('cp')}])
+        r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});await pg.evaluate("()=>tapc('[data-ch=cp][data-v=vet]')");await pg.wait_for_timeout(400)
+        ck('카드에서 한 번 더 누르면 상대 쪽(수의 처치)도 복사',(await pg.evaluate("()=>KB.v")).startswith('[IntoVet 입원/수의 처치') and await cnt(pg,'a')==[0,0,0],await cnt(pg,'a'))
+        await pg.evaluate("()=>{S.chLast=null}");r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});ck('새 기록이 없으면 알려 주고 원래 클립보드 내용을 돌려놓음 · 창은 그대로',r['clip']=='원래 글' and r['win']=='stay' and '새 기록이 없어요' in r['card'],r)
+        print('── 수의사 로그인 · 처음 보는 이름')
+        Q={"pet":"보리","nums":["20037"]}
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["김수의","NUM"]});ck('수의사 로그인이면 수의 처치 2건만',r['clip'].startswith('[IntoVet 입원/수의 처치 - 보리') and r['clip'].count('- [')==2 and await cnt(pg,'b')==[0,5,5],r)
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["홍길동","NUM"]});ck('처음 보는 이름은 복사하지 않고 한 번 물어봄 · 클립보드는 원래대로',"‘홍길동’" in r['card'] and r['clip']=='원래 글' and r['win']=='stay' and await cnt(pg,'b')==[0,5,5],r)
+        await pg.evaluate("()=>tapc('[data-v=n]')");await pg.wait_for_timeout(500);ck('간호사를 고르면 바로 간호 기록이 복사되고, 모든 PC가 같이 기억(서버 저장)',(await pg.evaluate("()=>KB.v")).startswith('[IntoVet 입원/간호 기록 - 보리') and room()['staff'].get('role',{}).get('홍길동')=='n' and room()['staff']['list']==["김수의","박간호","최테크"],room()['staff'])
+        await pg.evaluate("()=>cpUndo('b')");r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["홍길동","NUM"]});ck('다음부터는 안 묻고 바로 복사',r['win']=='인투벳' and '홍길동(간호사)' in r['card'],r['card'])
+        await pg.evaluate("()=>{cpUndo('b')}");r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["강원장","정하늘"]});ck('이름이 여럿이면 고르게 함','강원장' in r['card'] and '정하늘' in r['card'],r['card'])
+        await pg.evaluate("()=>tapc('[data-v=\"정하늘\"]')");await pg.wait_for_timeout(200);c1=await pg.evaluate("()=>card()");await pg.evaluate("()=>tapc('[data-v=v]')");await pg.wait_for_timeout(400)
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["강원장","정하늘"]});ck('고른 뒤에는 늘 보이는 다른 이름(원장님)에 안 흔들림','‘정하늘’' in c1 and '정하늘(수의사)' in r['card'] and room()['staff'].get('not')=={'강원장':1},[c1,r['card'],room()['staff'].get('not')])
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["강원장","강원장"]});ck('그 이름이 두 번 보이면 그 사람이 로그인한 것',"강원장(수의사)" in r['card'],r['card'])
+        print('── 안전')
+        await pg.evaluate("()=>{const p=find('care','c');p.cpV2=undefined}")
+        r=await pg.evaluate("o=>iv(o)",{"pet":"다른애","nums":["301"],"bot":["김수의"]});ck('번호는 맞는데 이름이 다르면 복사하지 않음',r['clip']=='원래 글' and await cnt(pg,'c')==[2,0,2] and '못 찾았어요' in r['toast'],r)
+        r=await pg.evaluate("o=>iv(o)",{"pet":"","nums":["301"],"bot":["김수의"]});ck('이름을 못 읽었으면 바로 복사하지 않고 보드를 열어 확인하게 함',r['clip']=='원래 글' and await cnt(pg,'c')==[2,0,2] and r['win']=='show' and await pg.evaluate("()=>S.pc&&S.pcSel==='c'"),r)
+        r=await pg.evaluate("o=>iv(o)",{"pet":"콩이","nums":["301"],"err":"min"});ck('인투벳이 최소화돼 있으면 알려 주고 클립보드를 돌려놓음',r['clip']=='원래 글' and '최소화' in r['toast'],r)
+        await pg.evaluate("()=>{KB.fail=0;const w=CB;let n=0;const c=FC.pip.navigator.clipboard,o=c.writeText;c.writeText=async t=>{if(/^\\[IntoVet/.test(t)&&!n++)throw new Error('focus');return o(t)};FC.pip.document.execCommand=()=>false}")
+        r=await pg.evaluate("o=>iv(o)",{"pet":"콩이","nums":["301"],"bot":["김수의"]});x=await cnt(pg,'c');ck("복사가 막히면 '복사함'으로 표시하지 않고 누를 버튼을 보여 줌",x==[2,0,2] and '복사하지 못했어요' in r['card'],[x,r['card']])
+        await pg.evaluate("()=>tapc('[data-ch=cp]')");await pg.wait_for_timeout(300);ck('그 버튼을 누르면 복사됨',await cnt(pg,'c')==[0,0,0] and (await pg.evaluate("()=>KB.v")).startswith('[IntoVet 입원/수의 처치 - 콩이'))
+        await c.close()
+        print('── 못 읽을 때 · 예전 프로그램 · 이 PC 고정')
+        c,pg=await openp()
+        r=await pg.evaluate("o=>iv(o)",{**P,"bot":["NUM"]});ck('로그인 이름을 못 읽으면 이 PC가 마지막에 고른 범위(처음엔 전체)로 복사',r['clip'].count('- [')==7 and '■ 수의 처치' in r['clip'] and '마지막에 고른 범위' in r['card'],r)
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["NUM","박 간 호"],"bn":1,"bo":1});ck('다음번엔 글자 인식까지 해 달라고 하고(+ocr), 읽히면 그 사람 기준',r['q']=='SBMODE:id+u+ocr+copy' and '박간호(간호사)' in r['card'],r)
+        await pg.evaluate("()=>{cpUndo('b')}");r=await pg.evaluate("o=>iv(o)",{**Q,"v":1});ck('아직 예전 프로그램인 PC는 예전처럼 보드만 열고(복사 안 함) 다음번부터 바로 복사된다고 알려 줌',r['clip']=='원래 글' and '다음번 🧾부터' in r['toast'] and await cnt(pg,'b')==[2,5,7] and await pg.evaluate("()=>S.pc&&S.pcSel==='b'"),r)
+        await pg.evaluate("()=>{S.ivL={n:'',r:'',pick:[],raw:['NUM'],boe:'noocr'};ivSetOpen()}");tx=await pg.inner_text('#lgS');ck('🔑 창에서 맨 아래 칸에서 읽은 글자와 못 읽은 이유를 볼 수 있음','읽은 글자: NUM' in tx and 'noocr' in tx,tx);await pg.click('[data-act=lgfix][data-v=nurse]')
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["김수의"]});ck('이 PC는 항상 간호 기록 → 수의사로 로그인돼 있어도 간호 기록만 · 이름은 읽지 않음',r['q']=='SBMODE:id+copy' and r['clip'].startswith('[IntoVet 입원/간호 기록') and '이 PC는 항상 🩺 간호 기록' in r['card'],r)
+        await pg.evaluate("()=>{qls('ivfix',null);qls('chartMode2','copy');cpUndo('b')}")
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["김수의"]});ck("'보드만'이면 복사하지 않고, 보드가 로그인한 사람 범위로 열림",r['q']=='SBMODE:id+u+ocr' and r['clip']=='원래 글' and await cnt(pg,'b')==[2,5,7] and await pg.evaluate("()=>[S.pcSel,S.pcSc]")==['b','vet'],[r,await pg.evaluate("()=>[S.pcSel,S.pcSc]")])
+        ck('보드에 누구 기준인지 보임','김수의' in await pg.inner_text('.ivln') and '수의사' in await pg.inner_text('.ivln'),await pg.inner_text('.ivln'))
+        await pg.evaluate("()=>pcCopy('new')");await pg.wait_for_timeout(300);await pg.click('[data-act=cpundo]');await pg.wait_for_timeout(200);ck('보드에서 복사한 것도 ↩ 안 붙였어요로 되돌림',await cnt(pg,'b')==[2,5,7],await cnt(pg,'b'))
+        await pg.evaluate("()=>{qls('chartMode2','auto');qls('ivjump','0')}");r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["박간호"]});ck("'복사하면 인투벳으로'를 끈 PC는 복사만 하고 창은 안 바꿈",r['q']=='SBMODE:id+u+ocr' and r['win']=='케어노트' and r['clip'].count('- [')==5,r)
+        await c.close()
+        print('── 채팅창을 안 띄운 PC · 직원 구분 설정')
+        c,pg=await openp(pip=0,vet=False);r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});ck('큰 화면에서는 복사 보드가 그 환축으로 열리고 결과가 보드에 뜸',r['win']=='인투벳' and r['card']=='' and '5건 복사했어요' in r['toast'] and await pg.evaluate("()=>S.pcSel==='a'&&!!document.querySelector('.pcok')"),r)
+        bd=await pg.evaluate("()=>[...document.querySelectorAll('.pcr')].map(b=>[b.dataset.id,(b.querySelector('.pcnew')||{}).textContent||''])");ck("목록의 '새 N'은 내 몫 기준 → 간호 기록을 옮긴 환축은 표시가 없어져 다음 환축이 보임",dict(bd).get('a')=='' and dict(bd).get('b')=='새 5' and dict(bd).get('c')=='',bd)
+        r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["나그네"]});ck('물어볼 때는 케어 노트 창을 앞으로',r['win']=='show' and '‘나그네’' in r['card'],r)
+        await pg.evaluate("()=>{S.adm=true;qsRender();document.getElementById('qs').classList.add('open');document.querySelector('.admsec').open=true}")
+        await pg.click('[data-act=stfrole][data-v="최테크"]');await pg.click('[data-act=stfrole][data-v="박간호"]');await pg.wait_for_timeout(200);await pg.fill('#staffIn','김수의, 박간호, 최테크, 윤하나');await pg.click('[data-act=staffsave]');await pg.wait_for_timeout(500)
+        s=room()['staff'];ck('⚙ 직원 이름을 눌러 수의사/간호사를 바꾸고, 이름 목록을 다시 저장해도 구분이 안 지워짐',s['list']==['김수의','박간호','최테크','윤하나'] and s['role'].get('최테크')=='v' and s['role'].get('박간호')=='v' and s['role'].get('김수의')=='v',s)
+        await c.close()
+        print('── 메모는 쓴 사람 기준')
+        async def memo(pg,tx):
+            await pg.evaluate("t=>{const d=getDraft('a');d.f={};d.memo=t;const n=document.getElementById('note-a');if(n)n.value=t;commitDraft('a')}",tx);await pg.wait_for_timeout(250);return await pg.evaluate("t=>{const l=find('care','a').logs.find(l=>l.text.includes(t));return [l.k||'',logKind(l)]}",tx)
+        c,pg=await openp(name='처치실 PC',shared=True);await pg.evaluate("()=>{S.devShared=true;S.who={n:'김수의',t:Date.now()}}");x=await memo(pg,'심잡음 들림');await pg.evaluate("()=>{S.who={n:'박간호',t:Date.now()}}");y=await memo(pg,'물 갈아 줌')
+        ck('여럿이 쓰는 기기: 고른 이름이 수의사면 수의 처치, 간호사면 간호 기록',x==['v','vet'] and y==['','nurse'],[x,y]);await c.close()
+        c,pg=await openp(name='김수의 폰');x=await memo(pg,'복부 통증 없음');await c.close();c,pg=await openp(name='입원실 태블릿');y=await memo(pg,'패드 갈아 줌');await c.close();c,pg=await openp(name='2진료실 PC',vet=True);z=await memo(pg,'봉합 부위 깨끗');await c.close()
+        ck('혼자 쓰는 기기: 기기 이름에 든 사람 → 🩺 수의사 기기 순서로 봄, 나머지는 간호 기록',x==['v','vet'] and y==['','nurse'] and z==['v','vet'],[x,y,z])
+        print('── 예전 버전이 남긴 복사 표시와 섞일 때')
+        t=lambda h:NOW-int(h*H);m1=lg(5,"메모 · 아침 메모");m2=lg(2,"메모 · 점심 메모");f1=lg(4.5,"🍽 k/d 캔 줌 · 박간호");v1=lg(5.2,"✓ 세포탁심 IV 30 mg/kg · 0.9 mL (BID) · 처치: 박간호");b1=lg(4.8,"✓ 바이탈 HR 120 · 처치: 박간호")
+        # 예전 버전: 메모·식이는 '수의' 쪽이었음 → d는 간호만 3시간 전에 복사(메모·식이는 아직 안 옮김), e는 수의만 3시간 전에 복사(메모·식이도 옮겼음)
+        c,pg=await openp({"d":pt("d","두부","77001",[m1,m2,f1,v1,b1],cpN=t(3)),"e":pt("e","라떼","77002",[m1,m2,f1,v1,b1],cpV=t(3))})
+        x=await pg.evaluate("()=>['d','e'].map(i=>['vet','nurse'].map(k=>careRows(find('care',i),'new',k).map(l=>l.text.slice(0,9))))")
+        ck('간호만 복사했던 환축: 그때 안 옮긴 메모·식이가 안 사라짐(간호 새 기록에 나옴)',x[0]==[['✓ 세포탁심 IV'[:9]],['메모 · 아침 메','🍽 k/d 캔 줌'[:9],'메모 · 점심 메'][:3]] or (len(x[0][0])==1 and len(x[0][1])==3),x[0])
+        ck('수의만 복사했던 환축: 이미 옮긴 메모·식이가 다시 안 나옴',x[1][0]==[] and len(x[1][1])==2 and not any('아침' in s or 'k/d' in s for s in x[1][1]),x[1])
+        await pg.evaluate("()=>copyCare(find('care','d'),'new','nurse')");await pg.wait_for_timeout(500);d=room()['care_patients']['d'];ck('새 버전에서 간호 기록을 복사하면 메모·식이까지 옮긴 것으로 · 예전 화면용 표시도 같이',await cnt(pg,'d')==[1,0,1] and d.get('cpN2') and d.get('cpN')==d.get('cpN2'),[await cnt(pg,'d'),d.get('cpN'),d.get('cpN2')])
+        await pg.evaluate("()=>copyCare(find('care','e'),'new','vet')");await pg.wait_for_timeout(400);e=room()['care_patients']['e'];ck('안 옮긴 점심 메모가 있으면 예전 화면용 수의 표시는 남기지 않음(예전 화면에서 사라지지 않게)',await cnt(pg,'e')==[0,2,2] and e.get('cpV')==t(3),[await cnt(pg,'e'),e.get('cpV')==t(3)])
+        # 복사한 뒤 식이 줄이 바뀌면(먹은 양) 새 줄로 다시 나옴
+        n=await pg.evaluate("()=>{const p=find('care','d'),t=Date.now()-3e6;p.feed=[{id:'f1',t,food:'k/d',amt:'1캔',by:'박간호'}];feLogUp(p,p.feed[0]);const a=careRows(p,'new','nurse').length;cpMark(p,'nurse',careRows(p,'new','nurse'));const b=careRows(p,'new','nurse').length;p.feed[0].eat={v:'all',t:Date.now(),by:'박간호'};feLogUp(p,p.feed[0]);return [a,b,careRows(p,'new','nurse').length,p.logs.filter(l=>/^🍽 k\\/d 1캔/.test(l.text)).length]}")
+        ck('이미 옮긴 식이 줄에 먹은 양을 적으면 새 기록에 다시 나옴(줄은 하나만)',n==[1,0,1,1],n)
+        await c.close();await b.close()
+    print('errors',errs)
+asyncio.run(main())
