@@ -123,8 +123,12 @@ async def main():
         check('vitals temp shows dot key', await pg.evaluate("!!$('#vtS .kp [data-v=\".\"]')"))
         await pg.keyboard.type('38.6');v=await pg.evaluate("S.vt.v");print(v)
         check('vitals temp 38.6 via dot', v.get('t')==38.6)
-        await pg.keyboard.press('Enter');await pg.wait_for_timeout(600)
-        t2=get('/rooms/songpa-baro-care/care_patients/h1')['tasks'][0];check('vital saved 38.6', ((t2.get('h') or [{}])[-1].get('v') or {}).get('t')==38.6)
+        await pg.keyboard.press('Enter')
+        sv=lambda:((get('/rooms/songpa-baro-care/care_patients/h1')['tasks'][0].get('h') or [{}])[-1].get('v') or {}).get('t')==38.6
+        for _ in range(60):   # 저장은 0.3~0.65초 걸림(원래 앱도 같음) → 정해진 0.6초 대신 들어올 때까지 최대 3초 기다림
+            if sv(): break
+            await pg.wait_for_timeout(50)
+        check('vital saved 38.6', sv())
         # 환축 카드 체온 칸
         await pg.evaluate("wpOpen('h1','bt')");await pg.wait_for_timeout(300)
         check('card BT keypad', await pg.evaluate("!!$('#wpS .kp') && !$('#wpS .whl')"))
