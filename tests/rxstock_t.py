@@ -1,6 +1,6 @@
 # 💊 나간 약 받아서 약장 앱 재고에서 빼기(sb-recv.ps1 /rx/used): 가짜 약장 앱 DB(Firebase 흉내)로 — 꺼짐·시험 모드·실제 차감(기한 빠른 로트부터)·소수 알 모으기·중복 방지·연결 안 된 이름·낱개 아닌 약·재고 부족
 #   + 빼는 도중 끊겨도 두 번 안 빠짐(한꺼번에 쓰기·대답만 못 받은 경우·껐다 켠 뒤) · 고쳐서 다시 뽑은 처방은 늘어난 만큼만 · EA 뜻 확인
-import subprocess,time,json,os,sys,shutil,base64,tempfile,threading,urllib.request,urllib.error
+import re,subprocess,time,json,os,sys,shutil,base64,tempfile,threading,urllib.request,urllib.error
 from http.server import BaseHTTPRequestHandler,ThreadingHTTPServer
 pw='/tmp/pwsh7/pwsh' if os.path.exists('/tmp/pwsh7/pwsh') else shutil.which('pwsh')
 ok=True
@@ -16,7 +16,7 @@ def fresh():
                         'pC':{'name':'연결 없는 약'}},
             'lots':{'l1':{'pid':'pA','qty':10,'exp':'2099-01-01'},'l2':{'pid':'pA','qty':5,'exp':'2098-01-01'},'l3':{'pid':'pA','qty':50,'exp':'2001-01-01'},'lb':{'pid':'pB','qty':3,'exp':'2099-01-01'}},
             'rxunk':{}},'logs':{}}
-D=fresh();REQS=[];FAIL={'patch':'','n':0,'get':0}   # patch: before=안 들어가고 실패, after=들어갔는데 대답만 못 받음 · get: 기록 확인도 몇 번 실패
+D=fresh();REQS=[];MK=[];FAIL={'patch':'','n':0,'get':0}   # patch: before=안 들어가고 실패, after=들어갔는데 대답만 못 받음 · get: 기록 확인도 몇 번 실패
 class H(BaseHTTPRequestHandler):
     def log_message(self,*a): pass
     def _j(self,o,code=200):
@@ -42,6 +42,7 @@ class H(BaseHTTPRequestHandler):
         for k in q: o=o.get(k) if isinstance(o,dict) else None
         self._j(o)
     def _multi(self,body):   # '경로/경로':값 을 모두 한 번에
+        MK.extend(body)
         for k,v in body.items():
             q=k.split('/');o=D
             if v is None:
@@ -138,7 +139,8 @@ def t_real(used,d):
     lg=[x for x in D['logs'].values() if x.get('rxU')==10000];check('모자란 기록: 뺀 양 100알 · 실제로 바뀐 양 12.39알 · 못 뺀 알 88개, 두 로트가 한 묶음',len(lg)==1 and lg[0].get('rxE')==1200+99-60 and lg[0].get('rxS')==88 and len([x for x in D['logs'].values() if x['grp']==lg[0]['grp']])==2)
     check('모자란 약 이름을 알려 줘요',j.get('shortN')==['팔렉신캡슐 500'])
     s,j=used('k9',[CEPH(0)]);check('0알은 건너뛰어요',j.get('skip')==1)
-    check('케어 노트가 아닌 약장 앱 DB에만 써요',all('/expiry/%s/'%ROOM in r[1] or 'signUp' in r[1] or 'token' in r[1] for r in REQS))
+    check('케어 노트가 아닌 약장 앱 DB에만 써요',all('/expiry/%s/'%ROOM in r[1] or r[1].startswith('/expiry/%s.json'%ROOM) or 'signUp' in r[1] or 'token' in r[1] for r in REQS))
+    check('한 번에 쓰는 칸은 재고 수·모아 둔 알·새 이름 알림·처방 기록뿐',bool(MK) and all(re.match(r'core/lots/\w+/qty$|core/products/\w+/rxAcc$|core/rxunk/[^/]+/[nt]$|logs/gR\w+(/[td])?$',k) for k in MK))
 run(18463,{'room':ROOM,'dry':False},t_real)
 # 4) 올림 모드
 D.clear();D.update(fresh())
