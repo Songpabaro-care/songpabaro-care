@@ -113,6 +113,26 @@ async def main():
         await pg.wait_for_timeout(8500)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
+        # 고쳐서 다시 뽑은 처방: [같이 지우기]가 진짜로 옛 처방을 지우고(예전엔 눌러도 그대로), 재고는 새 처방 하나만 보내요 · 되돌리기 한 번에 둘 다 돌아와요
+        FN=lambda m:pg.evaluate("(()=>{const y=document.querySelector('#rxv [data-rv="+m+"]');if(y)y.click();return !!y})()")
+        TX=lambda:pg.evaluate("document.querySelector('#rxv').innerText")
+        async def fin():
+            await FN('done');await FN('vcyes')
+        await FN('noteok');OLD=R('idX','88001','2026-12-20T20:00:00',5.2,[CEPH]);NEW=R('idY','88001','2026-12-20T20:10:00',5.2,[dict(CEPH,qt=1040,ea=2.08)])
+        S['list']=[{'q':41,'at':41,'r':OLD},{'q':42,'at':42,'r':NEW}];S['used'].clear();S['del'].clear();S['usedResp']={'ok':1,'dry':0,'n':1,'unk':0,'skip':0,'short':0,'same':0,'less':1,'shortN':[]}
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();t=await TX()
+        check('고친 처방: 다 지었어요 → 옛 처방도 지울지 물어요','같이 지우기' in t)
+        await FN('askyes');t=await TX();check('  [같이 지우기]: 옛 처방도 바로 사라져요','88001' not in t and '다른 장 1개도 지워요' in t and '되돌리기' in t)
+        await FN('undo');t=await TX();check('  되돌리기 한 번에 둘 다 돌아와요','88001' in t and await pg.evaluate("document.querySelectorAll('#rxv .tab').length")==2)
+        await fin();await FN('askyes');await pg.wait_for_timeout(8500);t=await TX()
+        check('  7초 뒤: 재고는 새 처방만 보내고 두 장 다 지워요',[u['k'] for u in S['used']]==['idY:88001'] and sorted(sum(S['del'],[]))==[41,42])
+        check('  늘어난 만큼만 뺐다고 알려요','약장 앱 재고에서 뺐어요' in t and '늘어난 만큼만' in t);await FN('noteok')
+        S['list']=[{'q':43,'at':43,'r':dict(OLD,no='88002')},{'q':44,'at':44,'r':dict(NEW,no='88002')}];S['used'].clear();S['del'].clear();S['usedResp']={'ok':1,'dry':0,'n':0,'unk':0,'skip':0,'short':0,'same':1,'less':0,'shortN':[]}
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();await pg.wait_for_timeout(8500);t=await TX()
+        check('같은 약이면 재고에서 더 안 뺐다고 알려요','재고에서 더 안 뺐어요' in t and '늘어난 만큼만' not in t);await FN('noteok');await FN('askyes');t=await TX()
+        check('7초가 지난 뒤에 [같이 지우기]를 눌러도 지워요','88002' not in t and '다른 장 1개를 지웠어요' in t);await pg.wait_for_timeout(7600);check('  재고는 안 건드리고 지우기만',len(S['used'])==1 and S['del'][-1]==[43])
+        S['list']=[{'q':45,'at':45,'r':dict(NEW,no='88003')}];S['usedResp']={'ok':1,'dry':0,'n':1,'unk':0,'skip':0,'short':1,'same':0,'less':0,'shortN':['팔렉신캡슐 500']}
+        await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();await pg.wait_for_timeout(8500);t=await TX();check('재고가 모자란 약 이름을 알려요','모자란 약: 팔렉신캡슐 500' in t);await FN('noteok')
         # 검산: 숫자끼리 안 맞으면 읽기 의심 표시, 맞으면 안 떠요
         GOOD=dict(R('idG','55555','2026-12-20T19:00:00',5.2,[CEPH,FAMO_OK]),nm='가나다')
         MU=R('idM','55557','2026-12-20T19:02:00',5.2,[{'n':'Gabapentin 100mg','u':'mg/kg','q':10,'qt':520,'ea':5.2,'dy':2,'tt':10,'rt':'PO'},{'n':'Spironolactone 25mg','u':'mg/kg','q':2,'qt':104,'ea':4.16,'dy':2,'tt':10,'rt':'PO'},CEPH])
