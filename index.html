@@ -1313,6 +1313,7 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
 .shchip.on{background:var(--brand-s);border-color:var(--brand)}
 .sht tr.shadd td.shl{color:var(--soap);background:var(--soap-s);cursor:pointer}.sht td.shp{color:#b8bff0;font-size:16px;cursor:pointer;background:#fbfbff}.sht td.shn{cursor:pointer}
 .shg{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+#lateM{position:fixed;left:8px;right:8px;bottom:calc(164px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:39;background:var(--card,#fff);color:inherit;border:2px solid #d97706;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px}#lateM .lthd{display:flex;flex-direction:column;gap:2px;font-size:14px}#lateM .lthd span{font-size:13px;opacity:.75}#lateM .ltbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#lateM .ltbt .btn{min-height:44px}#lateM .ltbt .in{min-height:44px;width:120px}
 </style>
 </head>
 <body>
@@ -1352,7 +1353,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 11:15</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 14:35</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2489,9 +2490,9 @@ function feDraw(){const F=S.fd,el=$("#feS");if(!F||!el)return;{const mo=$("#feMe
 const feEatTx=v=>({all:"다 먹음",none:"안 먹음",little:"조금 먹음"})[v]||`${v} 먹음`;
 function feLine(f,cp){return `${f.food||"사료"}${f.amt?" "+f.amt:""}${cp?"":" · "+hhmm(f.t)} 줌${f.eat?` → ${hhmm(f.eat.t)} ${feEatTx(f.eat.v)}${feEatG(f)?"("+feEatG(f)+"g)":""}${f.eat.m&&f.eat.m!=="자발"?" ("+f.eat.m+")":""}`:" · 먹은 양 기록 전"}${f.mt&&f.mt!=="자발"&&!f.eat?" ("+f.mt+")":""}${f.sp&&f.sp.length?" · "+f.sp.join("·"):""}${f.memo?" · "+f.memo:""}`}
 /* 이미 인투벳에 복사한 줄이 바뀌면(먹은 양 기록) 새 줄로 다시 만들어 '새 기록 복사'에 다시 잡히게 */
-function feLogUp(p,f){p.logs=p.logs||[];const id=f.lid||`l${f.t}fg`,by=f.eat&&f.eat.by&&f.eat.by!==f.by?`${f.by||""} → ${f.eat.by}`:(f.by||""),tx=`🍽 ${feLine(f,1)} · ${by}`,l=p.logs.find(x=>x&&x.id===id);
- if(l&&l.text!==tx&&logTs(l)<=cpLast(p,l)){p.logs=p.logs.filter(x=>x!==l);f.lid=`l${Date.now()}fg`;p.logs.unshift({id:f.lid,time:hhmm(f.t),d:dStr(new Date(f.t)),at:Date.now(),text:tx});return}
- if(l)l.text=tx;else{f.lid=id;p.logs.unshift({id,time:hhmm(f.t),d:dStr(new Date(f.t)),at:f.t,text:tx})}}
+function feLogUp(p,f){p.logs=p.logs||[];const id=f.lid||`l${f.t}fg`,by=f.eat&&f.eat.by&&f.eat.by!==f.by?`${f.by||""} → ${f.eat.by}`:(f.by||""),ct=f.due||f.t,tx=`🍽 ${feLine(f,1)}${f.due&&Math.abs(f.t-f.due)>36e5?ckTx(f.due,f.t,"줌"):""} · ${by}`,l=p.logs.find(x=>x&&x.id===id);
+ if(l&&l.text!==tx&&logTs(l)<=cpLast(p,l)){p.logs=p.logs.filter(x=>x!==l);f.lid=`l${Date.now()}fg`;p.logs.unshift({id:f.lid,time:hhmm(ct),d:dStr(new Date(ct)),at:Date.now(),text:tx});return}
+ if(l){l.text=tx;l.time=hhmm(ct);l.d=dStr(new Date(ct))}else{f.lid=id;p.logs.unshift({id,time:hhmm(ct),d:dStr(new Date(ct)),at:f.t,text:tx})}}
 function feDel(fid){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const f=feList(p).find(x=>x.id===fid);if(!f)return;if(!confirm(`${hhmm(f.t)} ${f.food||"사료"} 기록을 지울까요?`))return;
  p.feed=feList(p).filter(x=>x.id!==fid);p.logs=(p.logs||[]).filter(l=>!l||![f.lid,`l${f.t}fg`].includes(l.id));F.ed=null;feSave(p,"식이 기록을 지웠어요")}
 function feFix(fid,k){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const L=feList(p),f=L.find(x=>x.id===fid);if(!f)return;
@@ -2515,7 +2516,7 @@ function feGive(){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const tf=($("
 function feUsual(food,o){o=o||{};const F=S.fd,p=F&&find("care",F.id);if(!p)return;const n=npoOf(p);if(n&&!n.over&&!confirm(`${p.name}는 NPO 중이에요. 그래도 밥 준 걸로 기록할까요?`))return;
  const t=Date.now(),by=whoBy(),care=p.fmode==="care",ev0=care?(F.ce||""):(F.ur||"all"),pend=care?!F.ce:ev0==="later",ev=pend?"all":ev0,f={id:"f"+t,t,food,...(o.kd>0?{kd:o.kd}:{}),ty:o.ty||(food==="일반 습식"?"wet":"dry"),amt:o.amt||(p.usual||{})[food==="일반 습식"?"wet":"dry"]||(feSug(p,food==="일반 습식"?"wet":"dry")?feSug(p,food==="일반 습식"?"wet":"dry").one+"g":"평소 양"),by,...(pend?{mt:F.m}:{eat:{v:ev,m:"자발",t,by}})};p.feed=feList(p).concat([f]).slice(-60);feLearn(food);
  const tk=pend?null:tasksOf(p).find(x=>/식이|급여|사료/.test(x.name||"")&&Math.abs(x.due-f.t)<=2*36e5);
- let td=null;if(tk&&tDone(p,tk.id,{c:{"먹은 양":ev==="all"?"전량":ev==="none"?"거부":ev==="little"?"조금":ev,"방법":"자발"},at:t})!==false){const h=(tk.h||[]).slice(-1)[0];if(h)td={t:tk.id,h:h.due}}
+ let td=null;const due0=tk&&tk.due;if(tk&&tDone(p,tk.id,{c:{"먹은 양":ev==="all"?"전량":ev==="none"?"거부":ev==="little"?"조금":ev,"방법":"자발"},at:t,noask:1})!==false){f.due=due0;const h=(tk.h||[]).slice(-1)[0];if(h)td={t:tk.id,h:h.due}}
  F.undo={id:f.id,td,at:t};F.ur="all";F.ce="";feLogUp(p,f);feSave(p,pend?`🍽 ${food} 줬어요 · 먹은 양은 나중에 위 ② 에서 · 잘못 눌렀으면 [↩ 되돌리기]`:`🍽 ${food} · ${feEatTx(ev)}으로 기록했어요 · 잘못 눌렀으면 위 [↩ 되돌리기]`)}
 /* ↩ 방금 ⚡ 기록 되돌리기: 식이 기록·차트 줄·같이 완료된 처치를 원래대로 (확인 창 없이) */
 function feUseSave(k){const F=S.fd,p=F&&find("care",F.id),a=feAmtStr(F);if(!p||!a)return;p.usual=Object.assign({},p.usual,{[k]:a});feSave(p,`${k==="wet"?"습식":"건식"} 평소 양을 ${a}으로 저장했어요`)}
@@ -2530,7 +2531,7 @@ function feUndo(){const F=S.fd,p=F&&find("care",F.id),u=F&&F.undo;if(!p||!u)retu
 function feEat(fid,v){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const L=feList(p),f=L.find(x=>x.id===fid);if(!f)return;const t=Date.now(),by=whoBy(),re=!!f.eat;f.eat={v,m:F.m,t:re?f.eat.t:t,by};p.feed=L;F.ed=null;
  /* 처치표에 식이 처치가 걸려 있으면 준 시각 앞뒤 2시간 안의 것을 같이 완료 */
  const tk=tasksOf(p).find(x=>/식이|급여|사료/.test(x.name||"")&&Math.abs(x.due-f.t)<=2*36e5);
- if(tk&&!re){tDone(p,tk.id,{c:{"먹은 양":v==="all"?"전량":v==="none"?"거부":v==="little"?"조금":v,"방법":F.m==="자발"?"자발":F.m==="손급여"?"손급여":F.m==="강제급여"?"강제급여":"튜브"},at:t});const h=(tk.h||[]).slice(-1)[0];if(h&&h.lid)p.logs=(p.logs||[]).filter(l=>!l||l.id!==h.lid)}
+ if(tk&&!re){tDone(p,tk.id,{c:{"먹은 양":v==="all"?"전량":v==="none"?"거부":v==="little"?"조금":v,"방법":F.m==="자발"?"자발":F.m==="손급여"?"손급여":F.m==="강제급여"?"강제급여":"튜브"},at:t,noask:1});const h=(tk.h||[]).slice(-1)[0];if(h&&h.t===t)f.due=h.due;if(h&&h.lid)p.logs=(p.logs||[]).filter(l=>!l||l.id!==h.lid)}
  feLogUp(p,f);
  feSave(p,`🍽 ${feLbl(v)} 기록했어요`)}
 function feNpoOn(){const F=S.fd,p=F&&find("care",F.id);if(!p)return;const t=Date.now(),tm=($("#feNt")||{}).value||"";let u=0;
@@ -3199,7 +3200,7 @@ function tkChartTxt(p,L){const V=vcTab(p,L),VR=new Set(V.rest.map(l=>l.id)),H={}
  const slots=[...new Set(L.map(l=>l.time))].sort();const skips=(p.logs||[]).filter(l=>l&&l.d===todayStr()&&/^✕ /.test(l.text||"")&&slots.includes(l.time));
  const out=[`[처치] ${todayStr()} ${p.name}${p.bw?` (${p.bw}kg)`:""}`];if(V.ks.length)out.push("",...vcTxt(Object.keys(V.D).sort().flatMap(d=>V.D[d]),V.ks));/* 바이탈은 맨 위에 시간별 표로 */
  slots.forEach(tm=>{const ls=L.filter(l=>l.time===tm&&VR.has(l.id)),items=ls.map(l=>({l,...(H[l.id]||{})})),bys=[...new Set(items.map(x=>x.h?x.h.by:(String(x.l.text).match(/처치:\s*(.+)$/)||[])[1]).filter(Boolean))],one=bys.length<=1;
-  const who=x=>one?"":` (${x.h?x.h.by:""})`;const lines=[],ord=x=>!x.t?9:isDrug(x.t)?0:x.h&&x.h.c?2:3,ti=x=>x.t?(p.tasks||[]).indexOf(x.t):999;items.sort((a,b)=>ord(a)-ord(b)||ti(a)-ti(b));
+  const who=x=>(String(x.l.text).match(CK_RX)||[""])[0]+(one?"":` (${x.h?x.h.by:""})`);const lines=[],ord=x=>!x.t?9:isDrug(x.t)?0:x.h&&x.h.c?2:3,ti=x=>x.t?(p.tasks||[]).indexOf(x.t):999;items.sort((a,b)=>ord(a)-ord(b)||ti(a)-ti(b));
   items.forEach(x=>{if(x.h&&x.h.c){lines.push(`- ${x.t.adhoc?"":txShort(x.t.name)+": "}${chTxt(x.h.c)}${who(x)}`);return}
    if(x.t){lines.push(`- ${x.t.name}${who(x)}`);return}
    lines.push(`- ${String(x.l.text).replace(/^✓\s*/,"").replace(/\s*·\s*처치:.*$/,"")}`)});
@@ -3243,9 +3244,30 @@ function tapLog(k){if(!S.tapN)return;let L=[];try{L=JSON.parse(qls("tapLog")||"[
 document.addEventListener("click",e=>{const b=e.target.closest("[data-act],button,select,input,textarea,summary,.chip");if(!b)return;const n=Date.now();if(n-S.tapT>180000)S.tapN=0;S.tapT=n;S.tapN++;const a=b.dataset&&b.dataset.act;if(a&&TAPK[a])setTimeout(()=>tapLog(TAPK[a]),0)},true);
 function tapHtml(){let L=[];try{L=JSON.parse(qls("tapLog")||"[]")}catch(e){}const g={};L.forEach(([k,n])=>{(g[k]=g[k]||[]).push(n)});const ks=Object.keys(g);
  return `<details class="qwind"><summary>👆 터치 수 (이 기기) <span class="meta" style="font-weight:500">· 일 하나 끝낼 때까지 누른 횟수</span></summary>${ks.length?`<table class="taptb"><tr><th>일</th><th>최근 20번 평균</th><th>가장 적게</th><th>횟수</th></tr>${ks.map(k=>{const a=g[k].slice(-20),av=a.reduce((x,y)=>x+y,0)/a.length;return `<tr><td>${esc(k)}</td><td><b>${av.toFixed(1)}</b>번</td><td>${Math.min(...a)}번</td><td>${g[k].length}</td></tr>`}).join("")}</table><button class="btn-xs" data-act="tapclr" style="margin-top:6px">기록 지우기</button>`:`<div class="meta" style="padding:6px 0">아직 기록이 없어요 · 처치 완료, 바이탈 입력, 차트 복사, 계산 결과 복사를 하면 쌓여요</div>`}</details>`}
+/* ======== 🕒 차트에 찍히는 시각 (12/24 코드맨) ========
+   바이탈 = 잰(누른) 시각 · 처치·급여 = 설정한 시각. 설정 시각과 1시간(시간이 중요한 약은 30분) 넘게 차이 나면 뒤에 작게 '(HH:MM 체크)'.
+   체크 시각은 '누른 시각'이라 실제로 한 시각이 아닐 수 있음 → 늦게 눌렀으면 아래 줄에서 한 번에 고침(안 고르면 '체크' 그대로 = 사실대로) */
+const TIMING_RX=/인슐린|insulin|항경련|페노바비탈|phenobarb|레비티라세탐|levetiracetam|케프라|조니사미드|zonisamide|브롬화|디아제팜|diazepam|미다졸람|midazolam|가바펜틴|gabapentin|펜타닐|fentanyl|모르핀|morphine|메타돈|methadone|하이드로모르폰|부토르파놀|butorphanol|부프레노르핀|buprenorphine|트라마돌|tramadol|케타민|ketamine|덱스메데토미딘|dexmedetomidine|메데토미딘|트라조돈|trazodone|알팍살론|alfaxalone|프로포폴|propofol|아세프로마진|acepromazine|진통|진정/i;
+const tmLim=n=>(TIMING_RX.test(n||"")?30:60)*6e4,CK_RX=/ \((?:\d+\/\d+ )?\d{1,2}:\d{2} (?:체크|실제)\)(?= · |$)/;
+const ckTx=(due,at,w)=>{const d=new Date(at);return ` (${dStr(d)===dStr(new Date(due))?"":`${d.getMonth()+1}/${d.getDate()} `}${hhmm(at)} ${w})`};
+function lateAsk(x){(S.lateQ=S.lateQ||[]).push(x);clearTimeout(S.lateT);S.lateT=setTimeout(lateShow,250)}
+function lateShut(){S.lateQ=[];clearTimeout(S.lateT);const m=$("#lateM");if(m)m.remove()}
+function lateShow(){const L=S.lateQ||[];if(!L.length)return;let m=$("#lateM");if(!m){m=document.createElement("div");m.id="lateM";m.setAttribute("role","status");document.body.appendChild(m)}
+ const x=L[0],kept=($("#ltTm")||{}).value||"";m.innerHTML=`<div class="lthd"><b>🕒 예정보다 늦게 눌렀어요</b><span>${esc(x.pn)} · ${esc(txShort(x.nm))}${L.length>1?` 외 ${L.length-1}건`:""} · 예정 ${hhmm(x.due)}</span></div>
+ <div class="ltbt"><button type="button" class="btn" data-lt="due">제시간에 했어요</button><button type="button" class="btn" data-lt="now">방금 했어요</button><input type="time" class="in" id="ltTm" aria-label="실제로 한 시각"><button type="button" class="btn" data-lt="pick">이 시각</button></div>`;
+ if(kept)$("#ltTm").value=kept;
+ m.querySelectorAll("[data-lt]").forEach(b=>b.onclick=e=>{e.stopPropagation();lateFix(b.dataset.lt,($("#ltTm")||{}).value)});S.lateT=setTimeout(lateShut,6e4)}
+function lateFix(mode,tm){const L=S.lateQ||[];if(mode==="now"){lateShut();return}const q=/^(\d{1,2}):(\d{2})$/.exec(tm||"");if(mode==="pick"&&!q){toast("시각을 골라 주세요");return}
+ let n=0,bad=0;L.forEach(x=>{const p=find("care",x.pid),l=p&&(p.logs||[]).find(z=>z&&z.id===x.lid);if(!l)return;const t=(p.tasks||[]).find(z=>z.id===x.tid),h=t&&(t.h||[]).find(z=>z.lid===x.lid);
+  let w=x.due;if(mode==="pick"){const d=new Date(x.at);d.setHours(+q[1],+q[2],0,0);w=+d;if(w>x.at+5*6e4){d.setDate(d.getDate()-1);w=+d}if(x.at-w>20*36e5){bad++;return}}
+  l.text=String(l.text).replace(CK_RX,"");if(x.vit){l.time=hhmm(w);l.d=dStr(new Date(w))}else if(mode==="pick"&&Math.abs(w-x.due)>tmLim(x.nm))l.text=l.text.replace(/(?= · 처치: )/,ckTx(x.due,w,"실제"));
+  if(h){h.p=x.at;h.t=w}if(t&&t.last&&t.last.t===x.at)t.last.t=w;n++});
+ if(bad){toast("시각을 확인해 주세요 · 미래 시각은 적을 수 없어요");return}lateShut();if(!n)return;save("care");render();if(Q.view)qRender();const k=$("#tk");if(k&&k.classList.contains("open"))tkRender();toast(mode==="due"?"설정한 시각으로 기록했어요":`${tm}에 한 걸로 기록했어요`)}
 function tDone(p,tid,o){try{tapLog(o&&o.v?"바이탈 입력":"처치 완료")}catch(e){}o=o||{};{const t0=(p.tasks||[]).find(x=>x.id===tid);if(t0&&!o.skip&&tooEarly(t0)){toast(`${txShort(t0.name)} · ${fxWhen(t0.due)} 예정이라 아직 완료할 수 없어요 (3시간 전부터 가능)`);return false}}const vtx=(o.v?" · "+vTxt(o.v):"")+(o.c?" · "+chTxt(o.c):"");const t=(p.tasks||[]).find(x=>x.id===tid);if(!t)return;const now=Date.now(),at=o.at||now,pw=isShared()&&(!o.by||o.by===(S.devName||"이름 없는 기기")),by=o.by||(pw?(S.devName||"이름 없는 기기"):whoBy()),late=at-t.due,lid=o.lid||`l${now}${Math.random().toString(36).slice(2,4)}`;if(pw)whoSlotQ(p,t.due);
  (t.h=t.h||[]).push({due:t.due,t:at,by,lid,dev:S.devName||"",...(pw?{pw:AU.uid}:{}),...(o.skip?{skip:true}:{}),...(o.v?{v:o.v}:{}),...(o.c?{c:o.c}:{})});if(t.h.length>60)t.h=t.h.slice(-60);
- p.logs=p.logs||[];if(!o.nolog)p.logs.unshift({id:lid,time:hhmm(t.due),d:t.due?dStr(new Date(t.due)):todayStr(),at,text:o.skip?`✕ ${t.name} 생략 · ${by}`:`✓ ${t.name}${vtx} · 처치: ${by}`});
+ const ct=o.v?at:(t.due||at),far=!o.v&&!o.skip&&t.due&&Math.abs(at-t.due)>tmLim(t.name);
+ p.logs=p.logs||[];if(!o.nolog)p.logs.unshift({id:lid,time:hhmm(ct),d:dStr(new Date(ct)),at,text:o.skip?`✕ ${t.name} 생략 · ${by}`:`✓ ${t.name}${vtx}${far?ckTx(t.due,at,"체크"):""} · 처치: ${by}`});
+ if(!o.skip&&!o.nolog&&!o.noask&&t.due&&at-t.due>tmLim(t.name))lateAsk({pid:p.id,tid:t.id,lid,due:t.due,at,nm:t.name,pn:p.name,vit:!!o.v});
  if(!o.skip){t.last={t:at,by};t.n=(t.n||0)+1}delete t.pk;
  if(t.every===12){let d=bidAfter(t.due);while(d<now-GRACE)d=bidAfter(d);t.due=d}else if(t.every){let d=t.due+t.every*3600000;while(d<now-GRACE)d+=t.every*3600000;t.due=d}else t.off=true;
  if(!o.skip&&HIGH_RX.test(t.name||"")){(S.dckQ=S.dckQ||[]).push({pid:p.id,tid:t.id,lid,by,nm:txShort(t.name)});clearTimeout(S.dckT);S.dckT=setTimeout(dckRun,700)}
@@ -5788,7 +5810,7 @@ function commitDraft(id){const p=find("care",id);if(!p)return;
  if(!parts.length){toast("항목을 입력하거나 선택해 주세요");return}
  if(dr.f.cuff&&String(dr.f.bp==null?"":dr.f.bp).trim())p.cuff=dr.f.cuff;
  p.logs=p.logs||[];p.logs.unshift({id:`l${Date.now()}`,time:now(),d:todayStr(),text:parts.join(" / ")+(isShared()&&S.who?` · ${S.who.n}`:""),...(memo&&byVet()?{k:"v"}:{})});
- {const M={bt:"t",hr:"hr",rr:"rr",bp:"bp"},nowT=Date.now();let k2=0;Object.entries(M).forEach(([fk,vk])=>{const val=String(dr.f[fk]==null?"":dr.f[fk]).trim();if(!val||isNaN(+val))return;const t=tasksOf(p).find(t=>vKinds(t).length===1&&vKinds(t)[0]===vk&&t.due<=nowT+60*60000);if(!t)return;const v={[vk]:+val};if(vk==="bp"&&dr.f.cuff)v.cuff=dr.f.cuff;tDone(p,t.id,{v,quiet:true});k2++});if(k2)setTimeout(()=>toast(`처치표 바이탈 ${k2}칸도 같이 채웠어요`),900)}
+ {const M={bt:"t",hr:"hr",rr:"rr",bp:"bp"},nowT=Date.now();let k2=0;Object.entries(M).forEach(([fk,vk])=>{const val=String(dr.f[fk]==null?"":dr.f[fk]).trim();if(!val||isNaN(+val))return;const t=tasksOf(p).find(t=>vKinds(t).length===1&&vKinds(t)[0]===vk&&t.due<=nowT+60*60000);if(!t)return;const v={[vk]:+val};if(vk==="bp"&&dr.f.cuff)v.cuff=dr.f.cuff;tDone(p,t.id,{v,quiet:true,noask:1});k2++});if(k2)setTimeout(()=>toast(`처치표 바이탈 ${k2}칸도 같이 채웠어요`),900)}
  S.drafts[id]={items:[],memo:"",f:{}};
  render();save("care");toast(`${p.name} · 한 줄로 추가됨`)}
 
@@ -8274,11 +8296,11 @@ function careRows(p,mode,sc){sc=sc||"all";const all=logSort(p.logs||[]),td=today
  const M=sc!=="all"||cpSplit(p)?logKindMap(p):null,ok=l=>sc==="all"||logKind(l,M)===sc,lastOf=l=>M?cpLast(p,l,M):+p.cpAt||0;
  return /^d:/.test(mode)?all.filter(l=>ok(l)&&logDate(l)===mode.slice(2)):mode==="today"?all.filter(l=>ok(l)&&logDate(l)===td&&nv(l)):mode==="new"?all.filter(l=>{if(!ok(l)||!nv(l))return false;const last=lastOf(l);return last===0||logTs(l)>last||(vr[l.id]||0)>last||late(l)}):all.filter(ok)}
 /* 📊 바이탈 그림: 오늘 측정 + 아직 그림에 안 담은 측정을 한 장에 · 추가 측정이 생기면 앞 기록까지 합쳐 업데이트 그림(새 줄 노랗게) · ⬇ 표+그래프 사진 파일 · 그림에 담은 기록은 '새 기록·오늘 기록' 글에서 빠짐 · ↩ 되살리기 */
-function vitRows(p){const m={};(p.tasks||[]).forEach(t=>(t&&t.h||[]).forEach(h=>{if(h&&h.lid&&h.v&&!h.skip&&VKEYS.some(k=>h.v[k]!=null))m[h.lid]=m[h.lid]?{...m[h.lid],v:{...m[h.lid].v,...h.v}}:{v:h.v,t:h.t,due:h.due,by:h.by}}));
+function vitRows(p){const m={};(p.tasks||[]).forEach(t=>(t&&t.h||[]).forEach(h=>{if(h&&h.lid&&h.v&&!h.skip&&VKEYS.some(k=>h.v[k]!=null))m[h.lid]=m[h.lid]?{...m[h.lid],v:{...m[h.lid].v,...h.v}}:{v:h.v,t:h.t,due:h.t||h.due,by:h.by}}));
  /* 오늘 그림에 담았던 것은(어제 잰 것이라도) 오늘 다음 그림에도 다시 담음 → 앞 그림을 새 그림으로 바꿔 넣어도 빠지는 측정이 없게 */
  const td=todayStr(),d0=dayS(Date.now()),last=cpWhen(p,"nurse"),vi=p.vimg||{},vr=p.vret||{};return logSort(p.logs||[]).filter(l=>m[l.id]&&(logDate(l)===td||(vi[l.id]||0)>=d0||!vi[l.id]&&(last===0||logTs(l)>last||(vr[l.id]||0)>last))).map(l=>({l,...m[l.id],nw:!vi[l.id]})).sort((a,b)=>(a.due||a.t)-(b.due||b.t))}
 /* 같은 시각에 항목별로 잰 것은 한 줄로: 심박수·호흡수·체온이 따로 걸린 처치라 표 그림에 같은 시각이 세 줄로 나오던 것 (같은 항목을 두 번 쟀으면 따로 · 이미 옮긴 것과 새로 잰 것도 따로) */
-function vitMg(R){const O=[];R.forEach(r=>{const w=Math.floor((r.due||r.t)/6e4),o=O.find(o=>o.w===w&&o.nw===r.nw&&VKEYS.every(k=>r.v[k]==null||o.v[k]==null));
+function vitMg(R){const O=[];R.forEach(r=>{const w=Math.floor((r.due||r.t)/6e4),o=O.find(o=>Math.abs(o.w-w)<=5&&dStr(new Date(o.w*6e4))===dStr(new Date(w*6e4))&&o.nw===r.nw&&VKEYS.every(k=>r.v[k]==null||o.v[k]==null));
  if(!o){O.push({...r,w,v:{...r.v},bys:[r.by||""]});return}Object.entries(r.v).forEach(([k,x])=>{if(x!=null)o.v[k]=x});if(r.by&&!o.bys.includes(r.by)){o.bys.push(r.by);o.by=o.bys.filter(Boolean).join(", ")}});return O}
 const vitNewN=p=>{const R=vitMg(vitRows(p)),n=R.filter(r=>r.nw).length;return {n,old:R.length-n,all:R.length}};
 function vitTblCanvas(p,R){R=vitMg(R);const ks=VKEYS.filter(k=>R.some(r=>r.v[k]!=null)),sp=p.species==="cat"?"cat":"dog",F="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif",cw=[110,...ks.map(k=>k==="bp"?150:120),130],W=Math.max(760,cw.reduce((a,b)=>a+b,0)+40),rh=40,H=86+rh*(R.length+1)+30,c=document.createElement("canvas");c.width=W;c.height=H;const g=c.getContext("2d");
@@ -8316,8 +8338,9 @@ function vcOf(l,M){const s0=String(l.text||""),m=M[l.id],J=a=>a.filter(Boolean).
  return Object.keys(v).length?{v,by:/^ · /.test(s)?s.slice(3):"",x,tx:/^ · /.test(s)?"":s,care:1}:null}
 /* 기록들 → 날짜별 표(D)와 표에 안 들어간 줄(rest) · 같은 시각에 잰 것은 한 줄로 합침(같은 항목을 두 번 쟀으면 따로)
    이번에 옮기는 측정이 한 줄뿐이면 바로 앞 측정도 '이전 측정'으로 한 줄 같이 넣음 (np=넣지 않음) */
+const vcNear=(a,b)=>a===b||a.slice(0,10)===b.slice(0,10)&&Math.abs(Date.parse(a.replace(" ","T"))-Date.parse(b.replace(" ","T")))<=5*6e4;
 function vcTab(p,rows,np){const M=vcMap(p),D={},rest=[],A=p.logs||[],W=x=>logKey(x).slice(0,16);
- const put=(R,l,v,e)=>{let r=R.find(r=>r.w===W(l)&&VKEYS.every(k=>v[k]==null||r.v[k]==null));if(!r)R.push(r={w:W(l),t:l.time||"",v:{},by:[],x:[]});VKEYS.forEach(k=>{if(v[k]!=null)r.v[k]=v[k]});[["by",e.by],["x",e.x]].forEach(([a,s])=>{if(s&&!r[a].includes(s))r[a].push(s)})};
+ const put=(R,l,v,e)=>{let r=R.find(r=>vcNear(r.w,W(l))&&VKEYS.every(k=>v[k]==null||r.v[k]==null));if(!r)R.push(r={w:W(l),t:l.time||"",v:{},by:[],x:[]});else if(W(l)<r.w){r.w=W(l);r.t=l.time||""}VKEYS.forEach(k=>{if(v[k]!=null)r.v[k]=v[k]});[["by",e.by],["x",e.x]].forEach(([a,s])=>{if(s&&!r[a].includes(s))r[a].push(s)})};
  rows.forEach(l=>{const e=vcOf(l,M);if(!e){rest.push(l);return}const v={...e.v};
   /* 케어 기록에 적은 값은 처치표 칸에도 같이 적히므로(같은 순간), 그 줄도 같이 옮길 때는 두 번 넣지 않음 */
   if(e.care)Object.keys(v).forEach(k=>{if(rows.some(z=>z.id!==l.id&&M[z.id]&&+M[z.id].v[k]===v[k]&&Math.abs(tsOf(z.id)-tsOf(l.id))<3000))delete v[k]});
