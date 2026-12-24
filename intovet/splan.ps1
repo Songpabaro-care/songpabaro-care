@@ -1,11 +1,75 @@
 ﻿# 송파바로 · 📋 인투벳 Plan → 검사 의뢰 (케어 노트 버튼 sbplan:// 로 실행)
 # 인투벳 Plan 표를 화면 캡처 → 윈도우 OCR(이 PC 안에서만) → 글자 줄을 클립보드로 케어 노트에 넘김 → 케어 노트 창을 앞으로
 # 읽기만 함: 인투벳에 아무것도 입력하지 않음 · 그림은 저장하지 않음
+# 🧾 차트 버튼(클립보드 SBMODE:id…): 차트 번호·이름만 읽음 · 뒤에 붙는 말: +u 로그인한 사람(창 맨 아래 줄 글자)도 · +ocr 그 줄은 글자 인식으로 · +copy 케어 노트가 복사까지 마치면 인투벳을 앞으로
 $ErrorActionPreference = 'Stop'
 $D = Split-Path -Parent $MyInvocation.MyCommand.Path
-$res = @{ v = 1; t = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); rows = @(); pet = ''; nums = @(); err = '' }
-$idm = $false
-try { $pv = Get-Clipboard -Raw -ErrorAction SilentlyContinue; if ($pv -and $pv.StartsWith('SBMODE:id')) { $idm = $true } elseif ($pv -and $pv.Length -lt 5000 -and -not $pv.StartsWith('SBPLAN:')) { $res.prev = $pv } } catch {}
+$res = @{ v = 2; t = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); rows = @(); pet = ''; nums = @(); err = '' }
+$idm = $false; $opt = ''
+try { $pv = Get-Clipboard -Raw -ErrorAction SilentlyContinue; if ($pv -and $pv.StartsWith('SBMODE:id')) { $idm = $true; $opt = $pv.Substring(9) } elseif ($pv -and $pv.Length -lt 5000 -and -not $pv.StartsWith('SBPLAN:')) { $res.prev = $pv } } catch {}
+# 창을 앞으로 (이미 맨 앞이면 그대로 · Alt 를 눌렀다 떼면 윈도우가 다른 프로그램에 자리를 내줌)
+function Show-Win([IntPtr]$w) {
+  if ($w -eq [IntPtr]::Zero) { return }
+  if ([SbPl]::IsIconic($w)) { [void][SbPl]::ShowWindow($w, 9) }
+  if ([SbPl]::GetForegroundWindow() -eq $w) { return }
+  [SbPl]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [SbPl]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [void][SbPl]::SetForegroundWindow($w)
+}
+# 🔑 인투벳에 로그인한 사람: 창 맨 아래 줄의 글자만 읽어 넘김 (누구인지 고르는 건 케어 노트가 함 · 읽기만, 이 PC 안에서만)
+#   ① 그 줄에 있는 칸들의 글자 값 → ② 이름 같은 말이 없으면 그 줄만 잘라 글자 인식 · 무엇이 잘못돼도 차트 번호 읽기는 그대로 되게 모두 try 안에서
+$NOTNAME = '^(사용자|사용|로그인|접속|접속자|작성자|담당|담당자|병원|서버|버전|날짜|시간|오전|오후|.요일|정상|연결|연결됨|온라인|대기|완료|준비|알림|공지|메시지|쪽지|문자|한글|영문|인투벳)$'
+function Read-Bottom([IntPtr]$hw, [bool]$force) {
+  $k = 1.0; try { $g0 = [System.Drawing.Graphics]::FromHwnd([IntPtr]::Zero); $k = $g0.DpiY / 96; $g0.Dispose() } catch {}
+  $L = New-Object 'System.Collections.Generic.List[string]'; $low = @(); $hh = 0
+  try { $low = @([SbPl]::Low($hw, [int](48 * $k))) } catch {}
+  $tops = @(); $sw = [Diagnostics.Stopwatch]::StartNew()
+  foreach ($c in $low) {
+    if ($sw.ElapsedMilliseconds -gt 1500) { break }   # 칸이 많은 화면에서도 오래 안 걸리게
+    $nm = @(); try { $nm += [SbPl]::Txt($c) } catch {}
+    # 칸 안의 칸은 바깥 칸을 읽을 때 같이 읽히므로 바깥 칸만 자세히
+    $in = $false; foreach ($t in $tops) { if ([SbPl]::IsChild($t, $c)) { $in = $true } }
+    if (-not $in) { $tops += $c
+      try { $el = $AE::FromHandle($c); $nm += $el.Current.Name
+        foreach ($x in $el.FindAll($TS::Descendants, [Windows.Automation.Condition]::TrueCondition)) { try { $nm += $x.Current.Name } catch {} } } catch {} }
+    foreach ($s in $nm) { $s = ("$s" -replace '\s+', ' ').Trim(); if ($s -and $s.Length -le 80 -and $L.Count -lt 40 -and -not $L.Contains($s)) { $L.Add($s) } }
+    try { $r = [SbPl]::Rect($c); if (($r[2] - $r[0]) * 2 -gt ($wr[2] - $wr[0])) { $hh = [Math]::Max($hh, $r[3] - $r[1]) } } catch {}
+  }
+  $has = $false
+  foreach ($s in $L) { foreach ($w in ($s -split '[^가-힣]+')) { if ($w.Length -ge 2 -and $w.Length -le 4 -and $w -notmatch $NOTNAME) { $has = $true } } }
+  $res.bn = $L.Count   # 앞의 bn개 = 칸의 글자 값, 그 뒤 = 글자 인식
+  if ($force -or -not $has) {
+    if ($hh -lt 14) { $hh = [int](28 * $k) }
+    try { $o = @(Read-BottomOcr $hw $hh); if ($o.Count) { $res.bo = 1; foreach ($s in $o) { if ($L.Count -lt 60 -and -not $L.Contains($s)) { $L.Add($s) } } } } catch { $res.boe = $_.Exception.Message }
+  }
+  $res.bot = $L.ToArray()
+}
+# 맨 아래 줄 글자 인식: 글씨가 작아 3배로 키우고, 한 번에 볼 수 있는 폭(약 2600px)을 넘지 않게 800px씩 잘라 위아래로 붙인 한 장을 읽음 (100px씩 겹쳐서 잘린 이름이 없게)
+function Read-BottomOcr([IntPtr]$hw, [int]$hh) {
+  $full = [SbPl]::Cap($hw); $pp = Join-Path $env:TEMP ('sbbot-' + [guid]::NewGuid().ToString('N') + '.png')
+  try {
+    $y1 = [Math]::Min($full.Height, [SbPl]::Foot($hw) - $wr[1]); $y0 = [Math]::Max(0, $y1 - $hh); $hh = $y1 - $y0; if ($hh -lt 8) { return }
+    $n = [Math]::Max(1, [int][Math]::Ceiling(($full.Width - 100) / 700)); $rh = $hh * 3 + 30
+    $big = New-Object System.Drawing.Bitmap(2400, ($rh * $n)); $g = [System.Drawing.Graphics]::FromImage($big)
+    $g.Clear([System.Drawing.Color]::White); $g.InterpolationMode = 'HighQualityBicubic'
+    for ($i = 0; $i -lt $n; $i++) { $w = [Math]::Min(800, $full.Width - $i * 700); if ($w -lt 20) { continue }
+      $g.DrawImage($full, (New-Object System.Drawing.Rectangle(0, ($i * $rh + 15), ($w * 3), ($hh * 3))), (New-Object System.Drawing.Rectangle(($i * 700), $y0, $w, $hh)), [System.Drawing.GraphicsUnit]::Pixel) }
+    $g.Dispose(); $big.Save($pp, [System.Drawing.Imaging.ImageFormat]::Png); $big.Dispose()
+    Add-Type -AssemblyName System.Runtime.WindowsRuntime
+    $m = ([System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Object { $_.Name -eq 'AsTask' -and $_.GetParameters().Count -eq 1 -and $_.GetParameters()[0].ParameterType.Name -eq 'IAsyncOperation`1' })[0]
+    $aw = { param($op, [Type]$t) $tk = $m.MakeGenericMethod($t).Invoke($null, @($op)); $tk.Wait(-1) | Out-Null; $tk.Result }
+    [Windows.Media.Ocr.OcrEngine,Windows.Foundation,ContentType=WindowsRuntime] | Out-Null
+    [Windows.Storage.StorageFile,Windows.Storage,ContentType=WindowsRuntime] | Out-Null
+    [Windows.Graphics.Imaging.BitmapDecoder,Windows.Graphics,ContentType=WindowsRuntime] | Out-Null
+    [Windows.Storage.Streams.IRandomAccessStream,Windows.Storage.Streams,ContentType=WindowsRuntime] | Out-Null
+    [Windows.Globalization.Language,Windows.Globalization,ContentType=WindowsRuntime] | Out-Null
+    $eng = [Windows.Media.Ocr.OcrEngine]::TryCreateFromLanguage((New-Object Windows.Globalization.Language 'ko')); if (-not $eng) { throw 'noocr' }
+    $file = & $aw ([Windows.Storage.StorageFile]::GetFileFromPathAsync($pp)) ([Windows.Storage.StorageFile])
+    $st = & $aw ($file.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
+    $dec = & $aw ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($st)) ([Windows.Graphics.Imaging.BitmapDecoder])
+    $bm = & $aw ($dec.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap])
+    $rs = & $aw ($eng.RecognizeAsync($bm)) ([Windows.Media.Ocr.OcrResult]); $st.Dispose()
+    foreach ($ln in $rs.Lines) { $s = ("$($ln.Text)" -replace '\s+', ' ').Trim(); if ($s) { $s } }
+  } finally { $full.Dispose(); Remove-Item $pp -Force -ErrorAction SilentlyContinue }
+}
 try {
   Add-Type -AssemblyName System.Drawing, UIAutomationClient, UIAutomationTypes
   Add-Type -ReferencedAssemblies System.Drawing -TypeDefinition @"
@@ -23,6 +87,21 @@ public static class SbPl {
   [DllImport("user32.dll")] static extern bool PrintWindow(IntPtr h, IntPtr dc, uint f);
   [DllImport("user32.dll")] static extern bool GetWindowRect(IntPtr h, out RECT r);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [StructLayout(LayoutKind.Sequential)] public struct PT { public int X, Y; }
+  [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr p, EP f, IntPtr l);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr h, uint m, IntPtr w, StringBuilder l, uint f, uint t, out IntPtr r);
+  [DllImport("user32.dll")] static extern bool GetClientRect(IntPtr h, out RECT r);
+  [DllImport("user32.dll")] static extern bool ClientToScreen(IntPtr h, ref PT p);
+  [DllImport("user32.dll")] public static extern bool IsChild(IntPtr p, IntPtr c);
+  [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
+  [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
+  // 창 안쪽 맨 아래 y · 맨 아래 줄에 붙은 칸들(높이 hi 이하) · 칸의 글자 값
+  public static int Foot(IntPtr h) { RECT r; GetClientRect(h, out r); PT p = new PT(); p.Y = r.B; ClientToScreen(h, ref p); return p.Y; }
+  public static IntPtr[] Low(IntPtr h, int hi) { int f = Foot(h); var a = new System.Collections.Generic.List<IntPtr>();
+    EnumChildWindows(h, delegate(IntPtr c, IntPtr l) { if (!IsWindowVisible(c)) return true; RECT r; GetWindowRect(c, out r); int t = r.B - r.T;
+      if (t >= 10 && t <= hi && r.R - r.L >= 24 && r.B >= f - 12 && r.B <= f + 12) a.Add(c); return a.Count < 60; }, IntPtr.Zero);
+    return a.ToArray(); }
+  public static string Txt(IntPtr h) { var sb = new StringBuilder(256); IntPtr r; return SendMessageTimeout(h, 0x000D, (IntPtr)255, sb, 2, 120, out r) == IntPtr.Zero ? "" : sb.ToString(); }
   public static int[] Rect(IntPtr h) { RECT r; GetWindowRect(h, out r); return new int[] { r.L, r.T, r.R, r.B }; }
   public static Bitmap Cap(IntPtr h) { RECT r; GetWindowRect(h, out r); var b = new Bitmap(r.R - r.L, r.B - r.T);
     using (var g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); PrintWindow(h, dc, 2); g.ReleaseHdc(dc); } return b; }
@@ -35,7 +114,7 @@ public static class SbPl {
   [SbPl]::SetProcessDPIAware() | Out-Null
   $AE = [Windows.Automation.AutomationElement]; $TS = [Windows.Automation.TreeScope]
   $cw = New-Object Windows.Automation.PropertyCondition($AE::ControlTypeProperty, [Windows.Automation.ControlType]::Window)
-  $gw = $null; foreach ($w in $AE::RootElement.FindAll($TS::Children, $cw)) { if ($w.Current.Name -match 'IntoVet') { $gw = $w; break } }
+  $gw = $null; foreach ($w in $AE::RootElement.FindAll($TS::Children, $cw)) { if ($w.Current.Name -match 'IntoVet' -and $w.Current.Name -notmatch 'IntoVET_LIS') { $gw = $w; break } }
   if (-not $gw) { throw 'novet' }
   $h = [IntPtr]$gw.Current.NativeWindowHandle
   if ([SbPl]::IsIconic($h)) { throw 'min' }
@@ -49,8 +128,8 @@ public static class SbPl {
     if ($i -le 120 -and $n -match '^\s*\d{2,7}\s*$' -and $res.nums.Count -lt 12) { $res.nums += $n.Trim() }
     if ($n -match 'Plan') { try { $r = $e.Current.BoundingRectangle; if (-not $r.IsEmpty -and $r.Width -gt 200 -and $r.Height -gt 60) { $prs += $r } } catch {} }
   }
-  # 🧾 차트 번호만 (케어 노트 채팅창 버튼): 창의 글자 값으로 읽은 번호·이름만 넘기고 OCR은 안 함
-  if ($idm) { $res.id = 1; throw 'IDONLY' }
+  # 🧾 차트 번호만 (케어 노트 채팅창 버튼): 창의 글자 값으로 읽은 번호·이름만 넘기고 Plan OCR은 안 함
+  if ($idm) { if ($opt -match '\+u') { try { Read-Bottom $h ($opt -match '\+ocr') } catch { $res.boe = $_.Exception.Message } }; $res.id = 1; throw 'IDONLY' }
   if (-not $prs.Count) { throw 'noplan' }
   $full = [SbPl]::Cap($h)
   # Plan 칸 중 인투벳 창 안에 실제로 보이는 부분이 가장 큰 것 · 창 밖으로 나간 부분은 잘라냄 (예전: 창 밖 좌표로 잘라서 '메모리 부족' 오류)
@@ -101,13 +180,39 @@ public static class SbPl {
 # 케어 노트로 넘기기: 클립보드 (케어 노트가 읽고 원래 클립보드 내용을 되돌려 놓음)
 $js = $res | ConvertTo-Json -Depth 6 -Compress
 try { Set-Clipboard -Value ('SBPLAN:' + $js) } catch {}
+if ($res.id -and $opt -match '\+copy') {
+  # 🧾 바로 복사: 케어 노트가 결과를 읽고 클립보드를 '붙여 넣을 글'로 바꾸면 인투벳을 앞으로 → 바로 Ctrl+V
+  #   케어 노트의 답: SBMODE:show|원래 내용 = 케어 노트 창을 보여 주세요 · SBMODE:stay|원래 내용 = 창은 그대로 (둘 다 클립보드는 원래 내용으로 되돌림) · 그 밖의 글 = 복사 끝
+  #   1.5초 안에 답이 없으면(작은 채팅창을 누른 뒤 다른 곳을 눌러 못 읽음) 예전처럼 케어 노트 큰 창을 앞으로 → 거기서 읽음
+  try {
+    $q = [SbPl]::GetClipboardSequenceNumber(); $big = $false
+    for ($i = 0; $i -lt 70; $i++) {
+      Start-Sleep -Milliseconds 100
+      if ([SbPl]::GetClipboardSequenceNumber() -ne $q -or $i -eq 2) {
+        $c = ''; for ($j = 0; $j -lt 5 -and -not $c; $j++) { if ($j) { Start-Sleep -Milliseconds 40 }; try { $c = "$(Get-Clipboard -Raw -ErrorAction SilentlyContinue)" } catch {} }
+        $q = [SbPl]::GetClipboardSequenceNumber()
+        if (-not $c.StartsWith('SBPLAN:')) {
+          if ($c.StartsWith('SBMODE:')) {
+            $p0 = $c.IndexOf('|') + 1; try { if ($p0 -gt 0 -and $c.Length -gt $p0) { Set-Clipboard -Value $c.Substring($p0) } else { Set-Clipboard -Value $null } } catch {}
+            if ($c.StartsWith('SBMODE:show') -and -not $big) { Show-Win ([SbPl]::Find('케어 노트', 'Picture')) }
+          } else { Show-Win $h }
+          break
+        }
+      }
+      if (-not $big -and $i -ge 14) { $big = $true; Show-Win ([SbPl]::Find('케어 노트', 'Picture')) }
+    }
+  } catch {}
+} else {
 # 케어 노트 창을 앞으로 (작은 채팅창 말고 큰 창)
 try {
   $k = [SbPl]::Find('케어 노트', 'Picture'); if ($k -ne [IntPtr]::Zero) { if ([SbPl]::IsIconic($k)) { [void][SbPl]::ShowWindow($k, 9) }
     [SbPl]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [SbPl]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [void][SbPl]::SetForegroundWindow($k) }
 } catch {}
+}
 # 최신 버전 받아 두기 (결과를 넘긴 뒤라 기다림 없음 · 다음 실행부터 적용)
 try { $me = $MyInvocation.MyCommand.Path; if (((Get-Date) - (Get-Item $me).LastWriteTime).TotalMinutes -gt 5) {
   [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12
   $tmp = Join-Path $env:TEMP 'splan-new.ps1'; Invoke-WebRequest -UseBasicParsing -TimeoutSec 6 -Uri ('https://songpabaro-care.github.io/songpabaro-care/intovet/splan.ps1?v=' + [DateTime]::Now.Ticks) -OutFile $tmp
+  # 이 PC의 PowerShell로 문법을 먼저 봐서, 깨진 파일이면 지금 것을 그대로 씀 (덮어쓰면 다음부터 아예 안 켜져서 새로 받을 수도 없음)
+  $ptok = $null; $perr = $null; [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr); if ($perr -and $perr.Count) { throw 'syntax' }
   if ((Get-Item $tmp).Length -gt 2000 -and (Get-Content $tmp -Raw) -match 'SBPLAN:') { Copy-Item $tmp $me -Force } else { (Get-Item $me).LastWriteTime = Get-Date } } } catch {}

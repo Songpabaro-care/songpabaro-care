@@ -110,8 +110,11 @@ async def main():
         check('undo after text copy -> vitals back in new', '110' in nl and '140' in nl and '메모' not in nl)
         await pg.evaluate("document.querySelector('[data-act=vimgcp][data-m=tbl]').click()");await pg.wait_for_timeout(600)
         check('re-image removes them from new again', await pg.evaluate("careRows(find('care','h2'),'new').length")==0)
-        # 그림에 담은 기록이 오늘 창 밖(어제)이어도 되살리기 버튼은 24시간 남음
+        # 오늘 그림에 담았던 것은 어제 잰 것이라도 다음 그림에 다시 들어감 → 앞 그림과 바꿔 넣어도 빠지는 측정이 없음
         await pg.evaluate("(()=>{const p=find('care','h2');p.logs.forEach(l=>{if(/바이탈/.test(l.text))l.d='2000-01-01'})})();pcRender()");await pg.wait_for_timeout(300)
+        r=await pg.evaluate("vitRows(find('care','h2')).map(r=>r.nw)");c=await card();check('rows imaged today stay in the next image even if measured yesterday', len(r)==2 and not any(r) and c and 'vimgcptbl' in c['b'])
+        # 어제 그림에 담은 기록은 오늘 그림에 안 들어가지만 되살리기 버튼은 24시간 남음
+        await pg.evaluate("(()=>{const p=find('care','h2'),y=new Date().setHours(0,0,0,0)-6e4;Object.keys(p.vimg).forEach(k=>{p.vimg[k]=y})})();pcRender()");await pg.wait_for_timeout(300)
         c=await card();check('undo button stays when imaged rows are out of window', c and c['b']==['vimgundo'])
         await b.close();print('errors',errs);print('ALL OK' if ok and not errs else 'SOME FAILED')
 asyncio.run(main())
