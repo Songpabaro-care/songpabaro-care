@@ -68,6 +68,8 @@ async def main():
         ck('표 그림도 같은 시각은 한 줄(예전엔 항목마다 한 줄)',r[1][-1]==['16:00',140,30,39.2,145,'이간호'] and len(r[1])==4 and r[0]==14 and r[2]==4,r)
         r=await ev("()=>{const p=find('care','h1');vitMark(p,vitRows(p));const n0=careRows(p,'today','nurse').filter(l=>/측정/.test(l.text)).length;V(D0+16*HH+5,mk('혈당 측정'),{bg:100},'박간호');const G=vitMg(vitRows(p));return [n0,G.filter(r=>r.nw).length,G.filter(r=>r.nw)[0].v]}")
         ck('이미 그림으로 옮긴 줄과 새로 잰 것은 합치지 않음(새 줄 표시가 살아 있음)',r[0]==0 and r[1]==1 and r[2]=={'bg':100},r)
+        r=await ev("()=>{const p=find('care','h1');vitMark(p,vitRows(p));return vitMg(vitRows(p)).map(r=>hhmm(r.due))}");ck('오늘 그림에 담은 어제 22시 측정이 다음 그림에도 있음(앞 그림과 바꿔 넣어도 안 빠짐)',r[0]=='22:00' and '08:00' in r and '16:00' in r,r)
+        await ev(SETUP);r=await ev("()=>{const p=find('care','h1');p.cpN2=dayS(Date.now())-6e4;return vitMg(vitRows(p)).map(r=>hhmm(r.due))}");ck('어제 글로 옮긴(간호 기록만 복사) 측정은 오늘 그림에 안 들어감',r==['08:00','12:00','16:00'],r)
         await b.close()
     print('errors',errs)
 asyncio.run(main())

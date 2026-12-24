@@ -1352,7 +1352,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 10:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/24 11:15</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2380,14 +2380,14 @@ async function chartCp(p,sc,o){o=o||{};p=find("care",p.id)||p;const rows=careRow
  const oth=()=>sc==="all"?"":["vet","nurse"].filter(k=>k!==sc).map(k=>{const n=careRows(p,"new",k).length;return n?`<button type="button" data-ch="cp" data-v="${k}">${PCS[k][0]} ${n}건${rows.length?"도":" 복사"}</button>`:""}).join(""),nm=(sc==="all"?"":PCS[sc][0]+" ")+"새 기록",
   key=`<button type="button" class="q" data-ch="set">🔑 ${esc(who)}</button>`,bd='<button type="button" data-ch="board">🖥 보드</button>';
  S.chP={id:p.id,l:by};/* 결과 알리기: 채팅창이 떠 있으면 그 창의 카드 · 큰 화면에서 복사 보드가 보이면 보드에 이미 나오므로 짧은 안내만 */
- const say=(t,m,b)=>{if(!chPip()&&S.pc&&S.pcSel===p.id&&!(Q.view&&Q.temp)){chCard("");toast(t+(m?" · "+m:""))}else chCard(`<b>${esc(t)}</b><span>${esc(m||"")}</span>${key}<div>${b}${bd}</div>`)},UN='<button type="button" data-ch="undo">↩ 안 붙였어요</button>';
+ const say=(t,m,b)=>{if(!chPip()&&S.pc&&S.pcSel===p.id&&!(Q.view&&Q.temp)){chCard("");toast(t+(m?" · "+m:""))}else chCard(`<b>${esc(t)}</b><span>${esc(m||"")}</span>${key}<div>${b}${bd}</div>`)},UN='<button type="button" data-ch="undo">↩ 안 붙였어요</button>',HOW=()=>cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에 Ctrl+V":"인투벳 차트 칸에 Ctrl+V";
  if(!rows.length){/* 방금 복사했는데 또 누름 = 아직 못 붙였을 수 있음 → 같은 내용을 다시 복사 */
-  if(X&&X.id===p.id&&X.sc===sc&&Date.now()-X.t<15*6e4){const R=logSort((p.logs||[]).filter(l=>X.ids.includes(l.id)));if(R.length&&await copy(careChart(p,R,sc==="all"?"split":sc),"",auto)){say(`📋 ${p.name} · 방금 복사한 ${R.length}건을 다시 복사했어요`,"인투벳 차트 칸에 Ctrl+V",oth()+UN);return true}}
+  if(X&&X.id===p.id&&X.sc===sc&&Date.now()-X.t<15*6e4){const R=logSort((p.logs||[]).filter(l=>X.ids.includes(l.id)));if(R.length&&await copy(careChart(p,R,sc==="all"?"split":sc,false,cpCt(p)),"",auto)){say(`📋 ${p.name} · 방금 복사한 ${R.length}건을 다시 복사했어요`,HOW(),oth()+UN);return true}}
   if(!o.tap)chartBack(o.j);const t=cpWhen(p,sc);say(`${p.name} · ${nm}이 없어요`,t?`${fmtDT(t)}까지 복사했어요`:"아직 적은 기록이 없어요",oth()+(careRows(p,"today",sc).length?'<button type="button" data-ch="today">📋 오늘 기록 다시</button>':""));pcRender();return false}
  const ids=rows.map(l=>l.id),ok=await copyCare(p,"new",sc,{nj:auto,quiet:1});
  if(!ok){if(!o.tap)chartBack(o.j);chCard(`<b>⚠ ${esc(p.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="cp" data-v="${sc}">📋 ${nm} ${rows.length}건 복사</button>${bd}</div>`,1);return false}
  S.chLast={id:p.id,sc,ids,t:Date.now()};S.pcDone={id:p.id,m:"new",sc,nm,n:rows.length,ids};pcRender();
- const td=rows.filter(l=>logDate(l)===todayStr()).length;say(`✅ ${p.name} · ${nm} ${rows.length}건 복사했어요`,"인투벳 차트 칸에 Ctrl+V",(rows.length>30&&td&&td<rows.length?`<button type="button" data-ch="today">📋 오늘 것만 ${td}건</button>`:"")+oth()+UN);return true}
+ const td=rows.filter(l=>logDate(l)===todayStr()).length;say(`✅ ${p.name} · ${nm} ${rows.length}건 복사했어요`,HOW(),(rows.length>30&&td&&td<rows.length?`<button type="button" data-ch="today">📋 오늘 것만 ${td}건</button>`:"")+oth()+UN);return true}
 /* 작은 결과 카드: 항상 위 채팅창이 있으면 그 창에(인투벳을 보면서 읽음), 없으면 케어 노트 화면 위쪽에 · stay=1이면 저절로 안 닫힘 */
 const chPip=()=>{try{return !!(FC.pip&&!FC.pmin&&FC.pip.document.body)}catch(e){return false}};
 function chCard(h,stay){[document,(()=>{try{return FC.pip&&FC.pip.document}catch(e){}})()].forEach(d=>{const o=d&&d.getElementById("chCard");if(o)o.remove()});clearTimeout(S.chT);if(!h)return;const d=chPip()?FC.pip.document:document,el=d.createElement("div");el.id="chCard";el.setAttribute("role","status");if(d!==document)el.className="pip";
@@ -3803,7 +3803,7 @@ S.pcSc=(()=>{let v=null;try{v=localStorage.getItem("pcsc")}catch(e){}return PCS[
 function ivLine(){if(!/Windows/i.test(navigator.userAgent))return"";const u=ivUse(),f=ivFix(),x=f?`이 PC는 항상 ${PCS[f][0]}`:u?`인투벳 로그인 <b>${esc(u.n)}</b> · ${ROLEN[u.r]} <small>${hhmm(u.t)}에 읽음</small>`:"🧾를 누르면 인투벳에 로그인한 사람에 맞춰 골라요";return `<div class="ivln"><span>🔑 ${x}</span><button type="button" class="btn-xs" data-act="lgset">바꾸기</button></div>`}
 function pcPrev(p,rows){if(!rows.length)return "";const T=vcTab(p,rows),tr=(a,h,o)=>`<tr${o?' class="old"':""}>${a.map(x=>`<${h}>${esc(x)}</${h}>`).join("")}</tr>`;
  return `<div class="pcpv">${[...new Set([...T.rest.map(logDate),...Object.keys(T.D)])].sort().map(d=>(d?`<div class="pcpd">${esc(fmtD(d))}${d===todayStr()?" · 오늘":""}</div>`:"")+(T.D[d]?`<div class="pcvw"><table class="pcvt">${tr(vcHead(T.ks),"th")}${T.D[d].map(r=>tr(vcRow(r,T.ks),"td",r.old)).join("")}</table></div>`:"")+T.rest.filter(l=>logDate(l)===d).map(l=>`<div class="pcpl"><i>${esc(l.time||"")}</i><span>${esc(logTx(l))}</span></div>`).join("")).join("")}</div>`}
-function pcDoneBar(p,m){const D=S.pcDone;if(!D||D.id!==p.id||(m&&D.m!==m))return "";return `<div class="pcok" role="status">✅ <b>${esc(D.nm)} ${D.n}건을 복사했어요</b><span>인투벳 차트 칸을 누르고 <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여 넣으세요</span>${S.cpBk&&S.cpBk.id===p.id&&D.m!=="soap"?`<button type="button" class="pcun" data-act="cpundo" data-id="${p.id}">↩ 안 붙였어요</button>`:""}</div>`}
+function pcDoneBar(p,m){const D=S.pcDone;if(!D||D.id!==p.id||(m&&D.m!==m))return "";return `<div class="pcok" role="status">✅ <b>${esc(D.nm)} ${D.n}건을 복사했어요</b><span>${D.m==="new"&&cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에":"인투벳 차트 칸을 누르고"} <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여 넣으세요</span>${S.cpBk&&S.cpBk.id===p.id&&D.m!=="soap"?`<button type="button" class="pcun" data-act="cpundo" data-id="${p.id}">↩ 안 붙였어요</button>`:""}</div>`}
 function pcCarePanel(p){const m=PCM[S.pcMode]?S.pcMode:"new",sc=PCS[S.pcSc]?S.pcSc:"all",cnt={new:careRows(p,"new",sc).length,today:careRows(p,"today",sc).length,all:careRows(p,"all",sc).length},D=S.pcDone,done=D&&D.id===p.id&&D.m===m&&(D.sc||"all")===sc&&(m!=="new"||!cnt.new),
   rows=done?logSort((p.logs||[]).filter(l=>D.ids.includes(l.id))):careRows(p,m,sc),n=rows.length,
   scn=k=>careRows(p,m,k).length,scg=Object.keys(PCS).map(k=>`<button type="button" class="${k===sc?"on":""}" data-act="pcsc" data-v="${k}"><b>${PCS[k][0]}</b><span>${scn(k)}건</span></button>`).join("");
@@ -3814,7 +3814,7 @@ function pcCarePanel(p){const m=PCM[S.pcMode]?S.pcMode:"new",sc=PCS[S.pcSc]?S.pc
   <div class="pcq" style="margin-top:10px">무엇을 복사할까요?</div><div class="pcseg">${scg}</div>
   <div class="meta pcsub">${PCS[sc][1]} · ${PCM[m][1]}${m==="new"&&la?` · 마지막 복사 ${fmtDT(la)}`:""}</div>${ivLine()}
   ${btn}${done?"":`<div class="meta pchint">${ivJumpOn()?"복사하면 인투벳 창이 앞으로 와요 · 차트 칸을 누르고 Ctrl+V · 돌아오면 다음 환축이 골라져 있어요":"복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)"}</div>`}
-  ${n?`<div class="pcq" style="margin-top:14px">${done?"방금 복사한 내용":"붙여 넣을 내용"} <span class="meta">맨 위에 환축 이름·번호·병명이 함께 들어가요</span></div>${pcPrev(p,rows)}`:""}</div>`}
+  ${n?`<div class="pcq" style="margin-top:14px">${done?"방금 복사한 내용":"붙여 넣을 내용"} <span class="meta">${m==="new"&&(done?cpCt(p):cpCont(p,sc))?"오늘 이미 옮긴 환축이라 맨 위에는 이름·번호만 들어가요 · 앞에 붙인 글 아래에 이어서":"맨 위에 환축 이름·번호·병명이 함께 들어가요"}</span></div>${pcPrev(p,rows)}`:""}</div>`}
 function pcSoapPanel(p){return `<div class="pcc main pcpanel"><div class="pcq">건강검진 SOAP 차트</div>
   <button class="pcbig" data-act="pccopy" data-m="soap">📋 SOAP 전체 복사하기<span class="kbd">Enter</span></button>${pcDoneBar(p,"soap")||`<div class="meta pchint">복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)</div>`}
   <div class="pcq" style="margin-top:14px">붙여 넣을 내용</div><pre>${esc(soapChart(p))}</pre></div>`}
@@ -3868,7 +3868,7 @@ addEventListener("blur",()=>{if(S.pcNx&&Date.now()-S.pcNx.t<5000)S.pcNx.away=tru
 addEventListener("focus",()=>{const X=S.pcNx;if(!X||!X.away||!S.pc){return}S.pcNx=null;if(S.pcSel!==X.id||Date.now()-X.t>30*60000)return;const cur=find("care",X.id);if(cur&&pcNew(cur))return;
  const L=pcItems().filter(x=>x.r==="care"),i=L.findIndex(x=>x.p.id===X.id),nx=[...L.slice(i+1),...L.slice(0,Math.max(0,i))].find(x=>pcNew(x.p));
  if(nx){pcPick(nx.p.id);const b=document.querySelector(".pcr.on");if(b)b.scrollIntoView({block:"nearest"});toast(`다음 환축: ${nx.p.name} · 새 기록 ${pcNew(nx.p)}건`)}else toast("✅ 새 기록 있는 환축을 모두 옮겼어요")});
-function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id)));if(rows.length){copy(careChart(p,rows,(D.sc||"all")==="all"?"split":D.sc),`${p.name} ${D.nm} ${rows.length}건을 다시 복사했어요`)}}
+function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id)));if(rows.length){copy(careChart(p,rows,(D.sc||"all")==="all"?"split":D.sc,false,D.m==="new"&&cpCt(p)),`${p.name} ${D.nm} ${rows.length}건을 다시 복사했어요`)}}
 const pcPref=()=>{try{return localStorage.getItem("pcboard")}catch(e){return null}};
 addEventListener("resize",()=>{const sc=qScreen();if(["chat","lab","xray","mj"].includes(sc)){if(Q.view)qRender();return}if(S.pc&&innerWidth<1000){S.pcAuto=true;pcClose()}else if(!S.pc&&OKD&&innerWidth>=1000&&sc==="clinic"&&pcPref()!=="0")pcOpen()});
 document.addEventListener("keydown",e=>{if(!S.pc)return;const tg=e.target;if(tg&&tg!==document.body&&!tg.closest("#pcb"))return;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.tagName==="SELECT")){if(e.key==="Escape")tg.blur();return}
@@ -8255,6 +8255,9 @@ function logKind0(l,M){const t=M&&M[l.id];if(t)return taskKind0(t);if(l.category
    한 줄의 '마지막 복사 시각'은 이 중 가장 늦은 것 */
 const cpSplit=p=>!!(p.cpV||p.cpN||p.cpV2||p.cpN2);
 const cpLast=(p,l,M)=>l?Math.max(+p.cpAt||0,+(logKind(l,M)==="vet"?p.cpV2:p.cpN2)||0,+(logKind0(l,M)==="vet"?p.cpV:p.cpN)||0):+p.cpAt||0;
+/* 붙이기 규칙 = 이어 붙이기: '새 기록'은 새로 생긴 것만 담으므로, 앞에 붙인 글을 지우고 덮어쓰면 그 기록이 차트에서 사라짐
+   → 오늘 이미 옮긴 환축이면 맨 위를 이름·번호 한 줄로 줄이고(cpCont) '앞 글은 두고 그 아래에'라고 안내 (cpCt = 방금 한 복사가 이어 붙이는 글인지) */
+const cpCont=(p,sc)=>cpPC()&&cpWhen(p,sc)>=dayS(Date.now()),cpCt=p=>!!(S.cpBk&&S.cpBk.id===p.id&&S.cpBk.ct);
 const cpWhen=(p,sc)=>Math.max(+p.cpAt||0,...(sc==="all"?[]:sc==="vet"?[+p.cpV||0,+p.cpV2||0]:[+p.cpN||0,+p.cpN2||0]));
 /* 복사하면 남기는 표시 (PC에서 복사에 성공했을 때만). 시각만 남기면 빠지는 기록이 생겨서 '그때 알고 있던 최근 기록 번호'(cpK)도 같이 남김:
    ① 와이파이가 끊겼다 늦게 올라온 기록·시계가 느린 기기의 기록 → 복사 시각보다 앞선 시각이어도 그때 몰랐던 기록이면 '새 기록'
@@ -8272,7 +8275,8 @@ function careRows(p,mode,sc){sc=sc||"all";const all=logSort(p.logs||[]),td=today
  return /^d:/.test(mode)?all.filter(l=>ok(l)&&logDate(l)===mode.slice(2)):mode==="today"?all.filter(l=>ok(l)&&logDate(l)===td&&nv(l)):mode==="new"?all.filter(l=>{if(!ok(l)||!nv(l))return false;const last=lastOf(l);return last===0||logTs(l)>last||(vr[l.id]||0)>last||late(l)}):all.filter(ok)}
 /* 📊 바이탈 그림: 오늘 측정 + 아직 그림에 안 담은 측정을 한 장에 · 추가 측정이 생기면 앞 기록까지 합쳐 업데이트 그림(새 줄 노랗게) · ⬇ 표+그래프 사진 파일 · 그림에 담은 기록은 '새 기록·오늘 기록' 글에서 빠짐 · ↩ 되살리기 */
 function vitRows(p){const m={};(p.tasks||[]).forEach(t=>(t&&t.h||[]).forEach(h=>{if(h&&h.lid&&h.v&&!h.skip&&VKEYS.some(k=>h.v[k]!=null))m[h.lid]=m[h.lid]?{...m[h.lid],v:{...m[h.lid].v,...h.v}}:{v:h.v,t:h.t,due:h.due,by:h.by}}));
- const td=todayStr(),last=p.cpAt||0,vi=p.vimg||{},vr=p.vret||{};return logSort(p.logs||[]).filter(l=>m[l.id]&&(logDate(l)===td||!vi[l.id]&&(last===0||logTs(l)>last||(vr[l.id]||0)>last))).map(l=>({l,...m[l.id],nw:!vi[l.id]})).sort((a,b)=>(a.due||a.t)-(b.due||b.t))}
+ /* 오늘 그림에 담았던 것은(어제 잰 것이라도) 오늘 다음 그림에도 다시 담음 → 앞 그림을 새 그림으로 바꿔 넣어도 빠지는 측정이 없게 */
+ const td=todayStr(),d0=dayS(Date.now()),last=cpWhen(p,"nurse"),vi=p.vimg||{},vr=p.vret||{};return logSort(p.logs||[]).filter(l=>m[l.id]&&(logDate(l)===td||(vi[l.id]||0)>=d0||!vi[l.id]&&(last===0||logTs(l)>last||(vr[l.id]||0)>last))).map(l=>({l,...m[l.id],nw:!vi[l.id]})).sort((a,b)=>(a.due||a.t)-(b.due||b.t))}
 /* 같은 시각에 항목별로 잰 것은 한 줄로: 심박수·호흡수·체온이 따로 걸린 처치라 표 그림에 같은 시각이 세 줄로 나오던 것 (같은 항목을 두 번 쟀으면 따로 · 이미 옮긴 것과 새로 잰 것도 따로) */
 function vitMg(R){const O=[];R.forEach(r=>{const w=Math.floor((r.due||r.t)/6e4),o=O.find(o=>o.w===w&&o.nw===r.nw&&VKEYS.every(k=>r.v[k]==null||o.v[k]==null));
  if(!o){O.push({...r,w,v:{...r.v},bys:[r.by||""]});return}Object.entries(r.v).forEach(([k,x])=>{if(x!=null)o.v[k]=x});if(r.by&&!o.bys.includes(r.by)){o.bys.push(r.by);o.by=o.bys.filter(Boolean).join(", ")}});return O}
@@ -8298,7 +8302,7 @@ function vitImgSave(id){const p=find("care",id);if(!p)return;const R=vitRows(p);
  const G=vitMg(R),n=G.filter(r=>r.nw).length;vitMark(p,R);toast(`⬇ ${a.download} · 바이탈 ${G.length}회${n&&G.length>n?` (새 측정 ${n}회 추가)`:""}`)}
 function vitImgUndo(id){const p=find("care",id);if(!p||!p.vimg||!Object.keys(p.vimg).length)return;const vi=p.vimg,mx=Math.max(...Object.values(vi));let n=0;const now=Date.now(),vr=p.vret=p.vret||{};Object.keys(vr).forEach(k=>{if(now-vr[k]>4*864e5)delete vr[k]});Object.keys(vi).forEach(k=>{if(vi[k]===mx){delete vi[k];vr[k]=now;n++}});save("care");pcRender();toast(`↩ 바이탈 ${n}건을 되살렸어요 · 이미 글 복사를 했어도 '새 기록'에 다시 들어가요`)}
 function vitImgCard(p){const R0=vitRows(p),R=vitMg(R0);if(!R.length){const lb=Math.max(0,...Object.values(p.vimg||{}));return lb&&Date.now()-lb<864e5?`<div class="pcc vimg"><div class="hd2"><b>📊 바이탈</b><span class="meta">${fmtDT(lb)}에 그림으로 옮긴 기록이 있어요 · 잘못 옮겼으면 되살리기</span><button class="pccp gh" data-act="vimgundo" data-id="${p.id}">↩ 되살리기</button></div></div>`:""}const nn=R.filter(r=>r.nw).length,old=R.length-nn,upd=nn&&old,vi=p.vimg||{},mx=Math.max(0,...R0.filter(r=>!r.nw).map(r=>vi[r.l.id]||0));
- const st=!old?"표·그래프 한 장으로 복사하면 아래 글 복사에서 빠져요":nn?`새 측정 ${nn}회 · 앞서 담은 ${old}회와 합쳐 새 그림으로 만들어요`:`모두 그림에 담았어요${mx?` · 마지막 ${hhmm(mx)}`:""} · 다시 복사·저장할 수 있어요`;
+ const st=!old?"표·그래프 한 장으로 복사하면 아래 글 복사에서 빠져요":nn?`새 측정 ${nn}회 · 앞서 담은 ${old}회와 합쳐 새 그림으로 만들어요 · 오늘 앞서 넣은 그림과 바꿔 넣으면 돼요`:`모두 그림에 담았어요${mx?` · 마지막 ${hhmm(mx)}`:""} · 다시 복사·저장할 수 있어요`;
  return `<div class="pcc vimg${upd?" upd":""}"><div class="hd2"><b>📊 바이탈 ${R.length}회${upd?` <span class="vnew">+${nn} 새 측정</span>`:""}</b><span class="meta">${st}</span><button class="pccp" data-act="vimgcp" data-id="${p.id}" data-m="tbl">📋 ${upd?"표 업데이트":"표 그림"}</button><button class="pccp gh" data-act="vimgcp" data-id="${p.id}" data-m="gr">📈 ${upd?"그래프 업데이트":"그래프 그림"}</button><button class="pccp gh" data-act="vimgsave" data-id="${p.id}" title="표+그래프를 한 장의 PNG 파일로 저장">⬇ 사진 파일</button>${old||Object.values(vi).some(t=>Date.now()-t<864e5)?`<button class="pccp gh" data-act="vimgundo" data-id="${p.id}">↩ 되살리기</button>`:""}</div><pre>${esc(R.map(r=>`${upd&&r.nw?"🆕 ":""}[${hhmm(r.due||r.t)}] ${vTxt(r.v)}`).join("\n"))}</pre></div>`}
 /* ---- 🩺 차트에 붙이는 바이탈은 시간별 표 (세로 = 잰 시각 · 가로 = HR·RR·T·BP·BG): 범위로 줄이지 않고 잰 값을 그대로 둬서 몇에서 몇으로 움직였는지 보임
    칸 사이는 탭이라 인투벳에서 세로 줄이 맞음 · 탭 앞에 띄어쓰기를 하나 둬서, 탭이 없어지는 칸에 붙여도 숫자끼리 붙지 않음 ---- */
@@ -8324,11 +8328,10 @@ function vcTab(p,rows,np){const M=vcMap(p),D={},rest=[],A=p.logs||[],W=x=>logKey
  return {D,rest,ks:VKEYS.filter(k=>all.some(r=>r.v[k]!=null))}}
 const vcRow=(r,ks)=>[r.t,...ks.map(k=>r.v[k]==null?"-":k==="t"?(+r.v[k]).toFixed(1):String(r.v[k])),[r.by.join(", "),...r.x].filter(Boolean).join(" · ")],vcHead=ks=>["시각",...ks.map(k=>VK[k].s),"측정"],vcTxt=(R,ks)=>[vcHead(ks),...R.map(r=>vcRow(r,ks))].map(a=>a.join(" \t").trimEnd());
 const logTx=l=>l.text||(l.category?l.category+": "+l.detail:"");
-function careChart(p,rows,sc,np){const adm=admOf(p),n=dayNum(p),out=[],SCN={vet:"수의 처치",nurse:"간호 기록"};
- out.push(`[IntoVet ${cat(p)}/${SCN[sc]||"케어 차트"} - ${p.name} (${pno(p)})]`);
- out.push(`구분: ${cat(p)} | ${p.species==="cat"?"고양이":"강아지"} / ${p.breed||"-"}`);
- out.push(`병명: ${p.dx||"-"}`);
- if(adm)out.push(`${cat(p)}일: ${fmtD(adm)}${n?` · ${n}일차`:""}`);
+function careChart(p,rows,sc,np,ct){const adm=admOf(p),n=dayNum(p),out=[],SCN={vet:"수의 처치",nurse:"간호 기록"};
+ out.push(`[IntoVet ${cat(p)}/${SCN[sc]||"케어 차트"} - ${p.name} (${pno(p)})]${ct?" 이어서":""}`);
+ if(!ct)out.push(`구분: ${cat(p)} | ${p.species==="cat"?"고양이":"강아지"} / ${p.breed||"-"}`,`병명: ${p.dx||"-"}`);
+ if(adm&&!ct)out.push(`${cat(p)}일: ${fmtD(adm)}${n?` · ${n}일차`:""}`);
  const body=R=>{const T=vcTab(p,R,np);[...new Set([...T.rest.map(logDate),...Object.keys(T.D)])].sort().forEach(d=>{if(d)out.push("",`[${fmtD(d)}]`);if(T.D[d])out.push(...vcTxt(T.D[d],T.ks));T.rest.forEach(l=>{if(logDate(l)===d)out.push(`- [${l.time}] ${logTx(l)}`)})})};
  if(!rows.length){out.push("- 기록 없음");return out.join("\n")}
  if(sc==="split"){const M=logKindMap(p),V=rows.filter(l=>logKind(l,M)==="vet"),N=rows.filter(l=>logKind(l,M)!=="vet");
@@ -8342,9 +8345,9 @@ const CPF=["cpAt","cpV","cpN","cpV2","cpN2","cpK","vret"];
 function copyCare(p,mode,sc,o){sc=sc||"all";o=o||{};const rows=careRows(p,mode,sc),SN={all:"기록",vet:"수의 처치 기록",nurse:"간호 기록"}[sc],nm=(/^d:/.test(mode)?fmtD(mode.slice(2))+" ":{today:"오늘 ",new:"새 ",all:"전체 "}[mode]||"")+SN;
  if(!rows.length&&mode!=="all"){if(!o.quiet)toast(mode==="new"?`마지막 복사 이후 새 ${SN}이 없어요`:`오늘 ${SN}이 없어요`);return Promise.resolve(false)}
  /* 폰·태블릿에서 복사한 것은 인투벳에 붙인 것이 아닐 수 있어 '옮긴 기록'으로 치지 않음 (PC 보드의 새 기록에 그대로) */
- const dm=/^d:/.test(mode),mk=!dm&&cpPC();
- return copy(careChart(p,rows,sc==="all"?"split":sc,dm),o.quiet?"":`${p.name} ${nm} ${rows.length}건을 복사했어요${dm||mk?"":" · PC 보드의 새 기록에는 그대로 남아요"}`,o.nj).then(ok=>{if(!ok||!mk)return ok;
-  p=find("care",p.id)||p;S.cpBk={id:p.id,t:Date.now(),v:Object.fromEntries(CPF.map(k=>[k,p[k]===undefined?undefined:clone(p[k])]))};const n=cpMark(p,sc,rows);save("care");if(n&&!o.quiet)toast(`${p.name} ${nm} ${rows.length}건을 복사했어요 · 아직 안 옮긴 어제 기록 ${n}건은 '새 기록'에 남겨 뒀어요`);
+ const dm=/^d:/.test(mode),mk=!dm&&cpPC(),ct=mode==="new"&&cpCont(p,sc);
+ return copy(careChart(p,rows,sc==="all"?"split":sc,dm,ct),o.quiet?"":`${p.name} ${nm} ${rows.length}건을 복사했어요${ct?" · 앞에 붙인 글 아래에 이어서":""}${dm||mk?"":" · PC 보드의 새 기록에는 그대로 남아요"}`,o.nj).then(ok=>{if(!ok||!mk)return ok;
+  p=find("care",p.id)||p;S.cpBk={id:p.id,t:Date.now(),ct,v:Object.fromEntries(CPF.map(k=>[k,p[k]===undefined?undefined:clone(p[k])]))};const n=cpMark(p,sc,rows);save("care");if(n&&!o.quiet)toast(`${p.name} ${nm} ${rows.length}건을 복사했어요 · 아직 안 옮긴 어제 기록 ${n}건은 '새 기록'에 남겨 뒀어요`);
   const m=$("#cpm-"+p.id);if(m)m.textContent="마지막 복사 "+fmtDT(Math.max(cpWhen(p,"vet"),cpWhen(p,"nurse")));return ok})}
 /* ↩ 복사만 하고 인투벳에 안 붙였을 때: 방금 복사 직전의 '옮긴 표시'로 되돌려 '새 기록'에 다시 나오게 */
 function cpBack(p){const B=S.cpBk;CPF.forEach(k=>{if(B.v[k]===undefined)delete p[k];else p[k]=B.v[k]});S.cpBk=null}
