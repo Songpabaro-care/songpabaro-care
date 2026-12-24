@@ -25,7 +25,8 @@ one() {
   [ $rc -ne 0 ] && bad=1
   grep -qE 'Traceback|AssertionError|SOME FAILED' "$o" && bad=1
   grep -E 'errors \[' "$o" | grep -vqE 'errors \[\]' && bad=1
-  if [ $bad -eq 0 ]; then echo "PASS $n"; else echo "FAIL $n (exit $rc)"; fi
+  # 건너뛴 시험(SKIP)이 통과로만 보이지 않게, 확인한 가짓수와 건너뛴 이유를 옆에 적어요
+  if [ $bad -eq 0 ]; then sk=$(grep -m1 '^SKIP' "$o" | cut -c1-60); echo "PASS $n · $(grep -c '^PASS' "$o")가지${sk:+ · $sk}"; else echo "FAIL $n (exit $rc)"; fi
 }
 export -f one
 echo "$LIST" | xargs -P "$JOBS" -I{} bash -c 'one {}' | tee "$OUT/summary.txt"
