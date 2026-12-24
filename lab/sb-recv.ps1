@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-21-e'
+$VER = '2026-12-24-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -275,23 +275,30 @@ function Handle-RxDel($ctx) {
 # 켜는 법: %APPDATA%\songpabaro-lab\rxstock.json 에  {"room":"약장 앱 병원 코드","dry":true}  (파일이 없으면 아무것도 안 해요)
 #   dry:true 면 실제로 빼지 않고 로그에만 "이렇게 뺄 거예요"를 남겨요(처음엔 이걸로). 시험이 끝나면 dry 를 지우거나 false 로.
 #   round: "frac"(기본·소수 알은 모아 두었다가 1알이 되면 빼요 · rx-frac.json) 또는 "up"(처방마다 올림)
+#   fix: 같은 환축의 고친 처방으로 볼 시간(기본 3). 0 이면 끄기 = 처방마다 전부 빼요
 # 안전장치: ① 약장 앱에서 "낱개로 세는 약(kit)"으로 등록된 약만 빼요(상자 단위 약은 건너뛰고 로그만) ② 약장 앱에서 "처방 이름"이 연결된 약(p.rx)만 빼요 · 연결 안 된 이름은
 #   약장 앱에 "새 처방 약 알림"(core/rxunk)으로 올려요 ③ 같은 처방(k)은 한 번만 ④ 재고가 모자라면 있는 만큼만 빼고 로그에 남겨요. 케어 노트 DB 는 건드리지 않아요.
+#   ⑤ 한 처방은 한꺼번에 빼요: 먼저 다 계산하고 여러 칸을 한 번에 써서(Firebase 동시 쓰기) 모두 빠지거나 하나도 안 빠져요. 보낸 뒤 대답을 못 받으면 기록이 들어갔는지 보고 판단해요(rx-plan.json)
+#   ⑥ 고쳐서 다시 뽑은 처방: 같은 환축 번호로 3시간 안에 이미 지은 약이 있으면 그보다 늘어난 만큼만 빼요(rx-given.json · 줄어든 약은 도로 넣지 않아요)
 $RSKEY = 'AIzaSyDHY7Qdry-lY-dBFAx2MlW4MBxA48_jitg'
 $RSDB = if ($StkDb) { $StkDb } else { 'https://handoff-7772b-default-rtdb.asia-southeast1.firebasedatabase.app' }
 $RSAUTH = if ($StkAuth) { $StkAuth.TrimEnd('/') } else { '' }
 $RSF = Join-Path $DIR 'rxstock.json'; $RSAF = Join-Path $DIR 'rxstock-auth.json'; $RSFR = Join-Path $DIR 'rx-frac.json'; $RSDN = Join-Path $DIR 'rx-done.json'
+$RSPL = Join-Path $DIR 'rx-plan.json'; $RSGV = Join-Path $DIR 'rx-given.json'; $RSEA = Join-Path $DIR 'rx-ea.json'
+$script:RSGVD = New-Object System.Collections.Hashtable   # 시험 모드에서 지은 것(메모리만 · 진짜 기록과 안 섞이게)
+$script:RSN = 0; $script:RSPROBE = $false
 $script:RSC = $null; $script:RSCT = [datetime]::MinValue
 $script:RSA = $null; $script:RSTOK = $null; $script:RSEXP = [datetime]::MinValue
 function NowMs { return [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
 function Rs-Cfg {
   if ($script:RSC -and ((Get-Date) - $script:RSCT).TotalSeconds -lt 30) { return $script:RSC }
-  $script:RSCT = Get-Date; $c = @{ room = ''; dry = $false; round = 'frac' }
+  $script:RSCT = Get-Date; $c = @{ room = ''; dry = $false; round = 'frac'; fix = 3.0 }
   try {
     if (Test-Path $RSF) {
       $j = [IO.File]::ReadAllText($RSF, [Text.Encoding]::UTF8) | ConvertFrom-Json
       $c.room = ("" + $j.room) -replace '[^A-Za-z0-9_-]', ''; $c.dry = ($j.dry -eq $true)
       if ("$($j.round)" -eq 'up') { $c.round = 'up' }
+      if ($null -ne $j.fix) { try { $c.fix = [Math]::Max(0.0, [Math]::Min(24.0, [double]$j.fix)) } catch {} }
     }
   } catch { Log "처방 재고 설정 파일을 읽지 못했어요: $($_.Exception.Message)" }
   $script:RSC = $c; return $c
@@ -317,7 +324,7 @@ function Rs-Tok {
 }
 function Rs-Api([string]$method, [string]$path, [string]$json) {
   $c = Rs-Cfg; if (-not $c.room) { throw '처방 재고 연결이 꺼져 있어요' }
-  $u = "$RSDB/expiry/$($c.room)/$path.json?auth=$(Rs-Tok)"
+  $u = "$RSDB/expiry/$($c.room)$(if ($path) { '/' + $path }).json?auth=$(Rs-Tok)"   # 경로가 비면 병원 칸 전체에 여러 칸을 한 번에 써요
   if ($json) { return Invoke-RestMethod -Method $method -Uri $u -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 20 }
   return Invoke-RestMethod -Method $method -Uri $u -TimeoutSec 20
 }
@@ -325,7 +332,7 @@ function Rs-Api([string]$method, [string]$path, [string]$json) {
 function Rs-Key([string]$s) { return (("" + $s).Trim() -replace '[.$#\[\]/]', '_') }
 function Rs-Js([string]$s) { return '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
 function Rs-Read([string]$f) { try { if (Test-Path $f) { return ([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) | ConvertFrom-Json) } } catch {} ; return $null }
-function Rs-Write([string]$f, $o) { try { [IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Compress), (New-Object Text.UTF8Encoding($false))) } catch { Log "⚠ 파일 저장 실패: $f" } }
+function Rs-Write([string]$f, $o) { try { [IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Compress -Depth 6), (New-Object Text.UTF8Encoding($false))) } catch { Log "⚠ 파일 저장 실패: $f" } }
 # 처방 이름 키 → 약(pid) 표. p.rx = {키:1} 로 연결된 약만 (약장 앱 쪽에서 연결해요) · acc = 모아 둔 소수 알(100배 정수, p.rxAcc)
 function Rs-Map {
   $m = New-Object System.Collections.Hashtable
@@ -333,52 +340,127 @@ function Rs-Map {
   if ($ps) {
     foreach ($a in $ps.PSObject.Properties) {
       $p = $a.Value
-      if ($p -and $p.name -and $p.rx) { foreach ($k in $p.rx.PSObject.Properties) { if ($k.Value -and -not $m.ContainsKey($k.Name)) { $m[$k.Name] = [pscustomobject]@{ pid = $a.Name; name = "$($p.name)"; ok = (($p.pill -eq $true) -or ($p.kit -eq $true)); acc = [int]$p.rxAcc } } } }
+      if ($p -and $p.name -and $p.rx) {
+        $h = [pscustomobject]@{ pid = $a.Name; name = "$($p.name)"; ok = (($p.pill -eq $true) -or ($p.kit -eq $true)); acc = [int]$p.rxAcc }   # 처방 이름이 여러 개 붙은 약도 모아 둔 알은 하나로 이어서 계산해요
+        foreach ($k in $p.rx.PSObject.Properties) { if ($k.Value -and -not $m.ContainsKey($k.Name)) { $m[$k.Name] = $h } }
+      }
     }
   }
   return $m
 }
-# 약 하나(처방 이름 키)가 ea 알 나갔다 → 'ok' | 'unk'(연결 안 됨) | 'skip'(알 단위로 안 세는 약/0알) | 'short'(재고 모자람) | 'dry'
-# 약장 앱(PR #9)과 같은 규칙: 소수 알은 100배 정수(rxAcc)로 약 칸에 모아 두었다가 1알이 되면 기한 빠른 로트부터 빼요 · 기록에 rxU(이번 처방 ×100)를 남겨 앱의 [취소]가 모아 둔 값까지 되돌려요
-function Rs-Use([string]$name, [double]$ea, $map, $c) {
-  $key = Rs-Key $name; if (-not $key -or -not ($ea -gt 0)) { return 'skip' }
-  $hit = $map[$key]
-  if (-not $hit) {
-    if ($c.dry) { Log "🧪 (시험 중) 약장 앱에 연결 안 된 처방 이름이에요 → 실제로는 새 처방 약 알림으로 올라가요: $key"; return 'unk' }
-    Rs-Api 'Patch' ("core/rxunk/" + [uri]::EscapeDataString($key)) '{"n":{".sv":{"increment":1}},"t":{".sv":"timestamp"}}' | Out-Null
-    Log "💊 약장 앱에 연결 안 된 처방 이름 → 새 처방 약 알림으로 올렸어요: $key"; return 'unk'
-  }
-  if (-not $hit.ok) { Log "⏭ $($hit.name): 알 단위로 세는 약이 아니라 안 뺐어요(약장 앱에서 '낱알로 세기'를 켜면 빠져요) · 처방 ${ea}알"; return 'skip' }
-  $U = if ($c.round -eq 'up') { 100 * [int][Math]::Ceiling($ea - 1e-9) } else { [int][Math]::Floor($ea * 100 + 0.5) }
-  if ($U -le 0) { return 'skip' }
-  $total = [int]$hit.acc + $U; $n = [int][Math]::Floor($total / 100); $newAcc = $total - $n * 100
-  if ($c.dry) { $hit.acc = $newAcc; if ($n -le 0) { Log "🧪 (시험 중) $($hit.name): 처방 ${ea}알은 모아 두기만 해요" } else { Log "🧪 (시험 중) 빼려던 것: $($hit.name) −$n 알 (처방 ${ea}알)" }; return 'dry' }
-  $lots = Rs-Api 'Get' 'core/lots' ''; $today = (Get-Date).ToString('yyyy-MM-dd'); $mine = @()
-  if ($lots) { foreach ($a in $lots.PSObject.Properties) { $l = $a.Value; if ($l -and $l.pid -eq $hit.pid -and "$($l.exp)" -ge $today) { $mine += [pscustomobject]@{ id = $a.Name; exp = "$($l.exp)"; qty = [int]$l.qty } } } }
-  $mine = @($mine | Sort-Object exp)
-  $gid = 'gR' + (NowMs) + (Get-Random -Maximum 9999); $left = $n; $taken = 0; $first = $true
-  foreach ($l in @($mine | Where-Object { $_.qty -gt 0 })) {
-    if ($left -le 0) { break }
-    $take = [Math]::Min($left, $l.qty)
-    Rs-Api 'Patch' "core/lots/$($l.id)" ('{"qty":{".sv":{"increment":-' + $take + '}}}') | Out-Null
-    $left -= $take; $taken += $take
-    try { Rs-Api 'Put' ('logs/' + $gid + $(if ($first) { '' } else { 'b' + $l.id })) (Rs-Log $hit $l (-$take) $l.qty ($l.qty - $take) $gid $(if ($first) { $U } else { 0 })) | Out-Null } catch {}
-    $first = $false
-  }
-  if ($n -le 0 -and $mine.Count -gt 0) {   # 안 빠져도(모아 두기만) 취소할 수 있게 d:0 기록을 남겨요
-    $l = $mine[0]; try { Rs-Api 'Put' "logs/$gid" (Rs-Log $hit $l 0 $l.qty $l.qty $gid $U) | Out-Null } catch {}
-  }
-  if ($left -gt 0) { $newAcc = [Math]::Min(99, $total - $taken * 100) }
-  Rs-Api 'Patch' "core/products/$($hit.pid)" ('{"rxAcc":' + $newAcc + '}') | Out-Null
-  $hit.acc = $newAcc
-  if ($left -gt 0) { Log "⚠ 재고 부족: $($hit.name) · ${left}알은 뺄 재고가 없어요"; return 'short' }
-  if ($n -le 0) { Log "➕ $($hit.name): 처방 ${ea}알은 모아 두었어요(1알이 되면 빼요)"; return 'ok' }
-  Log "📦 $($hit.name) −$n 알 (처방 ${ea}알)"; return 'ok'
+# 기한이 안 지난 재고(기한 빠른 순서)
+function Rs-Lots {
+  $x = Rs-Api 'Get' 'core/lots' ''; $today = (Get-Date).ToString('yyyy-MM-dd'); $r = @()
+  if ($x) { foreach ($a in $x.PSObject.Properties) { $l = $a.Value; if ($l -and $l.pid -and "$($l.exp)" -ge $today) { $r += [pscustomobject]@{ id = $a.Name; pid = "$($l.pid)"; exp = "$($l.exp)"; qty = [int]$l.qty } } } }
+  return ($r | Sort-Object exp)
 }
-function Rs-Log($hit, $l, [int]$d, [int]$from, [int]$to, [string]$gid, [int]$u) {
-  $j = '{"t":' + (NowMs) + ',"type":"open","pid":' + (Rs-Js $hit.pid) + ',"lid":' + (Rs-Js $l.id) + ',"d":' + $d + ',"from":' + $from + ',"to":' + $to + ',"name":' + (Rs-Js $hit.name) + ',"exp":' + (Rs-Js $l.exp) + ',"grp":' + (Rs-Js $gid) + ',"by":"처방 자동"'
-  if ($u -gt 0) { $j += ',"rxU":' + $u }
-  return $j + '}'
+# 처방 알 수 → 100배 정수
+function Rs-U([double]$ea, $c) { if (-not ($ea -gt 0)) { return 0 }; if ($c.round -eq 'up') { return 100 * [int][Math]::Ceiling($ea - 1e-9) }; return [int][Math]::Floor($ea * 100 + 0.5) }
+function Rs-T([int]$u) { return ([Math]::Round($u / 100.0, 2)).ToString([Globalization.CultureInfo]::InvariantCulture) }
+# 약 하나(처방 이름 키)를 $U(100배 알) 만큼 빼는 계산만 해서 $pl(쓸 것 모음)에 넣어요 · 아직 아무것도 안 써요 · $got = 3시간 안에 이 환축에게 이미 지은 양
+# 돌려주는 값: ok | unk(연결 안 됨) | skip(알 단위로 안 세는 약) | same(이미 지은 만큼이라 더 안 뺌) | short(재고 모자람) | dry(시험)
+# 약장 앱과 같은 규칙: 소수 알은 100배 정수(rxAcc)로 약 칸에 모아 두었다가 1알이 되면 기한 빠른 로트부터 빼요
+#   기록에는 rxU = 이번에 뺀 양, rxE = 실제로 바뀐 양(재고가 모자라면 rxU 보다 작아요), rxS = 모자라서 못 뺀 알 수 → 앱의 [취소]가 이걸로 정확히 되돌려요
+function Rs-Plan([string]$key, [int]$U, [int]$got, $map, $lots, $c, $pl) {
+  $hit = $map[$key]; $tag = if ($c.dry) { '🧪 (시험 중) ' } else { '' }
+  if (-not $hit) {
+    if ($c.dry) { Log "🧪 (시험 중) 약장 앱에 연결 안 된 처방 이름이에요 → 실제로는 새 처방 약 알림으로 올라가요: $key" } else { $pl.unk[$key] = 1; Log "💊 약장 앱에 연결 안 된 처방 이름 → 새 처방 약 알림으로 올려요: $key" }
+    return 'unk'
+  }
+  if (-not $hit.ok) { Log "⏭ $($hit.name): 알 단위로 세는 약이 아니라 안 뺐어요(약장 앱에서 '낱알로 세기'를 켜면 빠져요) · 처방 $(Rs-T $U)알"; return 'skip' }
+  $due = $U - $got
+  if ($due -le 0) { Log "$($tag)↪ $($hit.name): 처방 $(Rs-T $U)알 · 이 환축에게 방금 지은 약이라 더 안 빼요"; return 'same' }
+  $why = "처방 $(Rs-T $U)알"; if ($got -gt 0) { $pl.less++; $why += " · 아까 지은 $(Rs-T $got)알 빼고 $(Rs-T $due)알만" }
+  $acc0 = [int]$hit.acc; $total = $acc0 + $due; $n = [int][Math]::Floor($total / 100.0); $acc1 = $total - $n * 100
+  $left = $n; $rows = @(); $any = $null
+  foreach ($l in @($lots)) {
+    if (-not $l -or $l.pid -ne $hit.pid) { continue }
+    if (-not $any) { $any = $l }
+    if ($left -le 0 -or $l.qty -le 0) { continue }
+    $take = [Math]::Min($left, [int]$l.qty); $rows += [pscustomobject]@{ id = $l.id; exp = $l.exp; d = $take; from = [int]$l.qty }
+    $l.qty = [int]$l.qty - $take; $left -= $take
+  }
+  $taken = $n - $left; if ($left -gt 0) { $acc1 = 99 }
+  $hit.acc = $acc1
+  if ($c.dry) {
+    if ($left -gt 0) { Log "🧪 (시험 중) 재고가 $left 알 모자라요: $($hit.name) ($why)" } elseif ($n -le 0) { Log "🧪 (시험 중) $($hit.name): 모아 두기만 해요 ($why)" } else { Log "🧪 (시험 중) 빼려던 것: $($hit.name) −$n 알 ($why)" }
+    return 'dry'
+  }
+  foreach ($r in $rows) { $pl.lot[$r.id] = [int]$pl.lot[$r.id] + $r.d }
+  $pl.acc[$hit.pid] = $acc1
+  $script:RSN = ($script:RSN + 1) % 1000; $gid = 'gR' + (NowMs) + $script:RSN.ToString('000'); $eff = $taken * 100 + $acc1 - $acc0
+  # 뺀 알이 없어도(모아 두기만 · 재고 없음) 기록은 꼭 하나 남겨요: 취소할 수 있고, 이 처방이 들어갔는지 확인하는 표시가 돼요
+  if (-not $rows.Count) { $rows = @([pscustomobject]@{ id = $(if ($any) { $any.id } else { '' }); exp = $(if ($any) { $any.exp } else { '' }); d = 0; from = $(if ($any) { [int]$any.qty } else { 0 }) }) }
+  for ($i = 0; $i -lt $rows.Count; $i++) {
+    $r = $rows[$i]; $lid = if ($i) { $gid + 'b' + $r.id } else { $gid }
+    $j = '{"t":' + (NowMs) + ',"type":"open","pid":' + (Rs-Js $hit.pid) + ',"lid":' + (Rs-Js $r.id) + ',"d":' + (-1 * $r.d) + ',"from":' + $r.from + ',"to":' + ($r.from - $r.d) + ',"name":' + (Rs-Js $hit.name) + ',"exp":' + (Rs-Js $r.exp) + ',"grp":' + (Rs-Js $gid) + ',"by":"처방 자동"'
+    if (-not $i) { $j += ',"rxU":' + $due; if ($left -gt 0) { $j += ',"rxE":' + $eff + ',"rxS":' + $left } }
+    [void]$pl.log.Add([pscustomobject]@{ id = $lid; j = $j + '}' })
+  }
+  if ($left -gt 0) { [void]$pl.short.Add("$($hit.name)"); Log "⚠ 재고 부족: $($hit.name) · $left 알은 뺄 재고가 없어요 ($why)"; return 'short' }
+  if ($n -le 0) { Log "➕ $($hit.name): 모아 두었어요(1알이 되면 빼요 · $why)" } else { Log "📦 $($hit.name) −$n 알 ($why)" }
+  return 'ok'
+}
+# 모은 것을 "여러 칸 한 번에 쓰기" 한 덩어리로
+function Rs-Body($pl) {
+  $a = @()
+  foreach ($k in @($pl.lot.Keys)) { $a += (Rs-Js "core/lots/$k/qty") + ':{".sv":{"increment":-' + $pl.lot[$k] + '}}' }
+  foreach ($k in @($pl.acc.Keys)) { $a += (Rs-Js "core/products/$k/rxAcc") + ':' + $pl.acc[$k] }
+  foreach ($k in @($pl.unk.Keys)) { $a += (Rs-Js "core/rxunk/$k/n") + ':{".sv":{"increment":1}}'; $a += (Rs-Js "core/rxunk/$k/t") + ':{".sv":"timestamp"}' }
+  foreach ($e in @($pl.log.ToArray())) { $a += (Rs-Js "logs/$($e.id)") + ':' + $e.j }
+  return '{' + ($a -join ',') + '}'
+}
+# 이 기록이 약장 앱에 들어가 있나요(= 그 처방은 이미 빠졌나요)
+function Rs-In([string]$mk) { return ("$(Rs-Api 'Get' "logs/$mk/t" '')" -match '^\d') }
+# 보내기: 실패하면 정말 안 들어갔는지 먼저 보고(대답만 못 받은 것일 수 있어요) 한 번만 더 보내요
+function Rs-Send([string]$body, [string]$mk) {
+  for ($i = 0; $i -lt 2; $i++) {
+    try { Rs-Api 'Patch' '' $body | Out-Null; return } catch {
+      $er = $_; if ($mk -and (Rs-In $mk)) { Log '↩ 대답은 못 받았지만 이미 빠져 있어요'; return }
+      if ($i -ge 1) { throw $er }
+      Start-Sleep -Milliseconds 700
+    }
+  }
+}
+# 3시간(fix) 안에 이 환축에게 이미 지은 양: 처방 이름 키 → 100배 알
+function Rs-Given([string]$no, $c, [int64]$now) {
+  $h = New-Object System.Collections.Hashtable; if (-not $no -or $c.fix -le 0) { return $h }
+  if ($c.dry) { $v = $script:RSGVD[$no]; if ($v -and ($now - $v.t) -lt $c.fix * 3600000) { foreach ($k in @($v.u.Keys)) { $h[$k] = [int]$v.u[$k] } }; return $h }
+  $f = Rs-Read $RSGV; $v = $null; if ($f) { $v = $f.PSObject.Properties[$no] }
+  if ($v -and $v.Value.u -and ($now - [int64]$v.Value.t) -lt $c.fix * 3600000) { foreach ($k in $v.Value.u.PSObject.Properties) { $h[$k.Name] = [int]$k.Value } }
+  return $h
+}
+function Rs-GivenSave([string]$no, $u, $c, [int64]$now) {
+  if (-not $no -or $c.fix -le 0) { return }
+  $h = Rs-Given $no $c $now; foreach ($k in @($u.Keys)) { if ([int]$u[$k] -gt [int]$h[$k]) { $h[$k] = [int]$u[$k] } }
+  if ($c.dry) { $script:RSGVD[$no] = @{ t = $now; u = $h }; return }
+  $o = @{}; $f = Rs-Read $RSGV
+  if ($f) { foreach ($q in $f.PSObject.Properties) { if ($q.Name -ne $no -and ($now - [int64]$q.Value.t) -lt 86400000) { $o[$q.Name] = $q.Value } } }
+  $o[$no] = @{ t = $now; u = $h }; Rs-Write $RSGV $o
+}
+# 🔎 시험 모드에서만: 처방전의 EA 가 "전체 알 수"인지 스스로 확인해요. 체중×용량÷함량으로 1회 알 수를 계산해 EA 와 견줘요(처방 원문은 메모리에 있는 것만 봐요 · 로그엔 줄 수만)
+function Rx-EaChk([string]$id) {
+  try {
+    $r = $null; foreach ($e in @($script:RXQ.ToArray())) { $x = $null; try { $x = $e.raw | ConvertFrom-Json } catch {}; if ($x -and "$($x.id)" -eq $id) { $r = $x; break } }
+    if (-not $r) { return }
+    $bw = 0.0; try { $bw = [double]$r.bw } catch {}; $n = @{ all = 0; day = 0; one = 0; x = 0 }
+    foreach ($it in @($r.items)) {
+      $one = 0.0; $tt = 0.0; $dy = 0.0; $ea = 0.0
+      try { $ea = [double]$it.ea; $tt = [double]$it.tt; $dy = [double]$it.dy; $q = [double]$it.q; $st = 0.0
+        foreach ($m in [regex]::Matches("$($it.n)", '(?i)(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b')) { $st = [double]$m.Groups[1].Value; if ($m.Groups[2].Value -match '^mcg$') { $st = $st / 1000 } elseif ($m.Groups[2].Value -match '^g$') { $st = $st * 1000 } }
+        if ($st -gt 0) { if ("$($it.u)" -match '(?i)^mg/kg$') { $one = $q * $bw / $st } elseif ("$($it.u)" -match '(?i)^mg$') { $one = $q / $st } } } catch { $one = 0.0 }
+      # 1회분·하루치·전체 중 35% 안에서 가장 가까운 뜻. 하루치 처방은 전체와 하루치가 같아서 못 가려요(모름)
+      $best = 'x'; $be = 0.35
+      if ($one -gt 0 -and $ea -gt 0 -and $tt -gt $dy) {
+        foreach ($p in @(@('one', $one), @('day', ($one * $dy)), @('all', ($one * $tt)))) {
+          if ($p[1] -gt 0) { $d = [Math]::Abs($ea - $p[1]) / $p[1]; if ($d -lt $be) { $be = $d; $best = $p[0] } }
+        }
+      }
+      $n[$best]++
+    }
+    $s = @{ all = 0; day = 0; one = 0; x = 0 }; $f = Rs-Read $RSEA; foreach ($k in @('all', 'day', 'one', 'x')) { if ($f) { $s[$k] = [int]$f.$k }; $s[$k] += $n[$k] }; Rs-Write $RSEA $s
+    Log "🔎 EA 뜻 확인: 이번 처방 전체 알 수 $($n.all)줄 · 하루치 $($n.day)줄 · 1회분 $($n.one)줄 · 모름 $($n.x)줄 / 지금까지 전체 $($s.all) · 하루치 $($s.day) · 1회분 $($s.one) · 모름 $($s.x)"
+  } catch { Log "EA 확인 실패: $($_.Exception.Message)" }
 }
 # ---------- 🧾 페노바르비탈 나간 기록 (향정 앱과 눈으로 맞춰 보는 용도) ----------
 # [✅ 다 지었어요]가 보낸 약 중 페노바르비탈이 있으면 환축번호별 파일로 따로 남겨요: %APPDATA%\songpabaro-lab\페노기록\<번호>.csv 와 전체.csv
@@ -414,19 +496,47 @@ function Handle-RxUsed($ctx) {
   $dk = (Rs-Key "$($o.k)"); $now = NowMs; $done = Rs-Read $RSDN; $dh = @{}
   if ($done) { foreach ($q in $done.PSObject.Properties) { if (($now - [int64]$q.Value) -lt 259200000) { $dh[$q.Name] = [int64]$q.Value } } }
   if (-not $c.dry -and $dh.ContainsKey($dk)) { Log "↩ 이미 뺀 처방이에요(두 번 안 빼요)"; Send-Resp $ctx 200 '{"ok":1,"dup":1}'; return }
-  $res = @{ ok = 0; unk = 0; skip = 0; short = 0; dry = 0 }
+  $id = "$($o.k)"; $no = ''; if ($id -match '^([^:]*):(.*)$') { $id = $Matches[1]; $no = $Matches[2] -replace '[^0-9A-Za-z_-]', '' }
+  $res = @{ ok = 0; unk = 0; skip = 0; short = 0; dry = 0; same = 0 }
+  $pl = @{ lot = (New-Object System.Collections.Hashtable); acc = (New-Object System.Collections.Hashtable); unk = (New-Object System.Collections.Hashtable); log = (New-Object System.Collections.ArrayList); short = (New-Object System.Collections.ArrayList); less = 0 }
   try {
-    $map = Rs-Map
+    # 지난번에 보내다 끊긴 처방이면, 그때 이미 들어갔는지부터 확인해요(들어갔으면 다시 안 빼요)
+    $pd = @{}; $pf = Rs-Read $RSPL; if ($pf) { foreach ($q in $pf.PSObject.Properties) { if (($now - [int64]$q.Value.t) -lt 259200000) { $pd[$q.Name] = $q.Value } } }
+    if (-not $c.dry -and $pd.ContainsKey($dk) -and $pd[$dk].g) {
+      if (Rs-In "$($pd[$dk].g)") {
+        $u0 = New-Object System.Collections.Hashtable; if ($pd[$dk].u) { foreach ($q in $pd[$dk].u.PSObject.Properties) { $u0[$q.Name] = [int]$q.Value } }
+        Rs-GivenSave $no $u0 $c ([int64]$pd[$dk].t); $dh[$dk] = $now; Rs-Write $RSDN $dh; $pd.Remove($dk); Rs-Write $RSPL $pd
+        Log '↩ 아까 끊겼던 처방은 이미 다 빠져 있어요(두 번 안 빼요)'; Send-Resp $ctx 200 '{"ok":1,"dup":1}'; return
+      }
+    }
+    # 같은 약이 두 줄이면 합쳐서 계산해요
+    $sum = New-Object System.Collections.Hashtable; $ord = @()
     foreach ($it in @($o.items)) {
-      $ea = 0.0; try { $ea = [double]$it.ea } catch {}
-      $st = Rs-Use "$($it.n)" $ea $map $c; $res[$st]++
+      $ea = 0.0; try { $ea = [double]$it.ea } catch {}; $key = Rs-Key "$($it.n)"; $u = Rs-U $ea $c
+      if (-not $key -or $u -le 0) { $res.skip++; continue }
+      if (-not $sum.ContainsKey($key)) { $sum[$key] = 0; $ord += $key }; $sum[$key] = [int]$sum[$key] + $u
+    }
+    $map = Rs-Map; $lots = @(Rs-Lots); $got = Rs-Given $no $c $now
+    # 시험 모드에서는 같은 처방을 또 보내면 처음부터 다시 시험해요
+    if ($c.dry) { if ($script:RSLAST -eq $dk) { $got = New-Object System.Collections.Hashtable }; $script:RSLAST = $dk }
+    foreach ($key in $ord) { $st = Rs-Plan $key ([int]$sum[$key]) ([int]$got[$key]) $map $lots $c $pl; $res[$st]++ }
+    if ($c.dry) {
+      if (-not $script:RSPROBE) {   # 여러 칸 한 번에 쓰기가 허락되는지, 없는 칸을 지우는 것으로 한 번만 확인해요(아무것도 안 바뀌어요)
+        try { Rs-Api 'Patch' '' '{"logs/gR0probe/t":null,"logs/gR0probe/d":null}' | Out-Null; $script:RSPROBE = $true; Log '🧪 한꺼번에 빼기 확인: 약장 앱이 받아 줘요(바뀐 것 없음)' } catch { Log "⚠ 한꺼번에 빼기를 약장 앱이 안 받아 줘요: $($_.Exception.Message)" }
+      }
+      Rx-EaChk $id
+    } elseif ($pl.log.Count -or $pl.unk.Count) {
+      $mk = ''; if ($pl.log.Count) { $mk = "$($pl.log[0].id)"; $pd[$dk] = @{ g = $mk; t = $now; u = $sum }; Rs-Write $RSPL $pd }
+      Rs-Send (Rs-Body $pl) $mk
     }
   } catch {
-    Log "⚠ 약장 앱 재고 차감 실패: $($_.Exception.Message)"
+    Log "⚠ 약장 앱 재고 차감을 못 끝냈어요 · 다시 누르면 들어갔는지 먼저 보고, 안 들어갔을 때만 빼요: $($_.Exception.Message)"
     Send-Resp $ctx 502 '{"ok":0,"err":"stock"}'; return
   }
-  if (-not $c.dry) { $dh[$dk] = $now; Rs-Write $RSDN $dh }
-  Send-Resp $ctx 200 ('{"ok":1,"dry":' + $(if ($c.dry) { 1 } else { 0 }) + ',"n":' + ($res.ok + $res.dry) + ',"unk":' + $res.unk + ',"skip":' + $res.skip + ',"short":' + $res.short + '}')
+  Rs-GivenSave $no $sum $c $now
+  if (-not $c.dry) { $dh[$dk] = $now; Rs-Write $RSDN $dh; if ($pd.ContainsKey($dk)) { $pd.Remove($dk); Rs-Write $RSPL $pd } }
+  $sn = @(); foreach ($x in @($pl.short.ToArray() | Select-Object -First 5)) { $sn += (Rs-Js $x) }
+  Send-Resp $ctx 200 ('{"ok":1,"dry":' + $(if ($c.dry) { 1 } else { 0 }) + ',"n":' + ($res.ok + $res.dry) + ',"unk":' + $res.unk + ',"skip":' + $res.skip + ',"short":' + $res.short + ',"same":' + $res.same + ',"less":' + $pl.less + ',"shortN":[' + ($sn -join ',') + ']}')
 }
 function Handle-Ctx($ctx) {
   $req = $ctx.Request; $path = $req.Url.AbsolutePath.TrimEnd('/')
