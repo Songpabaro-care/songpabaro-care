@@ -1360,7 +1360,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 22:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 22:57</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4093,7 +4093,7 @@ function scrClose(){setTimeout(fcShow,0);if(Q.view==="tab")tabDock(false);Q.view
 const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo",URINE:"요검사기",SAA:"V200·KOIN"};
 /* AniKo 키트로 재는 항목: 키트 하나에 결과가 하나씩 따로 와요 (2026-12-06~23 LIS 기록: SDMA·proBNP는 모두 AniKo에서 나왔고 AU10V에서는 T4·코르티솔만 나옴) */
 const ANIK=["췌장염 키트","SDMA","proBNP"];
-function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(ANIK.includes(t))return"ANIKO";if(t==="요분석기(기계)")return"URINE";if(t==="SAA")return"SAA";return null}
+function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||t==="CRP"/* 혈청화학과 한 번에 NX700에서 돌림 */||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(ANIK.includes(t))return"ANIKO";if(t==="요분석기(기계)")return"URINE";if(t==="SAA")return"SAA";return null}
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
