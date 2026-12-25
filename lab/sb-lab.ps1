@@ -688,6 +688,14 @@ function Handle-Requests {
           $idx = Ck-Index $no; $ck = @{}
           foreach ($d in @($idx.Keys | Sort-Object -Descending | Select-Object -First 40)) { $ck[$d] = $idx[$d] }
           if ($ck.Count -gt 0) { $body['ck'] = $ck }
+          # 마지막 검진의 서식 값(pe)도 같이: 케어 노트 "📂 지난 값" (빈 칸을 지난 검진 값으로 채우기)
+          $ld = @($idx.Keys | Sort-Object -Descending | Select-Object -First 1)
+          if ($ld.Count -gt 0) {
+            $lf = Join-Path (Join-Path $CKD $no) ("$($ld[0])" + '.json')
+            if (Test-Path $lf) {
+              try { $lo = $JS.DeserializeObject([IO.File]::ReadAllText($lf, [Text.Encoding]::UTF8)); if ($lo -and ($lo -is [System.Collections.IDictionary]) -and $lo.ContainsKey('pe')) { $body['ckpe'] = @{ d = "$($ld[0])"; pe = $lo['pe'] } } } catch { Log "⚠ #$no 지난 검진 서식 값을 읽지 못했어요: $($_.Exception.Message)" }
+            }
+          }
         }
       }
       if ($no) { Send-J 'Put' "labx/$ROOM/$no" ($JS.Serialize($body)) | Out-Null; $script:SENT[$no] = Get-Date }
