@@ -11,7 +11,7 @@
 - `up_t.py`는 서버를 `/tmp/srv` 복사본으로 써야 해서 러너가 맨 마지막에 따로 돌려요. 병렬로 돌리면 `dnrk_t` 같은 화면 테스트가 가끔 흔들려 CI는 3개씩만, 실패한 것은 혼자 한 번 더 돌려 보고(RETRY-PASS로 표시) 돌려요.
 - 통과 기준: 종료 코드 0, `Traceback`·`AssertionError`·내용이 있는 `errors [...]`가 없을 것.
 - 실패하면 Actions 화면의 `test-logs`에 로그가 올라와요(7일).
-- 테스트가 옛 경로(`/home/claude/repo` 등)를 써서 러너가 저장소 링크를 만들어 줘요.
+- 테스트가 옛 경로(`/home/claude/repo` 등)를 써서 러너가 저장소 링크를 만들어 줘요. 저장소가 바로 그 자리(`/home/claude/songpabaro-care`)에 있으면 만들지 않아요. 예전에는 저장소 안에 바로가기 파일이 생겨 커밋에 섞였고, 그대로 머지하면 Pages 배포가 실패해요.
 
 ## 2. 안전한 PR 자동 머지 (`.github/workflows/auto-merge-safe.yml`, 기본 꺼짐)
 - 대상: 브랜치 이름이 `claude/`로 시작하는 같은 저장소 PR 중, 바뀐 파일이 **docs/, tests/, CLAUDE.md, README.md뿐**인 것. 판단 규칙은 `.github/scripts/classify-pr.sh`(main 쪽 규칙을 씀).
