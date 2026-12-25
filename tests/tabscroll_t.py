@@ -78,6 +78,8 @@ async def main():
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("scrOpen('tab')");await pg.wait_for_timeout(600)
         await pg.evaluate("document.querySelector('[data-act=tabsel][data-id=h1]').click()");await pg.wait_for_timeout(800)
+        # 태블릿은 처치표 만들기가 먼저 열림 → 이 테스트는 처치하기 표를 봄
+        await pg.evaluate("document.querySelector('#tk [data-act=tktab][data-v=do]').click()");await pg.wait_for_timeout(500)
         r=await pg.evaluate("""(()=>{const g=document.querySelector('#tk .gwrap'),sh=document.querySelector('#tk .sheet');if(!g)return null;return {dock:document.body.classList.contains('tkdock'),gIn:g.scrollHeight-g.clientHeight,shScroll:sh.scrollHeight-sh.clientHeight}})()""");print(r)
         check('no inner vertical scroll in table', r and r['dock'] and r['gIn']<=1)
         await pg.screenshot(path='/tmp/tab1.png')
