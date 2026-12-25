@@ -72,7 +72,7 @@ async function ilRun(req) {
   }
   res.n = { opd: d.nOpd, inp: d.nInp, unknown: d.unknown.length };
   res.unknown = d.unknown.map(u => `${u.kind} · ${u.pet || '(이름 없음)'}`);
-  if (!d.items.length && !d.unknown.length && cards.length >= 3) { res.err = '인투링크 진료대기가 비어 보여요 · 읽기 오류일 수 있어 아무것도 바꾸지 않았어요'; return put(); }
+  if (!d.items.length && !d.unknown.length && cards.length >= 3) { res.err = '인투링크 진료대기가 비어 보여요 · 로그인이 풀렸을 수 있어요(접수실 크롬에서 인투링크에 다시 로그인) · 아무것도 바꾸지 않았어요'; return put(); }
   const ords = (await fb('GET', P('orders'))) || {};
   const hasOrd = c => Object.values(ords).some(o => o && (o.pid === c.id || (digits(o.chart) && digits(o.chart) === digits(c.chartNo))));
   // 최근 2일 안에 검사기 결과가 온 번호: 앱 기록이 없어도 진료를 본 아이라 휴지통 대신 퇴원 목록(48시간)으로 · 못 읽으면 안전하게 전부 퇴원 목록으로
