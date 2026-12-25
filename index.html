@@ -1360,7 +1360,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 22:57</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 00:30</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4112,15 +4112,17 @@ function vinDraw(){const S2=document.getElementById("vinS");if(!S2)return;const 
 function vinOpen(){let m=document.getElementById("vinM");if(!m){m=document.createElement("div");m.className="mask";m.id="vinM";m.innerHTML='<div class="sheet" id="vinS"></div>';m.addEventListener("click",e=>{if(e.target===m){m.classList.remove("open");return}const b=e.target.closest("[data-vin]");if(!b)return;const a=b.dataset.vin;if(a==="close")m.classList.remove("open");else if(a==="put")vinPut(b.dataset.id);else if(a==="skip")vinMark(b.dataset.id,"skip")});document.body.appendChild(m)}vinDraw();m.classList.add("open")}
 async function vinMark(id,st){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;x.st=st;vinChip();vinDraw();
  try{await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/vin/${encodeURIComponent(id)}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({st,by:qMe(),at:{".sv":"timestamp"}})})}catch(e){}}
-/* 카드가 없던 측정값 자동 붙이기: 받을 때 같은 번호 카드가 없으면 wait=1 표시(방에 남김) → 나중에 그 번호 카드가 열리면(내 카드 목록에 보이면) 비어 있는 VHS·VLAS 칸에만 자동으로 넣고 st="auto"로 표시. 이미 다른 값이 있으면 건드리지 않고 대기함에 남겨 사람이 고르게 해요. */
+/* 📏 측정값 자동 붙이기(12/26 코드맨 요청: 측정하면 바로 쓸 수 있게): 측정 창에서 올라온 값은 같은 번호 카드의 비어 있는 VHS·VLAS 칸에 **바로** 넣고 st="auto"로 표시해요(새 값부터).
+   카드가 없으면 wait=1로 남겨 두었다가 그 번호 카드가 열리면 그때 붙여요. 이미 다른 값이 있으면 건드리지 않고 📏 대기함에 남겨 사람이 고르게 해요(같은 값이면 그냥 완료 처리). */
 function vinAuto(){const u=ST.vin&&ST.vin.v;if(window.__vinAutoOff||!u||!S.code||!S.live||!S.live[S.room])return;
- for(const [id,x] of Object.entries(u)){if(!x||typeof x!=="object"||!x.no||x.st||!(x.vhs!=null||x.vlas!=null)||(x.t||0)<=vinCut(x))continue;
+ for(const [id,x] of Object.entries(u).sort((a,b)=>(b[1]&&b[1].t||0)-(a[1]&&a[1].t||0))){if(!x||typeof x!=="object"||!x.no||x.st||!(x.vhs!=null||x.vlas!=null)||(x.t||0)<=vinCut(x))continue;
   const f=vinPt(x.no);
   if(!f){if(!x.wait){x.wait=1;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/vin/${encodeURIComponent(id)}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({wait:1})}).catch(()=>{})}continue}
-  if(!x.wait||!S.live[f.r])continue;
-  const pe=f.p.pe=f.p.pe||{};if(["vhs","vlas"].some(k=>x[k]!=null&&pe[k]!=null&&String(pe[k])!==""&&String(pe[k])!==String(x[k])))continue;
-  if(x.vhs!=null)pe.vhs=String(x.vhs);if(x.vlas!=null)pe.vlas=String(x.vlas);save(f.r);vinMark(id,"auto");
-  toast(`📏 기다리던 측정값을 ${f.p.name||"#"+x.no} 카드에 붙였어요 · ${[x.vhs!=null?"VHS "+x.vhs:"",x.vlas!=null?"VLAS "+x.vlas:""].filter(Boolean).join(" · ")}`)}}
+  if(!S.live[f.r])continue;
+  const pe=f.p.pe=f.p.pe||{},eq=(a,b)=>String(a)===String(b)||(isFinite(parseFloat(a))&&isFinite(parseFloat(b))&&Math.abs(parseFloat(a)-parseFloat(b))<0.051),has=k=>pe[k]!=null&&String(pe[k])!=="",same=k=>x[k]!=null&&has(k)&&eq(pe[k],x[k]);if(["vhs","vlas"].some(k=>x[k]!=null&&has(k)&&!eq(pe[k],x[k])))continue;
+  if(["vhs","vlas"].every(k=>x[k]==null||same(k))){vinMark(id,"auto");continue}
+  (f.p.vinAt=f.p.vinAt||{});["vhs","vlas"].forEach(k=>{if(x[k]!=null&&!same(k)){pe[k]=String(x[k]);f.p.vinAt[k]=x.t||Date.now()}});save(f.r);vinMark(id,"auto");try{if(S.room==="checkup"&&!typing())softRender()}catch(e){}
+  toast(`📏 ${f.p.name||"#"+x.no} 검진 흉부 X-ray 칸에 ${[x.vhs!=null?"VHS "+x.vhs:"",x.vlas!=null?"VLAS "+x.vlas:""].filter(Boolean).join(" · ")} 넣었어요 (측정 창${x.wait?" · 기다리던 값":""})`)}}
 async function vinPut(id){const x=ST.vin&&ST.vin.v&&ST.vin.v[id];if(!x)return;const f=vinPt(x.no);if(!f){toast("같은 번호 카드가 없어요");return}
  const p=f.p;p.pe=p.pe||{};const diff=[["vhs","VHS"],["vlas","VLAS"]].filter(([k])=>x[k]!=null&&p.pe[k]!=null&&String(p.pe[k])!==""&&String(p.pe[k])!==String(x[k]));
  if(diff.length&&!confirm(`${p.name||"환축"}에 이미 ${diff.map(([k,l])=>`${l} ${p.pe[k]}`).join(", ")} 이(가) 있어요.\n새 값으로 바꿀까요?`))return;
