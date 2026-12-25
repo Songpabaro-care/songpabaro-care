@@ -92,3 +92,7 @@
 - **https 인증서가 있어야 폰이 연결해요**(앱이 https라 http 주소는 브라우저가 막음). 계획: `photo.baroah.co.kr` → A 레코드 `192.168.0.200`(Cloudflare, 회색 구름), Let's Encrypt DNS-01 인증서(90일). 인증서를 받은 뒤 `netsh http add sslcert ipport=0.0.0.0:8443 certhash=<지문> appid={d1f6a2c0-5b7e-4c1a-9a55-0c0e4b1a7e21}`로 한 번 묶어야 하고, **갱신할 때마다 다시 묶어야 해요**(자동화는 따로). 인증서는 `lab/cert-setup.bat`(관리자 권한, 처음 한 번 Cloudflare API 토큰 입력)이 `sb-cert.ps1`로 받고 8443에 묶어요. 매일 03:30 예약 작업이 갱신하고 새 인증서를 다시 묶어요(이 계정이 로그인돼 있을 때). 로그 `C:\songpabaro-lab\cert-log.txt`. ⚠ Windows PowerShell 5.1·Posh-ACME·Cloudflare·schtasks는 아직 실제로 돌려 보지 못했어요. 토큰은 서버 PC에만 두고 채팅·저장소에 넣지 않아요.
 - ⚠ 리눅스 PowerShell 7에서 http로 `/ping`·헤더·`/photo` 저장(가짜 승인)만 확인했어요. **Windows PowerShell 5.1, 진짜 Firebase 승인 확인(`devices/<uid>` 읽기 규칙), https 묶기, 방화벽, 실제 폰(삼성 크롬·아이폰 사파리)은 확인 못 했어요.** 이 프로그램은 자동 업데이트 대상(1시간)이지만 첫 설치는 `recv-setup.bat`이 필요해요.
 - 앞으로: "서버 PC에서 받기"를 직접 길로(Firebase 다운로드 줄이기), 처방·측정 학습 자료 직접 전송, 동영상 받기는 위 `/video`로 구현됨(서버 PC 5.1·실제 폰 확인 전).
+
+
+## 📂 지난 검진 서식 값(ckpe) (2026-12-26)
+케어 노트가 검진 기록을 요청하면(`labreq` · `ck:1`) 보관소는 `index.json` 요약(`ck`)과 함께 **마지막 검진 날짜의 `날짜.json`에서 `pe`(서식 값)만** 꺼내 `labx/방/번호`의 `ckpe:{d,pe}`로 돌려줘요. 케어 노트 "📂 지난 값"이 그 서식의 빈 칸을 채우는 데 써요. 로그에는 따로 안 남고, 읽기에 실패하면 `⚠ #번호 지난 검진 서식 값을 읽지 못했어요`가 남아요. PowerShell 5.1 실동작은 확인 못 했어요.
