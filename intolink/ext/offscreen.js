@@ -4,10 +4,11 @@ const nz = s => String(s || '').replace(/\s+/g, '').trim();
 async function getDoc(p) {
   const r = await fetch(H + p, { credentials: 'include' });
   const t = await r.text();
+  const meta = { status: r.status, url: r.url.replace(/\?.*$/, '').replace(/^https?:\/\/[^/]+/, ''), redirected: r.redirected };
   // 읽기만 하므로 onclick 같은 인라인 실행 코드를 미리 지워 둠 (크롬 보안 경고 방지)
   const safe = t.replace(/\son([a-z]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' data-sbon-$1=$2').replace(/(href|src|action)\s*=\s*"\s*javascript:([^"]*)"/gi, 'data-sbon-$1="$2" $1="#"').replace(/(href|src|action)\s*=\s*'\s*javascript:([^']*)'/gi, "data-sbon-$1='$2' $1=\"#\"");
   const d = new DOMParser().parseFromString(safe, 'text/html');
-  d._len = t.length; d._raw = t; d._login = /인투통합회원|signIn|LOGIN/.test(t) && !/chartSearchTable|waitListTable|mReceiptCompletedTable/.test(t);
+  d._len = t.length; d._raw = t; d._meta = meta; d._login = /인투통합회원|signIn|LOGIN/.test(t) && !/chartSearchTable|waitListTable|mReceiptCompletedTable/.test(t);
   return d;
 }
 function cells(tr) { return [...tr.children].map(td => td.textContent.replace(/\s+/g, ' ').trim()); }
@@ -46,7 +47,9 @@ async function collect(opt = {}) {
   const today = `${yy}.${mm}.${dd}`;
   try {
     const w = await getDoc('/plus/waitList');
+    const shape = x => !!(x.getElementById('waitListTable') || x.getElementById('fixedWaitTab2Tab2') || x.getElementById('fixedWaitTab2Tab3'));
     if (w._login) res.err.push('인투링크 로그인 필요');
+    else if (!shape(w)) res.err.push(`진료대기 화면을 못 읽었어요 (로그인이 풀렸거나 인투링크 화면이 바뀜 · 응답 ${w._meta.status} ${w._meta.url} ${w._len}자) · 접수실 크롬에서 인투링크 다시 로그인 후 '다시 읽기'`);
     res.opd = [...w.querySelectorAll('#waitListTable tr')].filter(r => r.querySelector('td')).map(r => { const c = cells(r); return { owner: c[0], pet: c[1], time: c[2], vet: c[3], room: c[4], cls: [r.className, ...[...r.querySelectorAll('[class*=status], [class*=color]')].map(e => e.className)].filter(Boolean).join(' ').slice(0, 120), all: c.join(' ') + ' ' + [...r.attributes].filter(x => !/^data-sbon/.test(x.name)).map(x => x.value).join(' '), cl: clues(r) }; });
     const ymd = `${now.getFullYear()}-${mm}-${dd}`;
     res.opdOld = res.opd.filter(o => !String(o.time || '').startsWith(ymd)).length;
@@ -63,7 +66,7 @@ async function collect(opt = {}) {
     for (let pg = 1; pg <= (until < today ? 25 : 10); pg++) {
       const d = await getDoc('/plus/main?page=' + pg);
       const rows = [...d.querySelectorAll('tr.status_data_row')];
-      if (!rows.length) break;
+      if (!rows.length) { if (pg === 1 && !d._login) res.err.push(`환축 목록이 비어 있어요 (응답 ${d._meta.status} ${d._meta.url} ${d._len}자) · 읽기 오류일 수 있어요`); break; }
       let older = false;
       rows.forEach(r => { const c = cells(r); const rec = { owner: c[0], phone: c[1], pet: c[2], visit: c[3], psno: r.getAttribute('data-psno'), csno: r.getAttribute('data-csno'), hidx: r.getAttribute('data-hsptl_idx'), st: (r.children[2] || {}).className || '' }; res.pets.push(rec); if (rec.visit && rec.visit < until) older = true; });
       res.pages = pg;
