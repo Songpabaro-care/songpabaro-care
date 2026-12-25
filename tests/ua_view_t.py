@@ -9,7 +9,7 @@ async def main():
     DB['uaimg']={'songpa-baro-care':{'7995':{'20261206133615':{'d':IMG,'t':t}}}}
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"1진료실 PC","ok":True}},"rooms":{"songpa-baro-care":{"config":{"lab":{"mode":"use"}},
       "labv":{"7995":{"URINE":{"t":t-60000,"u":"fluidlab #000189 · 2026-12-06 13:36:15","items":it}}},
-      "__img":1,"care_patients":{"h1":{"id":"h1","name":"나나","species":"cat","category":"입원","chartNo":"7995","logs":[]}}}}})
+      "__img":1,"care_patients":{"h1":{"id":"h1","name":"마루","species":"cat","category":"입원","chartNo":"7995","logs":[]}}}}})
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
         pg=await b.new_page(viewport={'width':1300,'height':900});pg.on('pageerror',lambda e:errs.append(str(e)));await pg.route(re.compile(r'^https?://'),handle)

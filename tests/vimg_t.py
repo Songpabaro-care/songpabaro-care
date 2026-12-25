@@ -60,7 +60,7 @@ async def handle(route):
 async def main():
     now=int(time.time()*1000);H=3600000
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"진료실","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"롱롱","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],"tasks":[{"id":"t1","name":"바이탈 측정","due":now-3*H,"every":1},{"id":"t2","name":"세파졸린 IV","due":now-2*H,"every":12}]}}}}})
+      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"호두","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],"tasks":[{"id":"t1","name":"바이탈 측정","due":now-3*H,"every":1},{"id":"t2","name":"세파졸린 IV","due":now-2*H,"every":12}]}}}}})
     ok=True
     def check(n,c):
         nonlocal ok
