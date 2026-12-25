@@ -84,7 +84,7 @@ if (-not $global:PLAN) { $global:PLAN = $global:CB }
 '''
 tmp=tempfile.mkdtemp()
 def run(**c):
-    d=dict(iv=1,names=['차트','20411','SOAP (진료:푸스)','5.2 kg'],txt='',kids=[],clip='',pip=1,answer='');d.update(c)
+    d=dict(iv=1,names=['차트','20411','SOAP (진료:구름)','5.2 kg'],txt='',kids=[],clip='',pip=1,answer='');d.update(c)
     s=os.path.join(tmp,'splan.ps1');open(s,'wb').write(open(SRC,'rb').read().replace(b'System.Drawing.',b'SbFake.'))   # 방금 만든 파일 → 새 버전 받기는 건너뜀
     if 'new' in d: n=os.path.join(tmp,'new.ps1');open(n,'wb').write(d['new']);d['new']=n;os.utime(s,(1,1))   # 오래된 파일 → 새 버전을 받으러 감
     for n,t in (('stub.cs',STUB),('run.ps1','\ufeff'+RUN),('cfg.json',json.dumps(d,ensure_ascii=False))): open(os.path.join(tmp,n),'w',encoding='utf-8').write(t)
@@ -104,8 +104,8 @@ try{Add-Type -TypeDefinition ($cs+"`n"+$d) -CompilerOptions '/langversion:5' -Er
     r=subprocess.run([PW,'-NoProfile','-File',os.path.join(tmp,'chk.ps1'),os.path.abspath(SRC)],capture_output=True,text=True,timeout=90,env=ENV).stdout
     check('문법: PowerShell 오류 0 · 5.1에 없는 문법 0','PS 0 0' in r,r);check('문법: 안에 든 C#이 C# 5로 컴파일돼요','CS OK' in r,r[-400:])
     # 🔑 로그인한 사람
-    x=run(clip='SBMODE:id+u+copy',txt='사용자 : 박간호',kids=['사용자 : 박간호','2026-12-24','NUM'],answer='[IntoVet 입원/간호 기록 - 푸스]');j=x['j']
-    check('🧾 차트 번호·동물 이름을 읽어요',j.get('pet')=='푸스' and '20411' in j.get('nums',[]),j)
+    x=run(clip='SBMODE:id+u+copy',txt='사용자 : 박간호',kids=['사용자 : 박간호','2026-12-24','NUM'],answer='[IntoVet 입원/간호 기록 - 구름]');j=x['j']
+    check('🧾 차트 번호·동물 이름을 읽어요',j.get('pet')=='구름' and '20411' in j.get('nums',[]),j)
     check('🔑 맨 아래 줄 글자를 같이 넘겨요 (겹치는 글자는 한 번만)',j.get('bot')==['사용자 : 박간호','2026-12-24','NUM'],j.get('bot'))
     check('이름 같은 글자가 있으면 화면을 찍지 않아요(글자 인식 안 함)','화면찍기' not in x['log'],x['log'])
     check('새 프로그램 표시 v=2',j.get('v')==2,j.get('v'))
@@ -114,7 +114,7 @@ try{Add-Type -TypeDefinition ($cs+"`n"+$d) -CompilerOptions '/langversion:5' -Er
     check('답을 받은 뒤 0.3초 안에 인투벳이 앞으로 와요',x['t']-x['ans']<=300,(x['t'],x['ans']))
     x=run(clip='SBMODE:id+u+copy',txt='',kids=['NUM'],sub='박간호',answer='글');check('칸 안의 입력칸에 든 이름도 글자 값으로 읽어요',x['j'].get('bot')==['NUM','박간호'] and x['j'].get('bn')==2 and '화면찍기' not in x['log'],x['j'])
     x=run(clip='SBMODE:id+u+copy',txt='',kids=['NUM','CAPS','오전 08:36'],answer='글')
-    check('맨 아래 줄에 이름 같은 글자가 없으면 그 줄을 찍어 글자 인식을 해 봐요 · 실패해도 차트 번호는 넘겨요','화면찍기' in x['log'] and x['j'].get('pet')=='푸스' and x['j'].get('boe'),x['j'])
+    check('맨 아래 줄에 이름 같은 글자가 없으면 그 줄을 찍어 글자 인식을 해 봐요 · 실패해도 차트 번호는 넘겨요','화면찍기' in x['log'] and x['j'].get('pet')=='구름' and x['j'].get('boe'),x['j'])
     check('글자 인식용 그림: 맨 아래 24px 줄만, 800px씩 100px 겹쳐 잘라 3배로 키운 한 장(폭 2400)',x['cuts']==['0,1016,800,24>0,15,2400,72','700,1016,800,24>0,117,2400,72','1400,1016,520,24>0,219,1560,72'] and '그림 2400x306' in x['log'],(x['cuts'],x['log']))
     x=run(clip='SBMODE:id+u+ocr+copy',txt='박간호',answer='글');check('+ocr 이면 글자 값이 있어도 글자 인식을 해 봐요','화면찍기' in x['log'] and '박간호' in x['j'].get('bot',[]),x['log'])
     x=run(clip='SBMODE:id+copy',txt='박간호',answer='글');check('+u 가 없으면(이 PC는 항상 …) 맨 아래 줄을 읽지 않아요','bot' not in x['j'],x['j'])
@@ -124,11 +124,11 @@ try{Add-Type -TypeDefinition ($cs+"`n"+$d) -CompilerOptions '/langversion:5' -Er
     x=run(clip='SBMODE:id+u+copy',txt='박간호',answer='SBMODE:show|');check('답 show: 케어 노트를 앞으로, 원래 비어 있었으면 비움',x['log']==['케어노트'] and x['clip']=='',(x['log'],x['clip']))
     x=run(clip='SBMODE:id+u+copy',txt='박간호',nocare=1,pip=0,answer='');check('케어 노트가 답이 없으면 7초쯤 뒤 조용히 끝나요',x['log']==[] and x['t']<=8000,(x['log'],x['t']))
     # 예전 방식 그대로
-    x=run(clip='SBMODE:id',txt='박간호',answer='');check('예전 앱(SBMODE:id)이 부르면 예전처럼 케어 노트를 앞으로 · 맨 아래 줄은 안 읽음',x['log']==['케어노트'] and 'bot' not in x['j'] and x['j'].get('pet')=='푸스',(x['log'],x['j']))
+    x=run(clip='SBMODE:id',txt='박간호',answer='');check('예전 앱(SBMODE:id)이 부르면 예전처럼 케어 노트를 앞으로 · 맨 아래 줄은 안 읽음',x['log']==['케어노트'] and 'bot' not in x['j'] and x['j'].get('pet')=='구름',(x['log'],x['j']))
     x=run(clip='복사해 둔 글');check('📋 Plan 방식: 차트에 Plan 표가 없으면 noplan · 원래 클립보드 내용을 같이 넘김',x['j'].get('err')=='noplan' and x['j'].get('prev')=='복사해 둔 글' and x['log']==['케어노트'],x['j'])
     x=run(clip='SBMODE:id+u+copy',iv=0);check('인투벳이 없으면 novet',x['j'].get('err')=='novet' and x['log']==['케어노트'],x['j'])
     x=run(clip='SBMODE:id+u+copy',min=1);check('인투벳이 최소화돼 있으면 min',x['j'].get('err')=='min',x['j'])
-    x=run(clip='SBMODE:id+u+copy',lis=1,txt='박간호',answer='글');check('검사 장비 프로그램(IntoVET_LIS)이 먼저 떠 있어도 차트 창을 골라요',x['j'].get('pet')=='푸스',x['j'])
+    x=run(clip='SBMODE:id+u+copy',lis=1,txt='박간호',answer='글');check('검사 장비 프로그램(IntoVET_LIS)이 먼저 떠 있어도 차트 창을 골라요',x['j'].get('pet')=='구름',x['j'])
     # 스스로 새 버전 받기
     good=open(SRC,'rb').read()+b'\r\n# next version\r\n';run(clip='SBMODE:id',new=good);check('새 버전을 받아 두고 다음 실행부터 씀',LAST==good)
     bad=open(SRC,'rb').read()+b'\r\nif ($true) {\r\n';run(clip='SBMODE:id',new=bad);check('받은 파일이 깨져 있으면(문법 오류) 바꾸지 않음',LAST!=bad and b'function Read-Bottom' in LAST)

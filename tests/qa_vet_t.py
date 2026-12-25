@@ -61,7 +61,7 @@ async def main():
     now=int(time.time()*1000)
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "rooms":{"songpa-baro-care":{"care_patients":{
-        "h1":{"id":"h1","name":"밍크","chartNo":"1001","species":"dog","category":"입원","bw":"4.75","dx":"췌장염","breed":"말티즈","sex":"F/S","logs":[{"id":"l%d"%(now-60000),"time":"13:00","d":time.strftime('%Y-%m-%d'),"text":"식욕 50%"}]},
+        "h1":{"id":"h1","name":"단추","chartNo":"1001","species":"dog","category":"입원","bw":"4.75","dx":"췌장염","breed":"말티즈","sex":"F/S","logs":[{"id":"l%d"%(now-60000),"time":"13:00","d":time.strftime('%Y-%m-%d'),"text":"식욕 50%"}]},
         "h2":{"id":"h2","name":"보리","chartNo":"1002","species":"dog","category":"호텔","bw":"6.3"},
         "h3":{"id":"h3","name":"나비","chartNo":"1003","species":"cat","category":"입원","bw":"4.1","dx":"FLUTD"}}}}})
     async with async_playwright() as p:
@@ -76,7 +76,7 @@ async def main():
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         # 1 tile -> card
         ok('카드 타일 3개',await pg.locator('.tile').count()==3)
-        await tapx(pg,'.tile:has-text("밍크") .tn')
+        await tapx(pg,'.tile:has-text("단추") .tn')
         ok('카드 열림',await pg.locator('[data-act=pmore]').count()>0)
         await tapx(pg,'[data-act=pmore]');ok('⋯ 메뉴',await pg.locator('#pmM.open [data-act=pmdel]').count()==1)
         await tapx(pg,'[data-act=pmx]')

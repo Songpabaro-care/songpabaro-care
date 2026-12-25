@@ -61,7 +61,7 @@ async def main():
     now=int(time.time()*1000)
     def T(i,n,late=False): return {"id":"t%d"%i,"name":n,"every":12,"due":now+(-90 if late else 40)*60000,"c":now-3600000}
     pts={"h1":{"id":"h1","name":"까미","chartNo":"1001","species":"dog","category":"입원","bw":"5.53","dx":"췌장염, 당뇨","sex":"F/S","tasks":[T(1,"세파졸린 IV 1.1mL (20mg/kg BID)",True),T(2,"경구약 PO · 메트로 (BID)")]},
-         "h2":{"id":"h2","name":"밍크","chartNo":"1002","species":"dog","category":"입원","bw":"4.75","dx":"IVDD","tasks":[T(3,"트라마돌 IV 0.2mL (2mg/kg BID)")]},
+         "h2":{"id":"h2","name":"단추","chartNo":"1002","species":"dog","category":"입원","bw":"4.75","dx":"IVDD","tasks":[T(3,"트라마돌 IV 0.2mL (2mg/kg BID)")]},
          "h3":{"id":"h3","name":"골드","chartNo":"1003","species":"dog","category":"호텔","bw":"8.97"},
          "h4":{"id":"h4","name":"먼지","chartNo":"1004","species":"cat","category":"호텔","bw":"6.7","tasks":[T(4,"경구약 PO · 아포퀠 (SID)")]}}
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"처치 태블릿","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":pts}}})

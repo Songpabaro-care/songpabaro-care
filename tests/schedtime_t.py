@@ -15,7 +15,7 @@ MARK=lambda w:r'\((?:\d+/\d+ )?\d\d:\d\d '+w+r'\)'
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
-        DB.clear();DB.update({"admins":{},"devices":{"UIDtest99ZZ":{"name":"처치실 PC","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"푸스","species":"cat","category":"입원","chartNo":"8985","bw":"4.2","logs":[],"tasks":[]}}}}})
+        DB.clear();DB.update({"admins":{},"devices":{"UIDtest99ZZ":{"name":"처치실 PC","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"구름","species":"cat","category":"입원","chartNo":"8985","bw":"4.2","logs":[],"tasks":[]}}}}})
         ctx=await b.new_context(viewport={'width':1300,'height':900},locale='ko-KR',timezone_id='Asia/Seoul');pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));await pg.route(re.compile(r'^https?://'),handle)
         await pg.goto('file:///home/claude/songpabaro-care/index.html?screen=clinic',wait_until='domcontentloaded');await pg.wait_for_timeout(2300)
         ev=lambda s,a=None:pg.evaluate(s,a)

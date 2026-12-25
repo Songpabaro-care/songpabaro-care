@@ -65,7 +65,7 @@ async def main():
            {"id":"td","name":"바이탈 측정","every":4,"due":now-5*60000,"c":now-3600000},
            {"id":"te","name":"배변·배뇨 확인","every":4,"due":now-5*60000,"c":now-3600000}]
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"처치 태블릿","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"밍크","chartNo":"1001","species":"dog","category":"입원","bw":"4.75","dx":"췌장염","tasks":tasks}}}}})
+      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"단추","chartNo":"1001","species":"dog","category":"입원","bw":"4.75","dx":"췌장염","tasks":tasks}}}}})
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
         mk=lambda vp:b.new_context(viewport=vp,device_scale_factor=1.5,is_mobile=True,has_touch=True)

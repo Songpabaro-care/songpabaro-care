@@ -10,7 +10,11 @@ cd "$(dirname "$0")/.."
 ROOT="$PWD"; JOBS="${1:-4}"; shift || true
 # 일부 테스트가 옛 경로(/home/claude/...)를 그대로 써서 저장소 링크를 만들어 둠
 SUDO=""; [ "$(id -u)" -ne 0 ] && SUDO="sudo"   # GitHub 서버는 root가 아니라 sudo 필요
-$SUDO mkdir -p /home/claude && $SUDO ln -sfn "$ROOT" /home/claude/repo && $SUDO ln -sfn "$ROOT" /home/claude/songpabaro-care
+$SUDO mkdir -p /home/claude
+for L in /home/claude/repo /home/claude/songpabaro-care; do
+  # 저장소가 바로 그 자리에 있으면 건너뛰어요. 진짜 폴더에 ln을 하면 그 안에 바로가기 파일이 생겨 커밋에 섞이고, 머지하면 Pages 배포가 실패해요
+  [ -d "$L" ] && [ ! -L "$L" ] || $SUDO ln -sfn "$ROOT" "$L"
+done
 KNOWN="ua_inline_t echo_t"
 SRVPID=""
 if ! curl -s -o /dev/null http://127.0.0.1:8123/index.html; then

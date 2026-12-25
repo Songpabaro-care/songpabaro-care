@@ -62,7 +62,7 @@ async def main():
     mid=int(time.mktime(time.localtime(now/1000)[:3]+(0,0,0,0,0,-1)))*1000 # 앱은 처치 예정 시각(due)의 날짜로 "오늘" 기록을 가려서, 자정 직후엔 now-3H가 어제가 됨
     due0=max(now-3*H,mid+1)
     mk=lambda pid,nm:{"id":pid,"name":nm,"chartNo":pid[1:]+"07","species":"dog","bw":"5","category":"입원","logs":[],"tasks":[{"id":"t1","name":"바이탈 측정","due":due0,"every":1}]}
-    DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"진료실","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":mk("h1","롱롱"),"h2":mk("h2","콩이")}}}})
+    DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"진료실","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":mk("h1","호두"),"h2":mk("h2","콩이")}}}})
     ok=True
     def check(n,c):
         nonlocal ok
