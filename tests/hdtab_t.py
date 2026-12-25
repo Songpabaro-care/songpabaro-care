@@ -62,7 +62,8 @@ async def main():
         r=await pg.evaluate("(()=>{const p=document.querySelector('#tk .tkrow .bwpill');return [!!document.querySelector('#tk .bwchk'),p?p.innerText.replace(/\\s+/g,' '):'',p?p.title:'']})()")
         check('태블릿: 노란 띠 대신 이름 줄 체중 알약 "⚖ 3.42kg 체중 다름"', not r[0] and '3.42kg' in r[1] and '체중 다름' in r[1] and '처치 전에 체중 확인' in r[2], r)
         sg=await pg.evaluate("[...document.querySelectorAll('#tk .tkrow .tkseg button')].map(b=>b.innerText+(b.classList.contains('on')?'*':''))")
-        check('태블릿: 처치하기·처치표 만들기는 이름 줄 (처치하기 켜짐)', len(sg)==2 and sg[0].endswith('*') and '처치하기' in sg[0] and '처치표 만들기' in sg[1], sg)
+        check('태블릿: 처치하기·처치표 만들기는 이름 줄 (처치표 만들기가 먼저 켜짐)', len(sg)==2 and sg[1].endswith('*') and '처치하기' in sg[0] and '처치표 만들기' in sg[1], sg)
+        await pg.evaluate("document.querySelector('#tk .tkseg [data-v=do]').click()");await pg.wait_for_timeout(400)
         r=await pg.evaluate("(()=>{const s=document.querySelector('#tk .tset'),a=document.querySelector('#tk .tkline>.seg2.sm'),h=document.querySelector('#tk .tkline>.hbar');return [s?Math.round(s.getBoundingClientRect().top):null,a&&h?Math.abs(a.getBoundingClientRect().top+a.offsetHeight/2-(h.getBoundingClientRect().top+h.offsetHeight/2))<4:null,Math.round(document.querySelector('#tk .tkhd').offsetHeight)]})()")
         check('태블릿: 첫 처치 세트가 230px 위에서 시작 (전 330px)', r[0] is not None and r[0]<230, r)
         check('태블릿: 라운딩·약물 칸과 밥 버튼이 한 줄', r[1] is not False, r)
@@ -82,6 +83,7 @@ async def main():
         # ── 처치 태블릿 (아이패드 세로): 넘치지 않음 ──
         ctx,pg=await page(b,errs,820,1180,touch=True,ua=IPAD)
         await tabOpen(pg,'h1')
+        await pg.evaluate("document.querySelector('#tk .tkseg [data-v=do]').click()");await pg.wait_for_timeout(400)
         r=await pg.evaluate("(()=>{const hd=document.querySelector('#tk .tkhd'),bad=[...hd.querySelectorAll('*')].filter(e=>e.clientWidth>0&&e.scrollWidth>e.clientWidth+1&&getComputedStyle(e).overflowX==='visible').map(e=>e.className||e.tagName),s=document.querySelector('#tk .tset');return [bad.slice(0,4),s?Math.round(s.getBoundingClientRect().top):null]})()")
         check('아이패드 세로 처치 태블릿: 머리 안 넘침 · 첫 세트 300px 위', not r[0] and r[1] is not None and r[1]<300, r)
         await ctx.close()
