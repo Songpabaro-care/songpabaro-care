@@ -51,7 +51,7 @@ async def main():
  "-o3":{"t":t-20*60000,"by":"1진료실 PC","uid":"U2","pname":"보리","chart":"20220541","room":"검진 1","tests":["복부 초음파","SDMA","T4"],"memo":"건강검진 패키지","urgent":False,"parts":{"img":{"s":"new"},"lab":{"s":"new"}}},
  "-o4":{"t":t-15*60000,"by":"3진료실 PC","uid":"U5","pname":"몽이","chart":"20250077","room":"외래","tests":["흉부 방사선"],"memo":"기침 2주","urgent":False,"parts":{"img":{"s":"new"}}},
  "-o5":{"t":t-12*60000,"by":"원장님 폰","uid":"UIDtest99ZZ","pname":"두부","chart":"20210933","room":"호텔 3","tests":["GLU"],"memo":"","urgent":False,"parts":{"lab":{"s":"new"}}},
- "-o7":{"t":t-5*60000,"by":"2진료실 PC","uid":"UIDtest99ZZ","an":["NX700","BC2800"],"pname":"밍크","chart":"3420","room":"","tests":["흉부 방사선","종합 10종","CBC","혈액가스"],"memo":"","urgent":False,"parts":{"img":{"s":"done","by":"2진료실 PC","t":t-60000},"lab":{"s":"new"}}},"-o8":{"t":t-4*60000,"by":"1진료실 PC","uid":"U2","pname":"코코","chart":"20240555","room":"","tests":["기본 6종 🐶","요스틱"],"memo":"","urgent":False,"parts":{"lab":{"s":"new"}}},"-o9":{"t":t-2*60000,"by":"3진료실 PC","uid":"U5","pname":"레오","chart":"20230777","room":"","tests":["복부 초음파"],"memo":"","urgent":False,"parts":{"img":{"s":"new"}}},
+ "-o7":{"t":t-5*60000,"by":"2진료실 PC","uid":"UIDtest99ZZ","an":["NX700","BC2800"],"pname":"단추","chart":"3420","room":"","tests":["흉부 방사선","종합 10종","CBC","혈액가스"],"memo":"","urgent":False,"parts":{"img":{"s":"done","by":"2진료실 PC","t":t-60000},"lab":{"s":"new"}}},"-o8":{"t":t-4*60000,"by":"1진료실 PC","uid":"U2","pname":"코코","chart":"20240555","room":"","tests":["기본 6종 🐶","요스틱"],"memo":"","urgent":False,"parts":{"lab":{"s":"new"}}},"-o9":{"t":t-2*60000,"by":"3진료실 PC","uid":"U5","pname":"레오","chart":"20230777","room":"","tests":["복부 초음파"],"memo":"","urgent":False,"parts":{"img":{"s":"new"}}},
  "-o6":{"t":t-70*60000,"by":"1진료실 PC","uid":"U2","pname":"루이","chart":"20230011","room":"외래","tests":["피부·귀 도말"],"memo":"","urgent":False,"parts":{"lab":{"s":"done","by":"박간호사 폰","t":t-60*60000}}}},
  "care_patients":{
         "h1":{"id":"h1","name":"초코","room":"입원 2병실","species":"dog","breed":"토이푸들","category":"입원","dx":"급성 췌장염 의심","adm":"2026-11-24","mjNo":"7054","mjAt":t,"cpAt":t-90*60000,
@@ -67,7 +67,7 @@ async def main():
         await pg.goto('file:///home/claude/songpabaro-care/index.html?w=lab',wait_until='domcontentloaded');await pg.wait_for_timeout(2200)
         await pg.evaluate("localStorage.snd_ord='1';window._b=[];qBeep=function(k){_b.push(k)};1")
         await pg.evaluate("rsEv({path:'/lis',data:{hb:Date.now(),st:'ok',ev:{t:Date.now()-5000,kind:'recv',title:'old',body:'x'}}},false)")
-        await pg.evaluate("rsEv({path:'/lis/ev',data:{t:Date.now(),kind:'done',title:'✅ 검사 완료 · 밍크 #3420',body:'종합 10종, CBC (NX700 혈청화학 결과 도착 · 자동 완료)'}},false)")
+        await pg.evaluate("rsEv({path:'/lis/ev',data:{t:Date.now(),kind:'done',title:'✅ 검사 완료 · 단추 #3420',body:'종합 10종, CBC (NX700 혈청화학 결과 도착 · 자동 완료)'}},false)")
         await pg.wait_for_timeout(300)
         print('toast',await pg.evaluate("[...document.querySelectorAll('.toast,#toast')].map(t=>t.textContent).join('|')"),'beeps',await pg.evaluate("_b"))
         await pg.screenshot(path='lis2.png')

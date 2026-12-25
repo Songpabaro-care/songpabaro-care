@@ -18,7 +18,7 @@ SETUP="""()=>{const p=find('care','h1'),H=36e5,d0=new Date();d0.setHours(0,0,0,0
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
-        DB.clear();DB.update({"admins":{},"devices":{"UIDtest99ZZ":{"name":"처치실 PC","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"푸스","species":"cat","category":"입원","chartNo":"8985","bw":"4.2","logs":[]}}}}})
+        DB.clear();DB.update({"admins":{},"devices":{"UIDtest99ZZ":{"name":"처치실 PC","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"구름","species":"cat","category":"입원","chartNo":"8985","bw":"4.2","logs":[]}}}}})
         ctx=await b.new_context(viewport={'width':1500,'height':1000},locale='ko-KR',timezone_id='Asia/Seoul');pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)));await pg.route(re.compile(r'^https?://'),handle)
         await pg.goto('file:///home/claude/songpabaro-care/index.html?screen=clinic',wait_until='domcontentloaded');await pg.wait_for_timeout(2300)
         ev=lambda s,a=None:pg.evaluate(s,a)
@@ -61,7 +61,7 @@ async def main():
         ck('처치 창 복사도 바이탈은 맨 위 표 · 바이탈만 있던 시각은 따로 안 나옴 · 안 한 처치는 그대로',t.split('\n')[2:6]==want and '바이탈:' not in t and '\n08:00 · ' not in t and '\n12:00 · 박간호\n- 드레싱\n- 안 함: 드레싱' in t and '- 세포탁심 IV 0.9mL' in t,t)
         await ev("()=>{S.pcSc='nurse';S.pcMode='today';pcOpen();S.pcSel='h1';S.pcMode='today';pcRender()}");await pg.wait_for_timeout(300)
         r=await ev("()=>[...document.querySelectorAll('.pcvt tr')].map(tr=>[...tr.children].map(c=>c.textContent).join(' \\t'))");ck('보드 미리보기가 붙을 모양과 같음',r==want,r)
-        t=await ev("()=>anText({name:'푸스',chartNo:'8985'},{start:D0,end:D0+HH,bw:4.2,rows:[{t:D0,hr:120,rr:12,spo2:98,etco2:40,bp:90,temp:37.5,iso:2},{t:D0+6e5,hr:110,spo2:97}]})")
+        t=await ev("()=>anText({name:'구름',chartNo:'8985'},{start:D0,end:D0+HH,bw:4.2,rows:[{t:D0,hr:120,rr:12,spo2:98,etco2:40,bp:90,temp:37.5,iso:2},{t:D0+6e5,hr:110,spo2:97}]})")
         ck('마취 기록의 모니터링도 같은 표',"시각 \tHR \tRR \tSpO2 \tEtCO2 \tBP \tT \tIso\n00:00 \t120 \t12 \t98 \t40 \t90 \t37.5 \t" in t and '\n00:10 \t110 \t- \t97 \t- \t- \t- \t-' in t,t)
         print('── 📊 표 그림')
         r=await ev("()=>{const p=find('care','h1'),R=vitRows(p),G=vitMg(R);return [R.length,G.map(r=>[hhmm(r.due),r.v.hr,r.v.rr,r.v.t,r.v.bp||0,r.by]),vitNewN(p).all]}")
