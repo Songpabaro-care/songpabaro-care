@@ -1360,7 +1360,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 18:50</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 22:57</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4091,7 +4091,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&document.
 function scrOpen(mode,temp){Q.txgSeen=false;setTimeout(fcShow,0);Q.view=mode;tabDock(mode==="tab");Q.temp=!!temp;$("#scr").classList.add("open");document.body.classList.add("scron");if(mode==="chat")qls("chatSeen",String(Date.now()));qBadge();qRender()}
 function scrClose(){setTimeout(fcShow,0);if(Q.view==="tab")tabDock(false);Q.view=null;$("#scr").classList.remove("open");document.body.classList.remove("scron");qBadge()}
 const ANZN={NX700:"NX700",BC2800:"BC-2800",AU10V:"AU10V",ISMART:"i-Smart",ANIKO:"AniKo",URINE:"요검사기",SAA:"V200·KOIN"};
-function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","SDMA","CRP","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(t==="췌장염 키트")return"ANIKO";if(t==="요분석기(기계)")return"URINE";if(t==="SAA")return"SAA";return null}
+/* AniKo 키트로 재는 항목: 키트 하나에 결과가 하나씩 따로 와요 (2026-12-06~23 LIS 기록: SDMA·proBNP는 모두 AniKo에서 나왔고 AU10V에서는 T4·코르티솔만 나옴) */
+const ANIK=["췌장염 키트","SDMA","proBNP"];
+function qAnOf(t){const chem=new Set(Object.values(CHEM).flat());if(chem.has(t)||t==="혈청화학"||t==="CRP"/* 혈청화학과 한 번에 NX700에서 돌림 */||(PANELS.some(p=>p[0]===t)&&!/요검사/.test(t)))return"NX700";if(t==="CBC")return"BC2800";if(["T4","TSH","코르티솔","ACTH 자극검사","ACTH post","LDDST"].includes(t))return"AU10V";if(["전해질","혈액가스"].includes(t))return"ISMART";if(ANIK.includes(t))return"ANIKO";if(t==="요분석기(기계)")return"URINE";if(t==="SAA")return"SAA";return null}
 function lisBadge(){const l=ST.lis&&ST.lis.v;if(!l||!l.hb)return"";const age=Date.now()-l.hb,ok=age<180000&&l.st==="ok";return ` · <b style="color:${ok?"#0f8a7e":"#c93a3a"}">LIS 연동 ${ok?"● 정상":age<180000?"● LIS 창 없음":"● 꺼짐"}</b>`}
 Q.notes={};
 function lisAck(t){if(!t)return;fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/lis/acks/${t}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:"true"}).catch(()=>{})}
@@ -4135,8 +4137,9 @@ function sbNoteOld(id,title,body){
 function lisOn(){{const sig=lisUnList().map(e=>e[0]).join();if(sig!==Q.unSig){Q.unSig=sig;if(Q.view==="lab")qRender()}}{const ak=ST.lis&&ST.lis.v&&ST.lis.v.acks||{};Object.keys(Q.notes).forEach(t=>{if(ak[t]){const n=Q.notes[t];delete Q.notes[t];if(n&&n.close){n._sys=true;try{n.close()}catch(x){}}}});
  if(Object.keys(ak).length)sbSW().then(r=>r&&r.getNotifications?r.getNotifications():[]).then(ns=>(ns||[]).forEach(n=>{const g=String(n.tag||"");if(g.startsWith("sb")&&ak[g.slice(2)])n.close()})).catch(()=>{})}
  const e=ST.lis&&ST.lis.v&&ST.lis.v.ev;if(Q.lisT===undefined){Q.lisT=e&&e.t||0;return}if(!e||!e.t||e.t<=Q.lisT)return;Q.lisT=e.t;
- if(Date.now()-e.t>120000)return;if(qSndPlay("ord")){qBeep(e.kind==="done"?"res":"ord");if(e.kind==="done")qSay((String(e.title||"").match(/·\s*([^#·]+?)\s*(#|$)/)||[])[1])}{const m=e.kind==="done"&&String(e.title||"").match(/#0*(\d+)/),rp=m?[...(S.p.care||[]),...(S.p.checkup||[])].find(p=>ckKey(p)===m[1]):null;toast(`${e.title} · ${e.body}`.slice(0,90),rp?{label:"📄 결과지",fn:()=>rptOpen(rp.id)}:undefined)}
- if(innerWidth>=761&&window.Notification&&Notification.permission==="granted")sbNote(String(e.t),e.title,e.body)}
+ const bd=String(e.body||"").replace(/^(AniKo.*)코르티솔 (?=\d)/,"$1");/* 서버 프로그램은 횟수를 늘 "코르티솔 1/2회 도착"으로 적음 → AniKo 키트는 "1/2회 도착"으로 */
+ if(Date.now()-e.t>120000)return;if(qSndPlay("ord")){qBeep(e.kind==="done"?"res":"ord");if(e.kind==="done")qSay((String(e.title||"").match(/·\s*([^#·]+?)\s*(#|$)/)||[])[1])}{const m=e.kind==="done"&&String(e.title||"").match(/#0*(\d+)/),rp=m?[...(S.p.care||[]),...(S.p.checkup||[])].find(p=>ckKey(p)===m[1]):null;toast(`${e.title} · ${bd}`.slice(0,90),rp?{label:"📄 결과지",fn:()=>rptOpen(rp.id)}:undefined)}
+ if(innerWidth>=761&&window.Notification&&Notification.permission==="granted")sbNote(String(e.t),e.title,bd)}
 document.addEventListener("toggle",e=>{const t=e.target;if(t&&t.classList&&t.classList.contains("rcbox"))S.rcOpen=t.open;if(t&&t.dataset&&t.dataset.ho)(S.hOpen=S.hOpen||{})[t.dataset.ho]=t.open},true);
 document.addEventListener("change",e=>{const t=e.target;if(t&&t.id&&t.id.startsWith("lu-")){(Q.luSel=Q.luSel||{})[t.id.slice(3)]=t.value}});
 document.addEventListener("pointerdown",()=>{if(innerWidth>=761&&window.Notification&&Notification.permission==="default")try{Notification.requestPermission()}catch(e){}},{once:true});
@@ -4153,7 +4156,7 @@ async function lisUnAttach(k){const x=(lisUnList().find(e=>e[0]===k)||[])[1],sel
 /* LDDST 0·8시간 먼저 보고 4시간 검체를 안 돌릴 때: 코르티솔 2/3에서 바로 완료 */
 function lddSkip(k,o){const n=(o.need||{}).AU10V||0,c=(o.rcnt||{}).AU10V||0,p=qParts(o);if(!(o.tests||[]).includes("LDDST")||n<3||c<2||c>=n||!p.lab||p.lab.s==="done")return"";
  return `<button class="qsb" style="margin-top:6px;width:100%" data-act="lddskip" data-k="${esc(k)}">⏭ 4시간 생략하고 완료 (코르티솔 ${c}/${n})</button>`}
-function qRcv(o){const an=o.an||[],rv=o.recv||{},nd=o.need||{},rc=o.rcnt||{},ks=[...new Set([...an,...Object.keys(rv)])];if(!ks.length)return"";return `<div class="qrcv">${ks.map(a=>{const n=nd[a]||0,c=Math.min(n,rc[a]||(rv[a]?1:0)),ok=n?c>=n:!!rv[a];return `<span class="${ok?"ok":""}">${ok?"📥":"⏳"} ${ANZN[a]||a}${n?` 코르티솔 ${c}/${n}`:""}${rv[a]?" "+hhmm(rv[a]):""}</span>`}).join("")}${o.man&&an.length?`<span class="mn">수기 항목 있음</span>`:""}</div>`}
+function qRcv(o){const an=o.an||[],rv=o.recv||{},nd=o.need||{},rc=o.rcnt||{},ks=[...new Set([...an,...Object.keys(rv)])];if(!ks.length)return"";return `<div class="qrcv">${ks.map(a=>{const n=nd[a]||0,c=Math.min(n,rc[a]||(rv[a]?1:0)),ok=n?c>=n:!!rv[a];return `<span class="${ok?"ok":""}">${ok?"📥":"⏳"} ${ANZN[a]||a}${n?`${a==="AU10V"?" 코르티솔":""} ${c}/${n}`:""}${rv[a]?" "+hhmm(rv[a]):""}</span>`}).join("")}${o.man&&an.length?`<span class="mn">수기 항목 있음</span>`:""}</div>`}
 /* ---- ⏱ 자극·억제 검사 채혈 시각: 검사실 '접수' = 주사 시각 → ACTH 1시간, LDDST 4·8시간 뒤 채혈, 5분 전 모든 기기 알림 ---- */
 const STIM={"ACTH 자극검사":{s:"ACTH",h:[1],lead:5},"ACTH post":{s:"ACTH",h:[1],lead:5},"LDDST":{s:"LDDST",h:[4,8],lead:5}};
 const stimOf=o=>(o.tests||[]).filter(x=>STIM[x]);
@@ -4397,8 +4400,9 @@ async function qOrdTx(k,fn){const u=`${QOR()}/${k}.json`;
   const w=await fetch(u,{method:"PUT",headers:h,body:JSON.stringify(res.put)});if(w.ok)return res;if(w.status!==412)throw new Error("write")}
  throw new Error("busy")}
 const qClean=o=>{Object.keys(o).forEach(k=>{if(o[k]===null||o[k]===undefined)delete o[k]});return o};
-/* 자극·억제 검사는 코르티솔 결과가 횟수만큼 와야 자동 완료: ACTH pre·post 2, post만 1, LDDST 3 (코르티솔·T4 같은 다른 AU10V 항목은 같은 검체에 함께 나옴) */
-const CORN={"ACTH 자극검사":2,"ACTH post":1,"LDDST":3},qNeed=tests=>{const n=Math.max(0,...(tests||[]).map(t=>CORN[t]||0));return n>1?{AU10V:n}:null};
+/* 자극·억제 검사는 코르티솔 결과가 횟수만큼 와야 자동 완료: ACTH pre·post 2, post만 1, LDDST 3 (코르티솔·T4 같은 다른 AU10V 항목은 같은 검체에 함께 나옴)
+   AniKo 키트를 2가지 이상 의뢰하면 그 수만큼 결과가 와야 자동 완료 (첫 키트 결과에서 끝나지 않게) */
+const CORN={"ACTH 자극검사":2,"ACTH post":1,"LDDST":3},qNeed=tests=>{const ts=tests||[],n=Math.max(0,...ts.map(t=>CORN[t]||0)),k=ts.filter(t=>ANIK.includes(t)).length,r={};if(n>1)r.AU10V=n;if(k>1)r.ANIKO=k;return n>1||k>1?r:null};
 const qAnMan=(tests,etc)=>{const lab=tests.filter(t=>tDept(t)==="lab"),an=[...new Set(lab.map(qAnOf).filter(Boolean))];return {need:qNeed(tests),an:an.length?an:null,man:an.length&&lab.some(t=>!qAnOf(t))?true:null}};
 async function qEditSave(){const k=Q.edit;if(!k)return;const tests0=qCompress(Q.sel),etc=($("#qEtc").value||"").trim(),urg=$("#qUrg").checked,uc=Q.uc;let ask=null;
  try{const res=await qOrdTx(k,x=>{if(!x)return {gone:true};
