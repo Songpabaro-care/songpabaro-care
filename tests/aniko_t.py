@@ -1,4 +1,4 @@
-# 🧪 SDMA·proBNP 오더는 AniKo 결과를 기다림 · 키트를 2가지 이상 의뢰하면 그 수만큼 와야 자동 완료 · 화면·알림 글자
+# 🧪 SDMA·proBNP 오더는 AniKo, CRP는 NX700(혈청화학과 한 번에) 결과를 기다림 · 키트를 2가지 이상 의뢰하면 그 수만큼 와야 자동 완료 · 화면·알림 글자
 #    1) 앱에서 실제로 눌러 보낸 오더(가짜 Firebase) → 2) 그 오더를 서버 PC 프로그램(lis/sb-lis.ps1 의 Handle, 고치지 않은 원본)에 그대로 넣어 완료되는 때 확인
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/aniko_t.py  (2번은 pwsh 필요, 없으면 건너뜀) · 번호·이름은 모두 지어낸 것
 import json,re,asyncio,time,sys,os,shutil,subprocess,tempfile,threading
@@ -92,7 +92,8 @@ async def main():
             (['SDMA'],['ANIKO'],None),(['proBNP'],['ANIKO'],None),(['췌장염 키트'],['ANIKO'],None),
             (['T4','SDMA'],['AU10V','ANIKO'],None),(['T4'],['AU10V'],None),(['종합 10종','CBC'],['NX700','BC2800'],None),
             (['SDMA','proBNP'],['ANIKO'],{'ANIKO':2}),(['SDMA','proBNP','췌장염 키트'],['ANIKO'],{'ANIKO':3}),
-            (['LDDST'],['AU10V'],{'AU10V':3}),(['ACTH 자극검사','SDMA','proBNP'],['AU10V','ANIKO'],{'AU10V':2,'ANIKO':2})]):
+            (['LDDST'],['AU10V'],{'AU10V':3}),(['ACTH 자극검사','SDMA','proBNP'],['AU10V','ANIKO'],{'AU10V':2,'ANIKO':2}),
+            (['CRP'],['NX700'],None),(['종합 10종','CRP'],['NX700'],None),(['T4','CRP'],['AU10V','NX700'],None)]):
             o=await send(500+i,ts);check(' + '.join(ts)+' → '+' · '.join(an)+(' '+json.dumps(need) if need else ''),sorted(o.get('an',[]))==sorted(an) and o.get('need')==need and not o.get('man'),g(o))
         o=await send(520,['SDMA','파보']);check('기계로 안 들어오는 키트가 섞이면 지금처럼 손으로 완료',o.get('an')==['ANIKO'] and o.get('man') is True,g(o))
         # 접수 전 오더에 합치기 · 고치기에서도 횟수가 맞게 바뀜
@@ -130,6 +131,10 @@ async def main():
             o,e=lis(507,(AN,0));check('키트 3가지: 3개가 다 오면 완료',done(o) and o['rcnt']['ANIKO']==3,o)
             o,e=lis(509,(AN,0),(AN,300),(AU,0));check('ACTH+키트 2가지: 코르티솔이 1번이면 기다림',not done(o),o)
             o,e=lis(509,(AU,0));check('ACTH+키트 2가지: 코르티솔 2번째에서 완료',done(o),o)
+            o,e=lis(510,(NX,0));check('CRP만: NX700 결과에서 완료',done(o),o)
+            o,e=lis(511,(NX,0));check('혈청화학+CRP: 한 번에 나온 NX700 결과에서 완료',done(o),o)
+            o,e=lis(512,(AU,0));check('T4+CRP: T4만 나오면 끝나지 않음',not done(o) and '남은 기계: NX700' in e.get('body',''),(o,e))
+            o,e=lis(512,(NX,0));check('T4+CRP: CRP까지 나오면 완료',done(o),o)
             await send(540,['SDMA','proBNP']);o,e=lis(540,(AN,0),(AN,60));check('같은 번호 결과가 3분 안에 이어 오면 서버는 1개로 셈 → 끝내지 않고 기다림(손으로 완료)',not done(o) and o['rcnt']['ANIKO']==1,o)
             srv.shutdown()
         else: print('SKIP pwsh 없음 (서버 PC 프로그램 쪽)')
