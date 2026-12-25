@@ -1360,7 +1360,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 00:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 01:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7883,6 +7883,61 @@ const KO_X={
 const koX=(k,v)=>KO_X[`${k}:${v}`]||KO_X[v]||null;
 /* 안내문 신호등: 소견 단계와 혈액 범위 밖 개수로 초록·노랑·빨강 */
 const XSEV={1:["지켜보기","#1f6f4e","#eef5f1","#bfd8ca"],2:["확인 필요","#9a6700","#fbf7ec","#e5d4a6"],3:["중요 소견","#b42318","#fbf1ef","#e8c2bd"]};
+/* 📚 교육 부록 (안내문 뒤에 붙는 1~2장) · 혈액 항목 읽는 법 + 노령 관리 요점 + 참고 기준 */
+const LABEDU={
+ crea:["크레아티닌","근육에서 나와 신장으로 배설되는 노폐물 · 신장이 거르는 힘","신장 기능 저하(만성 신장병·탈수·요로 폐색)","근육량이 적을 때(수치가 낮아도 신장이 좋다는 뜻은 아님)"],
+ bun:["BUN (요소질소)","단백질 대사 노폐물 · 신장과 함께 탈수·식이 영향","신장 기능 저하·탈수·고단백 식이·위장관 출혈","간 기능 저하·저단백 식이·다뇨"],
+ sdma:["SDMA","신장 기능이 25~40%만 떨어져도 오르는 조기 지표","초기 신장 기능 저하(크레아티닌보다 먼저 오름)","—"],
+ phos:["인 (PHOS)","신장·뼈 대사와 연결된 전해질","신장 기능 저하·성장기·용혈 검체","식욕 부진·부갑상선 항진·인슐린 치료 중"],
+ alt:["ALT","간세포 안에 있는 효소 · 간세포 손상 지표","간염·약물·독소·내분비 질환·담도 질환","의미 적음"],
+ ast:["AST","간과 근육에 있는 효소","간 손상·근육 손상(CK 함께 확인)·용혈","의미 적음"],
+ alp:["ALP","담도·뼈·스테로이드 영향을 받는 효소","담즙 정체·쿠싱·스테로이드·성장기(뼈)·고양이는 간 질환 의미 큼","의미 적음"],
+ ggt:["GGT","담도 상피 효소 · ALP와 함께 담즙 정체 판단","담도 질환·담낭 질환·스테로이드","의미 적음"],
+ tbil:["총빌리루빈","적혈구 분해 산물 · 간·담도·용혈","황달: 용혈·간 질환·담도 폐색","의미 적음"],
+ alb:["알부민","간에서 만드는 단백질 · 영양·간·장·신장 손실","탈수(농축)","간 기능 저하·단백 소실(장·신장)·염증·영양 부족"],
+ tp:["총단백","알부민+글로불린","탈수·만성 염증·면역 글로불린 증가","단백 소실·간 기능 저하·출혈"],
+ glob:["글로불린","면역·염증 단백질","만성 염증·감염·면역 질환·일부 종양","면역 저하·단백 소실"],
+ glu:["혈당","당 대사 · 긴장(특히 고양이)에 민감","당뇨·스트레스·스테로이드·쿠싱","인슐린 과다·간 기능 저하·패혈증·어린 소형견 공복"],
+ tcho:["콜레스테롤","지질 대사 · 식후·내분비 영향","갑상선 저하·쿠싱·당뇨·신증후군·식후","간 기능 저하·단백 소실 장질환"],
+ tg:["중성지방","지질 대사 · 공복 여부 영향 큼","식후·비만·췌장염·갑상선 저하·쿠싱·슈나우저 체질","의미 적음"],
+ lip:["리파아제","췌장 효소","췌장염·신장 기능 저하·스테로이드","의미 적음"],
+ amyl:["아밀레이스","췌장·장 효소","췌장염·신장 기능 저하","의미 적음"],
+ cpk:["CK (근육 효소)","근육 손상 지표","근육 손상·채혈 시 보정·경련·근염","의미 적음"],
+ na:["나트륨","체액 균형 전해질","탈수·염분 과다","구토·설사·애디슨병·과다 음수"],
+ k:["칼륨","심장·근육 기능에 중요한 전해질","신장 기능 저하·애디슨병·요로 폐색·용혈 검체","구토·설사·식욕 부진·만성 신장병(고양이)·이뇨제"],
+ cl:["염소","나트륨과 함께 체액 균형","탈수·산증","구토·이뇨제"],
+ ca:["칼슘","뼈·신경·근육 · 알부민 영향","부갑상선 항진·일부 종양·신장병·비타민D 과다·성장기","저알부민·췌장염·자간증·신장병"],
+ ica:["이온화 칼슘","실제 활성 칼슘","고칼슘혈증 원인 감별","저칼슘혈증(경련 위험)"],
+ hct:["적혈구 용적 (HCT)","혈액 중 적혈구 비율 · 빈혈·탈수","탈수·다혈증","빈혈(출혈·용혈·만성 질환·골수)"],
+ hgb:["헤모글로빈","산소를 나르는 단백질","탈수","빈혈"],
+ rbc:["적혈구 수","적혈구 개수","탈수","빈혈"],
+ wbc:["백혈구","면역·염증 세포","염증·감염·스트레스·스테로이드·백혈병","바이러스 감염·골수 억제·심한 패혈증"],
+ plt:["혈소판","지혈 세포 · 고양이는 뭉쳐 낮게 측정되기도","염증·철 결핍·비장 절제 후","면역 매개 파괴·출혈·진드기 매개 감염·골수 질환"],
+ t4:["갑상선 호르몬 (T4)","대사 속도 조절 호르몬","고양이 갑상선 기능 항진","개 갑상선 기능 저하·다른 질환의 영향(euthyroid sick)"],
+ cort:["코르티솔","부신 스트레스 호르몬","쿠싱·스트레스(단독 측정은 진단 아님)","애디슨병 의심"],
+ crp:["CRP (개 염증 지표)","급성 염증 단백질","염증·감염·수술 후·면역 질환","—"],
+ saa:["SAA (고양이 염증 지표)","급성 염증 단백질","염증·감염·췌장염·종양","—"],
+ sg:["요비중","소변 농축력 · 신장 기능과 수분 상태","탈수·농축뇨","신장 기능 저하·다음다뇨(쿠싱·당뇨·갑상선·간)"]};
+const SENIOR={
+ dog:[["검진 주기","7세 이상은 6개월마다 신체검사·혈액·요검사·혈압, 1년마다 흉부·복부 영상(심잡음이 있으면 심장 초음파)."],
+  ["체중·근육","체중은 월 1회. 5% 변화는 원인 확인. 근육이 빠지면 단백질 충분한 식사와 짧고 잦은 산책."],
+  ["식이·물","노령·질환에 맞는 처방식 상담. 물그릇은 여러 곳에, 음수량이 늘거나 줄면 기록해 주세요."],
+  ["치아","매일 칫솔질, 입냄새·침흘림·한쪽으로 씹기는 치과 신호. 치석 2단계 이상이면 스케일링 상담."],
+  ["관절·운동","미끄럼 방지 매트, 계단·점프 줄이기, 체중 관리, 관절 영양제. 일어나기 힘들어하거나 절뚝이면 내원."],
+  ["심장·호흡","잠잘 때 호흡수를 주 1회 세어 두세요(분당 30회 이하 정상). 기침·운동 후 헐떡임·실신은 바로 내원."],
+  ["신장·비뇨","물 많이 마시고 소변이 늘면 신장·호르몬 신호. 소변 색·횟수 변화, 실수가 잦아지면 요검사."],
+  ["인지·행동","밤에 서성임·방향 감각 저하·짖음 변화·낮밤 바뀜은 인지 기능 저하 신호. 규칙적인 산책과 놀이가 도움."],
+  ["집에서 매달 체크","□ 체중 □ 식사·물 양 □ 소변·대변 □ 잠잘 때 호흡수 □ 입냄새·잇몸 □ 혹·피부 □ 걸음·일어나기 □ 행동 변화"]],
+ cat:[["검진 주기","7세 이상은 6개월마다 신체검사·혈액(갑상선 T4 포함)·요검사·혈압, 1년마다 영상. 11세 이상은 SDMA·요검사를 더 자주."],
+  ["체중·근육","체중은 월 1회. 고양이는 등·허리 근육이 먼저 빠져요. 5% 변화는 원인 확인."],
+  ["식이·물","습식 병행으로 수분 섭취 늘리기, 물그릇·화장실은 여러 곳에 청결하게. 식사량이 줄면 2일 안에 내원."],
+  ["치아","매일 칫솔질 또는 치과용 간식, 침흘림·입 대고 앞발질·사료 떨어뜨리기는 치과 신호(치아 흡수 병변)."],
+  ["관절","점프를 꺼리거나 높은 곳에 안 올라가면 관절염 신호. 계단형 발판, 낮은 화장실, 체중 관리."],
+  ["심장·호흡","잠잘 때 호흡수 분당 30회 이하. 입 벌리고 숨쉬기·헐떡임은 응급."],
+  ["신장·갑상선","물 많이 마심·소변 늘어남·살 빠짐·식욕 증가는 신장병·갑상선 항진 신호. 구토가 잦아지면 내원."],
+  ["행동·인지","밤 울음·화장실 실수·숨기·그루밍 감소는 통증이나 인지 변화 신호일 수 있어요."],
+  ["집에서 매달 체크","□ 체중 □ 식사·물 양 □ 소변 덩어리 크기·횟수 □ 잠잘 때 호흡수 □ 구토 횟수 □ 그루밍·털 상태 □ 점프·활동 □ 행동 변화"]]};
+const CKREFS=["혈액 참고범위: 병원 기준(FUJIFILM DRI-CHEM NX700 · Mindray BC-2800Vet 제조사 참고치)","임상병리 해석: Stockham & Scott, Fundamentals of Veterinary Clinical Pathology (2nd ed.) · Ettinger & Feldman, Textbook of Veterinary Internal Medicine (8th ed.)","체형(BCS 9단계)·근육(MCS): WSAVA Global Nutrition Committee Guidelines","심장: ACVIM Consensus Guidelines for MMVD (Keene et al., JVIM 2019) · VHS: Buchanan & Bücheler, JAVMA 1995 · VLAS: Malcolm et al., JAVMA 2018","혈압: ACVIM Consensus Statement on Hypertension (Acierno et al., JVIM 2018)","신장: IRIS CKD Staging Guidelines (International Renal Interest Society, 2023)","치주: AVDC Periodontal Disease Stages · 슬개골 탈구: Putnam/Singleton grading","노령 관리: AAHA Senior Care Guidelines for Dogs and Cats (2023) · AAFP/AAHA Feline Life Stage Guidelines (2021)"];
 /* 🩺 검진 등급별 "이번에 확인한 항목" (혈액 항목은 오더 창 PKG_*와 같음 · 그 외 검사 구성은 병원 안내문 기준 · 원장님 확인 필요) */
 const PKG_EXAM={si:["PE","Dent","CBC","Chem","UA"],go:["PE","Dent","Eye","Ear","CBC","Chem","UA","XRT","XRA","US"],pr:["PE","Dent","Eye","Ear","CBC","Chem","UA","XRT","XRA","US","BP","SDMA","T4","GAS","INF"]};
 const PKG_NM={PE:"신체검사",Dent:"구강·치아",Eye:"눈",Ear:"귀",CBC:"혈구 검사 (CBC)",Chem:"혈청 화학",UA:"소변 검사",XRT:"흉부 X-ray",XRA:"복부 X-ray",US:"복부 초음파",BP:"혈압",SDMA:"SDMA (신장)",T4:"갑상선 (T4)",GAS:"혈액가스·전해질",INF:"염증 지표"};
@@ -7983,6 +8038,20 @@ function ckRepCanvas(p,hist,dimg,logo,ed){ed=ed||{};const Hd=id=>!!(ed.hide||{})
  if(A.length){sec("종합 평가");if(dx.length){dx.forEach(v=>item(v,koA,"a|"))}if(dd.length){y+=6;txt("추가 확인이 필요한 부분",M,y+20,17,WARN,1);y+=32;dd.forEach(v=>item(v,koA,"a|"))}}
  const P=splitItems(s.p,SOAP.P).filter(v=>!Hd("p|"+v));if(P.length){sec("앞으로의 계획");P.forEach(v=>item(v,koP,"p|"));const m=String(s.p||"").match(/Recheck in (\d+) months?|Annual wellness checkup/);if(m&&!Hd("rc")){const dt=new Date();dt.setMonth(dt.getMonth()+(m[1]?+m[1]:12));y+=8;rr(M,y,W-2*M,58,14,"#eef3f8","#b5c7db");txt(`다음 검진 권장: ${dt.getFullYear()}년 ${dt.getMonth()+1}월`,M+22,y+38,21,G,1);y+=58}}
  const note=String(ed.note||"").trim();if(note){sec("담당 수의사 한마디");const y0=y;y+=18;para(note,M+24,W-2*M-48,19,INK,0,30);y+=8;g.fillStyle=G;g.fillRect(M,y0,4,y-y0)}
+ /* 📚 교육 부록 A: 혈액 검사 항목 읽는 법 (이번에 검사한 항목 · 이상 항목은 색 점) */
+ const eduL=fd.lr.filter(L=>LABEDU[L.k]);if(eduL.length&&!Hd("eduA")){y+=44;g.fillStyle="#eef3f8";g.fillRect(0,y,W,46);txt("교육 자료 · 참고용",M,y+30,16,G,1);font(16,1);const tw0=g.measureText("교육 자료 · 참고용").width;txt("아래 내용은 일반적인 설명이에요. 아이의 상태는 담당 수의사 설명이 우선이에요.",M+tw0+14,y+30,13,SUB);y+=46;
+  sec("혈액 검사 항목 읽는 법",`이번에 검사한 ${eduL.length}개`);
+  const cw=[200,300,235,233],cx=[M,M+cw[0],M+cw[0]+cw[1],M+cw[0]+cw[1]+cw[2]];rr(M,y,W-2*M,34,8,"#eef0f3");["항목","무엇을 보는 검사","높으면 생각하는 것","낮으면 생각하는 것"].forEach((h,i)=>txt(h,cx[i]+10,y+23,14,SUB,1));y+=34;
+  eduL.forEach((L,n)=>{const E=LABEDU[L.k],hi=L.r&&L.v>L.r[1],lo=L.r&&L.v<L.r[0];font(13);const cells=[E[1],E[2],E[3]].map((t,i)=>wrap(t,cw[i+1]-18));const h=Math.max(2,...cells.map(c=>c.length))*19+14;if(n%2)rr(M,y,W-2*M,h,0,"#fafbfc");
+   txt(E[0],cx[0]+10,y+22,14,INK,1);font(12);txt(`${L.v} ${L.u}`,cx[0]+10,y+40,12,hi||lo?BAD:SUB);if(hi||lo){g.beginPath();g.arc(cx[0]+cw[0]-14,y+18,5,0,7);g.fillStyle=BAD;g.fill()}
+   cells.forEach((ls,i)=>{ls.forEach((l,j)=>{const em=(hi&&i===1)||(lo&&i===2);font(13,em);g.fillStyle=em?BAD:INK;g.fillText(l,cx[i+1]+10,y+22+j*19)})});y+=h;g.strokeStyle=LINE;g.lineWidth=1;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke()});
+  y+=6;para("'높으면·낮으면'은 교과서적인 원인 목록이에요. 수치는 식사·긴장·탈수·검체 상태에도 영향을 받아, 한 항목만으로 병을 단정하지 않고 다른 검사와 함께 해석해요.",M,W-2*M,13,SUB,0,21)}
+ /* 📚 교육 부록 B: 노령 관리 요점 (7세 이상, 또는 검진 등급을 고른 경우) */
+ const agey=(()=>{const bd=/^(\d{4})(?:-(\d{1,2}))?/.exec(p.birth||"");if(!bd)return null;return (Date.now()-new Date(+bd[1],(+bd[2]||1)-1,1))/31557600000})();
+ if((agey!=null&&agey>=7||p.pkg)&&!Hd("eduB")){const SR=SENIOR[cat?"cat":"dog"];sec(`${cat?"노령 고양이":"노령 강아지"} 관리 요점`,agey!=null?`${Math.floor(agey)}살 · 7세 이상 기준`:"7세 이상 기준");
+  SR.forEach(([h,t],i)=>{const y0=y;font(14,1);const hw=150;rr(M,y,W-2*M,10,0,null);txt(h,M+12,y+24,15,G,1);font(14);const ls=wrap(t,W-2*M-hw-24);ls.forEach((l,j)=>{g.fillStyle=INK;g.fillText(l,M+hw,y+24+j*22)});y+=Math.max(1,ls.length)*22+16;g.strokeStyle=LINE;g.lineWidth=1;g.beginPath();g.moveTo(M,y-4);g.lineTo(W-M,y-4);g.stroke()})}
+ /* 참고 기준 */
+ if(!Hd("refs")){y+=24;txt("참고 기준",M,y+16,13,SUB,1);y+=26;font(11);CKREFS.forEach(r=>{wrap("· "+r,W-2*M).forEach(l=>{g.fillStyle=SUB;g.fillText(l,M,y+12);y+=16})})}
  /* 꼬리 */
  y+=40;g.strokeStyle=LINE;g.lineWidth=1;g.beginPath();g.moveTo(M,y);g.lineTo(W-M,y);g.stroke();y+=16;
  para("이 안내문은 검진 당일 결과를 쉽게 정리한 것이에요. 수치 하나만으로 진단하지 않으니, 궁금한 점은 담당 수의사와 상담해 주세요.",M,W-2*M,15,SUB,0,24);
@@ -8017,6 +8086,7 @@ function ckEdItems(p){const s=p.soap||{},fd=ckFindings(p),G=[];
  const o=[];if(dentSets(p).ms.some(m=>dentSets(p).sets[m[0]].size))o.push({id:"dent",t:"치아 차트 그림"});o.push({id:"trend",t:"지난 검진과 비교 그래프"});if(/Recheck in|Annual wellness/.test(s.p||""))o.push({id:"rc",t:"다음 검진 권장 월"});G.push(["그 밖",o]);return G}
 function ckEdHtml(p){const e=ckEd(p);return `<details class="cked"${Object.keys(e.hide).length||Object.keys(e.txt).length||e.note?" open":""}><summary>✏ 확정 전에 고치기 <small>빼기 · 문구 바꾸기 · 한마디 (차트 원본은 그대로)</small></summary>
  ${ckEdItems(p).map(([h,L])=>`<div class="cke-g"><b>${esc(h)}</b>${L.map(x=>`<div class="cke-r${e.hide[fk(x.id)]?" off":""}"><label><input type="checkbox" data-ckh="${esc(x.id)}"${e.hide[fk(x.id)]?"":" checked"}>${x.lb?`<i>${esc(x.lb)}</i>`:""}${x.ed?"":`<span>${esc(x.t)}</span>`}</label>${x.ed?`<input class="in" data-ckt="${esc(x.id)}" value="${esc(e.txt[fk(x.id)]||"")}" placeholder="${esc(x.t)}">${x.en&&x.en!==x.t?`<small>${esc(x.en)}</small>`:""}`:""}</div>`).join("")}</div>`).join("")}
+ <div class="cke-g"><b>교육 부록 · 참고 기준</b>${[["eduA","혈액 검사 항목 읽는 법"],["eduB","노령 관리 요점 (7세 이상 또는 등급 고르면)"],["refs","참고 기준(문헌) 꼬리말"],["pkg","검진 등급 확인한 항목"],["home","집에서 이렇게 해 주세요"],["fxchg","지난 검진과 달라진 소견"]].map(([id,t])=>`<div class="cke-r${e.hide[fk(id)]?" off":""}"><label><input type="checkbox" data-ckh="${id}"${e.hide[fk(id)]?"":" checked"}><span>${t}</span></label></div>`).join("")}</div>
  ${(()=>{const fd=ckFindings(p),C=[];fd.cats.forEach(c=>c.ab.forEach(a=>{const f=fd.fx.find(x=>a.startsWith(x.lab+(x.side?" "+(x.side==="LT"||x.side==="OS"?"왼쪽":"오른쪽"):"")+":"));const x=f&&koX(f.k,f.v);if(x&&x[1]===3)C.push(a)}));return C.length?`<div class="cke-g"><b style="color:var(--bad)">담당 수의사가 직접 설명드릴 소견 <small>(자동 문구 없음 · 보호자에게 드릴 말을 적어 주세요)</small></b>${C.map(a=>`<div class="cke-r"><label><span>${esc(a)}</span></label><input class="in" data-ckt="xv|${esc("f|"+a)}" value="${esc(e.txt["xv|"+fk("f|"+a)]||"")}" placeholder="예: 초음파에서 간에 결절이 보여 세포검사를 권해 드려요"></div>`).join("")}</div>`:""})()}
  <div class="cke-g"><b>담당 수의사 한마디 <small>(쓰면 안내문 끝에 들어가요)</small></b><textarea class="in" rows="3" data-ckn="1" placeholder="예: 신장 수치가 경계라 3개월 뒤 소변 검사와 함께 다시 볼게요. 물을 충분히 마시게 해 주세요.">${esc(e.note||"")}</textarea></div>
  <button type="button" class="btn-xs" data-act="ckrreset">↺ 고친 것 모두 되돌리기</button></details>`}
