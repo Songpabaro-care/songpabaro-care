@@ -9,6 +9,8 @@ async function getDoc(p) {
   const safe = t.replace(/\son([a-z]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' data-sbon-$1=$2').replace(/(href|src|action)\s*=\s*"\s*javascript:([^"]*)"/gi, 'data-sbon-$1="$2" $1="#"').replace(/(href|src|action)\s*=\s*'\s*javascript:([^']*)'/gi, "data-sbon-$1='$2' $1=\"#\"");
   const d = new DOMParser().parseFromString(safe, 'text/html');
   d._len = t.length; d._raw = t; d._meta = meta; d._login = /인투통합회원|signIn|LOGIN/.test(t) && !/chartSearchTable|waitListTable|mReceiptCompletedTable/.test(t);
+  // 로그인이 풀리면 /plus/main 은 200이지만 표 없이 intoHealthLogin 만 있는 화면이 옴 (2026-12-25 확인)
+  if (/intoHealthLogin/.test(t) && !/<table|status_data_row|wait-inner/i.test(t)) d._login = true;
   return d;
 }
 // 화면 구조 힌트: 글자·이름 없이 표·줄의 이름표(id·class)와 개수만 (인투링크 화면이 바뀐 걸 찾기 위한 진단)
@@ -78,7 +80,7 @@ async function collect(opt = {}) {
     for (let pg = 1; pg <= (until < today ? 25 : 10); pg++) {
       const d = await getDoc('/plus/main?page=' + pg);
       const rows = [...d.querySelectorAll('tr.status_data_row')];
-      if (!rows.length) { if (pg === 1 && !d._login) res.err.push(`환축 목록이 비어 있어요 (응답 ${d._meta.status} ${d._meta.url} ${d._len}자) · 읽기 오류일 수 있어요 · 구조: ${shapeHint(d)}`); break; }
+      if (!rows.length) { if (pg === 1 && d._login) res.err.push('인투링크 로그인이 풀렸어요 · 접수실 크롬에서 인투링크에 다시 로그인한 뒤 \'다시 읽기\''); else if (pg === 1) res.err.push(`환축 목록이 비어 있어요 (응답 ${d._meta.status} ${d._meta.url} ${d._len}자) · 읽기 오류일 수 있어요 · 구조: ${shapeHint(d)}`); break; }
       let older = false;
       rows.forEach(r => { const c = cells(r); const rec = { owner: c[0], phone: c[1], pet: c[2], visit: c[3], psno: r.getAttribute('data-psno'), csno: r.getAttribute('data-csno'), hidx: r.getAttribute('data-hsptl_idx'), st: (r.children[2] || {}).className || '' }; res.pets.push(rec); if (rec.visit && rec.visit < until) older = true; });
       res.pages = pg;
