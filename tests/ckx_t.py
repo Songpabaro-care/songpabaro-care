@@ -115,6 +115,8 @@ async def main():
         pdfall=await pg.evaluate("(async()=>{const p=find('checkup','c1');const P=ckRepPages(p,S.ckr.c);const b=await ckRepPdf(p,P);const a=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<a.length;i++)s+=String.fromCharCode(a[i]);return btoa(s)})()")
         open('/tmp/ckx.pdf','wb').write(base64.b64decode(pdfall))
         pg1=await pg.evaluate("(()=>{const p=find('checkup','c1');return ckRepPages(p,S.ckr.c)[0].toDataURL('image/png')})()");open('/tmp/ckx_p1.png','wb').write(base64.b64decode(pg1.split(',')[1]))
+        bk=await pg.evaluate("(()=>{const p=find('checkup','c1'),c=S.ckr.c,W=c.width,PH=Math.round(W*1.414);const n=ckRepPages(p,c).length;return {brk:c.brk,n}})()");print('brk',bk)
+        check('appendix starts on its own page (forced break)', len(bk['brk'])==1 and bk['n']>=4)
         check('buttons', await pg.evaluate("!!document.querySelector('[data-act=ckrpdf]')&&!!document.querySelector('[data-act=ckrpages]')"))
         print('errors',errs)
         await b.close()
