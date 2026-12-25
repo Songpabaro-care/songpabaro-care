@@ -6,7 +6,7 @@
 <title>송파바로 보호자 결과지</title>
 <link rel="icon" href="icon-192.png">
 <style>
-:root{--bg:#f6f7f4;--card:#fff;--ink:#1f2a24;--sub:#6b776f;--line:#dfe5df;--brand:#2f7d5b;--brand2:#e8f3ed;--hi:#c2410c;--lo:#1d4ed8}
+:root{--bg:#f4f6f8;--card:#fff;--ink:#1c2430;--sub:#5f6b7a;--line:#dde3ea;--brand:#16324f;--brand2:#e9eef4;--hi:#b42318;--lo:#1d4ed8}
 @media(prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1d2621;--ink:#e8efe9;--sub:#93a39a;--line:#2e3a33;--brand:#4fb88a;--brand2:#1f3329}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;word-break:keep-all}
@@ -419,7 +419,7 @@ $("nc").addEventListener("click",e=>{const c=e.target.closest(".chip");if(!c)ret
 
 /* ================= 결과지 그리기 (캔버스 → 이미지) ================= */
 const W=1080,PAD=56,FONT='"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
-const COL={brand:"#2f7d5b",brand2:"#e8f3ed",ink:"#1f2a24",sub:"#6b776f",line:"#e3e8e3",hi:"#c2410c",hiBg:"#fff1e8",lo:"#1d4ed8",loBg:"#eaf0ff",ok:"#2f7d5b",okBg:"#e8f3ed",band:"#d6eadf"};
+const COL={brand:"#16324f",brand2:"#e9eef4",ink:"#1c2430",sub:"#5f6b7a",line:"#e1e5ea",hi:"#b42318",hiBg:"#fbf1ef",lo:"#1d4ed8",loBg:"#eaf0ff",ok:"#1f6f4e",okBg:"#eef5f1",band:"#d5dee8"};
 function lines(ctx,txt,maxW){const out=[];String(txt||"").split("\n").forEach(par=>{let cur="";for(const ch of par){if(ctx.measureText(cur+ch).width>maxW&&cur){out.push(cur);cur=ch}else cur+=ch}out.push(cur)});return out}
 function rr(ctx,x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function chart(ctx,x,y,w,h,k,sp){
@@ -433,7 +433,7 @@ function chart(ctx,x,y,w,h,k,sp){
   const Y=v=>py+ph-(v-mn)/(mx-mn)*ph,Xp=i=>a.length===1?px+pw/2:px+i*(pw/(a.length-1));
   if(lo!=null&&hi!=null){ctx.fillStyle=COL.band;ctx.fillRect(px,Y(hi),pw,Y(lo)-Y(hi))}
   f(15);ctx.fillStyle=COL.sub;if(hi!=null)ctx.fillText(String(hi),x+12,Y(hi)+5);if(lo!=null)ctx.fillText(String(lo),x+12,Y(lo)+5);
-  ctx.strokeStyle="#7aa893";ctx.lineWidth=3;ctx.beginPath();a.forEach((p,i)=>{i?ctx.lineTo(Xp(i),Y(p.v)):ctx.moveTo(Xp(i),Y(p.v))});ctx.stroke();
+  ctx.strokeStyle="#2a5f8f";ctx.lineWidth=3;ctx.beginPath();a.forEach((p,i)=>{i?ctx.lineTo(Xp(i),Y(p.v)):ctx.moveTo(Xp(i),Y(p.v))});ctx.stroke();
   const step=Math.max(1,Math.ceil(a.length/6));
   a.forEach((p,i)=>{const s=(hi!=null&&p.v>hi)?COL.hi:(lo!=null&&p.v<lo)?COL.lo:COL.ok;ctx.beginPath();ctx.arc(Xp(i),Y(p.v),7,0,7);ctx.fillStyle=s;ctx.fill();ctx.lineWidth=2;ctx.strokeStyle="#fff";ctx.stroke();
     if(i%step===0||i===a.length-1){const d=new Date(p.t),lab=(a[a.length-1].t-a[0].t>300*864e5?`${String(d.getFullYear()).slice(2)}.`:"")+`${d.getMonth()+1}/${d.getDate()}`;f(15);ctx.fillStyle=COL.sub;const tw=ctx.measureText(lab).width;ctx.fillText(lab,Math.min(x+w-tw-6,Math.max(x+6,Xp(i)-tw/2)),y+h-22);
@@ -459,7 +459,7 @@ function paint(ctx,L,measure){
   if(D){ctx.fillStyle="#fff";ctx.fillRect(0,0,W,99999)}
   /* 머리 */
   if(D){ctx.fillStyle=COL.brand;ctx.fillRect(0,0,W,170)}
-  f(26,600);if(D){ctx.fillStyle="#cfe8db";ctx.fillText(HOSP,X,62)}
+  f(26,600);if(D){ctx.fillStyle="#b7c7d9";ctx.fillText(HOSP,X,62)}
   f(44,800);if(D){ctx.fillStyle="#fff";ctx.fillText("혈액검사 결과 안내",X,122)}
   y=170+44;
   const pn=$("pn").value.trim()||"우리 아이",spk=L.sp==="cat"?"고양이":"강아지",dt=$("dt").value;
