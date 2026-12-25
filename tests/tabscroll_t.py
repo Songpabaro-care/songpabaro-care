@@ -66,7 +66,7 @@ async def main():
     d0=int(datetime.datetime.now().replace(hour=0,minute=1,second=0,microsecond=0).timestamp()*1000)
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"Barotab1","ok":True}},
       "rooms":{"songpa-baro-care":{"care_patients":{
-        "h1":{"id":"h1","name":"롱롱","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],"tasks":[{"id":"t1","name":"호흡수 측정","due":now-20*60000,"every":1},{"id":"t3","name":"체온 측정","due":now-20*60000,"every":1},{"id":"t2","name":"아목시실린 20 mg/kg IV","due":d0,"every":12}]}}}}})
+        "h1":{"id":"h1","name":"호두","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],"tasks":[{"id":"t1","name":"호흡수 측정","due":now-20*60000,"every":1},{"id":"t3","name":"체온 측정","due":now-20*60000,"every":1},{"id":"t2","name":"아목시실린 20 mg/kg IV","due":d0,"every":12}]}}}}})
     ok=True
     def check(n,c):
         nonlocal ok

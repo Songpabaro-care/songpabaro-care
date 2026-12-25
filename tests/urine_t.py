@@ -42,7 +42,7 @@ async def main():
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
       "rooms":{"songpa-baro-care":{"config":{"lab":{"mode":"collect"}},
         "labv":{"7995":{"URINE":{"t":t-60000,"u":"fluidlab #000189 · 2026-12-06 13:36:15","items":{"USG":"1.0460","U-RBC":"30 /µL","U-WBC":"3 /µL","U-SEC":"0-5 /µL","U-nSEC":"5-25 /µL","U-세균":"Negative"}}}},
-        "checkup_patients":{"c1":{"id":"c1","name":"보리","species":"dog","room":"검진 1","pe":{"ccs":"2 very soft"},"soap":{}}},"care_patients":{"h9":{"id":"h9","name":"나나","chartNo":"7995","species":"cat","category":"입원","logs":[]}}}}})
+        "checkup_patients":{"c1":{"id":"c1","name":"보리","species":"dog","room":"검진 1","pe":{"ccs":"2 very soft"},"soap":{}}},"care_patients":{"h9":{"id":"h9","name":"마루","chartNo":"7995","species":"cat","category":"입원","logs":[]}}}}})
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
         errs=[]

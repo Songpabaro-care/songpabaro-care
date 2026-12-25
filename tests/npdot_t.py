@@ -60,7 +60,7 @@ async def handle(route):
 async def main():
     now=int(time.time()*1000)
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"Barotab1","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"롱롱","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],
+      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"호두","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],
         "anes":[{"id":"a1","start":now-12*60000,"bw":5.8,"asa":"II","proc":"중성화","ck":[],"rows":[],"drugs":[],"events":[],"by":"t"}],
         "tasks":[{"id":"t2","name":"바이탈 측정","due":now-10*60000,"every":4}]}},
         "checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"77","species":"dog","soap":{"s":"","o":"","a":"","p":""},"pe":{}}}}}})
