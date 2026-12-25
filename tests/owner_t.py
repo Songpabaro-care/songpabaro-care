@@ -59,7 +59,7 @@ async def tapx(pg,sel,i=0):
     await pg.wait_for_timeout(450)
 async def main():
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장님 폰","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"밍크","chartNo":"1001","species":"dog","category":"입원","owner":"김철수"}},
+      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"단추","chartNo":"1001","species":"dog","category":"입원","owner":"김철수"}},
         "checkup_patients":{"c1":{"id":"c1","name":"보리","chartNo":"2001","species":"dog","owner":"이영희","breed":"푸들"}},
         "discharged_patients":{"d1":{"id":"d1","name":"코코","chartNo":"3001","owner":"박민수","dischargedTs":int(time.time()*1000)}}}}})
     async with async_playwright() as p:
@@ -74,7 +74,7 @@ async def main():
         txt=await pg.evaluate("document.body.innerText");ok('화면에 보호자 이름 안 보임','이영희' not in txt)
         cache=await pg.evaluate("Object.keys(localStorage).filter(k=>k.startsWith('cc:')).map(k=>localStorage.getItem(k)).join('')")
         ok('기기 캐시에도 없음',('이영희' not in cache) and ('김철수' not in cache))
-        ok('동물번호 중복 확인',await pg.evaluate("dup({name:'다른이름',chartNo:'1001'})") and not await pg.evaluate("dup({name:'밍크',chartNo:'9999'})"))
+        ok('동물번호 중복 확인',await pg.evaluate("dup({name:'다른이름',chartNo:'1001'})") and not await pg.evaluate("dup({name:'단추',chartNo:'9999'})"))
         print('\n'.join(LOG));print('errors',errs);await b.close()
 try:
     asyncio.run(main())

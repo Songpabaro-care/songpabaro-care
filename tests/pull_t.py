@@ -7,7 +7,7 @@ from playwright.async_api import async_playwright
 async def main():
     mk=lambda i,n,no:{"id":i,"name":n,"chartNo":no,"species":"dog","room":"외래","category":"외래","logs":[],"adm":"2026-12-10"}
     E.DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"x","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"a":mk("a","모리","2496"),"b":mk("b","베리","11904"),"c":mk("c","호피","8454")},"checkup_patients":{}}}})
+      "rooms":{"songpa-baro-care":{"care_patients":{"a":mk("a","보라","1001"),"b":mk("b","두리","1002"),"c":mk("c","하늘","1003")},"checkup_patients":{}}}})
     ok=True
     def check(n,c):
         nonlocal ok
@@ -23,24 +23,24 @@ async def main():
         n0=await pg.evaluate("document.querySelectorAll('#pullL .pi').length")
         check('list shows 3 care patients',n0==3)
         await pg.evaluate("document.getElementById('pullQ').dataset.same='1'")
-        # 한글 조합 중(ㅁ→모→몰→모리 …)에 칸이 그대로여야 함
+        # 한글 조합 중(ㅂ→보→볼→보라 …)에 칸이 그대로여야 함
         cdp=await ctx.new_cdp_session(pg);await pg.focus('#pullQ')
-        steps=[('ㅁ',1),('모',1),('몰',1)]
+        steps=[('ㅂ',1),('보',1),('볼',1)]
         for t,n in steps:
             await cdp.send('Input.imeSetComposition',{'text':t,'selectionStart':len(t),'selectionEnd':len(t)});await pg.wait_for_timeout(120)
             same=await pg.evaluate("(()=>{const i=document.getElementById('pullQ');return !!i&&i.dataset.same==='1'&&document.activeElement===i})()")
             check(f'composing "{t}": same input, still focused',same)
-        await cdp.send('Input.insertText',{'text':'모리'});await pg.wait_for_timeout(200)
+        await cdp.send('Input.insertText',{'text':'보라'});await pg.wait_for_timeout(200)
         v=await pg.evaluate("document.getElementById('pullQ').value")
-        check('typed 모리 stays 모리 (not split)',v=='모리')
-        check('list filtered to 모리',await pg.evaluate("[...document.querySelectorAll('#pullL .pi b')].map(x=>x.textContent).join()")=='모리')
-        await pg.fill('#pullQ','8454');await pg.wait_for_timeout(200)
-        check('number search works',await pg.evaluate("[...document.querySelectorAll('#pullL .pi b')].map(x=>x.textContent).join()")=='호피')
+        check('typed 보라 stays 보라 (not split)',v=='보라')
+        check('list filtered to 보라',await pg.evaluate("[...document.querySelectorAll('#pullL .pi b')].map(x=>x.textContent).join()")=='보라')
+        await pg.fill('#pullQ','1003');await pg.wait_for_timeout(200)
+        check('number search works',await pg.evaluate("[...document.querySelectorAll('#pullL .pi b')].map(x=>x.textContent).join()")=='하늘')
         await pg.fill('#pullQ','없는이름');await pg.wait_for_timeout(200)
         check('no match message',await pg.evaluate("/없어요/.test(document.getElementById('pullL').textContent)"))
         await pg.fill('#pullQ','');await pg.wait_for_timeout(200)
         await pg.click('#pullL .pi[data-id=b]');await pg.wait_for_timeout(1200)
-        check('pull button still makes the card',await pg.evaluate("(S.p.checkup||[]).some(x=>x.name==='베리')"))
+        check('pull button still makes the card',await pg.evaluate("(S.p.checkup||[]).some(x=>x.name==='두리')"))
         print('errors',errs);check('no page errors',not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')

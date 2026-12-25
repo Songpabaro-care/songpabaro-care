@@ -60,7 +60,7 @@ async def handle(route):
 async def main():
     now=int(time.time()*1000);H=3600000
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"Barotab1","ok":True}},
-      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"롱롱","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],"tasks":[{"id":"t1","name":"심박수·호흡수·혈압 측정","due":now-10*60000,"every":4},{"id":"t2","name":"바이탈 측정","due":now-10*60000,"every":4}]}},
+      "rooms":{"songpa-baro-care":{"care_patients":{"h1":{"id":"h1","name":"호두","chartNo":"1207","species":"dog","bw":"5.83","category":"입원","logs":[],"tasks":[{"id":"t1","name":"심박수·호흡수·혈압 측정","due":now-10*60000,"every":4},{"id":"t2","name":"바이탈 측정","due":now-10*60000,"every":4}]}},
         "checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"77","species":"dog","soap":{"s":"","o":"","a":"","p":""},"pe":{}}}}}})
     ok=True
     def check(n,c):

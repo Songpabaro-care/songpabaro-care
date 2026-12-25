@@ -61,7 +61,7 @@ async def main():
     now=int(time.time()*1000)
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"Barotab1","ok":True}},
       "rooms":{"songpa-baro-care":{
-        "care_patients":{"h1":{"id":"h1","name":"롱롱","chartNo":"1207","species":"dog","bw":"5.8","category":"입원","logs":[],"pe":{"vhs":"9.0"}}},
+        "care_patients":{"h1":{"id":"h1","name":"호두","chartNo":"1207","species":"dog","bw":"5.8","category":"입원","logs":[],"pe":{"vhs":"9.0"}}},
         "checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"77","species":"dog","soap":{"s":"","o":"","a":"","p":""},"pe":{}}},
         "vin":{"a1":{"t":now-60000,"no":"0077","vhs":10.2,"vlas":2.1,"src":"테스트PC"},
                "a2":{"t":now-120000,"no":"999","vhs":9.5,"wait":1},
