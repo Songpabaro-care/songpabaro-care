@@ -1353,7 +1353,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 15:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 16:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4481,13 +4481,13 @@ setInterval(fcAvoid,1000);addEventListener("resize",fcAvoid);
 const fcBot=()=>Math.max(0,Math.min(600,Math.round(+(qls("fcbot")||0))||0));
 const FCB=48;   /* 아래쪽 여백: 맨 아래 줄이 화면 끝에 붙지 않게 조금 띄움 */
 function fcPlace(x,y){const el=$("#fchat");if(!el||FC.pip)return[x,y];const w=el.offsetWidth||320,h=el.offsetHeight||60;x=Math.max(4,Math.min(innerWidth-w-4,x));y=Math.max(4,Math.min(innerHeight-h-Math.max(FCB,fcBot()),y));el.style.left=x+"px";el.style.top=y+"px";return[x,y]}
-async function fcPipOpen(){const el=$("#fchat");if(FC.pip||!window.documentPictureInPicture)return;
- try{const w=await documentPictureInPicture.requestWindow({width:+(qls("fpw")||340),height:+(qls("fph")||440)});FC.pip=w;qls("fcpip","1");try{sessionStorage.setItem("fcpipOwn","1")}catch(x){}fcBan();
+async function fcPipOpen(){const el=$("#fchat");if(FC.pip||FC.opening||!window.documentPictureInPicture)return;FC.opening=true;
+ let w=null;try{w=await documentPictureInPicture.requestWindow({width:+(qls("fpw")||340),height:+(qls("fph")||440)});FC.pip=w;qls("fcpip","1");try{sessionStorage.setItem("fcpipOwn","1")}catch(x){}fcBan();
   document.querySelectorAll("style").forEach(st=>w.document.head.appendChild(st.cloneNode(true)));w.document.documentElement.dataset.theme=document.documentElement.dataset.theme||"";w.document.title="송파바로 채팅";
   w.document.body.style.cssText="margin:0;padding:0;overflow:hidden;height:100vh";w.document.documentElement.style.overflow="hidden";el.classList.add("pip");el.classList.remove("min");el.style.display="flex";w.document.body.appendChild(el);w.document.addEventListener("paste",sbPaste);fcRender();
   FC.pmin=false;
   let rt;w.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{if(FC.pmin)return;qls("fpw",String(w.innerWidth));qls("fph",String(w.innerHeight))},400)});
-  w.addEventListener("pagehide",()=>{if(!FC.unloading&&FC.userClose){qls("fcpip","0");try{sessionStorage.removeItem("fcpipOwn")}catch(x){}}FC.userClose=false;el.classList.remove("pip");document.body.appendChild(el);FC.pip=null;fcShow();if(!FC.unloading)fcArm()})}catch(x){toast("띄우지 못했어요")}}
+  w.addEventListener("pagehide",()=>{if(FC.pip!==w)return;if(!FC.unloading&&FC.userClose){qls("fcpip","0");try{sessionStorage.removeItem("fcpipOwn")}catch(x){}}FC.userClose=false;el.classList.remove("pip");document.body.appendChild(el);FC.pip=null;fcShow();if(!FC.unloading)fcArm()});FC.opening=false}catch(x){FC.opening=false;/* 띄우다 실패하면 채팅창을 원래 자리로 되돌려요(그냥 사라지지 않게) */try{if(w){FC.pip=null;el.classList.remove("pip");document.body.appendChild(el);try{w.close()}catch(e){}fcShow()}}catch(e){}toast("띄우지 못했어요 · 다시 📌을 눌러 보세요")}}
 function fcRender(){const m=$("#fcM",FC.pip),root=FC.pip?FC.pip.document:document,box=root.getElementById("fcM");if(!box)return;
  const mid=qMid(),arr=Object.entries(Q.chat).filter(([,c])=>c&&(c.t||0)>=mid).sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0).map(([,c])=>c).slice(-40),stick=box.scrollHeight-box.scrollTop-box.clientHeight<60;
  box.innerHTML=arr.map(c=>`<div class="ln${c.uid===AU.uid?" me":""}"><span class="lw">${esc(c.uid===AU.uid?"나":c.by||"직원")} ${hhmm(c.t)}</span> ${esc(c.text)}</div>`).join("")||'<div class="w">아직 메시지가 없어요</div>';{const nb=root.getElementById("fcNew"),cn=Object.keys(Q.chat).length,jump=Date.now()-(FC.jump||0)<6000;if(stick||jump){box.scrollTop=box.scrollHeight;FC.nb=0}else if(FC.lastN!=null&&cn>FC.lastN)FC.nb=(FC.nb||0)+cn-FC.lastN;FC.lastN=cn;if(nb){const sh=()=>{nb.hidden=!FC.nb;nb.textContent=`↓ 새 메시지 ${FC.nb}`};sh();nb.onclick=e=>{e.stopPropagation();box.scrollTop=box.scrollHeight;FC.nb=0;sh()};box.onscroll=()=>{if(box.scrollHeight-box.scrollTop-box.clientHeight<60&&FC.nb){FC.nb=0;sh()}}}}
