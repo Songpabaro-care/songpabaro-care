@@ -10,7 +10,7 @@
 | `docs/vhs-pacs-design.md` | 인투팍스 창·번호 인식 설계(A안 접음, B안 구현) |
 | `docs/vhs-pacs-handover.md` | **인투팍스 창 읽기 부분만** 따로 모은 인수인계(구조·코드 위치·확인 못 한 것·안 될 때·다음 할 일) |
 | `docs/app-features.md` | 앱 기능 목록(기능을 바꾸면 같은 PR에서 이 표도 고쳐요) |
-| `docs/clinic-pacs-setup.md` | 진료실 PC에서 할 일 체크리스트(머지되어 있지 않으면 아래 "열려 있는 것" 참고) |
+| `docs/clinic-pacs-setup.md` | 진료실 PC에서 할 일 체크리스트 |
 
 ## 1. 사람과 목적
 - **코드맨** = 수의사 팀 운영자(개발자 아님). 쉬운 한국어, 짧게, 전문용어 최소. **머지는 코드맨이 "머지"라고 할 때만**(오타 "모지"·"머집" 포함). PR 본문은 "왜 / 무엇을 / 테스트 / 확인 못 한 것 / 효과". 윈도우 PC·서버 PC·실제 인투팍스는 여기서 못 확인하므로 **확인 못 한 것은 솔직히** 쓴다.
@@ -62,7 +62,7 @@
 6. 고양이 데이터로 `ACAL` 일반화.
 
 ## 8. 열려 있는 것(브랜치·PR)
-- `claude/clinicpacs-doc-1797289004` — `docs/clinic-pacs-setup.md`(진료실 체크리스트), **머지 대기**.
+- `docs/clinic-pacs-setup.md`(진료실 체크리스트)는 머지됐어요.
 - `claude/vhswin-design-1797267663` — 창 공유 방식(접음). 머지하지 않는다.
 - 그 밖의 오래된 브랜치(`liftfix*`, `fcbot*` 등)는 의도적으로 머지하지 않았다. 새 작업은 항상 `origin/main`에서 새 브랜치 `claude/<주제>-<번호>`로 시작한다.
 - 열린 PR은 `gh api repos/songpabaro-care/songpabaro-care/pulls`로 먼저 확인.
