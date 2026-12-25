@@ -249,6 +249,13 @@ body.pcmode.ckfull #toast,body.scron #toast{left:50%}/* 전체 폭(--pcw:100vw)�
 #pcsplit{display:none;position:fixed;top:0;bottom:0;left:calc(var(--pcw,560px) - 5px);width:10px;z-index:32;cursor:col-resize;touch-action:none}#pcsplit::after{content:"";position:absolute;top:50%;left:3px;width:4px;height:46px;margin-top:-23px;border-radius:3px;background:#c8ccd8}#pcsplit:hover::after,#pcsplit.on::after{background:var(--brand)}body.pcmode #pcsplit{display:block}body.pcdrag{user-select:none;cursor:col-resize}
 body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));gap:7px;align-items:start}
 .uaimg img{display:block;width:100%;max-height:260px;object-fit:contain;background:#eee;border-radius:10px;cursor:zoom-in}.uaimg img.big{max-height:none;cursor:zoom-out}.uaimg .meta{display:block;margin-top:3px}
+#qomBody .qgrp{display:block;border:0;border-radius:0;background:none;overflow:visible}
+.qbar{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom,0px));z-index:6;background:var(--card);border-top:1px solid var(--line);margin:8px -18px calc(-18px - env(safe-area-inset-bottom,0px));padding:8px 18px calc(12px + env(safe-area-inset-bottom,0px));display:grid;gap:7px}
+.qsels{display:flex;gap:5px;overflow-x:auto}.qsels .chip{flex:none;color:#4655c9;background:#eef0fd;border-color:#c7cdf6}
+.qbar2{display:flex;gap:8px;align-items:center}.qbar2 .in{flex:1;min-width:0}.qurg{display:flex;align-items:center;gap:5px;font-weight:800;color:#c93a3a;white-space:nowrap}
+.qlast{display:flex;gap:8px;width:100%;margin:8px 0 0;padding:9px 12px;border-radius:12px;border:1.5px solid #c7cdf6;background:#eef0fd;color:#4655c9;text-align:left;white-space:nowrap}.qlast span{overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+/* 넓은 화면: 검사 의뢰 창은 전체 폭으로 여러 단에 펼쳐요 */
+@media(min-width:1000px){body.pcmode #qom{right:0;width:auto}#qom .sheet{max-width:min(1500px,96vw)}#qTests{columns:250px;column-gap:16px}.qsec{break-inside:avoid}/* 넓은 화면은 묶음 구성을 마우스를 올리면 보여 줘서 높이를 줄여요 */#qTests .chip.qpn small{display:none}}
 .qcntw{position:sticky;top:46px;z-index:5;background:var(--card);margin:-6px 0 0;padding:6px 0}/* 제목 줄(sticky, 약 64px)이 -18px에 붙으니 그 바로 아래(46px)에 붙임 */.qcntw:empty{display:none}
 .qcnt{margin:0;box-shadow:0 4px 10px rgba(0,0,0,.08);padding:9px 12px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5b70a;font-size:14px;font-weight:700;color:#8a5200}.qcnt b{font-size:16px}.qcnt.ok{background:#e9f8ef;border-color:#12b76a;color:#127a4a}.qcnt.over{background:#fdecec;border-color:#e5484d;color:#b42318}.qplr{margin:0 0 8px;font-size:12.5px}.qplr summary{cursor:pointer;color:var(--mute);font-weight:700}
 .uash{max-width:760px!important;width:min(760px,96vw)!important}.uah{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.uah b{font-size:17px}
@@ -1353,7 +1360,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 16:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/25 18:50</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4301,7 +4308,7 @@ function ideaRender(){const el=$("#ideaBody");if(!el)return;const keep=$("#ideaT
 async function qSendChat(){const t=$("#qtxt"),v=(t.value||"").trim();if(!v)return;Q.jump=Date.now();t.value="";try{await qPost(QCH(),{text:v.slice(0,1000)})}catch(e){t.value=v;toast("보내지 못했어요")}}
 /* ---- 오더 보내기 창 ---- */
 function fcPlanBtn(){const b=document.getElementById("fcPl")||(FC.pip&&FC.pip.document.getElementById("fcPl"));if(b)b.style.display=planOn()?"":"none";try{fcChartBtn()}catch(e){}}
-function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";qomRender();$("#qom").classList.add("open")}
+function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";Q.pkgIt=[];Q.prePid=Q.preRoom="";qomRender();$("#qom").classList.add("open")}
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
 const planOn=()=>true;
 const CHEMI=Object.values(CHEM).flat();
@@ -4378,7 +4385,7 @@ function sbPaste(e){try{const tx=e.clipboardData.getData("text");if(tx&&tx.start
 document.addEventListener("paste",sbPaste);
 /* 접수 전 오더 수정: 대기 파트 항목은 넣고 빼기, 접수·완료된 파트는 그대로 */
 function qEditOpen(k){const o=Q.ords[k];if(!o)return;const p=qParts(o);if(!Object.values(p).some(x=>x&&x.s==="new")){toast("이미 접수된 오더라 수정할 수 없어요");return}
- Q.edit=k;Q.pre={pid:o.pid||"",name:o.pname||"",room:o.room||"",chart:o.chart||""};Q.sel=new Set();
+ Q.edit=k;Q.pre={pid:o.pid||"",name:o.pname||"",room:o.room||"",chart:o.chart||""};Q.sel=new Set();Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";Q.pkgIt=[];Q.prePid=Q.preRoom="";
  (o.tests||[]).forEach(t=>{if(t==="기타")return;const pn=PANELS.find(x=>x[0]===t);if(pn&&pn[1].length)pn[1].forEach(x=>Q.sel.add(x));else Q.sel.add(t)});
  let m=o.memo||"";const um=m.match(/^채뇨: ([^·]+?)(\s·\s|$)/);Q.uc=um?um[1].trim():"";if(um)m=m.slice(um[0].length);
  qomRender();$("#qEtc").value=m;$("#qUrg").checked=!!o.urgent;$("#qom").classList.add("open")}
@@ -4415,25 +4422,33 @@ async function qEditCancel(){const k=Q.edit;if(!k)return;const o=Q.ords[k];if(!c
 function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((S.p.checkup&&S.p.checkup.length?S.p.checkup:S.pcCk)||[]).map(p=>({p,g:"검진"}))],pr=Q.pre;
  $("#qomBody").innerHTML=`<div id="qCnt" class="qcntw">${qCntHtml()}</div>${planOn()&&!Q.edit?`<button type="button" class="btn gh" style="width:100%;margin-bottom:8px" data-act="plango">📋 인투벳 Plan에서 가져오기</button>`:""}${pr?`<div class="tstrip" style="border-style:solid;color:var(--ink)"><b>${esc(pr.name)}</b>${pr.room?" · "+esc(pr.room):""}${pr.chart?" · #"+esc(pr.chart):""}<span>${Q.edit?"오더 수정 중":"이 환축으로 보냄"}</span></div>${Q.edit?qEditNote():""}`:`<div class="f"><label>환축</label><select class="in" id="qPt"><option value="">— 케어 노트 환축에서 고르기 (또는 아래 직접 입력) —</option>${pts.map(x=>`<option value="${esc(x.p.id)}">[${x.g}] ${x.p.species==="cat"?"🐱":"🐶"} ${esc(x.p.name)} · ${esc(x.p.room||"")}</option>`).join("")}</select></div>`}
  <div class="g2"><div class="f"><label>이름</label><input class="in" id="qName" value="${esc(pr?pr.name:"")}" placeholder="환축 이름"></div><div class="f"><label>환축번호 (인투벳)</label><input class="in" id="qNo" inputmode="numeric" value="${esc(pr&&pr.chart||"")}" placeholder="기계에 넣는 번호와 같게"><small class="fhint">결과 자동 완료에 필요해요</small></div></div>
+ <div id="qLast">${qLastHtml(pr&&pr.chart||"")}</div>
  <div id="qTests">${qTestsHtml()}</div>
- <input class="in" id="qEtc" style="margin-top:8px" placeholder="💬 전달 메모 (예: 금식 12시간 확인) · 자동 완료에 영향 없음">
- <label style="display:flex;align-items:center;gap:8px;font-weight:800;color:#c93a3a;margin-top:8px"><input type="checkbox" id="qUrg"> 🚨 긴급</label>
- ${Q.edit?`<div class="row"><button class="btn" style="flex:2;background:#4655c9" data-act="qedsave">✏️ 수정 저장</button><button class="btn" style="flex:1;background:#fff;color:#c93a3a;border:1.5px solid #f0c4c4" data-act="qedcx">🗑 오더 취소</button></div>`:`<button class="btn" style="width:100%;background:#4655c9" data-act="qosend">검사 오더 보내기</button>`}`;
+ <div class="qbar"><div id="qSelBar">${qSelHtml()}</div>
+ <div class="qbar2"><label class="qurg"><input type="checkbox" id="qUrg"> 🚨 긴급</label><input class="in" id="qEtc" placeholder="💬 전달 메모 (예: 금식 12시간 확인)"></div>
+ ${Q.edit?`<div class="row"><button class="btn" style="flex:2;background:#4655c9" data-act="qedsave">✏️ 수정 저장</button><button class="btn" style="flex:1;background:#fff;color:#c93a3a;border:1.5px solid #f0c4c4" data-act="qedcx">🗑 오더 취소</button></div>`:`<button class="btn" style="width:100%;background:#4655c9" data-act="qosend">검사 오더 보내기</button>`}</div>`;
  const h3=$("#qom h3");if(h3)h3.textContent=Q.edit?"✏️ 검사 오더 수정":"🧪 검사 오더 보내기";
+ ["#qName","#qNo"].forEach(k=>{const e=$(k);if(e)e.oninput=()=>{if(Q.prePid){Q.prePid=Q.preRoom="";const sel=$("#qPt");if(sel)sel.value=""}const l=$("#qLast");if(l)l.innerHTML=qLastHtml()}});
  const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}Q.pkgSp="";if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()}}
 const qAuto=x=>"";/* 기계 이름 표시는 뺌 · 어느 기계인지는 앱이 알아서 인식(qAnOf) */
-function qCntHtml(){return Q.chemN>0?(()=>{const n=planCnt(),ok=n===Q.chemN;return `<div class="qcnt${ok?" ok":n>Q.chemN?" over":""}">🧪 혈청화학 <b>${n} / ${Q.chemN}</b> ${ok?"✓ 다 골랐어요":n>Q.chemN?"· Plan보다 많이 골랐어요":"· Plan 개수만큼 골라 주세요"}</div>`})():""}
-function qTestsUpd(){const t=$("#qTests");if(t)t.innerHTML=qTestsHtml();const c=$("#qCnt");if(c)c.innerHTML=qCntHtml()}
-function qTestsHtml(){const pc="";const unk=Q.planRaw?Q.planRaw.filter(x=>!x[0]).length:0,pr=Q.planRaw&&Q.planRaw.length?`<details class="qplr"${unk?" open":""}><summary>📋 인투벳 Plan에서 읽은 줄 ${Q.planRaw.length}개${unk?` · ⚠ 못 맞춘 줄 ${unk}개 (아래 직접 고르기)`:""}</summary>${Q.planRaw.map(([a,b])=>`<div class="meta">${a?`<b>${esc(a)}</b> ← `:"(못 맞춤) "}${esc(b)}</div>`).join("")}</details>`:"";const grp=(g,a)=>`<div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div>`;
- const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
+function qCntHtml(){return Q.chemN>0?(()=>{const n=planCnt(),ok=n===Q.chemN;return `<div class="qcnt${ok?" ok":n>Q.chemN?" over":""}">🧪 혈청화학 <b>${n} / ${Q.chemN}</b> ${ok?"✓ 다 골랐어요":n>Q.chemN?`· ${Q.planRaw?"Plan":"묶음"}보다 많이 골랐어요`:`· ${Q.planRaw?"Plan":"묶음"} 개수만큼 골라 주세요`}</div>`})():""}
+function qSelHtml(){const a=qCompress(Q.sel);return a.length?`<div class="qsels">${a.map(x=>`<button type="button" class="chip" data-act="qdrop" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">${esc(x)} ✕</button>`).join("")}</div>`:'<div class="meta">검사를 고르면 여기에 모여요</div>'}
+/* ↻ 같은 환축(카드 id 또는 환축번호가 같은 것)의 가장 최근 오더 · 이 기기에 이미 받아 둔 오더만 봐서 통신이 늘지 않아요 */
+function qLastOrd(n){if(Q.edit)return null;const pid=(Q.pre&&Q.pre.pid)||Q.prePid||"",no=String(n!==undefined?n:(($("#qNo")&&$("#qNo").value)||(Q.pre&&Q.pre.chart)||"")).replace(/\D/g,"");if(!pid&&!no)return null;
+ return Object.values(Q.ords).filter(o=>o&&(o.tests||[]).some(t=>t!=="기타")&&((pid&&o.pid===pid)||(no&&String(o.chart||"").replace(/\D/g,"")===no))).sort((a,b)=>(b.t||0)-(a.t||0))[0]||null}
+function qLastHtml(n){const o=qLastOrd(n);if(!o)return"";const d=new Date(o.t||0);return `<button type="button" class="qlast" data-act="qlast"><b>↻ 지난번과 같게</b> <span>${typeof o.t==="number"?`${d.getMonth()+1}/${d.getDate()} · `:""}${esc(o.tests.filter(t=>t!=="기타").join(" · "))}</span></button>`}
+function qAddLast(){const o=qLastOrd();if(!o)return;o.tests.forEach(t=>{if(t==="기타")return;const pn=PANELS.find(x=>x[0]===t);if(pn&&pn[1].length)pn[1].forEach(x=>Q.sel.add(x));else Q.sel.add(t)});qTestsUpd()}
+function qTestsUpd(){const b=$("#qSelBar");if(b)b.innerHTML=qSelHtml();const l=$("#qLast");if(l)l.innerHTML=qLastHtml();const t=$("#qTests");if(t)t.innerHTML=qTestsHtml();const c=$("#qCnt");if(c)c.innerHTML=qCntHtml()}
+function qTestsHtml(){const pc="";const unk=Q.planRaw?Q.planRaw.filter(x=>!x[0]).length:0,pr=Q.planRaw&&Q.planRaw.length?`<details class="qplr"${unk?" open":""}><summary>📋 인투벳 Plan에서 읽은 줄 ${Q.planRaw.length}개${unk?` · ⚠ 못 맞춘 줄 ${unk}개 (아래 직접 고르기)`:""}</summary>${Q.planRaw.map(([a,b])=>`<div class="meta">${a?`<b>${esc(a)}</b> ← `:"(못 맞춤) "}${esc(b)}</div>`).join("")}</details>`:"";const grp=(g,a)=>`<div class="qsec"><div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div></div>`;
+ const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}" title="${esc(QSUB[n])}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
  const sg=a=>a.map(x=>`<button type="button" class="chip qmini${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}</button>`).join("");
- const chem=qPkgHtml()+`<div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
-  <div class="qchem"><div class="qcr2"><span>묶음</span><div class="chips">${pn("묶음")}</div></div>${Object.entries(CHEM).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}</div>`;
- const uri=`<div class="qgrp">요·분변</div><div class="qchem">${Object.entries(URINE).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}
-  <div class="qcr2"><span>채뇨 방법</span><div class="chips">${UCOL.map(x=>`<button type="button" class="chip qmini${Q.uc===x?" qsel":""}" data-act="quc" data-v="${x}">${x}</button>`).join("")}<span class="meta" style="align-self:center">선택 · 요배양할 때 필요</span></div></div></div>`;
+ const pk=qPkgHtml(),chem=(pk?`<div class="qsec">${pk}</div>`:"")+`<div class="qsec"><div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
+  <div class="qchem"><div class="qcr2"><span>묶음</span><div class="chips">${pn("묶음")}</div></div>${Object.entries(CHEM).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}</div></div>`;
+ const uri=`<div class="qsec"><div class="qgrp">요·분변</div><div class="qchem">${Object.entries(URINE).map(([g,a])=>{const P=pn(g);return `<div class="qcr2"><span>${g}</span>${P?`<div class="chips">${P}</div>`:""}<div class="chips">${sg(a)}</div></div>`}).join("")}
+  <div class="qcr2"><span>채뇨 방법</span><div class="chips">${UCOL.map(x=>`<button type="button" class="chip qmini${Q.uc===x?" qsel":""}" data-act="quc" data-v="${x}">${x}</button>`).join("")}<span class="meta" style="align-self:center">선택 · 요배양할 때 필요</span></div></div></div></div>`;
  const rest=ent.slice(2),oth=rest.filter(([g])=>g!=="기타"),etc=rest.filter(([g])=>g==="기타");
  return pc+pr+ent.slice(0,2).map(([g,a])=>grp(g,a)).join("")+chem+oth.map(([g,a])=>grp(g,a)).join("")+uri+etc.map(([g,a])=>grp(g,a)).join("")}
-async function qoSend(){const name=($("#qName").value||"").trim(),tests=qCompress(Q.sel),etc=($("#qEtc").value||"").trim();if(Q.chemN>0&&planCnt()!==Q.chemN&&!confirm(`혈청화학을 ${planCnt()}개 골랐어요 (인투벳 Plan은 ${Q.chemN}개). 그래도 보낼까요?`))return;
+async function qoSend(){const name=($("#qName").value||"").trim(),tests=qCompress(Q.sel),etc=($("#qEtc").value||"").trim();if(Q.planRaw&&Q.chemN>0&&planCnt()!==Q.chemN&&!confirm(`혈청화학을 ${planCnt()}개 골랐어요 (인투벳 Plan은 ${Q.chemN}개). 그래도 보낼까요?`))return;
  if(!name){toast("환축을 고르거나 이름을 입력해 주세요");return}if(!tests.length&&!etc){toast("검사 항목을 골라 주세요");return}
  const tl=tests.length?tests:["기타"],parts={};tl.forEach(x=>{parts[tDept(x)]={s:"new"}});const labT=tl.filter(x=>tDept(x)==="lab"),anL=[...new Set(labT.map(qAnOf).filter(Boolean))],man=labT.some(x=>!qAnOf(x));/* 기타 칸은 전달 메모로만 · 자동 완료를 막지 않음 */
  const o={pname:name.slice(0,30),chart:($("#qNo").value||"").trim().slice(0,20),tests:tl,memo:((Q.uc?`채뇨: ${Q.uc}`:"")+(Q.uc&&etc?" · ":"")+etc).slice(0,200),urgent:$("#qUrg").checked,parts,room:(Q.pre&&Q.pre.room)||Q.preRoom||"",pid:(Q.pre&&Q.pre.pid)||Q.prePid||""};if(anL.length){o.an=anL;if(man)o.man=true};{const nd=qNeed(tl);if(nd)o.need=nd}
@@ -8963,6 +8978,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qnoti:async()=>{if(!window.Notification){toast("이 브라우저는 화면 알림을 지원하지 않아요");return}if(qls("noti")==="1"){qls("noti","0")}else{const p=await Notification.requestPermission();if(p==="granted")qls("noti","1");else toast("브라우저에서 알림 권한을 허용해 주세요")}qsRender()},
  qord:()=>{const p=id&&find(S.room,id);qomOpen(p?{pid:p.id,name:p.name,room:p.room||"",chart:p.chartNo||""}:null)},qomclose:()=>$("#qom").classList.remove("open"),
  qtest:()=>{Q.sel.has(d.v)?Q.sel.delete(d.v):Q.sel.add(d.v);qTestsUpd()},
+qdrop:()=>{const pn=PANELS.find(x=>x[0]===d.v);if(pn&&pn[1].length)pn[1].forEach(x=>Q.sel.delete(x));else Q.sel.delete(d.v);qTestsUpd()},qlast:qAddLast,
  quc:()=>{Q.uc=Q.uc===d.v?"":d.v;qTestsUpd()},
  qpkg:()=>qPkgApply(d.v),qpkgsp:()=>{Q.pkgSp=Q.pkgSp===d.v?"":d.v;if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()},qpanel:()=>{const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));qTestsUpd()},qosend:qoSend,plango:()=>planGo(),qplan:()=>{qls("planbtn",planOn()?"0":"1");qsRender();fcPlanBtn()},qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
  qtab:()=>{Q.tab=d.v;qRender()},ordf:()=>{S.ordF=d.k;render()},
@@ -9166,7 +9182,7 @@ pn.addEventListener("click",e=>{const b=e.target.closest("[data-op]");if(!b)retu
  if(o==="sp")c.species=c.species==="cat"?"dog":"cat";else if(o==="cat")c.category=c.category==="입원"?"호텔":"입원";else S.cands.splice(i,1);renderCands()});
 $("#q").addEventListener("input",applyQ);
 
-document.querySelectorAll(".mask").forEach(m=>m.addEventListener("click",e=>{if(e.target===m)m.classList.remove("open")}));
+document.querySelectorAll(".mask").forEach(m=>m.addEventListener("click",e=>{if(e.target===m&&!(m.id==="qom"&&Q.sel.size))m.classList.remove("open")}));
 /* 화면 밝기: 밝게 / 어둡게 / 자동(밤 9시~아침 7시 어둡게) · 이 기기에 기억 */
 const THEME_L={light:"☀️ 밝은 화면",dark:"🌙 어두운 화면",auto:"🌗 자동 (밤 9시~아침 7시 어둡게)"};
 function themeMode(){let m="";try{m=localStorage.getItem("themeMode")||""}catch(e){}return THEME_L[m]?m:(matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light")}
