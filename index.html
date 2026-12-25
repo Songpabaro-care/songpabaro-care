@@ -8159,7 +8159,11 @@ function ckFindings(p){const pe=p.pe||{},items=splitItems((p.soap||{}).o,ALLO),c
 function ckRepCanvas(p,hist,dimg,logo,ed){ed=ed||{};const Hd=id=>!!(ed.hide||{})[fk(id)],Tx=(id,t)=>((ed.txt||{})[fk(id)]||"").trim()||t;const W=1080,M=56,F="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif",c=document.createElement("canvas");c.width=W;c.height=7000;const g=c.getContext("2d");
  const pe=p.pe||{},s=p.soap||{},cat=p.species==="cat",fd=ckFindings(p),G="#16324f",INK="#1c2430",SUB="#5f6b7a",LINE="#e1e5ea",BAD="#b42318",WARN="#9a6700";let y=0;
  const font=(sz,b)=>{g.font=`${b?"700 ":""}${sz}px ${F}`},txt=(t,x,yy,sz,col,b)=>{font(sz,b);g.fillStyle=col||INK;g.fillText(t,x,yy)};
- const wrap=(t,w)=>{const out=[];String(t).split("\n").forEach(par=>{let line="";for(const ch of par){const z=line+ch;if(g.measureText(z).width>w&&line){out.push(line);line=ch}else line=z}out.push(line)});return out};
+ /* 줄바꿈 규칙: 띄어쓰기 단위로 끊고(단어 중간 X), 한 단어가 너무 길면 그때만 글자 단위 · 줄 앞에 문장 부호(.,·)%」)가 오면 앞 줄 끝으로 */
+ const wrap=(t,w)=>{const out=[];String(t).split("\n").forEach(par=>{let line="";par.split(/(\s+)/).flatMap(t=>/^\s+$/.test(t)?[t]:t.split(/(?<=[·/])/)).forEach(tok=>{if(!tok)return;if(/^\s+$/.test(tok)){if(line)line+=" ";return}
+   if(g.measureText(line+tok).width<=w){line+=tok;return}if(line.trim()){out.push(line.trimEnd());line=""}
+   if(g.measureText(tok).width<=w){line=tok;return}for(const ch of tok){if(g.measureText(line+ch).width>w&&line){out.push(line);line=ch}else line+=ch}});out.push(line.trimEnd())});
+  for(let i=1;i<out.length;i++){const m=out[i].match(/^([.,·)%」\]!?]+)\s*/);if(m){out[i-1]+=m[1];out[i]=out[i].slice(m[0].length);if(!out[i]){out.splice(i,1);i--}}}return out.length?out:[""]};
  const para=(t,x,w,sz,col,b,lh)=>{font(sz,b);wrap(t,w).forEach(l=>{g.fillStyle=col||INK;g.fillText(l,x,y+sz);y+=lh||Math.round(sz*1.5)})};
  const rr=(x,yy,w,h,r,fill,stroke)=>{g.beginPath();g.roundRect?g.roundRect(x,yy,w,h,r):g.rect(x,yy,w,h);if(fill){g.fillStyle=fill;g.fill()}if(stroke){g.strokeStyle=stroke;g.lineWidth=1.5;g.stroke()}};
  const CUTS=[];const sec=(t,sub)=>{y+=34;CUTS.push(y-10);g.fillStyle=G;g.fillRect(M,y,6,26);txt(t,M+18,y+22,25,INK,1);if(sub){font(24,1);const w=g.measureText(t).width;txt(sub,M+30+w,y+22,15,SUB)}y+=46};
@@ -8251,10 +8255,10 @@ function ckRepCanvas(p,hist,dimg,logo,ed){ed=ed||{};const Hd=id=>!!(ed.hide||{})
  txt("송파바로동물병원 · 24시",M,y+22,15,G,1);y+=50;
  const out=document.createElement("canvas");out.width=W;out.height=y;out.getContext("2d").drawImage(c,0,0);out.cuts=CUTS.filter(v=>v>200&&v<y-120);return out}
 /* 📑 A4 쪽으로 나누기: 긴 그림을 섹션 머리 앞에서 잘라 A4 비율(1080×1527) 쪽 여러 장으로. 쪽마다 아래에 "이름 · 검진일 · n/N" */
-function ckRepPages(p,c){const W=c.width,PH=Math.round(W*1.414),FOOT=48,body=PH-FOOT,cuts=(c.cuts||[]).slice().sort((a,b)=>a-b);const pages=[];let y0=0;
- while(y0<c.height){let y1=Math.min(c.height,y0+body);if(y1<c.height){const cands=cuts.filter(v=>v>y0+body*0.45&&v<=y1);if(cands.length)y1=cands[cands.length-1]}pages.push([y0,y1]);y0=y1}
+function ckRepPages(p,c){const W=c.width,PH=Math.round(W*1.414),FOOT=48,TOP=52,cuts=(c.cuts||[]).slice().sort((a,b)=>a-b);const pages=[];let y0=0;
+ while(y0<c.height){const body=PH-FOOT-(pages.length?TOP:0);let y1=Math.min(c.height,y0+body);if(y1<c.height){const cands=cuts.filter(v=>v>y0+body*0.45&&v<=y1);if(cands.length)y1=cands[cands.length-1]}pages.push([y0,y1]);y0=y1}
  const F="'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif";
- return pages.map(([a,b],i)=>{const o=document.createElement("canvas");o.width=W;o.height=PH;const g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,PH);g.drawImage(c,0,a,W,b-a,0,0,W,b-a);
+ return pages.map(([a,b],i)=>{const o=document.createElement("canvas");o.width=W;o.height=PH;const g=o.getContext("2d");g.fillStyle="#fff";g.fillRect(0,0,W,PH);const top=i?TOP:0;g.drawImage(c,0,a,W,b-a,0,top,W,b-a);if(i){g.fillStyle="#16324f";g.fillRect(0,0,W,6);g.font=`12px ${F}`;g.fillStyle="#5f6b7a";g.fillText("건강검진 결과 안내 (이어서)",56,TOP-18)}
   g.strokeStyle="#e1e5ea";g.lineWidth=1;g.beginPath();g.moveTo(56,PH-FOOT+4);g.lineTo(W-56,PH-FOOT+4);g.stroke();g.font=`13px ${F}`;g.fillStyle="#5f6b7a";g.fillText(`${p.name||""} · 건강검진 결과 안내 · ${todayStr()} · 송파바로동물병원`,56,PH-18);const t=`${i+1} / ${pages.length}`;g.fillText(t,W-56-g.measureText(t).width,PH-18);return o})}
 /* 최소 PDF 만들기(라이브러리 없이): 쪽마다 JPEG 한 장을 A4(595×842pt)에 꽉 채움 */
 async function ckRepPdf(p,pagesC){const enc=new TextEncoder();const imgs=[];for(const c of pagesC){const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));imgs.push(new Uint8Array(await b.arrayBuffer()))}
