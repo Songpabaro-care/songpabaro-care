@@ -64,16 +64,16 @@ async def main():
         check('최근 장(B)이 먼저: 경고 없음',await pg.evaluate("!document.querySelector('#rxv .alert')"))
         n=await pg.evaluate("window.__beeps");check('새 처방 소리: 같은 환자는 한 번만(딩동 2음 + 경고 장 3음 = 최대 5)',n>=2 and n<=5)
         # 시각 탭마다 삭제 버튼이 있고(잘못 찍힌 장을 바로 지움), 7초 안엔 되돌릴 수 있어요
-        check('탭마다 🗑 삭제 버튼 2개',await pg.evaluate("document.querySelectorAll('#rxv .tab .tdel').length")==2)
-        tt=await pg.evaluate("[...document.querySelectorAll('#rxv .tab .tl')].map(x=>x.innerText).join(' / ')")
+        check('탭마다 🗑 삭제 버튼 2개',await pg.evaluate("document.querySelectorAll('#rxv .rxv-tab .rxv-tdel').length")==2)
+        tt=await pg.evaluate("[...document.querySelectorAll('#rxv .rxv-tab .rxv-tl')].map(x=>x.innerText).join(' / ')")
         check('탭에 시각·약 개수·출력 횟수·최근과 다른 곳 수가 보여요','18:20' in tt and '약 2개' in tt and '2번 출력' in tt and '최근과 1곳 다름' in tt)
-        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .tab')].find(x=>x.innerText.includes('18:17')).querySelector('.tdel').click();return 1})()")
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .rxv-tab')].find(x=>x.innerText.includes('18:17')).querySelector('.rxv-tdel').click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('탭의 🗑 → 그 장만 사라지고 되돌리기가 떠요','되돌리기' in t and '18:17' not in t.split('되돌리기')[0].split('최근')[-1] and S['del']==[])
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=undo]').click();return 1})()")
-        check('되돌리면 두 장이 다시 보여요',await pg.evaluate("document.querySelectorAll('#rxv .tab').length")==2)
+        check('되돌리면 두 장이 다시 보여요',await pg.evaluate("document.querySelectorAll('#rxv .rxv-tab').length")==2)
         # 이전 장(A) 탭: 같은 처방 2번 출력 · 경고 · 달라짐
-        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .tab')].find(x=>x.innerText.includes('18:17')).querySelector('.tl').click();return 1})()")
+        await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .rxv-tab')].find(x=>x.innerText.includes('18:17')).querySelector('.rxv-tl').click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('이전 장: 2번 출력됨','2번 출력됨' in t)
         check('이전 장: 달라짐 표시','달라짐' in t)
@@ -123,7 +123,7 @@ async def main():
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();t=await TX()
         check('고친 처방: 다 지었어요 → 옛 처방도 지울지 물어요','같이 지우기' in t)
         await FN('askyes');t=await TX();check('  [같이 지우기]: 옛 처방도 바로 사라져요','88001' not in t and '다른 장 1개도 지워요' in t and '되돌리기' in t)
-        await FN('undo');t=await TX();check('  되돌리기 한 번에 둘 다 돌아와요','88001' in t and await pg.evaluate("document.querySelectorAll('#rxv .tab').length")==2)
+        await FN('undo');t=await TX();check('  되돌리기 한 번에 둘 다 돌아와요','88001' in t and await pg.evaluate("document.querySelectorAll('#rxv .rxv-tab').length")==2)
         await fin();await FN('askyes');await pg.wait_for_timeout(8500);t=await TX()
         check('  7초 뒤: 재고는 새 처방만 보내고 두 장 다 지워요',[u['k'] for u in S['used']]==['idY:88001'] and sorted(sum(S['del'],[]))==[41,42])
         check('  늘어난 만큼만 뺐다고 알려요','약장 앱 재고에서 뺐어요' in t and '늘어난 만큼만' in t);await FN('noteok')
@@ -299,11 +299,11 @@ async def main():
         await pg.evaluate("rxnTick()");await pg.wait_for_timeout(600)
         check('같은 알림이 또 뜨지 않아요',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==2)
         await pg.evaluate("rxnStop();qls('rxn','0')")
-        # 폰 화면 회귀: 같은 환자 탭 글자가 보이고(전체 앱의 .tl 글자 크기와 안 겹침) 알림 바 [확인] 글자가 안 사라져요
+        # 폰 화면 회귀: 같은 환자 탭 글자가 보이고(전체 앱의 .tl 규칙과 안 겹침) 알림 바 [확인] 글자가 안 사라져요
         await pg.set_viewport_size({'width':412,'height':860})
         S['list']=[{'q':61,'at':61,'r':dict(NRM,id='tabA')},{'q':62,'at':62,'r':dict(NRM,id='tabB',t='2026-12-20T21:30:00')}];S['st']={};S['done']=[]
         await pg.evaluate("rxvOpen()");await pg.wait_for_timeout(1200)
-        check('폰에서 처방 탭 글자가 보여요(글자 크기 0 아님)',await pg.evaluate("(()=>{const t=document.querySelector('#rxv .tab .tl');return !!t&&parseFloat(getComputedStyle(t).fontSize)>=12&&t.getBoundingClientRect().width>60})()"))
+        check('폰에서 처방 탭 글자가 보여요(글자 크기 0 아님)',await pg.evaluate("(()=>{const t=document.querySelector('#rxv .rxv-tab .rxv-tl');return !!t&&parseFloat(getComputedStyle(t).fontSize)>=12&&t.getBoundingClientRect().width>60})()"))
         # 약 줄 ✔ 메모(강제 아님): 누르면 ✅·초록, 다시 누르면 풀림 · 다 지었어요는 ✔ 없이도 그대로
         await pg.evaluate("document.querySelector('#rxv td.dn[data-rv=ckrow]').click()");await pg.wait_for_timeout(200)
         check('약 이름을 누르면 ✅로 바뀌고 줄이 초록이 돼요',await pg.evaluate("(()=>{const t=document.querySelector('#rxv td.dn[data-rv=ckrow]');return t.innerText.includes('✅')&&t.parentElement.classList.contains('ckd')})()"))
