@@ -245,7 +245,7 @@
 - X-ray의 T4 찾는 법 초안(`docs/vhs-t4-rule.md`)
 
 **병원에서 직접 봐야 아는 것 (못 확인)**
-- 🧾: 인투벳 맨 아래 줄에서 로그인 이름이 읽히는지. 카드에 "○○(간호사) 로그인 기준"이 뜨면 성공이에요. 직원이 바뀔 때 로그인을 안 바꾸는 PC는 카드의 🔑에서 "이 PC는 항상 …"으로 고정해요.
+- 🧾: 인투벳 맨 아래 줄에서 로그인 이름이 읽히는지. 카드에 "○○(간호사) 로그인 기준"이 뜨면 성공이에요. 자리와 줄 모양(`OOO 님 - 날짜 … 로그인`)은 12/26에 코드맨이 보낸 화면으로 확인했어요. 안 읽히면 🧾를 한 번 더 누르고(두 번째부터 글자 인식), 그래도 안 되면 🔑 창 맨 아래 "읽은 글자" 줄을 봐요. 직원이 바뀔 때 로그인을 안 바꾸는 PC는 카드의 🔑에서 "이 PC는 항상 …"으로 고정해요.
 - 바이탈 표를 인투벳 차트에 붙였을 때 세로 줄이 맞는지. 안 맞으면 📊 표 그림을 써요.
 - 검진 묶음: 실제 청구 화면에서 `13/13`처럼 맞게 뜨는지
 - 검사 오더(12/25 PR 265): SDMA 오더의 결과가 나온 뒤 카드에 `📥 AniKo 시각`이 뜨는지. AniKo에도 동물번호를 넣고 재야 찾아요.
@@ -308,9 +308,9 @@
 | 처치 현황판, 처치표 만들기 | 섹션 "처치 현황판", `shStart`, `gcell`, 새 처치 `tkNew`, 약 안전 확인 `cartGo` |
 | 바이탈 시트, 식이, 수액 | `vsAt`, 섹션 "식이 기록", `fxfix` |
 | 차트 복사 | `careChart`, 수의·간호 나누기 `logKind`·`taskKind`, 바이탈 표 `vcTab`, 옮긴 표시 `cpMark`, 이어 붙이기 `cpCont` |
-| 🧾 바로 복사 | `chartHandle`, `ivLogin`, `ivToks`, `chartCp` |
+| 🧾 바로 복사 | `chartHandle`, `ivLogin`(실제 줄 모양 `ivBar`, 그 밖 `ivToks`), `chartCp` |
 | 검사 오더 | `qomRender`, `qoSend`, 어느 기계를 기다릴지 `qAnOf`, 몇 번 기다릴지 `qNeed` |
-| 청구(Plan) 읽기 | `planParse`, `planPkgItems`, `PKG_RE` |
+| 청구(Plan) 읽기 | `planParse`, `planPkgItems`, `PKG_RE`, 전염병 키트 `planKit`·`KITRE`·`KITS`(새 키트 칸을 `QTESTS`에 만들면 `KITS`에도 한 줄) |
 | 💊 처방 스캐너, 처방 화면 | `rxsOpen`·`RXS`·`rxsDigits` / `rxvOpen`·`RXV_MULTI` |
 | 사진 | `phSend`, `phDirect`, `phPull`, `phCamOpen`, `phqGo` |
 | 계산 탭 | `CALCS` |
