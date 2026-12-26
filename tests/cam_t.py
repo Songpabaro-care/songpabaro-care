@@ -32,6 +32,7 @@ async def main():
             await c.add_init_script("if(!sessionStorage.i){sessionStorage.i=1;"+ini+"}");await c.route(re.compile(r'https://.*(googleapis|firebasedatabase|photo\.baroah)'),h3)
             g=await c.new_page();g.on('pageerror',lambda e:errs.append(str(e)));return c,g
         U='http://127.0.0.1:8123/cam.html'
+        unlock=lambda:pg.wait_for_function("Date.now()>LOCK")   # 화면이 막 바뀐 0.7초(보낸 뒤 1초) 동안은 환축 버튼을 안 받아요
         c,pg=await ctx();await pg.goto(U);await pg.wait_for_function("$('#v').videoWidth>0",timeout=8000)
         await pg.wait_for_timeout(300)
         check('카메라가 바로 켜짐 · 그때까지 방은 안 읽음',READ['n']==0 and await pg.evaluate("$('#msg').style.display==='none'"))
@@ -49,14 +50,16 @@ async def main():
         check('방 전체·채팅·기록을 안 읽음',not any(re.search(r'GET /rooms/[^/]+$|/chat|/logs',x) for x in LOG))
         print('   처음 읽은 양',READ,'· 방 전체',whole);check('처음 읽은 양이 방 전체의 2% 미만',READ['b']<whole*.02)
         await pg.fill('#q','보리');check('이름 찾기',await pg.evaluate("[...document.querySelectorAll('[data-to]')].filter(b=>b.style.display!=='none').length")==1)
-        await pg.click('[data-use="0"]');await pg.click('[data-use="1"]');await pg.screenshot(path='/tmp/cam2.png')
-        await pg.click('[data-to][data-k^="보리"]');await pg.wait_for_function("SENT[0]&&SENT[0].st==='ok'",timeout=9000)
+        check('찍은 3장이 처음부터 모두 골라져 있음 · 환축 버튼도 바로 눌림',await pg.evaluate("Q.every(x=>x.use)&&document.querySelectorAll('.ph.on').length===3&&[...document.querySelectorAll('[data-to]')].every(b=>!b.disabled)&&$('#pk').textContent.includes('보낼 사진 3/3장')"))
+        await pg.click('[data-use="2"]');await pg.screenshot(path='/tmp/cam2.png');check('누르면 빠짐',await pg.evaluate("Q.map(x=>+x.use).join('')")=='110')
+        await unlock();await pg.click('[data-to][data-k^="보리"]');await pg.wait_for_function("SENT[0]&&SENT[0].st==='ok'",timeout=9000)
         await pg.wait_for_timeout(300)
         check('고른 2장만 보리 번호로 서버 PC에',len(SRV['files'].get('12345',{}))==2 and await pg.evaluate("Q.length")==1)
         check('이름·순번도 같이 감',[m[0] for m in SRV['meta']]==['보리','보리'] and all(m[1] for m in SRV['meta']))
         ph=get(f'/rooms/{R}/care_patients/h1/ph');check('카드에 📷 2장만 기록, 다른 내용은 그대로',ph['n']==2 and len(P['h1']['logs'])==60 and P['h1']['name']=='보리')
+        check('뺐던 사진은 다음 아이 것이라 다시 골라져 있음',await pg.evaluate("Q[0].use"))
         # 번호가 그사이 바뀜 → 안 보내고 알림, 다시 누르면 새 번호로
-        P['h2']['chartNo']='0088';await pg.click('[data-use="0"]');await pg.fill('#q','');await pg.click('[data-to][data-k^="콩이"]');await pg.wait_for_timeout(500)
+        P['h2']['chartNo']='0088';await unlock();await pg.fill('#q','');await pg.click('[data-to][data-k^="콩이"]');await pg.wait_for_timeout(500)
         check('번호 바뀜 → 멈추고 알림',await pg.evaluate("Q.length===1&&$('#toast').textContent.includes('바뀌었어요')&&!!document.querySelector('[data-k=\"콩이0088\"]')") and '99' not in SRV['files'])
         # 서버 PC 꺼짐 → 실패 표시 → 다시 보내기
         SRV['on']=False;await pg.click('[data-k="콩이0088"]');await pg.wait_for_function("SENT[0].st==='bad'",timeout=9000)
@@ -66,7 +69,7 @@ async def main():
         SRV['on']=True;await pg.click('[data-re="0"]');await pg.wait_for_function("SENT[0].st==='ok'",timeout=9000);check('다시 보내기',len(SRV['files'].get('88',{}))==1)
         # 지워진 카드 → 안 보내고 조각도 안 만듦
         await pg.click('[data-a=cam]');await pg.wait_for_function("$('#v').videoWidth>0&&!!CAM.st",timeout=8000);await pg.click('#shot');await pg.wait_for_function("Q.length===1&&!CAM.busy",timeout=9000)
-        del P['h5'];await pg.click('#done');await pg.click('[data-use="0"]');await pg.click('[data-k^="환축5"]');await pg.wait_for_timeout(500)
+        del P['h5'];await pg.click('#done');await unlock();await pg.click('[data-k^="환축5"]');await pg.wait_for_timeout(500)
         check('지워진 카드 → 알림, 조각 안 생김',await pg.evaluate("Q.length===1&&$('#toast').textContent.includes('지워졌')") and 'h5' not in P)
         # 규칙이 labx를 막으면 dpq
         ARCH['mode']='deny';await pg.click('[data-k^="초코"]');await pg.wait_for_function("SENT[0].p.n==='초코'&&SENT[0].st==='ok'",timeout=9000);ARCH['mode']='ok'

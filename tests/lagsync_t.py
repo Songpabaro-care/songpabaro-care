@@ -184,6 +184,12 @@ async def 답없음(b,lag):
     w=World(b);A,=await w.open(1);await A.evaluate("()=>tDone(find('care','h1'),'tb')");await A.wait_for_timeout(1800);w.lag[0]=lag;w.lose[0]=2;w.slow[0]=1;await A.evaluate("()=>{const p=find('care','h1');p.tasks.push({id:'tn',name:'메로페넴 IV 0.4mL',every:8,due:Date.now()-60000});save('care')}");await wait(lambda:asyncio.sleep(0,bool(w.T('tn'))),6);await A.wait_for_timeout(500)
     await A.evaluate("()=>{const t=find('care','h1').tasks.find(t=>t.id==='tn');t.pk={x:t.due,t:Date.now(),by:'박간호'};tDone(find('care','h1'),'ta')}");await wait(lambda:asyncio.sleep(0,not w.lose[0]),8);w.slow.clear();await A.wait_for_timeout(9000)
     ok(f'새 처치가 저장은 됐는데 답을 못 받은 때({lag}초 늦음): 그 사이 누른 ✓·완료가 서버에 남음',bool(w.T('tn').get('pk')) and len(w.T('ta').get('h') or [])==1 and len([t for t in w.get(C1+'/tasks') if t and t['id']=='tn'])==1,w.get(C1+'/tasks'));v=await A.evaluate("()=>{const T=find('care','h1').tasks;return [!!(T.find(t=>t.id==='tn')||{}).pk,(T.find(t=>t.id==='ta').h||[]).length]}");ok(f'새 처치가 저장은 됐는데 답을 못 받은 때({lag}초 늦음): 화면도 같음',v==[True,1],v);ok(f'답을 못 받은 적이 있어도 조건 없이 덮어쓰지 않음({lag}초 늦음)',not w.noif,w.noif);await fin(w)
+async def 답없음뒤체크(b):
+    # 새 처치가 저장은 됐는데 답을 못 받았고(방 사본에는 들어옴), 그 처치는 그대로 둔 채 다른 약을 체크함 → 예전엔 새 처치가 화면에서 몇 초 사라졌음
+    w=World(b);A,=await w.open(1);await A.evaluate(OPEN);await A.evaluate("()=>tDone(find('care','h1'),'tb')");await A.wait_for_timeout(1800);w.lose[0]=2
+    await A.evaluate("()=>{const p=find('care','h1');p.tasks.push({id:'tn',name:'메로페넴 IV 0.4mL',every:8,due:Date.now()-60000});save('care')}");await wait(lambda:asyncio.sleep(0,not w.lose[0]),8);await A.wait_for_timeout(700)
+    raw=await A.evaluate("()=>!!Object.values(ST.care_patients.v.h1.tasks).find(t=>t&&t.id==='tn')&&!(SO.care.h1.tasks||[]).find(t=>t.id==='tn')");await A.evaluate(WATCH);w.lag[0]=3;await A.evaluate(TICK,'tc');await A.wait_for_timeout(8000);L=await A.evaluate(LOST)
+    ok('새 처치의 답을 못 받은 뒤 다른 약을 체크해도 새 처치가 화면에서 안 사라짐',raw and not L,[raw,L]);ok('그때 서버에도 새 처치와 ✓가 다 있음',bool(w.T('tn')) and bool(w.T('tc').get('pk')),w.get(C1+'/tasks'));await fin(w)
 async def 끊긴뒤(b,first):
     # 와이파이가 잠깐 끊겨 저장이 한 번 실패한 뒤에도, 다른 기기가 막 저장한 완료를 덮어쓰지 않음 (예전엔 한 번 끊기면 앱을 다시 열 때까지 목록 전체를 조건 없이 덮어썼음)
     w=World(b);A,=await w.open(1);await A.evaluate(OPEN);nm='저장한 적이 있는 기기' if first else '앱을 열고 첫 저장'
@@ -227,7 +233,7 @@ async def fin(w):
     if w.errs: OUT.append('FAIL 화면 오류 '+str(w.errs[:2]))
     await w.close()
 async def main():
-    CASES=[('연달아',(3,900)),('연달아',(8,2500)),('연달아',(0,700)),('연달아',(3,1300,False)),('완료',()),('끄기',(0,)),('끄기',(3,)),('끄기',(8,)),('다시연결',()),('용량',()),('되돌아감',()),('나눠서',()),('되돌린카드',()),('새것',()),('지움',()),('새카드',()),('퇴원',()),('만들고지움',()),('취소',()),('다른기기',()),('답없음',(0,)),('답없음',(6,)),('기록고침',()),('끊긴뒤',(True,)),('끊긴뒤',(False,)),('막힌망',('전부',)),('막힌망',('쓰기만',)),('검진',()),('포기',()),('합치기',())]
+    CASES=[('연달아',(3,900)),('연달아',(8,2500)),('연달아',(0,700)),('연달아',(3,1300,False)),('완료',()),('끄기',(0,)),('끄기',(3,)),('끄기',(8,)),('다시연결',()),('용량',()),('되돌아감',()),('나눠서',()),('되돌린카드',()),('새것',()),('지움',()),('새카드',()),('퇴원',()),('만들고지움',()),('취소',()),('다른기기',()),('답없음',(0,)),('답없음',(6,)),('답없음뒤체크',()),('기록고침',()),('끊긴뒤',(True,)),('끊긴뒤',(False,)),('막힌망',('전부',)),('막힌망',('쓰기만',)),('검진',()),('포기',()),('합치기',())]
     pick=[a for a in sys.argv[1:]];CASES=[c for c in CASES if not pick or c[0] in pick];sem=asyncio.Semaphore(int(os.environ.get('N','7')))
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')

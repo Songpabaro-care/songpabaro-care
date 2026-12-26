@@ -3,6 +3,7 @@
 import asyncio,re,sys,json
 src=open('tests/photo_t.py',encoding='utf-8').read().split('\nasync def main():')[0];exec(src)
 # 가짜 폰: 카메라를 한 번에 하나만 열 수 있고, 허용하기 전에는 이름을 안 알려 줘요. PHONE.calls=카메라 요청 · cons=초점·확대 요청 · shots=사진 기능 횟수
+# busy=처음 몇 번은 다른 앱이 쓰는 중이라 안 열림 · nofr=처음 몇 번은 열려도 화면이 한 장도 안 들어옴 · small=크기를 안 정하면 480×640으로 켜지는 폰
 PHONE=r"""(()=>{const P=window.PHONE=Object.assign({calls:[],cons:[],live:[],shots:0,mode:"ok",ms:120,frozen:false,blur:0,tint:"#2a6",granted:false,broken:[]},__CFG__),err=n=>new DOMException("x",n);
  /* blur: 화면을 가로 blur칸으로 줄였다가 다시 키워서 흐리게(필터는 너무 느려서 시험 시간이 틀어져요) */
  const paint=(k,blur,dark)=>{const g=k.getContext("2d");g.fillStyle=dark?"#030303":P.tint;g.fillRect(0,0,k.width,k.height);g.fillStyle=dark?"#0a0a0a":"#fff";g.font=`700 ${k.width/28}px sans-serif`;
@@ -10,12 +11,12 @@ PHONE=r"""(()=>{const P=window.PHONE=Object.assign({calls:[],cons:[],live:[],sho
   if(blur){const q=document.createElement("canvas");q.width=blur;q.height=blur*k.height/k.width;const h=q.getContext("2d");h.imageSmoothingQuality="high";h.drawImage(k,0,0,q.width,q.height);g.drawImage(q,0,0,k.width,k.height)}};
  navigator.mediaDevices.enumerateDevices=async()=>P.cams.map(c=>({kind:"videoinput",deviceId:P.granted?c.id:"",label:P.granted?c.label:"",groupId:""}));
  navigator.mediaDevices.getUserMedia=async c=>{P.calls.push(c.video);await new Promise(r=>setTimeout(r,20));
-  if(P.deny)throw err("NotAllowedError");if(P.live.some(t=>t.readyState==="live"))throw err("NotReadableError");
+  if(P.deny)throw err("NotAllowedError");if(P.busy>0){P.busy--;throw err("NotReadableError")}if(P.live.some(t=>t.readyState==="live"))throw err("NotReadableError");
   const v=c.video===true?{}:c.video;let m=v.facingMode?P.cams.find(x=>x.back):P.cams[0];
   if(v.deviceId){m=P.cams.find(x=>x.id===v.deviceId.exact);if(!m)throw err("OverconstrainedError")}
   if(P.broken.includes(m.id)||P.noSize&&v.width)throw err("NotReadableError");
-  P.granted=true;P.frozen=false;P.now=m.id;const k=document.createElement("canvas");k.width=P.land?1280:960;k.height=P.land?960:1280;paint(k,m.blur||P.blur);
-  const st=k.captureStream(15),t=st.getVideoTracks()[0],iv=setInterval(()=>{if(t.readyState!=="live")return clearInterval(iv);if(!P.frozen)paint(k,m.blur||P.blur)},60);
+  P.granted=true;P.frozen=false;P.now=m.id;const k=document.createElement("canvas"),z=P.small&&!v.width?.5:1,no=P.nofr>0&&P.nofr--;k.width=(P.land?1280:960)*z;k.height=(P.land?960:1280)*z;if(!no)paint(k,m.blur||P.blur);
+  const st=k.captureStream(no?0:15),t=st.getVideoTracks()[0],iv=setInterval(()=>{if(t.readyState!=="live")return clearInterval(iv);if(!P.frozen&&!no)paint(k,m.blur||P.blur)},60);
   Object.defineProperty(t,"label",{value:m.label});t.getCapabilities=()=>m.caps;t.getSettings=()=>({deviceId:m.id,width:k.width,height:k.height});t.applyConstraints=async c=>{P.cons.push(c.advanced[0])};P.live.push(t);return st};
  /* 사진 기능: 찍는 동안(ms)과 그 뒤 잠깐(thaw) 화면이 멈춰요 · mode: ok · blurry · dark · hang(끝나지 않음) · reject */
  if(!P.noic)window.ImageCapture=class{takePhoto(o){P.shots++;P.opt=o;P.frozen=true;const m=P.mode;return new Promise((ok,no)=>{if(m==="hang")return;if(m==="reject")return setTimeout(no,40,err("UnknownError"));
@@ -78,8 +79,8 @@ async def main():
         c,g=await one('뒤 번호도 초점이 맞지만 앞 번호(주 렌즈)를 고름',[cam('ultra',2,AF),cam('main',0,AF)],['main',2,'main',1]);await c.close()
         c,g=await one('적외선 카메라는 고르지 않음',[cam('ultra',2,FIX),cam('ir',0,AF,label='camera 0, facing back, infrared'),cam('main',1,AF)],['main',2,'main',1]);await c.close()
         c,g=await one('바꿀 렌즈가 안 열리면 처음 렌즈로 돌아오고 기억하지 않음',FOLD,['ultra',4,'',1],broken=['main']);await c.close()
-        c,g=await one('높은 화질이 안 되면 1920×1080 → 크기 없이 순서로',[cam('main',0,AF)],['main',3,'',1],noSize=True)
-        q=await g.evaluate("PHONE.calls");check('화질 단계 순서',[x.get('width') for x in q]==[{'ideal':2560},{'ideal':1920},None] and await g.evaluate("CAM.lv")==2);await c.close()
+        c,g=await one('높은 화질이 안 되면 1920×1080 → 크기 없이 순서로(카메라가 바쁘다고 하면 같은 화질로 한 번 더)',[cam('main',0,AF)],['main',5,'',1],noSize=True)
+        q=await g.evaluate("PHONE.calls");check('화질 단계 순서',[x.get('width',{}).get('ideal') for x in q]==[2560,2560,1920,1920,None] and await g.evaluate("CAM.lv")==2);await c.close()
         c,g=await ctx(phone(FOLD,deny=True));await g.goto(U+f);await g.wait_for_function("$('#msg').textContent.includes('허용')");check('허용 안 하면 더 조르지 않고 안내',await g.evaluate("PHONE.calls.length")==1);await c.close()
         # 👆 누른 자리 초점: 화면 방향마다 센서 위 자리로 바뀌는지(누른 자리 = 화면에서 가로 20%, 세로 30%)
         c,g=await one('초점 시험 준비',FOLD,['main'])
