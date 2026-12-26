@@ -59,7 +59,7 @@ async def main():
             if x[:2]!=[n,r]: ck(f'이름 찾기 {bot}',False,x)
         ck(f'맨 아래 줄 글자 {len(LOGIN)}가지 모양에서 이름을 찾거나, 없으면 없다고 함',not errs)
         # 🔑 등록한 직원 이름이 먼저: 오른쪽 칸의 다른 3글자를 이름으로 읽지 않음
-        for bot,n,r in [(["가나다"," 박간호 "],"박간호","n"),(["박간호 | 가나다"],"박간호","n"),(["박간호가나다"],"박간호","n"),(["가나다","김수의"],"김수의","v"),(["김 수 의","가나다","라마바"],"김수의","v")]:
+        for bot,n,r in [(["가나다"," 박간호 "],"박간호","n"),(["박간호 | 가나다"],"박간호","n"),(["박간호가나다"],"박간호","n"),(["가나다","김수의"],"김수의","v"),(["김 수 의","가나다","라마바"],"김수의","v"),(["박간 호 가나다 NUM"],"박간호","n"),(["가 나 다 박 간 호"],"박간호","n"),(["박간호","박간호 김수의"],"","")]:
             x=await pg.evaluate("b=>{const l=ivLogin({bot:b});return [l.n,l.r]}",bot);ck(f'등록한 이름 우선 {bot}',x==[n,r],x)
         x=await pg.evaluate("b=>{const l=ivLogin({bot:b});return [l.n,l.pick]}",["박간호","김수의","가나다"]);ck('등록한 이름이 둘이면 그 둘 중에서만 고름',x==['',['김수의','박간호']],x)
         await pg.evaluate("()=>localStorage.removeItem('ivocr')")
@@ -68,6 +68,14 @@ async def main():
         await c.close();c,pg=await openp();await pg.evaluate("()=>localStorage.setItem('ivocr','1')")
         r=await pg.evaluate("o=>iv(o)",{"pet":"구름","nums":["8985"],"bot":["가나다","박 간 호"],"bo":1,"bn":1})
         ck('글자 인식으로 앞의 이름을 읽으면 그 사람 몫을 복사하고 계속 글자 인식',r['q'].endswith('+u+ocr+copy') and '박간호(간호사) 로그인 기준' in r['card'] and await pg.evaluate("()=>localStorage.getItem('ivocr')")=='1',(r['q'],r['card']))
+        # 예전에 엉뚱한 글자를 간호사로 답해 둔 경우: 이름이 읽히면 이름이 먼저, 🔑 에서 지울 수도 있음
+        await pg.evaluate("()=>stfPut('role','가나다','v')")
+        x=await pg.evaluate("()=>{const l=ivLogin({bot:['박간호','가나다']});return [l.n,l.r]}");ck('예전에 잘못 답한 글자가 있어도 등록한 이름이 먼저',x==['박간호','n'],x)
+        await pg.evaluate("o=>iv(o)",{"pet":"구름","nums":["8985"],"bot":["가나다"],"bo":1,"bn":1})
+        ck('등록한 이름이 안 읽히는 동안은 글자 인식을 끄지 않음',await pg.evaluate("()=>localStorage.getItem('ivocr')")=='1')
+        await pg.evaluate("()=>ivSetOpen()");await pg.click('[data-act=lgnot]');await pg.wait_for_timeout(500)
+        x=await pg.evaluate("()=>[ivLogin({bot:['가나다']}).n,ivUse(),stfG('role')['가나다']||'']");ck('🔑 이름이 아니에요 → 잘못 저장된 글자를 지움',x==['',None,''],x)
+        await pg.evaluate("()=>{qls('ivu',JSON.stringify({n:'박간호',r:'n',t:Date.now()}));ivSetDraw()}");ck('등록한 직원에게는 그 버튼이 안 보임',await pg.locator('[data-act=lgnot]').count()==0)
         await c.close();c,pg=await openp()
         bad=[(t,w,k) for t,w in KIND for k in [await pg.evaluate("t=>logKind({text:t})",t)] if k!=w]
         ck(f'기록 {len(KIND)}가지가 맞는 쪽(수의 처치/간호 기록)으로 나뉨',not bad,bad)
