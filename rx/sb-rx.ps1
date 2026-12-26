@@ -10,10 +10,12 @@
 # 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
 param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '', [string]$Send = '', [string]$Key = '', [switch]$NoUpdate)
 $ErrorActionPreference = 'Stop'
-$VER = '2026-12-21-a'
+$VER = '2026-12-26-a'
 $SELF = $MyInvocation.MyCommand.Path
 $UPURL = 'https://songpabaro-care.github.io/songpabaro-care/rx/sb-rx.ps1'
 try { [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance) } catch {}
+# github.io 에서 새 버전을 받으려면 TLS 1.2 가 있어야 해요(옛 윈도우 기본값엔 없을 수 있어요). 이미 되던 방식은 그대로 두고 더하기만 해요
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12 } catch {}
 $ENC = [Text.Encoding]::GetEncoding(949)
 # 서버 PC로 보내기 설정: -Send 주소 -Key 비밀글자, 또는 %APPDATA%\songpabaro-rx\send.txt 에  url=https://photo.baroah.co.kr:8443/rx  /  key=비밀글자
 $SENDF = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-rx\send.txt' } else { '' }
@@ -73,6 +75,23 @@ function Mask-Name([string]$n) {
 }
 # 동물 이름: 앞뒤·가운데 공백 정리, 20자까지만
 function Pet-Name([string]$n) { $n = ($n -replace '\s', ''); if ($n.Length -gt 20) { $n = $n.Substring(0, 20) }; return $n }
+# 약 표의 값 줄(단위 · 숫자 5칸 · 경로)을 나눠요: 단위,Qty,Qty_T,EA,Dy,Tt,RT · 값 줄이 아니면 $null
+# 단위가 'mg/kg sid' 처럼 두 단어인 약이 있어서(2026-12-26 진짜 처방), 몇 번째 칸인지 세지 않고 "숫자가 이어지는 자리"를 찾아 그 앞을 모두 단위로 봐요.
+function Rx-Row([string]$line) {
+  $tok = @(($line.Trim() -replace '(?<=\d),(?=\d{3}(\D|$))', '') -split '\s+')
+  $need = 5; if ($line -match '^\s') { $need = 3 }   # 들여쓰지 않은 줄은 약 이름일 수 있어서, 숫자 5칸이 다 이어질 때만 값 줄이에요
+  for ($k = 0; $k -lt $tok.Count; $k++) {
+    $n = 0
+    while ($n -lt 5 -and ($k + $n) -lt $tok.Count -and $tok[$k + $n] -match '^[0-9.]+$') { $n++ }
+    if ($n -lt $need) { continue }
+    $r = @('', '', '', '', '', '', '')
+    if ($k -gt 0) { $r[0] = $tok[0..($k - 1)] -join ' ' }
+    for ($i = 0; $i -lt $n; $i++) { $r[1 + $i] = $tok[$k + $i] }
+    if (($k + $n) -lt $tok.Count) { $r[6] = $tok[$k + $n] }
+    return , $r
+  }
+  return $null
+}
 function Parse-Rx([string]$txt) {
   if ($txt -notmatch '처\s*방\s*전') { return $null }
   $F = @{}; $items = @(); $name = ''; $inTab = $false
@@ -82,10 +101,13 @@ function Parse-Rx([string]$txt) {
     if ($line -match '^\s*Unit\s+Qty') { $inTab = $true; continue }
     if ($line -match '^\s*처\s*방\s*일\s*:') { $inTab = $false }
     if ($inTab) {
-      $tok = @($line.Trim() -split '\s+')
-      if ($line -match '^\s' -and $tok.Count -ge 4 -and $tok[1] -match '^[0-9.]+$') {
-        $rt = ''; if ($tok.Count -ge 7) { $rt = $tok[6] }
-        $items += , @($name.Trim(), $tok[0], $tok[1], $tok[2], $tok[3], $tok[4], $tok[5], $rt)
+      $v = Rx-Row $line
+      if ($v -and ($name -or $line -match '^\s')) {
+        $items += , (@($name.Trim()) + $v)
+        $name = ''
+      } elseif ($name -and ($line -match '(?i)^\s*(mg|mcg|ug|g|ml|iu|u)\s*/\s*[a-z]' -or ($line -match '^\s' -and [regex]::Matches($line, '(?<!\S)[0-9][0-9.,/~-]*(?!\S)').Count -ge 2))) {
+        # 값 줄 같은데 숫자를 못 나눈 줄: 다음 약 이름에 붙이거나 버리지 않고, 읽은 글자 그대로(raw) 이 약에 남겨요 → 처방 화면이 "읽기 의심"으로 알려요
+        $items += , @($name.Trim(), '', '', '', '', '', '', '', ($line.Trim() -replace '\s+', ' '))
         $name = ''
       } elseif ($line.Trim()) { if ($name) { $name += ' ' }; $name += $line.Trim() }
       continue
@@ -114,9 +136,16 @@ function Parse-Rx([string]$txt) {
   $first = $true
   foreach ($it in $items) {
     if (-not $first) { $j += ',' }; $first = $false
-    $j += '{"n":' + (Js $it[0]) + ',"u":' + (Js $it[1]) + ',"q":' + (Num $it[2]) + ',"qt":' + (Num $it[3]) + ',"ea":' + (Num $it[4]) + ',"dy":' + (Num $it[5]) + ',"tt":' + (Num $it[6]) + ',"rt":' + (Js $it[7]) + '}'
+    # 단위 뒤의 횟수 말(sid·bid…)은 따로 떼요(uf). u 가 'mg/kg' 그대로여야 처방 화면의 용량 경고와 서버 PC의 알 수 확인이 알아봐요
+    $u = $it[1]; $uf = ''
+    if ($u -match '(?i)^(.*?\w)\W+(sid|bid|tid|qid|eod|qd|qod)\W*$') { $u = $Matches[1]; $uf = $Matches[2] }
+    $j += '{"n":' + (Js $it[0]) + ',"u":' + (Js $u) + ',"q":' + (Num $it[2]) + ',"qt":' + (Num $it[3]) + ',"ea":' + (Num $it[4]) + ',"dy":' + (Num $it[5]) + ',"tt":' + (Num $it[6]) + ',"rt":' + (Js $it[7])
+    if ($uf) { $j += ',"uf":' + (Js $uf) }
+    if ($it[8]) { $j += ',"raw":' + (Js $it[8]) }
+    $j += '}'
   }
-  return $j + ']}'
+  # v = 읽은 프로그램 버전. 처방 화면이 옛 버전으로 읽은 처방이면 "약 개수를 종이와 맞춰 보세요"를 띄워요(index.html 의 RXV_RD)
+  return $j + '],"v":' + (Js $VER) + '}'
 }
 
 # 서버 PC 받는 문(/rx)으로 보내요. 못 보내면 10분 동안 모아 두고 다시 시도해요(메모리에만 · 디스크에 안 남김)

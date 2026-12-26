@@ -46,6 +46,31 @@ try:
     L2=[json.loads(x) for x in open(out2,encoding='utf-8').read().splitlines() if x.strip()]
     check('같은 처방전 3번 출력 → 3줄',len(L2)==3)
     check('같은 처방은 id 가 같아요(환자 번호가 달라도 내용·시각이 같으면 같은 처방으로 묶여요)',L2[0]['id']==L2[1]['id']==L2[2]['id'])
+    # 12/26 진짜 처방에서 나온 모양: 단위가 두 단어('mg/kg sid')면 그 약의 숫자 줄까지 다음 약 이름에 붙고, 맨 끝 약이면 사라지고, 그런 약만 있으면 한 장이 통째로 안 나왔어요
+    def go(raw_):
+        open(raw,'wb').write(raw_);o=os.path.join(tmp,'g.jsonl')
+        if os.path.exists(o): os.remove(o)
+        subprocess.run([PW,'-NoProfile','-File','rx/sb-rx.ps1','-File',raw,'-Out',o],capture_output=True,text=True,timeout=60)
+        return [json.loads(x) for x in open(o,encoding='utf-8').read().splitlines() if x.strip()] if os.path.exists(o) else []
+    FM=('Famotidine 10mg','mg/kg','0.5','18','1.8','2','6','PO');PD=('SID Prednisolone 5mg','mg/kg sid','1','18','3.6','1','3','PO')
+    CM=('Camostat mesilate 200mg','mg/kg','3','108','0.54','2','6','PO');DX=('Doxycycline 100mg','mg/kg(bid)','5','180','1.8','2','6','PO')
+    P=lambda d,**k:rx('90001',d,bw='6 KG',days='3 일',**k)
+    val=lambda i:[i['u'],i['q'],i['qt'],i['ea'],i['dy'],i['tt'],i['rt']]
+    flat=P([FM,PD,CM,DX]).replace(b'\n      ',b'\n').replace(b'\n     ',b'\n').replace(b'\n  mg',b'\nmg')   # 값 줄을 들여쓰지 않은 모양
+    odd=P([('Famotidine 10mg','mg/kg','1/2','-','-','2','6','PO'),CM,('Carprofen 75mg','mg/kg','4.4','1,020','13.6','2','6','PO'),('Omeprazole 20mg','mg/kg','1~2','','','','','PO')])
+    bare=P([FM,('Vitamin B 1 6 12 복합','T','1','6','6','2','6','PO'),CM]).replace('Vitamin'.encode(),'넥카라 5호\nVitamin'.encode('cp949'))   # 숫자 줄이 없는 품목 다음에, 이름에 숫자가 여러 개인 약
+    G=go(P([FM,PD,CM,DX])+P([PD],day='2026년 12월 20일 18시 21분 00초')+flat+odd+bare)
+    check('단위가 두 단어인 약이 있어도 약이 따로 나뉘어요',len(G)==5 and [i['n'] for i in G[0]['items']]==[x[0] for x in (FM,PD,CM,DX)])
+    check('그 약과 다음 약의 숫자가 각자 제자리에 있어요',val(G[0]['items'][1])==['mg/kg',1,18,3.6,1,3,'PO'] and val(G[0]['items'][2])==['mg/kg',3,108,.54,2,6,'PO'])
+    check('sid·bid 는 따로 떼어 남겨요(단위는 mg/kg 그대로)',[(i['u'],i.get('uf')) for i in G[0]['items']]==[('mg/kg',None),('mg/kg','sid'),('mg/kg',None),('mg/kg','bid')])
+    check('맨 끝 약이어도 안 사라지고, 그런 약 하나뿐인 처방전도 나와요',G[0]['items'][-1]['n']=='Doxycycline 100mg' and len(G)>1 and [i['n'] for i in G[1]['items']]==['SID Prednisolone 5mg'])
+    check('값 줄을 들여쓰지 않아도 똑같이 읽어요',len(G)>2 and G[2]['items']==G[0]['items'])
+    O=G[3]['items'] if len(G)>3 else []
+    check('숫자를 못 읽은 줄은 버리거나 옆 약에 붙이지 않고, 읽은 글자 그대로 그 약에 남겨요',[i['n'] for i in O]==['Famotidine 10mg','Camostat mesilate 200mg','Carprofen 75mg','Omeprazole 20mg'] and O[0].get('raw')=='mg/kg 1/2 - - 2 6 PO' and O[0]['ea']=='' and O[3].get('raw')=='mg/kg 1~2 PO' and 'raw' not in O[1])
+    B=G[4]['items'] if len(G)>4 else []
+    check('이름에 숫자가 여러 개여도 값 줄로 헷갈리지 않아요',[i['n'] for i in B]==['Famotidine 10mg','넥카라 5호 Vitamin B 1 6 12 복합','Camostat mesilate 200mg'] and val(B[1])==['T',1,6,6,2,6,'PO'])
+    check('천 단위 쉼표가 있는 숫자도 숫자로 읽어요',len(O)>2 and O[2]['qt']==1020 and O[2]['ea']==13.6)
+    check('원래 잘 읽던 처방은 묶음 id 까지 그대로예요',a['id']=='20b485688c33' and a['v'][:4].isdigit() and 'raw' not in a['items'][0] and 'uf' not in a['items'][0])
     # 처방전이 아닌 글자(영수증)는 무시
     open(raw,'wb').write('영수증\n합계 10,000원\n'.encode('cp949')+ESC+b'i')
     out3=os.path.join(tmp,'o3.jsonl')
