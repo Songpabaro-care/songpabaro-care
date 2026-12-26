@@ -319,7 +319,8 @@ details.pcc[open]>summary{margin-bottom:8px}
 .pcseg button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:9px 6px;border:0;border-radius:10px;background:none;color:var(--mute);font:inherit;cursor:pointer}
 .pcseg button b{font-size:15px;color:var(--ink)}.pcseg button span{font-size:12.5px;font-weight:700}.pcseg button:hover{background:var(--card)}
 .pcseg button.on{background:var(--card);box-shadow:0 1px 4px rgba(0,0,0,.1);outline:2px solid var(--brand)}.pcseg button.on span{color:var(--brand)}
-.pcsub{margin:8px 2px 10px}
+.pcsub{margin:8px 2px 10px}.pcck{background:#eef6ff;border:1px solid #cfe2ff;border-radius:12px;padding:8px 12px 10px;margin-bottom:8px}.pcckh{display:flex;align-items:center;gap:8px;font-size:14px}.pcckh .sp{flex:1}.pcck pre{margin:6px 0 0!important;padding:0!important;background:none!important;border:0!important;max-height:30vh;max-height:30dvh;overflow:auto}.pcck.off{background:var(--soft);border-color:var(--line);margin:10px 0 0;color:var(--mute)}.pcckh .pcun{flex:none}
+:root[data-theme=dark] .pcck:not(.off){background:#1d2a3a;border-color:#31486a}
 .pcbig{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;padding:0 18px;border:0;border-radius:14px;background:var(--brand);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(11,122,117,.22)}
 .pcbig:hover{background:var(--brand-d)}.pcbig .kbd{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.4);color:#fff}
 .pcbig.sm{min-height:44px;font-size:15px;margin-top:8px}.pcbig.gh{background:var(--soft);color:var(--ink);border:1px solid var(--line);box-shadow:none}.pcbig.gh .kbd{background:var(--card);border-color:var(--line);color:var(--mute)}.pcbig:disabled{cursor:default;font-size:15px;font-weight:700;color:var(--mute)}
@@ -1381,7 +1382,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 21:06</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 21:23</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2114,7 +2115,7 @@ function ingest(n,v,enrich){
  if(ghost.length&&!fc)setTimeout(()=>{ghost.forEach(g=>{fetch(url(PK[n]+"/"+encodeURIComponent(g)),{method:"DELETE"}).catch(()=>{})})},500);
  const so={};incoming.forEach(i=>{so[i.id]=i});SO[n]=so;noOwner(out);setL(n,out);cacheSave(n,incoming);if(pnd){setTimeout(()=>{sync(n);toast("⏳ 전에 못 보낸 변경을 다시 보내요")},600)}if(incoming.some(i=>i&&i.owner))setTimeout(()=>sync(n),3000+Math.random()*4000)}
 var GONE={},SK={},SYSERR=null;const skeys=(n,id)=>(SK[n]&&SK[n][id]&&SK[n][id].length)?SK[n][id]:[id];
-const save=r=>{try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(roMig)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(keyFix)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peStamp)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(p=>{if(p&&p.pe&&p.peSig)peSnap(p)})}catch(e){}if(r==="checkup")try{(S.p.checkup||[]).forEach(autoA)}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
+const save=r=>{try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(roMig)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(keyFix)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(peStamp)}catch(e){}try{[...(S.p.checkup||[]),...(S.p.care||[])].forEach(p=>{if(p&&p.pe&&p.peSig)peSnap(p)})}catch(e){}if(r==="checkup")try{(S.p.checkup||[]).forEach(p=>{const a=(p&&p.soap||{}).a;autoA(p);soStamp(p,a)})}catch(e){}return Promise.all((r==="lab_fluid"?[r,"care"]:r==="checkup"&&ckCareEdit()?["care"]:[r]).map(sync))};
 const saveDis=()=>sync("dis");
 /* 보호자 이름은 서버(해외)에 남기지 않음: 저장할 때 비움 · 예전에 저장된 이름도 다음 저장 때 지워짐 · 구분은 동물번호로 */
 const noOwner=a=>(a||[]).forEach(p=>{if(p&&"owner" in p)delete p.owner});
@@ -2415,13 +2416,13 @@ const ivFix=()=>{const v=qls("ivfix");return PCS[v]?v:""},ivUse=()=>{try{const u
 /* 🧾 채팅창 → 지금 열린 인투벳 차트(번호·이름·로그인한 사람을 창에서 읽음) → 그 사람 몫의 새 기록을 바로 복사 → 인투벳에 Ctrl+V · 진료실·일반 화면에서만 */
 const chartBtnOn=()=>true;
 function fcChartBtn(){const b=document.getElementById("fcCh")||(FC.pip&&FC.pip.document.getElementById("fcCh"));if(b)b.style.display=chartBtnOn()?"":"none"}
-function chartPt(j){const nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,"")).filter(Boolean),all=[...(S.p.care||[]),...(S.p.checkup||[]).filter(c=>!(S.p.care||[]).some(x=>x.id===c.id))];
+function chartPt(j){const nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,"")).filter(Boolean),all=[...(S.p.care||[]),...cardPts("checkup").filter(c=>!(S.p.care||[]).some(x=>x.id===c.id))];
  const c=all.filter(p=>{const k=ckKey(p);return k&&nums.includes(k)}),m=j.pet?c.filter(p=>p.name&&nz(p.name)===nz(j.pet)):c,u=[...new Map(m.map(p=>[ckKey(p),p])).values()];return u.length===1?u[0]:null}
 /* 🧾를 눌렀을 때 할 일(기기가 기억): auto 바로 복사(기본) · copy 복사 보드만 열기 · ck ⚡ 고른 항목 차트 */
 const chMode=()=>{const m=qls("chartMode2");return m==="auto"||m==="copy"||m==="ck"?m:qls("chartMode")==="ck"?"ck":"auto"};
 function chartGoto(p,quiet){if(!quiet)try{window.focus()}catch(e){}if(Q.view&&Q.temp)scrClose();S.chartPid=p.id;const r=(S.p.care||[]).some(x=>x.id===p.id)?"care":"checkup",m=chMode();
  if(m==="ck"){S.ckMode=true;S.ckPid=ckLink(p.id);S.sel.checkup=null;if(S.room!=="checkup")setRoom("checkup");else render();window.scrollTo(0,0)}
- else{S.ckMode=false;if(innerWidth>=1000){if(!S.pc)pcOpen();pcPick(p.id)}else{S.pendSel={r,id:p.id};setRoom(r)}}
+ else{S.ckMode=false;if(innerWidth>=1000){if(!S.pc)pcOpen();else pcLoadCk();/* 방금 만든 검진 카드도 고를 수 있게 */pcPick(p.id)}else{S.pendSel={r,id:p.id};setRoom(r)}}
  chartSw();if(!quiet)toast(`🧾 ${p.name} ${m==="ck"?"고른 항목 차트를":"복사할 기록을"} 열었어요${pipHint()}`)}
 function chartSw(){let b=document.getElementById("chSw");const p=S.chartPid&&((S.p.care||[]).concat(S.p.checkup||[])).find(x=>x.id===S.chartPid);
  if(!p){if(b)b.remove();return}if(!b){b=document.createElement("div");b.id="chSw";document.body.appendChild(b)}const m=chMode(),B=(v,t,h)=>`<button type="button" class="${m===v?"on":""}" data-act="chsw" data-v="${v}" title="${h}">${t}</button>`;
@@ -2433,7 +2434,9 @@ async function chartGo(){if(!chartBtnOn())return;if(S.planMode==="chart"&&S.plan
    SBMODE:stay|원래 내용 · SBMODE:show|원래 내용 = 기다리는 프로그램에게 하는 답(창 그대로 두기 · 케어 노트 창 보여 주기) → 프로그램이 원래 내용을 되돌려 놓음, 못 했으면 앱이 한 번 더 */
 function chartBack(j,show){const v=S.chartPrev||"",put=t=>{try{return cbNow().writeText(t).catch(()=>{})}catch(e){}};if(!(j&&j.w)){put(v);return}
  put(`SBMODE:${show||!chPip()?"show":"stay"}|${v}`);setTimeout(async()=>{try{if((await cbNow().readText()).startsWith("SBMODE:"))put(v)}catch(e){}},1500)}
-async function chartHandle(j){j.w=!!(S.chW&&j.v>1&&j.id);/* w=프로그램이 답을 기다리는 중 */if(j.err==="novet"||j.err==="min"){chartBack();toast(j.err==="min"?"인투벳 창이 최소화돼 있어요 · 차트를 띄운 채로 다시 눌러 주세요":"인투벳 창을 못 찾았어요");return}
+/* 검진 탭을 보고 있거나 큰 창이 가려지면 입원 목록(S.p.care)은 그때 모습에 멈춰 있음 → 작은 채팅창에서 🧾를 눌러도 그 사이 들어온 기록이 빠지지 않게, 늘 실시간인 방 사본으로 먼저 맞춤 */
+const careFresh=()=>{const k=PK.care;if(!SUB[k]&&ST[k]&&ST[k].got)flush(k,onRoom("care"))};
+async function chartHandle(j){careFresh();j.w=!!(S.chW&&j.v>1&&j.id);/* w=프로그램이 답을 기다리는 중 */if(j.err==="novet"||j.err==="min"){chartBack();toast(j.err==="min"?"인투벳 창이 최소화돼 있어요 · 차트를 띄운 채로 다시 눌러 주세요":"인투벳 창을 못 찾았어요");return}
  let p=chartPt(j);if(!p){chartBack(j);toast(`🧾 ${j.pet?j.pet+" ":""}환축을 케어 노트에서 못 찾았어요 · 차트를 막 열었으면 몇 초 뒤 다시 눌러 주세요`);return}
  const m=chMode();if(m==="ck"){chartBack();chartGoto(p);return}
  /* 같은 환축이 입원·검진 두 곳에 있으면 복사할 기록이 있는 입원 카드 */const q=(S.p.care||[]).find(x=>ckKey(x)===ckKey(p)&&nz(x.name)===nz(p.name));if(q)p=q;
@@ -2448,18 +2451,18 @@ async function chartHandle(j){j.w=!!(S.chW&&j.v>1&&j.id);/* w=프로그램이 �
  if(!L.fix&&(L.n?!L.r:L.pick.length)&&qls("ivask")!==todayStr()){if(m==="auto")chartBack(j);else{chartBack();chartGoto(p)}ivAsk(L,p,go);return}
  return go(L)}
 /* 새 기록을 복사하고 결과를 작은 카드로 보여 줌 · tap=사람이 버튼을 누른 것(이때는 앱이 직접 인투벳을 앞으로) */
-async function chartCp(p,sc,o){o=o||{};p=find("care",p.id)||p;const rows=careRows(p,"new",sc),X=S.chLast,by=o.l||S.ivL,who=ivFix()?"이 PC는 항상 "+PCS[ivFix()][0]:by&&by.n&&by.r?`${by.n}(${ROLEN[by.r]}) 로그인 기준`:"로그인한 사람을 몰라서 이 PC가 마지막에 고른 범위로 했어요",auto=!o.tap&&!!(o.j&&o.j.w);
- const oth=()=>sc==="all"?"":["vet","nurse"].filter(k=>k!==sc).map(k=>{const n=careRows(p,"new",k).length;return n?`<button type="button" data-ch="cp" data-v="${k}">${PCS[k][0]} ${n}건${rows.length?"도":" 복사"}</button>`:""}).join(""),nm=(sc==="all"?"":PCS[sc][0]+" ")+"새 기록",
+async function chartCp(p,sc,o){o=o||{};if(o.tap)careFresh();p=find("care",p.id)||p;const rows=careRows(p,"new",sc),F=cpF(p,"new",sc),X=S.chLast,by=o.l||S.ivL,who=ivFix()?"이 PC는 항상 "+PCS[ivFix()][0]:by&&by.n&&by.r?`${by.n}(${ROLEN[by.r]}) 로그인 기준`:"로그인한 사람을 몰라서 이 PC가 마지막에 고른 범위로 했어요",auto=!o.tap&&!!(o.j&&o.j.w);
+ const oth=()=>sc==="all"?"":["vet","nurse"].filter(k=>k!==sc).map(k=>{const n=careRows(p,"new",k).length,f=cpF(p,"new",k).length;return n||f?`<button type="button" data-ch="cp" data-v="${k}">${n?`${PCS[k][0]} ${n}건${f?" + 검진":""}`:"🔎 검진 기록"}${rows.length||F.length?"도":" 복사"}</button>`:""}).join(""),nm=(sc==="all"?"":PCS[sc][0]+" ")+"새 기록",
   key=`<button type="button" class="q" data-ch="set">🔑 ${esc(who)}</button>`,bd='<button type="button" data-ch="board">🖥 보드</button>';
  S.chP={id:p.id,l:by};/* 결과 알리기: 채팅창이 떠 있으면 그 창의 카드 · 큰 화면에서 복사 보드가 보이면 보드에 이미 나오므로 짧은 안내만 */
- const say=(t,m,b)=>{if(!chPip()&&S.pc&&S.pcSel===p.id&&!(Q.view&&Q.temp)){chCard("");toast(t+(m?" · "+m:""))}else chCard(`<b>${esc(t)}</b><span>${esc(m||"")}</span>${key}<div>${b}${bd}</div>`)},UN='<button type="button" data-ch="undo">↩ 안 붙였어요</button>',HOW=()=>cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에 Ctrl+V":"인투벳 차트 칸에 Ctrl+V";
- if(!rows.length){/* 방금 복사했는데 또 누름 = 아직 못 붙였을 수 있음 → 같은 내용을 다시 복사 */
-  if(X&&X.id===p.id&&X.sc===sc&&Date.now()-X.t<15*6e4){const R=logSort((p.logs||[]).filter(l=>X.ids.includes(l.id)));if(R.length&&await copy(careChart(p,R,sc==="all"?"split":sc,false,cpCt(p)),"",auto)){say(`📋 ${p.name} · 방금 복사한 ${R.length}건을 다시 복사했어요`,HOW(),oth()+UN);return true}}
+ const say=(t,m,b)=>{if(!chPip()&&S.pc&&S.pcSel===p.id&&!(Q.view&&Q.temp)){chCard("");toast(t+(m?" · "+m:""))}else chCard(`<b>${esc(t)}</b><span>${esc(m||"")}</span>${key}<div>${b}${bd}</div>`)},UN='<button type="button" data-ch="undo">↩ 안 붙였어요</button>',HOW=()=>(cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에 Ctrl+V":"인투벳 차트 칸에 Ctrl+V")+(F.length&&ckRec(p).unk?" · ⚠ 전에 만든 검진 카드에 있던 S·A·P는 뺐어요":"");
+ if(!rows.length&&!F.length){/* 방금 복사했는데 또 누름 = 아직 못 붙였을 수 있음 → 같은 내용을 다시 복사 */
+  if(X&&X.id===p.id&&X.sc===sc&&Date.now()-X.t<15*6e4){const R=logSort((p.logs||[]).filter(l=>X.ids.includes(l.id)));if((R.length||X.ck.length)&&await copy(careChart(p,R,sc==="all"?"split":sc,false,cpCt(p),X.ck),"",auto)){say(`📋 ${p.name} · 방금 복사한 ${cpCnt(R.length,X.ck)}을 다시 복사했어요`,HOW(),oth()+UN);return true}}
   if(!o.tap)chartBack(o.j);const t=cpWhen(p,sc);say(`${p.name} · ${nm}이 없어요`,t?`${fmtDT(t)}까지 복사했어요`:"아직 적은 기록이 없어요",oth()+(careRows(p,"today",sc).length?'<button type="button" data-ch="today">📋 오늘 기록 다시</button>':""));pcRender();return false}
  const ids=rows.map(l=>l.id),ok=await copyCare(p,"new",sc,{nj:auto,quiet:1});
- if(!ok){if(!o.tap)chartBack(o.j);chCard(`<b>⚠ ${esc(p.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="cp" data-v="${sc}">📋 ${nm} ${rows.length}건 복사</button>${bd}</div>`,1);return false}
- S.chLast={id:p.id,sc,ids,t:Date.now()};S.pcDone={id:p.id,m:"new",sc,nm,n:rows.length,ids};pcRender();
- const td=rows.filter(inToday).length;say(`✅ ${p.name} · ${nm} ${rows.length}건 복사했어요`,HOW(),(rows.length>30&&td&&td<rows.length?`<button type="button" data-ch="today">📋 오늘 것만 ${td}건</button>`:"")+oth()+UN);return true}
+ if(!ok){if(!o.tap)chartBack(o.j);chCard(`<b>⚠ ${esc(p.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="cp" data-v="${sc}">📋 ${cpWhat(nm,rows.length,F)} 복사</button>${bd}</div>`,1);return false}
+ S.chLast={id:p.id,sc,ids,ck:F,t:Date.now()};S.pcDone={id:p.id,m:"new",sc,nm,n:rows.length,ids,ck:F};pcRender();
+ const td=rows.filter(inToday).length;say(`✅ ${p.name} · ${cpWhat(nm,rows.length,F)} 복사했어요`,HOW(),(rows.length>30&&td&&td<rows.length?`<button type="button" data-ch="today">📋 오늘 것만 ${td}건</button>`:"")+oth()+UN);return true}
 /* 작은 결과 카드: 항상 위 채팅창이 있으면 그 창에(인투벳을 보면서 읽음), 없으면 케어 노트 화면 위쪽에 · stay=1이면 저절로 안 닫힘 */
 const chPip=()=>{try{return !!(FC.pip&&!FC.pmin&&FC.pip.document.body)}catch(e){return false}};
 function chCard(h,stay){[document,(()=>{try{return FC.pip&&FC.pip.document}catch(e){}})()].forEach(d=>{const o=d&&d.getElementById("chCard");if(o)o.remove()});clearTimeout(S.chT);if(!h)return;const d=chPip()?FC.pip.document:document,el=d.createElement("div");el.id="chCard";el.setAttribute("role","status");if(d!==document)el.className="pip";
@@ -3885,7 +3888,8 @@ function tile(p){const cr=S.room==="care",lg=(p.logs||[])[0],ts=cr?tasksOf(p):[]
  <div class="t2f"><span class="t2s">${sub}</span>${cr&&lg?`<button type="button" class="tcopy" data-act="copycare" data-m="new" data-id="${p.id}" title="마지막 기록 ${esc(lg.time)}">📋 복사</button>`:""}</div></div>`}
 /* ---- PC 차트 보드: 넓은 화면에서 환축을 고르고 인투벳에 붙여넣을 글을 바로 복사 ---- */
 S.pc=false;S.pcSel=null;S.pcCk=[];let PCT;
-const pcNew=p=>careRows(p,"new",PCS[S.pcSc]?S.pcSc:"all").length;/* 지금 고른 범위(수의/간호/전체) 기준 → 내 몫을 다 옮긴 환축은 넘어감 */
+const pcScN=()=>PCS[S.pcSc]?S.pcSc:"all",pcN2=p=>[careRows(p,"new",pcScN()).length,cpF(p,"new",pcScN()).length],cpS=(n,f)=>f?n?`${n}건 + 검진`:"검진":`${n}건`;
+const pcNew=p=>{const [n,f]=pcN2(p);return n+(f?1:0)};/* 지금 고른 범위(수의/간호/전체) 기준 → 내 몫을 다 옮긴 환축은 넘어감 */
 async function pcLoadCk(){try{const st=ST[PATHS.checkup];if(st&&st.got){S.pcCk=toList(st.v);if(S.pc)pcRender();return}const r=await fetch(url(PATHS.checkup));if(r.ok){S.pcCk=toList(await r.json());if(S.pc)pcRender()}}catch(e){}}
 function pcItems(){const c=(S.p.care||[]).map(p=>({p,r:"care"})),k=(S.room==="checkup"&&S.live&&S.live.checkup?(S.p.checkup||[]):S.pcCk).map(p=>({p,r:"checkup"}));return[...c,...k]}
 /* 진료실 화면: 가운데 칸막이를 끌어 왼쪽 케어 노트 폭 조절 (폭에 따라 카드 2~4칸) */
@@ -3906,24 +3910,28 @@ S.pcExp={};
 S.pcMode="new";S.pcDone=null;
 const PCM={new:["새 기록","마지막 복사 이후 새로 쌓인 기록"],today:["오늘 기록","오늘 하루 기록 전부"],all:["전체 기록","입원 첫날부터 모든 기록"]};
 /* 복사 범위: 전체(두 구역으로 나눠 제목) / 수의 처치만 / 간호 기록만 · 이 PC가 마지막 고른 쪽을 기억 */
-const PCS={all:["전체","수의 처치·간호 기록을 두 구역으로 나눠서"],vet:["💉 수의 처치","주사·처치·영상, 수액·CRI를 걸거나 바꾼 기록 (경구약 제외)"],nurse:["🩺 간호 기록","바이탈·관찰·경구약·수액 확인·급여·배변·케어 기록"]};
+const PCS={all:["전체","검진 기록·수의 처치·간호 기록을 구역으로 나눠서"],vet:["💉 수의 처치","주사·처치·영상, 수액·CRI를 걸거나 바꾼 기록 (경구약 제외) + 검진 기록"],nurse:["🩺 간호 기록","바이탈·관찰·경구약·수액 확인·급여·배변·케어 기록"]};
 S.pcSc=(()=>{let v=null;try{v=localStorage.getItem("pcsc")}catch(e){}return PCS[v]?v:"all"})();
 /* 🔑 지금 범위가 누구 기준인지 (인투벳 버튼을 쓰는 윈도우 PC에서만) */
 function ivLine(){if(!/Windows/i.test(navigator.userAgent))return"";const u=ivUse(),f=ivFix(),x=f?`이 PC는 항상 ${PCS[f][0]}`:u?`인투벳 로그인 <b>${esc(u.n)}</b> · ${ROLEN[u.r]} <small>${hhmm(u.t)}에 읽음</small>`:"🧾를 누르면 인투벳에 로그인한 사람에 맞춰 골라요";return `<div class="ivln"><span>🔑 ${x}</span><button type="button" class="btn-xs" data-act="lgset">바꾸기</button></div>`}
 function pcPrev(p,rows){if(!rows.length)return "";const T=vcTab(p,rows),tr=(a,h,o)=>`<tr${o?' class="old"':""}>${a.map(x=>`<${h}>${esc(x)}</${h}>`).join("")}</tr>`;
  return `<div class="pcpv">${[...new Set([...T.rest.map(logDate),...Object.keys(T.D)])].sort().map(d=>(d?`<div class="pcpd">${esc(fmtD(d))}${d===todayStr()?" · 오늘":""}</div>`:"")+(T.D[d]?`<div class="pcvw"><table class="pcvt">${tr(vcHead(T.ks),"th")}${T.D[d].map(r=>tr(vcRow(r,T.ks),"td",r.old)).join("")}</table></div>`:"")+T.rest.filter(l=>logDate(l)===d).map(l=>`<div class="pcpl"><i>${esc(l.time||"")}</i><span>${esc(logTx(l))}</span></div>`).join("")).join("")}</div>`}
-function pcDoneBar(p,m){const D=S.pcDone;if(!D||D.id!==p.id||(m&&D.m!==m))return "";return `<div class="pcok" role="status">✅ <b>${esc(D.nm)} ${D.n}건을 복사했어요</b><span>${D.m==="new"&&cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에":"인투벳 차트 칸을 누르고"} <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여 넣으세요</span>${S.cpBk&&S.cpBk.id===p.id&&D.m!=="soap"?`<button type="button" class="pcun" data-act="cpundo" data-id="${p.id}">↩ 안 붙였어요</button>`:""}</div>`}
-function pcCarePanel(p){const m=PCM[S.pcMode]?S.pcMode:"new",sc=PCS[S.pcSc]?S.pcSc:"all",cnt={new:careRows(p,"new",sc).length,today:careRows(p,"today",sc).length,all:careRows(p,"all",sc).length},D=S.pcDone,done=D&&D.id===p.id&&D.m===m&&(D.sc||"all")===sc&&(m!=="new"||!cnt.new),
-  rows=done?logSort((p.logs||[]).filter(l=>D.ids.includes(l.id))):careRows(p,m,sc),n=rows.length,
-  scn=k=>careRows(p,m,k).length,scg=Object.keys(PCS).map(k=>`<button type="button" class="${k===sc?"on":""}" data-act="pcsc" data-v="${k}"><b>${PCS[k][0]}</b><span>${scn(k)}건</span></button>`).join("");
- const seg=Object.keys(PCM).map(k=>`<button type="button" class="${k===m?"on":""}" data-act="pcmode" data-m="${k}"><b>${PCM[k][0]}</b><span>${cnt[k]}건</span></button>`).join("");
+function pcDoneBar(p,m){const D=S.pcDone;if(!D||D.id!==p.id||(m&&D.m!==m))return "";return `<div class="pcok" role="status">✅ <b>${esc(cpWhat(D.nm,D.n,D.ck||[]))}을 복사했어요</b><span>${D.m==="new"&&cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에":"인투벳 차트 칸을 누르고"} <span class="kbd">Ctrl</span>+<span class="kbd">V</span> 로 붙여 넣으세요</span>${S.cpBk&&S.cpBk.id===p.id&&D.m!=="soap"?`<button type="button" class="pcun" data-act="cpundo" data-id="${p.id}">↩ 안 붙였어요</button>`:""}</div>`}
+function pcCarePanel(p){const m=PCM[S.pcMode]?S.pcMode:"new",sc=PCS[S.pcSc]?S.pcSc:"all",cnt={new:careRows(p,"new",sc).length,today:careRows(p,"today",sc).length,all:careRows(p,"all",sc).length},fc=Object.fromEntries(Object.keys(PCM).map(k=>[k,cpF(p,k,sc)])),D=S.pcDone,done=D&&D.id===p.id&&D.m===m&&(D.sc||"all")===sc&&(m!=="new"||!cnt.new&&!fc.new.length),
+  rows=done?logSort((p.logs||[]).filter(l=>D.ids.includes(l.id))):careRows(p,m,sc),F=done?D.ck||[]:fc[m],n=rows.length+F.length,scg=Object.keys(PCS).map(k=>`<button type="button" class="${k===sc?"on":""}" data-act="pcsc" data-v="${k}"><b>${PCS[k][0]}</b><span>${cpS(careRows(p,m,k).length,cpF(p,m,k).length)}</span></button>`).join("");
+ const seg=Object.keys(PCM).map(k=>`<button type="button" class="${k===m?"on":""}" data-act="pcmode" data-m="${k}"><b>${PCM[k][0]}</b><span>${cpS(cnt[k],fc[k].length)}</span></button>`).join("");
  const la=cpWhen(p,sc),empty=m==="new"?(la?`✓ 새 기록이 없어요 · ${fmtDT(la)}까지 모두 복사했어요`:"새 기록이 없어요"):m==="today"?"오늘 기록이 없어요":"아직 기록이 없어요";
- const btn=done?pcDoneBar(p,m)+(n?`<button class="pcbig gh sm" data-act="pcagain">📋 방금 복사한 ${n}건 다시 복사</button>`:""):n?`<button class="pcbig" data-act="pccopy" data-m="${m}">📋 ${sc==="all"?"":PCS[sc][0]+" "}${PCM[m][0]} ${n}건 복사하기<span class="kbd">Enter</span></button>`:`<button class="pcbig gh" disabled>${empty}</button>`;
+ const btn=done?pcDoneBar(p,m)+(n?`<button class="pcbig gh sm" data-act="pcagain">📋 방금 복사한 ${esc(cpCnt(rows.length,F))} 다시 복사</button>`:""):n?`<button class="pcbig" data-act="pccopy" data-m="${m}">📋 ${esc(cpWhat((sc==="all"?"":PCS[sc][0]+" ")+PCM[m][0],rows.length,F))} 복사하기<span class="kbd">Enter</span></button>`:`<button class="pcbig gh" disabled>${empty}</button>`;
  return `<div class="pcc main pcpanel"><div class="pcq">어떤 기록을 복사할까요?</div><div class="pcseg">${seg}</div>
   <div class="pcq" style="margin-top:10px">무엇을 복사할까요?</div><div class="pcseg">${scg}</div>
   <div class="meta pcsub">${PCS[sc][1]} · ${PCM[m][1]}${m==="new"&&la?` · 마지막 복사 ${fmtDT(la)}`:""}</div>${ivLine()}
   ${btn}${done?"":`<div class="meta pchint">${ivJumpOn()?"복사하면 인투벳 창이 앞으로 와요 · 차트 칸을 누르고 Ctrl+V · 돌아오면 다음 환축이 골라져 있어요":"복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)"}</div>`}
-  ${n?`<div class="pcq" style="margin-top:14px">${done?"방금 복사한 내용":"붙여 넣을 내용"} <span class="meta">${m==="new"&&(done?cpCt(p):cpCont(p,sc))?"오늘 이미 옮긴 환축이라 맨 위에는 이름·번호만 들어가요 · 앞에 붙인 글 아래에 이어서":"맨 위에 환축 이름·번호·병명이 함께 들어가요"}</span></div>${pcPrev(p,rows)}`:""}</div>`}
+  ${n?`<div class="pcq" style="margin-top:14px">${done?"방금 복사한 내용":"붙여 넣을 내용"} <span class="meta">${m==="new"&&(done?cpCt(p):cpCont(p,sc))?"오늘 이미 옮긴 환축이라 맨 위에는 이름·번호만 들어가요 · 앞에 붙인 글 아래에 이어서":"맨 위에 환축 이름·번호·병명이 함께 들어가요"}</span></div>${ckPrev(p,F)}${pcPrev(p,rows)}`:""}${sc!=="nurse"&&!ckOn()?ckOffBar(p):""}</div>`}
+/* 🔎 검진 기록 미리보기 · 빼기/넣기는 이 PC가 기억 (인투벳에 소견을 직접 적는 선생님 PC용) */
+function ckPrev(p,F){if(!F.length)return"";const T=ckTxt(F);return `<div class="pcck"><div class="pcckh"><b>${esc(T[0].replace("■","🔎"))}</b><span class="sp"></span><button type="button" class="pcun" data-act="cpck" data-v="0" title="이 PC에서는 검진 기록을 빼고 복사해요 · 다시 넣을 수 있어요">빼기</button></div><pre>${esc(T.slice(T[1]===""?2:1).join("\n"))}</pre>${ckOldTx(p)}</div>`}
+const ckOffBar=p=>`<div class="pcck off"><div class="pcckh"><span class="sp">🔎 이 PC는 검진 기록을 빼고 복사해요</span><button type="button" class="pcun" data-act="cpck" data-v="1">다시 넣기</button></div></div>`;
+/* 전에 만든 검진 카드에 '적은 시각' 없이 남은 S·A·P(이 기능이 생기기 전에 적은 것)는 이번 것인지 몰라 빼고, 뺐다고 알림 */
+const ckOldTx=p=>ckRec(p).unk?`<div class="meta">⚠ 전에 만든 검진 카드에 있던 S·A·P는 이번 것인지 몰라 뺐어요 · 이번에 적은 것이면 검진 화면에서 복사하세요</div>`:"";
 function pcSoapPanel(p){return `<div class="pcc main pcpanel"><div class="pcq">건강검진 SOAP 차트</div>
   <button class="pcbig" data-act="pccopy" data-m="soap">📋 SOAP 전체 복사하기<span class="kbd">Enter</span></button>${pcDoneBar(p,"soap")||`<div class="meta pchint">복사한 뒤 인투벳 차트에 붙여 넣으세요 (Ctrl+V)</div>`}
   <div class="pcq" style="margin-top:14px">붙여 넣을 내용</div><pre>${esc(soapChart(p))}</pre></div>`}
@@ -3942,7 +3950,7 @@ function pcRender(){const el=$("#pcb");if(!el||!S.pc)return;const its=pcItems();
  /* 입원 목록을 아직 못 받았으면 고르지 않고 기다림 (먼저 도착한 검진 환축이 골라져 버리지 않게) */
  if(!its.some(x=>x.p.id===S.pcSel))S.pcSel=(S.live&&S.live.care)||(S.p.care||[]).length?(its.find(x=>x.r==="care"&&pcNew(x.p))||its[0]||{p:{}}).p.id||null:null;
  const cur=its.find(x=>x.p.id===S.pcSel),q=(S.pcQ||"").trim(),fl=its.filter(x=>!q||nz(x.p.name+x.p.room+(x.p.chartNo||"")+(x.p.mjNo||"")).includes(nz(q)));
- const row=x=>{const p=x.p,n=x.r==="care"?pcNew(p):0,lt=x.r==="care"?lateN(p):0;return `<button class="pcr ${p.id===S.pcSel?"on":""}" data-act="pcsel" data-id="${p.id}"><span>${spI(p.species==="cat")}</span><div class="pmain"><div class="l1"><span class="n">${esc(p.name)}</span>${lt?`<span class="pclate">처치 ${lt}</span>`:""}${n?`<span class="pcnew">새 ${n}</span>`:""}${x.r==="care"?(v=>v.n&&v.old?`<span class="pcnew" title="바이탈 그림에 아직 안 담은 새 측정">📊+${v.n}</span>`:"")(vitNewN(p)):""}</div><div class="r">${esc(pno(p))}${x.r==="care"?" · "+cat(p):""}${p.mjNo?`<span class="mjno${p.mjAt?"":" wait"}">#${esc(p.mjNo)}</span>`:""}</div>${x.r==="care"?alertMini(p):""}</div></button>`};
+ const row=x=>{const p=x.p,[n,f]=x.r==="care"?pcN2(p):[0,0],lt=x.r==="care"?lateN(p):0;return `<button class="pcr ${p.id===S.pcSel?"on":""}" data-act="pcsel" data-id="${p.id}"><span>${spI(p.species==="cat")}</span><div class="pmain"><div class="l1"><span class="n">${esc(p.name)}</span>${lt?`<span class="pclate">처치 ${lt}</span>`:""}${n||f?`<span class="pcnew">새 ${n||""}${n&&f?" + ":""}${f?"검진":""}</span>`:""}${x.r==="care"?(v=>v.n&&v.old?`<span class="pcnew" title="바이탈 그림에 아직 안 담은 새 측정">📊+${v.n}</span>`:"")(vitNewN(p)):""}</div><div class="r">${esc(pno(p))}${x.r==="care"?" · "+cat(p):""}${p.mjNo?`<span class="mjno${p.mjAt?"":" wait"}">#${esc(p.mjNo)}</span>`:""}</div>${x.r==="care"?alertMini(p):""}</div></button>`};
  const grp=(t,a)=>a.length?`<div class="pcg">${t} (${a.length})</div>`+a.map(row).join(""):"";
  let mid='<div class="meta" style="padding:40px;text-align:center">왼쪽에서 환축을 고르세요</div>';
  if(cur){const p=cur.p;
@@ -3962,9 +3970,9 @@ function pcRender(){const el=$("#pcb");if(!el||!S.pc)return;const its=pcItems();
  const qi=$("#pcq");if(qi){qi.oninput=e=>{S.pcQ=e.target.value;const pos=e.target.selectionStart;pcRender();const n=$("#pcq");n.focus();n.setSelectionRange(pos,pos)}}}
 function pcPick(id){if(S.pcSel!==id){S.pcMode="new";S.pcDone=null}S.pcSel=id;const it=pcItems().find(x=>x.p.id===id);if(it){if(S.room!==it.r){S.pendSel={r:it.r,id};setRoom(it.r)}else{S.sel[it.r]=id;render()}window.scrollTo(0,0)}pcRender()}
 function pcCopy(m){const its=pcItems(),cur=its.find(x=>x.p.id===S.pcSel);if(!cur)return;
- if(cur.r==="checkup"){const p=cur.p;copy(soapChart(p),`${p.name} SOAP를 복사했어요${ckNuTx(p)}`).then(ok=>{if(ok){S.pcDone={id:p.id,m:"soap",nm:"SOAP",n:1};pcRender()}});ckSave(p);return}
- if(m&&PCM[m])S.pcMode=m;const sc=PCS[S.pcSc]?S.pcSc:"all",n=careRows(cur.p,S.pcMode,sc).length;if(!n&&S.pcMode!=="all"){toast(S.pcMode==="new"?"마지막 복사 이후 새 기록이 없어요":"오늘 기록이 없어요");pcRender();return}
- const ids=careRows(cur.p,S.pcMode,sc).map(l=>l.id),md=S.pcMode;copyCare(cur.p,md,sc).then(ok=>{if(!ok)return;S.pcDone={id:cur.p.id,m:md,sc,nm:(sc==="all"?"":PCS[sc][0]+" ")+PCM[md][0],n,ids};if(md==="new")pcNextArm(cur.p.id);pcRender()})}
+ if(cur.r==="checkup"){const p=cur.p;copy(soapChart(p),`${p.name} SOAP를 복사했어요${ckNuTx(p)}`).then(ok=>{if(ok){S.pcDone={id:p.id,m:"soap",nm:"SOAP",n:1};ckCopied(p);pcRender()}});ckSave(p);return}
+ if(m&&PCM[m])S.pcMode=m;const sc=PCS[S.pcSc]?S.pcSc:"all",n=careRows(cur.p,S.pcMode,sc).length,F=cpF(cur.p,S.pcMode,sc);if(!n&&!F.length&&S.pcMode!=="all"){toast(S.pcMode==="new"?"마지막 복사 이후 새 기록이 없어요":"오늘 기록이 없어요");pcRender();return}
+ const ids=careRows(cur.p,S.pcMode,sc).map(l=>l.id),md=S.pcMode;copyCare(cur.p,md,sc).then(ok=>{if(!ok)return;S.pcDone={id:cur.p.id,m:md,sc,nm:(sc==="all"?"":PCS[sc][0]+" ")+PCM[md][0],n,ids,ck:F};if(md==="new")pcNextArm(cur.p.id);pcRender()})}
 /* 복사하면 인투벳 창을 바로 앞으로 (🏥 인투벳 버튼 설치 PC의 sbintovet://go) · 기기마다 끄고 켜기 · 돌아오면 새 기록 남은 다음 환축을 미리 골라 둠 */
 const ivJumpOn=()=>qls("ivjump")!=="0";
 function ivJump(){if(!ivJumpOn()||innerWidth<1000||!/Windows/i.test(navigator.userAgent))return;const d=docNow(),fr=d.createElement("iframe");fr.style.display="none";fr.src="sbintovet://go";d.body.appendChild(fr);setTimeout(()=>fr.remove(),4000)}
@@ -3976,8 +3984,8 @@ function pcNextArm(id){S.pcNx={id,t:Date.now(),away:false}}
 addEventListener("blur",()=>{if(S.pcNx&&Date.now()-S.pcNx.t<5000)S.pcNx.away=true});
 addEventListener("focus",()=>{const X=S.pcNx;if(!X||!X.away||!S.pc){return}S.pcNx=null;if(S.pcSel!==X.id||Date.now()-X.t>30*60000)return;const cur=find("care",X.id);if(cur&&pcNew(cur))return;
  const L=pcItems().filter(x=>x.r==="care"),i=L.findIndex(x=>x.p.id===X.id),nx=[...L.slice(i+1),...L.slice(0,Math.max(0,i))].find(x=>pcNew(x.p));
- if(nx){pcPick(nx.p.id);const b=document.querySelector(".pcr.on");if(b)b.scrollIntoView({block:"nearest"});toast(`다음 환축: ${nx.p.name} · 새 기록 ${pcNew(nx.p)}건`)}else toast("✅ 새 기록 있는 환축을 모두 옮겼어요")});
-function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id)));if(rows.length){copy(careChart(p,rows,(D.sc||"all")==="all"?"split":D.sc,false,D.m==="new"&&cpCt(p)),`${p.name} ${D.nm} ${rows.length}건을 다시 복사했어요`)}}
+ if(nx){pcPick(nx.p.id);const b=document.querySelector(".pcr.on");if(b)b.scrollIntoView({block:"nearest"});toast(`다음 환축: ${nx.p.name} · 새 기록 ${cpS(...pcN2(nx.p))}`)}else toast("✅ 새 기록 있는 환축을 모두 옮겼어요")});
+function pcAgain(){const D=S.pcDone,p=D&&find("care",D.id);if(!p)return;const rows=logSort((p.logs||[]).filter(l=>D.ids.includes(l.id))),F=D.ck||[];if(rows.length||F.length){copy(careChart(p,rows,(D.sc||"all")==="all"?"split":D.sc,false,D.m==="new"&&cpCt(p),F),`${p.name} ${cpWhat(D.nm,rows.length,F)}을 다시 복사했어요`)}}
 const pcPref=()=>{try{return localStorage.getItem("pcboard")}catch(e){return null}};
 addEventListener("resize",()=>{const sc=qScreen();if(["chat","lab","xray","mj"].includes(sc)){if(Q.view)qRender();return}if(S.pc&&innerWidth<1000){S.pcAuto=true;pcClose()}else if(!S.pc&&OKD&&innerWidth>=1000&&sc==="clinic"&&pcPref()!=="0")pcOpen()});
 document.addEventListener("keydown",e=>{if(!S.pc)return;const tg=e.target;if(tg&&tg!==document.body&&!tg.closest("#pcb"))return;if(tg&&(tg.tagName==="INPUT"||tg.tagName==="TEXTAREA"||tg.tagName==="SELECT")){if(e.key==="Escape")tg.blur();return}
@@ -5639,7 +5647,9 @@ function ckCur(){if(S.ckPid&&isCareP(S.ckPid)&&ckLinked(S.ckPid))S.ckPid=ckLink(
 /* ⚡ 고른 항목 ↔ 📋 전체 검진: 같은 아이는 차트 하나 (외래·입원 환축에 검진 카드가 있으면 그 카드에 적고, 환축 카드 소견은 빈 칸에 옮겨 와요) */
 const CKB=[["피부·귀",["Ear","Skin/LN"]],["눈",["Eye"]],["치과",["Dent"]],["정형·신경",["Ortho","Neuro"]],["복부·비뇨",["Abd/UG","Urinalysis"]],["기본 PE",["PE"]]];
 function ckBun(){let a=[];try{a=JSON.parse(qls("ckBun")||"[]")}catch(e){}return Array.isArray(a)?a.filter(b=>b&&b.n&&Array.isArray(b.c)):[]}
-function peMerge(from,to){const a=from.pe||{};let n=0;to.pe=to.pe||{};Object.keys(a).forEach(k=>{if(a[k]&&!to.pe[k]){to.pe[k]=a[k];n++}});return n}
+/* 빈 칸에만 옮김 · 받는 쪽에 없던 서식은 '적은 시각'도 같이 옮김: 안 그러면 어제 적은 소견이 검진 카드로 넘긴 날(오늘) 적은 것으로 바뀜 */
+function peMerge(from,to){const a=from.pe||{};let n=0;to.pe=to.pe||{};const C=OSC.filter(c=>peAt(c,from)&&!catHas(c,to)&&catHas(c,from));Object.keys(a).forEach(k=>{if(a[k]&&!to.pe[k]){to.pe[k]=a[k];n++}});
+ C.forEach(c=>{const k=fk(c.t);(to.peOk=to.peOk||{})[k]=peAt(c,from);(to.peSig=to.peSig||{})[k]=hsh(catKeys(c).map(q=>to.pe[q]||"").join("|"))});return n}
 function ckLinked(id){return (S.p.checkup||[]).find(e=>e.from===id)||null}
 function ckLink(id){if(!isCareP(id))return id;const k=ckLinked(id);if(!k)return id;const x=(S.p.care||[]).find(p=>p.id===id);if(x&&peMerge(x,k))save("checkup");return k.id}
 function ckFilled(p){const pe=p.pe||{};return OSC.filter(c=>c.t!=="PE"&&catBlock(c,p,[])).map(c=>c.t)}
@@ -5842,8 +5852,8 @@ function ckPasteApply(){const C=S.ckp,p=C&&find("checkup",C.id);if(!p||!C.res)re
  toast(n?`📥 ${n}칸 넣었어요 (${[...touched].join("·")})${learned?` · 칸 이름 ${learned}개 기억`:""} · 서식에서 확인해 주세요`:"넣은 칸이 없어요")}
 /* ---- 📂 지난 검진 값 채우기: 서버 PC 보관소가 돌려준 마지막 검진 pe(ckpe)로 이 서식의 빈 칸을 채움 ---- */
 function ckLastPe(p){const k=ckKey(p);return k&&S.ckPeLast&&S.ckPeLast[k]||null}
-async function ckLastFill(id,tab){const p=find("checkup",id),c=OSC.find(x=>x.t===tab);if(!p||!c)return;let L=ckLastPe(p);
- if(!L){if(!ckKey(p)){toast("환축번호가 없어 지난 검진을 못 찾아요");return}toast("🗄 서버 PC에서 지난 검진을 찾는 중…");delete S.ckHist[ckKey(p)];S.ckArcOff=false;await ckHistLoad(p,true);L=ckLastPe(p);if(!L){toast("보관된 지난 검진 값이 없어요 (오늘 저장하면 다음부터 돼요)");return}}
+async function ckLastFill(id,tab){let p=find("checkup",id);const c=OSC.find(x=>x.t===tab);if(!p||!c)return;let L=ckLastPe(p);
+ if(!L){if(!ckKey(p)){toast("환축번호가 없어 지난 검진을 못 찾아요");return}toast("🗄 서버 PC에서 지난 검진을 찾는 중…");delete S.ckHist[ckKey(p)];S.ckArcOff=false;await ckHistLoad(p,true);/* 기다리는 동안 새 기록이 들어오면 카드가 새것으로 바뀜 → 다시 찾아서 적음(예전 카드에 적으면 "채웠어요"만 뜨고 사라짐) */p=find("checkup",id);if(!p)return;L=ckLastPe(p);if(!L){toast("보관된 지난 검진 값이 없어요 (오늘 저장하면 다음부터 돼요)");return}}
  p.pe=p.pe||{};let n=0;c.r.forEach(r=>{if(rowHid(p,r))return;rowKs(r).forEach(q=>{if(p.pe[q]||L.pe[q]===undefined||L.pe[q]==="")return;p.pe[q]=L.pe[q];n++})});
  if(!n){toast(`${tab}: 지난 검진(${L.d})에서 가져올 빈 칸이 없어요`);return}save("checkup");render();toast(`📂 ${tab} 빈 칸 ${n}개를 지난 검진(${L.d}) 값으로 채웠어요 · 바뀐 곳만 고치고 ✓ 정상 확인`)}
 /* ---- ⭐ 프리셋: 이 기기에 서식별로 값 묶음 저장·적용 (선생님마다 자주 쓰는 소견 세트) ---- */
@@ -5857,9 +5867,9 @@ function ckPresetHtml(p,c){const L=ckPresets()[c.t]||[];return `<span class="ckp
 const CKNUMSYN=[[/(체온|비티|bt|temp)/i,"bt"],[/(혈압|비피|bp)/i,"bp"],[/(심박|심박수|에이치알|hr)/i,"hr"],[/(호흡|호흡수|알알|rr)/i,"rr"],[/(체중|몸무게|bw|weight)/i,"wt"],[/(브이에이치에스|vhs)/i,"vhs"],[/(브이라스|vlas)/i,"vlas"],[/(안압|iop)/i,"iop"],[/(눈물|stt|schirmer)/i,"schir"],[/(부신|adrenal)/i,"adrw"],[/(신장|kidney)/i,"kidl"],[/(크레아티닌|crea)/i,"crea"],[/(sdma|에스디엠에이)/i,"sdma"],[/(bun|비유엔)/i,"bun"],[/(alt|에이엘티)/i,"alt"],[/(alp|에이엘피)/i,"alp"],[/(혈당|glu)/i,"glu"],[/(티포|t4)/i,"t4"]];
 function ckNumParse(t){const s=String(t||"").replace(/점/g,".").replace(/(\d)\s*\.\s*(\d)/g,"$1.$2");const out=[];const re=/([A-Za-z가-힣]+)?\s*(오른쪽|왼쪽|우측|좌측|우|좌|right|left|rt|lt|od|os|r|l)?\s*(\d+(?:\.\d+)?)/gi;let m,lastK=null;while((m=re.exec(s))){const lab=m[1]||"",side=(m[2]||"").toLowerCase(),n=m[3];let k=lab?(CKNUMSYN.find(([r])=>r.test(lab))||[])[1]:null;if(!k&&!lab&&side)k=lastK;if(!k)continue;lastK=k;const [c,r]=ckRowOf(k);if(!r)continue;const right=/오른|우|right|rt|od|^r$/.test(side),left=/왼|좌|left|lt|os|^l$/.test(side);
   if(r.lr){const sd=r.s||c.s||["RT","LT"];const q=r.k+((sd[0]==="OS"?left:right)?"_a":(sd[0]==="OS"?right:left)?"_b":(out.some(x=>x.q===r.k+"_a")?"_b":"_a"));out.push({q,v:n,lab:(koL(r.l)||r.l)+" "+(q.endsWith("_a")?sd[0]:sd[1])})}else out.push({q:r.k,v:n,lab:koL(r.l)||r.l})}return out}
-function ckDictNum(btn,id){const p=find("checkup",id);if(!p)return;if(!SRC){toast("이 브라우저는 음성 받아쓰기를 지원하지 않아요");return}if(DICT){dictStop();return}
+function ckDictNum(btn,id){if(!find("checkup",id))return;if(!SRC){toast("이 브라우저는 음성 받아쓰기를 지원하지 않아요");return}if(DICT){dictStop();return}
  try{const r=new SRC();r.lang="ko-KR";r.interimResults=false;r.maxAlternatives=1;
-  r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(" ").trim();const L=ckNumParse(t);if(!L.length){toast(`못 알아들었어요: "${t.slice(0,40)}" · "체온 38.8 심박 120"처럼 말해 주세요`);return}p.pe=p.pe||{};L.forEach(x=>{p.pe[x.q]=x.v});save("checkup");render();toast(`🎤 ${L.map(x=>`${x.lab} ${x.v}`).join(" · ")}`)};
+  r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(" ").trim();const L=ckNumParse(t);if(!L.length){toast(`못 알아들었어요: "${t.slice(0,40)}" · "체온 38.8 심박 120"처럼 말해 주세요`);return}const p=find("checkup",id);/* 말하는 동안 카드가 새것으로 바뀔 수 있어 지금 찾음 */if(!p){toast("카드를 찾지 못해 적지 못했어요");return}p.pe=p.pe||{};L.forEach(x=>{p.pe[x.q]=x.v});save("checkup");render();toast(`🎤 ${L.map(x=>`${x.lab} ${x.v}`).join(" · ")}`)};
   r.onerror=e=>{dictEnd();if(e&&e.error!=="aborted")toast("음성을 인식하지 못했어요"+(e&&e.error?` (${e.error})`:""))};r.onend=()=>{if(DICT&&DICT.r===r)dictEnd()};
   DICT={r,q:`[data-act="ckdictnum"][data-id="${id}"]`};DOBS=new MutationObserver(dictMark);DOBS.observe(document.body,{childList:true,subtree:true});dictMark();toast("🎤 숫자를 말해 주세요 · 예: 체온 38.8 심박 120 호흡 24");r.start()}catch(e){dictEnd();toast("음성 받아쓰기를 시작할 수 없어요")}}
 
@@ -6261,7 +6271,7 @@ document.addEventListener("focusout",e=>{const t=e.target;if(t&&t.classList&&t.c
 
 function copyOsub(id,catName){const p=find("checkup",id),c=OSC.find(x=>x.t===catName);if(!p||!c)return;
  const ex=splitItems((p.soap||{}).o,ALLO).filter(v=>(c.x||[]).includes(v));
- copy(`[${p.name}]\n`+(catBlock(c,p,ex)||"-"),`${catName} 소견을 복사했어요`)}
+ copy(`[${p.name}]\n`+(catBlock(c,p,ex)||"-"),`${catName} 소견을 복사했어요`).then(ok=>{if(ok)ckCopied(p,[catName])})}
 
 /* 퇴원 전 확인: 오늘 기록 중 아직 차트로 복사 안 한 게 있으면 알려 줌 */
 function disUncopied(p){const td=todayStr(),M=cpSplit(p)?logKindMap(p):null;return (p.logs||[]).filter(l=>l&&logDate(l)===td&&(logTs(l)||0)>(M?cpLast(p,l,M):+p.cpAt||0)).length}
@@ -6297,8 +6307,8 @@ async function calcOcr(inp){const f=inp.files&&inp.files[0];if(!f)return;toast("
   const m=t.match(/(?:HCO3|TCO2)[^0-9\-]*([0-9]+(?:\.[0-9]+)?)/i),k=t.match(/(?:^|\s)K\+?[^0-9a-z]{0,6}([0-9](?:\.[0-9]+)?)/i);let got=[];
   if(m){const v=parseFloat(m[1]);if(v>0&&v<60){S.cv.bc_h=String(v);got.push("HCO3- "+v)}}if(k){const v=parseFloat(k[1]);if(v>0&&v<15){S.cv.kc_k=String(v);got.push("K+ "+v)}}
   render();toast(got.length?`${got.join(", ")} 읽음 · 수치를 확인해 주세요`:"수치를 찾지 못했어요. 직접 입력해 주세요")}catch(e){toast("읽지 못했어요. 수치를 직접 입력해 주세요")}inp.value=""}
-async function labOcr(id,inp){const f=inp.files&&inp.files[0];if(!f)return;const p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{bw:0,hco3:0,ocrText:"",result:""};toast("검사지를 읽는 중…");
- try{const{data}=await (await tessLoad()).recognize(f,"eng+kor");const t=(data.text||"").trim();p.lab.ocrText=t;const m=t.match(/(?:HCO3|TCO2)[^0-9\-]*([0-9]+(?:\.[0-9]+)?)/i);if(m){const v=parseFloat(m[1]);if(v>0&&v<60)p.lab.hco3=v}render();save("lab_fluid");toast("수치를 확인해 주세요")}catch(e){toast("읽지 못했어요. 수치를 직접 입력해 주세요")}inp.value=""}
+async function labOcr(id,inp){const f=inp.files&&inp.files[0];if(!f)return;if(!find("lab_fluid",id))return;toast("검사지를 읽는 중…");
+ try{const{data}=await (await tessLoad()).recognize(f,"eng+kor");const t=(data.text||"").trim(),p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{bw:0,hco3:0,ocrText:"",result:""};p.lab.ocrText=t;const m=t.match(/(?:HCO3|TCO2)[^0-9\-]*([0-9]+(?:\.[0-9]+)?)/i);if(m){const v=parseFloat(m[1]);if(v>0&&v<60)p.lab.hco3=v}render();save("lab_fluid");toast("수치를 확인해 주세요")}catch(e){toast("읽지 못했어요. 수치를 직접 입력해 주세요")}inp.value=""}
 
 /* ---- Photo OCR: 보정 → 2회 인식 → 줄 해석 → 수정 가능한 목록 ---- */
 async function prep(file){
@@ -8660,12 +8670,16 @@ const roFix=v=>typeof v==="string"&&RO_NEW[v.trim()]||v,roItems=t=>typeof t==="s
 function roKeys(o,pf){if(!o||typeof o!=="object")return;Object.keys(o).forEach(k=>{if(!/r(\/|%2F)o/.test(k))return;let d=k.replace(/%([0-9A-F]{2})/g,(m,h)=>String.fromCharCode(parseInt(h,16))),p="";if(pf&&d.startsWith(pf)){p=pf;d=d.slice(pf.length)}const n=RO_NEW[d];if(!n)return;const nk=fk(p+n);if(o[nk]===undefined)o[nk]=o[k];delete o[k]})}
 function roMig(p){if(!p||typeof p!=="object")return;const s=p.soap;if(s&&typeof s==="object"){["a","o"].forEach(k=>{if(typeof s[k]==="string")s[k]=roItems(s[k])});["aAuto","aNo"].forEach(k=>{if(Array.isArray(s[k]))s[k]=s[k].map(roFix)});roKeys(s.ax,"")}
  if(p.pe&&typeof p.pe==="object")Object.keys(p.pe).forEach(k=>{p.pe[k]=roSk(roItems(p.pe[k]))});if(p.rep){roKeys(p.rep.hide,"a|");roKeys(p.rep.txt,"a|")}}
+/* S·O·A·P 글을 고친 시각 soAt (서식의 peOk처럼 · 1분 단위): 검진 카드는 재진 때 다시 쓰이므로, 복사가 지난번 글과 이번 글을 가릴 때 씀 · 자동 A(autoA)가 바꾼 것은 이번에 소견을 고친 카드만 */
+const SOK=["s","o","a","p"];
+function soStamp(p,a0){if(!p)return;const n=Date.now(),b=(SO.checkup||{})[p.id]||(tsOf(p.id)>=dayS(n)?{}:null);if(!b)return;/* 견줄 서버 사본이 없는 예전 카드(지웠다 되살린 것)는 고친 것인지 몰라 시각을 그대로 둠 */const o=b.soap||{},s=p.soap||{};SOK.forEach(k=>{const v=String(s[k]||""),w=String(o[k]||"");if(v===w||k==="a"&&String(a0||"")===w&&sj(p.pe)===sj(b.pe))return;const T=p.soAt=p.soAt||{};if(!v)delete T[k];else if(n-(T[k]||0)>6e4)T[k]=n})}
 /* ✓ 부위 확인: 확인함(정상 확인·소견 입력) · 안 봄 · 미확인 — NRF는 누군가 본 정상일 때만 */
 const PE_MUST=["bt","hr","rr","mur","lung"],PE_NOSIG=new Set(["wt","wtc"]),PE_MUSTN={bt:"체온",hr:"심박",rr:"호흡",mur:"심음",lung:"폐음"};
 function hsh(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return h.toString(36)}
 function catKeys(c){const a=[];c.r.forEach(r=>{if(PE_NOSIG.has(r.k)||(c.t==="Groom"&&r.lk))return;(r.lr?[r.k+"_a",r.k+"_b"]:[r.k]).forEach(q=>{a.push(q,q+"_m")})});return a}
 const catHas=(c,p)=>{const pe=p.pe||{};return catKeys(c).some(k=>pe[k])};
-function peStamp(p){if(!p||!p.pe)return;OSC.forEach(c=>{const k=fk(c.t),g=hsh(catKeys(c).map(q=>p.pe[q]||"").join("|"));p.peSig=p.peSig||{};if(p.peSig[k]===g)return;p.peSig[k]=g;p.peOk=p.peOk||{};if(catHas(c,p)){p.peOk[k]=Date.now();if(p.peNe)delete p.peNe[k]}else delete p.peOk[k]})}
+/* 지문이 달라도 값이 서버에 있던 그대로면 아무도 안 적은 것(앱이 바뀌어 서식에 칸이 늘었거나 낱말을 새로 옮긴 것) → 적은 시각은 그대로: 안 그러면 지난번 소견이 모두 '오늘 적은 것'이 됨 */
+function peStamp(p){if(!p||!p.pe)return;const b=(SO.checkup||{})[p.id]||(SO.care||{})[p.id];OSC.forEach(c=>{const k=fk(c.t),K=catKeys(c),g=hsh(K.map(q=>p.pe[q]||"").join("|"));p.peSig=p.peSig||{};if(p.peSig[k]===g)return;p.peSig[k]=g;if(b&&K.every(q=>String((b.pe||{})[q]||"")===String(p.pe[q]||"")))return;p.peOk=p.peOk||{};if(catHas(c,p)){p.peOk[k]=Date.now();if(p.peNe)delete p.peNe[k]}else delete p.peOk[k]})}
 function peBase(p){if(!p||p.peSig)return;p.peSig={};OSC.forEach(c=>{p.peSig[fk(c.t)]=hsh(catKeys(c).map(q=>(p.pe||{})[q]||"").join("|"))})}
 function peSt(c,p){const k=fk(c.t);if(p.peNe&&p.peNe[k])return"ne";return (p.peOk&&p.peOk[k])||catHas(c,p)?"ok":"no"}
 const peAt=(c,p)=>(p.peOk||{})[fk(c.t)]||0;
@@ -9268,27 +9282,70 @@ function vcTab(p,rows,np){const M=vcMap(p),D={},rest=[],A=p.logs||[],W=x=>logKey
  return {D,rest,ks:VKEYS.filter(k=>all.some(r=>r.v[k]!=null))}}
 const vcRow=(r,ks)=>[r.t,...ks.map(k=>r.v[k]==null?"-":k==="t"?(+r.v[k]).toFixed(1):String(r.v[k])),[r.by.join(", "),...r.x].filter(Boolean).join(" · ")],vcHead=ks=>["시각",...ks.map(k=>VK[k].s),"측정"],vcTxt=(R,ks)=>[vcHead(ks),...R.map(r=>vcRow(r,ks))].map(a=>a.join(" \t").trimEnd());
 const logTx=l=>l.text||(l.category?l.category+": "+l.detail:"");
-function careChart(p,rows,sc,np,ct){const adm=admOf(p),n=dayNum(p),out=[],SCN={vet:"수의 처치",nurse:"간호 기록"};
+/* ---- 🔎 '수의 처치' 복사에 검진 기록도 같이 ----
+   수의사가 적은 검진(⚡ 빠른 체크 · 📋 건강검진 S·O·A·P)을 '💉 수의 처치'·'전체' 복사 맨 위에 넣음. 🩺 간호 기록에는 안 넣고, 처치 기록(p.logs)에도 섞지 않음
+   · 어디서: 이 환축 카드에서 만든 검진 카드(from) → 번호·이름이 같은 검진 카드 → 없으면 환축 카드에 적은 소견. 지금 안 보는 목록은 방 사본에서 읽음(cardPts)
+   · 이번 것만: 검진 카드는 지울 때까지 남고 재진 때 다시 쓰이므로, 이번 카드에서 만든 것이 아니면 입원·내원한 날부터 적은 것만 (서식=peOk · S·A·P=soAt)
+   · 새것만: 서식(PE·Eye…)과 S·A·P마다 '복사한 모습'(값 지문@적은 시각)을 환축 카드 cpCk에 남김 → 고친 서식, 다른 날 '이전과 같음'으로 다시 본 서식만 또 들어감 */
+const ckDay0=p=>{const a=[p.adm?+parseD(p.adm):0,tsOf(p.id)?dayS(tsOf(p.id)):0].filter(Boolean);return a.length?Math.min(...a):dayS(Date.now())},
+ ckOwn=q=>{const y={...q,pe:clone(q.pe||{}),soap:clone(q.soap||{}),rep:clone(q.rep),peOk:{...q.peOk},peSig:{...q.peSig},peH:null};roMig(y);keyFix(y);ps2Fix(y);return y};/* 원본(방 사본·화면 목록)은 건드리지 않음 */
+let CKL=null;const ckL=()=>{if(!CKL){CKL=cardPts("checkup");Promise.resolve().then(()=>{CKL=null})}return CKL},/* 화면을 한 번 그릴 때 여러 환축이 같이 씀 */CKX={PE:["cuff"],Dent:["oms"]};/* 서식 줄에는 없지만 그 서식 글에 쓰이는 칸 */
+/* c=검진 카드(없으면 환축 카드에 적은 소견) · now=이번 입원·내원에 만든 검진 카드인지 · unk=언제 적었는지 몰라서 뺀 S·A·P가 있음 */
+function ckRec(p){const n=ckKey(p),L=ckL(),y=ckOwn(p),c=L.find(e=>e&&e.from===p.id)||L.filter(e=>e&&n&&ckKey(e)===n&&nz(e.name)===nz(p.name)).sort((a,b)=>tsOf(b.id)-tsOf(a.id))[0];if(!c)return {x:{...y,soap:{}}};
+ const x=ckOwn(c),d0=ckDay0(p),now=c.from===p.id||tsOf(c.id)>=d0;let unk=0;
+ if(!now){SOK.forEach(k=>{const t=(c.soAt||{})[k]||0;if(t>=d0)return;if(!t&&x.soap[k]&&k!=="o")unk=1;delete x.soap[k]});
+  OSC.forEach(o=>{if(peAt(o,x)>=d0)return;o.r.forEach(r=>{if(o.t!=="Groom"||!r.lk)["","_a","_b"].forEach(q=>{delete x.pe[r.k+q];delete x.pe[r.k+q+"_m"]})});(CKX[o.t]||[]).forEach(k=>{delete x.pe[k]})})}
+ ckBoth(y,x);return {x,c,now,unk}}
+/* 같은 서식을 검진 카드와 환축 카드(⚡) 두 곳에 적었으면 나중에 적은 값이 이김 · 나머지는 빈 칸만 채움 */
+function ckBoth(y,x){OSC.forEach(o=>{const t=peAt(o,y);if(catHas(o,x)&&catHas(o,y)&&t>peAt(o,x)){catKeys(o).forEach(k=>{if(y.pe[k])x.pe[k]=y.pe[k]});(x.peOk=x.peOk||{})[fk(o.t)]=t}});peMerge(y,x)}
+/* 서식마다 {k 표시 이름, n 화면 이름, t 차트 글, g 값 지문, at 적은 시각, u=적은 시각을 몰라 카드를 만든 때로 봄} · 체중만 있는 카드는 검진으로 안 봄(catHas) */
+const ckSoap=b=>/^~[sap]$/.test(b.k);
+function ckSecs(p){const R=ckRec(p),x=R.x,s=x.soap||{},T=x.soAt||{},t0=R.c?tsOf(R.c.id):0,I=splitItems(s.o,ALLO),used=new Set(),out=[],add=(k,n,t,g,at)=>{if(t)out.push({k,n,t,g:hsh(g),at:at||t0,u:!at})},li=(h,L)=>L.length?`${h}\n${L.map(v=>`- ${v}`).join("\n")}`:"";
+ const qs=splitItems(s.s,SOAP.S),qa=splitItems(s.a,SOAP.A),qp=splitItems(s.p,SOAP.P);add("~s","S",li("S)",qs),qs.join("|"),T.s);
+ OSC.forEach(o=>{const ex=I.filter(v=>(o.x||[]).includes(v));ex.forEach(v=>used.add(v));if(catHas(o,x)||ex.length)add(fk(o.t),OTK[o.t]||(o.t==="Groom"?"미용 체크":o.t),catBlock(o,x,ex),catKeys(o).filter(q=>x.pe[q]).sort().map(q=>q+"="+x.pe[q]).concat(ex).join("|"),Math.max(peAt(o,x),ex.length&&T.o||0))});
+ const Z=I.filter(v=>!used.has(v));add("~o","기타",li("[Others]",Z),Z.join("|"),T.o);if(qa.length)add("~a","A",aSec(s),qa.map(v=>axOf(s,v)+v).join("|"),T.a);add("~p","P",li("P)",qp),qp.join("|"),T.p);return out}
+/* mode: new 아직 안 옮긴 것 · today 오늘 적은 것 · all 이번 입원·내원 전부 · d:날짜 그날 적은 것 (fx=앞에 붙인 뒤 고친 서식) */
+function ckNew(p,mode){const B=ckSecs(p),t=dayS(Date.now()),C=p.cpCk,last=cpWhen(p,"vet");if(!B.length||mode==="all")return B;if(mode==="today")return B.filter(b=>b.at>=t);if(/^d:/.test(mode))return B.filter(b=>b.at&&dStr(new Date(b.at))===mode.slice(2));
+ return B.filter(b=>{const m=C&&C[b.k];if(!m)return !!C||last===0||b.at>last;/* 이 기능이 생기기 전에 복사한 환축은 그 뒤에 적은 것만 */const i=m.indexOf("@"),a=+m.slice(i+1)||0,ch=m.slice(0,i)!==b.g,nd=dayS(b.at)>dayS(a);b.fx=ch&&!nd?1:0;return ch||nd})}
+const ckOn=()=>qls("cpck")!=="0",cpF=(p,mode,sc)=>sc==="nurse"||!ckOn()?[]:ckNew(p,mode);
+/* 복사한 서식 표시 · 안 들어간 서식은 '새것'이면 표시하지 않아 다음에 또 나옴 · t=이 표시를 쓰기 시작했다는 뜻(빈 칸은 서버에 안 남으므로) */
+function ckMark(p,F){const nw=new Set(ckNew(p,"new").map(b=>b.k)),I=new Set(F.map(b=>b.k)),C={...(p.cpCk||{}),t:Date.now()};ckSecs(p).concat(F).forEach(b=>{if(I.has(b.k)||!nw.has(b.k)&&!C[b.k])C[b.k]=b.g+"@"+b.at});p.cpCk=C}
+/* 차트 글: ■ 검진 기록 (적은 시각) → S) · O) [PE]… · A) · P) · 다른 날 적은 서식은 날짜, 앞에 붙인 뒤 고친 서식은 '고침' */
+function ckTxt(F){const T=F.filter(b=>!b.u).map(b=>b.at),mx=T.length?Math.max(...T):0,d=mx?dStr(new Date(mx)):"",so=F.some(ckSoap),L=[`■ 검진 기록${mx?` (${fmtDT(mx)})`:""}`];let o=0;
+ F.forEach(b=>{const nt=[!b.u&&dStr(new Date(b.at))!==d?mdOf(b.at)+" 기록":"",b.fx?"고침":""].filter(Boolean).join(" · ");if(!ckSoap(b)&&so&&!o){o=1;L.push("","O)")}else L.push("");L.push(nt?b.t.replace(/^[^\n]*/,m=>`${m} (${nt})`):b.t)});return L}
+/* 화면 글: '새 기록 3건 + 검진 기록(신체, 눈)' */
+const ckNm=F=>`검진 기록(${F.length<5?F.map(b=>b.n).join(", "):F.some(ckSoap)?["S","O","A","P"].filter(h=>F.some(b=>ckSoap(b)?b.n===h:h==="O")).join("·"):F.slice(0,3).map(b=>b.n).join(", ")+` 외 ${F.length-3}칸`})`,cpCnt=(n,F)=>n||!F.length?`${n}건${F.length?" + "+ckNm(F):""}`:ckNm(F),cpWhat=(nm,n,F)=>n||!F.length?`${nm} ${cpCnt(n,F)}`:ckNm(F);
+function careChart(p,rows,sc,np,ct,F){F=F||[];const adm=admOf(p),n=dayNum(p),out=[],SCN={vet:"수의 처치",nurse:"간호 기록"};
  out.push(`[IntoVet ${cat(p)}/${SCN[sc]||"케어 차트"} - ${p.name} (${pno(p)})]${ct?" 이어서":""}`);
  if(!ct)out.push(`구분: ${cat(p)} | ${p.species==="cat"?"고양이":"강아지"} / ${p.breed||"-"}`,`병명: ${p.dx||"-"}`);
  if(adm&&!ct)out.push(`${cat(p)}일: ${fmtD(adm)}${n?` · ${n}일차`:""}`);
  const body=R=>{const T=vcTab(p,R,np);[...new Set([...T.rest.map(logDate),...Object.keys(T.D)])].sort().forEach(d=>{if(d)out.push("",`[${fmtD(d)}]`);if(T.D[d])out.push(...vcTxt(T.D[d],T.ks));T.rest.forEach(l=>{if(logDate(l)===d)out.push(`- [${l.time}] ${logTx(l)}`)})})};
- if(!rows.length){out.push("- 기록 없음");return out.join("\n")}
+ if(!rows.length&&!F.length){out.push("- 기록 없음");return out.join("\n")}
+ if(F.length){out.push("",...ckTxt(F));if(!rows.length)return out.join("\n")}
  if(sc==="split"){const M=logKindMap(p),V=rows.filter(l=>logKind(l,M)==="vet"),N=rows.filter(l=>logKind(l,M)!=="vet");
-  if(V.length&&N.length){out.push("","■ 수의 처치");body(V);out.push("","■ 간호 기록");body(N);return out.join("\n")}}
+  if(V.length&&N.length||F.length){if(V.length){out.push("","■ 수의 처치");body(V)}if(N.length){out.push("","■ 간호 기록");body(N)}return out.join("\n")}}
+ else if(F.length)out.push("",`■ ${SCN[sc]||"처치 기록"}`);
  body(rows);return out.join("\n")}
 /* 📅 날짜 골라 복사: 기록이 여러 날 쌓였을 때 고른 날짜 것만 복사 (복사 시각 '새 기록' 기준은 건드리지 않음) */
 function careDaySel(p){const ds=[...new Set((p.logs||[]).map(logDate).filter(Boolean))].sort().reverse();if(ds.length<2)return"";return `<select class="in cpday" data-cpday="${p.id}" aria-label="날짜 골라 복사" style="flex:1.3;min-width:110px"><option value="">📅 날짜 골라 복사</option>${ds.map(d=>`<option value="${d}">${esc(fmtD(d))}${d===todayStr()?" · 오늘":""}</option>`).join("")}</select>`}
 document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||!t.dataset.cpday||!t.value)return;const p=find("care",t.dataset.cpday),v=t.value;t.value="";if(p)copyCare(p,"d:"+v)});
 /* o.quiet=안내 문구 없이(🧾 카드가 대신 알려 줌) · o.nj=인투벳 창을 앞으로 가져오는 일을 🧾 프로그램이 맡음 */
-const CPF=["cpAt","cpV","cpN","cpV2","cpN2","cpK","vret"];
-function copyCare(p,mode,sc,o){sc=sc||"all";o=o||{};const rows=careRows(p,mode,sc),SN={all:"기록",vet:"수의 처치 기록",nurse:"간호 기록"}[sc],nm=(/^d:/.test(mode)?fmtD(mode.slice(2))+" ":{today:"오늘 ",new:"새 ",all:"전체 "}[mode]||"")+SN;
- if(!rows.length&&mode!=="all"){if(!o.quiet)toast(mode==="new"?`마지막 복사 이후 새 ${SN}이 없어요`:`오늘 ${SN}이 없어요`);return Promise.resolve(false)}
+const CPF=["cpAt","cpV","cpN","cpV2","cpN2","cpK","vret","cpCk"];
+function copyCare(p,mode,sc,o){sc=sc||"all";o=o||{};const rows=careRows(p,mode,sc),F=cpF(p,mode,sc),SN={all:"기록",vet:"수의 처치 기록",nurse:"간호 기록"}[sc],nm=(/^d:/.test(mode)?fmtD(mode.slice(2))+" ":{today:"오늘 ",new:"새 ",all:"전체 "}[mode]||"")+SN;
+ if(!rows.length&&!F.length&&mode!=="all"){if(!o.quiet)toast(mode==="new"?`마지막 복사 이후 새 ${SN}이 없어요`:`오늘 ${SN}이 없어요`);return Promise.resolve(false)}
  /* 폰·태블릿에서 복사한 것은 인투벳에 붙인 것이 아닐 수 있어 '옮긴 기록'으로 치지 않음 (PC 보드의 새 기록에 그대로) */
  const dm=/^d:/.test(mode),mk=!dm&&cpPC(),ct=mode==="new"&&cpCont(p,sc);
- return copy(careChart(p,rows,sc==="all"?"split":sc,dm,ct),o.quiet?"":`${p.name} ${nm} ${rows.length}건을 복사했어요${ct?" · 앞에 붙인 글 아래에 이어서":""}${dm||mk?"":" · PC 보드의 새 기록에는 그대로 남아요"}`,o.nj).then(ok=>{if(!ok||!mk)return ok;
-  p=find("care",p.id)||p;S.cpBk={id:p.id,t:Date.now(),ct,v:Object.fromEntries(CPF.map(k=>[k,p[k]===undefined?undefined:clone(p[k])]))};const n=cpMark(p,sc,rows);save("care");if(n&&!o.quiet)toast(`${p.name} ${nm} ${rows.length}건을 복사했어요 · 아직 안 옮긴 어제 기록 ${n}건은 '새 기록'에 남겨 뒀어요`);
+ return copy(careChart(p,rows,sc==="all"?"split":sc,dm,ct,F),o.quiet?"":`${p.name} ${cpWhat(nm,rows.length,F)}을 복사했어요${ct?" · 앞에 붙인 글 아래에 이어서":""}${dm||mk?"":" · PC 보드의 새 기록에는 그대로 남아요"}`,o.nj).then(ok=>{if(!ok||!mk)return ok;
+  p=find("care",p.id)||p;S.cpBk={id:p.id,t:Date.now(),ct,v:Object.fromEntries(CPF.map(k=>[k,p[k]===undefined?undefined:clone(p[k])]))};if(sc!=="nurse")ckMark(p,F);/* 복사 시각이 바뀌기 전에 */const n=!rows.length&&mode==="today"?0:cpMark(p,sc,rows);/* 오늘 소견만 옮겼으면 며칠 전 안 옮긴 처치는 그대로 '새 기록' */save("care");ckArc(p,F);if(n&&!o.quiet)toast(`${p.name} ${cpWhat(nm,rows.length,F)}을 복사했어요 · 아직 안 옮긴 어제 기록 ${n}건은 '새 기록'에 남겨 뒀어요`);
   const m=$("#cpm-"+p.id);if(m)m.textContent="마지막 복사 "+fmtDT(Math.max(cpWhen(p,"vet"),cpWhen(p,"nurse")));return ok})}
+/* 📋 SOAP 복사처럼: 이번에 쓴 검진 카드의 소견을 옮겼으면 서버 PC 보관소에도 남김. 같은 날 보관은 덮어쓰므로 SOAP 복사와 똑같이 카드 전체를 보냄
+   · 재검 날짜는 P를 옮길 때만 (체온만 고쳐 옮긴 날로 재검이 밀리거나, 안 적었다고 전에 잡아 둔 재검 예정이 지워지지 않게) */
+function ckArc(p,F){if(!F.length)return;const {x,c,now}=ckRec(p);if(!c||!now&&!x.soap.a&&!x.soap.p)return;let z=x;if(!now){z=ckOwn(c);ckBoth(ckOwn(p),z)}try{(F.some(b=>b.k==="~p")&&ckRcOf(z)?ckSave:ckArcPut)(z)}catch(e){}}
+const ckCpKs=p=>{if(!ckG())return ckCats();const G=groomLinkedText(p);return ["Groom",...["PE","Ear","Dent","Ortho"].filter(t=>G.includes(catBlock(OSC.find(c=>c.t===t),p,[])))]};
+/* 검진 화면·보드에서 소견만 따로 복사한 것도 '옮긴 검진'으로 표시 → 다음 🧾에 또 들어가지 않게 (PC만 · ks=복사한 서식, 없으면 전부) · 그 화면에서는 입원 목록이 옛것일 수 있어 방 사본을 보고 바뀐 표시만 바로 씀 */
+function ckCopied(x,ks){if(!x||!cpPC())return;const L=cardPts("care"),n=ckKey(x),c=L.find(e=>e.id===x.id)||L.find(e=>e.id===x.from)||L.find(e=>n&&ckKey(e)===n&&nz(e.name)===nz(x.name));if(!c)return;
+ const p=c.id===x.id?{...c,pe:x.pe,peOk:x.peOk,peSig:x.peSig}:{...c},R=ckRec(p),K=ks&&ks.map(fk),F=ckSecs(p).filter(b=>!K||K.includes(b.k)),o=p.cpCk||{};if(!F.length||c.id!==x.id&&(!R.c||R.c.id!==x.id))return;ckMark(p,F);const d={};Object.keys(p.cpCk).forEach(k=>{if(p.cpCk[k]!==o[k])d[k]=p.cpCk[k]});
+ fetch(url(PK.care+"/"+encodeURIComponent(skeys("care",c.id)[0])+"/cpCk"),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(d)}).catch(()=>{})}
 /* ↩ 복사만 하고 인투벳에 안 붙였을 때: 방금 복사 직전의 '옮긴 표시'로 되돌려 '새 기록'에 다시 나오게 */
 function cpBack(p){const B=S.cpBk;CPF.forEach(k=>{if(B.v[k]===undefined)delete p[k];else p[k]=B.v[k]});S.cpBk=null}
 function cpUndo(id){const p=S.cpBk&&S.cpBk.id===id&&find("care",id);if(!p){toast("되돌릴 복사가 없어요");return}cpBack(p);S.chLast=null;if(S.pcDone&&S.pcDone.id===id)S.pcDone=null;save("care");render();pcRender();toast(`↩ ${p.name} · 방금 복사한 기록을 '새 기록'에 다시 넣었어요`)}
@@ -9723,7 +9780,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const ks=L.map(t=>trashPut("task",`${p.name} · ${t.name}`,{pid:p.id,task:t}));
   toast(`처치 ${L.length}개를 지웠어요`,{label:"되돌리기",fn:async()=>{let ok=0;L.forEach(t=>{if(trashApply("task",{pid:p.id,task:t}))ok++});toast(`${ok}개 되돌렸어요`);for(const k of ks)trashDel(await k)}})},pmx:()=>{const m=$("#pmM");if(m)m.classList.remove("open")},pmdel:()=>{const m=$("#pmM");if(m)m.classList.remove("open");if(!confirm("이 카드를 지울까요? (휴지통에 7일 보관)"))return;A.remove()},restore:()=>restore(id),
  remove:()=>{const target=find(S.room,id),rm=S.room;S.p[rm]=(S.p[rm]||[]).filter(p=>p.id!==id);delete S.drafts[id];render();save(rm);if(target)trashed("patient",`${target.name} (${target.room||""})`,{room:rm,p:target},`${target.name} 카드를 삭제했어요`);else toast("환축 카드를 삭제했어요")},
- copy:()=>{const p=find(S.room,id);if(p){copy(chartText(p),`${p.name} 차트를 복사했어요${S.room==="checkup"?ckNuTx(p):""}`);if(S.room==="checkup")ckSave(p)}},uaold:()=>uaOldLoad(id),
+ copy:()=>{const p=find(S.room,id);if(p){const k=S.room==="checkup";copy(chartText(p),`${p.name} 차트를 복사했어요${k?ckNuTx(p):""}`).then(ok=>{if(ok&&k)ckCopied(p)});if(k)ckSave(p)}},uaold:()=>uaOldLoad(id),
  cset:()=>{S.cv[d.k]=d.v;render()},dnreset:()=>{["dn_ra","dn_rb","dn_V","dn_Q","dn_sa","dn_sb"].forEach(k=>delete S.cv[k]);render()},echodir:()=>echoDir(),echopull:()=>echoPull(id),etr:()=>etrOpen(id,d.k),etrcopy:()=>etrCopy(),etrsave:()=>etrSave(),etrx:()=>{S.etr=null;render()},cbgt:()=>{const f=bgF();f.has(d.k)?f.delete(d.k):f.add(d.k);S.cv.bg_f=[...f].join(",");render()},osub:()=>{S.oCat=d.c;if(d.c==="Urinalysis"){const q=find("checkup",id);if(q)uaMark(q)}render()},pqtog:()=>{const p=find("checkup",id);if(!p)return;const t=pqSel(p);t.has(d.c)?t.delete(d.c):t.add(d.c);render()},pqgo:()=>{const p=find("checkup",id);if(!p)return;const L=EXAM_TABS.filter(t=>pqSel(p).has(t));if(!L.length){toast("파트를 하나 이상 골라 주세요");return}p.pq=L;try{localStorage.setItem("pqLast",JSON.stringify(L))}catch(e){}S.oCat=L[0];S.pqOpen=null;S.pqSel=null;save("checkup");render()},pqall:()=>{const p=find("checkup",id);if(!p)return;p.pq=EXAM_TABS.slice();S.pqOpen=null;S.pqSel=null;save("checkup");render()},pqedit:()=>{S.pqOpen=id;S.pqSel=null;render()},cchip:()=>{S.ck=d.k;S.cAll=false;S.cfxO=undefined;const a=cRecent().filter(k=>k!==d.k);a.unshift(d.k);qls("calcRecent",JSON.stringify(a.slice(0,6)));render();const m=document.querySelector(".cmain");if(m&&!cWide())m.scrollIntoView({block:"start",behavior:"smooth"})},call:()=>{S.cAll=!S.cAll;render()},cfxt:()=>{S.cfxO=!(S.cfxO===undefined?bgF().size>0:S.cfxO);render()},cspec:()=>{S.cw.sp=d.s;render()},
  ccri:()=>{S.cv.cr_id=d.k;S.cv.cr_dose="";S.cv.cr_rate="";render()},cmix:()=>{S.cv.mx_set=d.k;["mx_bag","mx_rate","mx_d0","mx_d1","mx_d2","mx_d3","mx_d4"].forEach(k=>delete S.cv[k]);render()},
  ccopy:()=>{if(S.ctext)copy(S.ctext,"계산 결과를 복사했어요")},
@@ -9748,11 +9805,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   if(d.v==="save"){const P=o.P;P.gr=($("#dpgr").value||"").trim();P.pd=($("#dppd").value||"").trim();Object.keys(P).forEach(k=>{if(!P[k])delete P[k]});if(perioEmpty(P))delete R[o.n];else R[o.n]=P}else delete R[o.n];
   const nw=R[o.n]||{};if(!!old.pd!==!!nw.pd)dAdd(p.pe,"ppk",o.n,!!nw.pd);if(!!old.gr!==!!nw.gr)dAdd(p.pe,"grec",o.n,!!nw.gr);
   p.pe.perio=R;dSyncPerio(p);dSheetClose();render();save("checkup");toast(d.v==="del"?"잇몸·뿌리 소견을 지웠어요":"잇몸·뿌리 소견을 적었어요")},
- dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},dentpngc:()=>{const p=find("checkup",id);if(p)dentPng(p,1)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;S.dfc={id,n:+n};if(dGone(p).has(+n)){toast(`${n}은 지난 검진에서 발치한 치아예요`);return}if(k==="omloc"){dOmOpen(p,{i:-1,m:{n:+n,s:"b",w:"",h:"",d:[]}});return}if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k,b),dvgo:()=>{const i=$("#dvIn");dvRun(id,i?i.value:"")},dvmic:()=>dvMic(id),dvok:()=>{const p=find("checkup",id),r=S.dv&&S.dv.id===id?S.dv.r:null;if(!p||!r)return;const n=dvApply(p,r);S.dv=null;render();toast(n?`🦷 ${n}개 소견을 차트에 넣었어요`:"이미 차트에 있어요")},dvx:()=>{S.dv=null;render()},copyosub:()=>copyOsub(id,d.c),uaopen:()=>{const q=find("checkup",id)||find("care",id);if(q)uaMark(q);uaOpen(id)},uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uazi:()=>b.classList.toggle("big"),uafilli:()=>{const p=(S.p.checkup||[]).find(x=>x.id===id);const x=p&&uaList(p)[0];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckseg:()=>{if(!id)return;d.v==="full"?ckToFull(id):d.v==="groom"?ckToGroom(id):ckToQuick(id)},ckbun:e=>{if(e&&e.target&&e.target.closest&&e.target.closest(".ckbx"))return;qls("ckCats",JSON.stringify(String(d.c||"").split("|").filter(Boolean)));render()},ckbundel:()=>{qls("ckBun",JSON.stringify(ckBun().filter(b=>b.n!==d.n)));render();toast(`'${d.n}' 묶음을 지웠어요`)},ckbunadd:()=>{const c=ckCats();if(!c.length)return;const n=(prompt(`이 묶음 이름 (${c.join(", ")})`,"")||"").trim().slice(0,12);if(!n)return;qls("ckBun",JSON.stringify([...ckBun().filter(b=>b.n!==n),{n,c}]));render();toast(`'${n}' 묶음을 저장했어요 · 이 기기에 기억돼요`)},gro:async()=>{const k=id+"|"+d.c;S.grO=S.grO||{};S.grO[k]=!S.grO[k];render();const p=find("checkup",id);if(S.grO[k]&&p&&!isCareP(p.id)&&ckKey(p)&&!(S.ckHist||{})[ckKey(p)]){const h=await ckHistLoad(p,true);if(h)render()}},grcp:()=>{const p=find("checkup",id),g=GR.find(x=>x.id===d.g);if(!p||!g)return;const P=grPts(p,g);copy(`[${p.name} (${pno(p)})] ${grLine(g,P)}`,"그래프 요약을 복사했어요")},tapclr:()=>{qls("tapLog",null);qsRender();toast("터치 기록을 지웠어요")},ckmode:()=>{S.ckMode=d.v==="g"?"groom":d.v==="1";S.ckNote=null;S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)}) · ${hhmm(Date.now())}]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요")},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},ccpngc:()=>{const p=find("checkup",id);if(p)ccPng(p,1)},vttrend:async()=>{const p=find("checkup",id);if(!p)return;S.vtAll=id;S.vtLd=id;render();const h=await ckHistLoad(p);S.vtLd=null;render();if(!h)toast("서버 PC 보관소가 응답하지 않아 지난 검진을 못 불러왔어요")},vtpng:()=>{const p=find("checkup",id);if(p)vtPng(p)},vtpngc:()=>{const p=find("checkup",id);if(p)vtPng(p,1)},cctrend:async()=>{const p=find("checkup",id);if(!p)return;S.ccLd=id;render();const h=await ckHistLoad(p);S.ccLd=null;render();if(!h)toast("서버 PC 보관소가 응답하지 않아 지난 검진을 못 불러왔어요")},
+ dentpng:()=>{const p=find("checkup",id);if(p)dentPng(p)},dentpngc:()=>{const p=find("checkup",id);if(p)dentPng(p,1)},tooth:()=>{const p=find("checkup",id);if(!p)return;p.pe=p.pe||{};const k=dmOf(p).some(m=>m[0]===S.dm)?S.dm:"tfx";let n=d.n;S.dfc={id,n:+n};if(dGone(p).has(+n)){toast(`${n}은 지난 검진에서 발치한 치아예요`);return}if(k==="omloc"){dOmOpen(p,{i:-1,m:{n:+n,s:"b",w:"",h:"",d:[]}});return}if(k==="rdec"){const x=decOf(+n);if(!x){toast("이 자리에는 유치가 없어요");return}n=String(x)}const a=tList(p.pe[k]),i=a.indexOf(n);d.n=n;if(i>=0)a.splice(i,1);else a.push(d.n);a.sort((x,y)=>x-y);p.pe[k]=a.join(", ");render();save("checkup")},soapvoice:()=>soapVoice(id,d.k,b),dvgo:()=>{const i=$("#dvIn");dvRun(id,i?i.value:"")},dvmic:()=>dvMic(id),dvok:()=>{const p=find("checkup",id),r=S.dv&&S.dv.id===id?S.dv.r:null;if(!p||!r)return;const n=dvApply(p,r);S.dv=null;render();toast(n?`🦷 ${n}개 소견을 차트에 넣었어요`:"이미 차트에 있어요")},dvx:()=>{S.dv=null;render()},copyosub:()=>copyOsub(id,d.c),uaopen:()=>{const q=find("checkup",id)||find("care",id);if(q)uaMark(q);uaOpen(id)},uazoom:()=>{const i=$("#uaImg img");if(i)i.classList.toggle("big")},uazi:()=>b.classList.toggle("big"),uafilli:()=>{const p=(S.p.checkup||[]).find(x=>x.id===id);const x=p&&uaList(p)[0];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},uaclose:()=>{const m=$("#uaM");if(m)m.classList.remove("open")},uai:()=>{if(S.ua){S.ua.i=+d.v;uaDraw()}},uaset:()=>{const U=S.ua;if(!U)return;const ck=(S.p.checkup||[]).find(x=>x.id===U.id),p=(S.p.care||[]).find(x=>x.id===U.id)||ck;if(!p)return;const x=uaList(p)[U.i];if(!x)return;p.ua=p.ua||{};const o=p.ua[x.t]=p.ua[x.t]||{};o[d.k]=o[d.k]===d.v?"":d.v;Object.keys(p.ua).forEach(t=>{if(Date.now()-(+t)>7*864e5)delete p.ua[t]});save((S.p.care||[]).some(c=>c.id===p.id)?"care":"checkup");uaDraw()},uacopy:()=>{const U=S.ua;if(!U)return;const p=(S.p.care||[]).find(x=>x.id===U.id)||(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(x)copy(uaText(p,x),"요검사 문구를 복사했어요")},uafill:()=>{const U=S.ua;if(!U)return;const p=(S.p.checkup||[]).find(x=>x.id===U.id);const x=p&&uaList(p)[U.i];if(!x)return;uaFill(p,x);save("checkup");render();toast("Urinalysis 칸을 채웠어요")},ckseg:()=>{if(!id)return;d.v==="full"?ckToFull(id):d.v==="groom"?ckToGroom(id):ckToQuick(id)},ckbun:e=>{if(e&&e.target&&e.target.closest&&e.target.closest(".ckbx"))return;qls("ckCats",JSON.stringify(String(d.c||"").split("|").filter(Boolean)));render()},ckbundel:()=>{qls("ckBun",JSON.stringify(ckBun().filter(b=>b.n!==d.n)));render();toast(`'${d.n}' 묶음을 지웠어요`)},ckbunadd:()=>{const c=ckCats();if(!c.length)return;const n=(prompt(`이 묶음 이름 (${c.join(", ")})`,"")||"").trim().slice(0,12);if(!n)return;qls("ckBun",JSON.stringify([...ckBun().filter(b=>b.n!==n),{n,c}]));render();toast(`'${n}' 묶음을 저장했어요 · 이 기기에 기억돼요`)},gro:async()=>{const k=id+"|"+d.c;S.grO=S.grO||{};S.grO[k]=!S.grO[k];render();const p=find("checkup",id);if(S.grO[k]&&p&&!isCareP(p.id)&&ckKey(p)&&!(S.ckHist||{})[ckKey(p)]){const h=await ckHistLoad(p,true);if(h)render()}},grcp:()=>{const p=find("checkup",id),g=GR.find(x=>x.id===d.g);if(!p||!g)return;const P=grPts(p,g);copy(`[${p.name} (${pno(p)})] ${grLine(g,P)}`,"그래프 요약을 복사했어요")},tapclr:()=>{qls("tapLog",null);qsRender();toast("터치 기록을 지웠어요")},ckmode:()=>{S.ckMode=d.v==="g"?"groom":d.v==="1";S.ckNote=null;S.sel.checkup=null;render();window.scrollTo(0,0)},ckcat:()=>{const a=ckCats(),i=a.indexOf(d.c);if(i>=0)a.splice(i,1);else{const o=OSC.map(c=>c.t);a.push(d.c);a.sort((x,y)=>o.indexOf(x)-o.indexOf(y))}qls("ckCats",JSON.stringify(a));render()},ckcopy:()=>{const p=ckCur();if(!p)return;const t=ckText(p);if(!t){toast("고른 소견이 없어요");return}copy(`[${p.name} (${pno(p)}) · ${hhmm(Date.now())}]\n${t}`,"소견을 복사했어요 · 인투벳 차트에 붙여 넣어 주세요").then(ok=>{if(ok)ckCopied(p,ckCpKs(p))})},ccpng:()=>{const p=find("checkup",id);if(p)ccPng(p)},ccpngc:()=>{const p=find("checkup",id);if(p)ccPng(p,1)},vttrend:async()=>{const p=find("checkup",id);if(!p)return;S.vtAll=id;S.vtLd=id;render();const h=await ckHistLoad(p);S.vtLd=null;render();if(!h)toast("서버 PC 보관소가 응답하지 않아 지난 검진을 못 불러왔어요")},vtpng:()=>{const p=find("checkup",id);if(p)vtPng(p)},vtpngc:()=>{const p=find("checkup",id);if(p)vtPng(p,1)},cctrend:async()=>{const p=find("checkup",id);if(!p)return;S.ccLd=id;render();const h=await ckHistLoad(p);S.ccLd=null;render();if(!h)toast("서버 PC 보관소가 응답하지 않아 지난 검진을 못 불러왔어요")},
  soap:()=>toggleSoapChip(id,d.k,d.v),
  clearSoap:()=>clearSoapField(id,d.k),
  clearLab:()=>clearLabRecord(id),
- copycare:()=>{const p=find("care",id);if(p)copyCare(p,d.m)},notecopy:()=>{if(drPv(id))commitDraft(id);const p=find("care",id);if(p)copyCare(p,"new")},
+ copycare:()=>{const p=find("care",id);if(p)copyCare(p,d.m)},cpck:()=>{qls("cpck",d.v==="0"?"0":null);pcRender();toast(d.v==="0"?"🔎 이 PC는 검진 기록을 빼고 복사해요 · 아래 '다시 넣기'로 켤 수 있어요":"🔎 검진 기록도 같이 복사해요")},notecopy:()=>{if(drPv(id))commitDraft(id);const p=find("care",id);if(p)copyCare(p,"new")},
  tapopen:()=>tapOpen(id,d.k),tapclose:()=>$("#tm").classList.remove("open"),tapreset:tapReset,
  tapnow:()=>{if(TP.ts.length<3){toast("최소 3번 이상 탭해 주세요");return}TP.val=tapRate(TP.ts);tapUI()},tapuse:tapUse,
  sel:()=>{S.y=window.scrollY;S.sel[S.room]=id;render();window.scrollTo(0,0)},
