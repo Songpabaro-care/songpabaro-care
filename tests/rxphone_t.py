@@ -47,11 +47,11 @@ async def main():
             await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/rx.*'),rx)
             await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500);await pg.evaluate("rxvOpen()")
             if zoom!=1: await pg.evaluate(r"z=>{const c=document.getElementById('rxvCss');c.textContent=c.textContent.replace(/font-size:([\d.]+)px/g,(m,a)=>'font-size:'+a*z+'px');rxvRender()}",zoom)
-            await pg.wait_for_timeout(1200);r=await pg.evaluate(LOOK);phone=w<=640
+            await pg.wait_for_function("document.querySelectorAll('#rxv .rxv-pt').length===2&&!!document.querySelector('#rxv .mki')",timeout=20000);await pg.wait_for_timeout(300);r=await pg.evaluate(LOOK);phone=w<=640
             check(f'{nm}: 긴 이름·단위·숫자에도 안 깨지고, 약 6개의 숫자가 다 보여요(못 읽은 1개는 읽은 글자)',not r['bad'] and r['seen']==6 and r['cnt']=='약 7개',r)
             check(f'{nm}: '+('폰 리스트 줄만' if phone else '종이 모양 줄만')+' 보여요',r['phone']==phone and r['paper']==(not phone),r)
             # 짓는 중(긴 이름 두 명) · 사진 있음 · 수의사 확인 · 긴 알림 · 되돌리기 줄
-            ST['a1:1003600']={'by':'김테크니션·박간호조무사','at':1766750000000,'nm':'x','no':'1'};await pg.evaluate("RXV.pic['a1']={url:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};rxvPoll()");await pg.wait_for_timeout(500);r=await pg.evaluate(LOOK)
+            ST['a1:1003600']={'by':'김테크니션·박간호조무사','at':1766750000000,'nm':'x','no':'1'};await pg.evaluate("RXV.pic['a1']={url:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};rxvPoll()");await pg.wait_for_function("document.querySelectorAll('#rxv .rxv-mkb button').length===2",timeout=20000);await pg.wait_for_timeout(200);r=await pg.evaluate(LOOK)
             cov=await pg.evaluate("(()=>{const a=document.querySelector('#rxv .mki').getBoundingClientRect(),t=document.querySelector('.rxv-paper .hosp').getBoundingClientRect(),s=document.querySelector('.rxv-paper .stamp').getBoundingClientRect();return innerWidth<=640?a.bottom<=t.top+1&&a.bottom<=s.top+1:a.bottom<=t.top+1})()")
             check(f'{nm}: 짓는 사람 이름이 길어도 [내가 이어서]·[취소]가 화면 안에 있고, 병원 이름·출력 횟수를 안 가려요',not r['bad'] and cov and await pg.evaluate("document.querySelectorAll('#rxv .rxv-mkb button').length")==2,[r,cov])
             await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();document.querySelector('#rxv').scrollTop=99999})()");await pg.wait_for_timeout(200);r=await pg.evaluate(LOOK)
