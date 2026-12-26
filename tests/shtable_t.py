@@ -28,11 +28,15 @@ async def main():
         # 약 줄 이름 아래: mL · 무게당 용량(mg/kg) · 간격 (가운뎃점은 화면에만 그려서 글자에는 없음)
         LAB="()=>[...document.querySelectorAll('.sht td.shn')].map(t=>{const r=t.getBoundingClientRect(),I=[...t.querySelectorAll('small.shd i')];return {n:t.querySelector('b').textContent,it:I.map(i=>i.textContent),lines:new Set(I.map(i=>Math.round(i.getBoundingClientRect().top))).size,fit:I.every(i=>i.getBoundingClientRect().right<=r.right+0.5),h:Math.round(r.height)}})"
         L=await pg.evaluate(LAB)
+        await ck('넓은 큰 창에서는 이름 칸이 넓어서(170px) 약 정보가 한 줄',await pg.evaluate("document.body.classList.contains('tkfull')") and all(x['fit'] for x in L) and L[0]['lines']==1,L)
         await ck('약 줄에 mL · 무게당 용량 · 간격이 모두 보임',L[0]['n']=='세파졸린 IV' and L[0]['it']==['0.3mL','22mg/kg','BID'],L[0])
         await ck('무게당 용량이 없는 줄은 예전 그대로(간격만)',{x['n']:x['it'] for x in L[1:]}=={'귀 세정':['SID'],'체온 측정':['4시간마다']},L[1:])
-        await ck('좁은 이름 칸(112px)에서도 칸 밖으로 안 넘치고 덩어리째 줄바꿈',all(x['fit'] for x in L) and L[0]['lines']==2 and L[1]['lines']==1,L)
+        # 좁은 이름 칸: 761px보다 좁은 창(폰·작은 창)은 예전 폭 그대로예요 → 창을 줄여서 확인하고 되돌려요
+        await pg.set_viewport_size({'width':600,'height':900});await pg.wait_for_timeout(400);L=await pg.evaluate(LAB)
+        await ck('좁은 이름 칸(112px)에서도 칸 밖으로 안 넘치고 덩어리째 줄바꿈',all(x['fit'] for x in L) and L[0]['lines']==2 and L[1]['lines']==1 and not await pg.evaluate("document.body.classList.contains('tkfull')"),L)
         dot=await pg.evaluate("()=>{const I=[...document.querySelectorAll('.sht td.shn small.shd')][0],b=I.getBoundingClientRect();return [...I.querySelectorAll('i')].map(i=>{const q=i.getBoundingClientRect();return q.left+3>=b.left})}")
         await ck('줄 맨 앞 가운뎃점은 가려지고 둘째 덩어리부터 보임',dot==[False,True,False],dot)
+        await pg.set_viewport_size({'width':1180,'height':900});await pg.wait_for_timeout(400)
         plus='tr.shadd [data-k=drug].shp >> nth=2'
         for nm,cl in (('닫기 버튼',lambda:pg.click('#dpM [data-act=shclose]')),('바깥 누르기',lambda:pg.mouse.click(4,4))):
             await pg.click(plus);await pg.wait_for_timeout(200);o=await vis('#dpM');await cl();await pg.wait_for_timeout(200)
