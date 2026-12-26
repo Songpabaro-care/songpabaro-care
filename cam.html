@@ -65,10 +65,10 @@ small,.m{color:#566664;word-break:keep-all}small{font-size:13px}
 <div id="toast" role="status"></div>
 <script>
 /* 📸 케어 사진(가벼운 화면): 케어 노트 전체(index.html·방 전체)를 읽지 않고, 카메라 + 환축 이름·번호·종·구분만 읽어요.
-   · 기기 승인(sbok·sbauth)은 케어 노트와 같은 저장 칸을 읽기만 해요. 승인이 안 된 기기는 케어 노트(#phq)로 보내 승인받게 해요.
+   · 기기 승인(sbok·sbauth)은 케어 노트와 같은 저장 칸을 읽기만 해요. 승인이 안 된 기기는 케어 노트(?cam=1#phq)로 보내 승인받게 하고, 승인이 확인되면 케어 노트가 여기로 돌려보내요(camBack).
    · 사진 보내는 길(서버 PC 직접 → labx dpu → 방 dpq)과 형식은 index.html의 phDirect·phSend와 똑같아야 해요. 한쪽을 고치면 다른 쪽도 고쳐 주세요. */
 const $=s=>document.querySelector(s),LS={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const FULL="index.html#phq",ROOM=LS.get("roomCode")||"songpa-baro-care";
+const FULL="index.html?cam=1#phq",ROOM=LS.get("roomCode")||"songpa-baro-care";
 const DB="https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app",RCURL="https://photo.baroah.co.kr:8443";
 const FBK="AIzaSyB7SmDVueDq1ghmIbNTjcHGxMM2vpHSvWw";
 const MAX=40,HOLD=80,PX=1600,CFG={gap:1000,tries:44,dfail:0,mode:null,sharpMs:6000,keepMs:1500,openMs:3000};/* 한 번에 보내는 장수 · 이 폰에 두는 장수 */
@@ -271,6 +271,7 @@ function auTok(){if(AU.tok&&Date.now()<AU.exp-120000)return Promise.resolve(AU.t
  return AU.p||(AU.p=(async()=>{const a=JSON.parse(LS.get("sbauth")||"null");if(!a||!a.rt)throw new NoAuth();
   const r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)}),j=await r.json().catch(()=>({}));
   if(!r.ok){if(/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test((j.error&&j.error.message)||""))throw new NoAuth();throw new Error("auth")}
+  if(!j.refresh_token||!j.id_token)throw new Error("auth");/* 답이 오다 끊긴 것: 저장하면 이 기기의 로그인이 지워져 새로 승인받아야 해요 */
   LS.set("sbauth",JSON.stringify({uid:j.user_id,rt:j.refresh_token}));AU.exp=Date.now()+(+j.expires_in||3600)*1000;return AU.tok=j.id_token})().finally(()=>{AU.p=null}))}
 const E=encodeURIComponent;
 async function db(path,o,q){const t=await auTok();return fetch(`${DB}/${path}.json?${q?q+"&":""}auth=${E(t)}`,o)}
@@ -320,7 +321,7 @@ function bundles(){const G=[];Q.forEach((x,i)=>{if(!i||x.t-Q[i-1].t>18e4)G.push(
 const when=t=>{const d=new Date(t),n=new Date(),g=Math.round((new Date(n).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5),p=x=>String(x).padStart(2,"0");return(g===0?"":g===1?"어제 ":`${d.getMonth()+1}/${d.getDate()} `)+p(d.getHours())+":"+p(d.getMinutes())};
 const left=t=>{const m=Math.max(1,Math.round((t+hrs()*36e5-Date.now())/6e4));return m<90?`${m}분 뒤 지워짐`:`${Math.round(m/60)}시간 뒤 지워짐`};
 function draw(){if(SCR!=="pick")return;if(IME){IMD=true;return}const G=bundles(),gh=G.length>1||Q.some(x=>x.old),U=Q.filter(x=>x.use),n=U.length,o=$("#q"),qv=o?o.value:"",foc=o&&document.activeElement===o;
- const plist=PT.st==="auth"?`<div class="s bad"><span>이 기기의 승인을 확인하지 못했어요. 케어 노트에서 승인을 확인해 주세요.<br><small>승인이 풀린 기기면 케어 노트를 여는 순간 여기 사진도 지워져요.</small></span><button type="button" class="b" data-a="full">케어 노트 열기</button></div>`
+ const plist=PT.st==="auth"?`<div class="s bad"><span>이 기기의 승인을 확인하지 못했어요.<br><small>누르면 확인하고 이 화면으로 돌아와요. 승인이 풀린 기기면 여기 사진도 지워져요.</small></span><button type="button" class="b" data-a="full">승인 확인하기</button></div>`
   :PT.st==="err"&&!PT.list.length?`<div class="s bad"><span>환축 목록을 불러오지 못했어요 · 인터넷을 확인해 주세요</span><button type="button" class="b" data-a="reload">다시</button></div>`
   :PT.list.length?`<input id="q" type="search" aria-label="환축 이름·번호 찾기" placeholder="🔍 이름·번호로 찾기" value="${esc(qv)}"><div class="pl">${PT.list.map((p,i)=>`<button type="button" class="b" data-to="${i}" data-k="${esc(nq(p.n+p.no))}"${n?"":" disabled"}><b>${p.sp==="cat"?"🐱":"🐶"} ${esc(p.n)}</b><small>${esc(p.no||"번호 없음")} · ${p.r==="checkup"?"검진":catOf(p)}</small></button>`).join("")}</div>`
   :`<div class="m">${PT.st==="ok"?"환축 카드가 없어요":"환축 목록 불러오는 중…"}</div>`;

@@ -1381,7 +1381,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 16:34</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 19:02</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1924,12 +1924,15 @@ async function auFetch(){
  if(a&&a.rt){
   r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)});
   j=await r.json().catch(()=>({}));
-  if(r.ok){auSet({uid:j.user_id,rt:j.refresh_token});AU.uid=j.user_id;AU.tok=j.id_token;AU.exp=Date.now()+(+j.expires_in||3600)*1000;return AU.tok}
+  /* 답이 오다 끊겨 내용이 비어 있으면(r.ok인데 j={}) 저장하지 않음: 저장하면 이 기기의 로그인이 지워져서, 승인받은 기기가 새 코드의 새 기기가 됨 */
+  if(r.ok){if(!j.refresh_token||!j.id_token)throw new Error("auth:cut");auSet({uid:j.user_id,rt:j.refresh_token});AU.uid=j.user_id;AU.tok=j.id_token;AU.exp=Date.now()+(+j.expires_in||3600)*1000;return AU.tok}
   const m=(j.error&&j.error.message)||"";
   if(!/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m))throw new Error("auth:"+(m||r.status));
  }
  r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+FBK,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
- j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("auth:"+((j.error&&j.error.message)||r.status));
+ j=await r.json().catch(()=>({}));if(!r.ok||!j.refreshToken)throw new Error("auth:"+((j.error&&j.error.message)||r.status));
+ /* 그사이 다른 창(케어 노트·케어 사진 앱)이 먼저 새로 로그인했으면 그것을 같이 씀: 창마다 코드가 다르면, 하나를 승인받은 뒤에도 다음에 열 때 또 물어보게 됨 */
+ {const b=auGet();if(b&&b.rt&&!(a&&a.rt===b.rt))return auFetch()}
  auSet({uid:j.localId,rt:j.refreshToken});AU.uid=j.localId;AU.tok=j.idToken;AU.exp=Date.now()+(+j.expiresIn||3600)*1000;return AU.tok}
 const devCode=uid=>String(uid||"").slice(-6).toUpperCase();
 /* DB 주소로 가는 요청에는 자동으로 로그인 토큰을 붙입니다 */
@@ -1940,8 +1943,8 @@ async function devState(){
  await auTok();const uid=AU.uid,g=async p=>{const r=await fetch(`${DBH}/${p}.json`);if(!r.ok)return {__denied:r.status};return r.json()};
  const dev=await g(`devices/${uid}`).catch(()=>({__denied:-1})),adm=(await g(`admins/${uid}`).catch(()=>null))===true;
  let hasAdm=true;if(!adm){const x=await g("admins").catch(()=>null);hasAdm=!!(x&&!x.__denied&&Object.keys(x).length)||!!(x&&x.__denied)}
- /* sure: 승인 기록을 실제로 읽어 봤는지(인터넷이 끊겨 못 읽은 것과 구분) */
- return {ok:!!(dev&&dev.ok===true),sure:!(dev&&dev.__denied),adm,hasAdm,dev:dev&&!dev.__denied?dev:null}}
+ /* sure: 승인 기록을 실제로 읽어 봤는지 · lost: 서버의 답을 못 받음(인터넷이 끊김·서버가 바쁨) — 승인이 안 된 것과 다름 */
+ const dn=dev&&dev.__denied;return {ok:!!(dev&&dev.ok===true),sure:!dn,lost:!!dn&&dn!==401&&dn!==403,adm,hasAdm,dev:dev&&!dn?dev:null}}
 const devPatch=o=>fetch(`${DBH}/devices/${AU.uid}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
 /* 원장님이 기기 관리에서 바꾼 🩺 수의사·👥 공용 지정을 새로고침 없이 2분 안에 반영 */
 setInterval(async()=>{try{if(document.hidden||!AU||!AU.uid||!S.devName)return;const r=await fetch(`${DBH}/devices/${AU.uid}.json`);if(!r.ok)return;const d=await r.json();if(!d)return;S.vet=d.vet===true;const sh=typeof d.shared==="boolean"?d.shared:null;if(sh!==S.devShared){S.devShared=sh;S.who=null;try{qsRender()}catch(e){}}}catch(e){}},120000);
@@ -10035,7 +10038,7 @@ function fabAvoid(){const f=document.querySelector(".fab"),c=document.getElement
 setInterval(fabAvoid,1000);addEventListener("resize",fabAvoid);
 
 /* ---- 기기 승인 화면 ---- */
-let OKD=false,GPOLL,MJI;
+let OKD=false,GPOLL,MJI;const gPoll=ms=>{clearInterval(GPOLL);GPOLL=setInterval(()=>{if(!document.hidden)startGate()},ms)};
 function clearCache(){try{Object.keys(localStorage).filter(k=>k.startsWith("cc:")).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 /* 📸 케어 사진 앱(cam.html)이 이 기기에 보관한 "안 보낸 사진" 비우기 · 칸 이름·버전·모양은 cam.html의 kopen()과 똑같아야 해요 */
 function camKeepClear(){try{const q=indexedDB.open("sbcam",1);q.onupgradeneeded=()=>q.result.createObjectStore("p",{keyPath:"id"});q.onsuccess=()=>{const d=q.result;try{const t=d.transaction("p","readwrite");t.objectStore("p").clear();t.oncomplete=t.onerror=t.onabort=()=>d.close()}catch(e){d.close()}}}catch(e){}}
@@ -10043,23 +10046,33 @@ function gateView(st){const c=devCode(AU.uid),req=st.dev&&st.dev.name;
  return `<div style="font-size:44px">🔐</div><h2 style="margin:0">승인된 기기만 사용할 수 있어요</h2>
  <div class="meta">${req?`'<b>${esc(st.dev.name)}</b>' 이름으로 승인을 요청했어요. 관리자(원장님)가 승인하면 자동으로 열립니다.`:"기기 이름을 적고 승인을 요청해 주세요. 관리자(원장님)에게 아래 기기 코드를 알려 주세요."}</div>
  <div class="code">${c}</div>
+ <div class="meta gwhy">한 번 승인되면 다시 안 물어봐요. 다만 같은 폰이라도 <b>크롬 · 삼성 인터넷 · 카카오톡 안에서 연 화면</b>은 서로 다른 기기로 봐요(아이폰은 홈 화면 앱마다). 이미 승인받은 앱이 있으면 거기서 열어 주세요.</div>
  <input class="in" id="gName" maxlength="30" placeholder="예: 1진료실 PC, 입원실 태블릿, 김OO 간호사 폰" value="${esc(req||"")}">
  <button class="btn" data-act="gatereq">${req?"이름 바꿔서 다시 요청":"승인 요청"}</button>
  <button class="btn gh" data-act="gatecheck">승인됐는지 확인</button>
  ${st.hasAdm?"":`<hr style="width:100%;opacity:.3"><div class="meta">아직 관리자 기기가 없어요. 원장님 기기라면 아래 버튼으로 관리자 등록을 해 주세요. 처음 한 번만 할 수 있어요.</div><button class="btn gh" data-act="gateadm">이 기기를 관리자로 등록</button>`}`}
+/* 📸 케어 사진 앱(cam.html)이 승인을 확인하러 잠깐 보낸 것(?cam=1)이면, 확인되는 대로 사진 화면으로 돌려보냄(방 전체를 안 읽음).
+   cam.html의 GO와 똑같은 조건일 때만 → 두 화면이 서로 끝없이 떠넘기지 않게 */
+const camQ=()=>/[?&]cam=1/.test(location.search)&&!/-edu$/.test(qls("roomCode")||"");
+function camBack(){if(!camQ()||qls("sbok")!=="1"||!/"rt"/.test(qls("sbauth")||""))return false;location.replace("cam.html");return true}
 async function startGate(){
  clearInterval(GPOLL);let st;
- try{st=await devState()}catch(e){
-  if(localStorage.getItem("sbok")==="1"){openApp(false);return}
+ try{st=await devState();if(st.lost)throw new Error("lost")}catch(e){
+  /* 승인 기록을 못 읽은 것(인터넷이 잠깐 끊김)은 승인이 풀린 것이 아님 → 승인 요청 화면을 띄우거나 승인 기억(sbok)을 지우지 않고, 10초마다 다시 물어봄.
+     예전에는 이 순간을 '승인 안 됨'으로 봐서, 승인된 기기에도 승인 요청 화면이 떠서 손으로 누를 때까지 남아 있었음 */
+  gPoll(1e4);
+  if(localStorage.getItem("sbok")==="1"){if(!camBack())openApp(false);return}
   $("#gateBody").innerHTML=`<div style="font-size:44px">📡</div><h2 style="margin:0">연결할 수 없어요</h2><div class="meta">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
- if(st.ok){S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});openApp(true);return}
+ if(st.ok){const late=OKD&&!S.devName;S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});try{if(matchMedia("(pointer:coarse)").matches)navigator.storage.persist().catch(()=>{})}catch(e){}/* 폰·태블릿: 용량이 모자랄 때 승인 정보까지 지우지 말라고 브라우저에 부탁 */
+  if(camBack())return;openApp(true);if(late){try{qsRender();render()}catch(e){}}return}
  OKD=false;stopAll();clearCache();if(st.sure)camKeepClear();try{localStorage.removeItem("sbok")}catch(e){}
- $("#gateBody").innerHTML=gateView(st);$("#gate").classList.add("open");
- if(st.dev&&st.dev.name)GPOLL=setInterval(()=>{if(!document.hidden)startGate()},5000)}
-function openApp(online){$("#gate").classList.remove("open");try{phqGo()}catch(e){}$("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
+ {const b=$("#gateBody"),h=gateView(st);if(b._h!==h||!b.querySelector("#gName")){b.innerHTML=h;b._h=h}/* 바뀐 것이 없으면 그대로 둠(쓰던 이름이 안 지워지게) */}$("#gate").classList.add("open");
+ if(!st.sure||st.dev&&st.dev.name)gPoll(5000)}
+function openApp(online){$("#gate").classList.remove("open");try{phqGo()}catch(e){}if(/[?&]cam=1/.test(location.search))try{history.replaceState(null,"",location.pathname)}catch(e){}/* 케어 노트에 머무는 때(연습 방): 나중에 새로고침해도 사진 화면으로 튀지 않게 */
+ $("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
  try{$("#roomCode").value=S.code}catch(e){}render();load("care");loadDis();if(isEdu())setTimeout(()=>{const t=document.querySelector("[data-r=checkup][data-act=room]");if(t)t.click()},0);startPoll();mjPoll();{const w=(location.search.match(/[?&]w=(\w+)/)||[])[1];if(w&&["clinic","chat","lab","xray","mj","tx","tab","nurse","basic"].includes(w)){try{sessionStorage.setItem("sbw",w)}catch(e){}history.replaceState(null,"",location.pathname)}}
  {const m=(location.search.match(/[?&]screen=(\w+)/)||[])[1];if(m&&["auto","clinic","chat","lab","xray","mj","tx","tab","nurse","basic"].includes(m)){if(m==="auto")qls("screen",null);else qls("screen",m);history.replaceState(null,"",location.pathname)}}qStart();qScreenApply();clearInterval(MJI);MJI=setInterval(mjPoll,90000);setInterval(()=>{if((Q.view||qScreen())==="mj")mjPoll()},15000)}
-let RCK=0;async function recheck(){if(Date.now()-RCK<15000)return;RCK=Date.now();try{const st=await devState();if(!st.ok){OKD=false;startGate()}}catch(e){}}
+let RCK=0;async function recheck(){if(Date.now()-RCK<15000)return;RCK=Date.now();try{const st=await devState();if(!st.ok&&!st.lost){OKD=false;startGate()}}catch(e){}}
 async function devLoad(){const box=$("#dvList");box.innerHTML='<div class="meta">불러오는 중...</div>';
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);
  try{const [dr,ar]=await Promise.all([fetch(`${DBH}/devices.json`,{signal:ac.signal}),fetch(`${DBH}/admins.json`,{signal:ac.signal})]);clearTimeout(tm);if(!dr.ok)throw 0;const ds=await dr.json()||{},as=(ar.ok?await ar.json():null)||{};
@@ -10188,7 +10201,7 @@ startGate();
 try{if(location.hash==="#rx")setTimeout(rxvOpen,1200)}catch(e){}
 /* 홈 화면 바로가기(…/#phq): 열자마자 📸 사진 먼저 찍고 환축 고르기 · 이미 승인된 기기(sbok)는 기다리지 않고 바로 열어요(카메라가 켜지는 동안 환축 목록을 불러와요) · 처음이면 승인 확인 뒤(openApp)에 열어요 */
 function phqGo(){if(!PH.qgo)return;PH.qgo=0;try{history.replaceState(null,"",location.pathname+location.search)}catch(e){}phOpen("__q","__q")}
-try{if(location.hash==="#phq"){PH.qgo=1;if(localStorage.getItem("sbok")==="1")setTimeout(phqGo,0)}}catch(e){}
+try{if(location.hash==="#phq"){PH.qgo=1;if(localStorage.getItem("sbok")==="1"&&!camQ())setTimeout(phqGo,0)}}catch(e){}
 /* 앱이 이미 켜진 채 바로가기를 누르면 새로 안 불러오고 주소 끝만 바뀌어요 → 그때도 열어요 */
 addEventListener("hashchange",()=>{if(location.hash!=="#phq")return;PH.qgo=1;phqCover();if(OKD||localStorage.getItem("sbok")==="1")phqGo()});
 if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("sw.js").catch(()=>{});

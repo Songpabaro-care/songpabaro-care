@@ -105,8 +105,9 @@ async def main():
         # ---- 승인: 인터넷이 끊겨 확인 못 한 것으로는 안 지우고, 정말 풀렸을 때만 비움
         cnt="new Promise(r=>{const q=indexedDB.open('sbcam',1);q.onsuccess=()=>{const t=q.result.transaction('p').objectStore('p').count();t.onsuccess=()=>{q.result.close();r(t.result)}}})"
         I='http://127.0.0.1:8123/index.html'
-        for d,n in (('cut','인터넷이 끊겨'),('deny','읽기가 막혀')):
-            NET['dev']=d;await g.goto(I,wait_until='domcontentloaded');await g.wait_for_function("$('#gate').classList.contains('open')",timeout=15000);await g.wait_for_timeout(300);check(f'{n} 승인을 확인 못 한 것으로는 사진을 안 지움',await g.evaluate(cnt)==1)
+        # 끊긴 것(cut)은 승인 화면 없이 그대로 열리고(12/26 · 자세한 것은 gate_t), 서버가 막은 것(deny)은 승인 화면이 떠요
+        for d,n,w in (('cut','인터넷이 끊겨',"typeof OKD!=='undefined'&&OKD&&!$('#gate').classList.contains('open')"),('deny','읽기가 막혀',"$('#gate').classList.contains('open')")):
+            NET['dev']=d;await g.goto(I,wait_until='domcontentloaded');await g.wait_for_function(w,timeout=15000);await g.wait_for_timeout(300);check(f'{n} 승인을 확인 못 한 것으로는 사진을 안 지움',await g.evaluate(cnt)==1)
         NET['dev']='ok';await g.goto(I,wait_until='domcontentloaded');await g.wait_for_function("typeof OKD!=='undefined'&&OKD",timeout=15000);await g.wait_for_timeout(300);check('승인된 기기에서 케어 노트를 열어도 그대로',await g.evaluate(cnt)==1)
         DB['devices']['UIDtest99ZZ']['ok']=False;await g.goto(I,wait_until='domcontentloaded');await g.wait_for_function("$('#gate').classList.contains('open')",timeout=15000);await g.wait_for_timeout(300);check('승인이 풀린 기기는 사진을 비움',await g.evaluate(cnt)==0)
         DB['devices']['UIDtest99ZZ']['ok']=True;await c.close()
