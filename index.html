@@ -257,7 +257,7 @@ body.pcmode #list.tiles{grid-template-columns:repeat(var(--tc,2),minmax(0,1fr));
 /* 넓은 화면: 검사 의뢰 창은 전체 폭으로 여러 단에 펼쳐요 */
 @media(min-width:1000px){body.pcmode #qom{right:0;width:auto}#qom .sheet{max-width:min(1500px,96vw)}#qTests{columns:250px;column-gap:16px}.qsec{break-inside:avoid}/* 넓은 화면은 묶음 구성을 마우스를 올리면 보여 줘서 높이를 줄여요 */#qTests .chip.qpn small{display:none}}
 .qcntw{position:sticky;top:46px;z-index:5;background:var(--card);margin:-6px 0 0;padding:6px 0}/* 제목 줄(sticky, 약 64px)이 -18px에 붙으니 그 바로 아래(46px)에 붙임 */.qcntw:empty{display:none}
-.qcnt{margin:0;box-shadow:0 4px 10px rgba(0,0,0,.08);padding:9px 12px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5b70a;font-size:14px;font-weight:700;color:#8a5200}.qcnt b{font-size:16px}.qcnt.ok{background:#e9f8ef;border-color:#12b76a;color:#127a4a}.qcnt.over{background:#fdecec;border-color:#e5484d;color:#b42318}.qplr{margin:0 0 8px;font-size:12.5px}.qplr summary{cursor:pointer;color:var(--mute);font-weight:700}
+.qcnt{margin:0;box-shadow:0 4px 10px rgba(0,0,0,.08);padding:9px 12px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5b70a;font-size:14px;font-weight:700;color:#8a5200}.qcnt b{font-size:16px}.qcnt.ok{background:#e9f8ef;border-color:#12b76a;color:#127a4a}.qcnt.over{background:#fdecec;border-color:#e5484d;color:#b42318}.qplr{margin:0 0 8px;font-size:12.5px}.qplr summary{cursor:pointer;color:var(--mute);font-weight:700}.qplr .btn-xs{height:28px;margin:2px 0 2px 4px;vertical-align:middle}.qplr .qplb{background:#f4ebff;border-color:#c7b6f5;color:#5b2bb5}.qplm{font-size:11.5px;color:#5b2bb5;white-space:nowrap}.qplt{background:#f4ebff;border-radius:8px;padding:2px 6px}.qcnt.qplq{background:#f4ebff;border-color:#8b5cf6;color:#42307d;margin-bottom:6px}.qplq small{font-weight:500;font-size:12.5px}
 .uash{max-width:760px!important;width:min(760px,96vw)!important}.uah{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:6px}.uah b{font-size:17px}
 .uash,.uain{container-type:inline-size}.uain{border:1px solid #c9e7d8;background:#f6fcf9;border-radius:12px;padding:10px 12px;margin:4px 0 10px}.uag{display:grid;grid-template-columns:1fr;gap:12px}@container (min-width:620px){.uag{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}}
 .uar{display:grid;grid-template-columns:110px minmax(0,1fr);gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}.uar>span{font-size:12.5px;font-weight:800}.uar>div{display:flex;gap:14px;flex-wrap:wrap}
@@ -1381,7 +1381,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 21:12</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 21:24</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4389,7 +4389,7 @@ function ideaRender(){const el=$("#ideaBody");if(!el)return;const keep=$("#ideaT
 async function qSendChat(){const t=$("#qtxt"),v=(t.value||"").trim();if(!v)return;Q.jump=Date.now();t.value="";try{await qPost(QCH(),{text:v.slice(0,1000)})}catch(e){t.value=v;toast("보내지 못했어요")}}
 /* ---- 오더 보내기 창 ---- */
 function fcPlanBtn(){const b=document.getElementById("fcPl")||(FC.pip&&FC.pip.document.getElementById("fcPl"));if(b)b.style.display=planOn()?"":"none";try{fcChartBtn()}catch(e){}}
-function qomOpen(pre){Q.edit=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";Q.pkgIt=[];Q.prePid=Q.preRoom="";qomRender();$("#qom").classList.add("open")}
+function qomOpen(pre){Q.edit=null;Q.teach=null;Q.pre=pre||null;Q.sel=new Set();Q.uc="";Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";Q.pkgIt=[];Q.prePid=Q.preRoom="";qomRender();$("#qom").classList.add("open")}
 /* ---- 📋 인투벳 Plan → 검사 의뢰: 이 PC의 sbplan://(🏥 인투벳 버튼 설치 파일에 포함)이 Plan 표를 글자 인식 → 클립보드로 넘김 → 의뢰 창 ---- */
 const planOn=()=>true;
 const CHEMI=Object.values(CHEM).flat();
@@ -4449,13 +4449,17 @@ function planImg(nm){const xr=/방사|X-?ray|엑스|xr|방\s*사\s*선/i.test(nm
  if(/치과|dental|치아/i.test(nm))return "치과 방사선";if(/앞다리|전지|fore/i.test(nm))return "앞다리 방사선";if(/뒷다리|후지|hind/i.test(nm))return "뒷다리 방사선";
  if(RX_CHAB.test(nm)||(RX_CH.test(nm)&&RX_AB.test(nm)))return "흉복부 방사선";if(/컷|것|cut/i.test(nm))return "";if(RX_CH.test(nm))return "흉부 방사선";if(RX_AB.test(nm))return "복부 방사선";return ""}
 function planParse(j,pt){const tests=new Set(),raw=[];let chem=0,pkgN=0;const qx=+j.qx;
- (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nm=c.map(x=>String(x.t||"")).find(t=>/검사|Chem|CBC|방사|초음|X-?ray|엑스|레이[저져]|laser/i.test(t)||EYE_STT.test(t)||EYE_FLU.test(t)||EYE_ANY.test(t)||PKG_RE.test(t)||/[s5]\s*d\s*m\s*[a4]/i.test(t));if(!nm||/^Tx|Total|Price/i.test(nm))return;
+ (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nc=c.find(x=>{const t=String(x.t||"");return /검사|Chem|CBC|방사|초음|X-?ray|엑스|레이[저져]|laser/i.test(t)||EYE_STT.test(t)||EYE_FLU.test(t)||EYE_ANY.test(t)||PKG_RE.test(t)||/[s5]\s*d\s*m\s*[a4]/i.test(t)});let nm=nc?String(nc.t):"";if(!nm||/^Tx|Total|Price/i.test(nm))return;
+  /* 이름이 여러 칸으로 나뉘어 읽힌 줄("검사-혈액-" · "코르티솔"): 이름 칸 오른쪽부터 수량 칸 왼쪽까지의 글자("회" 같은 단위와 숫자는 뺌)를 이어 붙여서 봄.
+     앞부분만 보면 모든 혈액 검사가 같은 글자가 돼서, 기억하기(plm)가 엉뚱한 검사를 고르게 됨 · 수량 칸을 못 찾았으면(qx) 어디까지가 이름인지 몰라 이어 붙이지 않고, 기억하기도 쉼 */
+  const mo=qx>0?c.filter(x=>x!==nc&&(+x.x||0)>(+nc.x||0)&&(+x.x||0)<qx).sort((a,b)=>a.x-b.x).map(x=>String(x.t||"").trim()).filter(t=>t.length>1&&!/^(ea|set|[\d.,]+)$/i.test(t)):[];
+  if(mo.length&&(/[-(+,·]\s*$/.test(nm)||/^[-)+,·]/.test(mo[0])))nm=nm.trim()+mo.splice(0).join("");
   let q=1,bd=1e9;c.forEach(x=>{const t=String(x.t||"").trim();if(/^\d{1,3}$/.test(t)&&qx>0){const d=Math.abs((+x.x||0)-qx);if(d<bd){bd=d;q=+t}}});
   /* 이름이 두 칸으로 나뉘어 읽혀도("검사-혈액-" · "SDMA") 보게 수량 칸 왼쪽 글자를 이어서도 봄 */
   if(SDMA1.test(nm)||(/[-\s]$/.test(nm)&&SDMA1.test(c.filter(x=>!(qx>0)||(+x.x||0)<qx).map(x=>x.t).join(" ")))){tests.add("SDMA");raw.push(["SDMA",nm]);return}
-  const kit=planKit(nm,pt);if(kit!==null){if(kit)tests.add(kit);raw.push([kit,nm]);return}
+  const kit=planKit(nm,pt);if(kit!==null){if(kit)tests.add(kit);raw.push([kit,nm,0,kit?0:1]);return}
   if(/스트[렵립랩]|[혈털일]당|glucose/i.test(nm)&&!/곡선|curve/i.test(nm)){tests.add("GLU");chem+=1;raw.push(["GLU (혈당) · 혈청화학 1개",nm]);return}
-  if(/PCV|hematocrit/i.test(nm)){raw.push(["",nm]);return}
+  if(/PCV|hematocrit/i.test(nm)){raw.push(["",nm,0,1]);return}
   /* 묶음 줄(0원)의 항목은 같은 청구의 'Chemistry(항목당) N개' 줄과 같은 검사라 더하지 않음 → 목표 개수 = 둘 중 큰 쪽 */{const pk=planPkg(nm,pt);if(pk){pk.items.forEach(x=>tests.add(x));pkgN=Math.max(pkgN,pk.items.length);raw.push([pk.label,nm]);return}}
   /* 요검사 청구 항목 → 케어 노트 항목 (비중·스틱·현미경 묶음은 셋 다) */
   if(/[요뇨].?검사|요.?분석|fluid/i.test(nm)){const u=[];
@@ -4465,8 +4469,39 @@ function planParse(j,pt){const tests=new Set(),raw=[];let chem=0,pkgN=0;const qx
    u.forEach(x=>tests.add(x));raw.push([u.join(" · "),nm]);return}
   if(/Chem|항목당|혈청화학/i.test(nm)){const tl=nm.replace(/^[^(]*/,""),sp=CHEMI.filter(x=>new RegExp("(^|[^A-Za-z])"+x+"([^A-Za-z]|$)","i").test(tl));/* 췌장기능 2종 = v-AMYL·v-LIP (글자 인식은 "Q장기능"처럼 첫 글자가 깨짐) */const pk=/장\s*기능|췌장|amyl|lip/i.test(tl)?["v-AMYL","v-LIP"]:[];pk.forEach(x=>{if(!sp.includes(x))sp.push(x)});sp.forEach(x=>tests.add(x));chem+=pk.length?pk.length*q:q;raw.push([(sp.length?sp.join("·")+" · ":"")+"혈청화학 "+(pk.length?pk.length*q:q)+"개",nm]);return}
   const img=planImg(nm);if(img!==null){if(img){tests.add(img);raw.push([img,nm])}else raw.push([/컷|것|cut/i.test(nm)?`(컷당 ${q}장 · 부위 직접 고르기)`:"(부위 확인 필요)",nm]);return}
-  const hit=PLMAP.find(([,re])=>re.test(nm));if(hit){tests.add(hit[0]);let lb=hit[0];if(hit[0]==="T4"&&/TSH/i.test(nm)){tests.add("TSH");lb="T4·TSH"}raw.push([lb,nm])}else if(sdmaLike(nm)){tests.add("SDMA");raw.push(["SDMA",nm])}else raw.push(["",nm])});
+  const hit=PLMAP.find(([,re])=>re.test(nm));if(hit){tests.add(hit[0]);let lb=hit[0];if(hit[0]==="T4"&&/TSH/i.test(nm)){tests.add("TSH");lb="T4·TSH"}raw.push([lb,nm])}else if(sdmaLike(nm)){tests.add("SDMA");raw.push(["SDMA",nm])}else raw.push(["",[nm.trim(),...mo].join(" "),0,qx>0?0:1])});
+ raw.own=new Set(tests);/* 기억을 쓰기 전에 앱 규칙이 고른 것('잊기'를 눌러도 이건 안 빼게) */
+ raw.forEach(r=>{const e=!r[0]&&!r[3]&&plmGet(r[1],pt);if(e){tests.add(e.v);r[0]=e.v;r[2]=e.k}});
  return {tests,chem:pkgN?Math.max(pkgN,chem):chem,raw}}
+/* 🧠 기억하기: 앱 규칙에 하나도 안 맞은 줄을 사람이 한 번 알려 주면 방에 적어 두고(config/planm, 줄마다 한 칸) 다음부터 모든 PC가 맞춤.
+   · 글자가 똑같을 때만 써요(띄어쓰기·대소문자·"혈액-"이 깨진 모양만 같은 것으로 봄). 비슷하다고 짐작하지 않아요 — 틀린 검사가 저절로 골라지는 것이 못 맞추는 것보다 나빠서
+   · 앱 규칙이 항상 먼저라서, 나중에 규칙이 생기면 기억은 저절로 안 쓰여요 · "(부위 확인 필요)" 줄은 환축마다 부위가 달라서 대상이 아님 · 혈청화학은 개수로 맞춰서 대상이 아님
+   · 전염병 키트 칸은 🐶·🐱가 따로라서 그 종에만 써요(열쇠 끝에 |dog · |cat)
+   · 한 줄에 검사가 여러 개면(강아지 3종·종합·A+B) 하나로 기억하지 않아요 — 나머지 검사가 빠진 것을 아무도 모르게 되므로. A+B는 여러 병을 한 번에 보는 칸(PLMMU)으로만
+   · 이름이 "검사-혈액-"처럼 앞부분만 읽힌 줄, 앱이 알면서 일부러 안 고르는 줄(항체가 키트·PCV)도 대상이 아님 */
+const plm=()=>(ST.config&&ST.config.v&&ST.config.v.planm)||{},PLMX=100,
+ plmN=t=>String(t).replace(/\s/g,"").toLowerCase().replace(/[혈털일엘열][액역맥엑]/g,"혈액").replace(/[혈털일][청z]/g,"혈청"),
+ plmSp=v=>["dog","cat"].find(k=>QTESTS[k==="dog"?"전염병 키트 🐶":"전염병 키트 🐱"].some(x=>x[0]===v)),
+ plmOk=v=>Object.values(QTESTS).flat().some(x=>x[0]===v)||Object.values(URINE).flat().includes(v),
+ PLMMU=KITS.filter(k=>k[1].length>1).map(k=>k[0]),plmMany=t=>/[+&]|콤보|combo/i.test(t)||/[요뇨].?검사/.test(t)&&/[,·/]/.test(t),
+ /* "혈액" 같은 분류 이름을 빼고 두 글자는 남고, 맨 뒤 토막이 비어 있지 않아야 그 검사만의 이름 · 가격까지 한 칸으로 붙어 읽힌 줄은 매번 글자가 달라서 기억해도 소용없음 */
+ plmW=t=>t.replace(/검사|혈액|혈청|키트|호르몬|특수|외주|외부|의뢰|기타/g,"").replace(/[^0-9a-z가-힣ㄱ-ㅣ]/g,""),
+ plmCan=t=>{const w=plmN(t).split("-").map(plmW);return t.length<=60&&!/\d,\d{3}/.test(t)&&!/트리[플블풀]|triple|종합|패키지|package|세트|[2-9]\s*종/i.test(t)&&!!w[w.length-1]&&w.join("").length>1};
+function plmGet(t,pt){if(!plmCan(t))return null;const m=plm(),n=plmN(t);for(const k of [pt&&pt.species&&n+"|"+pt.species,n]){const e=k&&m[fk(k)];if(e&&plmOk(e.v)&&(k!==n||!plmSp(e.v))&&(!plmMany(t)||PLMMU.includes(e.v)))return {v:e.v,k:fk(k)}}return null}
+async function plmSet(k,e){const b=plm()[k],put=x=>{const c=ST.config||(ST.config={v:null}),m={...plm()};if(x)m[k]=x;else delete m[k];c.v={...(c.v||{}),planm:m}};put(e);
+ try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/planm.json`,{method:"PATCH",headers:JH,body:JSON.stringify({[k]:e?{...e,t:{".sv":"timestamp"}}:null})});if(!r.ok)throw r.status;return ""}catch(x){put(b);return x===401||x===403?"이 기기에서는 저장이 막혀 있어요":"인터넷을 확인해 주세요"}}
+/* plmSet은 되면 "", 안 되면 이유 · 알려 주는 중(Q.teach=줄 번호)에 검사 칸을 누르면 그 줄 = 그 검사 */
+async function plmPick(v){const L=Q.planRaw,r=L&&L[Q.teach];if(!r){Q.teach=null;return qTestsUpd()}
+ if(!plmOk(v)){toast("혈청화학과 묶음은 기억할 수 없어요 · 검사 하나를 누르거나 '그만'을 눌러 주세요");return}
+ if(plmMany(r[1])&&!PLMMU.includes(v)){Q.teach=null;Q.sel.add(v);qTestsUpd();toast(`한 줄에 검사가 여러 개라 기억하지 않아요 · 이번 오더에만 골랐어요: ${v}`);return}
+ if(Object.keys(plm()).length>=PLMX){Q.teach=null;qTestsUpd();toast(`기억한 이름이 ${PLMX}개를 넘어서 더 못 넣어요 · 관리자에게 알려 주세요`);return}
+ const n=plmN(r[1]),sp=plmSp(v),k=fk(n+(sp?"|"+sp:"")),same=L.filter(x=>!x[0]&&!x[3]&&plmN(x[1])===n);Q.teach=null;Q.sel.add(v);same.forEach(x=>{x[0]=v;x[2]=k});qTestsUpd();
+ const w=await plmSet(k,{x:r[1],v,by:qMe()});if(!w){toast(`🧠 기억했어요 · 다음부터 이 글자는 ${v} (${sp?(sp==="dog"?"강아지일 때 · ":"고양이일 때 · "):""}모든 PC)`);return}
+ same.forEach(x=>{x[0]="";x[2]=0});if(Q.planRaw===L)qTestsUpd();toast(`기억하지 못했어요 · ${w} (이번 오더에는 골라 뒀어요: ${v})`)}
+async function plmDel(i){const L=Q.planRaw,r=L&&L[i];if(!r||!r[2])return;const v=r[0],k=r[2];const w=await plmSet(k,null);if(w){toast("지우지 못했어요 · "+w);return}
+ L.forEach(x=>{if(x[2]===k){x[0]="";x[2]=0}});if(Q.planRaw!==L)return;if(!(L.own&&L.own.has(v))&&!L.some(x=>x[0]===v))Q.sel.delete(v);qTestsUpd();toast("잊었어요 · 이 글자는 다시 '못 맞춤'으로 나와요")}
+function plmRow([a,b,k,no],i){const t=Q.teach===i;return `<div class="meta${t?" qplt":""}">${a?`<b>${esc(a)}</b> ← `:"(못 맞춤) "}${esc(b)}${k?` <span class="qplm">🧠 기억한 이름</span> <button type="button" class="btn-xs" data-act="plmdel" data-i="${i}">잊기</button>`:!a&&!no&&plmCan(b)?` <button type="button" class="btn-xs qplb" data-act="plmteach" data-i="${i}">${t?"그만":"🧠 알려 주기"}</button>`:""}</div>`}
+const plmAsk=()=>{const r=Q.planRaw&&Q.planRaw[Q.teach];return r?`<div class="qcnt qplq">🧠 <b>${esc(r[1])}</b><br>이 글자는 어떤 검사인가요? <small>아래에서 하나 누르면 골라지고, 다음부터 모든 PC가 기억해요</small> <button type="button" class="btn-xs" data-act="plmteach" data-i="${Q.teach}">그만</button></div>`:""};
 function planPt(j){const all=[...(S.p.care||[]),...(S.p.checkup||[])],nums=[].concat(j.nums||[]).map(x=>String(x).replace(/\D/g,"").replace(/^0+/,""));
  return all.find(p=>{const k=ckKey(p);return k&&nums.includes(k)&&(!j.pet||!p.name||nz(p.name)===nz(j.pet))})||all.find(p=>j.pet&&nz(p.name)===nz(j.pet))||all.find(p=>{const k=ckKey(p);return k&&nums.includes(k)})||null}
 function planHandle(tx,cb){let j;try{j=JSON.parse(String(tx).slice(7))}catch(e){return}if(!S.planWait||(j.t||0)<S.planWait-15000)return;S.planWait=0;
@@ -4489,7 +4524,7 @@ function sbPaste(e){try{const tx=e.clipboardData.getData("text");if(tx&&tx.start
 document.addEventListener("paste",sbPaste);
 /* 접수 전 오더 수정: 대기 파트 항목은 넣고 빼기, 접수·완료된 파트는 그대로 */
 function qEditOpen(k){const o=Q.ords[k];if(!o)return;const p=qParts(o);if(!Object.values(p).some(x=>x&&x.s==="new")){toast("이미 접수된 오더라 수정할 수 없어요");return}
- Q.edit=k;Q.pre={pid:o.pid||"",name:o.pname||"",room:o.room||"",chart:o.chart||""};Q.sel=new Set();Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";Q.pkgIt=[];Q.prePid=Q.preRoom="";
+ Q.edit=k;Q.teach=null;Q.pre={pid:o.pid||"",name:o.pname||"",room:o.room||"",chart:o.chart||""};Q.sel=new Set();Q.chemN=0;Q.planRaw=null;Q.pkg="";Q.pkgSp="";Q.pkgIt=[];Q.prePid=Q.preRoom="";
  (o.tests||[]).forEach(t=>{if(t==="기타")return;const pn=PANELS.find(x=>x[0]===t);if(pn&&pn[1].length)pn[1].forEach(x=>Q.sel.add(x));else Q.sel.add(t)});
  let m=o.memo||"";const um=m.match(/^채뇨: ([^·]+?)(\s·\s|$)/);Q.uc=um?um[1].trim():"";if(um)m=m.slice(um[0].length);
  qomRender();$("#qEtc").value=m;$("#qUrg").checked=!!o.urgent;$("#qom").classList.add("open")}
@@ -4536,7 +4571,8 @@ function qomRender(){const pts=[...(S.p.care||[]).map(p=>({p,g:"입원"})),...((
  ["#qName","#qNo"].forEach(k=>{const e=$(k);if(e)e.oninput=()=>{if(Q.prePid){Q.prePid=Q.preRoom="";const sel=$("#qPt");if(sel)sel.value=""}const l=$("#qLast");if(l)l.innerHTML=qLastHtml()}});
  const sp=$("#qPt");if(sp)sp.onchange=()=>{const x=pts.find(y=>y.p.id===sp.value);if(x){$("#qName").value=x.p.name;if(x.p.chartNo)$("#qNo").value=x.p.chartNo;Q.preRoom=x.p.room||"";Q.prePid=x.p.id}Q.pkgSp="";if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()}}
 const qAuto=x=>"";/* 기계 이름 표시는 뺌 · 어느 기계인지는 앱이 알아서 인식(qAnOf) */
-function qCntHtml(){return Q.chemN>0?(()=>{const n=planCnt(),ok=n===Q.chemN;return `<div class="qcnt${ok?" ok":n>Q.chemN?" over":""}">🧪 혈청화학 <b>${n} / ${Q.chemN}</b> ${ok?"✓ 다 골랐어요":n>Q.chemN?`· ${Q.planRaw?"Plan":"묶음"}보다 많이 골랐어요`:`· ${Q.planRaw?"Plan":"묶음"} 개수만큼 골라 주세요`}</div>`})():""}
+function qCntHtml(){return plmAsk()+qCntN()}
+function qCntN(){return Q.chemN>0?(()=>{const n=planCnt(),ok=n===Q.chemN;return `<div class="qcnt${ok?" ok":n>Q.chemN?" over":""}">🧪 혈청화학 <b>${n} / ${Q.chemN}</b> ${ok?"✓ 다 골랐어요":n>Q.chemN?`· ${Q.planRaw?"Plan":"묶음"}보다 많이 골랐어요`:`· ${Q.planRaw?"Plan":"묶음"} 개수만큼 골라 주세요`}</div>`})():""}
 function qSelHtml(){const a=qCompress(Q.sel);return a.length?`<div class="qsels">${a.map(x=>`<button type="button" class="chip" data-act="qdrop" data-v="${esc(x)}" aria-label="${esc(x)} 빼기">${esc(x)} ✕</button>`).join("")}</div>`:'<div class="meta">검사를 고르면 여기에 모여요</div>'}
 /* ↻ 같은 환축(카드 id 또는 환축번호가 같은 것)의 가장 최근 오더 · 이 기기에 이미 받아 둔 오더만 봐서 통신이 늘지 않아요 */
 function qLastOrd(n){if(Q.edit)return null;const pid=(Q.pre&&Q.pre.pid)||Q.prePid||"",no=String(n!==undefined?n:(($("#qNo")&&$("#qNo").value)||(Q.pre&&Q.pre.chart)||"")).replace(/\D/g,"");if(!pid&&!no)return null;
@@ -4544,7 +4580,7 @@ function qLastOrd(n){if(Q.edit)return null;const pid=(Q.pre&&Q.pre.pid)||Q.prePi
 function qLastHtml(n){const o=qLastOrd(n);if(!o)return"";const d=new Date(o.t||0);return `<button type="button" class="qlast" data-act="qlast"><b>↻ 지난번과 같게</b> <span>${typeof o.t==="number"?`${d.getMonth()+1}/${d.getDate()} · `:""}${esc(o.tests.filter(t=>t!=="기타").join(" · "))}</span></button>`}
 function qAddLast(){const o=qLastOrd();if(!o)return;o.tests.forEach(t=>{if(t==="기타")return;const pn=PANELS.find(x=>x[0]===t);if(pn&&pn[1].length)pn[1].forEach(x=>Q.sel.add(x));else Q.sel.add(t)});qTestsUpd()}
 function qTestsUpd(){const b=$("#qSelBar");if(b)b.innerHTML=qSelHtml();const l=$("#qLast");if(l)l.innerHTML=qLastHtml();const t=$("#qTests");if(t)t.innerHTML=qTestsHtml();const c=$("#qCnt");if(c)c.innerHTML=qCntHtml()}
-function qTestsHtml(){const pc="";const unk=Q.planRaw?Q.planRaw.filter(x=>!x[0]).length:0,pr=Q.planRaw&&Q.planRaw.length?`<details class="qplr"${unk?" open":""}><summary>📋 인투벳 Plan에서 읽은 줄 ${Q.planRaw.length}개${unk?` · ⚠ 못 맞춘 줄 ${unk}개 (아래 직접 고르기)`:""}</summary>${Q.planRaw.map(([a,b])=>`<div class="meta">${a?`<b>${esc(a)}</b> ← `:"(못 맞춤) "}${esc(b)}</div>`).join("")}</details>`:"";const grp=(g,a)=>`<div class="qsec"><div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div></div>`;
+function qTestsHtml(){const pc="";const unk=Q.planRaw?Q.planRaw.filter(x=>!x[0]).length:0,kn=Q.planRaw?Q.planRaw.filter(x=>x[2]).length:0,pr=Q.planRaw&&Q.planRaw.length?`<details class="qplr"${unk||kn?" open":""}><summary>📋 인투벳 Plan에서 읽은 줄 ${Q.planRaw.length}개${kn?` · 🧠 기억한 이름 ${kn}개`:""}${unk?` · ⚠ 못 맞춘 줄 ${unk}개 (아래 직접 고르기)`:""}</summary>${Q.planRaw.map(plmRow).join("")}</details>`:"";const grp=(g,a)=>`<div class="qsec"><div class="qgrp">${g}</div><div class="chips">${a.map(([x,dsc])=>`<button type="button" class="chip qtc${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}${qAuto(x)}${dsc?`<small>${esc(dsc)}</small>`:""}</button>`).join("")}</div></div>`;
  const ent=Object.entries(QTESTS),pn=g=>PANELS.filter(p=>p[2]===g).map(([n,a])=>`<button type="button" class="chip qtc qpn${a.every(x=>Q.sel.has(x))?" qsel":""}" data-act="qpanel" data-v="${esc(n)}" title="${esc(QSUB[n])}">${esc(n)}<small>${esc(QSUB[n])}</small></button>`).join("");
  const sg=a=>a.map(x=>`<button type="button" class="chip qmini${Q.sel.has(x)?" qsel":""}" data-act="qtest" data-v="${esc(x)}">${esc(x)}</button>`).join("");
  const pk=qPkgHtml(),chem=(pk?`<div class="qsec">${pk}</div>`:"")+`<div class="qsec"><div class="qgrp">혈청화학 <span style="font-weight:500">· 점선 묶음을 누르면 항목이 한꺼번에 선택돼요 (다시 누르면 해제)</span></div>
@@ -9840,10 +9876,11 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  qfchat:()=>{qls("fchat",fcPref()?"0":"1");qsRender();fcShow()},
  qnoti:async()=>{if(!window.Notification){toast("이 브라우저는 화면 알림을 지원하지 않아요");return}if(qls("noti")==="1"){qls("noti","0")}else{const p=await Notification.requestPermission();if(p==="granted")qls("noti","1");else toast("브라우저에서 알림 권한을 허용해 주세요")}qsRender()},
  qord:()=>{const p=id&&find(S.room,id);qomOpen(p?{pid:p.id,name:p.name,room:p.room||"",chart:p.chartNo||""}:null)},qomclose:()=>$("#qom").classList.remove("open"),
- qtest:()=>{Q.sel.has(d.v)?Q.sel.delete(d.v):Q.sel.add(d.v);qTestsUpd()},
+ plmteach:()=>{const i=+d.i;Q.teach=Q.teach===i?null:i;qTestsUpd()},plmdel:()=>plmDel(+d.i),
+ qtest:()=>{if(Q.teach!=null)return plmPick(d.v);Q.sel.has(d.v)?Q.sel.delete(d.v):Q.sel.add(d.v);qTestsUpd()},
 qdrop:()=>{const pn=PANELS.find(x=>x[0]===d.v);if(pn&&pn[1].length)pn[1].forEach(x=>Q.sel.delete(x));else Q.sel.delete(d.v);qTestsUpd()},qlast:qAddLast,
  quc:()=>{Q.uc=Q.uc===d.v?"":d.v;qTestsUpd()},
- qpkg:()=>qPkgApply(d.v),qpkgsp:()=>{Q.pkgSp=Q.pkgSp===d.v?"":d.v;if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()},qpanel:()=>{const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));qTestsUpd()},qosend:qoSend,plango:()=>planGo(),qplan:()=>{qls("planbtn",planOn()?"0":"1");qsRender();fcPlanBtn()},qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
+ qpkg:()=>qPkgApply(d.v),qpkgsp:()=>{Q.pkgSp=Q.pkgSp===d.v?"":d.v;if(Q.pkg){const lv=Q.pkg;Q.pkg="";qPkgApply(lv)}else qTestsUpd()},qpanel:()=>{if(Q.teach!=null)return plmPick(d.v);const a=(PANELS.find(x=>x[0]===d.v)||[,[]])[1],all=a.every(x=>Q.sel.has(x));a.forEach(x=>all?Q.sel.delete(x):Q.sel.add(x));qTestsUpd()},qosend:qoSend,plango:()=>planGo(),qplan:()=>{qls("planbtn",planOn()?"0":"1");qsRender();fcPlanBtn()},qedit:()=>qEditOpen(d.k),qedsave:qEditSave,qedcx:qEditCancel,qsend:qSendChat,
  qtab:()=>{Q.tab=d.v;qRender()},ordf:()=>{S.ordF=d.k;render()},
  qst:async()=>{try{const r=await fetch(`${QOR()}/${d.k}/parts/${d.d}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({s:d.v,by:qMe(),t:Date.now()})});if(!r.ok)throw 0;if(d.v==="ing"&&d.d==="lab")stimStart(d.k)}catch(e){toast("바꾸지 못했어요")}},
  stimok:async()=>{try{await fetch(`${QOR()}/${encodeURIComponent(d.k)}/stim/ok/${+d.i}.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(Date.now())});const o=Q.ords[d.k];if(o&&o.stim){o.stim.ok=o.stim.ok||{};o.stim.ok[+d.i]=Date.now()}stimTick();toast("채혈 기록했어요")}catch(e){toast("기록하지 못했어요")}},
