@@ -4,11 +4,25 @@ const nz = s => String(s || '').replace(/\s+/g, '').trim();
 async function getDoc(p) {
   const r = await fetch(H + p, { credentials: 'include' });
   const t = await r.text();
+  const meta = { status: r.status, url: r.url.replace(/\?.*$/, '').replace(/^https?:\/\/[^/]+/, ''), redirected: r.redirected };
   // 읽기만 하므로 onclick 같은 인라인 실행 코드를 미리 지워 둠 (크롬 보안 경고 방지)
   const safe = t.replace(/\son([a-z]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' data-sbon-$1=$2').replace(/(href|src|action)\s*=\s*"\s*javascript:([^"]*)"/gi, 'data-sbon-$1="$2" $1="#"').replace(/(href|src|action)\s*=\s*'\s*javascript:([^']*)'/gi, "data-sbon-$1='$2' $1=\"#\"");
   const d = new DOMParser().parseFromString(safe, 'text/html');
-  d._len = t.length; d._raw = t; d._login = /인투통합회원|signIn|LOGIN/.test(t) && !/chartSearchTable|waitListTable|mReceiptCompletedTable/.test(t);
+  d._len = t.length; d._raw = t; d._meta = meta; d._login = /인투통합회원|signIn|LOGIN/.test(t) && !/chartSearchTable|waitListTable|mReceiptCompletedTable/.test(t);
+  // 로그인이 풀리면 /plus/main 은 200이지만 표 없이 intoHealthLogin 만 있는 화면이 옴 (2026-12-25 확인)
+  if (/intoHealthLogin/.test(t) && !/<table|status_data_row|wait-inner/i.test(t)) d._login = true;
   return d;
+}
+// 화면 구조 힌트: 글자·이름 없이 표·줄의 이름표(id·class)와 개수만 (인투링크 화면이 바뀐 걸 찾기 위한 진단)
+function shapeHint(d) {
+  const top = (arr, n) => { const m = {}; arr.forEach(x => { if (x) m[x] = (m[x] || 0) + 1; }); return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => k + '×' + v).join(','); };
+  const cl = e => String(e.className || '').split(/\s+/).filter(Boolean).slice(0, 2).join('.');
+  const trs = [...d.querySelectorAll('tr')];
+  const ids = [...d.querySelectorAll('table[id],tbody[id],ul[id],[id*=ist],[id*=able]')].map(e => e.tagName.toLowerCase() + '#' + e.id).slice(0, 8).join(',');
+  const dp = d.querySelectorAll('[data-psno],[data-sbon-onclick]').length;
+  const scripts = [...d.querySelectorAll('script')].map(x => x.textContent || '').join(' ');
+  const urls = [...new Set((scripts.match(/['"](\/plus\/[A-Za-z0-9_\/]+)/g) || []).map(x => x.slice(1)))].slice(0, 8).join(',');
+  return `표 ${d.querySelectorAll('table').length} · 줄(tr) ${trs.length} [${top(trs.map(cl), 6)}] · id [${ids}] · data-psno/onclick ${dp} · 스크립트 주소 [${urls}]`;
 }
 function cells(tr) { return [...tr.children].map(td => td.textContent.replace(/\s+/g, ' ').trim()); }
 // 칸 안에 숨은 동물번호 단서: pet_no= 같은 값, data-* 값, 눌렀을 때 실행 코드(함수 이름 + 숫자들)
@@ -46,13 +60,16 @@ async function collect(opt = {}) {
   const today = `${yy}.${mm}.${dd}`;
   try {
     const w = await getDoc('/plus/waitList');
+    const shape = x => !!(x.getElementById('waitListTable') || x.getElementById('fixedWaitTab2Tab2') || x.getElementById('fixedWaitTab2Tab3'));
     if (w._login) res.err.push('인투링크 로그인 필요');
+    else if (!shape(w)) res.err.push(`진료대기 화면을 못 읽었어요 (로그인이 풀렸거나 인투링크 화면이 바뀜 · 응답 ${w._meta.status} ${w._meta.url} ${w._len}자 · 구조: ${shapeHint(w)}) · 접수실 크롬에서 인투링크 다시 로그인 후 '다시 읽기'`);
     res.opd = [...w.querySelectorAll('#waitListTable tr')].filter(r => r.querySelector('td')).map(r => { const c = cells(r); return { owner: c[0], pet: c[1], time: c[2], vet: c[3], room: c[4], cls: [r.className, ...[...r.querySelectorAll('[class*=status], [class*=color]')].map(e => e.className)].filter(Boolean).join(' ').slice(0, 120), all: c.join(' ') + ' ' + [...r.attributes].filter(x => !/^data-sbon/.test(x.name)).map(x => x.value).join(' '), cl: clues(r) }; });
     const ymd = `${now.getFullYear()}-${mm}-${dd}`;
     res.opdOld = res.opd.filter(o => !String(o.time || '').startsWith(ymd)).length;
     res.opd = res.opd.filter(o => String(o.time || '').startsWith(ymd));
     const inAll = [...readInner(w.getElementById('fixedWaitTab2Tab2'), '입원'), ...readInner(w.getElementById('fixedWaitTab2Tab3'), '호텔')];
     res.inpOld = inAll.filter(o => o.old); res.inp = inAll.filter(o => !o.old);
+    if (!res.opd.length && !res.opdOld && !(res.inp || []).length && !res.err.length) res.err.push(`진료대기 줄이 하나도 없어요 · 정말 0마리가 아니면 화면이 바뀐 걸 수 있어요 · 구조: ${shapeHint(w)}`);
   } catch (e) { res.err.push('진료대기 읽기 실패: ' + e.message); }
   try {
     // 오늘 온 환축 + 지금 입원·호텔 중인 환축의 입원일까지 거슬러 읽기 (최대 25쪽)
@@ -63,7 +80,7 @@ async function collect(opt = {}) {
     for (let pg = 1; pg <= (until < today ? 25 : 10); pg++) {
       const d = await getDoc('/plus/main?page=' + pg);
       const rows = [...d.querySelectorAll('tr.status_data_row')];
-      if (!rows.length) break;
+      if (!rows.length) { if (pg === 1 && d._login) res.err.push('인투링크 로그인이 풀렸어요 · 접수실 크롬에서 인투링크에 다시 로그인한 뒤 \'다시 읽기\''); else if (pg === 1) res.err.push(`환축 목록이 비어 있어요 (응답 ${d._meta.status} ${d._meta.url} ${d._len}자) · 읽기 오류일 수 있어요 · 구조: ${shapeHint(d)}`); break; }
       let older = false;
       rows.forEach(r => { const c = cells(r); const rec = { owner: c[0], phone: c[1], pet: c[2], visit: c[3], psno: r.getAttribute('data-psno'), csno: r.getAttribute('data-csno'), hidx: r.getAttribute('data-hsptl_idx'), st: (r.children[2] || {}).className || '' }; res.pets.push(rec); if (rec.visit && rec.visit < until) older = true; });
       res.pages = pg;

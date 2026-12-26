@@ -95,7 +95,7 @@ async def main():
         # 처치 현황판 칸 보기
         await pg.set_viewport_size({'width':1600,'height':900})
         await pg.evaluate("qls('txgrid','1');scrOpen('tx')");await pg.wait_for_timeout(1000)
-        nm=await pg.evaluate("Object.fromEntries([...document.querySelectorAll('.txg td.nm')].map(td=>[td.querySelector('b').textContent.trim(),(td.querySelector('.vab')||{}).className+'|'+((td.querySelector('.vab')||{}).innerText||'')]))")
+        nm=await pg.evaluate("Object.fromEntries([...document.querySelectorAll('.txg td.nm')].map(td=>[td.querySelector('b').textContent.replace(td.querySelector('b .txph')?td.querySelector('b .txph').textContent:'','').trim(),(td.querySelector('.vab')||{}).className+'|'+((td.querySelector('.vab')||{}).innerText||'')]))")
         check('현황판 이름 칸: 초코 노랑 띠', nm.get('초코','').startswith('vab|') and '3회 연속 상승' in nm['초코'], nm.get('초코'))
         check('현황판 이름 칸: 까미 빨강 띠 +1', nm.get('까미','').startswith('vab r|') and '+1' in nm['까미'], nm.get('까미'))
         check('현황판 이름 칸: 나비 띠 없음', nm.get('나비','').startswith('undefined'), nm.get('나비'))

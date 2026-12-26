@@ -140,6 +140,9 @@ async def main():
         sv=get('/rooms/songpa-baro-care/checkup_patients') or {};print('saved ax',[x.get('soap',{}).get('ax') for x in (sv.values() if isinstance(sv,dict) else sv) if x])
         check('Dx toggle kept after key fix', await pg.evaluate("axOf(find('checkup','c1').soap,'Suspected UTI')")=='Dx')
         # r/o → suspected: 예전 기록(r/o)이 새 문구로 읽히고, 차트 A)에는 r/o·Suspected 없이 DDx로
+        # 저장 직후엔 서버의 옛 글자(r/o)와 합쳐진 값이 잠깐 보이고, 다음 다시 읽기(3초마다)에서 새 문구로 바뀌어요. 그래서 최대 8초 기다렸다가 확인해요
+        try: await pg.wait_for_function("!find('checkup','c1').soap.a.includes('r/o')",timeout=8000)
+        except Exception: pass
         sa=await pg.evaluate("find('checkup','c1').soap.a");print('soap.a',sa)
         check('old r/o record migrated', 'r/o' not in sa and 'Suspected hepatopathy (elevated liver enzymes)' in sa and 'Suspected UTI' in sa)
         asec=await pg.evaluate("aSec(find('checkup','c1').soap)");print(asec)

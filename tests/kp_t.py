@@ -100,6 +100,11 @@ async def main():
         await pg.keyboard.type('110');await pg.keyboard.press('Enter');await pg.keyboard.type('30');await pg.keyboard.press('Enter');await pg.keyboard.type('385')
         v=await pg.evaluate("S.vt.v");print('vital',v);check('temperature 385 -> 38.5', v.get('t')==38.5 and v['hr']==110 and v['rr']==30)
         await pg.keyboard.press('Enter');await pg.wait_for_timeout(600)
+        # 느린 자동 테스트 서버에서는 저장이 0.6초보다 늦을 수 있어서, 저장될 때까지 최대 8초 기다려요
+        for _ in range(40):
+            h=next(t for t in get('/rooms/songpa-baro-care/care_patients/h1')['tasks'] if t['id']=='t2').get('h') or [{}]
+            if (h[-1].get('v') or {}).get('t')==38.5: break
+            await pg.wait_for_timeout(200)
         t2=[t for t in get('/rooms/songpa-baro-care/care_patients/h1')['tasks'] if t['id']=='t2'][0];print((t2.get('h') or [{}])[-1].get('v'))
         check('vital saved', ((t2.get('h') or [{}])[-1].get('v') or {}).get('t')==38.5)
         # 시간 칸 숫자판 (처치표 고치기의 '다음' 시각)

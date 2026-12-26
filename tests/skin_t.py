@@ -44,7 +44,7 @@ async def main():
             if SHOT: await pg.locator('#skS').screenshot(path='/tmp/sk_sheet2.png')
             await pg.click('#skS [data-sk="save"]');await pg.wait_for_timeout(300)
             # 병변: 배쪽 배
-            await pg.click('[data-sk="mode"][data-m="l"]');sv=pg.locator('.sksvg[data-v="v"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
+            await pg.click('[data-sk="mode"][data-m="l"]');await pg.wait_for_timeout(500);sv=pg.locator('.sksvg[data-v="v"]').first;await sv.scroll_into_view_if_needed();bb=await sv.bounding_box();sc=bb['width']/200
             await pg.mouse.click(bb['x']+100*sc,bb['y']+252*sc);await pg.wait_for_timeout(300)
             v=await pg.input_value('#skLoc');print('new sheet loc',repr(v))
             if v!='': bad.append('locleak')

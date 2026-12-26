@@ -22,6 +22,11 @@ async def handle2(route):
         if mq and r.method=='PUT' and SRV.get('mode')=='eat': return await route.fulfill(json={})
         if mq and r.method=='PUT':
             fs=SRV['files'].get(mq.group(1),{});arr=[{'id':k,'t':v['t'],'j':v['j']} for k,v in fs.items()]
+            if SRV.get('page'):   # 새 서버 PC 흉내: sk 만큼 건너뛰고 page장씩, 전체 장수 tot
+                try: sk=int((json.loads(r.post_data) or {}).get('sk') or 0)
+                except Exception: sk=0
+                tot=len(arr);arr=arr[sk:sk+SRV['page']];LOG.append('PULLSK %d'%sk)
+                setp('/labx/songpa-baro-care/dp-'+mq.group(1),{'t':1,'n':len(arr),'tot':tot,'p':arr} if arr else {'t':1,'n':0,'tot':tot});return await route.fulfill(json={})
             setp('/labx/songpa-baro-care/dp-'+mq.group(1),{'t':1,'n':len(arr),'p':arr} if arr else {'t':1,'n':0});LOG.append('PULL '+path)
             return await route.fulfill(json={})
         if path.startswith('/rooms/songpa-baro-care/labreq/dpd-') and r.method=='PUT':
@@ -92,7 +97,9 @@ async def main():
         await pg2.wait_for_timeout(500)
         bt=await pg2.evaluate("phBtn(find('care','h1'))")
         check('care card shows count from same-chart checkup card','<i>' in bt)
+        check('care list tile has always-visible photo button',await pg2.evaluate("!!document.querySelector('.tile .t2ph[data-act=phopen][data-id=h1]')"))
         await pg2.evaluate("PH.gap=100;PH.ptries=8;phOpen('care','h1')")
+        await pg2.wait_for_timeout(1800)  # PC에서 열면 사진이 없을 때 서버 사진을 한 번 자동으로 받아 와요 (끝나길 기다림)
         await pg2.evaluate("async()=>{await phPull(find('care','h1'))}");await pg2.wait_for_timeout(300)
         n2=await pg2.evaluate("phList(find('care','h1')).length")
         check('pulled photos on other device',n2>=1)

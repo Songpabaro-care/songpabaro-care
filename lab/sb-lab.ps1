@@ -33,8 +33,13 @@ try { $pdf = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (Test-Pat
 $RTD = Join-Path $HOME_DIR 'rxtrain'; $RT_DAYS = 60   # 📚 학습 자료 폴더·보관 일수 (rxtrain.txt 로 바꿈 · days=0 이면 안 지움)
 try { $rtf = Join-Path $env:APPDATA 'songpabaro-lab\rxtrain.txt'; if (Test-Path $rtf) { foreach ($ln in ([IO.File]::ReadAllText($rtf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*dir\s*=\s*(.+?)\s*$') { $RTD = $Matches[1] } elseif ($ln -match '^\s*days\s*=\s*(\d+)\s*$') { $RT_DAYS = [int]$Matches[1] } } } } catch {}
 $PH_HOURS = 24   # 사진 임시 보관 시간
-$PH_MAX   = 8    # 한 번에 올려 줄 최대 장수
+$PH_MAX   = 8    # 한 번에 올려 줄 최대 장수 (더 있으면 앱이 sk 를 올려 가며 다시 요청)
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'   # 병원 공용 폴더(인투벳 이미지 추가에서 바로 열기용) · 사진을 여기에도 복사하고 24시간 뒤 지움 · 안 쓰려면 빈 글자('')로
+$PH_ARCH  = 'X:\환축사진백업'   # 📦 사진 영구 사본(서버 PC 탐색기의 X: 사진 백업 네트워크 드라이브) · 올라올 때마다 복사하고 자동으로 안 지움 · 안 쓰려면 빈 글자('') · %APPDATA%\songpabaro-lab\photo-arch.txt 첫 줄로 경로 변경
+try { $paf = Join-Path $env:APPDATA 'songpabaro-lab\photo-arch.txt'; if (Test-Path $paf) { $pa = ([IO.File]::ReadAllText($paf, [Text.Encoding]::UTF8) -split "`r?`n" | Select-Object -First 1); $PH_ARCH = "$pa".Trim() } } catch {}
+$script:AERR = [datetime]::MinValue
+# 백업 위치가 연결돼 있는지 · X: 처럼 드라이브 문자면 그 드라이브 루트, \\서버\공유 처럼 UNC 면 공유 루트를 확인 (안 열리면 지우지 않고 기다림)
+function Arch-Ready { if (-not $PH_ARCH) { return $false }; try { if ($PH_ARCH -match '^[A-Za-z]:') { return (Test-Path ($PH_ARCH.Substring(0, 2) + '\')) } elseif ($PH_ARCH -match '^\\\\[^\\]+\\[^\\]+') { return (Test-Path $Matches[0]) } } catch {}; return $false }
 $DIR  = Join-Path $env:APPDATA 'songpabaro-lab'
 $LISBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -348,7 +353,7 @@ function Migrate-Trash {
       $x = $tr[$k]; $id = SafeId "$k"
       if (-not $id -or -not ($x -is [System.Collections.IDictionary]) -or -not $x.ContainsKey('data')) { continue }
       $dj = $JS.Serialize($x['data'])
-      if ($dj.Length -le 2000) { continue }
+      if ($dj.Length -le 600) { continue }
       $f = Join-Path $TRD ($id + '.json')
       if (-not (Test-Path $f)) { Write-Atomic $f ($JS.Serialize(@{ t = $x['t']; kind = $x['kind']; data = $x['data'] })) }
       Send-J 'Patch' "rooms/$ROOM/trash/$k" '{"data":null,"slim":1}' | Out-Null; $moved++
@@ -430,6 +435,13 @@ function Handle-Photos {
           $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
           [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
           Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB)"; $script:PHLAST = Get-Date; $script:PHLASTERR = ''
+          if ($PH_ARCH) {
+            try {
+              if (-not (Arch-Ready)) { throw "백업 드라이브가 안 보여요" }
+              $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null
+              Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force
+            } catch { if (((Get-Date) - $script:AERR).TotalMinutes -ge 30) { $script:AERR = Get-Date; Log "⚠ 사진 백업 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
+          }
           if ($PH_SHARE) {
             try {
               New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null
@@ -443,9 +455,18 @@ function Handle-Photos {
   }
 }
 function Clean-Photos {
-  if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -Filter '*.jpg' -ErrorAction SilentlyContinue | Where-Object { $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
+  if ($PH_SHARE) { try { if (Test-Path $PH_SHARE) { Get-ChildItem $PH_SHARE -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.mp4' -or $_.Extension -eq '.webm') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue } } catch {} }
   try {
-    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | Remove-Item -Force -ErrorAction SilentlyContinue }
+    # 지우기 전에 백업 사본이 없으면 먼저 복사 · 복사 못 하면(백업 드라이브 꺼짐 등) 그 사진은 지우지 않고 다음에 다시
+    $ArchOk = Arch-Ready
+    Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dd = $_; Get-ChildItem $dd.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp' -or $_.Extension -eq '.mp4' -or $_.Extension -eq '.webm') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | ForEach-Object {
+      $ok = $true
+      if ($PH_ARCH -and $_.Extension -eq '.jpg') {
+        $ok = $false
+        if ($ArchOk) { try { $dk = if ($_.Name -match '^(\d{8})_') { $Matches[1] } else { $_.LastWriteTime.ToString('yyyyMMdd') }; $ad = Join-Path $PH_ARCH $dk; $af = Join-Path $ad ($dd.Name + '_' + $_.Name); if (-not (Test-Path $af)) { New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $_.FullName -Destination $af -Force }; $ok = $true } catch {} }
+      }
+      if ($ok) { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
+    } }
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { -not (Get-ChildItem $_.FullName -Force -ErrorAction SilentlyContinue) } | Remove-Item -Force -ErrorAction SilentlyContinue
   } catch {}
 }
@@ -615,11 +636,14 @@ function Handle-Requests {
     }
     if ("$rk" -like 'dp-*') {
       try {
-        $no = NoKey ("$rk".Substring(3)); $parts = New-Object 'System.Collections.Generic.List[string]'
+        $no = NoKey ("$rk".Substring(3)); $parts = New-Object 'System.Collections.Generic.List[string]'; $ptot = 0
         if ($no) {
           $dirs = @(PhDirs $no)
           if ($dirs.Count -gt 0) {
-            $fs = @($dirs | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.jpg' -and $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } } | Sort-Object Name | Select-Object -Last $PH_MAX)
+            $fs = @($dirs | ForEach-Object { Get-ChildItem $_.FullName -File -ErrorAction SilentlyContinue | Where-Object { $_.Extension -eq '.jpg' -and $_.LastWriteTime -ge (Get-Date).AddHours(-$PH_HOURS) } } | Sort-Object Name)
+            $ptot = $fs.Count; $psk = 0; try { $rv = $req[$rk]; if ($rv -is [System.Collections.IDictionary] -and $rv.ContainsKey('sk')) { $psk = [int]$rv['sk'] } } catch {}
+            if ($psk -lt 0) { $psk = 0 }
+            $fs = @($fs | Select-Object -Skip $psk -First $PH_MAX)
             # JavaScriptSerializer 는 PowerShell 이 감싼 객체를 만나면 'PSParameterizedProperty 순환 참조'로 실패해서, 이 응답은 JSON 글자를 직접 이어 붙여 만듦 (id 는 영문·숫자·-_ 만, 값은 base64 라 따옴표 처리가 필요 없음)
             foreach ($pf in $fs) {
               $pid3 = SafeId (PhId "$($pf.BaseName)")
@@ -629,7 +653,7 @@ function Handle-Requests {
             }
           }
         }
-        $pjson = '{"t":{".sv":"timestamp"},"n":' + $parts.Count.ToString([Globalization.CultureInfo]::InvariantCulture)
+        $pjson = '{"t":{".sv":"timestamp"},"n":' + $parts.Count.ToString([Globalization.CultureInfo]::InvariantCulture) + ',"tot":' + $ptot.ToString([Globalization.CultureInfo]::InvariantCulture)
         if ($parts.Count -gt 0) { $pjson += ',"p":[' + ($parts -join ',') + ']' }
         $pjson += '}'
         Send-J 'Put' "labx/$ROOM/$rk" $pjson | Out-Null; $script:SENT["$rk"] = Get-Date
@@ -664,6 +688,14 @@ function Handle-Requests {
           $idx = Ck-Index $no; $ck = @{}
           foreach ($d in @($idx.Keys | Sort-Object -Descending | Select-Object -First 40)) { $ck[$d] = $idx[$d] }
           if ($ck.Count -gt 0) { $body['ck'] = $ck }
+          # 마지막 검진의 서식 값(pe)도 같이: 케어 노트 "📂 지난 값" (빈 칸을 지난 검진 값으로 채우기)
+          $ld = @($idx.Keys | Sort-Object -Descending | Select-Object -First 1)
+          if ($ld.Count -gt 0) {
+            $lf = Join-Path (Join-Path $CKD $no) ("$($ld[0])" + '.json')
+            if (Test-Path $lf) {
+              try { $lo = $JS.DeserializeObject([IO.File]::ReadAllText($lf, [Text.Encoding]::UTF8)); if ($lo -and ($lo -is [System.Collections.IDictionary]) -and $lo.ContainsKey('pe')) { $body['ckpe'] = @{ d = "$($ld[0])"; pe = $lo['pe'] } } } catch { Log "⚠ #$no 지난 검진 서식 값을 읽지 못했어요: $($_.Exception.Message)" }
+            }
+          }
         }
       }
       if ($no) { Send-J 'Put' "labx/$ROOM/$no" ($JS.Serialize($body)) | Out-Null; $script:SENT[$no] = Get-Date }

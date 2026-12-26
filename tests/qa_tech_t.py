@@ -15,11 +15,13 @@ def get(path):
     return o
 def setp(path,v,patch=False):
     ks=[x for x in path.split('/') if x];o=DB
-    for k in ks[:-1]: o=o.setdefault(k,{})
-    if v is None: o.pop(ks[-1],None)
+    for k in ks[:-1]: o=o[int(k)] if isinstance(o,list) else o.setdefault(k,{})
+    if isinstance(o,list):  # 배열의 한 칸만 쓰기 (tasks/3, logs/57)
+        i=int(ks[-1]);o.extend([None]*(i+1-len(o)));o[i]={**(o[i] or {}),**v} if patch else v
+    elif v is None: o.pop(ks[-1],None)
     elif patch: o.setdefault(ks[-1],{}).update(v)
     else: o[ks[-1]]=v
-def et(v): return hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
+def et(v): return 'null_etag' if v is None else hashlib.md5(json.dumps(v,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
 H={"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"ETag"}
 async def handle(route):
     r=route.request;u=r.url
@@ -116,7 +118,8 @@ async def main():
         await tab.screenshot(path='/tmp/qa_t5_dark.png')
         print('\n'.join(LOG));print('errors',errs)
         await b.close()
+        if any(x.startswith('FAIL') for x in LOG): print('SOME FAILED');sys.exit(1)  # 예전엔 글자로만 찍고 끝나서 실패해도 통과로 세어졌음
 try:
     asyncio.run(main())
 except Exception as e:
-    print('\n'.join(LOG));print('CRASH',str(e).split(chr(10))[0][:200])
+    print('\n'.join(LOG));print('CRASH',str(e).split(chr(10))[0][:200]);sys.exit(1)

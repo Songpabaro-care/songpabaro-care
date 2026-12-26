@@ -72,13 +72,18 @@ async function ilRun(req) {
   }
   res.n = { opd: d.nOpd, inp: d.nInp, unknown: d.unknown.length };
   res.unknown = d.unknown.map(u => `${u.kind} · ${u.pet || '(이름 없음)'}`);
-  if (!d.items.length && !d.unknown.length && cards.length >= 3) { res.err = '인투링크 진료대기가 비어 보여요 · 읽기 오류일 수 있어 아무것도 바꾸지 않았어요'; return put(); }
+  if (!d.items.length && !d.unknown.length && cards.length >= 3) { res.err = '인투링크 진료대기가 비어 보여요 · 로그인이 풀렸을 수 있어요(접수실 크롬에서 인투링크에 다시 로그인) · 아무것도 바꾸지 않았어요'; return put(); }
   const ords = (await fb('GET', P('orders'))) || {};
   const hasOrd = c => Object.values(ords).some(o => o && (o.pid === c.id || (digits(o.chart) && digits(o.chart) === digits(c.chartNo))));
+  // 최근 2일 안에 검사기 결과가 온 번호: 앱 기록이 없어도 진료를 본 아이라 휴지통 대신 퇴원 목록(48시간)으로 · 못 읽으면 안전하게 전부 퇴원 목록으로
+  let labv = null, labErr = false; try { labv = (await fb('GET', P('labv'))) || {}; } catch (e) { labErr = true; }
+  const labNos = new Set(Object.entries(labv || {}).filter(([, o]) => o && typeof o === 'object' && Object.entries(o).some(([k, x]) => k[0] !== '_' && x && x.items && x.t > now - 2 * 86400000)).map(([no]) => digits(no).replace(/^0+/, '')));
+  const hasLab = c => labErr || labNos.has(digits(c.chartNo).replace(/^0+/, ''));
   const A = [];   // 할 일 [설명, 실행]
   const nm = c => `${c.name || ''} #${digits(c.chartNo)}`;
   const toDis = (c, why) => async () => { const x = { ...c, dischargedAt: nowDT(), dischargedTs: Date.now(), autoOut: why, syncOut: 'ilfix' }; await fb('PUT', P(`discharged_patients/${c.id}`), x); await fb('DELETE', P(`care_patients/${c.id}`)); };
-  const trashDel = (c, why) => async () => { await fb('POST', P('trash'), { t: Date.now(), by: '인투링크 맞추기', kind: 'patient', label: `${c.name || '#' + digits(c.chartNo)} (${why})`.slice(0, 120), data: { room: 'care', p: c } }); await fb('DELETE', P(`care_patients/${c.id}`)); };
+  // 휴지통: 방에는 요약(slim)만, 전체는 trq 로 올려 서버 PC가 가져가게 함 (서버 PC에 못 올리면 전체를 그대로 둠)
+  const trashDel = (c, why) => async () => { const base = { t: Date.now(), by: '인투링크 맞추기', kind: 'patient', label: `${c.name || '#' + digits(c.chartNo)} (${why})`.slice(0, 120) }, data = { room: 'care', p: c }; let key = null, ok = false; try { const r = await fb('POST', P('trash'), { ...base, slim: 1 }); key = r && r.name; if (key) { await fb('PUT', P(`trq/${key}`), { t: base.t, kind: 'patient', data }); ok = true; } } catch (e) { /* 아래에서 전체를 그대로 보관 */ } if (!ok) { if (key) await fb('PATCH', P(`trash/${key}`), { data, slim: null }); else await fb('POST', P('trash'), { ...base, data }); } await fb('DELETE', P(`care_patients/${c.id}`)); };
   const back = (x, cat) => async () => { const c = { ...x, category: cat, catBy: 'intolink', catAt: Date.now() }; ['dischargedAt', 'dischargedTs', 'autoOut', 'syncOut'].forEach(k => delete c[k]); await fb('PUT', P(`care_patients/${c.id}`), c); await fb('DELETE', P(`discharged_patients/${x.id}`)); };
   const add = (it, cat) => async () => { const now2 = (await fb('GET', P('care_patients'))) || {}; if (Object.values(now2).some(c => c && digits(c.chartNo) === it.psno)) throw new Error('그 사이 같은 번호 카드가 생겨서 만들지 않았어요'); const id = 'p-care-' + Date.now() + '-' + it.psno; await fb('PUT', P(`care_patients/${id}`), { id, name: it.pet || '#' + it.psno, room: cat === '외래' ? '' : it.room || '', chartNo: it.psno, species: /Feline/i.test(it.sp) ? 'cat' : 'dog', spUnk: !it.sp, breed: '', owner: '', dx: '', category: cat, adm: td, auto: 'ilfix' }); };
   // 5.1: 번호가 맞는 카드는 '상태(외래·입원·호텔)'만 바꾸고, 케어 노트에 없는 번호는 새로 등록. 명단에 없다고 지우거나 퇴원시키지는 않음
@@ -133,8 +138,8 @@ async function ilRun(req) {
       if (!opdOK) { notIn++; continue; }
       if (hideNm.has(String(c.name || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''))) { res.lines.push(`⏳ 그대로 둠 · ${nm(c)} · 인투링크 입원·호텔에 같은 이름이 있어요 (번호 확인 전)`); continue; }
       if (!c.auto) { res.lines.push(`✋ 그대로 둠 · 직접 등록한 외래 · ${nm(c)}`); continue; }
-      if (!hasRec(c) && !hasOrd(c)) A.push([`🗑 정리 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 없음 · 최근 지운 항목에 보관)`, trashDel(c, '인투링크 대기에 없음')]);
-      else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 있음)`, toDis(c, '인투링크 대기에 없음')]);
+      if (!hasRec(c) && !hasOrd(c) && !hasLab(c)) A.push([`🗑 정리 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 없음 · 최근 지운 항목에 보관)`, trashDel(c, '인투링크 대기에 없음')]);
+      else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · ${hasRec(c) || hasOrd(c) ? '기록 있음' : labErr ? '검사 결과를 확인 못 해 안전하게' : '검사 결과 있음'})`, toDis(c, '인투링크 대기에 없음')]);
     } else {
       if (!inpOK) { notIn++; continue; }
       if (hideNm.has(String(c.name || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''))) { res.lines.push(`⏳ 그대로 둠 · ${cat} · ${nm(c)} · 인투링크에 같은 이름 줄이 있는데 입원일이 안 맞아 못 읽었어요 (번호 확인 전)`); continue; }

@@ -1,4 +1,6 @@
 # 처치 태블릿 표 스크롤 한 겹 · PNG 데이터 내장 · 서버 PC 보관(ckq) · 지난 검진 비교 테스트 (가짜 Firebase)
+# 실행 시각에 따라 '오늘' 칸이 달라져 실패하지 않게, 항상 낮 12시대인 시간대에서 돌려요 (브라우저도 같은 TZ를 이어받음)
+import os,time;os.environ['TZ']='Etc/GMT%+d'%(time.gmtime().tm_hour-12);time.tzset()
 import json,re,asyncio,time,random,string,sys
 from playwright.async_api import async_playwright
 DB={};LOG=[];ARCH={'mode':'ok'};REQ=[];BADK=[]
@@ -76,10 +78,14 @@ async def main():
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("scrOpen('tab')");await pg.wait_for_timeout(600)
         await pg.evaluate("document.querySelector('[data-act=tabsel][data-id=h1]').click()");await pg.wait_for_timeout(800)
+        # 태블릿은 처치표 만들기가 먼저 열림 → 이 테스트는 처치하기 표를 봄
+        await pg.evaluate("document.querySelector('#tk [data-act=tktab][data-v=do]').click()");await pg.wait_for_timeout(500)
         r=await pg.evaluate("""(()=>{const g=document.querySelector('#tk .gwrap'),sh=document.querySelector('#tk .sheet');if(!g)return null;return {dock:document.body.classList.contains('tkdock'),gIn:g.scrollHeight-g.clientHeight,shScroll:sh.scrollHeight-sh.clientHeight}})()""");print(r)
         check('no inner vertical scroll in table', r and r['dock'] and r['gIn']<=1)
         await pg.screenshot(path='/tmp/tab1.png')
         await pg.evaluate("document.querySelector('[data-act=tksub][data-v=mon]')&&document.querySelector('[data-act=tksub][data-v=mon]').click()");await pg.wait_for_timeout(500)
+        # 표에 뜨는 줄 수가 시각마다 달라서, 어떤 시각엔 머리줄이 붙는 자리까지 스크롤이 안 닿아요(12px 모자람). 아래 여백을 넣어 항상 닿게 해요
+        await pg.evaluate("(()=>{const s=document.querySelector('#tk .sheet'),d=document.createElement('div');d.style.cssText='height:60px;flex:none';s.appendChild(d)})()")
         await pg.evaluate("document.querySelector('#tk .sheet').scrollTop=99999");await pg.wait_for_timeout(300)
         r3=await pg.evaluate("(()=>{const th=document.querySelector('#tk .grid thead th'),hd=document.querySelector('#tk .tkhd');return [Math.round(th.getBoundingClientRect().top),Math.round(hd.getBoundingClientRect().bottom)]})()");print('th top vs head bottom',r3)
         check('table header sticks right under fixed head', abs(r3[0]-r3[1])<=3)

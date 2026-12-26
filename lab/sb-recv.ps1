@@ -1,0 +1,577 @@
+﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기)
+# 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
+# 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
+param([string]$Prefix = '', [string]$Origin = '', [string]$RxKey = '', [string]$StkDb = '', [string]$StkAuth = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
+$ErrorActionPreference = 'Continue'
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12 } catch {}
+$DBU = 'https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app'
+$HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
+$PHD = Join-Path $HOME_DIR 'photo'
+$PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
+if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
+$VER = '2026-12-24-a'
+$SELF = $MyInvocation.MyCommand.Path
+$DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
+New-Item -ItemType Directory -Force -Path $DIR | Out-Null
+$LOGF = Join-Path $DIR 'recv-log.txt'
+$UPURL = 'https://songpabaro-care.github.io/songpabaro-care/lab/sb-recv.ps1'
+function Log([string]$m) { $l = "$(Get-Date -Format 'MM-dd HH:mm:ss')  $m"; Write-Host $l; try { Add-Content -Path $LOGF -Value $l -Encoding UTF8 } catch {} }
+try { if ((Test-Path $LOGF) -and (Get-Item $LOGF).Length -gt 1MB) { Move-Item $LOGF (Join-Path $DIR 'recv-log.old.txt') -Force } } catch {}
+
+# 설정: 매개변수 > recv.txt > 기본값
+$cfg = @{ prefix = 'https://+:8443/'; origin = 'https://songpabaro-care.github.io'; rxkey = '' }
+try { $cf = Join-Path $DIR 'recv.txt'; if (Test-Path $cf) { foreach ($ln in ([IO.File]::ReadAllText($cf, [Text.Encoding]::UTF8) -split "`r?`n")) { if ($ln -match '^\s*(prefix|origin|rxkey)\s*=\s*(\S+)\s*$') { $cfg[$Matches[1]] = $Matches[2] } } } } catch {}
+if ($Prefix) { $cfg.prefix = $Prefix }; if ($Origin) { $cfg.origin = $Origin }; if ($RxKey) { $cfg.rxkey = $RxKey }
+if (-not $cfg.prefix.EndsWith('/')) { $cfg.prefix += '/' }
+
+# 사진 폴더·백업 폴더 변경 파일(sb-lab.ps1 과 같은 파일)
+try { $x = Join-Path $env:APPDATA 'songpabaro-lab\photo-dir.txt'; if (-not $TestHome -and (Test-Path $x)) { $l = ([IO.File]::ReadAllText($x, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_.Trim() } | Select-Object -First 1); if ($l) { $PHD = $l.Trim() } } } catch {}
+try { $x = Join-Path $env:APPDATA 'songpabaro-lab\photo-arch.txt'; if (-not $TestHome -and (Test-Path $x)) { $l = ([IO.File]::ReadAllText($x, [Text.Encoding]::UTF8) -split "`r?`n" | Select-Object -First 1); if ($l -ne $null) { $PH_ARCH = $l.Trim() } } } catch {}
+
+# 한 번만 실행
+$script:MTX = New-Object System.Threading.Mutex($false, 'Global\SongpaBaroRECV')
+$got = $false
+try { $got = $script:MTX.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true }
+if (-not $got) { Write-Host '이미 실행 중이에요.'; exit }
+
+function Restart-Self {
+  try { $script:MTX.ReleaseMutex() } catch {}
+  try { Start-Process powershell -ArgumentList @('-WindowStyle', 'Hidden', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $SELF + '"')) } catch {}
+  exit
+}
+# 자동 업데이트 (sb-lab.ps1 과 같은 방식 · 문법 오류면 건너뜀)
+function Try-Update {
+  try {
+    $tmp = Join-Path ([IO.Path]::GetTempPath()) 'sb-recv.new.ps1'
+    Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) -OutFile $tmp -TimeoutSec 30
+    if ((Get-Item $tmp).Length -lt 1500) { return }
+    if ([IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8) -notmatch '\[SB-RECV\]') { return }
+    if ((Get-FileHash $tmp -Algorithm SHA256).Hash -eq (Get-FileHash $SELF -Algorithm SHA256).Hash) { return }
+    $perr = $null; $ptok = $null
+    [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr)
+    if ($perr -and $perr.Count -gt 0) { Log "⚠ 새 버전에 문법 오류가 있어 업데이트를 건너뛰어요: $($perr[0].Message)"; return }
+    Copy-Item $tmp $SELF -Force; Log '새 버전을 받았어요 · 다시 시작합니다'; Restart-Self
+  } catch { Log "업데이트 확인 실패: $($_.Exception.Message)" }
+}
+if (-not $NoUpdate) { Try-Update }
+
+# 응답 만들기: 허용한 출처(origin)에서 온 요청에만 CORS 허용 · 공인 주소 페이지 → 사설 주소 요청 허가 헤더(Private Network Access) 포함
+function Send-Resp($ctx, [int]$code, [string]$body) {
+  $r = $ctx.Response
+  try {
+    $o = $ctx.Request.Headers['Origin']
+    if ($o -and $o -eq $cfg.origin) {
+      $r.Headers['Access-Control-Allow-Origin'] = $o
+      $r.Headers['Vary'] = 'Origin'
+      $r.Headers['Access-Control-Allow-Private-Network'] = 'true'
+      $r.Headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, OPTIONS'
+      $r.Headers['Access-Control-Allow-Headers'] = 'Content-Type, X-SB-Token, X-SB-Meta, X-SB-Ext, X-SB-Key'
+      $r.Headers['Access-Control-Max-Age'] = '600'
+    }
+    $r.Headers['Cache-Control'] = 'no-store'
+    $b = [Text.Encoding]::UTF8.GetBytes($body)
+    $r.StatusCode = $code; $r.ContentType = 'application/json; charset=utf-8'; $r.ContentLength64 = $b.Length
+    if ($b.Length -gt 0) { $r.OutputStream.Write($b, 0, $b.Length) }
+  } catch { Log "응답 실패: $($_.Exception.Message)" }
+  try { $r.OutputStream.Close() } catch {}
+  try { $r.Close() } catch {}
+}
+
+# ---------- 환축 사진 받기 (/photo) ----------
+function SafeId([string]$v) { return ($v -replace '[^\w-]', '') }
+function PhName([string]$v) { $t = ("$v" -replace '[\\/:*?"<>|_\s\.]', ''); if ($t.Length -gt 20) { $t = $t.Substring(0, 20) }; return $t }
+$script:OKTOK = @{}
+# 보낸 기기가 승인된 기기인지: 폰이 보낸 로그인 토큰으로 Firebase 의 devices/<uid> 를 읽어 ok 인지 확인 (토큰이 가짜면 Firebase 가 거절) · 5분 기억
+function Dev-Ok([string]$tok) {
+  if (-not $tok -or $tok.Length -lt 100) { return $false }
+  try {
+    $pl = $tok.Split('.')[1].Replace('-', '+').Replace('_', '/'); while ($pl.Length % 4) { $pl += '=' }
+    $uid = ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($pl)) | ConvertFrom-Json).user_id
+    if (-not $uid -or $uid -notmatch '^[\w-]{10,60}$') { return $false }
+    $k = $uid + ':' + $tok.Substring($tok.Length - 12)
+    if ($script:OKTOK.ContainsKey($k) -and $script:OKTOK[$k] -gt (Get-Date)) { return $true }
+    if ($TestAuth) { $d = [pscustomobject]@{ ok = ($tok.EndsWith('TESTOK')) } }
+    else { $d = Invoke-RestMethod -Uri ($DBU + '/devices/' + $uid + '.json?auth=' + [uri]::EscapeDataString($tok)) -TimeoutSec 10 }
+    if ($d -and $d.ok -eq $true) { $script:OKTOK[$k] = (Get-Date).AddMinutes(5); return $true }
+  } catch {}
+  return $false
+}
+function Save-Photo([byte[]]$b, $m) {
+  $no = ("$($m.no)" -replace '\D', '').TrimStart('0'); $id = SafeId "$($m.id)"
+  if (-not $no -or -not $id) { throw '번호·ID 가 없어요' }
+  $nm = PhName "$($m.nm)"; $dn = if ($nm) { $nm + '_' + $no } else { $no }
+  $old = @(Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $no -or $_.Name -match ('_' + [regex]::Escape($no) + '$') } | Select-Object -First 1)
+  $d = if ($old.Count -gt 0 -and $old[0].Name -eq $dn) { $old[0].FullName } else { Join-Path $PHD $dn }
+  New-Item -ItemType Directory -Force -Path $d | Out-Null
+  $tt = Get-Date; try { $tms = [int64]$m.t; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+  $sq = 0; try { $sq = [int]$m.s } catch {}
+  $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
+  [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+  if ($PH_ARCH) { try { $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force } catch { Log "⚠ 사진 백업 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
+  if ($PH_SHARE) { try { New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null; Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg')) -Force } catch { Log "⚠ 공용 폴더에 사진 복사 실패 ($PH_SHARE): $($_.Exception.Message)" } }
+  Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB · 직접)"
+}
+function Handle-Photo($ctx) {
+  $req = $ctx.Request
+  if (-not (Dev-Ok ($req.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  if ($req.ContentLength64 -le 0 -or $req.ContentLength64 -gt 6000000) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
+  if (-not $m) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
+  $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
+  if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
+  try { Save-Photo $b $m } catch { Log "⚠ 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+# ---------- 처방 확인 사진 받기 (/rxpic) · 처방 화면에서 [다 지었어요] 때 주문서+알약 사진을 합친 JPEG 한 장 · 승인된 기기만 ----------
+# 저장: <홈>\처방확인\<번호>_<동물이름>\<번호>_<동물이름>_<지은사람>_<날짜시간>.jpg · 60일 지나면 하루 한 번 정리 · (보호자 이름은 사진에도 안 들어가요)
+$RXP_DIR = Join-Path $HOME_DIR '처방확인'; $RXP_DAYS = 60; $script:RXP_CLEAN = [datetime]::MinValue
+function RxPic-Clean {
+  if ((Get-Date) -lt $script:RXP_CLEAN.AddHours(24)) { return }
+  $script:RXP_CLEAN = Get-Date; $lim = (Get-Date).AddDays(-$RXP_DAYS); $n = 0
+  try {
+    foreach ($f in @(Get-ChildItem $RXP_DIR -Recurse -File -Filter *.jpg -ErrorAction SilentlyContinue)) { if ($f.LastWriteTime -lt $lim) { Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue; $n++ } }
+    foreach ($d in @(Get-ChildItem $RXP_DIR -Directory -ErrorAction SilentlyContinue)) { if (-not (Get-ChildItem $d.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item $d.FullName -Force -ErrorAction SilentlyContinue } }
+  } catch {}
+  if ($n -gt 0) { Log "🧹 처방 확인 사진 $n장 정리 ($RXP_DAYS일 지남)" }
+}
+function Handle-RxPic($ctx) {
+  $req = $ctx.Request
+  if (-not (Dev-Ok ($req.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  if ($req.ContentLength64 -le 0 -or $req.ContentLength64 -gt 3000000) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
+  $no = ''; if ($m) { $no = ("$($m.no)" -replace '\D', '').TrimStart('0') }
+  if (-not $m -or -not $no) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
+  $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
+  if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
+  try {
+    $nm = PhName "$($m.nm)"; $by = PhName "$($m.by)"; if (-not $nm) { $nm = '이름없음' }; if (-not $by) { $by = '미상' }
+    $base = $no + '_' + $nm
+    $d = Join-Path $RXP_DIR $base; New-Item -ItemType Directory -Force -Path $d | Out-Null
+    $tt = Get-Date; try { $tms = [int64]$m.t; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+    $f = Join-Path $d ($base + '_' + $by + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '.jpg'); $tmp = "$f.tmp"
+    [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
+    Log "🧾 #$no 처방 확인 사진 보관 ($([int]($b.Length / 1024))KB · $by)"
+    RxPic-Clean
+  } catch { Log "⚠ 처방 확인 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+# ---------- 환축 동영상 받기 (/video) · 폰이 병원 안에서 서버 PC로 바로 보낸 것만 (최대 150MB · mp4/webm) · 사진과 같은 폴더·공용 폴더·X: 백업 · 24시간 뒤 정리는 sb-lab.ps1 ----------
+function Save-Video([string]$tmp, $m, [string]$ext) {
+  $no = ("$($m.no)" -replace '\D', '').TrimStart('0'); $id = SafeId "$($m.id)"
+  if (-not $no -or -not $id) { throw '번호·ID 가 없어요' }
+  $nm = PhName "$($m.nm)"; $dn = if ($nm) { $nm + '_' + $no } else { $no }
+  $old = @(Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -eq $no -or $_.Name -match ('_' + [regex]::Escape($no) + '$') } | Select-Object -First 1)
+  $d = if ($old.Count -gt 0 -and $old[0].Name -eq $dn) { $old[0].FullName } else { Join-Path $PHD $dn }
+  New-Item -ItemType Directory -Force -Path $d | Out-Null
+  $tt = Get-Date; try { $tms = [int64]$m.t; if ($tms -gt 1000000000000) { $tt = [DateTimeOffset]::FromUnixTimeMilliseconds($tms).LocalDateTime } } catch {}
+  $sq = 0; try { $sq = [int]$m.s } catch {}
+  $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext)
+  Move-Item -Path $tmp -Destination $f -Force
+  if ($PH_ARCH) { try { $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force } catch { Log "⚠ 동영상 백업 복사 실패: $($_.Exception.Message)" } }
+  if ($PH_SHARE) { try { New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null; Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext)) -Force } catch { Log "⚠ 공용 폴더에 동영상 복사 실패: $($_.Exception.Message)" } }
+  Log "🎥 #$no 동영상 보관 ($([int]((Get-Item $f).Length / 1MB))MB · 직접)"
+}
+function Handle-Video($ctx) {
+  $req = $ctx.Request
+  if (-not (Dev-Ok ($req.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $len = $req.ContentLength64
+  if ($len -le 0 -or $len -gt 157286400) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $ext = ("$($req.Headers['X-SB-Ext'])").ToLower()
+  if ($ext -ne 'mp4' -and $ext -ne 'webm') { Send-Resp $ctx 415 '{"ok":0,"err":"type"}'; return }
+  $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
+  if (-not $m) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
+  New-Item -ItemType Directory -Force -Path $PHD | Out-Null
+  $tmp = Join-Path $PHD ('vid_' + [guid]::NewGuid().ToString('N') + '.tmp')
+  try {
+    $fs = [IO.File]::Create($tmp); try { $req.InputStream.CopyTo($fs) } finally { $fs.Close() }
+    $h = New-Object byte[] 12; $rs = [IO.File]::OpenRead($tmp); try { [void]$rs.Read($h, 0, 12) } finally { $rs.Close() }
+    $isMp4 = ($h[4] -eq 0x66 -and $h[5] -eq 0x74 -and $h[6] -eq 0x79 -and $h[7] -eq 0x70)   # 'ftyp'
+    $isWebm = ($h[0] -eq 0x1A -and $h[1] -eq 0x45 -and $h[2] -eq 0xDF -and $h[3] -eq 0xA3)
+    if (($ext -eq 'mp4' -and -not $isMp4) -or ($ext -eq 'webm' -and -not $isWebm)) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue; Send-Resp $ctx 415 '{"ok":0,"err":"format"}'; return }
+    Save-Video $tmp $m $ext
+  } catch { Log "⚠ 동영상 보관 실패: $($_.Exception.Message)"; try { Remove-Item $tmp -Force -ErrorAction SilentlyContinue } catch {}; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+# ---------- 처방전 받기 (/rx) · 진료실 PC의 처방 읽기 프로그램(rx/sb-rx.ps1)이 보낸 처방을 모아 두고, 승인된 기기(처방 화면)가 가져가요 ----------
+# 병원 안에서만 오가요(Firebase 안 거침). 메모리에만 두고 디스크에 안 써요 · 이 프로그램을 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
+# 보내는 쪽 비밀글자: recv.txt 의 rxkey=글자 (읽기 프로그램 send.txt 의 key= 와 같아야 해요). 비워 두면 /rx 는 아무도 못 보내요.
+$script:RXST = @{}                                       # 지금 짓는 중인 처방: k(처방 묶음 id:번호) → @{ by; at; nm; no }  (메모리만)
+$script:RXDONE = New-Object System.Collections.ArrayList   # 다 지은 알림(접수 데스크용): @{ at; k; nm; no; by }  (2시간만 · 메모리만)
+$script:RXQ = New-Object System.Collections.ArrayList   # 항목: @{ q = 번호; at = 받은 시각; raw = 처방 JSON 한 줄 }
+$script:RXSEQ = 0
+$script:RXHB = $null   # 진료실 읽기 프로그램의 마지막 "살아 있어요" 신호: @{ at = 시각; st = ok|noport }
+function Rx-Clean { foreach ($k in @($script:RXST.Keys)) { if ($script:RXST[$k].at -lt (Get-Date).AddHours(-24)) { $script:RXST.Remove($k) } }; foreach ($e in @($script:RXDONE.ToArray())) { if ($e.at -lt (Get-Date).AddHours(-2)) { [void]$script:RXDONE.Remove($e) } }; $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
+function Read-Body($req, [int]$max) {
+  if ($req.ContentLength64 -gt $max) { return $null }
+  $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8); $t = $sr.ReadToEnd(); $sr.Close(); return $t
+}
+function Handle-RxPost($ctx) {
+  $req = $ctx.Request
+  if (-not $cfg.rxkey -or $req.Headers['X-SB-Key'] -ne $cfg.rxkey) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  $t = Read-Body $req 30000; if ($null -eq $t) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
+  $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  if (-not $o -or -not $o.id -or -not $o.items) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Rx-Clean
+  $script:RXSEQ++
+  $raw = ($t -replace '[\r\n]+', ' ').Trim()
+  [void]$script:RXQ.Add(@{ q = $script:RXSEQ; at = (Get-Date); raw = $raw })
+  while ($script:RXQ.Count -gt 300) { $script:RXQ.RemoveAt(0) }
+  Log "📄 처방 받음 · 약 $(@($o.items).Count)개 (대기 $($script:RXQ.Count)장)"
+  Send-Resp $ctx 200 ('{"ok":1,"q":' + $script:RXSEQ + '}')
+}
+function Handle-RxHb($ctx) {
+  $req = $ctx.Request
+  if (-not $cfg.rxkey -or $req.Headers['X-SB-Key'] -ne $cfg.rxkey) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  $t = Read-Body $req 2000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $st = 'ok'; if ($o -and "$($o.st)" -eq 'noport') { $st = 'noport' }
+  $script:RXHB = @{ at = (Get-Date); st = $st }
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+function Handle-RxGet($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  Rx-Clean
+  $p = @(); foreach ($e in $script:RXQ.ToArray()) { $p += ('{"q":' + $e.q + ',"at":' + ([DateTimeOffset]$e.at).ToUnixTimeMilliseconds() + ',"r":' + $e.raw + '}') }
+  $hb = 'null'; if ($script:RXHB) { $hb = '{"age":' + [int]((Get-Date) - $script:RXHB.at).TotalSeconds + ',"st":"' + $script:RXHB.st + '"}' }
+  $st = @(); foreach ($k in $script:RXST.Keys) { $v = $script:RXST[$k]; $st += ((Rs-Js $k) + ':{"by":' + (Rs-Js $v.by) + ',"nm":' + (Rs-Js $v.nm) + ',"no":' + (Rs-Js $v.no) + ',"at":' + ([DateTimeOffset]$v.at).ToUnixTimeMilliseconds() + '}') }
+  $dn = @(); foreach ($e in $script:RXDONE.ToArray()) { $dn += ('{"k":' + (Rs-Js $e.k) + ',"nm":' + (Rs-Js $e.nm) + ',"no":' + (Rs-Js $e.no) + ',"by":' + (Rs-Js $e.by) + ',"at":' + ([DateTimeOffset]$e.at).ToUnixTimeMilliseconds() + '}') }
+  Send-Resp $ctx 200 ('{"ok":1,"hb":' + $hb + ',"st":{' + ($st -join ',') + '},"done":[' + ($dn -join ',') + '],"list":[' + ($p -join ',') + ']}')
+}
+# 짓는 중 / 다 지었어요 (처방 화면 → 서버 PC 메모리 → 다른 컴퓨터 알림) · 승인된 기기만 · 이름은 사람 이름만(12자), 보호자 이름은 없어요
+function Rx-Txt([string]$v, [int]$n) { $t = ("$v" -replace '[\x00-\x1f"\\]', '').Trim(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) }; return $t }
+function Handle-RxStart($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 3000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $k = if ($o) { ("$($o.k)" -replace '[^\w:-]', '') } else { '' }
+  if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Rx-Clean
+  if ($o.cancel) { $script:RXST.Remove($k); Log "↩ 짓는 중 해제"; Send-Resp $ctx 200 '{"ok":1}'; return }
+  $by = Rx-Txt $o.by 25; if (-not $by) { $by = '미상' }
+  $script:RXST[$k] = @{ by = $by; at = (Get-Date); nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', '') }
+  Log "🔵 짓기 시작 · #$($script:RXST[$k].no) · $by"
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+function Handle-RxDone($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 3000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $k = if ($o) { ("$($o.k)" -replace '[^\w:-]', '') } else { '' }
+  if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Rx-Clean; $script:RXST.Remove($k)
+  [void]$script:RXDONE.Add(@{ at = (Get-Date); k = $k; nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', ''); by = (Rx-Txt $o.by 25) })
+  while ($script:RXDONE.Count -gt 50) { $script:RXDONE.RemoveAt(0) }
+  Log "✅ 다 지었어요 알림 · #$((("$($o.no)") -replace '\D', '')) · $(Rx-Txt $o.by 25)"
+  Send-Resp $ctx 200 '{"ok":1}'
+}
+function Handle-RxDel($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 5000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  if (-not $o -or -not $o.q) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  $del = @{}; foreach ($x in @($o.q)) { $del["$x"] = 1 }
+  $n = 0; foreach ($e in @($script:RXQ.ToArray())) { if ($del.ContainsKey("$($e.q)")) { [void]$script:RXQ.Remove($e); $n++ } }
+  Log "🗑 처방 $n장 지움 (대기 $($script:RXQ.Count)장)"
+  Send-Resp $ctx 200 ('{"ok":1,"n":' + $n + '}')
+}
+# ---------- 💊 나간 약 받아서 약장 앱 재고에서 빼기 (/rx/used) ----------
+# 처방 화면의 [✅ 다 지었어요](7초 되돌리기가 지난 뒤)가 "이 약이 이만큼 나갔어요"를 보내면, 약장 앱(expiry-app) 재고에서 빼요.
+# 켜는 법: %APPDATA%\songpabaro-lab\rxstock.json 에  {"room":"약장 앱 병원 코드","dry":true}  (파일이 없으면 아무것도 안 해요)
+#   dry:true 면 실제로 빼지 않고 로그에만 "이렇게 뺄 거예요"를 남겨요(처음엔 이걸로). 시험이 끝나면 dry 를 지우거나 false 로.
+#   round: "frac"(기본·소수 알은 모아 두었다가 1알이 되면 빼요 · rx-frac.json) 또는 "up"(처방마다 올림)
+#   fix: 같은 환축의 고친 처방으로 볼 시간(기본 3). 0 이면 끄기 = 처방마다 전부 빼요
+# 안전장치: ① 약장 앱에서 "낱개로 세는 약(kit)"으로 등록된 약만 빼요(상자 단위 약은 건너뛰고 로그만) ② 약장 앱에서 "처방 이름"이 연결된 약(p.rx)만 빼요 · 연결 안 된 이름은
+#   약장 앱에 "새 처방 약 알림"(core/rxunk)으로 올려요 ③ 같은 처방(k)은 한 번만 ④ 재고가 모자라면 있는 만큼만 빼고 로그에 남겨요. 케어 노트 DB 는 건드리지 않아요.
+#   ⑤ 한 처방은 한꺼번에 빼요: 먼저 다 계산하고 여러 칸을 한 번에 써서(Firebase 동시 쓰기) 모두 빠지거나 하나도 안 빠져요. 보낸 뒤 대답을 못 받으면 기록이 들어갔는지 보고 판단해요(rx-plan.json)
+#   ⑥ 고쳐서 다시 뽑은 처방: 같은 환축 번호로 3시간 안에 이미 지은 약이 있으면 그보다 늘어난 만큼만 빼요(rx-given.json · 줄어든 약은 도로 넣지 않아요)
+$RSKEY = 'AIzaSyDHY7Qdry-lY-dBFAx2MlW4MBxA48_jitg'
+$RSDB = if ($StkDb) { $StkDb } else { 'https://handoff-7772b-default-rtdb.asia-southeast1.firebasedatabase.app' }
+$RSAUTH = if ($StkAuth) { $StkAuth.TrimEnd('/') } else { '' }
+$RSF = Join-Path $DIR 'rxstock.json'; $RSAF = Join-Path $DIR 'rxstock-auth.json'; $RSFR = Join-Path $DIR 'rx-frac.json'; $RSDN = Join-Path $DIR 'rx-done.json'
+$RSPL = Join-Path $DIR 'rx-plan.json'; $RSGV = Join-Path $DIR 'rx-given.json'; $RSEA = Join-Path $DIR 'rx-ea.json'
+$script:RSGVD = New-Object System.Collections.Hashtable   # 시험 모드에서 지은 것(메모리만 · 진짜 기록과 안 섞이게)
+$script:RSN = 0; $script:RSPROBE = $false
+$script:RSC = $null; $script:RSCT = [datetime]::MinValue
+$script:RSA = $null; $script:RSTOK = $null; $script:RSEXP = [datetime]::MinValue
+function NowMs { return [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+function Rs-Cfg {
+  if ($script:RSC -and ((Get-Date) - $script:RSCT).TotalSeconds -lt 30) { return $script:RSC }
+  $script:RSCT = Get-Date; $c = @{ room = ''; dry = $false; round = 'frac'; fix = 3.0 }
+  try {
+    if (Test-Path $RSF) {
+      $j = [IO.File]::ReadAllText($RSF, [Text.Encoding]::UTF8) | ConvertFrom-Json
+      $c.room = ("" + $j.room) -replace '[^A-Za-z0-9_-]', ''; $c.dry = ($j.dry -eq $true)
+      if ("$($j.round)" -eq 'up') { $c.round = 'up' }
+      if ($null -ne $j.fix) { try { $c.fix = [Math]::Max(0.0, [Math]::Min(24.0, [double]$j.fix)) } catch {} }
+    }
+  } catch { Log "처방 재고 설정 파일을 읽지 못했어요: $($_.Exception.Message)" }
+  $script:RSC = $c; return $c
+}
+function Rs-Tok {
+  if ($script:RSTOK -and (Get-Date) -lt $script:RSEXP) { return $script:RSTOK }
+  if (-not $script:RSA -and (Test-Path $RSAF)) { try { $script:RSA = [IO.File]::ReadAllText($RSAF, [Text.Encoding]::UTF8) | ConvertFrom-Json } catch { $script:RSA = $null } }
+  $tb = if ($RSAUTH) { $RSAUTH } else { 'https://securetoken.googleapis.com' }; $ib = if ($RSAUTH) { $RSAUTH } else { 'https://identitytoolkit.googleapis.com' }
+  $r = $null
+  if ($script:RSA -and $script:RSA.rt) {
+    try { $r = Invoke-RestMethod -Method Post -Uri "$tb/v1/token?key=$RSKEY" -ContentType 'application/x-www-form-urlencoded' -Body ("grant_type=refresh_token&refresh_token=" + [uri]::EscapeDataString($script:RSA.rt)) -TimeoutSec 20 } catch { $r = $null }
+  }
+  if ($r -and $r.id_token) {
+    $script:RSA = [pscustomobject]@{ uid = $r.user_id; rt = $r.refresh_token }
+    $script:RSTOK = $r.id_token; $script:RSEXP = (Get-Date).AddSeconds([int]$r.expires_in - 120)
+  } else {
+    $r = Invoke-RestMethod -Method Post -Uri "$ib/v1/accounts:signUp?key=$RSKEY" -ContentType 'application/json' -Body '{"returnSecureToken":true}' -TimeoutSec 20
+    $script:RSA = [pscustomobject]@{ uid = $r.localId; rt = $r.refreshToken }
+    $script:RSTOK = $r.idToken; $script:RSEXP = (Get-Date).AddSeconds([int]$r.expiresIn - 120)
+  }
+  try { [IO.File]::WriteAllText($RSAF, ($script:RSA | ConvertTo-Json), (New-Object Text.UTF8Encoding($false))) } catch {}
+  return $script:RSTOK
+}
+function Rs-Api([string]$method, [string]$path, [string]$json) {
+  $c = Rs-Cfg; if (-not $c.room) { throw '처방 재고 연결이 꺼져 있어요' }
+  $u = "$RSDB/expiry/$($c.room)$(if ($path) { '/' + $path }).json?auth=$(Rs-Tok)"   # 경로가 비면 병원 칸 전체에 여러 칸을 한 번에 써요
+  if ($json) { return Invoke-RestMethod -Method $method -Uri $u -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($json)) -TimeoutSec 20 }
+  return Invoke-RestMethod -Method $method -Uri $u -TimeoutSec 20
+}
+# 약장 앱이 쓰는 이름 규칙(. $ # [ ] / 는 _ 로)과 같아야 해요 (lis/sb-lis.ps1 의 Stk-Key 와 같음)
+function Rs-Key([string]$s) { return (("" + $s).Trim() -replace '[.$#\[\]/]', '_') }
+function Rs-Js([string]$s) { return '"' + ($s -replace '\\', '\\' -replace '"', '\"') + '"' }
+function Rs-Read([string]$f) { try { if (Test-Path $f) { return ([IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) | ConvertFrom-Json) } } catch {} ; return $null }
+function Rs-Write([string]$f, $o) { try { [IO.File]::WriteAllText($f, ($o | ConvertTo-Json -Compress -Depth 6), (New-Object Text.UTF8Encoding($false))) } catch { Log "⚠ 파일 저장 실패: $f" } }
+# 처방 이름 키 → 약(pid) 표. p.rx = {키:1} 로 연결된 약만 (약장 앱 쪽에서 연결해요) · acc = 모아 둔 소수 알(100배 정수, p.rxAcc)
+function Rs-Map {
+  $m = New-Object System.Collections.Hashtable
+  $ps = Rs-Api 'Get' 'core/products' ''
+  if ($ps) {
+    foreach ($a in $ps.PSObject.Properties) {
+      $p = $a.Value
+      if ($p -and $p.name -and $p.rx) {
+        $h = [pscustomobject]@{ pid = $a.Name; name = "$($p.name)"; ok = (($p.pill -eq $true) -or ($p.kit -eq $true)); acc = [int]$p.rxAcc }   # 처방 이름이 여러 개 붙은 약도 모아 둔 알은 하나로 이어서 계산해요
+        foreach ($k in $p.rx.PSObject.Properties) { if ($k.Value -and -not $m.ContainsKey($k.Name)) { $m[$k.Name] = $h } }
+      }
+    }
+  }
+  return $m
+}
+# 기한이 안 지난 재고(기한 빠른 순서)
+function Rs-Lots {
+  $x = Rs-Api 'Get' 'core/lots' ''; $today = (Get-Date).ToString('yyyy-MM-dd'); $r = @()
+  if ($x) { foreach ($a in $x.PSObject.Properties) { $l = $a.Value; if ($l -and $l.pid -and "$($l.exp)" -ge $today) { $r += [pscustomobject]@{ id = $a.Name; pid = "$($l.pid)"; exp = "$($l.exp)"; qty = [int]$l.qty } } } }
+  return ($r | Sort-Object exp)
+}
+# 처방 알 수 → 100배 정수
+function Rs-U([double]$ea, $c) { if (-not ($ea -gt 0)) { return 0 }; if ($c.round -eq 'up') { return 100 * [int][Math]::Ceiling($ea - 1e-9) }; return [int][Math]::Floor($ea * 100 + 0.5) }
+function Rs-T([int]$u) { return ([Math]::Round($u / 100.0, 2)).ToString([Globalization.CultureInfo]::InvariantCulture) }
+# 약 하나(처방 이름 키)를 $U(100배 알) 만큼 빼는 계산만 해서 $pl(쓸 것 모음)에 넣어요 · 아직 아무것도 안 써요 · $got = 3시간 안에 이 환축에게 이미 지은 양
+# 돌려주는 값: ok | unk(연결 안 됨) | skip(알 단위로 안 세는 약) | same(이미 지은 만큼이라 더 안 뺌) | short(재고 모자람) | dry(시험)
+# 약장 앱과 같은 규칙: 소수 알은 100배 정수(rxAcc)로 약 칸에 모아 두었다가 1알이 되면 기한 빠른 로트부터 빼요
+#   기록에는 rxU = 이번에 뺀 양, rxE = 실제로 바뀐 양(재고가 모자라면 rxU 보다 작아요), rxS = 모자라서 못 뺀 알 수 → 앱의 [취소]가 이걸로 정확히 되돌려요
+function Rs-Plan([string]$key, [int]$U, [int]$got, $map, $lots, $c, $pl) {
+  $hit = $map[$key]; $tag = if ($c.dry) { '🧪 (시험 중) ' } else { '' }
+  if (-not $hit) {
+    if ($c.dry) { Log "🧪 (시험 중) 약장 앱에 연결 안 된 처방 이름이에요 → 실제로는 새 처방 약 알림으로 올라가요: $key" } else { $pl.unk[$key] = 1; Log "💊 약장 앱에 연결 안 된 처방 이름 → 새 처방 약 알림으로 올려요: $key" }
+    return 'unk'
+  }
+  if (-not $hit.ok) { Log "⏭ $($hit.name): 알 단위로 세는 약이 아니라 안 뺐어요(약장 앱에서 '낱알로 세기'를 켜면 빠져요) · 처방 $(Rs-T $U)알"; return 'skip' }
+  $due = $U - $got
+  if ($due -le 0) { Log "$($tag)↪ $($hit.name): 처방 $(Rs-T $U)알 · 이 환축에게 방금 지은 약이라 더 안 빼요"; return 'same' }
+  $why = "처방 $(Rs-T $U)알"; if ($got -gt 0) { $pl.less++; $why += " · 아까 지은 $(Rs-T $got)알 빼고 $(Rs-T $due)알만" }
+  $acc0 = [int]$hit.acc; $total = $acc0 + $due; $n = [int][Math]::Floor($total / 100.0); $acc1 = $total - $n * 100
+  $left = $n; $rows = @(); $any = $null
+  foreach ($l in @($lots)) {
+    if (-not $l -or $l.pid -ne $hit.pid) { continue }
+    if (-not $any) { $any = $l }
+    if ($left -le 0 -or $l.qty -le 0) { continue }
+    $take = [Math]::Min($left, [int]$l.qty); $rows += [pscustomobject]@{ id = $l.id; exp = $l.exp; d = $take; from = [int]$l.qty }
+    $l.qty = [int]$l.qty - $take; $left -= $take
+  }
+  $taken = $n - $left; if ($left -gt 0) { $acc1 = 99 }
+  $hit.acc = $acc1
+  if ($c.dry) {
+    if ($left -gt 0) { Log "🧪 (시험 중) 재고가 $left 알 모자라요: $($hit.name) ($why)" } elseif ($n -le 0) { Log "🧪 (시험 중) $($hit.name): 모아 두기만 해요 ($why)" } else { Log "🧪 (시험 중) 빼려던 것: $($hit.name) −$n 알 ($why)" }
+    return 'dry'
+  }
+  foreach ($r in $rows) { $pl.lot[$r.id] = [int]$pl.lot[$r.id] + $r.d }
+  $pl.acc[$hit.pid] = $acc1
+  $script:RSN = ($script:RSN + 1) % 1000; $gid = 'gR' + (NowMs) + $script:RSN.ToString('000'); $eff = $taken * 100 + $acc1 - $acc0
+  # 뺀 알이 없어도(모아 두기만 · 재고 없음) 기록은 꼭 하나 남겨요: 취소할 수 있고, 이 처방이 들어갔는지 확인하는 표시가 돼요
+  if (-not $rows.Count) { $rows = @([pscustomobject]@{ id = $(if ($any) { $any.id } else { '' }); exp = $(if ($any) { $any.exp } else { '' }); d = 0; from = $(if ($any) { [int]$any.qty } else { 0 }) }) }
+  for ($i = 0; $i -lt $rows.Count; $i++) {
+    $r = $rows[$i]; $lid = if ($i) { $gid + 'b' + $r.id } else { $gid }
+    $j = '{"t":' + (NowMs) + ',"type":"open","pid":' + (Rs-Js $hit.pid) + ',"lid":' + (Rs-Js $r.id) + ',"d":' + (-1 * $r.d) + ',"from":' + $r.from + ',"to":' + ($r.from - $r.d) + ',"name":' + (Rs-Js $hit.name) + ',"exp":' + (Rs-Js $r.exp) + ',"grp":' + (Rs-Js $gid) + ',"by":"처방 자동"'
+    if (-not $i) { $j += ',"rxU":' + $due; if ($left -gt 0) { $j += ',"rxE":' + $eff + ',"rxS":' + $left } }
+    [void]$pl.log.Add([pscustomobject]@{ id = $lid; j = $j + '}' })
+  }
+  if ($left -gt 0) { [void]$pl.short.Add("$($hit.name)"); Log "⚠ 재고 부족: $($hit.name) · $left 알은 뺄 재고가 없어요 ($why)"; return 'short' }
+  if ($n -le 0) { Log "➕ $($hit.name): 모아 두었어요(1알이 되면 빼요 · $why)" } else { Log "📦 $($hit.name) −$n 알 ($why)" }
+  return 'ok'
+}
+# 모은 것을 "여러 칸 한 번에 쓰기" 한 덩어리로
+function Rs-Body($pl) {
+  $a = @()
+  foreach ($k in @($pl.lot.Keys)) { $a += (Rs-Js "core/lots/$k/qty") + ':{".sv":{"increment":-' + $pl.lot[$k] + '}}' }
+  foreach ($k in @($pl.acc.Keys)) { $a += (Rs-Js "core/products/$k/rxAcc") + ':' + $pl.acc[$k] }
+  foreach ($k in @($pl.unk.Keys)) { $a += (Rs-Js "core/rxunk/$k/n") + ':{".sv":{"increment":1}}'; $a += (Rs-Js "core/rxunk/$k/t") + ':{".sv":"timestamp"}' }
+  foreach ($e in @($pl.log.ToArray())) { $a += (Rs-Js "logs/$($e.id)") + ':' + $e.j }
+  return '{' + ($a -join ',') + '}'
+}
+# 이 기록이 약장 앱에 들어가 있나요(= 그 처방은 이미 빠졌나요)
+function Rs-In([string]$mk) { return ("$(Rs-Api 'Get' "logs/$mk/t" '')" -match '^\d') }
+# 보내기: 실패하면 정말 안 들어갔는지 먼저 보고(대답만 못 받은 것일 수 있어요) 한 번만 더 보내요
+function Rs-Send([string]$body, [string]$mk) {
+  for ($i = 0; $i -lt 2; $i++) {
+    try { Rs-Api 'Patch' '' $body | Out-Null; return } catch {
+      $er = $_; if ($mk -and (Rs-In $mk)) { Log '↩ 대답은 못 받았지만 이미 빠져 있어요'; return }
+      if ($i -ge 1) { throw $er }
+      Start-Sleep -Milliseconds 700
+    }
+  }
+}
+# 3시간(fix) 안에 이 환축에게 이미 지은 양: 처방 이름 키 → 100배 알
+function Rs-Given([string]$no, $c, [int64]$now) {
+  $h = New-Object System.Collections.Hashtable; if (-not $no -or $c.fix -le 0) { return $h }
+  if ($c.dry) { $v = $script:RSGVD[$no]; if ($v -and ($now - $v.t) -lt $c.fix * 3600000) { foreach ($k in @($v.u.Keys)) { $h[$k] = [int]$v.u[$k] } }; return $h }
+  $f = Rs-Read $RSGV; $v = $null; if ($f) { $v = $f.PSObject.Properties[$no] }
+  if ($v -and $v.Value.u -and ($now - [int64]$v.Value.t) -lt $c.fix * 3600000) { foreach ($k in $v.Value.u.PSObject.Properties) { $h[$k.Name] = [int]$k.Value } }
+  return $h
+}
+function Rs-GivenSave([string]$no, $u, $c, [int64]$now) {
+  if (-not $no -or $c.fix -le 0) { return }
+  $h = Rs-Given $no $c $now; foreach ($k in @($u.Keys)) { if ([int]$u[$k] -gt [int]$h[$k]) { $h[$k] = [int]$u[$k] } }
+  if ($c.dry) { $script:RSGVD[$no] = @{ t = $now; u = $h }; return }
+  $o = @{}; $f = Rs-Read $RSGV
+  if ($f) { foreach ($q in $f.PSObject.Properties) { if ($q.Name -ne $no -and ($now - [int64]$q.Value.t) -lt 86400000) { $o[$q.Name] = $q.Value } } }
+  $o[$no] = @{ t = $now; u = $h }; Rs-Write $RSGV $o
+}
+# 🔎 시험 모드에서만: 처방전의 EA 가 "전체 알 수"인지 스스로 확인해요. 체중×용량÷함량으로 1회 알 수를 계산해 EA 와 견줘요(처방 원문은 메모리에 있는 것만 봐요 · 로그엔 줄 수만)
+function Rx-EaChk([string]$id) {
+  try {
+    $r = $null; foreach ($e in @($script:RXQ.ToArray())) { $x = $null; try { $x = $e.raw | ConvertFrom-Json } catch {}; if ($x -and "$($x.id)" -eq $id) { $r = $x; break } }
+    if (-not $r) { return }
+    $bw = 0.0; try { $bw = [double]$r.bw } catch {}; $n = @{ all = 0; day = 0; one = 0; x = 0 }
+    foreach ($it in @($r.items)) {
+      $one = 0.0; $tt = 0.0; $dy = 0.0; $ea = 0.0
+      try { $ea = [double]$it.ea; $tt = [double]$it.tt; $dy = [double]$it.dy; $q = [double]$it.q; $st = 0.0
+        foreach ($m in [regex]::Matches("$($it.n)", '(?i)(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b')) { $st = [double]$m.Groups[1].Value; if ($m.Groups[2].Value -match '^mcg$') { $st = $st / 1000 } elseif ($m.Groups[2].Value -match '^g$') { $st = $st * 1000 } }
+        if ($st -gt 0) { if ("$($it.u)" -match '(?i)^mg/kg$') { $one = $q * $bw / $st } elseif ("$($it.u)" -match '(?i)^mg$') { $one = $q / $st } } } catch { $one = 0.0 }
+      # 1회분·하루치·전체 중 35% 안에서 가장 가까운 뜻. 하루치 처방은 전체와 하루치가 같아서 못 가려요(모름)
+      $best = 'x'; $be = 0.35
+      if ($one -gt 0 -and $ea -gt 0 -and $tt -gt $dy) {
+        foreach ($p in @(@('one', $one), @('day', ($one * $dy)), @('all', ($one * $tt)))) {
+          if ($p[1] -gt 0) { $d = [Math]::Abs($ea - $p[1]) / $p[1]; if ($d -lt $be) { $be = $d; $best = $p[0] } }
+        }
+      }
+      $n[$best]++
+    }
+    $s = @{ all = 0; day = 0; one = 0; x = 0 }; $f = Rs-Read $RSEA; foreach ($k in @('all', 'day', 'one', 'x')) { if ($f) { $s[$k] = [int]$f.$k }; $s[$k] += $n[$k] }; Rs-Write $RSEA $s
+    Log "🔎 EA 뜻 확인: 이번 처방 전체 알 수 $($n.all)줄 · 하루치 $($n.day)줄 · 1회분 $($n.one)줄 · 모름 $($n.x)줄 / 지금까지 전체 $($s.all) · 하루치 $($s.day) · 1회분 $($s.one) · 모름 $($s.x)"
+  } catch { Log "EA 확인 실패: $($_.Exception.Message)" }
+}
+# ---------- 🧾 페노바르비탈 나간 기록 (향정 앱과 눈으로 맞춰 보는 용도) ----------
+# [✅ 다 지었어요]가 보낸 약 중 페노바르비탈이 있으면 환축번호별 파일로 따로 남겨요: %APPDATA%\songpabaro-lab\페노기록\<번호>.csv 와 전체.csv
+# 약장 앱 재고 연결(rxstock.json)과 상관없이 늘 해요 · 향정 앱에는 아무것도 안 보내고 읽지도 않아요 · 보호자·동물 이름은 안 남겨요(번호·약·알 수·지은 사람·시각만)
+$PNDIR = Join-Path $DIR '페노기록'; $PNDN = Join-Path $DIR 'peno-done.json'
+function Peno-Log($o) {
+  try {
+    $rows = @()
+    foreach ($it in @($o.items)) { if (("" + $it.n) -match '(?i)phenobarb|페노|barbital') { $rows += $it } }
+    if (-not $rows.Count) { return }
+    $k = "" + $o.k; $now = NowMs; $done = Rs-Read $PNDN; $dh = @{}
+    if ($done) { foreach ($q in $done.PSObject.Properties) { if (($now - [int64]$q.Value) -lt 259200000) { $dh[$q.Name] = [int64]$q.Value } } }
+    if ($dh.ContainsKey($k)) { return }
+    $no = if ($k -match ':([^:]*)$') { $Matches[1] } else { '' }; $no = $no -replace '[^0-9A-Za-z_-]', ''; if (-not $no) { $no = '번호없음' }
+    $by = ("" + $o.by) -replace '[,"\r\n]', ' '
+    if (-not (Test-Path $PNDIR)) { New-Item -ItemType Directory -Path $PNDIR -Force | Out-Null }
+    $enc = New-Object Text.UTF8Encoding($true); $hd = '시각,환축번호,약,알 수,지은 사람' + "`r`n"; $ts = (Get-Date).ToString('yyyy-MM-dd HH:mm')
+    foreach ($f in @((Join-Path $PNDIR "$no.csv"), (Join-Path $PNDIR '전체.csv'))) {
+      if (-not (Test-Path $f)) { [IO.File]::WriteAllText($f, $hd, $enc) }
+      foreach ($it in $rows) { [IO.File]::AppendAllText($f, ($ts + ',' + $no + ',"' + (("" + $it.n) -replace '"', '""') + '",' + $it.ea + ',' + $by + "`r`n"), $enc) }
+    }
+    $dh[$k] = $now; Rs-Write $PNDN $dh
+    Log "🧾 페노 나간 기록을 남겼어요: 번호 $no · $($rows.Count)줄 (페노기록 폴더)"
+  } catch { Log "⚠ 페노 기록 실패: $($_.Exception.Message)" }
+}
+function Handle-RxUsed($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 8000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  if (-not $o -or -not $o.k -or -not $o.items) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  Peno-Log $o
+  $c = Rs-Cfg
+  if (-not $c.room) { Send-Resp $ctx 200 '{"ok":1,"off":1}'; return }
+  $dk = (Rs-Key "$($o.k)"); $now = NowMs; $done = Rs-Read $RSDN; $dh = @{}
+  if ($done) { foreach ($q in $done.PSObject.Properties) { if (($now - [int64]$q.Value) -lt 259200000) { $dh[$q.Name] = [int64]$q.Value } } }
+  if (-not $c.dry -and $dh.ContainsKey($dk)) { Log "↩ 이미 뺀 처방이에요(두 번 안 빼요)"; Send-Resp $ctx 200 '{"ok":1,"dup":1}'; return }
+  $id = "$($o.k)"; $no = ''; if ($id -match '^([^:]*):(.*)$') { $id = $Matches[1]; $no = $Matches[2] -replace '[^0-9A-Za-z_-]', '' }
+  $res = @{ ok = 0; unk = 0; skip = 0; short = 0; dry = 0; same = 0 }
+  $pl = @{ lot = (New-Object System.Collections.Hashtable); acc = (New-Object System.Collections.Hashtable); unk = (New-Object System.Collections.Hashtable); log = (New-Object System.Collections.ArrayList); short = (New-Object System.Collections.ArrayList); less = 0 }
+  try {
+    # 지난번에 보내다 끊긴 처방이면, 그때 이미 들어갔는지부터 확인해요(들어갔으면 다시 안 빼요)
+    $pd = @{}; $pf = Rs-Read $RSPL; if ($pf) { foreach ($q in $pf.PSObject.Properties) { if (($now - [int64]$q.Value.t) -lt 259200000) { $pd[$q.Name] = $q.Value } } }
+    if (-not $c.dry -and $pd.ContainsKey($dk) -and $pd[$dk].g) {
+      if (Rs-In "$($pd[$dk].g)") {
+        $u0 = New-Object System.Collections.Hashtable; if ($pd[$dk].u) { foreach ($q in $pd[$dk].u.PSObject.Properties) { $u0[$q.Name] = [int]$q.Value } }
+        Rs-GivenSave $no $u0 $c ([int64]$pd[$dk].t); $dh[$dk] = $now; Rs-Write $RSDN $dh; $pd.Remove($dk); Rs-Write $RSPL $pd
+        Log '↩ 아까 끊겼던 처방은 이미 다 빠져 있어요(두 번 안 빼요)'; Send-Resp $ctx 200 '{"ok":1,"dup":1}'; return
+      }
+    }
+    # 같은 약이 두 줄이면 합쳐서 계산해요
+    $sum = New-Object System.Collections.Hashtable; $ord = @()
+    foreach ($it in @($o.items)) {
+      $ea = 0.0; try { $ea = [double]$it.ea } catch {}; $key = Rs-Key "$($it.n)"; $u = Rs-U $ea $c
+      if (-not $key -or $u -le 0) { $res.skip++; continue }
+      if (-not $sum.ContainsKey($key)) { $sum[$key] = 0; $ord += $key }; $sum[$key] = [int]$sum[$key] + $u
+    }
+    $map = Rs-Map; $lots = @(Rs-Lots); $got = Rs-Given $no $c $now
+    # 시험 모드에서는 같은 처방을 또 보내면 처음부터 다시 시험해요
+    if ($c.dry) { if ($script:RSLAST -eq $dk) { $got = New-Object System.Collections.Hashtable }; $script:RSLAST = $dk }
+    foreach ($key in $ord) { $st = Rs-Plan $key ([int]$sum[$key]) ([int]$got[$key]) $map $lots $c $pl; $res[$st]++ }
+    if ($c.dry) {
+      if (-not $script:RSPROBE) {   # 여러 칸 한 번에 쓰기가 허락되는지, 없는 칸을 지우는 것으로 한 번만 확인해요(아무것도 안 바뀌어요)
+        try { Rs-Api 'Patch' '' '{"logs/gR0probe/t":null,"logs/gR0probe/d":null}' | Out-Null; $script:RSPROBE = $true; Log '🧪 한꺼번에 빼기 확인: 약장 앱이 받아 줘요(바뀐 것 없음)' } catch { Log "⚠ 한꺼번에 빼기를 약장 앱이 안 받아 줘요: $($_.Exception.Message)" }
+      }
+      Rx-EaChk $id
+    } elseif ($pl.log.Count -or $pl.unk.Count) {
+      $mk = ''; if ($pl.log.Count) { $mk = "$($pl.log[0].id)"; $pd[$dk] = @{ g = $mk; t = $now; u = $sum }; Rs-Write $RSPL $pd }
+      Rs-Send (Rs-Body $pl) $mk
+    }
+  } catch {
+    Log "⚠ 약장 앱 재고 차감을 못 끝냈어요 · 다시 누르면 들어갔는지 먼저 보고, 안 들어갔을 때만 빼요: $($_.Exception.Message)"
+    Send-Resp $ctx 502 '{"ok":0,"err":"stock"}'; return
+  }
+  Rs-GivenSave $no $sum $c $now
+  if (-not $c.dry) { $dh[$dk] = $now; Rs-Write $RSDN $dh; if ($pd.ContainsKey($dk)) { $pd.Remove($dk); Rs-Write $RSPL $pd } }
+  $sn = @(); foreach ($x in @($pl.short.ToArray() | Select-Object -First 5)) { $sn += (Rs-Js $x) }
+  Send-Resp $ctx 200 ('{"ok":1,"dry":' + $(if ($c.dry) { 1 } else { 0 }) + ',"n":' + ($res.ok + $res.dry) + ',"unk":' + $res.unk + ',"skip":' + $res.skip + ',"short":' + $res.short + ',"same":' + $res.same + ',"less":' + $pl.less + ',"shortN":[' + ($sn -join ',') + ']}')
+}
+function Handle-Ctx($ctx) {
+  $req = $ctx.Request; $path = $req.Url.AbsolutePath.TrimEnd('/')
+  if ($req.HttpMethod -eq 'OPTIONS') { Send-Resp $ctx 204 ''; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/ping') {
+    Send-Resp $ctx 200 ('{"ok":1,"v":"' + $VER + '","t":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + '}'); return
+  }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/photo') { Handle-Photo $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rxpic') { Handle-RxPic $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/video') { Handle-Video $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx') { Handle-RxPost $ctx; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/rx') { Handle-RxGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/hb') { Handle-RxHb $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/del') { Handle-RxDel $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/start') { Handle-RxStart $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/done') { Handle-RxDone $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
+  Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
+}
+
+$L = New-Object System.Net.HttpListener
+$L.Prefixes.Add($cfg.prefix)
+try { $L.Start() } catch {
+  Log "⚠ 문을 열지 못했어요 ($($cfg.prefix)): $($_.Exception.Message) · recv-setup.bat 을 관리자 권한으로 실행했는지 확인하세요"
+  try { $script:MTX.ReleaseMutex() } catch {}; exit 1
+}
+Log "📡 직접 받기 문 열림 $($cfg.prefix) · 허용 출처 $($cfg.origin) · $VER"
+$t0 = Get-Date; $lastUp = Get-Date; $pend = $null
+while ($L.IsListening) {
+  if ($MaxSec -gt 0 -and ((Get-Date) - $t0).TotalSeconds -ge $MaxSec) { break }
+  try {
+    if (-not $pend) { $pend = $L.GetContextAsync() }
+    if ($pend.Wait(2000)) { $ctx = $pend.Result; $pend = $null; try { Handle-Ctx $ctx } catch { Log "요청 처리 실패: $($_.Exception.Message)"; try { $ctx.Response.Abort() } catch {} } }
+  } catch { Log "문 확인 실패: $($_.Exception.Message)"; $pend = $null; Start-Sleep -Seconds 1 }
+  if (-not $NoUpdate -and ((Get-Date) - $lastUp).TotalMinutes -ge 60) { $lastUp = Get-Date; Try-Update }
+}
+try { $L.Stop() } catch {}
+Log '직접 받기 문 닫힘'

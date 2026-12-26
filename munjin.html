@@ -69,12 +69,13 @@ async function auFetch(){
  if(a&&a.rt){
   r=await fetch("https://securetoken.googleapis.com/v1/token?key="+FBK,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:"grant_type=refresh_token&refresh_token="+encodeURIComponent(a.rt)});
   j=await r.json().catch(()=>({}));
-  if(r.ok){auSet({uid:j.user_id,rt:j.refresh_token});AU.uid=j.user_id;AU.tok=j.id_token;AU.exp=Date.now()+(+j.expires_in||3600)*1000;return AU.tok}
+  if(r.ok){if(!j.refresh_token||!j.id_token)throw new Error("auth:cut");/* 답이 오다 끊긴 것을 저장하면 이 기기의 승인이 풀림 */auSet({uid:j.user_id,rt:j.refresh_token});AU.uid=j.user_id;AU.tok=j.id_token;AU.exp=Date.now()+(+j.expires_in||3600)*1000;return AU.tok}
   const m=(j.error&&j.error.message)||"";
   if(!/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m))throw new Error("auth:"+(m||r.status));
  }
  r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+FBK,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
- j=await r.json().catch(()=>({}));if(!r.ok)throw new Error("auth:"+((j.error&&j.error.message)||r.status));
+ j=await r.json().catch(()=>({}));if(!r.ok||!j.refreshToken)throw new Error("auth:"+((j.error&&j.error.message)||r.status));
+ {const b=auGet();if(b&&b.rt&&!(a&&a.rt===b.rt))return auFetch()}/* 그사이 다른 창이 먼저 로그인했으면 그것을 같이 씀 */
  auSet({uid:j.localId,rt:j.refreshToken});AU.uid=j.localId;AU.tok=j.idToken;AU.exp=Date.now()+(+j.expiresIn||3600)*1000;return AU.tok}
 const devCode=uid=>String(uid||"").slice(-6).toUpperCase();
 /* DB 주소로 가는 요청에는 자동으로 로그인 토큰을 붙입니다 */
@@ -83,9 +84,9 @@ window.fetch=async(u,o)=>{if(isDbUrl(u)&&window.AUTH_ON!==false){let t=null;try{
 /* 이 기기의 승인 상태: {ok, adm, hasAdm, dev} */
 async function devState(){
  await auTok();const uid=AU.uid,g=async p=>{const r=await fetch(`${DBH}/${p}.json`);if(!r.ok)return {__denied:r.status};return r.json()};
- const dev=await g(`devices/${uid}`).catch(()=>null),adm=(await g(`admins/${uid}`).catch(()=>null))===true;
+ const dev=await g(`devices/${uid}`).catch(()=>({__denied:-1})),adm=(await g(`admins/${uid}`).catch(()=>null))===true;
  let hasAdm=true;if(!adm){const x=await g("admins").catch(()=>null);hasAdm=!!(x&&!x.__denied&&Object.keys(x).length)||!!(x&&x.__denied)}
- return {ok:!!(dev&&dev.ok===true),adm,hasAdm,dev:dev&&!dev.__denied?dev:null}}
+ const dn=dev&&dev.__denied;return {ok:!!(dev&&dev.ok===true),lost:!!dn&&dn!==401&&dn!==403/* 못 읽음(인터넷) ≠ 승인 안 됨 */,adm,hasAdm,dev:dev&&!dn?dev:null}}
 const devPatch=o=>fetch(`${DBH}/devices/${AU.uid}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
 
 
@@ -192,7 +193,7 @@ document.addEventListener("click",async e=>{
  if(dl){if(!confirm("이 문진을 삭제할까요?"))return;await fetch(`${DB}/${PATH}/${dl.dataset.del}.json`,{method:"DELETE"});load()}
 });
 async function staffGate(){
- let st=null;try{st=await devState()}catch(e){}
+ let st=null;try{st=await devState();if(st.lost)st=null}catch(e){}
  if(st&&st.ok){staffView();return}
  $("#app").innerHTML=`<div class="done"><div style="font-size:44px">🔐</div><h1>승인된 기기만 볼 수 있어요</h1><p class="sub">${st?"케어 노트를 열어 이 기기의 승인을 받은 뒤 다시 열어 주세요.":"인터넷 연결을 확인한 뒤 다시 열어 주세요."}</p><p><a class="btn" href="./">케어 노트 열기</a></p></div>`}
 if(STAFF)staffGate();else $("#app").innerHTML=formView();

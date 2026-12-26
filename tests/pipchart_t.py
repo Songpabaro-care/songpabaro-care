@@ -14,6 +14,7 @@ async def main():
           let clip='',restored=null;d.hasFocus=()=>true;document.hasFocus=()=>false;
           FC.pip={document:d,navigator:{clipboard:{readText:async()=>clip,writeText:async v=>{restored=v}}},close(){}};
 
+          qls('chartMode2','copy');/* '보드만' 방식: 복사하지 않고 보드를 열고 🏠로 가라고 알려 줌 ('바로 복사'는 ivlogin_t) */
           const go=chartGo();await new Promise(r=>setTimeout(r,300));
           const first=(d.getElementById('toast')||{}).textContent;
           clip='SBPLAN:'+JSON.stringify({v:1,t:Date.now(),pet:'구름',nums:['8985']});

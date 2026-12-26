@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b7a75">
+<link rel="icon" type="image/png" href="photo-icon-192.png">
+<link rel="apple-touch-icon" href="photo-icon-192.png">
+<link rel="manifest" href="photo.webmanifest">
+<title>케어 사진</title>
+<style>body{margin:0;font-family:system-ui,"Noto Sans KR",sans-serif;background:#eef2f1;color:#17302d;display:grid;place-items:center;min-height:100vh;text-align:center}main{max-width:380px;padding:24px}h1{font-size:22px}p{line-height:1.6}a.b{display:block;margin:12px 0;padding:14px;border-radius:12px;background:#0b7a75;color:#fff;font-weight:800;text-decoration:none}small{color:#566664}</style>
+</head>
+<body>
+<main id="m"><h1>📸 케어 사진</h1><p>불러오는 중…</p></main>
+<script>
+/* 홈 화면 "케어 사진" 아이콘: 앱으로 열면 곧바로 사진 먼저 찍기 화면(index.html#phq)으로 가요.
+   브라우저 탭으로 열었을 땐 아이콘 만드는 법만 보여 줘요. 갤럭시는 이 페이지를 따로 "설치"할 수 없어요: 케어 노트 설치 범위(scope) 안에 있어 크롬이 "이미 설치됨"으로 봐요. */
+(function(){var go="index.html#phq",app=false;try{app=matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){}
+ if(app||location.search==="?go"){location.replace(go);return}
+ document.getElementById("m").innerHTML='<h1>📸 케어 사진 아이콘 만들기</h1><p><b>갤럭시</b>: 홈 화면의 <b>케어 노트</b> 아이콘을 길게 누르고, 뜨는 <b>"사진 먼저 찍기"</b>를 길게 눌러 홈 화면으로 끌어다 놓아요.</p><p>메뉴에 안 보이면 케어 노트 아이콘을 지우고 크롬에서 다시 설치해요.</p><p><b>아이폰</b>: 사파리에서 공유 버튼 → "홈 화면에 추가"</p><a class="b" href="?go">지금 바로 열어 보기</a><small>사진은 이 기기에만 담기고, 환축 카드를 고르면 서버 PC로 가요.</small>'})();
+</script>
+</body>
+</html>
