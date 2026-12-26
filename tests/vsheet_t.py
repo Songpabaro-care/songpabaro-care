@@ -160,6 +160,9 @@ async def main():
         # 10) 다시 그려도 보던 스크롤 그대로 · 지난 정기는 '지남', 앞으로는 '예정' · 아래 여백
         await pg.evaluate("qls('txgrid','1');Q.txgSel=null;Q.vs=null;qRender()");await pg.wait_for_timeout(300)
         await pg.set_viewport_size({'width':390,'height':640});await pg.wait_for_timeout(300)
+        # 넓은 창(1920px)을 폰 폭으로 줄였어요: 칸 보기 왼쪽이 동물 카드(넓은 화면) ↔ 이름만(좁은 화면)으로 바뀌는데(12/27), 숫자 칸에 커서가 있으면 다시 그리기를 미루니 커서를 빼고 기다려요
+        await pg.evaluate("document.activeElement&&document.activeElement.blur()");await pg.wait_for_timeout(500)
+        check('창을 폰 폭으로 줄이면 칸 보기 왼쪽이 이름만 있는 좁은 모양으로 바뀜', await pg.evaluate("!document.querySelector('#scr .txg.txgb')&&!document.querySelector('#scr .txg td.nm .tabi')"))
         await pg.locator('td[data-act=txgsel][data-id=h1][data-k=m].now').first.tap();await pg.wait_for_timeout(1500)
         pb=await pg.evaluate("(()=>{const r=document.querySelector('.vsft').getBoundingClientRect();return innerHeight-r.bottom})()")
         check('창 아래쪽이 화면 끝에 붙지 않음 (여백 있음)', pb>=10, pb)

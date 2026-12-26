@@ -77,6 +77,7 @@ async def main():
         await tab.wait_for_timeout(3000)
         # 1 technician: drug set
         await tab.evaluate("tkOpen('h1')");await tab.wait_for_timeout(500)
+        if await tab.evaluate("S.tkTab")=='plan': await tab.tap('#tk [data-act=tktab][data-v=do]');await tab.wait_for_timeout(300)   # 넓은 화면의 큰 처치 창은 📋 처치표 만들기부터(12/27) → ✅ 처치하기 탭을 눌러요
         await tab.evaluate("()=>{S.tkSub='rx';tkRender()}");await tab.wait_for_timeout(400)
         n=await tab.locator('#tk [data-act=tick]').count();ok('약물 세트 체크칸',n==3,n)
         for i in range(n):
@@ -109,7 +110,7 @@ async def main():
         srv=get('/rooms/songpa-baro-care/care_patients/h1/tasks');ids=sorted([x['id'] for x in (srv if isinstance(srv,list) else srv.values()) if x])
         ok('동시 사용 처치 보존',{'tv1','tv2','ta','tb','tc','tdhr','te'}<=set(ids),ids)
         # 4 dark mode screens
-        await tab.evaluate("()=>{THEME_SET('dark');document.querySelectorAll('.mask.open').forEach(m=>m.classList.remove('open'));tkOpen('h1');S.tkSub='rx';tkRender()}");await tab.wait_for_timeout(600)
+        await tab.evaluate("()=>{THEME_SET('dark');document.querySelectorAll('.mask.open').forEach(m=>m.classList.remove('open'));tkOpen('h1');S.tkTab='do';S.tkSub='rx';tkRender()}");await tab.wait_for_timeout(600)
         await tab.screenshot(path='/tmp/qa_t3_dark.png')
         await tab.evaluate("()=>{const b=[...document.querySelectorAll('#tk button')].find(x=>/처치표 만들기/.test(x.textContent));b.click()}");await tab.wait_for_timeout(500)
         await tab.evaluate("()=>{const e=document.getElementById('jList');e&&e.scrollIntoView({block:'center'})}");await tab.wait_for_timeout(400)
