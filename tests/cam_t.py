@@ -82,12 +82,12 @@ async def main():
         # 카메라 거절
         c,pg=await ctx();await c.add_init_script("navigator.mediaDevices.getUserMedia=()=>Promise.reject(new DOMException('x','NotAllowedError'))")
         await pg.goto(U);await pg.wait_for_timeout(400);check('카메라 거절 → 안내와 기본 카메라 버튼',await pg.evaluate("$('#msg').textContent.includes('허용')&&!!$('#msg input[type=file]')"));await c.close()
-        # ✨ 선명: 촬영 기능이 멈추면 영상 장면으로 찍힘
+        # ✨ 선명: 촬영 기능이 멈춰도 사진은 남고 버튼은 그대로(예전엔 한 번 실패하면 버튼이 사라졌어요 · 자세한 것은 camsharp_t)
         c,pg=await ctx();await pg.goto(U);await pg.wait_for_function("$('#v').videoWidth>0",timeout=8000)
         await pg.evaluate("()=>{CFG.sharpMs=200;CAM.sharp=true;window.ImageCapture=class{takePhoto(){return new Promise(()=>{})}}}");await pg.click('#shot')
-        await pg.wait_for_function("Q.length===1",timeout=5000);check('선명 촬영이 멈춰도 사진은 찍힘',await pg.evaluate("CAM.sharp===false"))
-        await pg.evaluate("()=>{CAM.sharp=true;window.ImageCapture=class{async takePhoto(){const k=document.createElement('canvas');k.width=4000;k.height=3000;k.getContext('2d').fillRect(0,0,9,9);return new Promise(r=>k.toBlob(r,'image/jpeg'))}}}");await pg.click('#shot')
-        await pg.wait_for_function("Q.length===2",timeout=5000);w=await pg.evaluate("(async()=>{const m=await createImageBitmap(Q[1].b);return [m.width,m.height]})()");check('선명 촬영 4000px → 1600px',w==[1600,1200])
+        await pg.wait_for_function("Q.length===1&&!CAM.busy&&!!CAM.st&&$('#v').videoWidth>0",timeout=9000);check('선명 촬영이 멈춰도 사진은 찍히고 ✨ 버튼은 그대로',await pg.evaluate("CAM.sharp===true&&$('[data-a=sharp]').getAttribute('aria-pressed')==='true'"))
+        await pg.evaluate("()=>{CAM.sharp=true;window.ImageCapture=class{async takePhoto(){const k=document.createElement('canvas');k.width=4000;k.height=3000;const g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,4000,3000);g.fillStyle='#333';for(let y=0;y<3000;y+=60)for(let x=y/60%2*60;x<4000;x+=120)g.fillRect(x,y,60,60);return new Promise(r=>k.toBlob(r,'image/jpeg'))}}}");await pg.click('#shot')
+        await pg.wait_for_function("Q.length===2&&!CAM.busy",timeout=9000);w=await pg.evaluate("(async()=>{const m=await createImageBitmap(Q[1].b);return [m.width,m.height]})()");check('선명 촬영 4000px → 1600px',w==[1600,1200] and await pg.evaluate("CAM.inf.how==='✨ 사진 기능'"))
         print('errors',errs);ok=ok and not errs;await b.close()
     sys.exit(0 if ok else 1)
 asyncio.run(main())

@@ -20,6 +20,12 @@ def pt(i,name,no,logs,**k): return {"id":i,"name":name,"species":"cat","category
 LOGIN=[(["박간호"],"박간호","n"),(["사용자 : 박간호","2026-12-24","오전 08:36","CAPS","NUM"],"박간호","n"),(["홍길동","송파바로동물병원","Ver 3.2.1","NUM"],"홍길동",""),(["로그인 : 이수의","서버 : 192.0.2.10"],"이수의",""),(["김원장님"],"김원장","v"),(["홍길동 원장님"],"홍길동","v"),
  (["홍길동(수의사)"],"홍길동","v"),(["박 간 호","2026 년 12 월 24 일"],"박간호","n"),(["사용자:홍길동 | 접속서버:본원 | 2026-12-24 (목)"],"홍길동",""),(["사용자 홍길동","담당 김철수"],"홍길동",""),([],"",""),(["CAPS","NUM","오후 3:20"],"",""),(["원장님","NUM"],"",""),(["vet01","NUM"],"vet01","v"),
  (["kimdh","CAPS","NUM","Ver 3.1"],"kimdh",""),(["대기중","연결됨"],"",""),(["입원 12","호텔 3","홍길동"],"홍길동",""),(["홍길동","김철수"],"","")]
+# ⭐ 실제 인투벳 맨 아래 줄 모양 (12/26 화면으로 확인 · 이름은 가짜): 이름 오른쪽에 '로그인' 단추와 미수·보험·예치 칸이 있음 → 예전엔 '미수'를 로그인한 사람으로 골랐음
+AT="2026년 12월 26일 13시 42분 48초에 로그인";SIDE=["로그인","미수 보험","예치"]
+REAL=[("칸마다 글자 값 · 등록한 직원",["1진료실","박간호 님 - "+AT,*SIDE],"박간호","n"),("한 줄로 이어 읽음 · 등록한 직원",[f"1진료실 박간호 님 - {AT} 로그인 미수 보험 예치"],"박간호","n"),("글자 인식이 띄어 읽음 · 등록한 직원",["1 진료실 박 간 호 님 - 2026 년 12 월 26 일 13 시 42 분 48 초 에 로그인 로그인 미수 보험 예치"],"박간호","n"),
+ ("칸마다 글자 값 · 처음 보는 이름",["1진료실","홍길동 님 - "+AT,*SIDE],"홍길동",""),("한 줄로 이어 읽음 · 처음 보는 이름",[f"1진료실 홍길동 님 - {AT} 로그인 미수 보험 예치"],"홍길동",""),("글자 인식이 이름을 가름",["1진료실 홍 길동 님 - "+AT],"홍길동",""),("글자 인식이 이름 끝을 가름",["1진료실 홍길 동 님 - "+AT],"홍길동",""),
+ ("겹쳐 자른 두 줄 · 뒤 줄은 이름이 잘림",["1진료실 홍길동 님 - 2026년 12월","길동 님 - "+AT+" 로그인 미수 보험 예치"],"홍길동",""),("날짜 줄이 떨어져 읽힘",["1진료실 홍길동 님","- "+AT,"로그인 미수 보험"],"홍길동",""),("님을 못 읽음",["1진료실 홍길동 - "+AT+" 로그인 미수"],"홍길동",""),
+ ("직함이 붙음",["1진료실","홍길동 원장님 - "+AT,*SIDE],"홍길동","v"),("영문 아이디",["1진료실","vet01 님 - "+AT,*SIDE],"vet01","v"),("로그인 안 한 상태",["1진료실",*SIDE],"",""),("로그인 안 한 상태 · 한 줄",["1진료실 로그인 미수 보험 예치"],"",""),("이름 없는 날짜 줄",["2026년 12월 26일 토요일","1진료실",*SIDE],"",""),("보호자님은 이름이 아님",["보호자님 2026년 12월 예약",*SIDE],"","")]
 KIND=[("메모 · 드레싱 교체함","nurse"),("BT · 38.5°C / HR · 120 bpm","nurse"),("메모 · 5mL/hr 로 변경","nurse"),("구토/특이사항 · 노란 거품","nurse"),("🍽 k/d 습식 40g 줌 → 3/4 먹음 · 박간호","nurse"),("🤮 구토 1회 · 박간호","nurse"),("🚫 NPO ~09:00 시작 · 박간호","nurse"),("체중 5 → 5.2kg (1진료실)","nurse"),("✓ 수액 확인 · 처치: 박간호","nurse"),
  ("⏱ 체온 측정 간격 4h → 6h · 박간호","nurse"),("✓ 아목시클라브 정 PO 12.5 mg/kg · 0.5정 (BID) · 처치: 박간호","nurse"),("✓ 세포탁심 IV 30 mg/kg · 0.9 mL (BID) · 처치: 박간호","vet"),("✓ 복부 초음파 · 처치: 김수의","vet"),("💊 약 안전 확인: ⚠ 경구약 같이 쓰면 위험 · 김수의","vet"),("📄 퇴원 안내문 확인: 김수의 · 재검 통증 재평가","vet"),
  ("💉 마취 종료 · 스케일링 (60분) · 약물 5건 · HR 90~120","vet"),("수액 처방 (체중 5kg) · 하트만 20 mL/h","vet"),
@@ -62,6 +68,17 @@ async def main():
         for bot,n,r in [(["가나다"," 박간호 "],"박간호","n"),(["박간호 | 가나다"],"박간호","n"),(["박간호가나다"],"박간호","n"),(["가나다","김수의"],"김수의","v"),(["김 수 의","가나다","라마바"],"김수의","v"),(["박간 호 가나다 NUM"],"박간호","n"),(["가 나 다 박 간 호"],"박간호","n"),(["박간호","박간호 김수의"],"","")]:
             x=await pg.evaluate("b=>{const l=ivLogin({bot:b});return [l.n,l.r]}",bot);ck(f'등록한 이름 우선 {bot}',x==[n,r],x)
         x=await pg.evaluate("b=>{const l=ivLogin({bot:b});return [l.n,l.pick]}",["박간호","김수의","가나다"]);ck('등록한 이름이 둘이면 그 둘 중에서만 고름',x==['',['김수의','박간호']],x)
+        LG="b=>{const l=ivLogin({bot:b});return [l.n,l.r,l.pick]}"
+        for t,bot,n,r in REAL: x=await pg.evaluate(LG,bot);ck(f'실제 줄 모양 · {t} → {n or "(없음)"}',x==[n,r,[]],x)
+        await pg.evaluate("()=>stfPut('role','미수','n')")   # 예전에 '미수'를 간호사로 답해 모든 PC에 저장돼 있어도
+        x=[await pg.evaluate(LG,b) for b in (REAL[4][1],REAL[12][1],REAL[13][1])];ck("예전에 '미수'를 사람으로 답해 뒀어도 이름으로 안 씀",[y[0] for y in x]==['홍길동','',''],x);await pg.evaluate("()=>stfPut('role','미수',null)")
+        await pg.evaluate("()=>localStorage.removeItem('ivocr')");r=await pg.evaluate("o=>iv(o)",{"pet":"구름","nums":["8985"],"bot":["1진료실","박간호 님 - "+AT,*SIDE]})
+        ck('실제 줄 모양에서 바로 그 사람 몫만 복사 · 글자 인식은 안 켬','박간호(간호사) 로그인 기준' in r['card'] and r['clip'].startswith('[IntoVet 입원/간호 기록') and await pg.evaluate("()=>localStorage.getItem('ivocr')") is None,(r['card'],r['clip'][:60]))
+        r=await pg.evaluate("o=>iv(o)",{"pet":"보리","nums":["20037"],"bot":["1진료실","홍길동 님 - "+AT,*SIDE]});ck('처음 보는 이름은 그 이름 하나만 물어봄(옆 칸 글자는 안 나옴)','‘홍길동’' in r['card'] and '미수' not in r['card'] and await pg.evaluate("()=>localStorage.getItem('ivocr')") is None,r['card'])
+        await pg.evaluate("()=>tapc('[data-v=no]')");await pg.wait_for_timeout(300);r=await pg.evaluate("o=>iv(o)",{"pet":"보리","nums":["20037"],"bot":["1진료실","홍길동 님 - "+AT,*SIDE]});ck("'로그인 이름이 아니에요'라고 답하면 다시 안 물음",'이 사람은?' not in r['card'] and room()['staff'].get('not')=={'홍길동':1},(r['card'],room()['staff'].get('not')))
+        x=await pg.evaluate(LG,REAL[0][1]);ck('등록한 직원은 그 목록에 있어도 읽음',(await pg.evaluate("()=>stfPut('not','박간호',1)")) is None and await pg.evaluate(LG,REAL[0][1])==['박간호','n',[]],x);await pg.evaluate("()=>{stfPut('not','박간호',null);stfPut('not','홍길동',null)}")
+        await pg.evaluate("()=>localStorage.setItem('ivocr','1')");await pg.evaluate("()=>{cpUndo('a')}");await pg.evaluate("o=>iv(o)",{"pet":"구름","nums":["8985"],"bot":["1진료실","홍길동 님 - "+AT,"1진료실 홍길동 님 - "+AT],"bo":1,"bn":2});ck('칸 글자 값만으로 읽히면 글자 인식을 끔(1초쯤 빨라짐)',await pg.evaluate("()=>localStorage.getItem('ivocr')") is None)
+        await c.close();c,pg=await openp()
         await pg.evaluate("()=>localStorage.removeItem('ivocr')")
         await pg.evaluate("o=>iv(o)",{"pet":"구름","nums":["8985"],"bot":["가나다"]})
         ck('등록한 이름이 안 읽히면 다음부터 그 줄을 글자 인식으로',await pg.evaluate("()=>localStorage.getItem('ivocr')")=='1')

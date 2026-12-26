@@ -848,7 +848,7 @@ body.edu header{box-shadow:inset 0 -4px 0 #7a5af8}body.edu header .wrap::before{
 .tksdbar{position:sticky;bottom:0;z-index:6;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -6px 10px -8px rgba(0,0,0,.2)}.tpx>.rxp{margin:0}
 /* 처치 현황판·처치 태블릿 화면에서는 입력 창이 화면 한가운데 (PC 반쪽 화면 기준 대신) */
 body.scron .mask{right:0!important;width:auto!important;left:0!important}
-.txg tr.txgf td.txc2{height:24px}.txg td.txc2.fe svg{vertical-align:middle;margin:0 1px}.txg td.txc2.npo{background:repeating-linear-gradient(135deg,#eef0f2 0 6px,#e3e6ea 6px 12px);color:#667;font-size:10.5px;font-weight:700}
+.txg tr.txgf td.txc2{height:24px}.txg td.txc2.fe svg{vertical-align:middle;margin:0 1px}
 .hb.t2fe{min-height:28px;padding:0 8px;font-size:12px;flex:none;white-space:nowrap;margin-left:auto}.hb.fe.pend{border-color:#f5b70a;background:#fff4e5;color:#8a5200}.hb.fe.late{border-color:#f04438;background:#fde3e2;color:#b42318}.hb.fe.npo{border-color:#98a2b3;background:#eef0f2;color:#344054}.hb.fe svg{vertical-align:-2px}
 .fesh{display:grid;gap:10px}.fenpo{display:grid;gap:8px;padding:10px;border-radius:12px;background:#eef0f2;border:1.5px solid #98a2b3}.fenpo.over{background:#fff4e5;border-color:#f5b70a}.fenpo span{font-size:13px;color:#667}
 .fepd{padding:10px;border-radius:12px;background:#fff4e5;border:1.5px solid #f5b70a;display:grid;gap:8px}.fepd.late{background:#fde3e2;border-color:#f04438}.fepd svg{vertical-align:middle}
@@ -924,6 +924,9 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 :root[data-theme=dark] .txg td.kd.kdr{background:#2c2b47}:root[data-theme=dark] .txg td.kd.kfe{background:#3a3222}:root[data-theme=dark] .txg td.kd.kms{background:#22382f}
 .txg tr.txgd td.txc2{height:20px;font-size:11px;font-weight:700}.txg tr.txgd td.txc2.kdr{height:46px;line-height:1.25}.txg td.txc2.kdr span{display:flex;justify-content:center;align-items:baseline;gap:3px;min-width:0}.txg td.txc2.kdr span i{font-style:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.txg td.txc2.kdr span b,.txg td.txc2.kdr span small{flex:none}.txg td.txc2.kdr span.mut{color:#667;font-weight:600}.txg td.txc2.kdr .dmore{color:#3538cd;font-size:10.5px}.txg td.txc2.kdr .ddn{color:#0f766e;font-size:10px}.txg td.txc2.kdr span.bad{color:#b42318}:root[data-theme=dark] .txg td.txc2.kdr span.bad{color:#f3a7a1}:root[data-theme=dark] .txg td.txc2.kdr .dmore{color:#a5b4fc}.txg tr.txgm td.txc2{height:46px;font-size:11px;line-height:1.25}.txg tr.txgm td.txc2 span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .txg td.txc2.g{background:#e6f6ec;color:#127a4a}.txg td.txc2.y{background:#fff1dc;color:#8a5200}.txg td.txc2.r{background:#fde3e2;color:#b42318}.txg td.txc2.k{background:#eef0f2;color:#889}.txg td.txc2.w{color:#889}
+/* 🚫 NPO(금식) 칸 회색 줄무늬: 위의 줄 바탕색보다 뒤에 있어야 안 가려져요 (앞에 있어서 안 보였음 · 12/26) · 밤 화면은 바탕색 규칙이 더 세서 따로 적음 */
+.txg td.txc2.npo{background:repeating-linear-gradient(135deg,#f6f7f9 0 6px,#e2e5ea 6px 12px);color:#475467;font-size:10.5px;font-weight:700}
+:root[data-theme=dark] .txg td.txc2.npo{background:repeating-linear-gradient(135deg,#2f363d 0 6px,#1f252b 6px 12px);color:#c3ccd4}
 .txg th.nm,.txg td.nm{position:sticky;left:2px;z-index:4;background:var(--bg);box-shadow:2px 0 0 var(--bg)}.txg th.kd,.txg td.kd{position:sticky;left:100px;z-index:4;background:var(--bg);box-shadow:2px 0 0 var(--bg),8px 0 8px -6px rgba(0,0,0,.22)}
 .txg td.kd.kdr{background:#e9e7fb}.txg td.kd.kfe{background:#feefd6}.txg td.kd.kms{background:#ddf2ea}:root[data-theme=dark] .txg td.kd.kdr{background:#2c2b47}:root[data-theme=dark] .txg td.kd.kfe{background:#3a3222}:root[data-theme=dark] .txg td.kd.kms{background:#22382f}
 .txg{overscroll-behavior-x:contain}.txgw{overscroll-behavior-x:contain}
@@ -1378,7 +1381,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 13:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 15:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1935,9 +1938,10 @@ window.fetch=async(u,o)=>{if(isDbUrl(u)&&window.AUTH_ON!==false){let t=null;try{
 /* 이 기기의 승인 상태: {ok, adm, hasAdm, dev} */
 async function devState(){
  await auTok();const uid=AU.uid,g=async p=>{const r=await fetch(`${DBH}/${p}.json`);if(!r.ok)return {__denied:r.status};return r.json()};
- const dev=await g(`devices/${uid}`).catch(()=>null),adm=(await g(`admins/${uid}`).catch(()=>null))===true;
+ const dev=await g(`devices/${uid}`).catch(()=>({__denied:-1})),adm=(await g(`admins/${uid}`).catch(()=>null))===true;
  let hasAdm=true;if(!adm){const x=await g("admins").catch(()=>null);hasAdm=!!(x&&!x.__denied&&Object.keys(x).length)||!!(x&&x.__denied)}
- return {ok:!!(dev&&dev.ok===true),adm,hasAdm,dev:dev&&!dev.__denied?dev:null}}
+ /* sure: 승인 기록을 실제로 읽어 봤는지(인터넷이 끊겨 못 읽은 것과 구분) */
+ return {ok:!!(dev&&dev.ok===true),sure:!(dev&&dev.__denied),adm,hasAdm,dev:dev&&!dev.__denied?dev:null}}
 const devPatch=o=>fetch(`${DBH}/devices/${AU.uid}.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify(o)});
 /* 원장님이 기기 관리에서 바꾼 🩺 수의사·👥 공용 지정을 새로고침 없이 2분 안에 반영 */
 setInterval(async()=>{try{if(document.hidden||!AU||!AU.uid||!S.devName)return;const r=await fetch(`${DBH}/devices/${AU.uid}.json`);if(!r.ok)return;const d=await r.json();if(!d)return;S.vet=d.vet===true;const sh=typeof d.shared==="boolean"?d.shared:null;if(sh!==S.devShared){S.devShared=sh;S.who=null;try{qsRender()}catch(e){}}}catch(e){}},120000);
@@ -2351,22 +2355,35 @@ async function stfPut(f,n,v){const k=rKey(n);if(!k)return;const st=ST.staff||(ST
 /* 지금 이 기기에서 적는 사람이 수의사인지: 고른 이름 → 기기 이름에 든 직원 이름 → 🩺 수의사 기기·원장님 기기 순서로 봄 (메모가 '수의 처치'인지 '간호 기록'인지 가르는 데 씀) */
 function byVet(){const sh=isShared(),n=sh?(S.who?S.who.n:""):(staffList().find(x=>x.length>1&&String(S.devName||"").includes(x))||S.devName),r=roleOf(n);return r?r==="v":!!(S.vet||S.adm&&!sh)}
 /* 인투벳 맨 아래 줄 글자(프로그램이 넘긴 j.bot)에서 로그인한 사람 이름 찾기 · 이름 꼴 = 한글 2~4자(직함은 뗌) 또는 이미 아는 이름, 그런 말이 없으면 영문 아이디 */
-const IVSTOP=/^(사용자?|로그인|로그아웃|접속자?|작성자?|담당[자의]?|이름|성명|성함|직원|본원|분원|지점|서버|버전|날짜|시간|시각|오늘|어제|내일|오전|오후|요일|[월화수목금토일]요일|진료|외래|입원|호텔|미용|접수|수납|예약|검사|처방|상담|정상|온라인|오프라인|메[시세]지|쪽지|알림|공지|공지사항|도움말|검색|조회|전체|건수|환자|환축|고객|보호자|동물|번호|문자|발송|인투벳|인투링크|데이터|네트워크|프로그램|업데이트|최신|설정|현재|상태|화면|모드|한글|영문|영어|대문자|숫자|삽입|수정|읽기|쓰기|전용|미확인|잔여|(대기|연결|준비|실행|사용|진행|근무|처리|저장|전송|수신|발신|완료)(중|됨|함|완료|자|기)?)$/,
+const IVSTOP=/^(사용자?|로그인|로그아웃|접속자?|작성자?|담당[자의]?|이름|성명|성함|직원|본원|분원|지점|서버|버전|날짜|시간|시각|오늘|어제|내일|오전|오후|요일|[월화수목금토일]요일|진료|외래|입원|호텔|미용|접수|수납|예약|검사|처방|상담|정상|온라인|오프라인|메[시세]지|쪽지|알림|공지|공지사항|도움말|검색|조회|전체|건수|환자|환축|고객|보호자|동물|번호|문자|발송|인투벳|인투링크|데이터|네트워크|프로그램|업데이트|최신|설정|현재|상태|화면|모드|한글|영문|영어|대문자|숫자|삽입|수정|읽기|쓰기|전용|미확인|잔여|미수금?|보험|예치금?|(대기|연결|준비|실행|사용|진행|근무|처리|저장|전송|수신|발신|완료)(중|됨|함|완료|자|기)?)$/,
  IVSTOPE=/^(CAPS?|CAPSLOCK|NUM|NUMLOCK|SCRL|SCROLL|INS|INSERT|OVR|VER|VERSION|V\d.*|INTO.*|GE|IP|DB|LAN|USB|ON|OFF|ONLINE|OFFLINE|LOCAL|LOCALHOST|SERVER|READY|BUILD|USER|LOGIN|AM|PM|KOR|ENG|MON|TUE|WED|THU|FRI|SAT|SUN)$/i,
- IVTTL=/(대표원장|부원장|원장|수의사|간호사|동물보건사|보건사|테크니션|선생|실장|과장|팀장|대리|주임)$/;
-function ivToks(bot){const R=[],seen={},kn=new Set([...Object.keys(stfG("role")),...staffList().map(rKey)]),ttl=w=>/원장|수의사/.test(w)?"v":/간호사|테크니션|보건사/.test(w)?"n":"";
+ IVTTL=/(대표원장|부원장|원장|수의사|간호사|동물보건사|보건사|테크니션|선생|실장|과장|팀장|대리|주임)$/,ivTtl=w=>/원장|수의사/.test(w)?"v":/간호사|테크니션|보건사/.test(w)?"n":"";
+function ivToks(bot){const R=[],seen={},kn=new Set([...Object.keys(stfG("role")).filter(k=>!IVSTOP.test(k))/* 예전에 '미수' 같은 옆 칸 글자를 사람으로 답해 둔 것은 안 씀 */,...staffList().map(rKey)]),ttl=ivTtl;
  [].concat(bot||[]).forEach(t=>{/* 글자 인식은 '박 간 호'처럼 띄어 읽을 때가 있어 한 글자씩 떨어진 것은 붙임 */
   t=String(t||"").replace(/(^|[^가-힣])([가-힣](?: [가-힣]){1,3})(?![가-힣])/g,(m,a,b)=>a+b.replace(/ /g,""));let prev=null;
   t.split(/[^가-힣A-Za-z0-9]+/).forEach(w0=>{if(w0.length<2||w0.length>12||/^\d+$/.test(w0)){if(w0)prev=null;return}
    const w=kn.has(w0)?w0:w0.replace(/님$/,""),c=w.replace(IVTTL,"");if(!c&&!kn.has(w)){/* '홍길동 원장님'처럼 이름 바로 뒤의 직함 = 그 사람 구분의 실마리 */if(prev&&!prev.r)prev.r=ttl(w);return}
    const n=kn.has(w)||c.length<2?w:c,b=n.replace(/\d{1,2}$/,""),nm=kn.has(n)||/^[가-힣]{2,4}$/.test(b)&&!IVSTOP.test(b)&&!/(병원|서버|버전|요일|센터|의원|실)$/.test(b),lo=!nm&&/^[A-Za-z][A-Za-z0-9]{2,11}$/.test(n)&&!IVSTOPE.test(n);
-   if(seen[n]){seen[n].c++;prev=seen[n];return}R.push(prev=seen[n]={n,nm,lo,c:1,lb:new RegExp(`(사용자|로그인|접속자?|user|login)[^가-힣A-Za-z0-9]{0,4}(명|이름|id)?[^가-힣A-Za-z0-9]{0,4}${n}`,"i").test(t),r:ttl(w)})})});return R}
+   if(seen[n]){seen[n].c++;prev=seen[n];return}R.push(prev=seen[n]={n,nm,lo,c:1,lb:new RegExp(`((사용자|접속자?|user)[^가-힣A-Za-z0-9]{0,4}(명|이름|id)?[^가-힣A-Za-z0-9]{0,4}|(로그인|login)\\s*(명|이름|id|자)?\\s*[:：=]\\s*)${n}`,"i").test(t),r:ttl(w)})})});return R}
 /* 🔑 등록한 직원 이름이 먼저: 그 줄에 등록한 이름이 있으면 다른 한글 말(옆 칸의 글자)은 이름으로 치지 않음 · 다른 글자에 붙어 읽혀도 3글자 이상 이름은 찾음 */
 const ivBase=n=>{const k=rKey(n);return k.replace(IVTTL,"")||k};
 function ivStaff(bot,all){const list=staffList().filter(x=>ivBase(x).length>1),flat=[].concat(bot||[]).map(t=>String(t||"").replace(/\s+/g,""));/* 글자 인식이 '박간 호'처럼 아무 데나 띄어 읽어도 찾게 */
  return list.map(reg=>{const b=ivBase(reg),hit=all.find(x=>ivBase(x.n)===b);if(hit)return {...hit,reg};if(b.length<3)return null;const c=flat.filter(t=>t.includes(b)).length;return c?{n:reg,nm:true,c,r:"",reg}:null}).filter(Boolean)}
-/* n=로그인한 사람(못 정하면 "") · r=구분 · pick=고를 이름들 · raw=읽은 글자 그대로 */
-function ivLogin(j){const all=ivToks(j&&j.bot),N=all.filter(x=>x.nm),not=stfG("not"),ok=x=>!not[rKey(x.n)],lb=N.filter(x=>x.lb),A=N.filter(ok),B=N.length?A:all.filter(x=>x.lo&&ok(x)),
+/* ⭐ 실제 인투벳 맨 아래 줄 모양(12/26 화면으로 확인): '1진료실 | 홍길동 님 - 2026년 12월 26일 13시 42분 48초에 로그인 | 로그인(단추) | 미수 보험 예치 …' → 날짜 바로 앞의 이름이 로그인한 사람.
+   이 모양이 보이면 옆 칸 글자는 이름 후보로 아예 안 봄 · 등록한 직원 이름이 먼저(띄어 읽혀도 찾음), 없으면 '님' 앞의 마지막 말 · 글자 인식이 그 줄을 두 번 겹쳐 읽어 이름이 잘리면 온전한(긴) 쪽 */
+function ivBar(bot){const cut=t=>t.replace(/[^가-힣A-Za-z0-9]+$/,""),reg=staffList().filter(x=>ivBase(x).length>1),R=[],
+  A=[].concat(bot||[]).map(t=>String(t||"").replace(/\s+/g," ").replace(/(^|[^가-힣])([가-힣](?: [가-힣]){1,4})(?![가-힣])/g,(m,a,b)=>a+b.replace(/ /g,"")));
+ A.forEach((t,i)=>{const re=/2 ?0 ?[2-9] ?\d ?[년넌]/g;let m;while((m=re.exec(t))){let h=cut(t.slice(0,m.index));if(!h&&i)h=cut(A[i-1]);
+  if(!/[님닌닝]$/.test(h)&&!/^[\d\s년넌월일시분초:]*에? ?로 ?그 ?인/.test(t.slice(m.index)))continue;
+  const W=h.replace(/ ?[님닌닝]$/,"").split(/[^가-힣A-Za-z0-9]+/).filter(Boolean);let w=W.pop()||"",r="";
+  const c=w.replace(IVTTL,"");if(c!==w){r=ivTtl(w);w=c.length>1?c:c?w:W.pop()||""}
+  while(W.length&&w.length<4&&(w.length<2||W[W.length-1].length<2)&&/^[가-힣]+$/.test(W[W.length-1]+w))w=W.pop()+w;/* '박 간호'·'박간 호'처럼 갈라져 읽힌 이름 */
+  const f=W.join("")+w,g=reg.filter(x=>{const b=ivBase(x);return b===w||b.length>2&&f.endsWith(b)}).sort((a,b)=>ivBase(b).length-ivBase(a).length)[0];
+  if(g||/^[가-힣A-Za-z][가-힣A-Za-z0-9]{1,11}$/.test(w)&&!IVSTOP.test(w)&&!IVSTOPE.test(w))R.push({n:g?ivBase(g):w,reg:g||"",r})}});
+ return R.sort((a,b)=>!!b.reg-!!a.reg||b.n.length-a.n.length)[0]||null}
+/* n=로그인한 사람(못 정하면 "") · r=구분 · pick=고를 이름들 · raw=읽은 글자 그대로 · sure=위의 실제 줄 모양에서 읽음 */
+function ivLogin(j){const H=ivBar(j&&j.bot);if(H){const r=roleOf(H.n)||(H.reg?roleOf(H.reg):"")||H.r,no=!H.reg&&!r&&stfG("not")[rKey(H.n)];/* '로그인 이름이 아니에요'라고 답한 이름은 다시 안 물음 */return {n:no?"":H.n,r:no?"":r,pick:[],sure:1,raw:[].concat(j.bot).map(String)}}
+ const all=ivToks(j&&j.bot),N=all.filter(x=>x.nm),not=stfG("not"),ok=x=>!not[rKey(x.n)],lb=N.filter(x=>x.lb),A=N.filter(ok),B=N.length?A:all.filter(x=>x.lo&&ok(x)),
  G=ivStaff(j&&j.bot,all).filter(ok),C=G.length?G:B,
  x=lb.length===1?lb[0]:C.length===1?C[0]:C.length?null:/* 늘 보이는 이름(원장님 등)이 두 번 보이면 그 사람이 로그인한 것 */N.find(y=>y.c>1)||null;
  return {n:x?x.n:"",r:x?roleOf(x.n)||(x.reg?roleOf(x.reg):"")||x.r:"",pick:x?[]:C.map(y=>y.n),raw:[].concat(j&&j.bot||[]).map(String)}}
@@ -2400,7 +2417,7 @@ async function chartHandle(j){j.w=!!(S.chW&&j.v>1&&j.id);/* w=프로그램이 �
  const L=ivFix()?{n:"",r:"",pick:[],raw:[],fix:1}:ivLogin(j);L.boe=j.boe||"";S.ivL=L;
  if(!L.fix&&j.v>1){qls("ivu",L.n&&L.r?JSON.stringify({n:L.n,r:L.r,t:Date.now()}):null);
   /* 칸의 글자 값(앞 bn개)에 이름이 없으면 다음부터 그 줄을 글자 인식으로 · 다시 글자 값에서 읽히면 끔(글자 인식은 1초쯤 더 걸림) */
-  if(!j.bo&&(!L.n&&!L.pick.length||staffList().length&&!ivStaff(j.bot,ivToks(j.bot)).length))qls("ivocr","1");else if(j.bo&&L.n&&j.bn&&ivLogin({bot:j.bot.slice(0,j.bn)}).n===L.n&&(!staffList().length||ivStaff(j.bot.slice(0,j.bn),ivToks(j.bot.slice(0,j.bn))).length))qls("ivocr",null)}
+  const C=j.bo&&j.bn?ivLogin({bot:j.bot.slice(0,j.bn)}):null;if(!j.bo&&!L.sure&&(!L.n&&!L.pick.length||staffList().length&&!ivStaff(j.bot,ivToks(j.bot)).length))qls("ivocr","1");else if(C&&(C.sure||L.n&&C.n===L.n&&(!staffList().length||ivStaff(j.bot.slice(0,j.bn),ivToks(j.bot.slice(0,j.bn))).length)))qls("ivocr",null)}
  const go=(l,tap)=>{S.pcSc=ivFix()||ROLESC[l.r]||(PCS[S.pcSc]?S.pcSc:"all");qls("pcsc",S.pcSc);/* 번호만 맞고 이름을 못 읽었거나, 검진 카드뿐이거나, 아직 예전 프로그램이면(새 프로그램은 이번에 받아 둠) 바로 복사하지 않고 보드를 열어 확인 */
   if(m==="copy"||!q||!j.pet||!(j.v>1)){if(!tap)chartBack(j,1);chartGoto(p);if(m==="auto"&&!(j.v>1))toast(`🧾 ${p.name} 복사할 기록을 열었어요 · 다음번 🧾부터는 로그인한 사람 몫을 바로 복사해요${pipHint()}`);return}
   /* 채팅창에서 눌렀으면 뒤에 있는 큰 창은 쓰던 화면 그대로 (복사 보드를 보고 있을 때만 그 환축으로) */if(chPip()){S.chartPid=p.id;chartSw();if(S.pc&&S.room==="care"&&!S.ckMode)pcPick(p.id)}else chartGoto(p,true);return chartCp(p,S.pcSc,{l,j,tap})};
@@ -3236,7 +3253,7 @@ function tkPlanHtml(p){const ts=tasksOf(p),E=S.tkEd;
   return `<div class="card" style="padding:8px 10px;display:grid;gap:6px;grid-column:1/-1" data-tke="${t.id}"><div class="row" style="gap:6px;align-items:center"><input class="in tke" data-k="n" style="flex:1;height:34px;font-size:13px" value="${esc(nm)}">${dr?`<button type="button" class="btn-xs" style="height:34px" data-act="rxedit" data-id="${p.id}" data-t="${t.id}">✏ 용량</button>`:""}</div>
   <div class="row" style="gap:6px;align-items:center;flex-wrap:wrap"><select class="in tke" data-k="e" style="width:110px;height:34px;font-size:13px">${[["0","1회만"],["1","1시간마다"],["2","2시간마다"],["4","4시간마다"],["6","6시간마다"],["8","8시간마다 (TID)"],["12","12시간마다 (BID)"],["24","하루 1번"]].map(([v,l])=>`<option value="${v}" ${ev===v?"selected":""}>${l}</option>`).join("")}</select><span class="meta">다음</span><input class="in tke" data-k="d" type="time" style="width:110px;height:34px;font-size:13px" value="${tm}"><span style="flex:1"></span><button class="btn-xs" data-act="tkedc" data-t="${t.id}">접기</button><button class="btn-xs${E[t.id]?" tdone":""}" data-act="tksave" data-id="${p.id}" data-t="${t.id}">저장</button><button class="btn-xs" data-act="tdel" data-id="${p.id}" data-t="${t.id}">✕</button></div></div>`};
  const fo=k=>S.hOpen&&S.hOpen[k]?" open":"",H=isHotel(p);
- return `${tkTimeTable(p)}<details class="shold"><summary>🧰 예전 방식으로 만들기 <span class="meta">수액·CRI·묶음·처치 고치기</span></summary>${H?`${poBox(p)}${tkAddHtml(p)}<details class="hfold" data-ho="rx"${fo("rx")||(S.rx&&S.rx.k!=null?" open":"")}><summary id="jRx">💉 주사 처방 <span class="meta">필요할 때</span></summary><div id="rxBox">${rxHtml(p,true)}</div></details><details class="hfold" data-ho="fx"${fo("fx")}><summary>💧 수액 <span class="meta">필요할 때</span></summary><div id="fxBox">${fxHtml(p)}</div></details>`
+ return `${tkTimeTable(p)}<details class="shold" data-ho="old"${fo("old")}><summary>🧰 예전 방식으로 만들기 <span class="meta">수액·CRI·묶음·처치 고치기</span></summary>${H?`${poBox(p)}${tkAddHtml(p)}<details class="hfold" data-ho="rx"${fo("rx")||(S.rx&&S.rx.k!=null?" open":"")}><summary id="jRx">💉 주사 처방 <span class="meta">필요할 때</span></summary><div id="rxBox">${rxHtml(p,true)}</div></details><details class="hfold" data-ho="fx"${fo("fx")}><summary>💧 수액 <span class="meta">필요할 때</span></summary><div id="fxBox">${fxHtml(p)}</div></details>`
   :`<div id="rxBox">${rxHtml(p)}</div><div id="fxBox">${fxHtml(p)}</div>${tkAddHtml(p)}`}
  <div class="row" style="align-items:center;margin:4px 0 0"><div class="otitle" id="jList" style="margin:0;flex:1">지금 처치표 ${ts.length}개 <span class="meta" style="font-weight:500">· ${S.tkSD?"지울 처치를 고르세요":"누르면 고치기"}</span></div>${ts.length?(S.tkSD?`<button class="btn-xs" data-act="tksdoff">취소</button>`:`<button class="btn-xs" style="color:#b42318" data-act="tksdon">🗑 골라서 지우기</button>`):""}</div>
  ${ts.length?`<div class="tplg">${ts.map(row).join("")}</div>${S.tkSD?`<div class="row tksdbar" style="gap:6px"><button class="btn gh" style="flex:1" data-act="tksdall">전부 고르기</button><button class="btn" style="flex:2;height:44px;background:#d92d20" data-act="tkdelsel" data-id="${p.id}" ${S.tkSD.size?"":"disabled"}>🗑 ${S.tkSD.size}개 지우기</button></div><div class="meta">지운 처치는 휴지통에 7일 보관돼요 · 바로 되돌리기도 돼요</div>`:""}`:`<div class="meta">아직 없어요. 위에서 고르고 담은 뒤 확정하세요.</div>`}
@@ -3953,7 +3970,7 @@ const QTESTS={
  "호르몬":[["T4"],["TSH"],["코르티솔"],["ACTH 자극검사","pre·post · 코르티솔 0 · 1시간 (2회)"],["ACTH post","post만 · 코르티솔 1시간 (1회)"],["LDDST","코르티솔 0 · 4 · 8시간 (3회)"]],
  "특수 검사":[["SDMA"],["proBNP"],["SAA","fSAA · V200/KOIN"],["췌장염 키트","cPL · fPL"]],
  "전염병 키트 🐶":[["파보","CPV Ag"],["코로나","CCV Ag"],["파보·코로나","CPV/CCV 콤보"],["디스템퍼","CDV Ag"],["심장사상충","HW Ag"],["4Dx","HW · 라임 · 에를리키아 · 아나플라즈마"],["지아디아","Giardia Ag"],["인플루엔자","CIV Ag"]],
- "전염병 키트 🐱":[["FeLV/FIV","FeLV Ag · FIV Ab"],["범백","FPV Ag"],["FCoV","FCoV Ab"],["고양이 심장사상충","FHW Ag"]],
+ "전염병 키트 🐱":[["FeLV/FIV","FeLV Ag · FIV Ab"],["고양이 트리플","FeLV Ag · FIV Ab · HW Ag"],["범백","FPV Ag"],["FCoV","FCoV Ab"],["고양이 심장사상충","FHW Ag"]],
  "기타":[["혈압"],["심전도"],["안압"],["눈물량 검사","쉬르머(Schirmer) · 양쪽 눈"],["형광 염색","플루오레세인 · 각막 궤양 확인"],["피부·귀 도말"],["FNA 세포검사"],["레이저","부위·횟수는 메모"]]};
 const QSUB={};Object.values(QTESTS).forEach(a=>a.forEach(([n,d])=>{if(d)QSUB[n]=d}));
 /* 혈청화학: 장기별 낱개 항목 + 묶음 버튼(누르면 해당 항목이 한꺼번에 선택됨) · 후지 NX700 항목 */
@@ -4355,7 +4372,19 @@ const planOn=()=>true;
 const CHEMI=Object.values(CHEM).flat();
 /* 눈 검사: 눈물량(쉬르머) · 형광염색(플루오레세인) — 인공눈물 같은 약 이름은 걸리지 않게 "눈물량/눈물검사/쉬르머…"만 봄 */
 const EYE_STT=/눈물\s*(량|검사|측정)|쉬[르ㄹ]?[머마]|스키머|스키마|schirmer|\bSTT\b|tear\s*(test|production|volume)/i,EYE_FLU=/형광\s*(염색|검사)?|플[로루]로신|플루오[레로]|플로레세인|fluoresc|fluor|\bFL?S\s*test/i,EYE_ANY=/안압|\bIOP\b|tonomet|tonovet|tonopen|토노/i;
-const PLMAP=[["안압",EYE_ANY],["눈물량 검사",EYE_STT],["형광 염색",EYE_FLU],/* 눈 검사는 혈압(압측·압주정) 규칙보다 먼저 — "안압측정"이 혈압으로 잡히지 않게 */["CBC",/CBC|[<(\[{]BC\b|혈구|털구/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/[혈털엘열]\s*압|\bBP\b|[압암업앞얍]\s*.?\s*[측촉즉축주]\s*[정성청점]|압측/i],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["레이저",/레이[저져]|레[^\s]?이저|laser/i]];
+const PLMAP=[["안압",EYE_ANY],["눈물량 검사",EYE_STT],["형광 염색",EYE_FLU],/* 눈 검사는 혈압(압측·압주정) 규칙보다 먼저 — "안압측정"이 혈압으로 잡히지 않게 */["CBC",/CBC|[<(\[{]BC\b|[혈털]구(?!\s*감\s*소)/i],["혈액가스",/가스/],["전해질",/전[해하]질|전.?H질/],["췌장염 키트",/장염|cP|fP|PL[lI1|]/],["혈압",/[혈털엘열]\s*압|\bBP\b|[압암업앞얍]\s*.?\s*[측촉즉축주]\s*[정성청점]|압측/i],["SDMA",/SDMA/i],["SAA",/SAA/i],["proBNP",/BNP/i],["CRP",/CRP/i],["LDDST",/LDDST|덱사/i],["ACTH 자극검사",/ACTH/i],["T4",/\bT4\b|갑상선|[ÜU]4/i],["코르티솔",/코르티솔|cortisol/i],["응고검사",/응고|aPTT/i],["요분석기(기계)",/요.?분석|fluid/i],["심전도",/심전도|ECG/i],["레이저",/레이[저져]|레[^\s]?이저|laser/i]];
+/* 🧫 키트 줄('검사-키트-FPV Ag(항원),범백혈구감소증검사' · '검사-키트-FeLV Ag+FIV Ab+Hw Ag,고양이트리플'): 병 이름 약자나 한글 이름으로 키트 칸을 찾음.
+   글자 인식은 V를 \/ 로, I를 l·1·| 로, 백혈을 벽털로 틀리기 쉬움 · 한 키트가 보는 병을 모두 담은 가장 작은 칸 하나만 고르고, 그런 칸이 없으면(다른 병이 섞인 키트·항체가 검사) 일부만 고르지 않고 '못 맞춤'으로 둠
+   돌려주는 값: 칸 이름 · ""=키트인데 맞는 칸이 없음 · null=여기서 모르는 줄(SDMA·췌장염 키트 등은 아래 규칙으로) */
+const KITRE=[["FeLV",/F[eco6] ?[il1|!] ?V|[백벽벡] ?[혈털] ?병|leuka?emia/i],["FIV",/F[il1|!]V|면역 ?결핍|immunodef/i],["FPV",/FPV|범 ?[백벽벡맥박]|[혈털]구 ?감 ?소|고양이 ?파보|panleuk/i],["FCoV",/FC[o0]V|고양이 ?코로나/i],["CPV",/CPV|파보|parvo/i],["CCV",/CC[o0]?V|코로나|corona/i],["CDV",/CDV|디스템퍼|홍역|distemper/i],["CIV",/C[il1|!]V|인플루엔자|독감|influenza/i],["4Dx",/4 ?D ?X/i],["GIA",/giar|지[아알] ?디아|지아르디아/i],["HW",/(^|[^a-z])f?h(w|vv) ?(?=ag|ab|[^a-z]|$)|사상충|heart ?worm/i],
+ ["?",/항체가|역가|titer|CAV|FHV|FCV|adeno|아데노|calici|칼리시|herpes|허[피페]스|rota|로타|babesia|바베시아|toxo|톡소|lepto|렙토|leish|리슈|bruc|브루셀라|relaxin|릴[랙렉]신|보데텔라|마이코|에[를르]?리키아|ehrl|아나플라|anapla|라임|lyme/i]];
+const KITS=[["FeLV/FIV",["FeLV","FIV"]],["고양이 트리플",["FeLV","FIV","HW"]],["범백",["FPV"]],["FCoV",["FCoV"]],["파보",["CPV"]],["코로나",["CCV"]],["파보·코로나",["CPV","CCV"]],["디스템퍼",["CDV"]],["인플루엔자",["CIV"]],["지아디아",["GIA"]],["심장사상충",["HW"]],["4Dx",["4Dx","HW","?"]]];
+function planKit(nm,p){const t=nm.replace(/[\\|]\s*\//g,"V").replace(/\s+/g," ");if(!/[키기] ?트|\bkit\b|항원|(^|[^a-z])ag([^a-z]|$)/i.test(t))return null;
+ const cat=/[고코교] ?[양앙] ?이|feline|\bcat\b/i.test(t)||!!(p&&p.species==="cat"),C=new Set(KITRE.filter(([,re])=>re.test(t)).map(x=>x[0]));
+ if(C.has("FPV")&&!/CPV/i.test(t))C.delete("CPV");if(C.has("FCoV")&&!/CC[o0]?V/i.test(t))C.delete("CCV");/* '고양이파보'·'고양이코로나' */
+ if(/트리[플블풀]|triple/i.test(t)&&(C.has("FeLV")||C.has("FIV")||cat&&!C.size))["FeLV","FIV","HW"].forEach(x=>C.add(x));
+ if(!C.size)return null;const hit=KITS.filter(([,a])=>[...C].every(x=>a.includes(x))&&(a[0]!=="4Dx"||C.has("4Dx"))).sort((a,b)=>a[1].length-b[1].length)[0];
+ return !hit?"":hit[0]==="심장사상충"&&(cat||/FH(W|VV)/i.test(t))?"고양이 심장사상충":hit[0]}
 /* 🩺 병원 검사 묶음: 플랜에 "고양이 건강검진 실버"·"마취전검사" 같은 0원 항목이 있으면 병원 표대로 혈청화학 항목을 자동 선택 (1살 미만은 간 ALP→AST) */
 const PKG_RE=/(마취\s*전|pre.?anes)|((건강\s*)?검진|health|check.?up)[\s\-:·]*((강아지|고양이|냥이?|묘|캣|개|견|독|dog|cat)[\s\-:·]*)?(실[버벼]|silver|골드|gold|프리미엄|프[리레]미|premium)|(실[버벼]|silver|골드|gold|프리미엄|premium)\s*(건강\s*)?검진/i;
 const PKG_L2=["ALT","ALP"],PKG_L2Y=["ALT","AST"],PKG_L4=["ALT","AST","ALP","GGT"],PKG_L5=[...PKG_L4,"TBIL"],PKG_K2=["BUN","CRE"],PKG_K4=["BUN","CRE","IP","Ca"],PKG_R=["TP","ALB","TG","TCHO","GLU"];
@@ -4391,6 +4420,7 @@ function planImg(nm){const xr=/방사|X-?ray|엑스|xr|방\s*사\s*선/i.test(nm
 function planParse(j,pt){const tests=new Set(),raw=[];let chem=0,pkgN=0;const qx=+j.qx;
  (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nm=c.map(x=>String(x.t||"")).find(t=>/검사|Chem|CBC|방사|초음|X-?ray|엑스|레이[저져]|laser/i.test(t)||EYE_STT.test(t)||EYE_FLU.test(t)||EYE_ANY.test(t)||PKG_RE.test(t));if(!nm||/^Tx|Total|Price/i.test(nm))return;
   let q=1,bd=1e9;c.forEach(x=>{const t=String(x.t||"").trim();if(/^\d{1,3}$/.test(t)&&qx>0){const d=Math.abs((+x.x||0)-qx);if(d<bd){bd=d;q=+t}}});
+  const kit=planKit(nm,pt);if(kit!==null){if(kit)tests.add(kit);raw.push([kit,nm]);return}
   if(/스트[렵립랩]|[혈털일]당|glucose/i.test(nm)&&!/곡선|curve/i.test(nm)){tests.add("GLU");chem+=1;raw.push(["GLU (혈당) · 혈청화학 1개",nm]);return}
   if(/PCV|hematocrit/i.test(nm)){raw.push(["",nm]);return}
   /* 묶음 줄(0원)의 항목은 같은 청구의 'Chemistry(항목당) N개' 줄과 같은 검사라 더하지 않음 → 목표 개수 = 둘 중 큰 쪽 */{const pk=planPkg(nm,pt);if(pk){pk.items.forEach(x=>tests.add(x));pkgN=Math.max(pkgN,pk.items.length);raw.push([pk.label,nm]);return}}
@@ -6301,7 +6331,7 @@ function pullHtml(){const r=$("#fRoom").value;if(r==="care")return"";
 function pullRender(){const b=$("#pullBox");if(!b)return;const h=pullHtml();b.style.display=h?"block":"none";b.innerHTML=h;const i=$("#pullQ");if(i)i.oninput=()=>{S.pullQ=i.value;const l=$("#pullL");if(l)l.innerHTML=pullListHtml()}}
 /* 환축 카드 🩺 검진: 같은 동물번호 검진 카드가 있으면 그걸, 없으면 바로 만들어 건강검진 화면으로 */
 /* 처치표를 '처치표' 탭으로 열고 원하는 칸(주사·경구·수액·바이탈/관찰/간호)으로 바로 이동 */
-function tkOpenAt(id,anc){tkOpen(id);S.tkTab="plan";S.tkSub=null;tkRender();setTimeout(()=>{const e=document.getElementById(anc);if(!e)return;const dt=e.closest("details");if(dt&&!dt.open){dt.open=true;(S.hOpen=S.hOpen||{})[dt.dataset.ho]=true}e.scrollIntoView({block:"start",behavior:"smooth"})},120)}
+function tkOpenAt(id,anc){tkOpen(id);S.tkTab="plan";S.tkSub=null;tkRender();setTimeout(()=>{const e=document.getElementById(anc);if(!e)return;/* 접이칸이 겹쳐 있으면 바깥 것까지 */for(let dt=e.closest("details");dt;dt=dt.parentElement.closest("details"))if(!dt.open){dt.open=true;if(dt.dataset.ho)(S.hOpen=S.hOpen||{})[dt.dataset.ho]=true}e.scrollIntoView({block:"start",behavior:"smooth"})},120)}
 async function ckFromCare(id){const x=find("care",id);if(!x)return;S.ckPid=null; /* 고른 항목 화면에서 넘어올 때 새 검진 카드가 care 쪽으로 저장되지 않게 */if(S.room!=="checkup"){S.room="checkup";S.filter="ALL";S.sel.checkup=null;render();try{await load("checkup")}catch(e){}}const no=String(x.chartNo||"").replace(/\D/g,"").replace(/^0+/,"");
  let p=(S.p.checkup||[]).find(e=>e.from===x.id||(no&&String(e.chartNo||"").replace(/\D/g,"").replace(/^0+/,"")===no));
  if(!p){p={id:`p-checkup-${Date.now()}`,name:x.name,room:"",chartNo:String(x.chartNo||""),species:x.species||"dog",breed:x.breed||"",owner:x.owner||"",dx:"",from:x.id,soap:{s:"",o:"",a:"",p:""}};
@@ -7293,13 +7323,55 @@ async function phSaveSel(p,dir){const U=phList(p).filter(x=>x.use&&x.d);if(!U.le
  toast(`💾 사진 ${bl.length}장을 다운로드 폴더에 저장했어요 · 인투벳 '이미지 추가'에서 여러 장을 한꺼번에 고르세요`)}
 /* 📸 연속 촬영: 앱 안에서 카메라를 켜 두고 셔터를 누를 때마다 곧장 서버 PC로 보내요(기본 카메라 앱은 한 장마다 '확인'을 눌러야 하고, 앱을 오가다 사진이 사라질 수 있어서) */
 const PHC={st:null,n:0,lv:0,rt:0,busy:false,tm:null,mode:"photo",rec:null,chunks:[],vn:0,aud:null,vt:0,t0:0};
-/* 카메라 요청 단계: 높은 화질 → 기본 후면 → 아무 카메라. 앞 단계에서 화면이 검거나 안 나오면 다음 단계로 내려가요 */
-const PHCS=[{video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1920}},audio:false},{video:{facingMode:{ideal:"environment"}},audio:false},{video:true,audio:false}];
+/* [렌즈·초점 시작] index.html과 cam.html에 똑같은 글로 들어 있어요. 한쪽을 고치면 다른 쪽에도 그대로 붙여 넣어 주세요(tests/lens_t.py가 확인해요)
+   · 갤럭시 크롬은 뒤 카메라가 여러 개면 번호가 큰 것(대개 초광각 · 초점이 고정된 렌즈가 많음)을 먼저 열어서 가까운 사진이 흐려져요.
+     카메라 이름이 "camera 0, facing back"처럼 번호로 나오는 폰(안드로이드)에서만, 초점을 맞출 수 있는 가장 앞 번호 렌즈로 바꿔 열고 이 기기(camLens)에 기억해요. 아이폰은 그대로예요.
+   · 화질은 높은 단계부터 켜 봐요. 크기를 안 정하면 640×480으로 켜지는 폰이 있어서 그 앞에 1920×1080 단계를 뒀어요.
+   · 안드로이드 크롬은 눌러 준 초점 자리를 화면 방향에 맞게 돌려 주지 않아요. 센서는 폰이면 90° 누워 있고, 눕힌 게 기본인 태블릿이면 0°라서 spot()이 센서 위 자리로 바꿔서 넘겨요. */
+const LENS=(()=>{const KEY="camLens",NUM=/^camera2?\s+(\d+),\s*facing back(?!.*infrared)/i,SIZE=[{width:{ideal:2560},height:{ideal:1920}},{width:{ideal:1920},height:{ideal:1080}},{}],last=SIZE.length;
+ const get=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return""}},set=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
+ const ask=v=>navigator.mediaDevices.getUserMedia({video:v,audio:false}),ask2=async v=>{try{return await ask(v)}catch(e){await new Promise(r=>setTimeout(r,300));return ask(v)}};
+ const tr=st=>{try{return st.getVideoTracks()[0]||null}catch(e){return null}},stop=st=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}};
+ const cap=st=>{try{return tr(st).getCapabilities()||{}}catch(e){return{}}},cfg=st=>{try{return tr(st).getSettings()||{}}catch(e){return{}}},num=st=>{const m=NUM.exec((tr(st)||{}).label||"");return m?+m[1]:-1};
+ /* 초점을 맞출 수 있는 렌즈인지: true · false · null(폰이 안 알려 줌) */
+ const af=st=>{const f=cap(st).focusMode;return Array.isArray(f)&&f.length?f.includes("continuous")||f.includes("single-shot"):null};
+ const list=async()=>{try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"&&NUM.test(d.label)).map(d=>({id:d.deviceId,n:+NUM.exec(d.label)[1]})).sort((a,b)=>a.n-b.n)}catch(e){return[]}};
+ /* 더 알맞은 뒤 렌즈가 있으면 바꿔 열어요. 폰은 카메라를 한 번에 하나만 열 수 있어서 먼저 끄고 열어요 */
+ async function better(st,size,alive){const ok0=af(st),cur=cfg(st).deviceId;if(ok0===null||!cur)return st;
+  const L=await list();if(!alive()||L.length<2||!L.some(d=>d.id===cur))return st;
+  let now=st,err=false;
+  for(const d of L){if(d.id===cur){if(ok0)break;continue}
+   stop(now);now=null;try{now=await ask2({deviceId:{exact:d.id},...size})}catch(e){err=true;continue}
+   if(!alive())return now;if(af(now)){set(d.id);return now}}
+  if(now===st)return st;
+  stop(now);if(!err)set(cur);/* 더 나은 렌즈가 없음 → 다음부터는 안 찾아요 */
+  try{return await ask2({deviceId:{exact:cur},...size})}catch(e){return null}}
+ /* 단계 lv부터 켜요 → {st,lv} · 허용 안 함 {den:true} · 못 켬 {} · 그사이 화면이 바뀌면(alive()가 false) 켠 것을 끄고 {} */
+ async function open(lv,alive){for(let i=lv||0;i<=last;i++){const want=i<last?get():"";
+   for(const v of i===last?[true]:[...(want?[{deviceId:{exact:want},...SIZE[i]}]:[]),{facingMode:{ideal:"environment"},...SIZE[i]}]){let st=null;
+    try{st=await ask(v)}catch(e){const n=e&&e.name;if(n==="NotAllowedError"||n==="SecurityError")return{den:true};if(v.deviceId&&(n==="OverconstrainedError"||n==="NotFoundError"))set("")}
+    if(st&&i<last&&!v.deviceId&&alive())st=await better(st,SIZE[i],alive);
+    if(!alive()){stop(st);return{}}
+    if(st)return{st,lv:i}}}
+  return{}}
+ /* 🔄 렌즈 바꾸기: 다음 뒤 렌즈를 기억해 둬요. 부른 쪽이 카메라를 다시 열면 그 렌즈로 켜져요 */
+ async function next(st){const L=await list();if(L.length<2)return false;const i=(L.findIndex(d=>d.id===cfg(st).deviceId)+1)%L.length;set(L[i].id);return true}
+ const adv=(st,c)=>{try{const r=tr(st).applyConstraints({advanced:[c]});if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+ const spot=(st,x,y)=>{if(num(st)<0)return{x,y};const o=screen.orientation||{},a=o.angle||0,wide=/^landscape/.test(o.type||"")===(a%180===0),r=((wide?0:90)-a+360)%360;return r===90?{x:y,y:1-x}:r===180?{x:1-x,y:1-y}:r===270?{x:1-y,y:x}:{x,y}};
+ /* 👆 누른 자리(화면 위 0~1)에 초점. 한 장 찍거나 10초가 지나면 mid()로 가운데에 돌려놔요(누른 자리가 계속 남아 다음 사진이 흐려지지 않게) */
+ let pt=0;const at=(st,p)=>{const f=cap(st).focusMode||[];adv(st,{focusMode:f.includes("continuous")?"continuous":"single-shot",pointsOfInterest:[p]})};
+ const mid=st=>{if(!pt)return;clearTimeout(pt);pt=0;at(st,{x:.5,y:.5})};
+ const focus=(st,x,y)=>{if(!af(st))return false;at(st,spot(st,x,y));clearTimeout(pt);pt=setTimeout(mid,10000,st);return true};
+ const ring=(x,y)=>{try{const e=document.createElement("div");e.className="fring";e.style.cssText=`position:fixed;left:${x-32}px;top:${y-32}px;width:64px;height:64px;border:2px solid #fde047;border-radius:50%;pointer-events:none;z-index:9001;transition:opacity .5s .5s`;document.body.appendChild(e);requestAnimationFrame(()=>{e.style.opacity="0"});setTimeout(()=>e.remove(),1200)}catch(e){}};
+ /* 지금 켜진 뒤 렌즈를 알리는 글 */
+ const said=async st=>{const L=await list(),i=L.findIndex(d=>d.id===cfg(st).deviceId);return i<0?"🔄 렌즈를 바꾸지 못했어요":`🔄 뒤 렌즈 ${i+1}/${L.length} · ${af(st)===false?"초점이 고정된 렌즈예요 (가까우면 흐려요)":"초점을 맞출 수 있는 렌즈예요"} · 이 기기에 기억했어요`};
+ return{last,open,next,said,list,af,cap,cfg,num,focus,mid,spot,ring}})();
+/* [렌즈·초점 끝] */
 async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast("이 기기에서는 연속 촬영을 쓸 수 없어요 · '기본 카메라로 1장'을 써 주세요");return}
  if(PHC.busy)return;PHC.busy=true;const my=++PHC.n;if(!keep)PHC.rt=0;
- try{let st=null,den=false;
-  for(let i=lv0||0;i<PHCS.length&&!st;i++){try{st=await navigator.mediaDevices.getUserMedia(PHCS[i]);PHC.lv=i}catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")){den=true;break}}}
+ try{phCamStop();/* 카메라 요청 단계와 렌즈 고르기는 LENS가 해요. 화면이 검거나 안 나오면 다음 단계로 내려가요 */
+  const g=await LENS.open(lv0||0,()=>my===PHC.n),st=g.st,den=g.den;if(st)PHC.lv=g.lv;
   if(!st){if(my===PHC.n)toast(den?"카메라를 켜지 못했어요 · 브라우저에서 카메라를 허용해 주세요":"카메라를 켜지 못했어요 · 다른 앱이 카메라를 쓰고 있지 않은지 확인해 주세요");return}
   if(my!==PHC.n){try{st.getTracks().forEach(t=>t.stop())}catch(e){}return}
   phCamStop();PHC.st=st;let c=$("#phC");
@@ -7314,29 +7386,29 @@ async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
    <button type="button" id="phCsh" data-act="phcshot" aria-label="찰칵" style="width:76px;height:76px;border-radius:50%;border:5px solid #fff;background:#e5e7eb;padding:0"></button>
    <button type="button" data-act="phcx" class="btn gh" style="flex:1;max-width:120px;height:48px">완료</button></div></div>`;
   const v=$("#phCv");v.srcObject=st;try{await v.play()}catch(e){}
-  phCamFocus(st,v);phCamZoomInit(st,v);
+  phCamFocus(st,v);phCamZoomInit(st,v);phCamLens(my);
   phCamStat();phCamUi();phCamWatch(my)}
  finally{PHC.busy=false}}
 function phCamStop(){clearTimeout(PHC.tm);if(PHC.st){try{PHC.st.getTracks().forEach(t=>t.stop())}catch(e){}PHC.st=null}}
 function phCamClose(){document.body.classList.remove("phcam");PHC.n++;if(PHC.rec){try{PHC.rec.stop()}catch(e){}}phCamStop();const c=$("#phC");if(c)c.style.display="none";phDraw()}
 /* 🔍 초점: 카메라가 지원할 때만 연속 자동초점을 켜고, 화면을 누르면 그 자리에 초점을 맞춰요 · 지원 안 하거나 실패해도 아무 일 없이 지금처럼 찍혀요(전부 try 안에서만) */
 function phCamFocus(st,v){try{const tr=st.getVideoTracks()[0];if(!tr)return;let cp={};try{cp=(tr.getCapabilities&&tr.getCapabilities())||{}}catch(e){}
- const fm=cp.focusMode||[],cont=fm.indexOf("continuous")>=0,one=fm.indexOf("single-shot")>=0;
+ const fm=cp.focusMode||[],cont=fm.indexOf("continuous")>=0;
  const ap=c=>{try{const r=tr.applyConstraints({advanced:[c]});if(r&&r.catch)r.catch(()=>{})}catch(e){}};
  if(cont)ap({focusMode:"continuous"});
  /* 🔦 플래시(손전등): 카메라가 지원할 때만 버튼이 나타나요 · 카메라를 다시 켜면 꺼진 상태로 시작 */
  try{if(cp.torch){const m=$("#phCm");if(m&&!$("#phCfl")){const b=document.createElement("button");b.type="button";b.id="phCfl";b.setAttribute("aria-label","플래시");b.style.cssText="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800;background:#2b2f36;color:#fff";b.textContent="🔦 플래시 꺼짐";
   b.onclick=()=>{try{const on=!b.dataset.on;ap({torch:on});if(on)b.dataset.on="1";else delete b.dataset.on;b.textContent=on?"🔦 플래시 켜짐":"🔦 플래시 꺼짐";b.style.background=on?"#fde047":"#2b2f36";b.style.color=on?"#111":"#fff"}catch(e){}};m.appendChild(b)}}}catch(e){}
- if(!cont&&!one)return;
- v.style.cursor="crosshair";
+ if(LENS.af(st))v.style.cursor="crosshair";
  v.onpointerdown=ev=>{try{const r=v.getBoundingClientRect(),vw=v.videoWidth,vh=v.videoHeight;if(!vw||!vh||!r.width||!r.height)return;
-  const k=Math.min(r.width/vw,r.height/vh),dw=vw*k,dh=vh*k,ox=r.left+(r.width-dw)/2,oy=r.top+(r.height-dh)/2;let x=(ev.clientX-ox)/dw,y=(ev.clientY-oy)/dh;if(x<0||x>1||y<0||y>1)return;{const z=(PHC.zi&&!PHC.zi.hw&&PHC.dz>1)?PHC.dz:1;if(z>1){x=.5+(x-.5)/z;y=.5+(y-.5)/z}}
-  let sh=false;try{const ring=document.createElement("div");ring.style.cssText=`position:fixed;left:${ev.clientX-32}px;top:${ev.clientY-32}px;width:64px;height:64px;border:2px solid #fde047;border-radius:50%;pointer-events:none;z-index:9001;transition:opacity .5s .5s`;document.body.appendChild(ring);requestAnimationFrame(()=>{ring.style.opacity="0"});setTimeout(()=>ring.remove(),1200);sh=true}catch(e){}
-  ap(one?{focusMode:"single-shot",pointsOfInterest:[{x,y}]}:{pointsOfInterest:[{x,y}]});
-  if(cont)setTimeout(()=>{try{if(PHC.st===st)ap({focusMode:"continuous"})}catch(e){}},2500)}catch(e){}}}catch(e){}}
+  const k=Math.min(r.width/vw,r.height/vh),dw=vw*k,dh=vh*k,ox=r.left+(r.width-dw)/2,oy=r.top+(r.height-dh)/2;let x=(ev.clientX-ox)/dw,y=(ev.clientY-oy)/dh;if(x<0||x>1||y<0||y>1)return;
+  if(LENS.focus(st,x,y))LENS.ring(ev.clientX,ev.clientY);else if(LENS.af(st)===false)toast("이 렌즈는 초점을 맞출 수 없어요 · 조금 떨어져서 찍거나 🔄 렌즈를 눌러 바꿔 보세요")}catch(e){}}}catch(e){}}
+/* 🔄 렌즈: 뒤 렌즈가 두 개 이상인 폰에만 나와요. 누르면 다음 렌즈로 바꾸고 이 기기에 기억해요 */
+async function phCamLens(my){const n=(await LENS.list()).length,m=$("#phCm");if(n<2||!m||my!==PHC.n||$("#phCln"))return;const b=document.createElement("button");b.type="button";b.id="phCln";b.textContent="🔄 렌즈";b.style.cssText="border-radius:99px;border:0;padding:7px 14px;font-size:14px;font-weight:800;background:#2b2f36;color:#fff";
+ b.onclick=async()=>{if(PHC.rec||PHC.busy)return;if(!await LENS.next(PHC.st))return;await phCamOpen(PHC.lv);if(PHC.st)toast(await LENS.said(PHC.st))};m.appendChild(b)}
 /* 🔍 확대: 카메라가 확대를 지원하면 카메라 확대(화질 그대로), 아니면 화면 가운데를 잘라 확대(화질 조금 떨어짐) · 1×/2×/3× 버튼 + 두 손가락 벌리기 · 카메라를 다시 켜면 1×로 시작 · 전부 try 안에서만(실패해도 그냥 1×로 찍힘) */
 function phCamZoomSet(z){try{const zi=PHC.zi||{};z=Math.max(1,Math.min(zi.max||4,+z||1));PHC.dz=z;const v=$("#phCv");
- if(zi.hw){try{const r=PHC.st.getVideoTracks()[0].applyConstraints({advanced:[{zoom:Math.max(zi.min,Math.min(zi.hmax,z))}]});if(r&&r.catch)r.catch(()=>{})}catch(e){}}
+ if(zi.hw){try{const r=PHC.st.getVideoTracks()[0].applyConstraints({advanced:[{zoom:Math.max(zi.min,Math.min(zi.hmax,z))}]});if(r&&r.catch)r.catch(()=>{});LENS.mid(PHC.st)}catch(e){}}
  else if(v){v.style.transformOrigin="50% 50%";v.style.transform=z>1?`scale(${z})`:""}
  document.querySelectorAll("#phCz [data-z]").forEach(b=>{const on=Math.abs(+b.dataset.z-z)<.05;b.style.background=on?"#fde047":"#2b2f36";b.style.color=on?"#111":"#fff"})}catch(e){}}
 function phCamZoomInit(st,v){try{PHC.dz=1;PHC.zi={max:4};let cp={};try{const tr=st.getVideoTracks()[0];cp=(tr&&tr.getCapabilities&&tr.getCapabilities())||{}}catch(e){}
@@ -7356,7 +7428,7 @@ function phCamWatch(my){clearTimeout(PHC.tm);let k=0;
   const ended=!tr||tr.readyState!=="live",nofr=!v||!v.videoWidth||v.readyState<2,blk=!nofr&&phCamBlack(v);
   if(!ended&&!nofr&&!blk)return;
   if(++k<2){PHC.tm=setTimeout(chk,2000);return}
-  const last=PHC.lv>=PHCS.length-1;
+  const last=PHC.lv>=LENS.last;
   if(!last||(ended&&PHC.rt<1)){const lv=last?PHC.lv:PHC.lv+1;if(last)PHC.rt++;phCamStop();phCamOpen(lv,true);return}
   if(nofr||ended){toast("카메라 화면이 나오지 않아요 · '기본 카메라로 1장'을 써 주세요");phCamClose()}else toast("화면이 검게 나와요 · 렌즈가 가려졌는지 확인해 주세요")};
  PHC.tm=setTimeout(chk,1500)}
@@ -7623,7 +7695,7 @@ async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(PHC
  const c=document.createElement("canvas"),dz=(PHC.zi&&!PHC.zi.hw&&PHC.dz>1)?PHC.dz:1;
  if(dz>1){const sw=Math.round(v.videoWidth/dz),sh=Math.round(v.videoHeight/dz);c.width=sw;c.height=sh;c.getContext("2d").drawImage(v,Math.round((v.videoWidth-sw)/2),Math.round((v.videoHeight-sh)/2),sw,sh,0,0,sw,sh)}else{c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0)}
  try{v.style.opacity=".3";setTimeout(()=>{v.style.opacity=""},90)}catch(e){}try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
- const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));if(!b){toast("사진을 만들지 못했어요");return}
+ LENS.mid(PHC.st);const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.9));if(!b){toast("사진을 만들지 못했어요");return}
  phAdd(p,[b],PH.cur.room)}
 function phOpen(room,id){const p=room==="__q"?PHQ:find(room,id);if(!p)return;PH.cur={room,id};let m=$("#phM");
  if(!m){m=document.createElement("div");m.className="mask";m.id="phM";m.innerHTML='<div class="sheet" id="phS" style="max-width:560px"></div>';
@@ -9926,6 +9998,8 @@ setInterval(fabAvoid,1000);addEventListener("resize",fabAvoid);
 /* ---- 기기 승인 화면 ---- */
 let OKD=false,GPOLL,MJI;
 function clearCache(){try{Object.keys(localStorage).filter(k=>k.startsWith("cc:")).forEach(k=>localStorage.removeItem(k))}catch(e){}}
+/* 📸 케어 사진 앱(cam.html)이 이 기기에 보관한 "안 보낸 사진" 비우기 · 칸 이름·버전·모양은 cam.html의 kopen()과 똑같아야 해요 */
+function camKeepClear(){try{const q=indexedDB.open("sbcam",1);q.onupgradeneeded=()=>q.result.createObjectStore("p",{keyPath:"id"});q.onsuccess=()=>{const d=q.result;try{const t=d.transaction("p","readwrite");t.objectStore("p").clear();t.oncomplete=t.onerror=t.onabort=()=>d.close()}catch(e){d.close()}}}catch(e){}}
 function gateView(st){const c=devCode(AU.uid),req=st.dev&&st.dev.name;
  return `<div style="font-size:44px">🔐</div><h2 style="margin:0">승인된 기기만 사용할 수 있어요</h2>
  <div class="meta">${req?`'<b>${esc(st.dev.name)}</b>' 이름으로 승인을 요청했어요. 관리자(원장님)가 승인하면 자동으로 열립니다.`:"기기 이름을 적고 승인을 요청해 주세요. 관리자(원장님)에게 아래 기기 코드를 알려 주세요."}</div>
@@ -9940,7 +10014,7 @@ async function startGate(){
   if(localStorage.getItem("sbok")==="1"){openApp(false);return}
   $("#gateBody").innerHTML=`<div style="font-size:44px">📡</div><h2 style="margin:0">연결할 수 없어요</h2><div class="meta">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
  if(st.ok){S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});openApp(true);return}
- OKD=false;stopAll();clearCache();try{localStorage.removeItem("sbok")}catch(e){}
+ OKD=false;stopAll();clearCache();if(st.sure)camKeepClear();try{localStorage.removeItem("sbok")}catch(e){}
  $("#gateBody").innerHTML=gateView(st);$("#gate").classList.add("open");
  if(st.dev&&st.dev.name)GPOLL=setInterval(()=>{if(!document.hidden)startGate()},5000)}
 function openApp(online){$("#gate").classList.remove("open");try{phqGo()}catch(e){}$("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
