@@ -1400,7 +1400,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 07:34</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 07:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1467,7 +1467,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tkTitle">⏰ 처치 스케줄</h3><button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
   <div id="tkBody"></div>
 </div></div>
-<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcVh" title="📏 VHS·VLAS 측정 창 · 인투팍스에서 Win+Shift+S로 영상을 캡처한 뒤 누르세요">📏</button><button id="fcRx" title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트의 새 기록을 바로 복사 (로그인한 사람 몫만) → 인투벳에 Ctrl+V" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
+<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcVh" title="📏 VHS·VLAS 측정 창 · 인투팍스에서 Win+Shift+S로 영상을 캡처한 뒤 누르세요">📏</button><button id="fcRx" hidden title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트의 새 기록을 바로 복사 (로그인한 사람 몫만) → 인투벳에 Ctrl+V" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
  <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fq" id="fcRxP" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" aria-label="메시지 입력" placeholder="메시지 입력"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
@@ -4805,6 +4805,7 @@ function fcInit(){const el=$("#fchat"),h=$("#fcH");
  addEventListener("resize",()=>{if(!FC.pip&&el.style.display!=="none"){/* 창이 잠깐 작아졌다 커지면(전화창 등) 원래 자리로 돌아오게, 현재 자리가 아니라 저장해 둔 자리를 기준으로 */const sx=qls("fcx"),sy=qls("fcy");fcPlace(sx!=null&&sx!==""?+sx:(parseFloat(el.style.left)||0),sy!=null&&sy!==""?+sy:(innerHeight-330-Math.max(FCB,fcBot())))}})}
 fcInit();
 /* ---- 💊 처방 용량 스캐너: 인투벳 SOAP 처방(Rx) 표만 잘라 읽고 → 기본 용량을 벗어난 약에 경고
+   12/27부터 채팅창 머리의 버튼(#fcRx)은 숨김(코드맨: 처방전 앱이 있어서 필요 없음) · 다시 쓰려면 그 버튼의 hidden만 지워요 · 기준표 RXS와 판정 rxsJudge는 처방 화면·처방 알림이 계속 써요
    개인정보: 화면 전체는 글자 인식에 쓰지 않음 · 사용자가 드래그한 Rx 표 영역만 이 기기 안에서 읽음 · 사진·글자는 저장·전송 안 함(채팅 공유는 약·용량 줄만, 누를 때만)
    체중은 이름 칸이 아니라 Rx 표의 총량 칸으로 거꾸로 계산 (총량 = 용량 × 체중 × 횟수 × 일수 ÷ 함량) ---- */
 /* 병원 기본 범위(한 번 투여량 mg/kg) · 일반 문헌 기준 · 병원 프로토콜이 우선 · hi2=고양이 상한 · day=하루 최대 · po=경구일 때 범위 */

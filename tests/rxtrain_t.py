@@ -27,7 +27,7 @@ async def main():
         await pg.route(re.compile(r'^https://'),handle2)
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("()=>{qls('fchat','1');fcShow();RXT.gap=30;RXT.tries=8}");await pg.wait_for_timeout(600)
-        await pg.click('#fcRx');await pg.wait_for_timeout(300)
+        await pg.evaluate("rxsOpen()");await pg.wait_for_timeout(300)
         # 가짜 글자 인식기: 첫 번째 읽기는 표 전체(맨 위에 환자 정보 줄), 그다음은 숫자 칸 두 번째 읽기
         FAKE="""()=>{window.Tesseract=window.Tesseract||{};let n=0;const W=(t,y0,y1)=>{const w=t.split(' ');return {text:t,bbox:{x0:10,x1:700,y0,y1},words:[{text:w[0],bbox:{x0:10,x1:90,y0,y1}},{text:'mg/kg',bbox:{x0:300,x1:350,y0,y1}},{text:'PO',bbox:{x0:600,x1:630,y0,y1}}]}};
           const lines=[W('홍길동 010-1234-5678 보호자 김철수',5,25),{text:'RX',bbox:{x0:10,x1:40,y0:100,y1:118},words:[]},W('Famotidine 10mg mg/kg 05 0825 3 2 6 PO 0 0',130,150),W('Pimobendan 5mg mg/kg 0.25 3.125 25 2 50 PO 0 0',160,180),W('Amlodipine 5mg mg/kg 0.1 1.4 14 1 14 PO 0 0',190,210),{text:'다음 기록 메모',bbox:{x0:10,x1:300,y0:300,y1:320},words:[]}];
