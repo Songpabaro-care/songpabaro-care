@@ -66,7 +66,7 @@ async def main():
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(2500)
         await pg.tap('#qSetBtn');await pg.wait_for_timeout(500)
         grp=await pg.evaluate("[...document.querySelectorAll('#qsBody .usegrp')].map(e=>e.textContent)")
-        check('용도는 장소별로 묶임', grp==['진료','입원·처치','검사','접수','그 밖에'], grp)
+        check('용도는 장소별로 묶임', grp==['약','진료','입원·처치','검사','접수','그 밖에'], grp)   # '약' = 처방 전용 태블릿·노트북(12/27)
         check('예전 번호(①~⑧) 없음', await pg.evaluate("!/[①-⑧]/.test(document.querySelector('#qsBody').innerText)"))
         check('설치 용도 버튼 따로 없음', await pg.locator('#qsBody [data-act=pcrole]').count()==0)
         if SHOTS:

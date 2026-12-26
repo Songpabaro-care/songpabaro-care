@@ -77,7 +77,7 @@ async def main():
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('이전 장: 2번 출력됨','2번 출력됨' in t)
         check('이전 장: 달라짐 표시','달라짐' in t)
-        check('이전 장: 용량 경고(처방전 체중 5.2kg 기준)',await pg.evaluate("!!document.querySelector('#rxv .alert')") and 'Famotidine' in t)
+        check('이전 장: 용량 경고(처방전 체중 5.2kg 기준)',await pg.evaluate("!!document.querySelector('#rxv .rxv-warn')") and 'Famotidine' in t)   # 12/27부터 처방전 위의 큰 안내(.rxv-warn)
         check('체중은 처방전 값(5.2 KG)','5.2 KG' in t)
         # 케어 앱 체중과 상관없음: 같은 약 같은 용량이어도 처방전 체중이 다르면 판정이 달라져요
         J=await pg.evaluate("JSON.stringify(rxvJudge({id:'zz1',bw:2,sp:'Canine',days:5,items:[{n:'Famotidine 20mg',u:'mg/kg',q:1.0,qt:20,ea:1,dy:2,tt:10,rt:'PO'}]}).map(o=>o.lv))")
