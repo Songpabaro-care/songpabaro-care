@@ -118,7 +118,8 @@ async def main():
         await tab.screenshot(path='/tmp/qa_t5_dark.png')
         print('\n'.join(LOG));print('errors',errs)
         await b.close()
+        if any(x.startswith('FAIL') for x in LOG): print('SOME FAILED');sys.exit(1)  # 예전엔 글자로만 찍고 끝나서 실패해도 통과로 세어졌음
 try:
     asyncio.run(main())
 except Exception as e:
-    print('\n'.join(LOG));print('CRASH',str(e).split(chr(10))[0][:200])
+    print('\n'.join(LOG));print('CRASH',str(e).split(chr(10))[0][:200]);sys.exit(1)
