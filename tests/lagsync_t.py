@@ -90,7 +90,7 @@ class World:
     def T(s,i): return next((t for t in (s.get(C1+'/tasks') or []) if t and t['id']==i),{})
 # 다른 기기가 조금 전에 바꾼 것(내 저장이 되돌아오기 전에 도착해서, 그 순간 화면을 다시 그리게 됨)
 async def before(w,p='h2/dx',v='다른 기기'): w.write(ROOM+'/care_patients/'+p,v);await asyncio.sleep(.35)
-OPEN="()=>{tkOpen('h1');S.tkSub='rx';tkRender()}"
+OPEN="()=>{tkOpen('h1');S.tkTab='do';S.tkSub='rx';tkRender()}"   # 넓은 화면의 큰 처치 창은 📋 처치표 만들기부터 열려서(12/27), ✅ 처치하기 → 약물 및 처치로 직접 가요
 TICK="(i)=>{const e=document.querySelector(`#tk [data-act=tick][data-t=${i}]`);if(!e)return false;e.click();return true}"
 ED="([i,f])=>{const p=find('care','h1'),t=p.tasks.find(x=>x.id===i);Object.assign(t,f);save('care');render()}"
 # 25ms마다 보면서 있던 것이 없어지는 순간을 적음 (v=체크, D=완료 수)
