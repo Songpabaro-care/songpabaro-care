@@ -293,11 +293,11 @@ async def main():
         await pg.evaluate("RXN.stSeen=undefined;rxnTick()");await pg.wait_for_timeout(1200)
         check('처음 확인할 땐 이전 알림이 조용해요',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==0)
         S['st']={'a:1':{'by':'오간호','nm':'초코','no':'1','at':5},'c:3':{'by':'오간호','nm':'보리','no':'3','at':7}};S['done']=S['done']+[{'k':'d:4','nm':'두부','no':'4','by':'김간호','at':8}]
-        await pg.evaluate("rxnTick()");await pg.wait_for_timeout(1200)
+        await pg.evaluate("rxnTick()");await pg.wait_for_timeout(500)
         n=await pg.evaluate("({g:document.querySelectorAll('#rxn .rc.g').length,b:document.querySelectorAll('#rxn .rc.b').length,t:document.querySelector('#rxn').innerText})")
-        check('새 "다 지었어요"는 초록 카드, 새 "짓는 중"은 파랑 작은 카드',n['g']==1 and n['b']==1 and '두부' in n['t'] and '내 드리세요' in n['t'] and '보리' in n['t'])
+        check('새 "다 지었어요"는 초록 카드, 새 "짓는 중"은 파랑 작은 카드(자리마다 다른 것은 rxalert_t)',n['g']==1 and n['b']==1 and '두부' in n['t'] and '김간호' in n['t'] and '보리' in n['t'])
         await pg.evaluate("rxnTick()");await pg.wait_for_timeout(600)
-        check('같은 알림이 또 뜨지 않아요',await pg.evaluate("document.querySelectorAll('#rxn .rc').length")==2)
+        check('같은 알림이 또 뜨지 않아요(짓는 중은 2초 뒤 저절로 사라져요)',await pg.evaluate("document.querySelectorAll('#rxn .rc.g').length")==1 and await pg.evaluate("document.querySelectorAll('#rxn .rc.b').length")<=1)
         await pg.evaluate("rxnStop();qls('rxn','0')")
         # 폰 화면 회귀: 같은 환자 탭 글자가 보이고(전체 앱의 .tl 규칙과 안 겹침) 알림 바 [확인] 글자가 안 사라져요
         await pg.set_viewport_size({'width':412,'height':860})
