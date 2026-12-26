@@ -1,5 +1,5 @@
 # 📱 처방 화면이 폰에서 글이 아무리 길어도 안 깨지는지: 옆으로 안 밀림 · 약마다 숫자 7칸이 다 보임(폰=리스트 줄, 넓은 화면=종이 모양 줄, 둘 중 하나만)
-#    · 숫자가 줄 중간에서 안 쪼개짐 · 글자끼리 안 겹침 · 버튼이 화면 안에 있음 · 탭을 진짜로 누르면 바뀜 · 글씨 1.5배
+#    · 같은 약 안쪽 줄은 바짝, 약과 약 사이는 그보다 넓게(가는 줄) · 숫자가 줄 중간에서 안 쪼개짐 · 글자끼리 안 겹침 · 버튼이 화면 안에 있음 · 탭을 진짜로 누르면 바뀜 · 글씨 1.5배
 # `python3 -m http.server 8123` 후 실행 (자료는 모두 가짜)
 import asyncio,re,sys
 src=open('tests/photo_t.py',encoding='utf-8').read().split('\nasync def main(')[0];exec(src)
@@ -23,13 +23,16 @@ LOOK=r"""()=>{const W=document.documentElement.clientWidth,rx=document.querySele
  // 약마다: 보이는 값 줄은 하나뿐이고, 처방의 숫자·단위·경로가 다 있고, 숫자가 줄 중간에서 안 쪼개져요
  const P=rxvGroups().find(x=>x.pk===RXV.sel),cur=P.list.find(g=>g.id===RXV.tab[P.pk])||P.list[0],N=[...rx.querySelectorAll('.rxv-paper td.dn')].filter(vis).map(x=>x.parentElement);let seen=0;
  if(N.length!==cur.r.items.length)bad.push('약 이름 줄 '+N.length+'/'+cur.r.items.length);
- cur.r.items.forEach((it,i)=>{const L=[];let e=N[i]&&N[i].nextElementSibling;while(e&&!e.querySelector('td.dn')){if(vis(e)&&!e.querySelector('.wm'))L.push(e);e=e.nextElementSibling}
+ cur.r.items.forEach((it,i)=>{const L=[];let e=N[i]&&N[i].nextElementSibling;while(e&&!e.querySelector('td.dn')){if(vis(e)&&!e.querySelector('.wm')&&!e.classList.contains('rxv-sp'))L.push(e);e=e.nextElementSibling}
   const want=it.raw?0:1;if(L.length!==want){bad.push('값 줄 '+L.length+'개 · '+it.n.slice(0,12));return}if(it.raw){if(!rx.querySelector('.rxv-paper').innerText.includes(it.raw))bad.push('읽은 글자 안 보임');return}
   const t=L[0].innerText.replace(/\s+/g,' '),k=t.split(' ');[it.q,it.qt,it.ea,it.dy,it.tt,it.rt].forEach(v=>{if(!k.includes(String(v)))bad.push('안 보임 '+v+' · '+it.n.slice(0,12))});if(!t.includes(it.u+(it.uf?' '+it.uf:'')))bad.push('단위 안 보임 '+it.n.slice(0,12));seen++;
   [...L[0].querySelectorAll('b,td')].filter(x=>vis(x)&&/^[\d.]+$/.test(x.textContent.trim())).forEach(x=>{const g=document.createRange();g.selectNodeContents(x);if(new Set([...g.getClientRects()].map(r=>Math.round(r.top))).size>1)bad.push('숫자 쪼개짐 '+x.textContent)})});
+ // 줄 간격: 약마다 글자 줄의 가운데 높이를 재요. 안쪽 = 이름 마지막 줄 → 첫 값 줄, 사이 = 앞 약의 마지막 글자 줄 → 다음 약 이름
+ const mids=r=>{const g=document.createRange();g.selectNodeContents(r);return [...g.getClientRects()].filter(x=>x.width>1&&x.height>5).map(x=>(x.top+x.bottom)/2)};const G=[...rx.querySelectorAll('.rxv-paper .rxv-g')].map(b=>{const t=[...b.querySelectorAll('tr')].filter(x=>vis(x)&&!x.classList.contains('rxv-sp'));const n=mids(t[0].querySelector('td.dn')),v=t[1]&&!t[1].querySelector('.wm')?mids(t[1]):[];return {n0:Math.min(...n),n1:Math.max(...n),v0:v.length?Math.min(...v):0,end:Math.max(...t.flatMap(x=>mids(x))),line:parseFloat(getComputedStyle(b).borderTopWidth)}});
+ const inn=Math.max(...G.filter(x=>x.v0).map(x=>x.v0-x.n1)),btw=Math.min(...G.slice(1).map((x,i)=>x.n0-G[i].end));
  // 버튼 글자가 세로로 쪼개지지 않아요(두 줄까지만)
  rx.querySelectorAll('button').forEach(b=>{if(!vis(b)||b.classList.contains('picbtn'))return;const g=document.createRange();g.selectNodeContents(b);const n=new Set([...g.getClientRects()].map(r=>Math.round(r.top/8))).size;if(n>2)bad.push('버튼 글자 '+n+'줄 · '+b.textContent.trim().slice(0,10))});
- return {bad:[...new Set(bad)].slice(0,6),seen,cnt:rx.querySelector('.rxv-hd th').textContent.trim(),phone:!![...rx.querySelectorAll('tr.rxv-vp')].filter(vis).length,paper:!![...rx.querySelectorAll('tr.rxv-vl')].filter(vis).length}}"""
+ return {bad:[...new Set(bad)].slice(0,6),inn:Math.round(inn),btw:Math.round(btw),line:G.slice(1).every(x=>x.line>=1),seen,cnt:rx.querySelector('.rxv-hd th').textContent.trim(),phone:!![...rx.querySelectorAll('tr.rxv-vp')].filter(vis).length,paper:!![...rx.querySelectorAll('tr.rxv-vl')].filter(vis).length}}"""
 async def main():
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"폰","ok":True}},"rooms":{"songpa-baro-care":{}}})
     ok=True;errs=[]
@@ -50,6 +53,7 @@ async def main():
             await pg.wait_for_function("document.querySelectorAll('#rxv .rxv-pt').length===2&&!!document.querySelector('#rxv .mki')",timeout=20000);await pg.wait_for_timeout(300);r=await pg.evaluate(LOOK);phone=w<=640
             check(f'{nm}: 긴 이름·단위·숫자에도 안 깨지고, 약 6개의 숫자가 다 보여요(못 읽은 1개는 읽은 글자)',not r['bad'] and r['seen']==6 and r['cnt']=='약 7개',r)
             check(f'{nm}: '+('폰 리스트 줄만' if phone else '종이 모양 줄만')+' 보여요',r['phone']==phone and r['paper']==(not phone),r)
+            check(f'{nm}: 같은 약 안쪽 줄은 바짝 붙고(줄에서 줄 {r["inn"]}px), 약과 약 사이는 더 넓고({r["btw"]}px) 가는 줄이 있어요',r['inn']<=21*zoom and r['btw']>=r['inn']+5 and r['btw']<=32*zoom and r['line'],r)
             # 짓는 중(긴 이름 두 명) · 사진 있음 · 수의사 확인 · 긴 알림 · 되돌리기 줄
             ST['a1:1003600']={'by':'김테크니션·박간호조무사','at':1766750000000,'nm':'x','no':'1'};await pg.evaluate("RXV.pic['a1']={url:'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7'};rxvPoll()");await pg.wait_for_function("document.querySelectorAll('#rxv .rxv-mkb button').length===2",timeout=20000);await pg.wait_for_timeout(200);r=await pg.evaluate(LOOK)
             cov=await pg.evaluate("(()=>{const a=document.querySelector('#rxv .mki').getBoundingClientRect(),t=document.querySelector('.rxv-paper .hosp').getBoundingClientRect(),s=document.querySelector('.rxv-paper .stamp').getBoundingClientRect();return innerWidth<=640?a.bottom<=t.top+1&&a.bottom<=s.top+1:a.bottom<=t.top+1})()")
@@ -62,9 +66,9 @@ async def main():
             await pg.evaluate("(()=>{RXV.note='';rxvRender();const t=document.querySelectorAll('#rxv .rxv-tab .rxv-tl')[1];t.scrollIntoView({block:'center'})})()");x,y=await pg.evaluate("(()=>{const r=document.querySelectorAll('#rxv .rxv-tab .rxv-tl')[1].getBoundingClientRect();return [r.left+15,r.top+r.height/2]})()")
             await pg.mouse.click(x,y);await pg.wait_for_timeout(200);r=await pg.evaluate(LOOK)
             check(f'{nm}: 다른 장 탭을 진짜로 누르면 그 장으로 바뀌어요',await pg.evaluate("document.querySelectorAll('#rxv .rxv-tab')[1].classList.contains('on')") and r['cnt']=='약 2개' and r['seen']==2 and not r['bad'],r)
-            if phone: # 폰에서는 숫자 줄을 눌러도 ✅
-                await pg.evaluate("document.querySelector('#rxv tr.rxv-vp td').scrollIntoView({block:'center'})");x,y=await pg.evaluate("(()=>{const r=document.querySelector('#rxv tr.rxv-vp td').getBoundingClientRect();return [r.left+60,r.top+r.height/2]})()")
-                await pg.mouse.click(x,y);await pg.wait_for_timeout(200);check(f'{nm}: 숫자 줄을 눌러도 그 약에 ✅가 돼요',await pg.evaluate("document.querySelector('#rxv td.dn').innerText.includes('✅')&&document.querySelector('#rxv tr.rxv-vp').classList.contains('ckd')"))
+            # 숫자 줄을 눌러도 ✅ (줄이 촘촘해서 누르는 곳을 약 한 덩어리로 넓혔어요)
+            q='#rxv tr.rxv-v'+('p' if phone else 'l');await pg.evaluate("q=>document.querySelector(q).scrollIntoView({block:'center'})",q);x,y=await pg.evaluate("q=>{const r=document.querySelector(q).getBoundingClientRect();return [r.left+60,r.top+r.height/2]}",q)
+            await pg.mouse.click(x,y);await pg.wait_for_timeout(200);check(f'{nm}: 숫자 줄을 눌러도 그 약에 ✅가 돼요',await pg.evaluate("q=>document.querySelector('#rxv td.dn').innerText.includes('✅')&&document.querySelector(q).classList.contains('ckd')",q))
             await ctx.close()
         await asyncio.gather(one(280),one(360),one(412),one(360,1.5));await asyncio.gather(one(641),one(820),one(1280))
         await b.close()
