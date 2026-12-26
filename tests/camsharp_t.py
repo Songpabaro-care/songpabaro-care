@@ -38,7 +38,7 @@ async def main():
         await g.wait_for_function("!CAM.busy");await shot(g,2);r=await see(g,1,(255,34,34));check('사진이 나온 뒤 화면이 풀릴 때까지 기다림 · 다음 장은 새 화면',w and r['c'] and await g.evaluate("PHONE.calls.length===1"));await c.close()
         # 사진 기능이 멈춤 → 사진은 담기고, 버튼은 남고, 카메라를 다시 켬
         c,g=await go("addEventListener('DOMContentLoaded',()=>{CFG.sharpMs=300})",mode='hang');await g.evaluate("PHONE.tint='#28f'");await g.wait_for_timeout(150)
-        w=await g.evaluate("(async()=>{const t=performance.now();$('#shot').click();while(PHONE.calls.length<2)await sleep(20);return performance.now()-t})()");check('안 되면 기다리지 않고 바로 카메라를 다시 켬(%d ms)'%w,w<2300)
+        w=await g.evaluate("(async()=>{const t=performance.now();$('#shot').click();while(PHONE.calls.length<2&&performance.now()-t<6000)await sleep(20);return performance.now()-t})()");check('안 되면 기다리지 않고 바로 카메라를 다시 켬(%d ms)'%w,w<2300)
         await g.wait_for_function("Q.length===1&&!CAM.busy");r=await see(g,0,(34,136,255));check('사진 기능이 멈춰도 사진은 담김(장면)',[r['w'],r['h'],r['c']]==[960,1280,True])
         check('멈춘 뒤에도 ✨ 버튼이 그대로 켜져 있음',await g.evaluate("CAM.sharp===true&&"+btn) and await g.evaluate("localStorage.camSharp===undefined"))
         await g.wait_for_function("PHONE.calls.length===2&&!!CAM.st&&!PHONE.frozen");check('멈춘 화면은 카메라를 다시 켜서 풀어 줌 · 이유 알림',await g.evaluate("$('#toast').textContent.includes('다시 켤게요')"))
@@ -47,8 +47,12 @@ async def main():
         # 두 번 잇달아 안 되면 이번에는 장면만(매번 기다리지 않게), ✨를 껐다 켜면 다시 시도
         c,g=await go(mode='reject');await shot(g,1);await g.wait_for_function("PHONE.calls.length===2&&!!CAM.st");await g.wait_for_timeout(250);await shot(g,2);await g.wait_for_function("PHONE.calls.length===3&&!!CAM.st");await g.wait_for_timeout(250)
         check('두 번 안 되면 알림',await g.evaluate("$('#toast').textContent.includes('가장 또렷한')"));await shot(g,3)
-        check('세 번째부터 사진 기능을 안 쓰고 카메라도 안 껐다 켬 · ✨는 그대로',await g.evaluate("PHONE.shots===2&&PHONE.calls.length===3&&CAM.inf.how==='✨ 장면 고르기'&&"+btn))
-        await g.click('[data-a=sharp]');await g.click('[data-a=sharp]');await g.evaluate("PHONE.mode='ok'");await shot(g,4);check('✨를 껐다 켜면 사진 기능을 다시 써 봄',await g.evaluate("PHONE.shots===3&&CAM.inf.how==='✨ 사진 기능'"));await c.close()
+        check('세 번째부터 사진 기능을 안 쓰고 카메라도 안 껐다 켬 · ✨는 그대로',await g.evaluate("PHONE.shots===2&&PHONE.calls.length===3&&CAM.inf.how==='✨ 장면 고르기(이 폰은 사진 기능이 안 돼서)'&&"+btn))
+        re_=lambda n:g.wait_for_function(f"!!CAM.st&&$('#v').videoWidth>0&&Q.length==={n}")
+        await g.reload();await re_(3);await g.wait_for_timeout(200);await shot(g,4);check('앱을 다시 열어도 기억해서 첫 장부터 안 기다림 · ✨는 그대로',await g.evaluate("PHONE.shots===0&&PHONE.calls.length===1&&CAM.inf.how.includes('이 폰은')&&"+btn))
+        await g.click('[data-a=sharp]');await g.click('[data-a=sharp]');await g.evaluate("PHONE.mode='ok'");await shot(g,5);check('✨를 껐다 켜면 사진 기능을 다시 써 봄',await g.evaluate("PHONE.shots===1&&CAM.inf.how==='✨ 사진 기능'&&!+localStorage.camPic"))
+        await g.evaluate("localStorage.camPic=Date.now()-7*864e5+6e4");await g.reload();await re_(5);await g.wait_for_timeout(200);await shot(g,6);w=await g.evaluate("PHONE.shots")
+        await g.evaluate("localStorage.camPic=Date.now()-7*864e5-1");await g.reload();await re_(6);await g.wait_for_timeout(200);await shot(g,7);check('기억은 7일 · 지나면 다시 써 봄',[w,await g.evaluate("PHONE.shots")]==[0,1]);await c.close()
         # 사진 기능이 없는 폰: 버튼은 있고, 누른 순간 흔들렸어도 또렷한 장면을 고름
         c,g=await go(noic=True);check('사진 기능이 없는 폰에도 ✨ 버튼',await g.evaluate("!window.ImageCapture&&"+btn))
         SHAKE="(()=>{PHONE.blur=70;return new Promise(r=>setTimeout(()=>{setTimeout(()=>{PHONE.blur=0},90);$('#shot').click();r()},250))})()"

@@ -124,7 +124,7 @@ const LENS=(()=>{const KEY="camLens",NUM=/^camera2?\s+(\d+),\s*facing back(?!.*i
  const said=async st=>{const L=await list(),i=L.findIndex(d=>d.id===cfg(st).deviceId);return i<0?"🔄 렌즈를 바꾸지 못했어요":`🔄 뒤 렌즈 ${i+1}/${L.length} · ${af(st)===false?"초점이 고정된 렌즈예요 (가까우면 흐려요)":"초점을 맞출 수 있는 렌즈예요"} · 이 기기에 기억했어요`};
  return{last,open,next,said,list,af,cap,cfg,num,focus,mid,spot,ring}})();
 /* [렌즈·초점 끝] */
-const CAM={st:null,n:0,lv:0,z:1,zi:{max:3},tm:null,busy:false,torch:false,sharp:LS.get("camSharp")!=="0",fail:0,tip:0,inf:{},io:false};
+const CAM={st:null,n:0,lv:0,z:1,zi:{max:3},tm:null,busy:false,torch:false,sharp:LS.get("camSharp")!=="0",fail:Date.now()-LS.get("camPic")<6048e5?2:0/* 이 폰은 사진 기능이 안 됨(camPic에 적은 때부터 7일) */,tip:0,inf:{},io:false};
 const camMsg=h=>{const m=$("#msg");m.innerHTML=h;m.style.display=h?"grid":"none"};
 const FALL='<label class="b">📷 기본 카메라로 찍기<input type="file" accept="image/*" capture="environment" data-add hidden></label>';
 const RETRY=FALL+'<button type="button" class="b" data-a="retry">카메라 다시 켜기</button>';
@@ -200,18 +200,18 @@ async function still(here){let i;try{const p=new ImageCapture(track()).takePhoto
  catch(e){return null}finally{clearInterval(i)}}
 /* 찰칵. ✨ 선명이 꺼져 있으면 누른 순간의 장면 그대로(빠름).
    켜져 있으면 ① 잠깐 여러 장면을 보고 가장 또렷한 것을 골라 두고 ② 폰의 사진 기능으로 한 장 더 찍어, 그게 눈에 띄게 흐리거나 어둡지 않으면 그걸 써요.
-   사진 기능이 안 되면 ①을 쓰고 카메라를 다시 켜요(화면이 멈춘 채 남는 폰이 있어서). 두 번 잇달아 안 되면 이번에 여는 동안은 ①만 써요 */
+   사진 기능이 안 되면 ①을 쓰고 카메라를 다시 켜요(화면이 멈춘 채 남는 폰이 있어서). 두 번 잇달아 안 되면 이 폰은 7일 동안 ①만 써요(열 때마다 몇 초씩 기다리지 않게 · ✨를 껐다 켜면 바로 다시 해 봐요) */
 async function shot(){const v=$("#v");if(CAM.busy)return;if(!CAM.st||!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");return}
  if(full())return;
  const my=CAM.n,st=CAM.st,z=CAM.z,t0=Date.now(),here=()=>my===CAM.n;let back=false,how="빠른 촬영";CAM.busy=true;$("#shot").classList.add("w");
  v.style.opacity=".3";setTimeout(()=>{v.style.opacity=""},120);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
  try{const dz=CAM.zi.hw?1:z,grab=()=>fit(v,v.videoWidth,v.videoHeight,dz);let c=grab(),pic=false;
   if(CAM.sharp){$("#ing").style.display="block";camTip("");pic=!!window.ImageCapture&&!CAM.torch&&CAM.fail<2;/* 🔦를 켠 채로는 사진 기능이 불을 꺼 버려요 */
-   let a=look(c);how="✨ 장면 고르기";
+   let a=look(c);how=CAM.fail<2?"✨ 장면 고르기":"✨ 장면 고르기(이 폰은 사진 기능이 안 돼서)";
    for(let i=pic?2:4;i&&here();i--){await sleep(50);if(!await fresh(400)||!here())break;const d=grab(),y=look(d);if(y.s>a.s){c.width=0;c=d;a=y}else d.width=0}
    if(pic&&here()){const m=await still(here);
     if(m){CAM.fail=0;const d=fit(m,m.width,m.height,dz),y=look(d);m.close();if(y.s>=a.s*.5&&y.m>=a.m*.5){c.width=0;c=d;how="✨ 사진 기능"}else{d.width=0;how="✨ 장면 고르기(사진 기능이 더 흐려서)"}}
-    else if(here()){back=true;how="✨ 장면 고르기(사진 기능이 안 돼서)";toast(++CAM.fail<2?"✨ 이번 사진은 영상 장면으로 담았어요 · 카메라를 다시 켤게요":"✨ 이 폰은 사진 기능이 잘 안 돼서, 지금부터 여러 장면 중 가장 또렷한 것을 골라요")}}}
+    else if(here()){back=true;how="✨ 장면 고르기(사진 기능이 안 돼서)";if(++CAM.fail>1)LS.set("camPic",Date.now());toast(CAM.fail<2?"✨ 이번 사진은 영상 장면으로 담았어요 · 카메라를 다시 켤게요":"✨ 이 폰은 사진 기능이 잘 안 돼서, 지금부터 여러 장면 중 가장 또렷한 것을 골라요")}}}
   await addBlob(await jpg(c));CAM.inf={...CAM.inf,how,ms:Date.now()-t0};$("#ing").style.display="none";LENS.mid(st);
   if(pic&&!back&&here()&&!await fresh(2500))back=true}
  catch(e){toast("사진을 만들지 못했어요 · 다시 눌러 주세요")}
@@ -385,7 +385,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)r
  else if(d.a==="full")location.href=FULL;
  else if(d.a==="all"){const on=!Q.every(x=>x.use);Q.forEach(x=>{x.use=on});draw()}
  else if(d.a==="torch"){CAM.torch=!CAM.torch;adv({torch:CAM.torch});b.classList.toggle("on",CAM.torch);b.setAttribute("aria-pressed",CAM.torch)}
- else if(d.a==="sharp"){CAM.sharp=!CAM.sharp;CAM.fail=0;LS.set("camSharp",CAM.sharp?"1":"0");b.classList.toggle("on",CAM.sharp);b.setAttribute("aria-pressed",CAM.sharp);toast(CAM.sharp?"✨ 더 선명하게 찍어요 (조금 느려요)":"빠르게 찍어요 · 움직이는 아이에게 좋아요")}});
+ else if(d.a==="sharp"){CAM.sharp=!CAM.sharp;CAM.fail=0;LS.set("camPic",0);LS.set("camSharp",CAM.sharp?"1":"0");b.classList.toggle("on",CAM.sharp);b.setAttribute("aria-pressed",CAM.sharp);toast(CAM.sharp?"✨ 더 선명하게 찍어요 (조금 느려요)":"빠르게 찍어요 · 움직이는 아이에게 좋아요")}});
 document.addEventListener("input",e=>{if(e.target.id==="q")filter()});
 document.addEventListener("change",async e=>{const t=e.target;
  if(t.id==="kp"){const n=[...Q,...SENT.filter(s=>s.st==="bad").flatMap(s=>s.L)].filter(x=>!x.ok&&Date.now()-x.t>t.value*36e5).length;
