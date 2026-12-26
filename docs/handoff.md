@@ -223,7 +223,7 @@
 
 | | 할 일 | 끝났다는 신호 |
 |---|---|---|
-| 1 | **💊 처방전을 종이와 똑같이 읽는지 보기** (6-4의 8번). 12/26 첫 장에서 단위가 `mg/kg sid`인 약이 다음 약에 붙어 읽혀서 고쳤어요 | 진짜 처방 10~20장에서 약 개수와 숫자가 종이와 같음 |
+| 1 | **💊 처방전을 종이와 똑같이 읽는지 보기** (6-4의 8번). 12/26 첫 장에서 단위가 `mg/kg sid`인 약이 다음 약에 붙어 읽혀서 고쳤고, 노트북을 새 버전으로 바꾼 뒤 같은 처방의 약 5개가 다 나왔어요 | 진짜 처방 10~20장에서 약 개수와 숫자가 종이와 같음 |
 | 2 | **페노 기록이 쌓이기 시작하면 코드맨에게 알리기** (약속, 아직 안 알림) | 같은 로그에 `🧾 페노 나간 기록을 남겼어요` |
 | 3 | 처방 재고 차감 켜기. 12/26에 `"dry":true`(시험 모드)로 켰어요. 며칠 로그를 보고, 원장님 승인 뒤 `dry`를 지워요. 약장 앱도 12/24에 [취소] 계산을 고친 판이어야 해요 | `🔎 EA 뜻 확인`에서 "전체"가 대부분이고 `🧪 한꺼번에 빼기 확인`이 나옴 |
 | 4 | 검사 시약 차감 켜기. LIS 로그의 "빼려던 것"과 실제 쓴 양을 맞춰 보고, 남은 시약을 세어 재고 앱에 넣은 뒤 `dry`를 지워요 | 재고 앱 숫자가 실제와 맞음 |
@@ -239,7 +239,7 @@
 
 작게 고칠 만한 것 (아직 아무도 안 고쳤고, 코드맨 말이 있을 때 해요)
 - 앱 ⚙ 설정과 확장 화면의 "3분마다 읽고" 글이 실제(꺼짐)와 달라요.
-- `rx/sb-rx.ps1`에는 12/26에 TLS 1.2를 켜는 줄을 넣었어요. 처치실 노트북에서 **보내기**는 그 전에도 됐어요(12/26). 스스로 **새 버전 받기**가 되는지는 아직 못 봤어요. 안 되면 6-4의 "바로 새 버전으로 바꾸기" 한 줄을 써요.
+- `rx/sb-rx.ps1`에는 12/26에 TLS 1.2를 켜는 줄을 넣었어요. 처치실 노트북에서 **보내기**는 그 전에도 됐어요(12/26). 스스로 **새 버전 받기**가 되는지는 아직 못 봤어요(12/26에는 새 버전이 나오고 1시간쯤 안 바뀌어서 손으로 바꿨어요. 아직 때가 안 됐던 것일 수도 있어요). 다음 새 버전 때 봐요. 안 되면 6-4의 "바로 새 버전으로 바꾸기" 한 줄을 써요.
 - 수액·CRI를 **끊은** 시각은 기록에 남지 않아요. 걸기와 속도 바꾸기는 남아요.
 - 테스트 `recv_t`, `rxdoor_t`, `rxstock_t`는 같은 프로그램을 띄워서 동시에 돌면 하나가 실패해요(12-4). `tests/run_all.sh`에서 이 셋만 차례로 돌리면 없어져요.
 
@@ -251,9 +251,9 @@
 > - 읽기 프로그램은 창 없이 돌아서, 잘 도는지 보려면 작업 관리자에서 끄고 창으로 켜요: `powershell -NoProfile -ExecutionPolicy Bypass -File C:\songpabaro-rx\sb-rx.ps1 -NoUpdate`. `📡 COM4 듣는 중`과 `📤 서버 PC로 보냈어요`가 나와야 해요. 이 창은 새 버전을 안 받으니, 다 봤으면 닫고 `wscript C:\songpabaro-rx\rx.vbs`로 다시 켜요(그냥 닫아도 10분 안에 저절로 켜져요).
 > - 처음엔 안 올라오다가 프로그램을 껐다 켜니 됐어요. `send.txt`의 `key=`를 적기 전에 프로그램이 먼저 켜져 있었던 것으로 보여요(켤 때 한 번만 읽어요).
 > - 노트북은 충전기를 꽂고 덮개를 열어 둬요.
-> - **바로 새 버전으로 바꾸기**(1시간을 못 기다리거나 스스로 안 바뀔 때): 처치실 노트북의 PowerShell에 아래 한 줄을 붙여 넣어요. 새 파일을 받아 확인하고, 읽기 프로그램만 껐다가 다시 켜요. 다른 PC에서 붙여 넣으면 아무것도 안 하고 알려 줘요.
+> - **바로 새 버전으로 바꾸기**(1시간을 못 기다리거나 스스로 안 바뀔 때): 처치실 노트북의 PowerShell에 아래 한 줄을 붙여 넣어요. 새 파일을 받아 확인하고, 읽기 프로그램만 껐다가 다시 켜요. 다른 PC에서 붙여 넣으면 아무것도 안 하고 알려 줘요. **12/26 밤에 진짜 노트북에서 이 한 줄로 바꿨어요**(`성공` 글자가 나왔고, 다시 뽑은 처방에서 `mg/kg sid` 약까지 5개가 다 나왔어요). 파란 창이나 검은 창으로 읽기 프로그램을 켜 둔 채면 먼저 닫으라고 알려 줘요.
 >   ```
->   try{$d='C:\songpabaro-rx';if(!(Test-Path "$d\rx.vbs")){throw '이 PC가 아니에요. 처치실 노트북에서 붙여 넣어 주세요'};[Net.ServicePointManager]::SecurityProtocol='Tls12';$t="$env:TEMP\sbrx-$(Get-Random).ps1";Invoke-WebRequest -UseBasicParsing "https://songpabaro-care.github.io/songpabaro-care/rx/sb-rx.ps1?v=$(Get-Random)" -OutFile $t -ErrorAction Stop;if([IO.File]::ReadAllText($t) -notmatch "VER = '(2026-12-2[6-9][^']*)'"){throw '받은 파일이 이상해요'};$v=$Matches[1];Get-CimInstance Win32_Process|Where-Object{$_.ProcessId -ne $PID -and $_.CommandLine -match 'sb-rx\.ps1'}|ForEach-Object{Stop-Process -Id $_.ProcessId -Force};Start-Sleep 1;Copy-Item $t "$d\sb-rx.ps1" -Force;wscript "$d\rx.vbs";Start-Sleep 6;if(Get-CimInstance Win32_Process|Where-Object{$_.ProcessId -ne $PID -and $_.CommandLine -match 'sb-rx\.ps1'}){"성공: 새 버전 $v 로 바꿨고 다시 켜졌어요"}else{"새 버전 $v 는 받았는데 아직 안 켜졌어요. 10분 뒤 처방전을 뽑아 보세요"}}catch{"실패: $($_.Exception.Message)"}
+>   try{$d='C:\songpabaro-rx';"이 PC: $env:USERNAME";if(!(Test-Path "$d\rx.vbs")){throw '이 PC가 아니에요. 처치실 노트북에서 붙여 넣어 주세요'};$q={Get-CimInstance Win32_Process|Where-Object{$_.ProcessId -ne $PID -and $_.CommandLine -match 'sb-rx\.ps1'}};"지금 버전: "+[regex]::Match([IO.File]::ReadAllText("$d\sb-rx.ps1"),"VER = '([^']*)'").Groups[1].Value+", 돌고 있는 읽기 프로그램 "+@(&$q).Count+"개";[Net.ServicePointManager]::SecurityProtocol='Tls12';$t="$env:TEMP\sbrx-$(Get-Random).ps1";Invoke-WebRequest -UseBasicParsing "https://songpabaro-care.github.io/songpabaro-care/rx/sb-rx.ps1?v=$(Get-Random)" -OutFile $t -ErrorAction Stop;if([IO.File]::ReadAllText($t) -notmatch "VER = '(20\d\d-\d\d-\d\d[^']*)'"){throw '받은 파일이 이상해요'};$v=$Matches[1];&$q|ForEach-Object{Stop-Process -Id $_.ProcessId -Force};Start-Sleep 2;$m=New-Object Threading.Mutex($false,'Global\SongpaBaroRX');$f=$false;try{$f=$m.WaitOne(2000)}catch [Threading.AbandonedMutexException]{$f=$true};if(!$f){throw '읽기 프로그램이 다른 창에 떠 있어요. 노트북의 파란 창과 검은 창을 모두 닫고 다시 붙여 넣어 주세요'};$m.ReleaseMutex();$m.Dispose();Copy-Item $t "$d\sb-rx.ps1" -Force;wscript "$d\rx.vbs";Start-Sleep 8;if(@(&$q).Count){"성공: 새 버전 $v 로 바꿨고 다시 켜졌어요"}else{"새 버전 $v 는 받았는데 안 켜졌어요. 노트북을 껐다 켜 주세요"}}catch{"실패: $($_.Exception.Message)"}
 >   ```
 
 > **예전 안내에서 바로잡은 것**: 설정 파일 `send.txt`의 위치는 `C:\songpabaro-rx`가 아니라 **`%APPDATA%\songpabaro-rx\send.txt`** 예요. 프로그램 파일만 `C:\songpabaro-rx`에 들어가요.
@@ -522,6 +522,7 @@
 - 읽기 프로그램(`Rx-Row`)은 **몇 번째 칸인지 세지 않고 숫자가 이어지는 자리**로 줄을 나눠요. 단위가 `mg/kg sid`처럼 두 단어인 약이 있어서예요(12/26). `sid`는 `uf`로 따로 보내고 단위 `u`는 `mg/kg` 그대로 둬요. 그래야 용량 경고와 서버 PC의 EA 확인이 알아봐요.
 - 폰(640px 이하)은 종이 모양 표 대신 **리스트 줄**(이름 / 용량·횟수 / 오른쪽 큰 알 수)이에요. 한 약에 두 줄(`rxv-vl` 넓은 화면, `rxv-vp` 폰)을 그리고 CSS로 하나만 보여요. 숫자 칸을 고치면 **둘 다** 고쳐요. `tests/rxphone_t.py`가 긴 글로 확인해요.
 - **밤 화면**: "자동"은 밤 9시~아침 7시에 저절로 어두워져요. 처방전(`.rxv-paper`)은 밤에도 흰 종이라 안에서 밝은 색을 다시 정해 뒀고, 둘레는 `var(--card)` 같은 변수로 어두워져요. 바탕을 `#fff`로 고정하면 글자가 안 보여요(12/26까지 밤에는 용량 경고 난 약의 이름이 거의 안 보였어요). `tests/rxdark_t.py`가 글자마다 대비를 재요.
+- **약 줄 간격**(12/26 코드맨: "같은 약은 많이 줄이고 약 사이는 조금 덜 줄여, 타이트하지만 구분되게"): 약 하나가 `tbody.rxv-g` 하나예요. 안쪽 줄은 바짝(줄 높이 1.25), 약 사이는 위아래 5px + 가는 줄. 약에 줄을 더할 때는 그 약의 `rxv-g` 안, 맨 끝 `rxv-sp`(빈 줄) 앞에 넣어요.
 - 이 화면의 새 클래스 이름은 `rxv-`로 시작해요. 앱 전체가 쓰는 `.tab`·`.tl`·`.hd`·`.bdg`와 이름이 겹쳐서 같은 환자의 처방 탭이 **손으로 안 눌리고** 배지가 안 보인 적이 있어요(12/26에 고침).
 - 숫자를 못 읽은 줄은 **버리거나 옆 약에 붙이지 않고** 읽은 글자 그대로(`raw`) 남겨 ⚠️ 읽기 의심으로 보여 줘요. 약이 조용히 빠지는 것이 가장 위험해요.
 - 처방마다 읽은 프로그램 버전(`v`)이 같이 와요. `index.html`의 `RXV_RD`보다 옛것이면 "약 개수를 종이와 꼭 맞춰 보세요"가 떠요. 읽기 프로그램에서 **약이 빠지거나 숫자가 틀리는** 잘못을 고칠 때는 `RXV_RD`도 같이 올려요.
