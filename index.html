@@ -1400,7 +1400,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 07:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 08:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2982,12 +2982,14 @@ function rxCatRg(x){if(!x||x.f==="CRI")return null;const rd=t=>/\/kg/.test(t)&&!
 const rxCatTx=c=>c.lo>0?`${c.lo}–${c.hi} mg/kg`:`${c.hi} mg/kg 이하`;
 /* 공통(개) 참고 범위: 고양이 부분을 뺀 글에서 mg/kg 바로 앞의 숫자 (남는 게 없으면 글 전체) · mcg 글은 null */
 const rgMgkg=rg=>{const t=String(rg||""),f=s=>s.match(/([\d.]+)(?:\s*[–~-]\s*([\d.]+))?\s*mg\/kg/);return /mcg/.test(t)?null:f(t.replace(/고양이[^·,]*/g,""))||f(t)};
+/* 글에 CRI와 볼러스를 같이 적은 약("1–2 mg/kg/일 CRI (볼러스 0.2–0.5 q8h)" = 메토클로프라마이드): 간격이 CRI가 아니면 볼러스 숫자로 봐요 · mg/kg 글만 */
+const rgBol=x=>{const t=String(rgOf(x)||"");return x&&x.f&&x.f!=="CRI"&&/mg\/kg/.test(t)&&!/mcg|[µμ]g|㎍/.test(t)?t.match(/볼러스\s*([\d.]+)(?:\s*[–~-]\s*([\d.]+))?(?![\d.]|\s*[–~-]\s*\d|\s*(?:mL|IU|U|mEq|분|시간|일|회|h\b|%))/i):null};
 /* 📏 빨간 표시: 지금 용량(mg/kg)이 참고 범위 밖이면 {t:상자에 붙는 말, d:확인 창에 적을 말} · 안이면 null · 고양이는 고양이 범위로
-   상자(rgBox)와 확인 창(rxDoseW)이 같은 답을 써서, 빨간 표시가 뜨는 용량이면 늘 확인 창이 떠요 · 글이 mcg/kg이면 mg/kg으로 바꿔 견줘요 */
+   상자(rgBox)와 확인 창(rxDoseW)이 같은 답을 써서, 빨간 표시가 뜨는 용량이면 늘 확인 창이 떠요(RX_FAR 약만 예외) · 글이 mcg/kg이면 mg/kg으로 바꿔 견줘요 */
 function rgRed(p,x){const g=rgOf(x),v=num(x&&x.d);if(!g||!(v>0))return null;const q=p&&p.species==="cat"?rxCatRg(x):null,c=q&&!q.once?q:null;
  if(c){if(v>c.hi*1.001||v<c.lo*.999)return{t:`고양이 범위(${rxCatTx(c)}) 밖`,d:`고양이 참고 범위(${rxCatTx(c)})보다 ${v>c.hi?"많아요":"적어요"}`};const m=!c.lo&&rgMgkg(g);return m&&v<num(m[1])/2?{t:"많이 적어요",d:"참고 범위보다 많이 적어요"}:null}
- const a=rgAb(g),mg=rgMgkg(g),k=!/mg\/kg/.test(g)&&/(mcg|[µμu]g|㎍)\s*\/\s*kg/i.test(g)?1000:1;if(!a||!(v<a[0]/k*.999||v>a[1]/k*1.001))return null;
- return{t:"범위 밖",d:`참고 범위 ${mg?`${a[0]}~${a[1]} ${g.match(/mg\/kg(\/[^\s·()]+)?/)[0]}`:`(${g})`}보다 ${v>a[1]/k?"많아요":"적어요"}`}}
+ const b=rgBol(x),a=b?b[2]!=null&&[num(b[1]),num(b[2])]:rgAb(g),mg=b||rgMgkg(g),k=!/mg\/kg/.test(g)&&/(mcg|[µμu]g|㎍)\s*\/\s*kg/i.test(g)?1000:1;if(!a||!(v<a[0]/k*.999||v>a[1]/k*1.001))return null;
+ return{t:b?`볼러스 범위(${a[0]}–${a[1]} mg/kg) 밖`:"범위 밖",d:`${b?"볼러스 ":""}참고 범위 ${mg?`${a[0]}~${a[1]} ${b?"mg/kg":g.match(/mg\/kg(\/[^\s·()]+)?/)[0]}`:`(${g})`}보다 ${v>a[1]/k?"많아요":"적어요"}`}}
 /* 📏 참고 범위 상자 (칸 팝업·예전 방식 같이 씀): 지금 용량이 범위 밖이면 빨강 */
 function rgBox(p,x){const g=rgOf(x),r=rgRed(p,x);return g?`<div class="rgbox${r?" out":""}">📏 참고 범위 <b>${esc(g)}</b>${r?` · ⚠ 지금 ${esc(x.d)} 은(는) ${r.t}`:""}</div>`:""}
 /* 참고 범위 글에서 견줄 [낮은 값, 높은 값, 고양이 숫자를 썼는지] (없으면 null): mg/kg 글은 mg/kg 앞의 a–b만(q8–12h·3–5일은 용량이 아님), 그 밖의 글(mcg 등)은 첫 a–b · cat이면 "고양이 1–5"를 먼저 */
@@ -3100,16 +3102,19 @@ function cartFold(){if(!S.cartOpen)return;S.cartOpen=false;const c=$("#jCart"),p
 const MDR1_BR=/콜리|셸티|쉘티|셰틀랜드|오스트레일리안\s*셰퍼드|오시\b|올드\s*잉글리시|저먼\s*셰퍼드|롱헤어\s*휘핏|실켄\s*윈드하운드|화이트\s*셰퍼드|collie|sheltie|aussie/i,
  MDR1_RX=/이버멕틴|아이버멕틴|로페라마이드|아세프로마진|부토르파놀|빈크리스틴|빈블라스틴|독소루비신|에모뎁사이드|밀베마이신|셀라멕틴|목시덱틴/,
  CAT_NO=/퍼메트린|아세트아미노펜|파라세타몰|타이레놀|이부프로펜|나프록센/;
-/* 용량 때문에 확인할 것 [{lv,m,d}] · 처치표에 넣을 때와 ✏ 용량 고칠 때 같이 써요 · 📏 빨간 표시가 뜨는 용량이면 적어도 ⚠ 한 줄(12/27 코드맨: "빨간 표시 뜨는 용량이면 확인 눌러야 갈 수 있게") */
-function rxDoseW(p,x,ml){const W=[],cat=p.species==="cat",I=RX_INFO[x.n],nm=x.n,m=x.f!=="CRI"&&rgMgkg(rgOf(x)||""),d=num(x.d),big=`${nm} ${d} mg/kg${x.f==="CRI"?"/일":""}${ml?` (${ml})`:""}`,q=cat?rxCatRg(x):null,c=q&&!q.once?q:null,day=cat&&I&&I.catMax?d*({SID:1,BID:2,TID:3,QID:4}[x.f]||1):0,dOv=day>0&&day>I.catMax;
+/* 소수점 실수(높은 값의 10분의 1 이하)나 완전 과량(높은 값의 2배 넘음)일 때만 물어보는 약 (12/27 코드맨: 메토클로프라마이드만) · 그 사이면 빨간 표시만 뜨고 창은 안 떠요 */
+const RX_FAR=/메토클로프라|맥페란|metoclopramide|macperan/i,rxFar=(d,a)=>!a||d>a[1]*2||d<=a[1]/10*1.001&&!(a[0]>0&&d>=a[0]);
+/* 용량 때문에 확인할 것 [{lv,m,d}] · 처치표에 넣을 때와 ✏ 용량 고칠 때 같이 써요 · 📏 빨간 표시가 뜨는 용량이면 적어도 ⚠ 한 줄(12/27 코드맨: "빨간 표시 뜨는 용량이면 확인 눌러야 갈 수 있게") · RX_FAR 약은 rxFar일 때만 */
+function rxDoseW(p,x,ml){const W=[],cat=p.species==="cat",I=RX_INFO[x.n],nm=x.n,b=rgBol(x),bt=b?"볼러스 ":"",m=x.f!=="CRI"&&(b||rgMgkg(rgOf(x)||"")),d=num(x.d),big=`${nm} ${d} mg/kg${x.f==="CRI"?"/일":""}${ml?` (${ml})`:""}`,q=cat?rxCatRg(x):null,c=q&&!q.once?q:null,day=cat&&I&&I.catMax?d*({SID:1,BID:2,TID:3,QID:4}[x.f]||1):0,dOv=day>0&&day>I.catMax;
  if(c&&d>c.hi*2)W.push({lv:2,m:big,d:`고양이 참고 범위(${rxCatTx(c)})의 ${+(d/c.hi).toFixed(1)}배예요. 농도·소수점 확인`});
  else if(c&&d>c.hi*1.001){if(!dOv)W.push({lv:1,m:big,d:`고양이 참고 범위(${rxCatTx(c)})보다 많아요. 농도·소수점 확인`})}
  else if(c&&c.lo>0){if(d>0&&d<c.lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`고양이 참고 범위(${rxCatTx(c)})보다 많이 적어요. 농도·소수점 확인`})}
- else if(m&&d>0){const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo,rt=lo===hi?lo:lo+"~"+hi;if(!c&&d>hi*2)W.push({lv:2,m:big,d:`참고 범위 ${rt} mg/kg의 ${+(d/hi).toFixed(1)}배예요. 농도·소수점 확인${q&&q.once&&d<=q.hi*1.001?` · 고양이 ${q.hi} mg/kg은 한 번만 줄 때 용량이에요(간격을 "1회"로)`:""}`});else if(d<lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`참고 범위 ${rt} mg/kg보다 많이 적어요. 농도·소수점 확인${c?` · 고양이는 ${rxCatTx(c)}`:""}`})}
+ else if(m&&d>0){const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo,rt=lo===hi?lo:lo+"~"+hi;if(!c&&d>hi*2)W.push({lv:2,m:big,d:`${bt}참고 범위 ${rt} mg/kg의 ${+(d/hi).toFixed(1)}배예요. 농도·소수점 확인${q&&q.once&&d<=q.hi*1.001?` · 고양이 ${q.hi} mg/kg은 한 번만 줄 때 용량이에요(간격을 "1회"로)`:""}`});else if(d<lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`${bt}참고 범위 ${rt} mg/kg보다 많이 적어요. 농도·소수점 확인${c?` · 고양이는 ${rxCatTx(c)}`:""}`})}
  if(dOv)W.push({lv:1,m:`${nm} 고양이 하루 최대 초과`,d:`하루 ${+day.toFixed(2)} mg/kg · 최대 ${I.catMax} mg/kg`});
- const r=!W.length&&rgRed(p,x);if(r)W.push({lv:1,m:big,d:r.d+". 농도·소수점 확인"});return W}
-/* 수액 칸에서 켠 CRI 중 "⚠ 범위 밖"이 뜬 것 */
-function fxCriW(p,x){const cat=p.species==="cat";return x.cri.filter(c=>c.on&&rgOut(rgOf(c),c.r,cat)).map(c=>{const a=rgAb(rgOf(c),cat);return{lv:1,m:`${c.n} CRI ${c.r} ${c.u}`,d:`${a[2]?"고양이 ":""}참고 범위 ${a[0]}~${a[1]} ${c.u}보다 ${c.r>a[1]?"많아요":"적어요"}. 용량·소수점 확인`}})}
+ const r=!W.length&&rgRed(p,x);if(r)W.push({lv:1,m:big,d:r.d+". 농도·소수점 확인"});
+ return RX_FAR.test(nm)&&!rxFar(d,c?[c.lo,c.hi]:m?[num(m[1]),num(m[2]??m[1])]:rgAb(rgOf(x)))?[]:W}
+/* 수액 칸에서 켠 CRI 중 "⚠ 범위 밖"이 뜬 것 (RX_FAR 약은 rxFar일 때만) */
+function fxCriW(p,x){const cat=p.species==="cat";return x.cri.filter(c=>c.on&&rgOut(rgOf(c),c.r,cat)&&(!RX_FAR.test(c.n)||rxFar(num(c.r),rgAb(rgOf(c),cat)))).map(c=>{const a=rgAb(rgOf(c),cat);return{lv:1,m:`${c.n} CRI ${c.r} ${c.u}`,d:`${a[2]?"고양이 ":""}참고 범위 ${a[0]}~${a[1]} ${c.u}보다 ${c.r>a[1]?"많아요":"적어요"}. 용량·소수점 확인`}})}
 function rxSafety(p,C){const W=[],cat=p.species==="cat",cur=tasksOf(p).filter(t=>!t.off).map(t=>t.name||""),cn=C.map(it=>it.kind==="rx"&&it.x?it.x.n+" "+it.name:it.name||""),all=[...cur,...cn];
  C.forEach((it,i)=>{const n=cn[i],x=it.kind==="rx"?it.x:null,I=x&&RX_INFO[x.n],nm=x?x.n:noRt(txShort(it.name));
   if(x)W.push(...rxDoseW(p,x,txDose(it.name).ml));

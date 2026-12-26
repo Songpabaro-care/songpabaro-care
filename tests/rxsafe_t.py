@@ -1,4 +1,4 @@
-# 💊 약 안전 확인: 처치표 확정 전 확인 창(용량 2배·NSAID+스테로이드·약 알레르기·MDR1·고양이 금기) · 🐱 고양이 범위(넣기 직전·약 고르기 창·CRI) · 📏 빨간 표시가 뜨는 용량이면 넣을 때·✏ 용량 고칠 때·수액 칸 CRI 모두 확인을 눌러야 넘어감 · 이유 기록 · 👥 위험 약 두 번째 확인자 (가짜 Firebase)
+# 💊 약 안전 확인: 처치표 확정 전 확인 창(용량 2배·NSAID+스테로이드·약 알레르기·MDR1·고양이 금기) · 🐱 고양이 범위(넣기 직전·약 고르기 창·CRI) · 📏 빨간 표시가 뜨는 용량이면 넣을 때·✏ 용량 고칠 때·수액 칸 CRI 모두 확인을 눌러야 넘어감(메토클로프라마이드만 소수점 실수·완전 과량일 때만) · 이유 기록 · 👥 위험 약 두 번째 확인자 (가짜 Firebase)
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/rxsafe_t.py
 import json,re,asyncio,time,sys
 exec(open('tests/vitalert_t.py',encoding='utf-8').read().split('now=int(time.time()*1000)')[0].split('\n',2)[2])
@@ -14,7 +14,8 @@ DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"처�
  "h6":{"id":"h6","name":"콩이","chartNo":"6","species":"dog","breed":"비글","bw":"10","category":"입원","logs":[],"tasks":[
    {"id":"e1","name":"트라마돌 IV 0.4mL (2mg/kg BID)","due":now+5*H,"every":12,"c":now-10*H,"rx":{"n":"트라마돌","d":2,"c":50,"f":"BID","i":0,"r":"IV"}},
    {"id":"e2","name":"세레니아(마로피탄트) SC 1mL (1mg/kg SID)","due":now+5*H,"every":24,"c":now-10*H,"rx":{"n":"세레니아(마로피탄트)","d":1,"c":10,"f":"SID","i":0,"r":"SC"}},
-   {"id":"e3","name":"파모티딘 IV 0.5mL (0.5mg/kg BID)","due":now+5*H,"every":12,"c":now-10*H,"rx":{"n":"파모티딘","d":0.5,"c":10,"f":"BID","i":0,"r":"IV"}}]}}}}})
+   {"id":"e3","name":"파모티딘 IV 0.5mL (0.5mg/kg BID)","due":now+5*H,"every":12,"c":now-10*H,"rx":{"n":"파모티딘","d":0.5,"c":10,"f":"BID","i":0,"r":"IV"}},
+   {"id":"e4","name":"메토클로프라마이드 IV 0.6mL (0.3mg/kg TID)","due":now+5*H,"every":8,"c":now-10*H,"rx":{"n":"메토클로프라마이드","d":0.3,"c":5,"f":"TID","i":0,"r":"IV"}}]}}}}})
 ok=True
 def check(n,c,info=''):
     global ok
@@ -65,7 +66,15 @@ async def main():
           ('고양이 멜록시캄 매일(SID): 0.1 정상, 0.3은 여전히 빨강',('cat','멜록시캄','SID',[.05,.1,.2,.3]),[0,0,0,2]),
           ('고양이 엔로플록사신 하루 1번: 2.5·5 정상, 0.5·2·8·10 노랑, 12·20 빨강',('cat','엔로플록사신','SID',[2.5,5,.5,2,8,10,12,20]),[0,0,1,1,1,1,2,2]),
           ('고양이 숫자가 없는 약은 공통 범위로(세파졸린 20–30)',('cat','세파졸린','BID',[20,30,40,60,61,15,9]),[0,0,1,1,2,1,1]),
-          ('CRI로 넣는 약도 빨간 표시면 노랑(메토클로프라마이드 1–2 mg/kg/일)',('dog','메토클로프라마이드','CRI',[1,2,.5,5]),[0,0,1,1]),
+          ('간격을 CRI로 골라도 빨간 표시면 노랑(트라마돌 2–5)',('dog','트라마돌','CRI',[2,5,1,6,30]),[0,0,1,1,1]),
+          ('메토클로프라마이드 주사(볼러스 0.2–0.5): 소수점 실수(0.05 이하) 노랑·완전 과량(1 넘음) 빨강만, 그 사이는 안 물음',('dog','메토클로프라마이드','TID',[.2,.3,.5,.06,.1,.15,.6,.8,1,.05,.03,.02,1.1,2,3,5]),[0,0,0,0,0,0,0,0,0,1,1,1,2,2,2,2]),
+          ('고양이 메토클로프라마이드 1회도 같음',('cat','메토클로프라마이드','1회',[.2,.5,.1,1,.03,2]),[0,0,0,0,1,2]),
+          ('메토클로프라마이드 CRI(하루 1–2): 0.2 이하와 4 넘을 때만 노랑',('dog','메토클로프라마이드','CRI',[1,2,.3,.5,2.5,4,.2,.1,4.1,10,20]),[0,0,0,0,0,0,1,1,1,1,1]),
+          ('고양이 메토클로프라마이드 CRI도 같음',('cat','메토클로프라마이드','CRI',[1,2,.5,4,.2,20]),[0,0,0,0,1,1]),
+          ('병원이 볼러스 숫자를 고치면 그 숫자로',('dog','메토클로프라마이드','BID',[.1,.3,.6,.7,.03],'1–2 mg/kg/일 CRI (볼러스 0.1–0.3 q8h)'),[0,0,0,2,1]),
+          ('볼러스를 물결로, 단위까지 적은 글',('dog','메토클로프라마이드','TID',[.3,1,1.2,.05],'CRI 1~2 mg/kg/일 · 볼러스 0.2~0.5mg/kg q8h'),[0,0,2,1]),
+          ('볼러스 뒤 숫자가 시간이면(30분) 공통 숫자로',('dog','메토클로프라마이드','TID',[1.5,4,5],'1–2 mg/kg/일 CRI · 볼러스 30분'),[0,0,2]),
+          ('볼러스 뒤 숫자가 부피여도(5–10 mL) 공통 숫자로',('dog','메토클로프라마이드','TID',[1.5,4,5],'1–2 mg/kg/일 CRI · 볼러스 5–10 mL'),[0,0,2]),
           ('병원이 고양이 숫자를 고치면 그 숫자로',('cat','트라마돌','BID',[.7,1.5,3],'3–4 mg/kg q12h · 고양이 0.5–1 q12h'),[0,1,2]),
           ('병원이 고양이 숫자를 지우면 앱의 고양이 숫자(1–2)로',('cat','트라마돌','BID',[1.5,3,5],'3–4 mg/kg q12h'),[0,1,2]),
           ('"하루 1회"는 한 번만이라는 뜻이 아님',('cat','멜록시캄','SID',[.05,.08,.2],'0.1 mg/kg q24h · 고양이 0.03–0.05 mg/kg 하루 1회'),[0,1,2]),
@@ -74,8 +83,8 @@ async def main():
           ('mcg/kg으로 적은 글은 mg/kg으로 바꿔 견줌(5–20 mcg = 0.005–0.02 mg)',('dog','부토르파놀','BID',[.01,.02,.5],'5–20 mcg/kg'),[0,0,1])):
             r=await lv(*a);check(nm,r==want,r)
         # 📏 빨간 표시(약 고르기 창·CRI)도 같은 글을 같은 뜻으로 읽는지: 물결, 간격(q8-12h)·날짜(3~5일)는 용량이 아님, 고양이를 먼저 적은 글
-        r=await pg.evaluate('''()=>{const D=[];for(let i=0;i<220;i++)D.push(+(0.01*Math.pow(1.05,i)).toFixed(3));const L=[];let n=0;for(const sp of ['dog','cat'])for(const x0 of RX_DEF)for(const f of [x0.f,'1회','BID'])for(const d of D){const x={...x0,d,f},p={id:'q',name:'가짜',species:sp,bw:'4',tasks:[],alerts:[]},e=document.createElement('div');e.innerHTML=rgBox(p,x);if(e.querySelector('.out')){n++;if(!rxSafety(p,[{kind:'rx',x,name:x.n}]).length)L.push([sp,x.n,f,d].join(' '))}}return [n,L.length,L.slice(0,3),RX_DEF.flatMap(x=>['dog','cat'].filter(sp=>rgRed({species:sp},x)).map(sp=>sp+' '+x.n))]}''')
-        check('빨간 표시가 뜨는 용량은 하나도 빠짐없이 확인 창이 뜸(약 16개·개/고양이·간격·용량)',r[0]>5000 and r[1]==0,r[:3])
+        r=await pg.evaluate('''()=>{const D=[];for(let i=0;i<220;i++)D.push(+(0.01*Math.pow(1.05,i)).toFixed(3));const L=[];let n=0;for(const sp of ['dog','cat'])for(const x0 of RX_DEF.filter(x=>x.n!=='메토클로프라마이드'))for(const f of [x0.f,'1회','BID'])for(const d of D){const x={...x0,d,f},p={id:'q',name:'가짜',species:sp,bw:'4',tasks:[],alerts:[]},e=document.createElement('div');e.innerHTML=rgBox(p,x);if(e.querySelector('.out')){n++;if(!rxSafety(p,[{kind:'rx',x,name:x.n}]).length)L.push([sp,x.n,f,d].join(' '))}}return [n,L.length,L.slice(0,3),RX_DEF.flatMap(x=>['dog','cat'].filter(sp=>rgRed({species:sp},x)).map(sp=>sp+' '+x.n))]}''')
+        check('빨간 표시가 뜨는 용량은 하나도 빠짐없이 확인 창이 뜸(메토클로프라마이드를 뺀 약 15개·개/고양이·간격·용량)',r[0]>5000 and r[1]==0,r[:3])
         check('기본 용량은 빨간 표시가 없음(평소에는 창이 안 뜸)',r[3]==[],r[3])
         B="""([sp,n,rg,ds])=>ds.map(d=>{const e=document.createElement('div');e.innerHTML=rgBox({species:sp},{...RX_DEF.find(x=>x.n===n),d,rg});return e.querySelector('.out')?1:0})"""
         for nm,a,want in (('물결로 적은 글: 개 2~5는 1·9만 빨강(q8-12h를 용량으로 안 읽음)',('dog','트라마돌','2~5 mg/kg q8-12h',[1,2,4,9]),[1,0,0,1]),
@@ -123,6 +132,18 @@ async def main():
         CR="""([i,r])=>{const k=fxCfg().cri.findIndex(c=>c.n==='도부타민'),o=[S.fxOpen,S.fx.crv];S.fxOpen=true;S.fx.crv={[k]:{r}};const e=document.createElement('div');e.innerHTML=fxHtml(find('care',i));[S.fxOpen,S.fx.crv]=o;return /범위 밖/.test([...e.querySelectorAll('.rgl2')].find(x=>/고양이/.test(x.textContent)).textContent)}"""
         r=[await pg.evaluate(CR,a) for a in (['h4',8],['h4',1.5],['h5',8],['h5',1.5])]
         check('도부타민 CRI: 고양이는 1–5로(8 밖, 1.5 안), 개는 2–20 그대로',r==[True,False,False,True],r)
+        # 메토클로프라마이드만: 소수점 실수나 완전 과량일 때만 창 (12/27 코드맨) · 주사는 글의 "볼러스 0.2–0.5"로 견줌
+        async def meto(f,v):
+            await pick('h5','메토클로프라마이드');await pg.click(f'#dpM [data-act=dpfq][data-v="{f}"]');await pg.fill('#dpD',v);r=await box();await pg.click('[data-act=dpgo]');await pg.wait_for_timeout(450);return r
+        n0=await cnt('h5');b1=await meto('TID','0.3')
+        check('메토클로프라마이드 0.3 TID → 빨간 표시도 창도 없이 걸림',b1!='' and not b1.startswith('빨강') and not await op() and await cnt('h5')==n0+1,b1)
+        b1=await meto('TID','0.8');check('0.8 → 빨간 표시("볼러스 범위" 밖)만 뜨고 창 없이 걸림',b1.startswith('빨강') and '볼러스 범위(0.2–0.5 mg/kg) 밖' in b1 and not await op() and await cnt('h5')==n0+2,b1)
+        b1=await meto('CRI','2');b2=await meto('CRI','3');check('CRI는 하루 1–2로: 2는 표시 없음, 3은 표시만 · 둘 다 창 없이 걸림',not b1.startswith('빨강') and b2.startswith('빨강') and not await op() and await cnt('h5')==n0+4,[b1,b2])
+        await meto('TID','3');tx=await pg.inner_text('#rsS')
+        check('0.3을 3으로 잘못 넣으면(10배) 빨강 창 · 아직 안 들어감',await op() and '볼러스 참고 범위 0.2~0.5 mg/kg의 6배예요' in tx and await pg.locator('#rsS .rsw.r').count()==1 and await cnt('h5')==n0+4,tx[:140])
+        await pg.click('#rsS [data-act=rsback]');await pg.wait_for_timeout(300);await pg.fill('#dpD','0.03');await pg.click('[data-act=dpgo]');await pg.wait_for_timeout(300);tx=await pg.inner_text('#rsS')
+        check('0.03으로 잘못 넣으면(10분의 1) 노랑 창',await op() and '볼러스 참고 범위 0.2~0.5 mg/kg보다 많이 적어요' in tx and await pg.locator('#rsS .rsw.r').count()==0 and await cnt('h5')==n0+4,tx[:140])
+        await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(500);check('확인하고 넣기 → 걸림',not await op() and await cnt('h5')==n0+5)
         # ✏ 용량 고치기: 빨간 표시가 뜨는 용량으로 고치면 확인을 눌러야 저장
         async def ed(t,v):
             await pg.evaluate("()=>{document.querySelectorAll('.mask.open').forEach(m=>m.classList.remove('open'));S.tkOpenE={};S.hOpen={...(S.hOpen||{}),old:1};tkOpen('h6','plan')}");await pg.wait_for_timeout(250)
@@ -143,6 +164,8 @@ async def main():
         r=await pg.evaluate("()=>{const H=document.documentElement,o=H.dataset.theme,q=v=>getComputedStyle(document.querySelector('#rxEditBox [data-act=rxfq][data-v=\"'+v+'\"]')).backgroundColor,out=[];for(const th of ['light','dark']){H.dataset.theme=th;out.push([q('SID'),q('BID')])}if(o)H.dataset.theme=o;else delete H.dataset.theme;return out}")
         check('✏ 고치는 칸에서 고른 간격(SID)이 낮·밤 화면 모두 다른 색으로 보임',all(a!=b for a,b in r),r)
         await ed('e3','0.7');check('✏ 파모티딘 0.5→0.7은 창 없이 저장',not await op() and '(0.7mg/kg' in await nm('e3'),await nm('e3'))
+        await ed('e4','0.6');a=[await op(),await nm('e4')];await ed('e4','5');tx=await pg.inner_text('#rsS');o=await op();await pg.click('#rsS [data-act=rsback]');await pg.wait_for_timeout(200)
+        check('✏ 메토클로프라마이드 0.3→0.6은 창 없이 저장, 5는 빨강 창 · 저장 안 됨',not a[0] and '(0.6mg/kg' in a[1] and o and '볼러스 참고 범위 0.2~0.5 mg/kg의 10배예요' in tx and '(0.6mg/kg' in await nm('e4'),[a,tx[:120]])
         n0=await cnt('h6');await ed('e1','30');await pg.click('#rsS [data-act=rsback]');await pg.wait_for_timeout(200);await pg.evaluate("shClose()");await pick('h6','암피실린');await pg.fill('#dpD','35');await pg.click('[data-act=dpgo]');await pg.wait_for_timeout(300);tx=await pg.inner_text('#rsS');await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(500)
         check('고치다 만 용량이 다음 약 넣기에 안 섞임(암피실린만 새로 들어감)','확인하고 넣기' in tx and '암피실린 35 mg/kg' in tx and '트라마돌' not in tx and await cnt('h6')==n0+1 and '(8mg/kg' in await nm('e1'),[tx[:80],await nm('e1')])
         # 💧 수액 칸의 CRI: "⚠ 범위 밖"이 뜬 채로 걸면 한 번 묻기
@@ -153,6 +176,8 @@ async def main():
         await pg.evaluate(FX,['h4','8']);await pg.wait_for_timeout(200);await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(500);T=await pg.evaluate("find('care','h4').tasks.slice(-2).map(t=>[t.name.slice(0,8),!!t.why])")
         check('확인하고 넣기 → 수액·CRI가 한 번만 걸리고 CRI에 확인 기록',not await op() and await cnt('h4')==n0+2 and [x[1] for x in T]==[False,True],T)
         n0=await cnt('h4');await pg.evaluate(FX,['h4','3']);await pg.wait_for_timeout(300);check('고양이 도부타민 3은 묻지 않고 걸림',not await op() and await cnt('h4')==n0+2)
+        r=await pg.evaluate("[['메토클로프라마이드',.1],['메토클로프라마이드',.02],['메토클로프라마이드',.2],['메토클로프라마이드',.006],['푸로세마이드',.1]].map(([n,r])=>fxCriW({species:'dog'},{cri:[{n,r,u:'mg/kg/h',rg:'0.04–0.08 mg/kg/h',on:true}]}).length)")
+        check('수액 칸 CRI 이름을 메토클로프라마이드로 바꿔 써도 소수점 실수·완전 과량일 때만(다른 약은 범위 밖이면 늘)',r==[0,0,1,1,1],r)
         await pg.evaluate("document.querySelectorAll('.mask.open').forEach(m=>m.classList.remove('open'))")
         # 위험 약 두 번째 확인자
         await pg.evaluate("localStorage.setItem('whoRecent','김간호|박간호');tDone(find('care','h3'),'t9',{by:'김간호'})");await pg.wait_for_timeout(1200)
