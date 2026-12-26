@@ -93,6 +93,9 @@ async def main():
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
         ctx=await b.new_context(viewport={'width':1280,'height':1000});pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'https://.*(googleapis|firebasedatabase)'),handle)
+        await pg.add_init_script("window.SpeechRecognition=class{constructor(){window.__rec=this}start(){}stop(){}abort(){}}")   # 가짜 마이크
+        # 다른 기기 기록이 들어온 순간: 카드가 새것으로 바뀜. 기다렸다 적는 기능이 처음 찾은 카드에 적으면 "했어요"만 뜨고 사라짐
+        IN="()=>{const p=find('checkup','c1'),v={};S.p.checkup.forEach(x=>{v[x.id]=JSON.parse(JSON.stringify(x))});onRoom('checkup')(v);return find('checkup','c1')!==p}"
         await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3500)
         await pg.evaluate("ckPre=()=>{};setRoom('checkup')");await pg.wait_for_timeout(1500)
         await pg.evaluate("S.sel.checkup='c1';render()");await pg.wait_for_timeout(400)
@@ -130,7 +133,10 @@ async def main():
         learned=await pg.evaluate("ckSynLearned()");print('learned',learned)
         # 3) 📂 지난 값: 빈 칸만
         await pg.evaluate("(()=>{const p=find('checkup','c1');delete p.pe.spl;p.pe.gb='NRF';save('checkup')})()")
-        await pg.evaluate("ckLastFill('c1','US')");await pg.wait_for_timeout(9000)
+        await pg.evaluate("void ckLastFill('c1','US')");await pg.wait_for_timeout(300)
+        check('card replaced while waiting for the server PC', await pg.evaluate(IN))
+        try: await pg.wait_for_function("(find('checkup','c1').pe||{}).spl==='NRF'",timeout=15000)
+        except Exception: pass
         pe=await pg.evaluate("find('checkup','c1').pe")
         check('last fill: empty spl filled, existing gb kept', pe.get('spl')=='NRF' and pe.get('gb')=='NRF')
         check('ckPeLast stored', await pg.evaluate("!!(S.ckPeLast&&S.ckPeLast['9001']&&S.ckPeLast['9001'].d==='2026-03-01')"))
@@ -147,6 +153,13 @@ async def main():
         L=await pg.evaluate("ckNumParse('체온 38.8 심박 120 호흡 24 혈압 150 브이에이치에스 10점5 신장 오른쪽 43 왼쪽 41 안압 오른쪽 15 왼쪽 16').map(x=>x.q+'='+x.v)")
         print('num',L)
         check('number dictation parse', all(x in L for x in ['bt=38.8','hr=120','rr=24','bp=150','vhs=10.5','iop_b=15','iop_a=16']) and (not hasKidl or ('kidl_a=43' in L and 'kidl_b=41' in L)))
+        await pg.evaluate("()=>{const b=document.createElement('button');document.body.appendChild(b);ckDictNum(b,'c1')}")
+        rep=await pg.evaluate(IN);await pg.evaluate("__rec.onresult({results:[[{transcript:'체온 38.8 심박 120'}]]})");await pg.wait_for_timeout(200)
+        pe=await pg.evaluate("find('checkup','c1').pe");check('dictated numbers stay when the card is replaced while speaking', rep and pe.get('bt')=='38.8' and pe.get('hr')=='120')
+        # 6) 검사지 사진 읽기(수액 계산): 읽는 동안 카드가 바뀌어도 값이 남음
+        v=await pg.evaluate("""async()=>{S.p.lab_fluid=[{id:'f1',name:'초코'}];window.Tesseract={recognize:()=>new Promise(ok=>{window.__ocr=()=>ok({data:{text:'HCO3 18.5'}})})};
+          labOcr('f1',{files:[new Blob(['x'])],value:''});await new Promise(z=>setTimeout(z,100));S.p.lab_fluid=S.p.lab_fluid.map(x=>JSON.parse(JSON.stringify(x)));__ocr();await new Promise(z=>setTimeout(z,300));return (S.p.lab_fluid[0].lab||{}).hco3}""")
+        check('lab photo value stays when the card is replaced while reading', v==18.5)
         print('errors',errs)
         await b.close()
     print('ALL OK' if ok and not errs else 'SOME FAILED')

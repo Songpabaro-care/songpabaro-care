@@ -27,8 +27,12 @@ async def main():
         ck('차트 복사 글과 처치 창 복사 글에도 같이',all(re.search(MARK('체크'),x) for x in t),t)
         await pg.click('#lateM [data-lt=due]');await pg.wait_for_timeout(900);r2=await ev(GET)
         ck('제시간에 했어요 → 표시가 없어지고 처치 기록 시각도 설정 시각 (누른 시각은 따로 남음)',not re.search('체크',r2['text']) and r2['ht']==r['due'] and r2['hp'] and not r2['bar'],r2)
-        d=DB['rooms']['songpa-baro-care']['care_patients']['h1'];vals=lambda x:list(x.values()) if isinstance(x,dict) else (x or [])
-        lid=await ev("()=>LAST.lid");srv=[l for l in vals(d.get('logs')) if l and l['id']==lid]
+        vals=lambda x:list(x.values()) if isinstance(x,dict) else (x or [])
+        lid=await ev("()=>LAST.lid")
+        for _ in range(30):   # 컴퓨터가 바쁘면 저장이 조금 늦게 도착함
+            d=DB['rooms']['songpa-baro-care']['care_patients']['h1'];srv=[l for l in vals(d.get('logs')) if l and l['id']==lid]
+            if srv and '체크' not in srv[0]['text']: break
+            await pg.wait_for_timeout(200)
         ck('서버에도 고친 글로 남음',len(srv)==1 and '체크' not in srv[0]['text'],srv)
         r=await ev(DO,['세포탁심 IV 0.9mL',40,None]);ck('일반 처치는 40분 늦어도 표시 없음',not re.search('체크',r['text']) and not r['bar'],r)
         r=await ev(DO,['인슐린 SC 2U',40,None]);ck('인슐린은 30분 넘으면 표시',re.search(MARK('체크'),r['text']) and r['bar'],r)
