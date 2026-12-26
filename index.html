@@ -1388,7 +1388,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 00:05</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 00:12</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -6294,7 +6294,7 @@ function copyOsub(id,catName){const p=find("checkup",id),c=OSC.find(x=>x.t===cat
  copy(`[${p.name}]\n`+(catBlock(c,p,ex)||"-"),`${catName} 소견을 복사했어요`).then(ok=>{if(ok)ckCopied(p,[catName])})}
 
 /* 퇴원 전 확인: 오늘 기록 중 아직 차트로 복사 안 한 게 있으면 알려 줌 · 세는 기준은 보드의 '새 기록'과 같음 (📊 그림으로 이미 옮긴 바이탈은 안 셈) */
-const disUncopied=p=>careRows(p,"new").filter(inToday).length;
+const disUncopied=p=>{try{return careRows({...p,logs:(p.logs||[]).filter(Boolean)},"new").filter(inToday).length}catch(e){return 0}};/* 세다가 잘못돼도 퇴원은 되게 */
 /* 검진 기록도 같이 · 오늘 것만이 아니라 이번 입원·내원에 적고 안 옮긴 것 전부(⚡ 소견은 퇴원하면 카드와 함께 목록에서 빠지므로) · 검진을 '빼기'로 둔 PC가 옮긴 환축은 그때까지 적은 소견을 인투벳에 직접 적은 것으로 봄(cpCk의 ~x) */
 const disCk=p=>{try{const x=(p.cpCk||{})["~x"]||0;return cpF(p,"new","vet").filter(b=>!x||b.at>x)}catch(e){return []}};
 function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]),F=disCk(l[i]);if((n||F.length)&&!confirm(`${l[i].name} · ${cpWhat("오늘 기록",n,F)}을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);try{bphKeep(x)}catch(e){}const full={...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()};S.disFull=S.disFull||{};S.disFull[x.id]=full;S.dis.unshift(disSlim(full));

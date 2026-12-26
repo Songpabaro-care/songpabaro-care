@@ -220,6 +220,8 @@ async def 퇴원빼기(b):
     # 📊 그림으로 옮긴 바이탈 · 셈이 잘못돼도 퇴원은 됨
     t=ago(15);w=await R(b,[CARE('a','초코','1001',logs=N[:1],tasks=[{"id":"t1","name":"바이탈","iv":4,"next":NOW+4*36*10**5,"h":[{"lid":N[0]["id"],"t":t,"due":t,"by":"박간호","v":{"hr":120,"rr":24,"t":38.5}}]}])]).go();m=await 퇴원(w,False);await w.ev("id=>{const p=find('care',id);vitMark(p,vitRows(p))}",w.care1);await w.p.wait_for_timeout(300);m2=await 퇴원(w);ck('바이탈을 📊 그림으로 옮겼으면 안 물어봄',m[0]==f'초코 · 오늘 기록 1건을 {TX}' and m2==('',True),(m,m2));await w.close()
     w=await R(b,[CARE('a','초코','1001',logs=V,**E2)]).go();await w.ev("()=>{ckSecs=()=>{throw new Error('x')}}");m=await 퇴원(w);ck('검진 셈이 잘못돼도 처치는 묻고 퇴원은 됨',m==(f'초코 · 오늘 기록 2건을 {TX}',True),m);await w.close()
+    w=await R(b,[CARE('a','초코','1001',logs=V,**E2)]).go();await w.ev("id=>{find('care',id).logs.unshift(null)}",w.care1);m=await 퇴원(w,False);ck('기록 목록에 빈 칸이 섞여도 같은 수로 물어봄',m==(f'초코 · 오늘 기록 2건 + 검진 기록(신체, 눈)을 {TX}',False),m)
+    await w.ev("()=>{careRows=()=>{throw new Error('x')}}");m=await 퇴원(w);ck('처치 셈이 잘못돼도 검진은 묻고 퇴원은 됨',m==(f'초코 · 검진 기록(신체, 눈)을 {TX}',True),m);await w.close()
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome' if os.path.exists('/usr/bin/google-chrome') else '/opt/pw-browsers/chromium')
