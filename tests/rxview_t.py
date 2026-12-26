@@ -4,7 +4,7 @@ import urllib.parse
 import asyncio,re,sys,json
 src=open('tests/photo_t.py',encoding='utf-8').read().split('\nasync def main(')[0];exec(src)
 def R(id,no,t,bw,items,sp='Canine',ow='김○수'):
-    return {'id':id,'no':no,'ow':ow,'t':t,'sp':sp,'sx':'Castrated Male','age':'11Y','bw':bw,'days':5,'items':items}
+    return {'id':id,'no':no,'ow':ow,'t':t,'sp':sp,'sx':'Castrated Male','age':'11Y','bw':bw,'days':5,'items':items,'v':'2026-12-26-a'}
 CEPH={'n':'Cephalexin 500mg','u':'mg/kg','q':20,'qt':520,'ea':1.04,'dy':2,'tt':10,'rt':'PO'}
 FAMO_BAD={'n':'Famotidine 20mg','u':'mg/kg','q':3.0,'qt':156,'ea':7.8,'dy':2,'tt':10,'rt':'PO'}
 FAMO_OK={'n':'Famotidine 20mg','u':'mg/kg','q':0.5,'qt':26,'ea':1.3,'dy':2,'tt':10,'rt':'PO'}
@@ -144,12 +144,25 @@ async def main():
         card=await pg.evaluate("[...document.querySelectorAll('#rxv [data-rv=pt]')].map(x=>x.innerText).find(x=>x.includes('55555'))||''")
         check('왼쪽 카드에 동물 이름·환축 번호·가린 보호자 이름이 떠요','가나다' in card and '55555' in card and '보호자 김○수' in card)
         check('종이에도 동물 이름 줄이 있어요','동물 이름' in t and '가나다' in t)
-        check('숫자가 다 맞으면 읽기 의심이 안 떠요','읽기 의심' not in t and '서로 안 맞아요' not in t)
+        check('숫자가 다 맞으면 읽기 의심이 안 떠요','읽기 의심' not in t and '읽기가 틀렸을 수' not in t)
         await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('55556')).click();return 1})()");await pg.wait_for_timeout(300)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('총량·알 수·총 횟수가 틀리면 줄마다 읽기 의심 + 종이와 맞춰 보라고 안내','종이 처방전과 꼭 맞춰' in t and '총 3000mg' in t and '알 수 9.9' in t and '총 횟수 7' in t)
         await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('55557')).click();return 1})()");await pg.wait_for_timeout(300)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
+        # 12/26 진짜 처방: 단위가 'mg/kg sid' 인 약 / 옛 읽기 프로그램이 약 두 개를 한 줄로 붙여 보낸 것 / 숫자를 못 읽은 줄 / 숫자 칸이 모자란 줄
+        t0=t;PDS={'n':'SID Prednisolone 5mg','u':'mg/kg','q':1,'qt':26,'ea':5.2,'dy':1,'tt':5,'rt':'PO','uf':'sid'};CAM={'n':'Camostat mesilate 200mg','u':'mg/kg','q':3,'qt':156,'ea':.78,'dy':2,'tt':10,'rt':'PO'}
+        SID=R('idS1','55561','2026-12-20T19:03:00',5.2,[PDS,CAM]);OLDR={k:v for k,v in R('idS4','55564','2026-12-20T19:06:00',5.2,[CEPH]).items() if k!='v'};GLUE=R('idS2','55562','2026-12-20T19:04:00',5.2,[dict(CAM,n='SID Prednisolone 5mg mg/kg sid     1     26    5.2   1   5 PO Camostat mesilate 200mg'),CEPH])
+        RAW=R('idS3','55563','2026-12-20T19:05:00',5.2,[{'n':'Prednisolone 5mg','u':'','q':'','qt':'','ea':'','dy':'','tt':'','rt':'','raw':'mg/kg 1/2 - - 1 5 PO'},dict(CEPH,dy='',tt='')])
+        S['list']=S['list']+[{'q':14+i,'at':14+i,'r':x} for i,x in enumerate((SID,GLUE,RAW,OLDR))];await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
+        async def pick(no):
+            await pg.evaluate("n=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes(n)).click()}",no);await pg.wait_for_timeout(300)
+            return await pg.evaluate("document.querySelector('#rxv').innerText")
+        t=await pick('55561');check("단위 'mg/kg sid' 가 종이처럼 보이고, 프레드니솔론 1 mg/kg 에 경고·읽기 의심이 없어요",'mg/kg sid' in t and '읽기 의심' not in t and '많아요' not in t and await pg.evaluate("rxvJudge(RXV.list.find(e=>e.r.no==='55561').r)[0].lv")==0)
+        t=await pick('55562');check('약이 한 줄로 붙어 오면 읽기 의심으로 알리고, 남의 용량으로 판정하지 않아요','한 줄로 붙어 읽혔어요' in t and '종이 처방전과 꼭 맞춰' in t and 'mg/kg보다' not in t and await pg.evaluate("rxvJudge(RXV.list.find(e=>e.r.no==='55562').r)[0].lv")==-1)
+        t=await pick('55563');check('숫자를 못 읽은 줄은 읽은 글자를 그대로 보여 주고, 빈 칸이 있는 줄도 알려요','읽은 글자: mg/kg 1/2 - - 1 5 PO' in t and '숫자 칸이 모자라요' in t)
+        check('옛 읽기 프로그램이 읽은 처방(버전 없음)만 약 개수를 종이와 맞춰 보라고 알려요','옛 버전' not in t and '약 개수를 종이와 꼭 맞춰' in await pick('55564'))
+        t=t0
         check('가바펜틴·스피로놀락톤은 함량 두 가지라고 항상 표시','함량이 100·300mg 두 가지' in t and '함량이 25·50mg 두 가지' in t and '꺼낸 약 함량 확인' in t and '읽기 의심' not in t)
         S['list']=[]
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(900)
