@@ -65,8 +65,8 @@ async def main():
         await pg.route(re.compile(r'^https://'),handle)
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
         await pg.evaluate("()=>{qls('fchat','1');fcShow()}");await pg.wait_for_timeout(800)
-        ok('💊 버튼이 채팅창 머리에 있음',await pg.evaluate("()=>{const b=document.querySelector('#fchat #fcRx');return !!b&&b.offsetHeight>0}"))
-        await pg.click('#fcRx');await pg.wait_for_timeout(300)
+        ok('채팅창 머리에 💊 처방 스캔 버튼이 안 보임(12/27부터 처방 화면이 대신함) · 다른 버튼은 그대로',await pg.evaluate("()=>{const v=q=>{const b=document.querySelector('#fchat '+q);return !!b&&b.offsetHeight>0};return !v('#fcRx')&&v('#fcVh')&&v('#fcCh')&&v('#fcPl')&&v('#fcMin')}"))
+        await pg.evaluate("rxsOpen()");await pg.wait_for_timeout(300)
         ok('패널 열림',await pg.evaluate("()=>!document.getElementById('fcRxP').hidden"))
         # 글자 인식 결과(가짜) → 분석
         TXT="SAMe 200mg mg/kg 10 13.95 30 2 60 PO 0 0 배종현\nFamotidine 10mg mg/kg 5 139.5 30 2 60 PO 0 0\nMetoclopramide 3.84mg mg/kg 0.2 14.53 30 2 60 PO\nZorbexin 50mg mg/kg 2.5 13.95 30 2 60 PO"
@@ -95,7 +95,7 @@ async def main():
         await pg.evaluate("()=>{RXSC.man=true;RXSC.bw=9;RXSC.cat=true;rxsAnalyze('Famotidine 10mg mg/kg 5 139.5 30 2 60 PO')}");await pg.wait_for_timeout(200)
         await pg.click('#fcRxP [data-r=x]');await pg.wait_for_timeout(200)
         ok('닫으면 패널 숨김',await pg.evaluate("()=>document.getElementById('fcRxP').hidden"))
-        await pg.click('#fcRx');await pg.wait_for_timeout(300)
+        await pg.evaluate("rxsOpen()");await pg.wait_for_timeout(300)
         s0=await pg.evaluate("()=>({rows:RXSC.rows.length,bw:RXSC.bw,cat:RXSC.cat,man:!!RXSC.man,txt:RXSC.txt,out:document.querySelector('#fcRxP .rxs-o').innerHTML,bwv:document.querySelector('#fcRxP [data-r=bw]').value,sp:document.querySelector('#fcRxP [data-r=sp]').value})")
         ok('다시 열면 비어 있음(결과·체중·종 선택 초기화)',s0['rows']==0 and s0['bw']==0 and not s0['cat'] and not s0['man'] and s0['txt']=='' and s0['out']=='' and s0['bwv']=='' and s0['sp']=='dog',s0)
         await pg.evaluate("t=>rxsAnalyze(t)",TXT);await pg.wait_for_timeout(200)

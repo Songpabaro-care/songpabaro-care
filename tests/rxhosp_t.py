@@ -1,4 +1,4 @@
-# 💊 약물 설정의 참고 범위와 처방 용량 경고: 설정에서 저장만 눌러도(미리 채워진 기본 글) 경고 기준이 안 바뀌는지 · 직접 고친 범위만 쓰는지 · 고양이/먹는 약 기준은 지키는지
+# 💊 약물 설정의 참고 범위와 처방 용량 경고: 설정에서 저장만 눌러도(미리 채워진 기본 글) 경고 기준이 안 바뀌는지 · 직접 고친 범위만 쓰는지 · 고양이/먹는 약 기준은 지키는지 · 🐱 고양이 멜록시캄 3일치부터 ⚠
 # 옛 앱과 견줄 때: APP=http://localhost:8123/<옛 파일>.html python3 tests/rxhosp_t.py
 import json,re,asyncio,os,sys,time
 sys.argv=[sys.argv[0]]
@@ -8,7 +8,7 @@ APP=os.environ.get('APP','http://localhost:8123/index.html')
 NAMES=["cefazolin","cefotaxime","amoxicillin","clavamox","ampicillin","enrofloxacin","metronidazole","famotidine","metoclopramide","maropitant","ondansetron","tramadol","meloxicam","butorphanol","dexamethasone","prednisolone","vitamin k1"]
 DOSES=[.02,.04,.05,.1,.15,.2,.3,.4,.5,.7,1,1.5,2,2.5,3,4,5,6,8,10,12.5,15,20,25,30,40,60,90]
 GRID="""([N,D])=>{const o={};for(const n of N)for(const cat of [false,true])for(const rt of ['PO','IV','SC',''])for(const d of D){const j=rxsJudge({name:n,line:n,unit:'mg/kg',d,st:50,fq:1,days:3,tot:1,dq:String(d),tq:'1',route:rt},5,cat);o[[cat?'고양이':'개',n,rt||'경로 못 읽음',d].join(' ')]=j.lv+' '+j.msg}return o}"""
-J="""([n,d,rt,cat,fq,u])=>{const j=rxsJudge({name:n,line:n,unit:u||'mg/kg',d,st:50,fq:fq||1,days:3,tot:1,dq:String(d),tq:'1',route:rt},5,!!cat);return [j.lv,j.msg]}"""
+J="""([n,d,rt,cat,fq,u])=>{const j=rxsJudge({name:n,line:n,unit:u||'mg/kg',d,st:50,fq:fq||1,days:1,tot:1,dq:String(d),tq:'1',route:rt},5,!!cat);return [j.lv,j.msg]}"""
 async def main():
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"원장 PC","ok":True}}})
     async with async_playwright() as p:
@@ -66,6 +66,17 @@ async def main():
         r=[await j('maropitant',4,'PO'),await j('maropitant',2,'SC')];ok('먹는 약으로 따로 적은 줄은 먹는 약 처방에만 (주사는 기준표 1~2 그대로)',r[0][0]==1 and '1.5~3' in r[0][1] and r[1][0]==0 and '1~2' in r[1][1] and '병원 설정' not in r[1][1],r)
         await pg.evaluate(SET,[X('엔로플록사신','5–20 mg/kg q24h · 고양이 2 이하'),X('메트로니다졸','10–15 mg/kg q12h · 고양이 62.5 mg/cat')])
         r=[await j('enrofloxacin',3,'PO',True),await j('enrofloxacin',1,'PO',True),await j('metronidazole',12,'PO',True)];ok('"고양이 2 이하" = 0~2 · 마리당(mg/cat) 글은 mg/kg으로 안 읽음',r[0][0]==1 and '0~2' in r[0][1] and r[1][0]==0 and r[2][0]==0,r)
+        # ---- 6) 🐱 고양이 멜록시캄은 3일치부터 용량과 상관없이 ⚠ (12/27 코드맨 "고양이 3일")
+        await pg.evaluate("()=>{ST.drugs={v:null,got:true};RXV.cache.clear()}")
+        D="([o,sp])=>{const r=rxsJudge({name:'meloxicam',line:'',unit:'mg/kg',d:.05,st:1.5,fq:1,days:1,tot:1,dq:'0.05',tq:'1',route:'PO',...o},4,sp!=='dog');return [r.lv,r.msg]}"
+        async def m(o,sp='cat'): return await pg.evaluate(D,[o,sp])
+        r=[await m({'days':n}) for n in (1,2,3,5,0)];ok('고양이 멜록시캄 0.05: 1·2일 조용 · 3·5일 ⚠ · 일수를 모르면 조용',[x[0] for x in r]==[0,0,1,1,0] and '고양이에게 3일치예요' in r[2][1] and '기준' in r[2][1],r)
+        r=[await m({'d':.1,'days':7},'dog'),await m({'name':'carprofen','d':2,'days':7})];ok('개 멜록시캄 7일·고양이의 다른 약은 그대로',[x[0] for x in r]==[0,0],r)
+        r=[await m({'d':.9,'days':5}),await m({'d':.4,'days':1}),await m({'d':.4,'days':5})];ok('용량도 많으면 더 높은 쪽으로(⛔는 ⛔ 그대로, 두 가지를 다 적음)',[x[0] for x in r]==[2,1,1] and all('일치예요' in x[1] and ('배예요' in x[1] or '많아요' in x[1]) for x in (r[0],r[2])),r)
+        r=[await m({'unit':'ml/kg','days':5}),await m({'unit':'ml/kg','days':2}),await m({'unit':'mg/cat','days':5})];ok('용량을 못 보는 줄(mL/kg·mg/cat)도 3일치부터 ⚠',[x[0] for x in r]==[1,-1,1],r)
+        V="""([o,i])=>{const r={id:'m'+Math.random(),no:'1',nm:'나비',ow:'',t:Date.now(),sp:'cat',bw:4,days:5,v:1,items:[{n:'Meloxicam 1.5mg/ml',q:.05,u:'mg/kg',dy:1,tt:5,rt:'PO',qt:1,ea:1,...i}],...o};return [rxvRows(r)[0].days,rxvJudge(r)[0].lv,rxnInfo(r).all.some(t=>/일치예요/.test(t))]}"""
+        r=[await pg.evaluate(V,[o,i]) for o,i in (({},{}),({'days':7},{'tt':1}),({},{'tt':None}),({'days':2},{'tt':2}),({'sp':'dog'},{}))]
+        ok('처방 화면·🔔 알림도 같음 · 며칠치는 그 약의 총 횟수÷하루 횟수로(7일 처방 속 1회짜리는 1일치), 없으면 처방 일수',r==[[5,1,True],[1,0,False],[5,1,True],[2,0,False],[5,0,False]],r)
         print('\n'.join(LOG));print('errors',errs);await b.close()
 asyncio.run(main())
 if any(x.startswith('FAIL') for x in LOG): sys.exit(1)  # 실패하면 자동 테스트도 빨갛게
