@@ -1325,6 +1325,20 @@ body.tkdock.tkplan .qbody.tabl .tabls{grid-template-columns:1fr}body.tkdock.tkpl
 .sht tr.shadd td.shl{color:var(--soap);background:var(--soap-s);cursor:pointer}.sht td.shp{color:#b8bff0;font-size:16px;cursor:pointer;background:#fbfbff}.sht td.shn{cursor:pointer}
 .shg{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
 #lateM{position:fixed;left:8px;right:8px;bottom:calc(164px + env(safe-area-inset-bottom));max-width:520px;margin:0 auto;z-index:39;background:var(--card,#fff);color:inherit;border:2px solid #d97706;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.22);padding:10px 12px}#lateM .lthd{display:flex;flex-direction:column;gap:2px;font-size:14px}#lateM .lthd span{font-size:13px;opacity:.75}#lateM .ltbt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#lateM .ltbt .btn{min-height:44px}#lateM .ltbt .in{min-height:44px;width:120px}
+/* ==== 파스텔 톤 (밝은 화면만) ==== 현황판 · 처치표 만들기 · 그 팝업. 색과 그림자만 바꾸고 크기·간격·모서리는 그대로라 누르는 위치가 안 바뀌어요.
+   앞의 :where()는 우선순위를 올리지 않아서 '고름 · 지남 · 완료' 같은 상태 색이 그대로 이겨요. 야간 모드에는 적용되지 않아요(야간 규칙은 그대로). 12/26 */
+:where(:root:not([data-theme=dark])) #scr,:where(:root:not([data-theme=dark])) #tk,:where(:root:not([data-theme=dark])) .mask.shmk{--bg:#f2f2f7;--soft:#f6f6f9;--line:#e5e5ea}
+:where(:root:not([data-theme=dark])) .qsw{border-color:#b9ddd7}:where(:root:not([data-theme=dark])) .qsw .qtg+.qtg{border-left-color:#d5e9e6}:where(:root:not([data-theme=dark])) .qsw .qtg.on{background:#d3eeea;color:#075e59}
+:where(:root:not([data-theme=dark])) .qtg.pri[data-act=qord]{background:#e6e8fb;border-color:#d5d9f7;color:#3340b0}
+:where(:root:not([data-theme=dark])) .txsw button.on{background:#d3eeea;color:#075e59}
+/* 지금 칸·고른 칸 테두리: 연하게 하되 어느 칸 색 위에서도 3:1 이상으로 보이게 */
+:where(:root:not([data-theme=dark])) .txg td.txc2.now{box-shadow:inset 0 0 0 2px #1f8f84}:where(:root:not([data-theme=dark])) .txg td.txc2.on{box-shadow:inset 0 0 0 3px #4f52d8}:where(:root:not([data-theme=dark])) .txg .mut{color:#6b727c}
+:where(:root:not([data-theme=dark])) .txgp{border-color:#a9abec}:where(:root:not([data-theme=dark])) .txgpr .txgp{box-shadow:0 8px 22px rgba(60,60,90,.1)}
+/* 처치표: 지금 시각 머리칸은 연한 주황 바탕 + 진한 글자 + 아래 주황 줄(칸의 주황 테두리는 그대로), 수시 줄 굵은 선은 연한 남색 */
+:where(:root:not([data-theme=dark])) .sht th.nwh{background:#ffdf9e;color:#6b3f00;box-shadow:inset 0 -3px 0 #f0a020}:where(:root:not([data-theme=dark])) .sht tr.shbd td{border-top-color:#c3c7f1;border-bottom-color:#c3c7f1}:where(:root:not([data-theme=dark])) .sht .shl{background:#fbfbfd}
+/* 팝업(약 고르기 · 관찰·처치 · 수시): 회색 바탕 + 흰 카드 */
+:where(:root:not([data-theme=dark])) .mask.shmk .sheet{background:#f2f2f7}:where(:root:not([data-theme=dark])) .dpd{background:#fff;border-color:#8ccdc5}:where(:root:not([data-theme=dark])) .seg2{background:#e9e9ee}
+/* ==== 파스텔 톤 끝 ==== */
 </style>
 </head>
 <body>
@@ -1364,7 +1378,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 12:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 13:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
