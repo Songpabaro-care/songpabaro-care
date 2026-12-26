@@ -116,6 +116,8 @@ async def main():
         check('개도 빨간 표시가 뜬 채 ✓ 처치를 누르면 확인 창 · 아직 안 들어감',await op() and '트라마돌 1.5 mg/kg' in tx and '참고 범위 2~5 mg/kg보다 적어요' in tx and '확인하고 넣기' in tx and await cnt('h5')==0,tx[:140])
         await pg.keyboard.press('Escape');await pg.wait_for_timeout(300);st=await pg.evaluate("[document.getElementById('dpM').classList.contains('open'),S.cart.h5.length]")
         check('Esc = 돌아가서 고치기: 약 고르기 창으로 돌아오고 바구니에 안 남음',not await op() and st==[True,0] and await cnt('h5')==0,st)
+        await pg.click('[data-act=dpgo]');await pg.wait_for_timeout(300);o=await op();await pg.evaluate("history.back()");await pg.wait_for_timeout(400);st=await pg.evaluate("[document.getElementById('dpM').classList.contains('open'),S.cart.h5.length,document.getElementById('dpD').value]")
+        check('뒤로가기도 돌아가서 고치기: 적던 1.5 그대로 · 바구니에 안 남음',o and not await op() and st==[True,0,'1.5'] and await cnt('h5')==0,st)
         await pg.click('[data-act=dpgo]');await pg.wait_for_timeout(300);await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(500)
         check('[확인하고 넣기] → 이유 없이도 들어가고 기록에 남음',not await op() and await cnt('h5')==1 and await pg.evaluate("find('care','h5').logs[0].text.startsWith('💊 약 안전 확인: ⚠ 트라마돌 1.5 mg/kg')"),await pg.evaluate("find('care','h5').logs[0].text"))
         CR="""([i,r])=>{const k=fxCfg().cri.findIndex(c=>c.n==='도부타민'),o=[S.fxOpen,S.fx.crv];S.fxOpen=true;S.fx.crv={[k]:{r}};const e=document.createElement('div');e.innerHTML=fxHtml(find('care',i));[S.fxOpen,S.fx.crv]=o;return /범위 밖/.test([...e.querySelectorAll('.rgl2')].find(x=>/고양이/.test(x.textContent)).textContent)}"""
@@ -131,6 +133,8 @@ async def main():
         check('✏ 용량을 8로 고치면 확인 창 · 아직 저장 안 됨',await op() and '저장하기 전에' in tx and '확인하고 저장' in tx and '참고 범위 2~5 mg/kg보다 많아요' in tx and '(4mg/kg' in await nm('e1'),tx[:160])
         await pg.click('#rsS [data-act=rsback]');await pg.wait_for_timeout(200);v=await pg.input_value('#rxD')
         check('돌아가서 고치기 → 적던 용량 그대로 · 저장 안 됨 · 기록도 없음',not await op() and v=='8' and '(4mg/kg' in await nm('e1') and len(await lg())==1,v)
+        await pg.click('#tk [data-act=rxeditsave]');await pg.wait_for_timeout(200);o=await op();await pg.evaluate("history.back()");await pg.wait_for_timeout(400);v=await pg.input_value('#rxD')
+        check('✏ 용량에서도 뒤로가기 = 돌아가서 고치기: 적던 8 그대로 · 처치 창도 안 닫힘',o and not await op() and v=='8' and await pg.is_visible('#rxD') and '(4mg/kg' in await nm('e1'),v)
         await pg.click('#tk [data-act=rxeditsave]');await pg.wait_for_timeout(200);await pg.fill('#rsWhy','통증 심함');await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(400);L=await lg()
         check('확인하고 저장 → 고쳐지고 기록 두 줄(확인·수정)',not await op() and '(8mg/kg' in await nm('e1') and len(L)==3 and L[0].startswith('💊 약 안전 확인: ⚠ 트라마돌 8 mg/kg') and '이유: 통증 심함' in L[0] and L[1].startswith('처치표 수정:'),L[:2])
         await ed('e2','10');red=await pg.locator('#rsS .rsw.r').count();await pg.click('#rsS [data-act=rsok]');await pg.wait_for_timeout(200)
