@@ -2961,12 +2961,16 @@ const rgOf=x=>x&&(x.rg!=null&&x.rg!==""?x.rg:RX_RG[x.n]||"");
    숫자 하나("5 이하"·"0.3")는 상한만(lo 0) · U/kg처럼 mg/kg이 아닌 글은 안 봄 · "고양이 0.3 1회"는 1회 주사에만 쓰는 숫자라 간격이 1회가 아니면 once:true */
 function rxCatRg(x){if(!x||x.f==="CRI")return null;const rd=t=>/\/kg/.test(t)&&!/mg\/kg/.test(t)?null:rxsRgNum(t,true);let t=String(rgOf(x)||""),a=rd(t);if(!a){t=RX_RG[x.n]||"";a=rd(t)}if(!a)return null;
  const c=(t.match(/고양이[^·,]*/)||[""])[0].replace(/(하루|매일|1일)\s*1\s*회/g,"");return {lo:a[0]<a[1]?a[0]:0,hi:a[1],once:/1\s*회/.test(c)&&x.f!=="1회"}}
-const rxCatTx=c=>c.lo>0?`${c.lo}–${c.hi} mg/kg`:`${c.hi} mg/kg 이하`,rgMgkg=rg=>/mcg/.test(rg)?null:String(rg||"").match(/([\d.]+)(?:\s*[–~-]\s*([\d.]+))?\s*mg\/kg/);
+const rxCatTx=c=>c.lo>0?`${c.lo}–${c.hi} mg/kg`:`${c.hi} mg/kg 이하`;
+/* 공통(개) 참고 범위: 고양이 부분을 뺀 글에서 mg/kg 바로 앞의 숫자 (남는 게 없으면 글 전체) · mcg 글은 null */
+const rgMgkg=rg=>{const t=String(rg||""),f=s=>s.match(/([\d.]+)(?:\s*[–~-]\s*([\d.]+))?\s*mg\/kg/);return /mcg/.test(t)?null:f(t.replace(/고양이[^·,]*/g,""))||f(t)};
 /* 📏 참고 범위 상자 (칸 팝업·예전 방식 같이 씀): 지금 용량이 범위 밖이면 빨강 · 고양이는 고양이 범위로 */
 function rgBox(p,x){const g=rgOf(x);if(!g)return"";const v=num(x.d),q=p&&p.species==="cat"?rxCatRg(x):null,c=q&&!q.once?q:null,m=c&&!c.lo&&rgMgkg(g),lowOnly=!!m&&v>0&&v<num(m[1])/2,
   out=c?v>0&&(v>c.hi*1.001||v<c.lo*.999||lowOnly):rgOut(g,x.d);
  return `<div class="rgbox${out?" out":""}">📏 참고 범위 <b>${esc(g)}</b>${out?` · ⚠ 지금 ${esc(x.d)} 은(는) ${c&&!lowOnly?`고양이 범위(${rxCatTx(c)}) 밖`:lowOnly?"많이 적어요":"범위 밖"}`:""}</div>`}
-function rgOut(rg,v,cat){const c=cat&&String(rg||"").match(/고양이(?:는|:)?\s*([\d.]+)\s*[–-]\s*([\d.]+)/);if(c)rg=c[1]+"–"+c[2];const m=String(rg||"").match(/([\d.]+)\s*[–-]\s*([\d.]+)/);if(!m||!(num(v)>0))return false;const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo;return num(v)<lo*0.999||num(v)>hi*1.001}
+/* 지금 값이 a–b 범위 밖인지: mg/kg 글은 mg/kg 앞의 a–b만(q8–12h·3–5일은 용량이 아님), 그 밖의 글(mcg 등)은 첫 a–b · cat이면 "고양이 1–5"를 먼저 */
+function rgOut(rg,v,cat){const t=String(rg||""),c=cat&&t.match(/고양이(?:는|:)?\s*([\d.]+)\s*[–~-]\s*([\d.]+)/),g=c?null:rgMgkg(t),m=c||(g?g[2]!=null&&g:t.match(/([\d.]+)\s*[–~-]\s*([\d.]+)(?!\s*[\d.]*\s*(?:일|회|분|시간|주|h|%))/));
+ return !!m&&num(v)>0&&(num(v)<num(m[1])*.999||num(v)>num(m[2])*1.001)}
 const RX_FQ={SID:24,BID:12,TID:8,"1회":0,CRI:24};
 const rxCfg=()=>{const v=ST.drugs&&ST.drugs.v;if(!(v&&Array.isArray(v.list)&&v.list.length))return {list:RX_DEF,ok:false};
  /* 저장된 목록에 새로 생긴 기본 약은 뒤에 붙여 줌 (원장님이 지운 약은 seen에 있어서 다시 안 나옴) */

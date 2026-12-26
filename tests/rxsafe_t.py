@@ -68,6 +68,16 @@ async def main():
           ('mg/kg이 아닌 글(U/kg·mcg/kg)은 고양이 숫자도 안 씀',('cat','파모티딘','BID',[.01,.5,9],'0.5–1 U/kg · 고양이 0.25–0.4'),[0,0,0]),
           ('mcg/kg 글',('cat','부토르파놀','BID',[.01,.5],'5–20 mcg/kg · 고양이 10–40'),[0,0])):
             r=await lv(*a);check(nm,r==want,r)
+        # 📏 빨간 표시(약 고르기 창·CRI)도 같은 글을 같은 뜻으로 읽는지: 물결, 간격(q8-12h)·날짜(3~5일)는 용량이 아님, 고양이를 먼저 적은 글
+        B="""([sp,n,rg,ds])=>ds.map(d=>{const e=document.createElement('div');e.innerHTML=rgBox({species:sp},{...RX_DEF.find(x=>x.n===n),d,rg});return e.querySelector('.out')?1:0})"""
+        for nm,a,want in (('물결로 적은 글: 개 2~5는 1·9만 빨강(q8-12h를 용량으로 안 읽음)',('dog','트라마돌','2~5 mg/kg q8-12h',[1,2,4,9]),[1,0,0,1]),
+          ('숫자 하나 + 간격·날짜 글은 빨강 없음',('dog','파모티딘','1 mg/kg q8–12h · 3~5일',[1,8]),[0,0]),
+          ('고양이를 먼저 적은 글: 개는 개 숫자로',('dog','트라마돌','고양이 1–2 mg/kg · 개 2–5 mg/kg',[1.5,4,9]),[1,0,1]),
+          ('고양이를 먼저 적은 글: 고양이는 고양이 숫자로',('cat','트라마돌','고양이 1–2 mg/kg · 개 2–5 mg/kg',[1.5,4,9]),[0,1,1]),
+          ('개·고양이를 같이 적은 글은 둘 다',('dog','트라마돌','개·고양이 3–5 mg/kg',[2,4,6]),[1,0,1])):
+            r=await pg.evaluate(B,list(a));check(nm,r==want,r)
+        r=await lv('dog','트라마돌','BID',[4,5,11],'고양이 1–2 mg/kg · 개 2–5 mg/kg');check('확인 창도 고양이를 먼저 적은 글에서 개는 개 숫자로',r==[0,0,2],r)
+        r=await pg.evaluate("[[8,1],[4,1],[8,0],[25,0]].map(([v,c])=>rgOut('2~20 mcg/kg/min (보통 5~10) · 고양이 1~5',v,!!c))");check('CRI도 물결로 적은 글을 읽음',r==[True,False,False,True],r)
         n=await pg.evaluate("rxSafety({id:'q',name:'가짜',species:'cat',bw:'4',tasks:[],alerts:[]},[{kind:'rx',x:{...RX_DEF.find(x=>x.n==='엔로플록사신'),d:8,f:'SID'},name:'엔로'}]).map(w=>w.m)")
         check('하루 최대 줄이 있으면 같은 말을 두 번 안 함',n==['엔로플록사신 고양이 하루 최대 초과'],n)
         # 진짜 창: ＋ 칸 → 약 고르기 → 빨간 표시 → ✓ 처치 → 확인 창
