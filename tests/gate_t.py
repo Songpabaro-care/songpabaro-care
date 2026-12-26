@@ -13,7 +13,7 @@ NKEEP="()=>new Promise(r=>{const q=indexedDB.open('sbcam',1);q.onupgradeneeded=(
 FAST="{const f=window.setInterval;window.setInterval=(a,ms,...r)=>f(a,ms===1e4?2000:ms===5000?1500:ms,...r)};"  # 다시 묻는 간격(10초·5초)만 줄여서 시험이 빨리 끝나게
 class SV:
     """가짜 서버: dev=기기 기록(uid별) · read=''|'abort'|503|401(기기 기록 읽기) · tok=''|'cut'(로그인 답이 잘림)|'bad'(로그인이 못 쓰게 됨) · lst=환축 목록 읽기"""
-    def __init__(s,dev=None,read='',tok='',lst=''): s.dev=dev if dev is not None else {"UIDtest99ZZ":{"name":"김간호 폰","ok":True}};s.read=read;s.tok=tok;s.lst=lst;s.sse=0;s.up=0;s.tk=0;s.patch=[]
+    def __init__(s,dev=None,read='',tok='',lst=''): s.dev=dev if dev is not None else {"UIDtest99ZZ":{"name":"김간호 폰","ok":True}};s.read=read;s.tok=tok;s.lst=lst;s.sse=0;s.up=0;s.tk=0;s.patch=[];s.end=''
     async def h(s,route):
         r=route.request;u=r.url;J=lambda v,st=200:route.fulfill(status=st,content_type='application/json',body=json.dumps(v))
         if 'accounts:signUp' in u: s.up+=1;i='UIDnew%04d'%s.up;await asyncio.sleep(.15*s.up);return await J({"localId":i,"idToken":"T"+i,"refreshToken":"R"+i,"expiresIn":"3600"})
@@ -33,7 +33,7 @@ class SV:
             if s.read: return await J({"error":"x"},s.read)
             return await J(s.dev.get(i))
         if q.startswith('/admins'): return await (J(None) if 'UID' in q else J({"error":"Permission denied"},401))
-        if r.headers.get('accept')=='text/event-stream': s.sse+=1;return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":ROOM})+"\n\n")
+        if r.headers.get('accept')=='text/event-stream': s.sse+=1;return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":ROOM})+"\n\n"+s.end)
         if '/care_patients' in q and s.lst: return await J({"error":"Permission denied"},s.lst)
         if q.endswith('_patients') and r.method=='GET': return await J({k:True for k in ROOM[q.split('/')[-1]]})
         k=q.split('/')
@@ -66,6 +66,12 @@ async def main():
             ok('쓰는 중에 다시 확인하다 실패해도 화면을 안 막음',x==['',True,'1'],x)
             sv.read='';sv.dev["UIDtest99ZZ"]["ok"]=False;await g.evaluate("(async()=>{RCK=0;await recheck()})()");await seen(g);x=[await gate(g),await g.evaluate("OKD"),await ls(g,'sbok')]
             ok('쓰는 중에 원장님이 승인을 풀면 바로 막음','승인된 기기만' in x[0] and x[1:]==[False,None],x);await g.context.close()
+        async def cut(nm,okd):
+            sv=SV();g=await op(sv,LOGIN,'index.html');await g.wait_for_function("OKD&&S.devName");sv.read=503;sv.end='event: cancel\ndata: null\n\n'
+            await g.evaluate("RCK=0;rsReopen()");await g.wait_for_function("!RS&&!!GPOLL");x=[await gate(g),await g.evaluate("OKD")];n=sv.sse;sv.end='';sv.read='';sv.dev["UIDtest99ZZ"]["ok"]=okd
+            try: await g.wait_for_function("okd=>okd?!!RS&&!GPOLL:!OKD&&$('#gate').classList.contains('open')",arg=okd,timeout=12000);z=True
+            except Exception: z=False
+            y=[await gate(g),sv.sse-n];ok(nm,x==['',True] and z and ((y[0]=='' and y[1]>0) if okd else '승인된 기기만' in y[0]),(x,z,y));await g.context.close()
         # ── 진짜로 승인이 안 된 기기
         async def revoked(nm,**k):
             sv=SV(**k);g=await op(sv,LOGIN+CACHE+KEEP,'index.html');await seen(g);x=[await gate(g),await ls(g,'sbok'),await ls(g,'cc:songpa-baro-care:care'),await g.evaluate(NKEEP),await g.evaluate("OKD")]
@@ -109,7 +115,7 @@ async def main():
             sv=SV(read='abort');g=await op(sv,LOGIN,'munjin.html?staff=1');await g.wait_for_function("$('#app').textContent.trim().length>5");t=await g.evaluate("$('#app').textContent");ok('문진 접수 창: 못 읽었으면 "승인을 받아 달라"가 아니라 "인터넷을 확인해 달라"','인터넷 연결을 확인' in t and '승인을 받은 뒤' not in t,t);await g.context.close()
         async def bad():
             sv=SV(tok='bad',dev={});g=await op(sv,LOGIN,'index.html');await seen(g);t=await gate(g);ok('로그인이 정말 못 쓰게 된 것(서버가 만료라고 답함)은 새 코드로 승인 요청','승인된 기기만' in t and sv.up==1,(t,sv.up));await g.context.close()
-        J=[lost('승인 기록 읽다가 끊김',read='abort'),lost('서버가 잠깐 바쁨(503)',read=503),lost('로그인 답이 잘림',tok='cut'),first(),using(),revoked('승인이 풀린 기기',dev={"UIDtest99ZZ":{"name":"김간호 폰","ok":False}}),revoked('기기 목록에서 지운 기기',dev={}),denied(),fresh(),two(),cam('📸 승인 기억만 없어진 폰: 확인하고 사진 화면으로 바로 돌아옴 (방 전체를 안 읽음)',NOOK,SV()),cam('📸 처음 쓰는 폰: 승인되면 저절로 사진 화면으로',NOOK,SV(dev={}),appr),cam('📸 사진 앱에서 승인을 확인하지 못해 [승인 확인하기]를 눌러도 되돌아오고 찍은 사진도 그대로',LOGIN,SV(lst=401),full,1),camcut(),camedu(),mj(),mjcut(),bad()]
+        J=[lost('승인 기록 읽다가 끊김',read='abort'),lost('서버가 잠깐 바쁨(503)',read=503),lost('로그인 답이 잘림',tok='cut'),first(),using(),cut('서버가 연결을 끊는 순간 인터넷까지 안 됨: 돌아오면 다시 확인하고 실시간도 다시 이어짐',True),cut('서버가 연결을 끊는 순간 인터넷까지 안 됨: 승인이 풀린 기기면 돌아오는 대로 막음',False),revoked('승인이 풀린 기기',dev={"UIDtest99ZZ":{"name":"김간호 폰","ok":False}}),revoked('기기 목록에서 지운 기기',dev={}),denied(),fresh(),two(),cam('📸 승인 기억만 없어진 폰: 확인하고 사진 화면으로 바로 돌아옴 (방 전체를 안 읽음)',NOOK,SV()),cam('📸 처음 쓰는 폰: 승인되면 저절로 사진 화면으로',NOOK,SV(dev={}),appr),cam('📸 사진 앱에서 승인을 확인하지 못해 [승인 확인하기]를 눌러도 되돌아오고 찍은 사진도 그대로',LOGIN,SV(lst=401),full,1),camcut(),camedu(),mj(),mjcut(),bad()]
         async def one(f):
             try: await f
             except Exception as e: ok('시험이 중간에 멈춤',False,(f.__qualname__.split('.')[-1],repr(e)[:300]))

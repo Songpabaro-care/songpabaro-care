@@ -1381,7 +1381,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 19:02</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 19:16</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -10038,7 +10038,7 @@ function fabAvoid(){const f=document.querySelector(".fab"),c=document.getElement
 setInterval(fabAvoid,1000);addEventListener("resize",fabAvoid);
 
 /* ---- 기기 승인 화면 ---- */
-let OKD=false,GPOLL,MJI;const gPoll=ms=>{clearInterval(GPOLL);GPOLL=setInterval(()=>{if(!document.hidden)startGate()},ms)};
+let OKD=false,GPOLL=0,MJI;const gStop=()=>{clearInterval(GPOLL);GPOLL=0},gPoll=ms=>{gStop();GPOLL=setInterval(()=>{if(!document.hidden)startGate()},ms)};
 function clearCache(){try{Object.keys(localStorage).filter(k=>k.startsWith("cc:")).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 /* 📸 케어 사진 앱(cam.html)이 이 기기에 보관한 "안 보낸 사진" 비우기 · 칸 이름·버전·모양은 cam.html의 kopen()과 똑같아야 해요 */
 function camKeepClear(){try{const q=indexedDB.open("sbcam",1);q.onupgradeneeded=()=>q.result.createObjectStore("p",{keyPath:"id"});q.onsuccess=()=>{const d=q.result;try{const t=d.transaction("p","readwrite");t.objectStore("p").clear();t.oncomplete=t.onerror=t.onabort=()=>d.close()}catch(e){d.close()}}}catch(e){}}
@@ -10056,15 +10056,15 @@ function gateView(st){const c=devCode(AU.uid),req=st.dev&&st.dev.name;
 const camQ=()=>/[?&]cam=1/.test(location.search)&&!/-edu$/.test(qls("roomCode")||"");
 function camBack(){if(!camQ()||qls("sbok")!=="1"||!/"rt"/.test(qls("sbauth")||""))return false;location.replace("cam.html");return true}
 async function startGate(){
- clearInterval(GPOLL);let st;
+ gStop();let st;
  try{st=await devState();if(st.lost)throw new Error("lost")}catch(e){
   /* 승인 기록을 못 읽은 것(인터넷이 잠깐 끊김)은 승인이 풀린 것이 아님 → 승인 요청 화면을 띄우거나 승인 기억(sbok)을 지우지 않고, 10초마다 다시 물어봄.
      예전에는 이 순간을 '승인 안 됨'으로 봐서, 승인된 기기에도 승인 요청 화면이 떠서 손으로 누를 때까지 남아 있었음 */
   gPoll(1e4);
-  if(localStorage.getItem("sbok")==="1"){if(!camBack())openApp(false);return}
+  if(OKD||localStorage.getItem("sbok")==="1"){if(!camBack())openApp(false);return}
   $("#gateBody").innerHTML=`<div style="font-size:44px">📡</div><h2 style="margin:0">연결할 수 없어요</h2><div class="meta">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
  if(st.ok){const late=OKD&&!S.devName;S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});try{if(matchMedia("(pointer:coarse)").matches)navigator.storage.persist().catch(()=>{})}catch(e){}/* 폰·태블릿: 용량이 모자랄 때 승인 정보까지 지우지 말라고 브라우저에 부탁 */
-  if(camBack())return;openApp(true);if(late){try{qsRender();render()}catch(e){}}return}
+  if(camBack())return;if(OKD)rsOpen();/* 서버가 끊어 둔 실시간 연결을 다시 이음(이어져 있으면 그대로) */openApp(true);if(late){try{qsRender();render()}catch(e){}}return}
  OKD=false;stopAll();clearCache();if(st.sure)camKeepClear();try{localStorage.removeItem("sbok")}catch(e){}
  {const b=$("#gateBody"),h=gateView(st);if(b._h!==h||!b.querySelector("#gName")){b.innerHTML=h;b._h=h}/* 바뀐 것이 없으면 그대로 둠(쓰던 이름이 안 지워지게) */}$("#gate").classList.add("open");
  if(!st.sure||st.dev&&st.dev.name)gPoll(5000)}
@@ -10072,7 +10072,9 @@ function openApp(online){$("#gate").classList.remove("open");try{phqGo()}catch(e
  $("#dvBtn").style.display=S.adm?"":"none";if(OKD)return;OKD=true;
  try{$("#roomCode").value=S.code}catch(e){}render();load("care");loadDis();if(isEdu())setTimeout(()=>{const t=document.querySelector("[data-r=checkup][data-act=room]");if(t)t.click()},0);startPoll();mjPoll();{const w=(location.search.match(/[?&]w=(\w+)/)||[])[1];if(w&&["clinic","chat","lab","xray","mj","tx","tab","nurse","basic"].includes(w)){try{sessionStorage.setItem("sbw",w)}catch(e){}history.replaceState(null,"",location.pathname)}}
  {const m=(location.search.match(/[?&]screen=(\w+)/)||[])[1];if(m&&["auto","clinic","chat","lab","xray","mj","tx","tab","nurse","basic"].includes(m)){if(m==="auto")qls("screen",null);else qls("screen",m);history.replaceState(null,"",location.pathname)}}qStart();qScreenApply();clearInterval(MJI);MJI=setInterval(mjPoll,90000);setInterval(()=>{if((Q.view||qScreen())==="mj")mjPoll()},15000)}
-let RCK=0;async function recheck(){if(Date.now()-RCK<15000)return;RCK=Date.now();try{const st=await devState();if(!st.ok&&!st.lost){OKD=false;startGate()}}catch(e){}}
+/* 쓰는 중에 서버가 연결을 끊음(승인이 풀렸거나 잠깐 막힘) → 승인을 다시 확인. 못 읽었으면 넘어가지 않고 확실한 답이 올 때까지 10초마다 다시 물어봄(승인이 풀린 기기가 열린 채로 남지 않게) */
+let RCK=0;async function recheck(){const again=()=>{if(!GPOLL)gPoll(1e4)};if(Date.now()-RCK<15000)return again();RCK=Date.now();let st;try{st=await devState()}catch(e){}
+ if(!st||st.lost)return again();if(st.ok)rsOpen();else{OKD=false;startGate()}}
 async function devLoad(){const box=$("#dvList");box.innerHTML='<div class="meta">불러오는 중...</div>';
  const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),10000);
  try{const [dr,ar]=await Promise.all([fetch(`${DBH}/devices.json`,{signal:ac.signal}),fetch(`${DBH}/admins.json`,{signal:ac.signal})]);clearTimeout(tm);if(!dr.ok)throw 0;const ds=await dr.json()||{},as=(ar.ok?await ar.json():null)||{};
