@@ -1304,6 +1304,7 @@ body.tkdock .tkrow{flex-wrap:wrap;row-gap:6px}
 .shw{display:grid;gap:6px}.shg{overflow-x:auto!important;max-height:none!important;border:1px solid var(--line);border-radius:12px}
 .sht{border-collapse:collapse;min-width:100%;table-layout:fixed}.sht th,.sht td{border:1px solid var(--line);height:42px;min-width:38px;padding:0;text-align:center;font-size:12px}.sht th{height:30px;background:var(--soft)}.sht th.am{background:#fff6e0}.sht th.pm{background:#e8eefc}.sht th.nwh{background:#f0a020;color:#fff}
 .sht .shl{min-width:112px;width:112px;text-align:left;padding:3px 6px;position:sticky;left:0;z-index:2;background:#fafcfb}.sht .shl b{display:block;font-size:12.5px;line-height:1.15}.sht .shl small{color:var(--mute);font-size:10.5px}
+/* 약 줄 아래 글자: mL · 무게당 용량(mg/kg) · 간격. 좁으면 덩어리째 다음 줄로 넘어가고, 줄 맨 앞의 가운뎃점은 가려져요 */.sht .shl small.shd{display:block;overflow:hidden;line-height:1.3}.shd>span{display:flex;flex-wrap:wrap;margin-left:-.9em}.shd i{font-style:normal;white-space:nowrap;position:relative;padding-left:.9em}.shd i::before{content:"·";position:absolute;left:.3em}
 .sht td.on{background:var(--brand-s);color:#085c58;font-weight:900}.sht td.dn{background:#c9eee9}.sht td.sk{color:var(--bad)}.sht td.nw{box-shadow:inset 0 0 0 2px #f0a020}
 .sht tr.shbd td{border-top:3px solid var(--soap);border-bottom:3px solid var(--soap)}.sht tr.shinj td{border-bottom-width:1px}.sht tr.shinj+tr.shbd td{border-top-width:1px}.sht tr.shbd .shl{background:var(--soap-s);color:var(--soap)}.sht td.shx{background:var(--soap-s);color:var(--soap);font-weight:800;cursor:pointer;font-size:16px}.sht td.shx b{font-size:11px;display:block}.sht td.shx small{font-size:10px}
 .sht td.on.late{background:#fde2e0;color:#b42318}.sht .shl.late b{color:#b42318}.sht th[data-act]{cursor:pointer}:root[data-theme=dark] .sht td.on.late{background:#5a2320;color:#ffb4ab}:root[data-theme=dark] .sht .shl.late b{color:#ffb4ab}
@@ -1363,7 +1364,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 12:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 12:40</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3133,7 +3134,7 @@ function tkTimeTable(p){const s0=shStart(p),now=Date.now(),C=[...Array(18).keys(
  R=F=>T.filter(t=>!t.sh&&F(t)),top=R(isRx),bot=R(t=>!isRx(t)),shs=T.filter(t=>t.sh),isNow=a=>now>=a&&now<a+H1,
  cell=(t,a)=>{const x=oc(t,a).find(x=>x>=a&&x<a+H1);if(x==null)return `<td class="shc"></td>`;const dn=(t.h||[]).some(y=>y.due===x&&!y.skip),sk=(t.h||[]).some(y=>y.due===x&&y.skip);return `<td class="shc ${dn?"on dn":sk?"sk":x>=t.due&&now-x>tGr(t)?"on late":"on"}${isNow(a)?" nw":""}" data-act="gcell" data-id="${p.id}" data-t="${t.id}" data-x="${x}">${dn?"✓":sk?"✕":"●"}</td>`},
  hd=C.map(a=>{const h=new Date(a).getHours();return `<th class="${h<12?"am":"pm"}${isNow(a)?" nwh":""}" data-act="shhr" data-id="${p.id}" data-a="${a}">${h%12||12}<br><small>${h<12?"오전":"오후"}</small></th>`}).join(""),
- rowH=t=>{const ds=txDose(t.name);return `<tr><td class="shl shn${tStat(t).c==="late"&&!t.off&&!(t.h||[]).some(h=>h.due===t.due)?" late":""}" data-act="shrow" data-id="${p.id}" data-t="${t.id}"><b>${esc(noRt(txShort(t.name)).replace(/\s+[\d.]+\s*(mg|mcg|mL|IU|U)\b.*$/i,""))}</b><small>${esc([ds.ml,evTxt(t.every)].filter(Boolean).join(" · "))}</small></td>${C.map(a=>cell(t,a)).join("")}</tr>`},
+ rowH=t=>{const ds=txDose(t.name);return `<tr><td class="shl shn${tStat(t).c==="late"&&!t.off&&!(t.h||[]).some(h=>h.due===t.due)?" late":""}" data-act="shrow" data-id="${p.id}" data-t="${t.id}"><b>${esc(noRt(txShort(t.name)).replace(/\s+[\d.]+\s*(mg|mcg|mL|IU|U)\b.*$/i,""))}</b><small class="shd"><span>${[ds.ml,ds.dose,evTxt(t.every)].filter(Boolean).map(x=>`<i>${esc(x)}</i>`).join("")}</span></small></td>${C.map(a=>cell(t,a)).join("")}</tr>`},
  addRow=(kind,lab)=>`<tr class="shadd"><td class="shl" data-act="shadd" data-id="${p.id}" data-k="${kind}" data-a="${now>=C[0]?Math.max(C[0],now):C[0]}"><b>＋ ${lab}</b></td>${C.map(a=>`<td class="shc shp" data-act="shadd" data-id="${p.id}" data-k="${kind}" data-a="${a}">＋</td>`).join("")}</tr>`,
  shRow=(k,lab,sub,F)=>`<tr class="shbd${k==="inj"?" shinj":""}"><td class="shl"><b>⚡ ${lab}</b><small>${sub}</small></td>${C.map(a=>{const L=shs.filter(t=>F(t)&&t.due>=a&&t.due<a+H1);return `<td class="shc shx${L.length?" on":""}${isNow(a)?" nw":""}" data-act="shcell" data-id="${p.id}" data-a="${a}" data-k="${k}">${L.length?`<b>${esc(txShort(L[0].name).slice(0,3))}</b>${L.length>1?`<small>+${L.length-1}</small>`:""}`:"＋"}</td>`}).join("")}</tr>`,
  d1=new Date(s0),done=tkToday(p),cp=done.length-tkNew(p).length;
