@@ -37,11 +37,19 @@ button{cursor:pointer}
 .ph>button:first-child{border:0;padding:0;background:none;position:relative;display:block}
 .ph img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;display:block}
 .ph i{position:absolute;left:5px;top:5px;min-width:24px;height:24px;border-radius:99px;background:#0b7a75;color:#fff;display:grid;place-items:center;font:800 13px system-ui}
-.ph>button:last-child{border:0;background:none;min-height:34px}
+.pb{display:flex}.pb button{flex:1;border:0;background:none;min-height:36px;padding:0;font-size:16px}
+.gh{grid-column:1/-1;display:flex;align-items:center;gap:8px}.gh span{flex:1;font-size:14px;font-weight:700}.gh .b{min-height:42px}
+.mini{display:flex;gap:4px;overflow:hidden}.mini img{width:44px;height:44px;object-fit:cover;border-radius:8px;flex:none}
+.kp select{font:inherit;font-weight:700;min-height:40px;padding:4px 8px;border:1.5px solid #c5d2cf;border-radius:10px;background:#fff;color:#17302d}
+#big{position:fixed;inset:0;z-index:40;display:none;place-items:center;background:#000}#big img{max-width:100%;max-height:100%}
+#tip,#ing{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:max-content;max-width:94%;padding:7px 14px;border-radius:14px;background:rgba(0,0,0,.66);color:#fff;font-size:14px;font-weight:700;text-align:center;word-break:keep-all;pointer-events:none;display:none}
+#ing{background:#fde047;color:#111}
+#old{position:absolute;left:50%;top:max(8px,env(safe-area-inset-top));transform:translateX(-50%);z-index:2;display:none;min-height:44px;width:max-content;max-width:94%;padding:8px 16px;border:0;border-radius:14px;background:#fde047;color:#111;font-size:14px;font-weight:800}
+#shot.w{opacity:.45}
 .pl{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .pl .b{place-items:start;text-align:left;min-height:52px}
 .b:disabled{opacity:.5}
-small,.m{color:#566664}small{font-size:13px}
+small,.m{color:#566664;word-break:keep-all}small{font-size:13px}
 #q{width:100%;min-height:46px;border:1.5px solid #c5d2cf;border-radius:12px;padding:8px 12px;font-size:16px;background:#fff;color:#17302d}
 .s{background:#fff;border-radius:12px;padding:10px 12px;display:flex;align-items:center;gap:8px}.s span{flex:1}.s.bad{border:1.5px solid #b42318}
 #toast{position:fixed;left:50%;top:max(64px,calc(env(safe-area-inset-top) + 50px));transform:translateX(-50%);background:#17302d;color:#fff;border-radius:12px;padding:11px 16px;font-weight:700;width:max-content;max-width:92vw;z-index:50;display:none;box-shadow:0 4px 18px rgba(0,0,0,.35)}
@@ -49,10 +57,11 @@ small,.m{color:#566664}small{font-size:13px}
 </head>
 <body>
 <div id="cam">
- <div id="view"><video id="v" autoplay playsinline muted></video><div id="msg" role="status">📸 카메라 켜는 중…</div></div>
+ <div id="view"><video id="v" autoplay playsinline muted></video><div id="msg" role="status">📸 카메라 켜는 중…</div><div id="tip"></div><div id="ing" role="status">✨ 선명하게 찍는 중… 잠깐 그대로 계세요</div><button type="button" id="old" data-a="pick"></button></div>
  <div id="bar"><div id="tools"></div><div id="sh"><div id="cnt">📷 0장</div><button type="button" id="shot" aria-label="찰칵"></button><button type="button" id="done">환축 고르기</button></div></div>
 </div>
 <div id="pick"><div id="pk"></div></div>
+<div id="big"><img alt="사진 크게 보기"></div>
 <div id="toast" role="status"></div>
 <script>
 /* 📸 케어 사진(가벼운 화면): 케어 노트 전체(index.html·방 전체)를 읽지 않고, 카메라 + 환축 이름·번호·종·구분만 읽어요.
@@ -62,80 +71,184 @@ const $=s=>document.querySelector(s),LS={get(k){try{return localStorage.getItem(
 const FULL="index.html#phq",ROOM=LS.get("roomCode")||"songpa-baro-care";
 const DB="https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app",RCURL="https://photo.baroah.co.kr:8443";
 const FBK="AIzaSyB7SmDVueDq1ghmIbNTjcHGxMM2vpHSvWw";
-const MAX=40,PX=1600,CFG={gap:1000,tries:44,dfail:0,mode:null,sharpMs:2500};
+const MAX=40,HOLD=80,PX=1600,CFG={gap:1000,tries:44,dfail:0,mode:null,sharpMs:6000,keepMs:1500};/* 한 번에 보내는 장수 · 이 폰에 두는 장수 */
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TT;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(TT);TT=setTimeout(()=>{t.style.display="none"},3800)}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const Q=[],SENT=[];let SQ=0,SCR="cam";
 const GO=LS.get("sbok")==="1"&&/"rt"/.test(LS.get("sbauth")||"")&&!/-edu$/.test(ROOM);
 if(!GO)location.replace(FULL);
 
 /* ---------- 카메라: 다른 무엇보다 먼저 켜요 ---------- */
-const CAM={st:null,n:0,lv:0,z:1,zi:{max:3},tm:null,busy:false,torch:false,sharp:LS.get("camSharp")!=="0"};
-const STEPS=[{video:{facingMode:{ideal:"environment"},width:{ideal:2560},height:{ideal:1920}},audio:false},{video:{facingMode:{ideal:"environment"}},audio:false},{video:true,audio:false}];
+/* [렌즈·초점 시작] index.html과 cam.html에 똑같은 글로 들어 있어요. 한쪽을 고치면 다른 쪽에도 그대로 붙여 넣어 주세요(tests/lens_t.py가 확인해요)
+   · 갤럭시 크롬은 뒤 카메라가 여러 개면 번호가 큰 것(대개 초광각 · 초점이 고정된 렌즈가 많음)을 먼저 열어서 가까운 사진이 흐려져요.
+     카메라 이름이 "camera 0, facing back"처럼 번호로 나오는 폰(안드로이드)에서만, 초점을 맞출 수 있는 가장 앞 번호 렌즈로 바꿔 열고 이 기기(camLens)에 기억해요. 아이폰은 그대로예요.
+   · 화질은 높은 단계부터 켜 봐요. 크기를 안 정하면 640×480으로 켜지는 폰이 있어서 그 앞에 1920×1080 단계를 뒀어요.
+   · 안드로이드 크롬은 눌러 준 초점 자리를 화면 방향에 맞게 돌려 주지 않아요. 센서는 폰이면 90° 누워 있고, 눕힌 게 기본인 태블릿이면 0°라서 spot()이 센서 위 자리로 바꿔서 넘겨요. */
+const LENS=(()=>{const KEY="camLens",NUM=/^camera2?\s+(\d+),\s*facing back(?!.*infrared)/i,SIZE=[{width:{ideal:2560},height:{ideal:1920}},{width:{ideal:1920},height:{ideal:1080}},{}],last=SIZE.length;
+ const get=()=>{try{return localStorage.getItem(KEY)||""}catch(e){return""}},set=v=>{try{v?localStorage.setItem(KEY,v):localStorage.removeItem(KEY)}catch(e){}};
+ const ask=v=>navigator.mediaDevices.getUserMedia({video:v,audio:false}),ask2=async v=>{try{return await ask(v)}catch(e){await new Promise(r=>setTimeout(r,300));return ask(v)}};
+ const tr=st=>{try{return st.getVideoTracks()[0]||null}catch(e){return null}},stop=st=>{try{st.getTracks().forEach(t=>t.stop())}catch(e){}};
+ const cap=st=>{try{return tr(st).getCapabilities()||{}}catch(e){return{}}},cfg=st=>{try{return tr(st).getSettings()||{}}catch(e){return{}}},num=st=>{const m=NUM.exec((tr(st)||{}).label||"");return m?+m[1]:-1};
+ /* 초점을 맞출 수 있는 렌즈인지: true · false · null(폰이 안 알려 줌) */
+ const af=st=>{const f=cap(st).focusMode;return Array.isArray(f)&&f.length?f.includes("continuous")||f.includes("single-shot"):null};
+ const list=async()=>{try{return(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind==="videoinput"&&NUM.test(d.label)).map(d=>({id:d.deviceId,n:+NUM.exec(d.label)[1]})).sort((a,b)=>a.n-b.n)}catch(e){return[]}};
+ /* 더 알맞은 뒤 렌즈가 있으면 바꿔 열어요. 폰은 카메라를 한 번에 하나만 열 수 있어서 먼저 끄고 열어요 */
+ async function better(st,size,alive){const ok0=af(st),cur=cfg(st).deviceId;if(ok0===null||!cur)return st;
+  const L=await list();if(!alive()||L.length<2||!L.some(d=>d.id===cur))return st;
+  let now=st,err=false;
+  for(const d of L){if(d.id===cur){if(ok0)break;continue}
+   stop(now);now=null;try{now=await ask2({deviceId:{exact:d.id},...size})}catch(e){err=true;continue}
+   if(!alive())return now;if(af(now)){set(d.id);return now}}
+  if(now===st)return st;
+  stop(now);if(!err)set(cur);/* 더 나은 렌즈가 없음 → 다음부터는 안 찾아요 */
+  try{return await ask2({deviceId:{exact:cur},...size})}catch(e){return null}}
+ /* 단계 lv부터 켜요 → {st,lv} · 허용 안 함 {den:true} · 못 켬 {} · 그사이 화면이 바뀌면(alive()가 false) 켠 것을 끄고 {} */
+ async function open(lv,alive){for(let i=lv||0;i<=last;i++){const want=i<last?get():"";
+   for(const v of i===last?[true]:[...(want?[{deviceId:{exact:want},...SIZE[i]}]:[]),{facingMode:{ideal:"environment"},...SIZE[i]}]){let st=null;
+    try{st=await ask(v)}catch(e){const n=e&&e.name;if(n==="NotAllowedError"||n==="SecurityError")return{den:true};if(v.deviceId&&(n==="OverconstrainedError"||n==="NotFoundError"))set("")}
+    if(st&&i<last&&!v.deviceId&&alive())st=await better(st,SIZE[i],alive);
+    if(!alive()){stop(st);return{}}
+    if(st)return{st,lv:i}}}
+  return{}}
+ /* 🔄 렌즈 바꾸기: 다음 뒤 렌즈를 기억해 둬요. 부른 쪽이 카메라를 다시 열면 그 렌즈로 켜져요 */
+ async function next(st){const L=await list();if(L.length<2)return false;const i=(L.findIndex(d=>d.id===cfg(st).deviceId)+1)%L.length;set(L[i].id);return true}
+ const adv=(st,c)=>{try{const r=tr(st).applyConstraints({advanced:[c]});if(r&&r.catch)r.catch(()=>{})}catch(e){}};
+ const spot=(st,x,y)=>{if(num(st)<0)return{x,y};const o=screen.orientation||{},a=o.angle||0,wide=/^landscape/.test(o.type||"")===(a%180===0),r=((wide?0:90)-a+360)%360;return r===90?{x:y,y:1-x}:r===180?{x:1-x,y:1-y}:r===270?{x:1-y,y:x}:{x,y}};
+ /* 👆 누른 자리(화면 위 0~1)에 초점. 한 장 찍거나 10초가 지나면 mid()로 가운데에 돌려놔요(누른 자리가 계속 남아 다음 사진이 흐려지지 않게) */
+ let pt=0;const at=(st,p)=>{const f=cap(st).focusMode||[];adv(st,{focusMode:f.includes("continuous")?"continuous":"single-shot",pointsOfInterest:[p]})};
+ const mid=st=>{if(!pt)return;clearTimeout(pt);pt=0;at(st,{x:.5,y:.5})};
+ const focus=(st,x,y)=>{if(!af(st))return false;at(st,spot(st,x,y));clearTimeout(pt);pt=setTimeout(mid,10000,st);return true};
+ const ring=(x,y)=>{try{const e=document.createElement("div");e.className="fring";e.style.cssText=`position:fixed;left:${x-32}px;top:${y-32}px;width:64px;height:64px;border:2px solid #fde047;border-radius:50%;pointer-events:none;z-index:9001;transition:opacity .5s .5s`;document.body.appendChild(e);requestAnimationFrame(()=>{e.style.opacity="0"});setTimeout(()=>e.remove(),1200)}catch(e){}};
+ /* 지금 켜진 뒤 렌즈를 알리는 글 */
+ const said=async st=>{const L=await list(),i=L.findIndex(d=>d.id===cfg(st).deviceId);return i<0?"🔄 렌즈를 바꾸지 못했어요":`🔄 뒤 렌즈 ${i+1}/${L.length} · ${af(st)===false?"초점이 고정된 렌즈예요 (가까우면 흐려요)":"초점을 맞출 수 있는 렌즈예요"} · 이 기기에 기억했어요`};
+ return{last,open,next,said,list,af,cap,cfg,num,focus,mid,spot,ring}})();
+/* [렌즈·초점 끝] */
+const CAM={st:null,n:0,lv:0,z:1,zi:{max:3},tm:null,busy:false,torch:false,sharp:LS.get("camSharp")!=="0",fail:0,tip:0,inf:{},io:false};
 const camMsg=h=>{const m=$("#msg");m.innerHTML=h;m.style.display=h?"grid":"none"};
 const FALL='<label class="b">📷 기본 카메라로 찍기<input type="file" accept="image/*" capture="environment" data-add hidden></label>';
 const RETRY=FALL+'<button type="button" class="b" data-a="retry">카메라 다시 켜기</button>';
 function camStop(){clearTimeout(CAM.tm);if(CAM.st)try{CAM.st.getTracks().forEach(t=>t.stop())}catch(e){}CAM.st=null}
-async function camOpen(lv){
- const my=++CAM.n;camStop();camMsg("📸 카메라 켜는 중…");
+async function camOpen(lv,z){
+ const my=++CAM.n;camStop();camMsg("📸 카메라 켜는 중…");camTip("");
  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){camMsg("이 기기에서는 화면 안 카메라를 쓸 수 없어요"+FALL);return}
- let st=null,den=false;
- for(let i=lv||0;i<STEPS.length&&!st;i++){try{st=await navigator.mediaDevices.getUserMedia(STEPS[i]);CAM.lv=i}catch(e){if(e&&(e.name==="NotAllowedError"||e.name==="SecurityError")){den=true;break}}
-  if(my!==CAM.n){if(st)st.getTracks().forEach(t=>t.stop());return}}
- if(!st){camMsg((den?"카메라를 허용해 주세요<br>(브라우저 설정 → 카메라)":"카메라를 켜지 못했어요<br>다른 앱이 쓰고 있는지 확인해 주세요")+RETRY);return}
- CAM.st=st;const v=$("#v");v.srcObject=st;try{await v.play()}catch(e){}
+ CAM.tm=setTimeout(()=>{if(my===CAM.n)camMsg("카메라가 늦게 켜지고 있어요"+RETRY)},9000);
+ const g=await LENS.open(lv||0,()=>my===CAM.n);if(my!==CAM.n)return;clearTimeout(CAM.tm);
+ if(!g.st){camMsg((g.den?"카메라를 허용해 주세요<br>(브라우저 설정 → 카메라)":"카메라를 켜지 못했어요<br>다른 앱이 쓰고 있는지 확인해 주세요")+RETRY);return}
+ const st=CAM.st=g.st,v=$("#v");CAM.lv=g.lv;v.srcObject=st;try{await v.play()}catch(e){}
  if(my!==CAM.n)return;
- camMsg("");camTools();
+ camMsg("");camTools(z);
+ const af=LENS.af(st),c=LENS.cfg(st);CAM.inf={...CAM.inf,lens:track().label||"이름 없음",res:`${c.width||v.videoWidth}×${c.height||v.videoHeight}`,af,n:0};
+ if(af===false)camTip("⚠ 초점이 고정된 렌즈예요 · 조금 떨어져서 찍어 주세요");else if(af&&!CAM.tip++)camTip("흐리면 화면을 톡 눌러 초점을 맞춰요 · 너무 가까우면 조금 떨어져서 2×",6000);
+ LENS.list().then(L=>{if(my!==CAM.n)return;CAM.inf.n=L.length;if(L.length>1&&!$("[data-a=lens]"))$("#tools").insertAdjacentHTML("beforeend",'<button type="button" data-a="lens">🔄 렌즈</button>')});
  /* 켰는데 화면이 안 나오면 낮은 단계로 다시 */
- CAM.tm=setTimeout(()=>{if(my!==CAM.n)return;const tr=st.getVideoTracks()[0];if(tr&&tr.readyState==="live"&&v.videoWidth)return;if(CAM.lv<STEPS.length-1)camOpen(CAM.lv+1);else{camStop();camMsg("카메라 화면이 나오지 않아요"+RETRY)}},3000)}
+ CAM.tm=setTimeout(()=>{if(my!==CAM.n)return;const tr=st.getVideoTracks()[0];if(tr&&tr.readyState==="live"&&v.videoWidth)return;if(CAM.lv<LENS.last)camOpen(CAM.lv+1);else{camStop();camMsg("카메라 화면이 나오지 않아요"+RETRY)}},3000)}
+let TPT;function camTip(t,ms){const e=$("#tip");clearTimeout(TPT);e.textContent=t;e.style.display=t?"block":"none";if(ms)TPT=setTimeout(camTip,ms,"")}
+/* 🔄 렌즈: 뒤 렌즈가 두 개 이상인 폰에만 나와요. 누르면 다음 렌즈로 바꾸고 이 기기에 기억해요 */
+async function lens(){if(CAM.busy||!await LENS.next(CAM.st))return;await camOpen(CAM.lv);if(CAM.st)toast(await LENS.said(CAM.st))}
 const track=()=>CAM.st&&CAM.st.getVideoTracks()[0];
 const caps=()=>{try{const t=track();return(t&&t.getCapabilities&&t.getCapabilities())||{}}catch(e){return{}}};
 const adv=c=>{try{const r=track().applyConstraints({advanced:[c]});if(r&&r.catch)r.catch(()=>{})}catch(e){}};
-function camTools(){const c=caps(),z=c.zoom,b=$("#tools");
+function camTools(z0){const c=caps(),z=c.zoom,b=$("#tools");
  CAM.torch=false;CAM.zi=z&&z.max>1?{hw:true,min:z.min||1,max:Math.min(z.max,5)}:{max:4};
  b.innerHTML=[1,2,3].filter(n=>n<=CAM.zi.max).map(n=>`<button type="button" data-z="${n}" aria-label="확대 ${n}배">${n}×</button>`).join("")
   +(c.torch?'<button type="button" data-a="torch" aria-pressed="false">🔦 플래시</button>':"")
-  +(window.ImageCapture?`<button type="button" data-a="sharp" aria-pressed="${CAM.sharp}" class="${CAM.sharp?"on":""}">✨ 선명</button>`:"");
+  +`<button type="button" data-a="sharp" aria-pressed="${CAM.sharp}" class="${CAM.sharp?"on":""}">✨ 선명</button>`;/* 사진 기능이 안 되는 폰에서도 없애지 않아요(여러 장면 중 가장 또렷한 것을 골라요) */
  if((c.focusMode||[]).includes("continuous"))adv({focusMode:"continuous"});
- zoom(1)}
+ zoom(z0||1)}
 function zoom(z){z=Math.max(1,Math.min(CAM.zi.max,z||1));CAM.z=z;const v=$("#v");
- if(CAM.zi.hw)adv({zoom:Math.max(CAM.zi.min,z)});v.style.transform=!CAM.zi.hw&&z>1?`scale(${z})`:"";
+ if(CAM.zi.hw){adv({zoom:Math.max(CAM.zi.min,z)});LENS.mid(CAM.st)}v.style.transform=!CAM.zi.hw&&z>1?`scale(${z})`:"";
  document.querySelectorAll("[data-z]").forEach(b=>b.classList.toggle("on",Math.abs(b.dataset.z-z)<.05))}
 {const w=$("#view"),ds=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);let d0=0,z0=1;
  w.addEventListener("touchstart",e=>{if(e.touches.length===2){d0=ds(e);z0=CAM.z}},{passive:true});
  w.addEventListener("touchmove",e=>{if(e.touches.length===2&&d0){e.preventDefault();zoom(z0*ds(e)/d0)}},{passive:false});
  w.addEventListener("touchend",()=>{d0=0},{passive:true});
- /* 화면을 누르면 그 자리에 초점 (지원하는 폰만) */
- $("#v").addEventListener("click",e=>{const f=caps().focusMode||[],v=e.target;if(!v.videoWidth||!(f.includes("single-shot")||f.includes("continuous")))return;
+ /* 👆 화면을 누르면 그 자리에 초점 (지원하는 폰만) */
+ $("#v").addEventListener("click",e=>{const v=e.target;if(!CAM.st||!v.videoWidth)return;
   const r=v.getBoundingClientRect(),k=Math.min(r.width/v.videoWidth,r.height/v.videoHeight),x=(e.clientX-r.left-(r.width-v.videoWidth*k)/2)/(v.videoWidth*k),y=(e.clientY-r.top-(r.height-v.videoHeight*k)/2)/(v.videoHeight*k);
-  if(x<0||x>1||y<0||y>1)return;adv(f.includes("single-shot")?{focusMode:"single-shot",pointsOfInterest:[{x,y}]}:{pointsOfInterest:[{x,y}]});
-  if(f.includes("continuous"))setTimeout(()=>adv({focusMode:"continuous"}),2500)})}
+  if(x<0||x>1||y<0||y>1)return;
+  if(LENS.focus(CAM.st,x,y)){LENS.ring(e.clientX,e.clientY);camTip("")}else if(LENS.af(CAM.st)===false)toast("이 렌즈는 초점을 맞출 수 없어요 · 조금 떨어져서 찍거나 🔄 렌즈를 눌러 바꿔 보세요")})}
 /* 나가면 끄고 돌아오면 다시 켜요 */
-document.addEventListener("visibilitychange",()=>{if(SCR!=="cam")return;if(document.hidden){CAM.n++;camStop()}else camOpen(CAM.lv)});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&purge())draw();if(SCR!=="cam")return;if(document.hidden){CAM.n++;camStop()}else camOpen(CAM.lv)});
 if(GO)camOpen(0);
 
 /* ---------- 찍기 ---------- */
 /* 원본에서 가운데 1/dz 만 잘라 긴 변 1600px JPEG로 (저장 크기는 케어 노트 사진과 같음) */
-async function shrink(src,w,h,dz){const sw=w/dz,sh=h/dz,k=Math.min(1,PX/Math.max(sw,sh)),c=document.createElement("canvas");c.width=Math.round(sw*k);c.height=Math.round(sh*k);
- const g=c.getContext("2d");g.imageSmoothingQuality="high";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,c.width,c.height);
- const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));if(!b)throw new Error("jpeg");return b}
-function addBlob(b){if(Q.length>=MAX){toast(`사진은 한 번에 ${MAX}장까지예요`);return}
- Q.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b,u:URL.createObjectURL(b),t:Date.now(),s:(SQ=(SQ%99)+1),use:false});cnt();if(SCR==="pick")draw();if(GO)load()/* 첫 장을 찍을 때 목록을 미리 받아 둬요 */}
-const cnt=()=>{$("#cnt").textContent=`📷 ${Q.length}장`};
+function fit(src,w,h,dz){const sw=w/dz,sh=h/dz,k=Math.min(1,PX/Math.max(sw,sh)),c=document.createElement("canvas");c.width=Math.round(sw*k);c.height=Math.round(sh*k);
+ const g=c.getContext("2d");g.imageSmoothingQuality="high";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,c.width,c.height);return c}
+async function jpg(c){const b=await new Promise(r=>c.toBlob(r,"image/jpeg",.82));c.width=0;if(!b)throw new Error("jpeg");return b}
+const shrink=(src,w,h,dz)=>jpg(fit(src,w,h,dz));
+const full=()=>Q.length>=HOLD&&(toast(`안 보낸 사진이 ${HOLD}장이에요 · '환축 고르기'에서 보내거나 지워 주세요`),true);
+/* 이 폰에 보관(아래 keep)까지 끝난 뒤에 장수를 올려요. 저장이 1.5초 넘게 걸리면 먼저 목록에 넣고 저장은 이어서 해요 */
+async function addBlob(b){if(full())return;
+ const x={id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),b,u:URL.createObjectURL(b),t:Date.now(),s:(SQ=(SQ%99)+1),use:false,kept:false};
+ await Promise.race([keep(x),sleep(CFG.keepMs)]);Q.push(x);cnt();if(!x.kept){CFG.keepMs=100;/* 다음 장부터는 오래 기다리지 않아요 */toast("이 폰에 보관하지 못했어요 · 닫기 전에 환축을 골라 보내 주세요")}
+ if(SCR==="pick")draw();if(GO)load()/* 첫 장을 찍을 때 목록을 미리 받아 둬요 */}
+/* 사진 장수 + 전에 찍고 안 보낸 사진 알림(누르면 고르기 화면) */
+const cnt=()=>{$("#cnt").textContent=`📷 ${Q.length}장`;const o=Q.filter(x=>x.old).length,b=SENT.reduce((a,s)=>a+(s.st==="bad"?s.L.filter(x=>!x.ok).length:0),0),e=$("#old");
+ e.textContent=[o&&`🕘 환축 안 고른 사진 ${o}장`,b&&`⚠ 못 보낸 사진 ${b}장`].filter(Boolean).join(" · ")+" ›";e.style.display=o||b?"block":"none"};
 async function bitmap(f){try{return await createImageBitmap(f,{imageOrientation:"from-image"})}catch(e){return createImageBitmap(f)}}
-/* ✨ 선명: 폰의 사진 촬영 기능(ImageCapture)으로 찍어요. 안 되거나 오래 걸리면 null → 영상 한 장면으로 */
-async function still(){if(!CAM.sharp||CAM.torch||!window.ImageCapture)return null;
- try{const p=new ImageCapture(track()).takePhoto();p.catch(()=>{});
-  const b=await Promise.race([p,new Promise(r=>setTimeout(r,CFG.sharpMs,null))]);if(b&&b.size)return await bitmap(b)}catch(e){}
- /* 한 번 안 되면 이번엔 계속 빠른 방식으로(매번 기다리지 않게) */
- CAM.sharp=false;const g=$("[data-a=sharp]");if(g)g.remove();return null}
+/* 새 장면이 들어올 때까지 기다려요(들어오면 true). 사진 기능을 쓰는 동안 화면이 멈추는 폰이 있어서, 멈춘 화면을 또 찍지 않게 해요 */
+const fresh=ms=>new Promise(r=>{const v=$("#v"),t=setTimeout(r,ms,false),ok=()=>{clearTimeout(t);r(true)};v.requestVideoFrameCallback?v.requestVideoFrameCallback(ok):setTimeout(ok,80)});
+/* 또렷한 정도 s와 밝기 m: 가운데를 작은 흑백으로 줄여 이웃한 점끼리의 차이를 재요. 밝기가 달라도 견줄 수 있게 전체 명암으로 나눠요 */
+function look(c){const n=320,L=Math.max(c.width,c.height)*.45,k=document.createElement("canvas");k.width=k.height=n;const g=k.getContext("2d");g.imageSmoothingQuality="medium";g.drawImage(c,(c.width-L)/2,(c.height-L)/2,L,L,0,0,n,n);
+ const d=g.getImageData(0,0,n,n).data,y=new Float32Array(n*n);let m=0,q=0,e=0;for(let i=0;i<y.length;i++)m+=y[i]=d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11;m/=y.length;
+ for(const p of y)q+=(p-m)**2;for(let i=n+1;i<y.length-n-1;i++)if(i%n&&(i+1)%n)e+=(4*y[i]-y[i-1]-y[i+1]-y[i-n]-y[i+n])**2;return{m,s:e/(q+y.length*4)}}
+/* 폰의 사진 촬영 기능(ImageCapture)으로 한 장. 안 되거나 너무 오래 걸리거나 그사이 화면을 떠나면 null */
+async function still(here){let i;try{const p=new ImageCapture(track()).takePhoto(),t=Date.now();p.catch(()=>{});
+  const b=await Promise.race([p,new Promise(r=>{i=setInterval(()=>{if(!here()||Date.now()-t>CFG.sharpMs)r(null)},50)})]);return b&&b.size?await bitmap(b):null}
+ catch(e){return null}finally{clearInterval(i)}}
+/* 찰칵. ✨ 선명이 꺼져 있으면 누른 순간의 장면 그대로(빠름).
+   켜져 있으면 ① 잠깐 여러 장면을 보고 가장 또렷한 것을 골라 두고 ② 폰의 사진 기능으로 한 장 더 찍어, 그게 눈에 띄게 흐리거나 어둡지 않으면 그걸 써요.
+   사진 기능이 안 되면 ①을 쓰고 카메라를 다시 켜요(화면이 멈춘 채 남는 폰이 있어서). 두 번 잇달아 안 되면 이번에 여는 동안은 ①만 써요 */
 async function shot(){const v=$("#v");if(CAM.busy)return;if(!CAM.st||!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");return}
- if(Q.length>=MAX){toast(`사진은 한 번에 ${MAX}장까지예요`);return}
- CAM.busy=true;v.style.opacity=".3";try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
- try{const dz=CAM.zi.hw?1:CAM.z,fr=document.createElement("canvas");fr.width=v.videoWidth;fr.height=v.videoHeight;fr.getContext("2d").drawImage(v,0,0);
-  const s=await still(),b=s?await shrink(s,s.width,s.height,dz):await shrink(fr,fr.width,fr.height,dz);if(s)s.close();addBlob(b)}
+ if(full())return;
+ const my=CAM.n,st=CAM.st,z=CAM.z,t0=Date.now(),here=()=>my===CAM.n;let back=false,how="빠른 촬영";CAM.busy=true;$("#shot").classList.add("w");
+ v.style.opacity=".3";setTimeout(()=>{v.style.opacity=""},120);try{navigator.vibrate&&navigator.vibrate(25)}catch(e){}
+ try{const dz=CAM.zi.hw?1:z,grab=()=>fit(v,v.videoWidth,v.videoHeight,dz);let c=grab(),pic=false;
+  if(CAM.sharp){$("#ing").style.display="block";camTip("");pic=!!window.ImageCapture&&!CAM.torch&&CAM.fail<2;/* 🔦를 켠 채로는 사진 기능이 불을 꺼 버려요 */
+   let a=look(c);how="✨ 장면 고르기";
+   for(let i=pic?2:4;i&&here();i--){await sleep(50);if(!await fresh(400)||!here())break;const d=grab(),y=look(d);if(y.s>a.s){c.width=0;c=d;a=y}else d.width=0}
+   if(pic&&here()){const m=await still(here);
+    if(m){CAM.fail=0;const d=fit(m,m.width,m.height,dz),y=look(d);m.close();if(y.s>=a.s*.5&&y.m>=a.m*.5){c.width=0;c=d;how="✨ 사진 기능"}else{d.width=0;how="✨ 장면 고르기(사진 기능이 더 흐려서)"}}
+    else if(here()){back=true;how="✨ 장면 고르기(사진 기능이 안 돼서)";toast(++CAM.fail<2?"✨ 이번 사진은 영상 장면으로 담았어요 · 카메라를 다시 켤게요":"✨ 이 폰은 사진 기능이 잘 안 돼서, 지금부터 여러 장면 중 가장 또렷한 것을 골라요")}}}
+  await addBlob(await jpg(c));CAM.inf={...CAM.inf,how,ms:Date.now()-t0};$("#ing").style.display="none";LENS.mid(st);
+  if(pic&&!back&&here()&&!await fresh(2500))back=true}
  catch(e){toast("사진을 만들지 못했어요 · 다시 눌러 주세요")}
- finally{CAM.busy=false;v.style.opacity="";const t=track();if(SCR==="cam"&&!document.hidden&&(!t||t.readyState!=="live"))camOpen(CAM.lv)}}
+ finally{$("#ing").style.display="none";$("#shot").classList.remove("w");CAM.busy=false;const t=track();if(SCR==="cam"&&!document.hidden&&here()&&(back||!t||t.readyState!=="live"))camOpen(CAM.lv,z)}}
+
+/* ---------- 🕘 안 보낸 사진 보관 ----------
+   · 찍는 즉시 이 폰 저장소(IndexedDB sbcam)에 넣어서, 바빠서 그냥 닫아도 다음에 열면 그대로 있어요. 갤러리에는 안 보여요.
+   · 보냈거나 🗑로 지웠거나 정한 시간(camKeep, 기본 24시간)이 지나면 지워요(시간 확인은 이 화면을 열 때와 열려 있는 동안).
+   · 환축을 고른 뒤 보내는 중에 닫히면 고른 환축(to)까지 남아 있다가 다음에 열 때 이어서 보내요. 사진 번호(id)가 같아서 서버 PC에 두 장이 되지 않아요.
+   · 칸 이름·버전·모양을 바꾸면 index.html의 camKeepClear()(승인이 풀린 기기에서 비우기)도 똑같이 바꿔 주세요. */
+const HRS={6:"6시간",12:"12시간",24:"24시간",72:"3일"},hrs=()=>HRS[LS.get("camKeep")]?+LS.get("camKeep"):24;
+let KD=null,KP=false;
+const kopen=()=>KD||(KD=new Promise((ok,no)=>{const q=indexedDB.open("sbcam",1);q.onupgradeneeded=()=>q.result.createObjectStore("p",{keyPath:"id"});
+  q.onsuccess=()=>{const d=q.result;d.onclose=()=>{KD=null};d.onversionchange=()=>{d.close();KD=null};ok(d)};q.onerror=()=>no(q.error)}).catch(e=>{KD=null;throw e}));
+const kdo=async(m,f)=>{const d=await kopen();return new Promise((ok,no)=>{const t=d.transaction("p",m),r=f(t.objectStore("p"));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})};
+/* 같은 사진의 넣기·지우기는 차례대로(늦게 끝난 넣기가 지운 사진을 되살리지 않게) */
+const kq=(x,f)=>x.q=(x.q||Promise.resolve()).then(f).catch(()=>{x.kept=false});
+const keep=x=>kq(x,async()=>{const j=await x.b.arrayBuffer();await kdo("readwrite",o=>o.put({id:x.id,t:x.t,s:x.s,room:ROOM,j,to:x.to||null}));x.kept=true;
+ if(!KP){KP=true;try{navigator.storage.persist().catch(()=>{})}catch(e){}}/* 폰 용량이 모자랄 때 크롬이 마음대로 비우지 않게 부탁해 둬요 */});
+const drop=x=>kq(x,()=>kdo("readwrite",o=>o.delete(x.id)));
+const over=x=>!x.ok&&Date.now()-x.t>hrs()*36e5;
+/* 시간이 지난 사진 지우기(보내는 중인 것은 건드리지 않아요) → 지운 장수 */
+function purge(){let n=0;const cut=L=>{for(let i=L.length;i--;)if(over(L[i])){URL.revokeObjectURL(L[i].u);drop(L[i]);L.splice(i,1);n++}};
+ cut(Q);for(const s of SENT.filter(s=>s.st==="bad"&&!s.chk)){cut(s.L);if(s.L.every(x=>x.ok))SENT.splice(SENT.indexOf(s),1)}
+ if(n){cnt();toast(`보관 시간(${HRS[hrs()]})이 지난 사진 ${n}장을 지웠어요`)}return n}
+/* 전에 찍어 둔 사진 불러오기 */
+async function restore(){let a;try{a=await kdo("readonly",o=>o.getAll())}catch(e){return}
+ a.sort((x,y)=>x.t-y.t);if(!SQ&&a.length)SQ=a[a.length-1].s;let gone=0;
+ for(const r of a){const x={id:r.id,t:r.t,s:r.s,to:r.to,use:false,kept:true,old:true};
+  if(over(x)){drop(x);if(r.room===ROOM)gone++;continue}
+  if(r.room!==ROOM||Q.some(y=>y.id===x.id)||SENT.some(s=>s.L.some(y=>y.id===x.id)))continue;
+  x.b=new Blob([r.j],{type:"image/jpeg"});x.u=URL.createObjectURL(x.b);
+  if(!x.to){Q.push(x);continue}
+  let s=SENT.find(s=>s.p.at===x.to.at);if(!s)SENT.push(s={p:x.to,L:[],ok:0,st:"bad",why:"보내는 중에 화면이 닫혔어요"});s.L.push(x)}
+ Q.sort((x,y)=>x.t-y.t);cnt();draw();if(gone)toast(`보관 시간(${HRS[hrs()]})이 지난 사진 ${gone}장을 지웠어요`);
+ if(SENT.some(s=>s.st==="bad")){await sleep(1200);for(const s of SENT.filter(s=>s.st==="bad")){await again(s);if(s.st==="ok"&&SCR==="cam")toast(`✓ ${s.p.n} 사진 ${s.L.length}장을 이어서 보냈어요`)}}}
+if(GO){restore();setInterval(()=>{if(purge())draw()},6e5)}
 
 /* ---------- 로그인 토큰 · DB ---------- */
 const AU={tok:null,exp:0,p:null};
@@ -175,24 +288,32 @@ function load(force){if(PT.p)return PT.p;if(!force&&PT.st==="ok"&&Date.now()-PT.
 
 /* ---------- 고르기 화면 ---------- */
 const digits=s=>String(s||"").replace(/\D/g,"").replace(/^0+/,"");
-function showPick(){SCR="pick";CAM.n++;camStop();$("#cam").style.display="none";$("#pick").style.display="block";draw();load()}
+function showPick(){purge();SCR="pick";CAM.n++;camStop();$("#cam").style.display="none";$("#pick").style.display="block";draw();load()}
 function showCam(){SCR="cam";$("#pick").style.display="none";$("#cam").style.display="flex";cnt();camOpen(CAM.lv)}
 const nq=s=>String(s||"").replace(/\s/g,"").toLowerCase();
 function filter(){const q=nq($("#q")&&$("#q").value);document.querySelectorAll("[data-to]").forEach(b=>{b.style.display=!q||b.dataset.k.includes(q)?"":"none"})}
 /* 한글을 치는 중에는 다시 그리지 않아요(글자가 끊겨요) */
 let IME=false,IMD=false;document.addEventListener("compositionstart",()=>{IME=true});document.addEventListener("compositionend",()=>{IME=false;if(IMD){IMD=false;setTimeout(draw,0)}});
-function draw(){if(SCR!=="pick")return;if(IME){IMD=true;return}const U=Q.filter(x=>x.use),n=U.length,o=$("#q"),qv=o?o.value:"",foc=o&&document.activeElement===o;
- const plist=PT.st==="auth"?`<div class="s bad"><span>이 기기의 승인을 확인하지 못했어요. 케어 노트에서 승인을 확인해 주세요.<br><small>여기 있는 사진은 옮겨지지 않아요.</small></span><button type="button" class="b" data-a="full">케어 노트 열기</button></div>`
+/* 찍은 시각이 3분 넘게 벌어지면 다른 묶음으로 봐요 → [[시작, 끝), …] */
+function bundles(){const G=[];Q.forEach((x,i)=>{if(!i||x.t-Q[i-1].t>18e4)G.push([i,i]);G[G.length-1][1]=i+1});return G}
+const when=t=>{const d=new Date(t),n=new Date(),g=Math.round((new Date(n).setHours(0,0,0,0)-new Date(t).setHours(0,0,0,0))/864e5),p=x=>String(x).padStart(2,"0");return(g===0?"":g===1?"어제 ":`${d.getMonth()+1}/${d.getDate()} `)+p(d.getHours())+":"+p(d.getMinutes())};
+const left=t=>{const m=Math.max(1,Math.round((t+hrs()*36e5-Date.now())/6e4));return m<90?`${m}분 뒤 지워짐`:`${Math.round(m/60)}시간 뒤 지워짐`};
+function draw(){if(SCR!=="pick")return;if(IME){IMD=true;return}const G=bundles(),gh=G.length>1||Q.some(x=>x.old),U=Q.filter(x=>x.use),n=U.length,o=$("#q"),qv=o?o.value:"",foc=o&&document.activeElement===o;
+ const plist=PT.st==="auth"?`<div class="s bad"><span>이 기기의 승인을 확인하지 못했어요. 케어 노트에서 승인을 확인해 주세요.<br><small>승인이 풀린 기기면 케어 노트를 여는 순간 여기 사진도 지워져요.</small></span><button type="button" class="b" data-a="full">케어 노트 열기</button></div>`
   :PT.st==="err"&&!PT.list.length?`<div class="s bad"><span>환축 목록을 불러오지 못했어요 · 인터넷을 확인해 주세요</span><button type="button" class="b" data-a="reload">다시</button></div>`
   :PT.list.length?`<input id="q" type="search" aria-label="환축 이름·번호 찾기" placeholder="🔍 이름·번호로 찾기" value="${esc(qv)}"><div class="pl">${PT.list.map((p,i)=>`<button type="button" class="b" data-to="${i}" data-k="${esc(nq(p.n+p.no))}"${n?"":" disabled"}><b>${p.sp==="cat"?"🐱":"🐶"} ${esc(p.n)}</b><small>${esc(p.no||"번호 없음")} · ${p.r==="checkup"?"검진":catOf(p)}</small></button>`).join("")}</div>`
   :`<div class="m">${PT.st==="ok"?"환축 카드가 없어요":"환축 목록 불러오는 중…"}</div>`;
  $("#pk").innerHTML=`<div class="row"><b>📸 환축 고르기</b><button type="button" class="b p" data-a="cam">📸 더 찍기</button></div>
- ${SENT.map((s,i)=>`<div class="s${s.st==="bad"?" bad":""}"><span>${s.st==="up"?`⏳ <b>${esc(s.p.n)}</b> ${s.L.length}장 보내는 중 (${s.ok}/${s.L.length}) · 닫지 마세요`:s.st==="ok"?`✓ <b>${esc(s.p.n)}</b> ${s.L.length}장을 서버 PC로 보냈어요`:`⚠ <b>${esc(s.p.n)}</b> ${s.L.length-s.ok}장을 못 보냈어요 · ${esc(s.why)}`}</span>${s.st==="bad"?`<button type="button" class="b" data-re="${i}">다시 보내기</button>`:""}</div>`).join("")}
+ ${SENT.map((s,i)=>`<div class="s${s.st==="bad"?" bad":""}"><span>${s.st==="up"?`⏳ <b>${esc(s.p.n)}</b> ${s.L.length}장 보내는 중 (${s.ok}/${s.L.length})`:s.st==="ok"?`✓ <b>${esc(s.p.n)}</b> ${s.L.length}장을 서버 PC로 보냈어요`:`⚠ <b>${esc(s.p.n)}</b> ${s.L.length-s.ok}장을 못 보냈어요 · ${esc(s.why)}`}</span>${s.st==="bad"?`<button type="button" class="b" data-re="${i}">다시 보내기</button>`:""}</div>`).join("")}
  ${Q.length?`<div class="row"><span class="m">① 같은 아이 사진을 누르세요 · ${n}/${Q.length}장</span>${Q.length>1?`<button type="button" class="b" data-a="all">${n===Q.length?"선택 해제":"전체 선택"}</button>`:""}</div>
- <div class="g">${Q.map((x,i)=>`<div class="ph${x.use?" on":""}"><button type="button" data-use="${i}" aria-pressed="${x.use}" aria-label="사진 ${i+1}"><img src="${x.u}" alt="">${x.use?`<i>${U.indexOf(x)+1}</i>`:""}</button><button type="button" data-del="${i}" aria-label="사진 ${i+1} 지우기">🗑</button></div>`).join("")}</div>
- <div class="m"><b>② 누구 사진인지 고르세요</b>${n?` (고른 ${n}장을 보내요)`:""}</div>${plist}<small>아직 안 보낸 사진은 이 화면을 닫으면 사라져요.</small>`
+ <div class="g">${Q.map((x,i)=>{const b=gh&&G.find(g=>g[0]===i),S=b&&Q.slice(...b);return(b?`<div class="gh"><span>🕘 ${when(x.t)} · ${S.length}장<br><small>${left(x.t)}</small></span><button type="button" class="b" data-grp="${b}">${S.every(y=>y.use)?"묶음 해제":"묶음 고르기"}</button></div>`:"")
+  +`<div class="ph${x.use?" on":""}"><button type="button" data-use="${i}" aria-pressed="${x.use}" aria-label="사진 ${i+1}"><img src="${x.u}" alt="">${x.use?`<i>${U.indexOf(x)+1}</i>`:""}</button><div class="pb"><button type="button" data-big="${i}" aria-label="사진 ${i+1} 크게 보기">🔍</button><button type="button" data-del="${i}" aria-label="사진 ${i+1} 지우기">🗑</button></div></div>`}).join("")}</div>
+ <div class="m" id="who"><b>② 누구 사진인지 고르세요</b>${n?` (고른 ${n}장을 보내요)`:""}</div>${n&&gh?`<div class="mini">${U.slice(0,12).map(x=>`<img src="${x.u}" alt="">`).join("")}</div>`:""}${plist}`
  :`<div class="m">남은 사진이 없어요.</div>`}
- <label class="b">🖼 앨범에서 가져오기<input type="file" accept="image/*" multiple data-add hidden></label>`;
+ <label class="b">🖼 앨범에서 가져오기<input type="file" accept="image/*" multiple data-add hidden></label>
+ <label class="m kp">${Q.every(x=>x.kept)?"🕘 바쁘면 그냥 닫아도 돼요. 안 보낸 사진은":"⚠ 이 폰에 보관하지 못한 사진이 있어서, 닫으면 사라져요. 다른 사진은"} <select id="kp" aria-label="안 보낸 사진 보관 시간">${Object.keys(HRS).map(h=>`<option value="${h}"${+h===hrs()?" selected":""}>${HRS[h]}</option>`).join("")}</select> 동안 이 폰에 남아 있어요.</label>
+ <button type="button" class="b" data-a="info" aria-expanded="${CAM.io}">📷 카메라 정보 (사진이 흐릴 때 확인)</button>
+ ${CAM.io?`<div class="s"><span>렌즈: ${esc(CAM.inf.lens||"아직 안 켜짐")}${CAM.inf.n?` · 뒤 렌즈 ${CAM.inf.n}개`:""}<br>초점: ${CAM.inf.af?"맞출 수 있음":CAM.inf.af===false?"고정(못 맞춤)":"폰이 안 알려 줌"}<br>화면 크기: ${esc(CAM.inf.res||"-")} (단계 ${CAM.lv})<br>마지막 사진: ${esc(CAM.inf.how||"-")}${CAM.inf.ms?` · ${(CAM.inf.ms/1000).toFixed(1)}초`:""}</span></div>`:""}`;
  filter();if(foc&&$("#q")){$("#q").focus();try{$("#q").setSelectionRange(qv.length,qv.length)}catch(e){}}}
 
 /* ---------- 보내기 (index.html phDirect·phSend와 같은 길·같은 형식) ---------- */
@@ -211,45 +332,65 @@ async function sendOne(p,x){const m={t:x.t,s:x.s,nm:String(p.n).slice(0,20),no:d
  try{await db(w,{method:"DELETE"})}catch(e){}
  return"서버 PC가 가져가지 않았어요 (꺼져 있는지 확인해 주세요)"}
 async function send(s){s.st="up";draw();
- const add=(await Promise.all(s.L.filter(x=>!x.ok).map(async x=>{let w;try{w=await sendOne(s.p,x)}catch(e){w="보내지 못했어요"}if(w){s.why=w;return 0}x.ok=true;s.ok++;draw();return 1}))).reduce((a,b)=>a+b,0);
+ const add=(await Promise.all(s.L.filter(x=>!x.ok).map(async x=>{let w;try{w=await sendOne(s.p,x)}catch(e){w="보내지 못했어요"}if(w){s.why=w;return 0}x.ok=true;s.ok++;drop(x);draw();return 1}))).reduce((a,b)=>a+b,0);
  s.st=s.ok===s.L.length?"ok":"bad";
  if(s.st==="ok")s.L.forEach(x=>{URL.revokeObjectURL(x.u);x.b=null});
- draw();
+ draw();cnt();
  /* 카드의 📷 장수 {t,n}: 카드가 아직 있을 때만 써요(지워진 카드에 쓰면 이름 없는 조각이 생겨요) */
  if(add)try{const k=okey(s.p.r,s.p.k),[nm,ph]=await Promise.all([dget(k+"/name"),dget(k+"/ph")]);if(nm)await db(k+"/ph",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({t:Date.now(),n:(ph&&ph.t>Date.now()-864e5?+ph.n||0:0)+add})},"print=silent")}catch(e){}}
+/* 이 카드의 지금 이름·번호(카드가 없으면 nm이 빈칸) */
+const peek=async p=>{const k=okey(p.r,p.k),[nm,no]=await Promise.all([dget(k+"/name"),dget(k+"/chartNo")]);return{nm:nm?String(nm):"",no:String(no||"")}};
+/* 다시 보내기: 시간이 지났을 수 있어서 카드를 다시 확인해요. 이름·번호가 바뀌었거나 카드가 없으면 보내지 않고 고르기 전으로 돌려놔요 */
+async function again(s){if(s.st!=="bad"||s.chk)return;s.chk=true;
+ try{const c=await peek(s.p);if(c.nm!==s.p.n||digits(c.no)!==digits(s.p.no)){const L=s.L.filter(x=>!x.ok);SENT.splice(SENT.indexOf(s),1);L.forEach(x=>{x.to=null;x.use=false;x.old=true;keep(x);Q.push(x)});Q.sort((x,y)=>x.t-y.t);cnt();draw();
+   toast(`${s.p.n} 카드가 바뀌었거나 없어졌어요 · 사진 ${L.length}장을 환축 고르기로 돌려놨어요`);return}}
+ catch(e){s.why=e instanceof NoAuth?"이 기기의 승인을 확인하지 못했어요":"인터넷 연결을 확인해 주세요";draw();return}
+ finally{s.chk=false}
+ return send(s)}
 let ASG=false;
 async function assign(p){if(ASG)return;const U=Q.filter(x=>x.use);if(!U.length){toast("사진을 먼저 눌러서 고르세요");return}
+ if(U.length>MAX){toast(`한 번에 ${MAX}장까지 보낼 수 있어요 · 나눠서 보내 주세요`);return}
  ASG=true;
  /* 기억해 둔 이름·번호가 그사이 바뀌었으면 엉뚱한 번호로 갈 수 있어서, 보내기 직전에 이 카드만 다시 확인해요 */
- try{const k=okey(p.r,p.k),[nm,no]=await Promise.all([dget(k+"/name"),dget(k+"/chartNo")]);
-  if(!nm||String(nm)!==p.n||String(no||"")!==p.no){let c={};try{c=JSON.parse(LS.get(CKEY)||"{}").m||{}}catch(e){}
-   if(nm){Object.assign(p,{n:String(nm),no:String(no||"")});c[p.r+"/"+p.k]={n:p.n,no:p.no,sp:p.sp,c:p.c,rm:p.rm,t:Date.now()}}else{PT.list=PT.list.filter(x=>x!==p);delete c[p.r+"/"+p.k]}
+ try{const {nm,no}=await peek(p);
+  if(nm!==p.n||no!==p.no){let c={};try{c=JSON.parse(LS.get(CKEY)||"{}").m||{}}catch(e){}
+   if(nm){Object.assign(p,{n:nm,no});c[p.r+"/"+p.k]={n:p.n,no:p.no,sp:p.sp,c:p.c,rm:p.rm,t:Date.now()}}else{PT.list=PT.list.filter(x=>x!==p);delete c[p.r+"/"+p.k]}
    LS.set(CKEY,JSON.stringify({m:c}));draw();toast(nm?"이 카드의 이름·번호가 바뀌었어요 · 확인하고 다시 눌러 주세요":"이 카드는 지워졌거나 퇴원했어요 · 다른 카드를 골라 주세요");return}}
  catch(e){if(e instanceof NoAuth){PT.st="auth";draw()}else toast("인터넷 연결을 확인하고 다시 눌러 주세요");return}
  finally{ASG=false}
  if(!digits(p.no)){toast("이 카드는 환축 번호가 없어서 보낼 수 없어요 · 케어 노트에서 번호를 넣어 주세요");return}
  const L=U.filter(x=>Q.includes(x));L.forEach(x=>Q.splice(Q.indexOf(x),1));
- const s={p:{...p},L,ok:0,st:"up",why:""};SENT.unshift(s);if(SENT.length>6){const i=SENT.map(y=>y.st).lastIndexOf("ok");if(i>0)SENT.splice(i,1)}
+ const s={p:{r:p.r,k:p.k,n:p.n,no:p.no,at:Date.now()},L,ok:0,st:"up",why:""};L.forEach(x=>{x.to=s.p;x.old=false;keep(x)});cnt();SENT.unshift(s);if(SENT.length>6){const i=SENT.map(y=>y.st).lastIndexOf("ok");if(i>0)SENT.splice(i,1)}
  scrollTo(0,0);send(s)}
-addEventListener("beforeunload",e=>{if(Q.length||SENT.some(s=>s.st!=="ok"))e.preventDefault()});
+/* 닫기 전에 붙잡는 건 찍는 중·보내는 중이거나 이 폰에 보관하지 못한 사진이 있을 때만 */
+addEventListener("beforeunload",e=>{const no=x=>!x.ok&&!x.kept;if(CAM.busy||Q.some(no)||SENT.some(s=>s.st==="up"||s.L.some(no)))e.preventDefault()});
 
 /* ---------- 누르기 ---------- */
 $("#shot").onclick=shot;$("#done").onclick=showPick;
+$("#big").onclick=()=>{$("#big").style.display="none"};
 document.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
  if(d.z)zoom(+d.z);
  else if(d.use){const x=Q[d.use];x.use=!x.use;draw()}
- else if(d.del){const x=Q.splice(+d.del,1)[0];URL.revokeObjectURL(x.u);draw()}
+ else if(d.grp){const S=Q.slice(...d.grp.split(",")),on=!S.every(x=>x.use);S.forEach(x=>{x.use=on});draw();const w=$("#who");if(on&&w.getBoundingClientRect().top>innerHeight*.6)w.scrollIntoView({behavior:"smooth"})/* 다음에 할 일이 환축 고르기라서 */}
+ else if(d.big){$("#big img").src=Q[d.big].u;$("#big").style.display="grid"}
+ else if(d.del){const x=Q.splice(+d.del,1)[0];URL.revokeObjectURL(x.u);drop(x);cnt();draw()}
  else if(d.to)assign(PT.list[d.to]);
- else if(d.re)send(SENT[d.re]);
+ else if(d.re)again(SENT[d.re]);
  else if(d.a==="cam")showCam();
+ else if(d.a==="pick")showPick();
+ else if(d.a==="lens")lens();
+ else if(d.a==="info"){CAM.io=!CAM.io;draw()}
  else if(d.a==="retry")camOpen(0);
  else if(d.a==="reload"){PT.st="load";draw();load(true)}
  else if(d.a==="full")location.href=FULL;
  else if(d.a==="all"){const on=!Q.every(x=>x.use);Q.forEach(x=>{x.use=on});draw()}
  else if(d.a==="torch"){CAM.torch=!CAM.torch;adv({torch:CAM.torch});b.classList.toggle("on",CAM.torch);b.setAttribute("aria-pressed",CAM.torch)}
- else if(d.a==="sharp"){CAM.sharp=!CAM.sharp;LS.set("camSharp",CAM.sharp?"1":"0");b.classList.toggle("on",CAM.sharp);b.setAttribute("aria-pressed",CAM.sharp);toast(CAM.sharp?"✨ 더 선명하게 찍어요 (조금 느려요)":"빠르게 찍어요 · 움직이는 아이에게 좋아요")}});
+ else if(d.a==="sharp"){CAM.sharp=!CAM.sharp;CAM.fail=0;LS.set("camSharp",CAM.sharp?"1":"0");b.classList.toggle("on",CAM.sharp);b.setAttribute("aria-pressed",CAM.sharp);toast(CAM.sharp?"✨ 더 선명하게 찍어요 (조금 느려요)":"빠르게 찍어요 · 움직이는 아이에게 좋아요")}});
 document.addEventListener("input",e=>{if(e.target.id==="q")filter()});
-document.addEventListener("change",async e=>{const t=e.target;if(!("add" in t.dataset))return;const fs=[...t.files];t.value="";
+document.addEventListener("change",async e=>{const t=e.target;
+ if(t.id==="kp"){const n=[...Q,...SENT.filter(s=>s.st==="bad").flatMap(s=>s.L)].filter(x=>!x.ok&&Date.now()-x.t>t.value*36e5).length;
+  if(!n||confirm(`지금 있는 사진 중 ${n}장이 바로 지워져요. 바꿀까요?`)){LS.set("camKeep",t.value);if(!purge())toast(`안 보낸 사진을 ${HRS[t.value]} 동안 보관해요`)}draw();return}
+ if(!("add" in t.dataset))return;const fs=[...t.files];t.value="";
  for(const f of fs)try{const m=await bitmap(f);addBlob(await shrink(m,m.width,m.height,1));m.close()}catch(x){toast("사진을 읽지 못했어요")}
  if(fs.length&&SCR==="cam")showPick()});
 </script>

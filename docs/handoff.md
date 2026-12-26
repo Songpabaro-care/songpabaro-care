@@ -250,6 +250,7 @@
 - 검진 묶음: 실제 청구 화면에서 `13/13`처럼 맞게 뜨는지
 - 검사 오더(12/25 PR 265): SDMA 오더의 결과가 나온 뒤 카드에 `📥 AniKo 시각`이 뜨는지. AniKo에도 동물번호를 넣고 재야 찾아요.
 - 케어 사진 앱: 갤럭시·아이폰 설치, 카메라 자동 실행, 승인 유지, 화질, 서버 PC 도착
+- 갤럭시 폴드6에서 사진이 흐리다는 제보(12/26): 초점이 고정된 렌즈가 열렸을 것으로 **짐작**하고 고쳤어요. 환축 고르기 맨 아래 "📷 카메라 정보"를 눌러 `초점: 맞출 수 있음`과 `camera 0`이 나오는지 봐요. 그래도 흐리면 그 화면을 받아서 봐요
 - 처치표 만들기와 눈·피부 그림을 실제 태블릿·폰에서 손으로 눌렀을 때
 - 약장 앱 DB가 여러 칸을 한꺼번에 쓰는 것을 받아 주는지(시험 모드 로그로 확인)
 - 📏: 인투팍스 창을 직접 가져오는 기능과 확정 자료가 서버 PC에 쌓이는지(`docs/clinic-pacs-setup.md`)
@@ -312,7 +313,7 @@
 | 검사 오더 | `qomRender`, `qoSend`, 어느 기계를 기다릴지 `qAnOf`, 몇 번 기다릴지 `qNeed` |
 | 청구(Plan) 읽기 | `planParse`, `planPkgItems`, `PKG_RE`, 전염병 키트 `planKit`·`KITRE`·`KITS`(새 키트 칸을 `QTESTS`에 만들면 `KITS`에도 한 줄) |
 | 💊 처방 스캐너, 처방 화면 | `rxsOpen`·`RXS`·`rxsDigits` / `rxvOpen`·`RXV_MULTI` |
-| 사진 | `phSend`, `phDirect`, `phPull`, `phCamOpen`, `phqGo` |
+| 사진 | `phSend`, `phDirect`, `phPull`, `phCamOpen`, `phqGo`, 렌즈·초점 `LENS`(`cam.html`과 같은 글) |
 | 계산 탭 | `CALCS` |
 | 퇴원, 휴지통 | `discharge`, `loadDis`, `disArc` / `trashPut`, `trashDel` |
 | 인투링크 맞추기 | `ilReq`, `ilShow` |
@@ -456,6 +457,9 @@
 **사진**
 - 사진은 병원 와이파이 직통 길을 먼저 쓰고, 안 되면 Firebase 임시 칸으로 가요. 동영상은 직통 길로만 보내요.
 - 보내는 형식은 `index.html`의 `phDirect`·`phSend`와 `cam.html`이 똑같아야 해요.
+- 카메라 렌즈·초점 코드(`LENS`, 주석 `[렌즈·초점 시작]`~`[끝]`)는 `index.html`과 `cam.html`에 **똑같은 글**로 있어요. 테스트가 `index.html`만 따로 떼어 돌리는 것이 많고 앱 캐시도 화면 파일만 담아서, 따로 파일로 빼지 않았어요.
+- ✨ 선명 버튼은 실패해도 없애지 않아요(12/26 코드맨이 "없어졌던데 다시 살려 달라"고 함).
+- 환축을 안 고른 사진은 그 폰 저장소에만 두고 정한 시간 뒤 지워요. 서버나 방에는 올리지 않아요. 칸(`sbcam`)의 이름·모양을 바꾸면 `index.html`의 `camKeepClear`도 같이 바꿔요. 승인이 풀린 폰에 환자 사진이 남지 않게 비우는 함수예요.
 - 복사는 PNG 하나만 클립보드에 넣어요. 글자가 섞이면 인투벳이 글자를 붙여요.
 - 옛 `photo.html`은 새로 안내하지 않아요. 설치 주소는 `https://songpabaro-care.github.io/care-photo/`예요.
 
@@ -502,7 +506,7 @@
 | 고친 것 | 같이 할 일 |
 |---|---|
 | `index.html` | 버전 글자, `docs/app-features.md` |
-| 사진 보내기(`phDirect`, `phSend`) | `cam.html`도 똑같이 |
+| 사진 보내기(`phDirect`, `phSend`), 렌즈·초점(`LENS`) | `cam.html`도 똑같이 |
 | `sb-lab.ps1`의 `$PH_SHARE`, `$PH_ARCH` | `sb-recv.ps1`의 같은 값 |
 | `intovet/sbdock.cs` | `intovet/setup.ps1` 안의 같은 코드(`$src2`) |
 | `intolink/ext/` | `manifest.json` 버전 올리기, `intolink/songpabaro-intolink.zip` 다시 묶기, 접수실 재설치 안내 |
