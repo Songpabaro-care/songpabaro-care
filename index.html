@@ -1381,7 +1381,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 15:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 15:54</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1965,24 +1965,39 @@ function applyEv(st,d,patch){
  if(patch)o[k]=merge(o[k]&&typeof o[k]==="object"?o[k]:{},data);else if(data===null)delete o[k];else o[k]=data;
 }
 function softRender(){clearTimeout(RT);RT=setTimeout(()=>{if(typing()||S.eyeDrag){softRender();return}render()},typing()?700:120)}
-/* 서버에서 온 것을 화면 목록에 반영. 두 가지일 때는 잠깐 미룸:
-   ① 저장 중(QT)  ② 방 사본(ST)에 방금 내가 저장한 내용이 아직 안 되돌아옴 → 그대로 그리면 방금 누른 완료·확인이 잠깐 사라져 보임 (0.4초마다 다시 봄 · 6초까지, 실시간 연결이 끊겨 있으면 60초까지) */
-function flush(key,fn){const w=(QT[key]||0)-Date.now(),ms=w>0?w+60:myBack(key)?0:400;if(ms){FP[key]=fn;clearTimeout(FT[key]);FT[key]=setTimeout(()=>flush(key,fn),ms);return}FP[key]=null;if(!ST[key]||!ST[key].got)return;fn(ST[key].v)}
-const FP={},MY={};
-/* 저장에 성공한 내용 표시: 카드 본문 값 · 새 기록 번호 · 바뀐 처치(새 완료 번호, 없으면 이름·시각) */
-const myMark=(o,k)=>({k,t:Date.now(),del:o.m==="DELETE",body:o.m==="PATCH"?clone(o.body):{},
-  lg:o.lg?o.lg.loc.filter(l=>l&&!o.lg.base.some(b=>lgK(b)===lgK(l))).map(lgK):[],
-  tk:o.tk?o.tk.loc.map(t=>{const b=o.tk.base.find(x=>x.id===t.id);if(b&&sj(b)===sj(t))return null;const h=(t.h||[]).slice(-1)[0],nw=h&&h.lid&&!(b&&(b.h||[]).some(x=>x&&x.lid===h.lid));return {id:t.id,off:!!t.off,lid:nw?h.lid:"",name:t.name,due:t.due}}).filter(Boolean):[]});
-/* 같은 카드에 잇따라 저장하면 앞 표시에서 겹치는 칸은 지움 (나중 값만 기다림) */
-function myAdd(key,M){const L=(MY[key]||[]).filter(x=>!M.some(m=>m.del&&m.k===x.k));M.forEach(m=>L.forEach(x=>{if(x.k!==m.k)return;Object.keys(m.body).forEach(p=>delete x.body[p]);x.tk=x.tk.filter(q=>!m.tk.some(z=>z.id===q.id))}));MY[key]=[...L,...M]}
+/* 서버에서 온 것을 화면 목록에 반영 · 저장 중(QT)이면 끝날 때까지 잠깐 미룸.
+   내가 저장한 것은 방 사본(ST)에 조금 늦게 되돌아옴(느린 와이파이는 몇 초) → 저장은 됐는데 아직 안 돌아온 내 것(MY)을 사본 위에 얹어서 그림.
+   예전엔 사본을 그대로 그려 방금 누른 ✓가 지워졌고(준 약이 안 준 것처럼 보임), 완료는 돌아올 때까지 화면을 멈춰 다른 기기가 준 약이 늦게 보였음 */
+function flush(key,fn){const w=(QT[key]||0)-Date.now();clearTimeout(FT[key]);if(w>0){FP[key]=fn;FT[key]=setTimeout(()=>flush(key,fn),w+60);return}FP[key]=null;if(!ST[key]||!ST[key].got)return;fn(myBack(key)?ST[key].v:myOver(key,ST[key].v))}
+const FP={},MY={};let RSLV=0;/* RSLV = 실시간 신호가 진짜로 마지막에 온 시각 */
+/* 저장에 성공한 내용을 칸 하나씩으로 나눠 적음 (저장한 순서대로 MY에 쌓음): k=카드, c=종류(del 카드 지움·put 새 카드·body 카드 칸·lg 기록 한 줄·tk 처치 하나), b=저장 전 모습, v=저장한 모습(없으면 지운 것) */
+function myMark(o,k){const t=Date.now(),D=(c,B,V,K)=>{const m=a=>new Map((a||[]).filter(Boolean).map(x=>[K(x),x])),b=m(B),v=m(V),q=[];
+  v.forEach((x,i)=>{const y=b.get(i);if(!y||sj(y)!==sj(x))q.push({k,t,c,i,b:clone(y),v:clone(x)})});b.forEach((y,i)=>{if(!v.has(i))q.push({k,t,c,i,b:clone(y),v:undefined})});return q};
+ if(o.m!=="PATCH")return [{k,t,c:o.m==="DELETE"?"del":"put",i:"",v:o.m==="DELETE"?undefined:clone(o.sent)}];
+ return [...Object.entries({...o.body,...(o.sp||{})}).map(([p,v])=>({k,t,c:"body",i:p,v:clone(v)})),...(o.lg?D("lg",o.lg.base,o.sent.logs,lgK):[]),...(o.tk?D("tk",o.tk.base,o.sent.tasks,x=>x.id):[])]}
+/* 카드를 지웠으면 그 카드의 앞 표시는 볼 필요 없음 (새로 만든 표시만 남김: 만들자마자 지우면 '만든 것'이 늦게 돌아와 카드가 다시 나타나므로) */
+function myAdd(key,M){const gone=new Set(M.filter(q=>q.c==="del").map(q=>q.k));MY[key]=[...(MY[key]||[]).filter(q=>q.c==="put"||!gone.has(q.k)),...M]}
 /* 서버는 {0:…,1:…} 같은 숫자 열쇠 묶음을 배열로 바꿔 돌려주므로, 비교할 때는 배열도 열쇠 묶음으로 맞춤 */
-const ixO=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,ixO(x)]).filter(e=>e[1]!=null)):isO(v)?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ixO(x)])):v;
-/* 내가 저장한 것이 모두 되돌아왔나 (되돌아온 것·오래된 것은 표시를 지움) */
-function myBack(key){const L=MY[key];if(!L||!L.length)return true;const v=(ST[key]&&ST[key].v)||{},lim=RS&&RS.readyState===1?6000:60000,now=Date.now();
- MY[key]=L.filter(m=>{if(now-m.t>lim)return false;const x=v[m.k];if(m.del)return !!x;if(!x)return true;
-  const at=p=>p.split("/").reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,x),G=new Set(lgNorm(x.logs).map(lgK)),T=new Map(tkArr(x.tasks).map(t=>[t.id,t]));
-  return !(Object.entries(m.body).every(([p,a])=>sj(ixO(at(p)))===sj(ixO(a)))&&m.lg.every(k=>G.has(k))&&m.tk.every(q=>{const t=T.get(q.id);return t&&!!t.off===q.off&&(q.lid?(t.h||[]).some(h=>h&&h.lid===q.lid):t.name===q.name&&t.due===q.due)}))});
- return !MY[key].length}
+const ixO=v=>Array.isArray(v)?Object.fromEntries(v.map((x,i)=>[i,ixO(x)]).filter(e=>e[1]!=null)):isO(v)?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,ixO(x)])):v,myEq=(a,b)=>sj(ixO(a))===sj(ixO(b));
+/* 그 칸이 방 사본의 카드 x에 되돌아와 있나 · 완료를 누른 처치는 그 완료 번호가 있으면 돌아온 것(그 뒤 다른 기기가 또 고쳤어도), 아니면 내가 바꾼 칸이 모두 같은지 */
+function myHit(q,x){if(q.c==="del")return !x;if(!x)return false;if(q.c==="put")return true;
+ if(q.c==="body")return myEq(q.i.split("/").reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,x),q.v);
+ const y=q.c==="lg"?lgNorm(x.logs).find(l=>lgK(l)===q.i):tkArr(x.tasks).find(t=>t.id===q.i);if(!q.v||!y)return !q.v&&!y;if(!q.b)return true;if(q.c==="lg")return myEq(y,q.v);
+ const L=t=>tkArr(t.h).map(h=>h.lid).filter(Boolean),had=L(q.b),nw=L(q.v).filter(l=>!had.includes(l));if(nw.length){const h=L(y);return nw.every(l=>h.includes(l))}
+ return Object.keys({...q.b,...q.v}).every(k=>myEq(q.b[k],q.v[k])||myEq(y[k],q.v[k]))}
+/* 되돌아온 것을 표시에서 지움(모두 돌아왔으면 true) · 신호가 올 때마다 부름.
+   같은 칸은 저장한 순서대로만 지움: 체크했다 바로 끄면 '끈 모습'이 처음 모습과 같아서, 순서를 안 보면 벌써 돌아온 것으로 착각해 ✓가 다시 켜졌다 꺼짐.
+   snap=방 전체를 새로 받음(다시 연결): 연결하기 전(RS._t)에 저장한 것은 다 들어 있음. 그 뒤에 저장한 것은 중간 모습이 따로 안 오므로 칸마다 처음 모습→마지막 모습으로 합쳐서 봄.
+   신호는 계속 들어오는데 30초 안에 안 돌아온 것은 다른 기기가 바로 덮어쓴 것 → 포기 (연결이 죽어 있으면 신호가 없으므로 포기하지 않음) */
+const mySame=(a,b)=>{if(a.k!==b.k)return false;const c=q=>q.c==="put"||q.c==="del"?"":q.c;return c(a)===c(b)&&(a.i===b.i||a.c==="body"&&(a.i.startsWith(b.i+"/")||b.i.startsWith(a.i+"/")))};
+function myBack(key,snap){let L=MY[key];if(!L||!L.length)return true;const v=(ST[key]&&ST[key].v)||{},W=[];
+ if(snap){L=L.filter(q=>!(RS&&q.t<=RS._t));const M=[];L.forEach(q=>{const n=M.findIndex(p=>mySame(p,q)&&p.i===q.i);if(n<0)M.push(q);else{const p=M.splice(n,1)[0];M.push("b" in p?{...q,b:p.b}:q)}});L=M}
+ L=MY[key]=L.filter(q=>{if(RSLV-q.t>3e4)return false;if(!W.some(w=>mySame(w,q))&&myHit(q,v[q.k]))return false;W.push(q);return true});return !L.length}
+/* 방 사본 위에 아직 안 돌아온 내 것을 저장한 순서대로 얹음 (사본은 그대로 두고 바뀐 카드만 새로 만듦) */
+function myOver(key,v){const o={...(v||{})},own=new Set();(MY[key]||[]).forEach(q=>{const k=q.k;if(q.c==="del"){delete o[k];return}if(q.c==="put"){if(!o[k]){o[k]=clone(q.v);own.add(k)}return}
+  if(!o[k])return;if(!own.has(k)){o[k]=clone(o[k]);own.add(k)}const x=o[k],b=q.b?[q.b]:[],l=q.v?[q.v]:[];if(q.c==="body")applyPath(x,q.i,q.v===undefined?null:q.v);else if(q.c==="lg")x.logs=lgMerge(x.logs,b,l);else x.tasks=tkMerge(x.tasks,b,l)});return o}
+/* 서버가 30초마다 보내는 '살아 있음' 신호: 포기할 것이 있으면 이때 화면도 맞춤 */
+function myOld(){Object.keys(MY).forEach(k=>{const n=(MY[k]||[]).length;if(!n)return;myBack(k);if(MY[k].length<n&&SUB[k])flush(k,SUB[k])})}
 /* 저장이 끝나면, 저장하는 동안 들어온 다른 기기의 변경을 곧바로 보여 줌 (예전엔 '저장 중 60초'로 잡아 둔 타이머가 남아 다른 기기의 처치 완료가 최대 1분 늦게 보였음) */
 const flushSoon=key=>{if(FP[key])flush(key,FP[key])};
 function onRoom(r){return v=>{ingest(r,v,r==="care");try{vinAuto()}catch(e){}if(S.room===r)softRender()}}
@@ -1996,8 +2011,8 @@ function rsRoute(seg,path,data,patch){
  if(seg==="dpq")return;
  if(seg==="pg"){if(path==="/"&&!patch)RSPV=data&&typeof data==="object"?data:null;if(RSPG&&path==="/"+AU.uid&&+data===RSPG.v){clearTimeout(RSPG.tm);RSPG=null}return}/* 연결 확인 신호: 화면에는 안 씀 */
  if(seg==="chat"||seg==="orders"){qOn(seg==="orders"?"ord":"chat",path,data,patch);return}
- const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv"||seg===PATHS.care||seg===PATHS.checkup||seg==="discharged_patients")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
-function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
+ const st=ST[seg]||(ST[seg]={v:null});applyEv(st,{path,data},patch);st.got=true;myBack(seg,path==="/"&&!patch);if(SUB[seg])flush(seg,SUB[seg]);if(seg==="lis")lisOn();if(seg==="vin")vinOn();if(seg==="rcp"||seg==="config"||seg==="labv"||seg===PATHS.care||seg===PATHS.checkup||seg==="discharged_patients")rcpUpd();if(seg==="labv"||seg==="config")labArchive();if(seg==="labv")rptLive();if(seg==="labv"){try{uaWatch()}catch(e){}}if(seg==="labv"&&S.room==="checkup"&&(S.oCat==="Lab"||S.oCat==="Urinalysis"))softRender();if((seg==="ckh"||seg==="rcl")&&S.room==="checkup"){try{renderDash()}catch(e){}}if(seg==="gc"){setTimeout(gcTick,0);if(S.gcId&&$("#gcM")&&$("#gcM").classList.contains("open")&&!(document.activeElement&&document.activeElement.closest&&document.activeElement.closest(".gcins")))gcRender();if(S.room==="ord"&&S.ordF==="gc"&&!S.sel.ord)softRender()}if(seg==="rechecks")setTimeout(rkUpd,0);if(seg==="ilres")ilOn();if(seg==="calls")setTimeout(callsOn,0)}
+function rsEv(d,patch){Q.lastEv=RSLV=Date.now();Q.down=0;const ps=String(d.path||"/").split("/").filter(Boolean),data=d.data;
  if(!ps.length){
   if(patch)Object.entries(data||{}).forEach(([k,v])=>{const ks=k.split("/").filter(Boolean),seg=ks.shift();if(!seg)return;if(!ks.length)rsRoute(seg,"/",v,false);else rsRoute(seg,"/",{[ks.join("/")]:v},true)});
   else{const o=data&&typeof data==="object"?data:{};new Set([...Object.keys(o),...Object.keys(ST),...Object.keys(SUB),"chat","orders"]).forEach(seg=>rsRoute(seg,"/",o[seg]===undefined?null:o[seg],false))}
@@ -2006,13 +2021,13 @@ function rsEv(d,patch){Q.lastEv=Date.now();Q.down=0;const ps=String(d.path||"/")
 async function rsOpen(){if(RS&&RS.readyState!==2&&RS._c===S.code)return;const g=++RSG;let t=null;try{t=await auTok()}catch(e){}
  if(g!==RSG)return;if(RS){try{RS.close()}catch(e){}}RSgot=false;
  let es;try{es=new EventSource(withAuth(`${base()}/rooms/${encodeURIComponent(S.code)}.json`,t))}catch(e){badge(false);return}
- RS=es;es._c=S.code;
+ RS=es;es._c=S.code;es._t=Date.now();/* 이 연결을 부른 시각(끊겼다 다시 이을 때는 끊긴 시각) → 처음 받는 방 전체에는 그 전에 저장한 것이 다 들어 있음 */
  es.addEventListener("put",e=>{if(RS!==es)return;let d;try{d=JSON.parse(e.data)}catch(x){return}rsEv(d,false)});
  es.addEventListener("patch",e=>{if(RS!==es)return;let d;try{d=JSON.parse(e.data)}catch(x){return}rsEv(d,true)});
  es.addEventListener("auth_revoked",()=>{es.close();AU.tok=null;if(RS===es){RS=null;rsOpen()}});
  es.addEventListener("cancel",()=>{es.close();if(RS===es)RS=null;badge(false);recheck()});
- es.addEventListener("keep-alive",()=>{if(RS===es)Q.lastEv=Date.now()});
- es.onopen=()=>{badge(true);Q.down=0;Q.lastEv=Date.now()};es.onerror=()=>{badge(false);if(!Q.down)Q.down=Date.now()}}
+ es.addEventListener("keep-alive",()=>{if(RS===es){Q.lastEv=RSLV=Date.now();myOld()}});
+ es.onopen=()=>{badge(true);Q.down=0;Q.lastEv=Date.now()};es.onerror=()=>{badge(false);es._t=Date.now();if(!Q.down)Q.down=Date.now()}}
 function rsClose(){RSG++;RSgot=false;if(RS){try{RS.close()}catch(e){}RS=null}}
 function watch(key,fn){SUB[key]=fn;const g=EGEN;rsOpen();
  return new Promise(res=>{let done=false;const fin=()=>{if(!done){done=true;res()}};setTimeout(fin,4000);
@@ -2058,7 +2073,7 @@ const isO=v=>v&&typeof v==="object"&&!Array.isArray(v);
 function dfs(l,b,pre,out){const ks=new Set([...(isO(l)?Object.keys(l):[]),...(isO(b)?Object.keys(b):[])]);
  ks.forEach(k=>{const lv=isO(l)?l[k]:undefined,bv=isO(b)?b[k]:undefined;if(sj(lv)===sj(bv))return;
   if(isO(lv)&&isO(bv))dfs(lv,bv,pre+k+"/",out);else out[pre+k]=lv===undefined?null:clone(lv)})}
-function applyPath(o,path,val){const ks=path.split("/");let t=o;for(let i=0;i<ks.length-1;i++){if(!isO(t[ks[i]]))t[ks[i]]={};t=t[ks[i]]}const k=ks[ks.length-1];if(val===null)delete t[k];else t[k]=clone(val)}
+function applyPath(o,path,val){const ks=path.split("/");let t=o;for(let i=0;i<ks.length-1;i++){if(!isO(t[ks[i]]))t[ks[i]]=Array.isArray(t[ks[i]])?{...t[ks[i]]}:{};t=t[ks[i]]}const k=ks[ks.length-1];if(val===null)delete t[k];else t[k]=clone(val)}
 const PK={care:PATHS.care,checkup:PATHS.checkup,lab_fluid:PATHS.lab_fluid,dis:"discharged_patients"};
 const getL=n=>n==="dis"?S.dis:(S.p[n]||[]),setL=(n,a)=>{if(n==="dis")S.dis=a;else S.p[n]=a};
 /* 서버에서 받은 목록을 반영하되, 아직 저장되지 않은 내 수정은 항목 단위로 유지합니다 */
@@ -2089,7 +2104,7 @@ function ingest(n,v,enrich){
    if("tasks" in d){delete d.tasks;const x=clone(tkMerge(i.tasks,b.tasks,l.tasks));if(x.length)m.tasks=x;else delete m.tasks}
    Object.entries(d).forEach(([k,v])=>applyPath(m,k,v));out.push(m)}
   else out.push(clone(i))});
- const gone=GONE[n]||(GONE[n]=new Set());Object.keys(old).forEach(id=>{if(!seen.has(id))gone.add(id)});
+ const gone=GONE[n]||(GONE[n]=new Set());Object.keys(old).forEach(id=>{if(!seen.has(id))gone.add(id)});seen.forEach(id=>gone.delete(id));/* 퇴원했다 되돌린 카드(같은 번호)는 다시 저장되게: 예전엔 켜져 있던 다른 기기에서 누른 완료가 화면에만 남고 서버로 안 갔음 */
  loc.forEach((l,id)=>{if(!seen.has(id)&&!old[id]&&!gone.has(id))out.push(l)});
  pd.forEach(id=>{if(!seen.has(id))pd.delete(id)});
  /* 지운 카드에 다른 기기가 늦게 고친 내용이 붙어 생긴 '이름 없는 조각'은 서버에서도 정리 */
@@ -2111,17 +2126,20 @@ function lgMerge(srv,base,loc){srv=Array.isArray(srv)?srv.filter(Boolean):(srv&&
  const out=srv.filter(l=>!rm.has(lgK(l))).map(l=>{const k=lgK(l),x=lm.get(k),b=bm.get(k);return x&&b&&sj(x)!==sj(b)?clone(x):l}),have=new Set(out.map(lgK));
  loc.forEach(l=>{const k=lgK(l);if(!bm.has(k)&&!have.has(k)){out.push(clone(l));have.add(k)}});
  return out.map((l,i)=>[l,i]).sort((x,y)=>(lgT(y[0])-lgT(x[0]))||(x[1]-y[1])).map(x=>x[0])}
-let LGNOET=false,LGCH=false;
+let LGNOET=false,LGCH=false,ETW=false;/* ETW = 이 기기에서 조건부 저장이 실제로 된 적이 있음 */
+/* 조건부 저장(그사이 다른 기기가 바꿨으면 서버가 거절 → 다시 읽어 합침)을 막는 망이면 5분 동안 '읽고 합쳐 그냥 저장'으로.
+   조건부 저장이 된 적이 있거나 그냥 읽기도 안 되면 망이 잠깐 끊긴 것 → 실패로 두고 6초 뒤 다시 보냄.
+   예전엔 와이파이가 한 번만 끊겨도 앱을 다시 열 때까지 '그냥 저장'으로 남아서, 다른 기기가 막 누른 완료를 통째로 덮어써 사라지게 할 수 있었음 */
+const noEt=e=>{if(ETW)throw e;LGNOET=true;setTimeout(()=>{LGNOET=false},3e5)};
+async function etGet(u){if(!LGNOET){try{return await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){noEt(e)}}try{return await fetch(u,{cache:"no-store"})}catch(e){LGNOET=false;throw e}}
 const errTx=async r=>{try{const t=String(await r.text()).replace(/\s+/g," ").slice(0,70);return t?" · 서버 말: "+t:""}catch(e){return ""}};
 async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(id)+"/logs");
- for(let i=0;i<5;i++){let g;
-  if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}
-  if(LGNOET)g=await fetch(u,{cache:"no-store"});
+ for(let i=0;i<5;i++){const g=await etGet(u);
   if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),m=lgMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
-  let x;try{x=await fetch(u+(et?"":"?print=silent"),{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
+  let x;try{x=await fetch(u+(et?"":"?print=silent"),{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;noEt(e);continue}
   if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status+await errTx(x));
-  if(x.ok){if(et)return m;
+  if(x.ok){if(et){ETW=true;return m}
    /* ETag을 못 쓰는 환경: 잠깐 뒤 다시 읽어 내 변경이 살아 있는지 확인, 덮였으면 다시 합쳐 저장 */
    await new Promise(r=>setTimeout(r,250+Math.random()*350));const v=await fetch(u,{cache:"no-store"});if(!v.ok)return m;
    const cur=await v.json(),ck=new Set((Array.isArray(cur)?cur:Object.values(cur||{})).filter(Boolean).map(lgK)),bk=new Set((base||[]).map(lgK)),lk=new Set((loc||[]).map(lgK));
@@ -2129,23 +2147,24 @@ async function lgWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(i
  throw new Error("logs conflict")}
 /* 처치(tasks)도 동시에 고쳐도 안 사라지게: 서버 최신본에 '내가 추가·수정·삭제한 처치'만 id로 합쳐 조건부 저장 */
 const tkArr=v=>Array.isArray(v)?v.filter(Boolean):(v&&typeof v==="object"?Object.values(v).filter(Boolean):[]);
+/* 같은 처치를 두 기기가 동시에 고침(t=서버, b=고치기 전, x=내 것): 칸마다 '내가 바꿨으면 내 것, 아니면 서버 것'.
+   이름·용량·간격 같은 처방 칸은 한 묶음(이름의 용량과 rx의 용량이 섞이지 않게) · 체크(pk)·끔(off)은 따로 · 새 완료 기록은 둘 다 남기고, 한쪽이 취소한 기록은 빼고, 다음 시각은 둘 다 바꿨을 때만 더 늦은 쪽.
+   예전엔 통째로 내 것을 써서, 다른 사람이 방금 누른 ✓가 지워지거나 수의사가 방금 고친 용량이 옛 용량으로 돌아가고, 취소한 완료가 되살아났음 */
+const TKS=["pk","off","ug","h","last","n","due"],tkOrd=t=>{const o={...t};TKS.forEach(k=>delete o[k]);return o};
+function tkBoth(t,b,x){const ch=k=>sj(x[k])!==sj(b[k]),w=k=>ch(k)?x[k]:t[k],hi=k=>ch(k)&&sj(t[k])!==sj(b[k])?Math.max(+t[k]||0,+x[k]||0):w(k),M=a=>new Map(tkArr(a).map(h=>[h.lid||String(h.t),h])),T=M(t.h),B=M(b.h),X=M(x.h),
+  h=[...new Set([...T.keys(),...X.keys()])].map(k=>{const a=T.get(k),c=X.get(k),o=B.get(k);return a&&c?(o&&sj(c)===sj(o)?a:c):o?null:a||c}).filter(Boolean).sort((a,c)=>(a.t||0)-(c.t||0)).slice(-60),lv=h.filter(q=>!q.skip).slice(-1)[0],m=clone(tkOrd(!b.id||sj(tkOrd(x))===sj(tkOrd(b))?t:x));/* 고치기 전 모습을 모르면(답을 못 받고 다시 보내는 새 처치) 처방 칸은 서버 것 */
+ Object.entries({pk:w("pk"),off:!!x.off!==!!b.off?x.off:t.off,ug:w("ug"),h:h.length?h:undefined,last:lv?{t:lv.t,by:lv.by}:w("last"),n:hi("n"),due:hi("due")}).forEach(([k,v])=>{if(v!==undefined)m[k]=clone(v)});return m}
 function tkMerge(srv,base,loc){srv=tkArr(srv);base=tkArr(base);loc=tkArr(loc);
  const bm=new Map(base.map(t=>[t.id,t])),lm=new Map(loc.map(t=>[t.id,t])),rm=new Set([...bm.keys()].filter(k=>!lm.has(k)));
- const out=srv.filter(t=>!rm.has(t.id)).map(t=>{const x=lm.get(t.id),b=bm.get(t.id);if(!x||!b||sj(x)===sj(b))return t;
-  if(sj(t)===sj(b))return clone(x);/* 양쪽이 같은 처치를 동시에 고침: 내 것 기준 + 완료 기록(h)은 합치고 다음 시각은 더 늦은 쪽 */
-  const m=clone(x),hk=h=>h&&(h.lid||String(h.t)),hs=new Map();[...(t.h||[]),...(x.h||[])].forEach(h=>{if(h)hs.set(hk(h),h)});
-  if(hs.size){m.h=[...hs.values()].sort((a,c)=>(a.t||0)-(c.t||0)).slice(-60);const lv=m.h.filter(h=>!h.skip).slice(-1)[0];if(lv)m.last={t:lv.t,by:lv.by};m.n=Math.max(t.n||0,x.n||0)}
-  m.due=Math.max(+t.due||0,+x.due||0);return m}),have=new Set(out.map(t=>t.id));
+ const out=srv.filter(t=>!rm.has(t.id)).map(t=>{const x=lm.get(t.id),b=bm.get(t.id);if(!x||b&&sj(x)===sj(b)||sj(x)===sj(t))return t;return b&&sj(t)===sj(b)?clone(x):tkBoth(t,b||{},x)}),have=new Set(out.map(t=>t.id));
  loc.forEach(t=>{if(!bm.has(t.id)&&!have.has(t.id)){out.push(clone(t));have.add(t.id)}});return out}
 async function tkWrite(key,id,base,loc){const u=url(key+"/"+encodeURIComponent(id)+"/tasks");
- for(let i=0;i<5;i++){let g;
-  if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}
-  if(LGNOET)g=await fetch(u,{cache:"no-store"});
+ for(let i=0;i<5;i++){const g=await etGet(u);
   if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),m=tkMerge(await g.json(),base,loc),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
-  let x;try{x=await fetch(u+(et?"":"?print=silent"),{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;LGNOET=true;continue}
+  let x;try{x=await fetch(u+(et?"":"?print=silent"),{method:"PUT",headers:h,body:JSON.stringify(m.length?m:null)})}catch(e){if(!et)throw e;noEt(e);continue}
   if(!x.ok&&x.status!==412)throw new Error("HTTP "+x.status+await errTx(x));
-  if(x.ok){if(et)return m;
+  if(x.ok){if(et){ETW=true;return m}
    await new Promise(r=>setTimeout(r,250+Math.random()*350));const v=await fetch(u,{cache:"no-store"});if(!v.ok)return m;
    const ck=new Set(tkArr(await v.json()).map(t=>t.id)),bk=new Set(tkArr(base).map(t=>t.id)),lk=new Set(tkArr(loc).map(t=>t.id));
    if([...lk].every(k=>bk.has(k)||ck.has(k))&&[...bk].every(k=>lk.has(k)||!ck.has(k)))return m}}
@@ -2163,33 +2182,34 @@ async function slotAdd(key,id,f,n0,add,same){const got=[];let i=n0;
  if(!ETOK){if(!c.headers.get("ETag"))return null;ETOK=true}if((await c.json())===null)return null;
  for(const x of add){let ok=false;
   for(let t=0;t<6&&!ok;t++){const w=await fetch(slotU(key,id,f,i),{method:"PUT",headers:{...JH,"if-match":"null_etag"},body:JSON.stringify(x)});
-   if(w.ok){ok=true;i++;continue}if(w.status!==412)throw new Error("HTTP "+w.status+await errTx(w));
+   if(w.ok){ETW=ok=true;i++;continue}if(w.status!==412)throw new Error("HTTP "+w.status+await errTx(w));
    const g=await fetch(slotU(key,id,f,i),{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);const v=await g.json();if(v===null)continue;/* 그사이 비었으면 같은 칸에 다시 (빈칸을 남기지 않게) */
-   i++;if(same(v,x))ok=true;/* 앞서 보낸 것이 이미 들어가 있음 */else got.push(v)}
+   i++;if(!same(v,x)){got.push(v);continue}if(f==="tasks"&&sj(v)!==sj(x))return null;/* 앞서 보낸 것이 들어가 있는데 그 뒤 내가 또 고침(체크 등) → 전체를 합쳐 저장 */ok=true/* 앞서 보낸 것이 이미 들어가 있음 */}
   if(!ok)return null}
  return got}
 async function lgAdd(key,id,base,loc){const raw=LGNOET?null:rawOf(key,id,"logs");if(!raw)return null;
  const lm=new Map(loc.map(l=>[lgK(l),l])),bk=new Set(base.map(lgK));if(base.some(l=>{const x=lm.get(lgK(l));return !x||sj(x)!==sj(l)}))return null;/* 지우거나 고친 줄이 있음 */
- const srv=raw.filter(Boolean).slice(),rk=new Set(srv.map(lgK)),add=loc.filter(l=>l&&!bk.has(lgK(l))&&!rk.has(lgK(l)));if(!add.length)return lgMerge(srv,base,loc);/* 다시 보내기: 이미 서버에 있음 */if(add.length>6)return null;
+ const rk=new Set(raw.filter(Boolean).map(lgK)),srv=base.slice(),add=loc.filter(l=>l&&!bk.has(lgK(l))&&!rk.has(lgK(l)));/* 돌려주는 목록은 방 사본(늦을 수 있음)이 아니라 내가 아는 줄 + 새 줄 (tkPart와 같음) */if(!add.length)return lgMerge(srv,base,loc);/* 다시 보내기: 이미 서버에 있음 */if(add.length>6)return null;
  let got;try{got=await slotAdd(key,id,"logs",raw.length,add,(a,b)=>lgK(a)===lgK(b))}catch(e){if(e&&/^HTTP/.test(e.message))throw e;return null}if(!got)return null;
  const have=new Set(),all=[...srv,...got,...add].filter(l=>{const k=lgK(l);if(have.has(k))return false;have.add(k);return true});return lgMerge(all,base,loc)}
 async function tkPart(key,id,base,loc){const raw=LGNOET?null:rawOf(key,id,"tasks");if(!raw)return null;
  const bm=new Map(base.map(t=>[t.id,t])),lm=new Map(loc.map(t=>[t.id,t]));if(base.some(t=>!lm.has(t.id)))return null;/* 지운 처치가 있음 */
  const srv=raw.filter(Boolean).slice(),chg=loc.filter(t=>bm.has(t.id)&&sj(t)!==sj(bm.get(t.id))),add=loc.filter(t=>!bm.has(t.id)&&!srv.some(r=>r.id===t.id));
- if(!(chg.length+add.length)||chg.length+add.length>8)return null;
+ if(!(chg.length+add.length)||chg.length+add.length>8)return null;if(loc.some(t=>!bm.has(t.id)&&srv.some(r=>r.id===t.id&&sj(r)!==sj(t))))return null;/* 저장은 됐는데 답을 못 받은 새 처치를 그 사이 또 고침 → 전체를 합쳐 저장 */
  const SHIFT={},one=async t=>{const i=raw.findIndex(r=>r&&r.id===t.id);if(i<0)throw SHIFT;const u=slotU(key,id,"tasks",i);
   for(let k=0;k<5;k++){const g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);const et=g.headers.get("ETag"),v=await g.json();if(!et||!v||v.id!==t.id)throw SHIFT;
-   const m=tkMerge([v],[bm.get(t.id)],[t])[0],w=await fetch(u,{method:"PUT",headers:{...JH,"if-match":et},body:JSON.stringify(m)});if(w.ok)return m;if(w.status!==412)throw new Error("HTTP "+w.status+await errTx(w))}
+   const m=tkMerge([v],[bm.get(t.id)],[t])[0],w=await fetch(u,{method:"PUT",headers:{...JH,"if-match":et},body:JSON.stringify(m)});if(w.ok){ETW=true;return m}if(w.status!==412)throw new Error("HTTP "+w.status+await errTx(w))}
   throw SHIFT};
  try{const done=new Map((await Promise.all(chg.map(one))).map(t=>[t.id,t]));let got=[];
   if(add.length){got=await slotAdd(key,id,"tasks",raw.length,add,(a,b)=>a.id===b.id);if(!got)return null}
-  const have=new Set();return [...srv.map(t=>done.get(t.id)||t),...got,...add].filter(t=>{if(have.has(t.id))return false;have.add(t.id);return true})}
+  /* 이번에 안 바꾼 처치는 내가 아는 모습 그대로: 방 사본(raw)은 늦을 수 있어서, 거기서 가져오면 조금 전에 누른 ✓·완료가 지워지고 지운 처치가 다시 나타남 (다른 기기가 바꾼 것은 flush가 곧 반영) */
+  const have=new Set();return [...base.map(t=>done.get(t.id)||t),...got,...add].filter(t=>{if(have.has(t.id))return false;have.add(t.id);return true})}
  catch(e){if(e&&/^HTTP/.test(e.message))throw e;return null}}
 /* 검진 S·O·A·P 칩 글: 서버 최신값 + 내가 넣고 뺀 것만, ETag 조건부 저장(동시에 고치면 다시 읽어 합침) */
 async function soapWrite(key,id,x){const u=url(key+"/"+encodeURIComponent(id)+"/"+x.k),B=soapList(x.base),L=soapList(x.loc),add=L.filter(v=>!B.includes(v)),rm=B.filter(v=>!L.includes(v));
- for(let i=0;i<6;i++){let g;if(!LGNOET){try{g=await fetch(u,{headers:{"X-Firebase-ETag":"true"},cache:"no-store"})}catch(e){LGNOET=true}}if(LGNOET)g=await fetch(u,{cache:"no-store"});if(!g.ok)throw new Error("HTTP "+g.status);
+ for(let i=0;i<6;i++){const g=await etGet(u);if(!g.ok)throw new Error("HTTP "+g.status);
   const et=LGNOET?null:g.headers.get("ETag"),cur=soapList(String((await g.json())||"")),m=[...cur.filter(v=>!rm.includes(v)),...add.filter(v=>!cur.includes(v))].join(", "),h={"Content-Type":"application/json"};if(et)h["if-match"]=et;
-  const w=await fetch(u+(et?"":"?print=silent"),{method:"PUT",headers:h,body:JSON.stringify(m)});if(w.ok)return m;if(w.status!==412)throw new Error("HTTP "+w.status);await new Promise(r=>setTimeout(r,80+Math.random()*200))}
+  const w=await fetch(u+(et?"":"?print=silent"),{method:"PUT",headers:h,body:JSON.stringify(m)});if(w.ok){if(et)ETW=true;return m}if(w.status!==412)throw new Error("HTTP "+w.status);await new Promise(r=>setTimeout(r,80+Math.random()*200))}
  throw new Error("soap conflict")}
 async function syncNow(n){
  const key=PK[n],cur=getL(n),old=SO[n]||(SO[n]={}),pd=PD[n]||(PD[n]=new Set()),ops=[],ids=new Set(cur.map(p=>p.id));
@@ -2206,7 +2226,7 @@ async function syncNow(n){
  QT[key]=Date.now()+60000;let fail=false;LGCH=false;const mine=[];
  await Promise.all(ops.map(async o=>{try{
   const ks=skeys(n,o.id);o.st="준비";
-  if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
+  if(o.sm&&o.sm.length)for(const x of o.sm){try{const m=await soapWrite(key,ks[0],x);delete o.body[x.k];(o.sp=o.sp||{})[x.k]=m;o.sent.soap=o.sent.soap||{};o.sent.soap[x.k.slice(5)]=m;const lv=getL(n).find(y=>y.id===o.id);if(lv&&String((lv.soap||{})[x.k.slice(5)]||"")!==m){lv.soap=lv.soap||{};lv.soap[x.k.slice(5)]=m;LGCH=true}}catch(e){}}
   if(o.lg){o.st="기록(logs)";const m=await lgAdd(key,ks[0],o.lg.base,o.lg.loc)||await lgWrite(key,ks[0],o.lg.base,o.lg.loc);if(m.length)o.sent.logs=m;else delete o.sent.logs;
    const lv=getL(n).find(x=>x.id===o.id);if(lv){const nl=clone(lgMerge(m,o.lg.loc,lv.logs||[]));if(sj(nl)!==sj(lv.logs)){if(nl.length)lv.logs=nl;else delete lv.logs;LGCH=true}}}
   if(o.tk){o.st="처치(tasks)";const m=await tkPart(key,ks[0],o.tk.base,o.tk.loc)||await tkWrite(key,ks[0],o.tk.base,o.tk.loc);if(m.length)o.sent.tasks=m;else delete o.sent.tasks;
@@ -2214,8 +2234,8 @@ async function syncNow(n){
   if(o.m!=="PATCH"||!(o.lg||o.tk)||Object.keys(o.body).length){
   o.st="카드 본문("+o.m+")";for(const k of (o.m==="DELETE"?ks:[ks[0]])){const x=await fetch(url(key+"/"+encodeURIComponent(k))+(o.m==="DELETE"?"":"?print=silent"),{method:o.m,headers:{"Content-Type":"application/json"},body:o.m==="DELETE"?undefined:JSON.stringify(o.body)});
   if(!x.ok)throw new Error("HTTP "+x.status+await errTx(x))}}
-  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent;mine.push(myMark(o,ks[0]))}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,140),t:Date.now(),id:o.id}}}));
- QT[key]=Date.now()+1200;myAdd(key,mine);flushSoon(key);if(LGCH)softRender();
+  if(o.m==="DELETE"){delete old[o.id];pd.delete(o.id);if(SK[n])delete SK[n][o.id]}else old[o.id]=o.sent;(o.m==="DELETE"?ks:[ks[0]]).forEach(k=>mine.push(...myMark(o,k)))}catch(e){fail=true;SYSERR={w:o.st||"?",m:String(e&&e.message||e).slice(0,140),t:Date.now(),id:o.id}}}));
+ QT[key]=Date.now()+1200;myAdd(key,mine);myBack(key);flushSoon(key);if(LGCH)softRender();
  if(!fail)pendUpd(n);
  if(fail){DIRTY.add(n);badge(false);clearTimeout(RETRY);RETRY=setTimeout(retryAll,6000)}else{DIRTY.delete(n);if(!DIRTY.size)badge(true)}}
 const retryAll=()=>{[...DIRTY].forEach(sync)};
@@ -3833,7 +3853,7 @@ function tSets(p){const now=Date.now(),L=tasksOf(p).filter(isRx),G={};L.forEach(
 function tSetHtml(p,g,i){const n=g.ts.length,k=g.ts.filter(t=>t.pk&&t.pk.x===g.x).length,late=g.x<Date.now()-GRACE;
  return `<div class="tset${late?" late":g.next?" next":""}"><div class="row" style="align-items:center;gap:6px"><b style="font-size:15px">${g.next?"다음 ":""}${fxWhen(g.x)} 세트</b><span class="meta">${late?`<b style="color:#b42318">${lateTxt(Math.round((Date.now()-g.x)/60000))} 지남</b> · `:g.x<Date.now()-60000?`<b style="color:#b54708">${lateTxt(Math.round((Date.now()-g.x)/60000))} 지남</b> · `:""}${k}/${n} 체크</span></div>
  ${g.ts.map(t=>{const on=t.pk&&t.pk.x===g.x,ds=txDose(t.name);return `<button type="button" class="tsr${on?" on":""}" data-act="tick" data-id="${p.id}" data-t="${t.id}"><span class="tbx">${on?"✓":""}</span><span style="flex:1;min-width:0;text-align:left"><b>${esc(noRt(txShort(t.name)))} ${rtBadge(t.name)}</b>${ds.dose?`<small>${esc(ds.dose)}</small>`:""}</span>${ds.ml?`<span class="tml">${esc(ds.ml)}${ds.inf?`<i class="tinf">⏱ ${esc(ds.inf)}</i>`:""}</span>`:""}${on?`<small class="tby">${hhmm(t.pk.t)} ${esc(t.pk.by)}</small>`:""}</button>`}).join("")}
- ${k?`<button class="btn" style="height:42px" data-act="setdone" data-id="${p.id}" data-x="${g.x}">✓ 체크한 ${k}개만 완료 · 나머지 ${n-k}개는 이번엔 안 함</button>`:`${i?"":`<div class="meta" style="text-align:center">누를 때마다 체크돼요 · 다 체크하면 자동으로 완료</div>`}<button type="button" class="btn-xs tsnone" data-act="setdone" data-id="${p.id}" data-x="${g.x}">이번 시간 처치 전부 안 함</button>`}</div>`}
+ ${k?`<button class="btn" style="height:42px" data-act="setdone" data-id="${p.id}" data-x="${g.x}">${k===n?`✓ ${n>1?n+"개 모두":"모두"} 체크했어요 · 완료로 기록하기`:`✓ 체크한 ${k}개만 완료 · 나머지 ${n-k}개는 이번엔 안 함`}</button>`:`${i?"":`<div class="meta" style="text-align:center">누를 때마다 체크돼요 · 다 체크하면 자동으로 완료</div>`}<button type="button" class="btn-xs tsnone" data-act="setdone" data-id="${p.id}" data-x="${g.x}">이번 시간 처치 전부 안 함</button>`}</div>`}
 function tSetFinish(p,x,force){const ts=tasksOf(p).filter(t=>isRx(t)&&t.due===x);/* 약물·처치 세트만 (같은 시각 바이탈·관찰은 따로) */if(!ts.length)return;const on=ts.filter(t=>t.pk&&t.pk.x===x),off=ts.filter(t=>!(t.pk&&t.pk.x===x));
  if(!on.length&&!force){toast("먼저 한 처치를 체크해 주세요");return}
  if(off.length&&!confirm(`${on.length?`${on.length}개는 완료, `:""}아래 ${off.length}개는 이번 시간에 안 한 걸로 기록할까요?\n\n${off.map(t=>"· "+txShort(t.name)).join("\n")}`))return;
