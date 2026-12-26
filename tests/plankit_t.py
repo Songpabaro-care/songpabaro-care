@@ -1,4 +1,4 @@
-# 🧫 인투벳 Plan → 검사 의뢰: 전염병 키트 줄 인식 (범백 키트가 CBC로, 파보장염 키트가 췌장염 키트로 잘못 맞던 것 · 고양이 트리플 · 글자 깨짐) (가짜 Firebase)
+# 🧫 인투벳 Plan → 검사 의뢰: 전염병 키트 줄 인식 (범백 키트가 CBC로, 파보장염 키트가 췌장염 키트로 잘못 맞던 것 · 고양이 트리플 · 글자 깨짐) · SDMA 줄이 깨져 읽혀도 인식 (가짜 Firebase)
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/plankit_t.py
 import json,re,asyncio,time,sys
 from playwright.async_api import async_playwright
@@ -51,6 +51,9 @@ KIT=[("검사-키트-FPV Ag(항원),범벽털구감소증검사","범백"),("검
 NONE=["검사-키트-CPV Ag+CCV Ag+Giardia Ag,강아지트리플","검사-키트-HW Ag+에를리키아+라임","검사-키트-항체가(파보,홍역)","검사-키트-항체가 파보","검사-키트-톡소플라즈마","검사-키트-트리플","검사-PCR-범백혈구감소증"]
 # 키트 규칙이 생겨도 그대로여야 하는 줄
 KEEP=[("검사-키트-cPL,췌장염검사","췌장염 키트"),("검사-키트-fPL","췌장염 키트"),("검사-키트-SDMA","SDMA"),("검사-키트-NT-proBNP","proBNP"),("검사-키트-SAA","SAA"),("검사-일역(털구)<BC","CBC"),("검사-CBC(혈구)","CBC"),("검사-혈구검사","CBC"),("검사-전해질","전해질"),("검사-요검사 스틱","요스틱"),("검사-혈당 스트립","GLU"),("검사-혈압측정","혈압"),("검사-흉부 방사선","흉부 방사선")]
+# SDMA: 인투벳 이름은 "검사-혈액-SDMA", 병원 PC에서 실제로 읽힌 글자는 "검사-일역-SDivIA"(둘 다 12/26 사진). 나머지는 다른 줄에서 본 틀리는 방식(V→\\/ · -C→< · 띄어 읽기 · 숫자로 읽기)으로 만든 것
+SDMA=["검사-일역-SDivIA","검사-일역-SD iv IA","검사-혈액-SDMA","검사-일역-SDMA","검사-털액-SDMA","검사-일역-SDIVIA","검사-일역-SDlVlA","검사-일역-SDM스","검사-일역-SD\\/IA","검사-일역-SDI\\/IA","검사-일역-SD|\\/|A","검사-일역-5DMA","검사-일역-50MA","검사-일역-SOMA","검사-일역-S0MA","검사-일역-S DMA","검사-일역-S D M A","검사-일역-SDNA","검사-일역<DMA","검사-일역.SDMA","검사-일역-SDMÄ","검사-일역-SDhqA","검사-일역-SDM4","검사-일역-SD에A","검사-일역-SD뻐","검사-일역-SDM시","검사-일역-SDM","검사-일역-DMA","검사-일역SDMA","검사-일 역-SDMA","검사-혈당-SDMA","검시-혈액-SDMA","검사-키트-SDMA","검사-Chemistry(SDMA)"]
+NOSD=["검사-혈액-SAA","검사-혈액-DNA검사","검사-혈액-SNAP","검사-혈액-DAT","검사-혈액-ANA","검사-혈액-Spec cPL","검사-혈액-CRP","검사-혈액-D-dimer","검사-혈액-DIC","검사-혈액-TDM","검사-혈액-DEA(혈액형)","검사-혈액-SO2","검사-혈액-50% 할인","검사-혈액-5종","검사-혈액-50회","검사-혈액-LDH","검사-방사선 50mA","검사-초음파-간이(단일장기)","수액-5DW Add","주사-Sonata","soma 5D","검사-혈액(혈청)-Chemistry(항목당)"]
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome');errs=[]
@@ -63,6 +66,15 @@ async def main():
         for (n,t,l),(_,w) in zip(await one([x[0] for x in KEEP]),KEEP): check('그대로 "%s" → %s'%(n,w),t==w,(t,l))
         x=await one(["검사-키트-HW Ag,심장사상충검사","검사-키트-트리플"],'cat');check('고양이 환축이면 고양이 심장사상충 · 고양이 트리플',[y[1] for y in x]==['고양이 심장사상충','고양이 트리플'],x)
         x=await one(["검사-키트-HW Ag,심장사상충검사","검사-키트-트리플"],'dog');check('강아지 환축이면 심장사상충 · 트리플은 고르지 않음',[y[1] for y in x]==['심장사상충',''],x)
+        x=[(n,t,l) for n,t,l in await one(SDMA) if t!='SDMA' or l!='SDMA'];check('SDMA 줄이 깨져 읽혀도 SDMA로 (%d가지)'%len(SDMA),x==[],x)
+        x=[(n,t,l) for n,t,l in await one(NOSD) if 'SDMA' in t or 'SDMA' in l];check('다른 검사·약은 SDMA로 읽지 않음 (%d가지)'%len(NOSD),x==[],x)
+        x=await pg.evaluate("()=>{const R=planParse({qx:500,rows:[{y:40,c:[{x:90,t:'검사-일역-'},{x:180,t:'SDMA'},{x:330,t:'회'},{x:500,t:'1'},{x:600,t:'0'}]},{y:60,c:[{x:120,t:'검사-일역-'},{x:500,t:'1'},{x:900,t:'SDMA'}]}]},null);return [[...R.tests],R.raw.map(x=>x[0])]}")
+        check('이름이 두 칸으로 나뉘어 읽혀도 SDMA · 수량 칸 오른쪽 글자는 안 봄',x==[['SDMA'],['SDMA','']],x)
+        # 12/26 병원 화면에서 실제로 읽힌 글자 그대로: 진찰비 · 혈청화학(항목당) 2개 · SDMA · 간이 초음파
+        await pg.evaluate("""N=>{S.planWait=Date.now();planHandle('SBPLAN:'+JSON.stringify({v:2,t:Date.now(),qx:500,pet:'두부',nums:['7001'],rows:N.map((n,i)=>({y:40+i*20,c:[{x:120,t:n},{x:330,t:'회'},{x:500,t:i==1?'2':'1'}]}))}))}""",["진찰비(~10kg)","검사-털 역(털 Z)-Chemistry(@*?)","검사-일역-SDivIA","검사-초음파-간이(단일장기)"]);await pg.wait_for_timeout(400)
+        x=await pg.evaluate("[[...Q.sel],Q.chemN,[...document.querySelectorAll('.chip.qtc.qsel')].map(b=>b.dataset.v),document.querySelector('.qplr').textContent]")
+        check('화면의 Plan 그대로 → 오더 창에 SDMA가 골라짐 · 혈청화학 2개 · 뭐라고 읽었는지도 보임',x[0]==['SDMA'] and x[1]==2 and x[2]==['SDMA'] and 'SDMA ← 검사-일역-SDivIA' in x[3] and '못 맞춘' not in x[3],x)
+        await pg.evaluate("document.querySelector('#qom').classList.remove('open')")
         x=await pg.evaluate("K=>{const have=new Set(Object.values(QTESTS).flat().map(x=>x[0]));return K.filter(k=>!have.has(k))}",sorted({w for _,w in KIT})+[ '고양이 심장사상충']);check('맞춘 이름이 모두 고르는 목록에 있음',x==[],x)
         # 끝까지: Plan 읽기 → 오더 창 → 보내기
         await pg.evaluate("""N=>{S.planWait=Date.now();planHandle('SBPLAN:'+JSON.stringify({v:2,t:Date.now(),qx:500,pet:'나비',nums:['8985'],rows:N.map((n,i)=>({y:40+i*20,c:[{x:120,t:n},{x:500,t:'1'}]}))}))}""",[KIT[0][0],KIT[1][0]]);await pg.wait_for_timeout(500)
