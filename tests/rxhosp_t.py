@@ -68,3 +68,4 @@ async def main():
         r=[await j('enrofloxacin',3,'PO',True),await j('enrofloxacin',1,'PO',True),await j('metronidazole',12,'PO',True)];ok('"고양이 2 이하" = 0~2 · 마리당(mg/cat) 글은 mg/kg으로 안 읽음',r[0][0]==1 and '0~2' in r[0][1] and r[1][0]==0 and r[2][0]==0,r)
         print('\n'.join(LOG));print('errors',errs);await b.close()
 asyncio.run(main())
+if any(x.startswith('FAIL') for x in LOG): sys.exit(1)  # 실패하면 자동 테스트도 빨갛게
