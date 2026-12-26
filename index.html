@@ -5852,8 +5852,8 @@ function ckPasteApply(){const C=S.ckp,p=C&&find("checkup",C.id);if(!p||!C.res)re
  toast(n?`📥 ${n}칸 넣었어요 (${[...touched].join("·")})${learned?` · 칸 이름 ${learned}개 기억`:""} · 서식에서 확인해 주세요`:"넣은 칸이 없어요")}
 /* ---- 📂 지난 검진 값 채우기: 서버 PC 보관소가 돌려준 마지막 검진 pe(ckpe)로 이 서식의 빈 칸을 채움 ---- */
 function ckLastPe(p){const k=ckKey(p);return k&&S.ckPeLast&&S.ckPeLast[k]||null}
-async function ckLastFill(id,tab){const p=find("checkup",id),c=OSC.find(x=>x.t===tab);if(!p||!c)return;let L=ckLastPe(p);
- if(!L){if(!ckKey(p)){toast("환축번호가 없어 지난 검진을 못 찾아요");return}toast("🗄 서버 PC에서 지난 검진을 찾는 중…");delete S.ckHist[ckKey(p)];S.ckArcOff=false;await ckHistLoad(p,true);L=ckLastPe(p);if(!L){toast("보관된 지난 검진 값이 없어요 (오늘 저장하면 다음부터 돼요)");return}}
+async function ckLastFill(id,tab){let p=find("checkup",id);const c=OSC.find(x=>x.t===tab);if(!p||!c)return;let L=ckLastPe(p);
+ if(!L){if(!ckKey(p)){toast("환축번호가 없어 지난 검진을 못 찾아요");return}toast("🗄 서버 PC에서 지난 검진을 찾는 중…");delete S.ckHist[ckKey(p)];S.ckArcOff=false;await ckHistLoad(p,true);/* 기다리는 동안 새 기록이 들어오면 카드가 새것으로 바뀜 → 다시 찾아서 적음(예전 카드에 적으면 "채웠어요"만 뜨고 사라짐) */p=find("checkup",id);if(!p)return;L=ckLastPe(p);if(!L){toast("보관된 지난 검진 값이 없어요 (오늘 저장하면 다음부터 돼요)");return}}
  p.pe=p.pe||{};let n=0;c.r.forEach(r=>{if(rowHid(p,r))return;rowKs(r).forEach(q=>{if(p.pe[q]||L.pe[q]===undefined||L.pe[q]==="")return;p.pe[q]=L.pe[q];n++})});
  if(!n){toast(`${tab}: 지난 검진(${L.d})에서 가져올 빈 칸이 없어요`);return}save("checkup");render();toast(`📂 ${tab} 빈 칸 ${n}개를 지난 검진(${L.d}) 값으로 채웠어요 · 바뀐 곳만 고치고 ✓ 정상 확인`)}
 /* ---- ⭐ 프리셋: 이 기기에 서식별로 값 묶음 저장·적용 (선생님마다 자주 쓰는 소견 세트) ---- */
@@ -5867,9 +5867,9 @@ function ckPresetHtml(p,c){const L=ckPresets()[c.t]||[];return `<span class="ckp
 const CKNUMSYN=[[/(체온|비티|bt|temp)/i,"bt"],[/(혈압|비피|bp)/i,"bp"],[/(심박|심박수|에이치알|hr)/i,"hr"],[/(호흡|호흡수|알알|rr)/i,"rr"],[/(체중|몸무게|bw|weight)/i,"wt"],[/(브이에이치에스|vhs)/i,"vhs"],[/(브이라스|vlas)/i,"vlas"],[/(안압|iop)/i,"iop"],[/(눈물|stt|schirmer)/i,"schir"],[/(부신|adrenal)/i,"adrw"],[/(신장|kidney)/i,"kidl"],[/(크레아티닌|crea)/i,"crea"],[/(sdma|에스디엠에이)/i,"sdma"],[/(bun|비유엔)/i,"bun"],[/(alt|에이엘티)/i,"alt"],[/(alp|에이엘피)/i,"alp"],[/(혈당|glu)/i,"glu"],[/(티포|t4)/i,"t4"]];
 function ckNumParse(t){const s=String(t||"").replace(/점/g,".").replace(/(\d)\s*\.\s*(\d)/g,"$1.$2");const out=[];const re=/([A-Za-z가-힣]+)?\s*(오른쪽|왼쪽|우측|좌측|우|좌|right|left|rt|lt|od|os|r|l)?\s*(\d+(?:\.\d+)?)/gi;let m,lastK=null;while((m=re.exec(s))){const lab=m[1]||"",side=(m[2]||"").toLowerCase(),n=m[3];let k=lab?(CKNUMSYN.find(([r])=>r.test(lab))||[])[1]:null;if(!k&&!lab&&side)k=lastK;if(!k)continue;lastK=k;const [c,r]=ckRowOf(k);if(!r)continue;const right=/오른|우|right|rt|od|^r$/.test(side),left=/왼|좌|left|lt|os|^l$/.test(side);
   if(r.lr){const sd=r.s||c.s||["RT","LT"];const q=r.k+((sd[0]==="OS"?left:right)?"_a":(sd[0]==="OS"?right:left)?"_b":(out.some(x=>x.q===r.k+"_a")?"_b":"_a"));out.push({q,v:n,lab:(koL(r.l)||r.l)+" "+(q.endsWith("_a")?sd[0]:sd[1])})}else out.push({q:r.k,v:n,lab:koL(r.l)||r.l})}return out}
-function ckDictNum(btn,id){const p=find("checkup",id);if(!p)return;if(!SRC){toast("이 브라우저는 음성 받아쓰기를 지원하지 않아요");return}if(DICT){dictStop();return}
+function ckDictNum(btn,id){if(!find("checkup",id))return;if(!SRC){toast("이 브라우저는 음성 받아쓰기를 지원하지 않아요");return}if(DICT){dictStop();return}
  try{const r=new SRC();r.lang="ko-KR";r.interimResults=false;r.maxAlternatives=1;
-  r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(" ").trim();const L=ckNumParse(t);if(!L.length){toast(`못 알아들었어요: "${t.slice(0,40)}" · "체온 38.8 심박 120"처럼 말해 주세요`);return}p.pe=p.pe||{};L.forEach(x=>{p.pe[x.q]=x.v});save("checkup");render();toast(`🎤 ${L.map(x=>`${x.lab} ${x.v}`).join(" · ")}`)};
+  r.onresult=e=>{const t=Array.from(e.results).map(x=>x[0].transcript).join(" ").trim();const L=ckNumParse(t);if(!L.length){toast(`못 알아들었어요: "${t.slice(0,40)}" · "체온 38.8 심박 120"처럼 말해 주세요`);return}const p=find("checkup",id);/* 말하는 동안 카드가 새것으로 바뀔 수 있어 지금 찾음 */if(!p){toast("카드를 찾지 못해 적지 못했어요");return}p.pe=p.pe||{};L.forEach(x=>{p.pe[x.q]=x.v});save("checkup");render();toast(`🎤 ${L.map(x=>`${x.lab} ${x.v}`).join(" · ")}`)};
   r.onerror=e=>{dictEnd();if(e&&e.error!=="aborted")toast("음성을 인식하지 못했어요"+(e&&e.error?` (${e.error})`:""))};r.onend=()=>{if(DICT&&DICT.r===r)dictEnd()};
   DICT={r,q:`[data-act="ckdictnum"][data-id="${id}"]`};DOBS=new MutationObserver(dictMark);DOBS.observe(document.body,{childList:true,subtree:true});dictMark();toast("🎤 숫자를 말해 주세요 · 예: 체온 38.8 심박 120 호흡 24");r.start()}catch(e){dictEnd();toast("음성 받아쓰기를 시작할 수 없어요")}}
 
@@ -6307,8 +6307,8 @@ async function calcOcr(inp){const f=inp.files&&inp.files[0];if(!f)return;toast("
   const m=t.match(/(?:HCO3|TCO2)[^0-9\-]*([0-9]+(?:\.[0-9]+)?)/i),k=t.match(/(?:^|\s)K\+?[^0-9a-z]{0,6}([0-9](?:\.[0-9]+)?)/i);let got=[];
   if(m){const v=parseFloat(m[1]);if(v>0&&v<60){S.cv.bc_h=String(v);got.push("HCO3- "+v)}}if(k){const v=parseFloat(k[1]);if(v>0&&v<15){S.cv.kc_k=String(v);got.push("K+ "+v)}}
   render();toast(got.length?`${got.join(", ")} 읽음 · 수치를 확인해 주세요`:"수치를 찾지 못했어요. 직접 입력해 주세요")}catch(e){toast("읽지 못했어요. 수치를 직접 입력해 주세요")}inp.value=""}
-async function labOcr(id,inp){const f=inp.files&&inp.files[0];if(!f)return;const p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{bw:0,hco3:0,ocrText:"",result:""};toast("검사지를 읽는 중…");
- try{const{data}=await (await tessLoad()).recognize(f,"eng+kor");const t=(data.text||"").trim();p.lab.ocrText=t;const m=t.match(/(?:HCO3|TCO2)[^0-9\-]*([0-9]+(?:\.[0-9]+)?)/i);if(m){const v=parseFloat(m[1]);if(v>0&&v<60)p.lab.hco3=v}render();save("lab_fluid");toast("수치를 확인해 주세요")}catch(e){toast("읽지 못했어요. 수치를 직접 입력해 주세요")}inp.value=""}
+async function labOcr(id,inp){const f=inp.files&&inp.files[0];if(!f)return;if(!find("lab_fluid",id))return;toast("검사지를 읽는 중…");
+ try{const{data}=await (await tessLoad()).recognize(f,"eng+kor");const t=(data.text||"").trim(),p=find("lab_fluid",id);if(!p)return;p.lab=p.lab||{bw:0,hco3:0,ocrText:"",result:""};p.lab.ocrText=t;const m=t.match(/(?:HCO3|TCO2)[^0-9\-]*([0-9]+(?:\.[0-9]+)?)/i);if(m){const v=parseFloat(m[1]);if(v>0&&v<60)p.lab.hco3=v}render();save("lab_fluid");toast("수치를 확인해 주세요")}catch(e){toast("읽지 못했어요. 수치를 직접 입력해 주세요")}inp.value=""}
 
 /* ---- Photo OCR: 보정 → 2회 인식 → 줄 해석 → 수정 가능한 목록 ---- */
 async function prep(file){
