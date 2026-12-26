@@ -929,6 +929,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 .txg{overscroll-behavior-x:contain}.txgw{overscroll-behavior-x:contain}
 .txg td.txc2.now{box-shadow:inset 0 0 0 2px #0f766e}.txg td.txc2.on{box-shadow:inset 0 0 0 3px #3538cd}.txg .bad{color:#b42318;font-weight:800}.txg .lt{color:#c2410c}.txg .mut{color:#889}
 .txgp{margin-top:8px;padding:10px;border-radius:12px;border:1.5px solid #3538cd;display:grid;gap:6px;background:var(--card)}.txgl{font-size:13px;padding:4px 2px}.carte{display:grid;gap:6px;padding:8px;margin:-2px 0 6px;border-radius:10px;background:var(--soft);border:1px dashed var(--line)}.btn-xs.on{background:#3538cd;color:#fff;border-color:#3538cd}.txgpr>td{padding:0 0 10px!important;background:transparent!important;border:0!important;height:auto!important}.txgpr .txgp{margin-top:4px;box-shadow:0 6px 18px rgba(53,56,205,.12)}
+.obsum{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;color:var(--mut,#667);min-height:20px}.obsum b{color:#0b7a70}.shchip small{font-weight:500;opacity:.7}.shchip.obv4:not(.on){border-color:#0b7a70;color:#0b7a70}#obGo:disabled{opacity:.45}
 .txgadd{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-top:6px;border-top:1px dashed var(--line)}.txgadd .btn-xs{margin-left:0;min-height:40px;padding:0 14px;font-size:14px;font-weight:700;color:#3538cd;border-color:#c7c9f5;background:#f4f4ff}.txgmg{display:grid;gap:6px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line)}.txgt{display:grid;grid-template-columns:minmax(140px,1fr) auto auto;gap:8px;align-items:center;padding:6px 8px;border-radius:10px;background:var(--soft)}.txgtn{font-size:13px;font-weight:700;min-width:0;overflow-wrap:anywhere}.txgtn small{display:block;font-weight:500;font-size:11.5px;color:var(--mute)}.txgev{display:flex;gap:3px;flex-wrap:wrap}.txgev button{height:28px;min-width:38px;padding:0 6px;border-radius:8px;border:1px solid var(--line);background:var(--card);font-size:12px;font-weight:700;color:var(--ink)}.txgev button.on{background:#3538cd;border-color:#3538cd;color:#fff}.txgtb{display:flex;gap:4px}@media(max-width:700px){.txgt{grid-template-columns:1fr}}.txgl.mut{color:#889}
 .txr{display:flex;align-items:center;gap:8px;width:100%;padding:6px 8px;border-radius:8px;border:1.5px solid transparent;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:38px}
 .txr:active{transform:scale(.99)}.txr .txi{font-style:normal;flex:none;width:26px;height:26px;border-radius:8px;border:1.5px solid #98a2b3;display:flex;align-items:center;justify-content:center;font-weight:900;color:#667085;font-size:14px}
@@ -1362,7 +1363,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 11:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 12:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3183,14 +3184,23 @@ function dpRender(p){const m=shMask("dpM"),sh=m.querySelector(".sheet"),L=rxCfg(
  <div class="meta">약 목록은 ⚙ 약물 설정에서 고친 것이에요 · 넣을 때 약 안전 확인이 떠요 · 수액·CRI는 아래 '예전 방식'</div>`;m.classList.add("open");if(x)dpRes(p)}
 const a2t=ms=>{const d=new Date(ms);return `${d.getHours()<12?"오전":"오후"} ${d.getHours()%12||12}시`};
 /* 관찰·처치 팝업 */
-function obOpen(p,a){S.shPid=p.id;S.ob={a:+a,n:"",e:4};obRender(p)}
+/* L=고른 이름들 · n=직접 쓴 이름 · e=사람이 고른 간격(모두에 적용), null이면 항목마다 권장 간격 */
+const OBV=["심박수 측정","호흡수 측정","체온 측정","혈압 측정"];
+function obOpen(p,a){S.shPid=p.id;S.ob={a:+a,L:[],n:"",e:null};obRender(p)}
+const obHas=(p,n)=>(p.tasks||[]).some(t=>t&&+t.every>0&&t.name===n),obEv=n=>S.ob.e!=null?S.ob.e:TPRE_EV[n]??4;
+function obNames(){const O=S.ob,i=$("#obName");if(i)O.n=i.value.trim();return [...new Set([...O.L,...(O.n?[O.n]:[])])]}
+function obSync(){const O=S.ob;if(!O)return;const N=obNames(),E=[...new Set(N.map(obEv))],lb=v=>(EVS.find(x=>x[0]===v)||[0,v+"시간"])[1];
+ document.querySelectorAll("#obM [data-act=obev]").forEach(b=>b.classList.toggle("on",O.e!=null?+b.dataset.v===O.e:E.length===1&&+b.dataset.v===E[0]));
+ const s=$("#obSum");if(s)s.innerHTML=N.length?N.map(n=>`<span>${esc(txShort(n))} <b>${lb(obEv(n))}</b></span>`).join(""):"여러 개를 한 번에 고를 수 있어요";
+ const g=$("#obGo");if(g){g.disabled=!N.length;g.textContent=`✓ ${N.length>1?N.length+"개 ":""}처치 · ${a2t(O.a)}부터`}}
 function obRender(p){const m=shMask("obM"),sh=m.querySelector(".sheet"),O=S.ob,h=new Date(O.a).getHours();
  sh.innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">🩺 관찰·처치 · ${h<12?"오전":"오후"} ${h%12||12}시</b><button class="btn gh" data-act="shclose">닫기</button></div>
- <div class="meta" style="margin-top:-4px">${esc(p.name)} · 고르고 간격을 정한 뒤 '처치'</div>
- <div class="shch">${SHPRE.map(n=>`<button type="button" class="shchip${O.n===n?" on":""}" data-act="obpick" data-v="${esc(n)}">${esc(n)}</button>`).join("")}</div>
- <input class="in" id="obName" style="height:42px" maxlength="40" placeholder="다른 이름 직접 쓰기" value="${SHPRE.includes(O.n)?"":esc(O.n)}">
- <div class="sg">${EVS.map(([v,l])=>`<button type="button" class="${+O.e===v?"on":""}" data-act="obev" data-v="${v}">${l}</button>`).join("")}</div>
- <button type="button" class="btn" style="height:50px;font-size:16px" data-act="obgo" data-id="${p.id}">✓ 처치 · ${a2t(O.a)}부터</button>`;m.classList.add("open")}
+ <div class="meta" style="margin-top:-4px">${esc(p.name)} · 필요한 것을 모두 고른 뒤 '처치'</div>
+ <div class="shch"><button type="button" class="shchip obv4${OBV.every(n=>O.L.includes(n)||obHas(p,n))&&OBV.some(n=>O.L.includes(n))?" on":""}" data-act="obv4">❤ 바이탈 4종</button>${SHPRE.map(n=>`<button type="button" class="shchip${O.L.includes(n)?" on":""}" data-act="obpick" data-v="${esc(n)}">${O.L.includes(n)?"✓ ":""}${esc(n)}${obHas(p,n)?" <small>이미 있음</small>":""}</button>`).join("")}</div>
+ <input class="in" id="obName" style="height:42px" maxlength="40" placeholder="다른 이름 직접 쓰기" value="${esc(O.n)}">
+ <div class="obsum" id="obSum"></div>
+ <div class="sg">${EVS.map(([v,l])=>`<button type="button" data-act="obev" data-v="${v}">${l}</button>`).join("")}</div>
+ <button type="button" class="btn" style="height:50px;font-size:16px" id="obGo" data-act="obgo" data-id="${p.id}"></button>`;$("#obName").oninput=obSync;obSync();m.classList.add("open")}
 /* 이 시간 칸에 이미 넣은 수시 처치: 예정이면 완료, 잘못 넣었으면 빼기 */
 function shList(p,a,F){const L=(p.tasks||[]).filter(t=>t&&t.sh&&F(t)&&t.due>=a&&t.due<a+H1);return L.length?`<div class="otitle" style="margin:0">이 시간에 넣은 것</div>${L.map(t=>{const dn=(t.h||[]).length;return `<div style="display:flex;align-items:center;gap:6px"><span style="flex:1">${hhmm(t.due)} ${esc(t.name)}${dn?" ✓":""}</span>${dn?"":`<button class="btn-xs tdone" data-act="shdone" data-id="${p.id}" data-t="${t.id}">✓ 완료</button>`}<button class="btn-xs" data-act="shdel" data-id="${p.id}" data-t="${t.id}">✕ 빼기</button></div>`}).join("")}`:""}
 /* ⚡ 수시 처치 팝업 */
@@ -9790,8 +9800,10 @@ qdrop:()=>{const pn=PANELS.find(x=>x[0]===d.v);if(pn&&pn[1].length)pn[1].forEach
  dpgo:()=>{const p=find("care",id),D=S.dp,x=D&&dpCur();if(!p||!x)return;const it={...x,d:num(D.d),c:num(D.c),i:num(D.i)},r=rxCalc(it,rxBwOf(p));if(!r){toast(!rxBwOf(p)?"체중을 먼저 넣어 주세요":!(it.d>0)?"용량을 넣어 주세요":`${x.n} 농도를 넣어 주세요`);return}
   dpAdd(p,{key:"rx:"+x.n,kind:"rx",x:it,name:rxName(it,r),every:RX_FQ[D.f]??12,at:dpAt()},D.sh)},
  dppo:()=>{const p=find("care",id),D=S.dp;if(!p||!D)return;const P={fq:D.sh?"1회":d.f,m:"",n:"",f:"",q:""},n=Date.now();dpAdd(p,{key:"po:"+poName(P),kind:"po",P,name:poName(P),every:RX_FQ[P.fq]??12,at:D.sh?dpAt():Math.max(D.a,n)},D.sh)},
- obpick:()=>{const O=S.ob;O.n=d.v;O.e=TPRE_EV[d.v]??4;obRender(shP())},obev:()=>{S.ob.e=+d.v;const i=$("#obName");if(i&&i.value.trim()&&!SHPRE.includes(S.ob.n))S.ob.n=i.value.trim();obRender(shP())},
- obgo:()=>{const p=find("care",id),O=S.ob;if(!p||!O)return;const n=(O.n&&SHPRE.includes(O.n)?O.n:(($("#obName")||{}).value||O.n)).trim();if(!n){toast("처치 이름을 골라 주세요");return}tAddOne(p,n,+O.e,O.a>Date.now()?O.a:Date.now());save("care");render();shClose();tkRender();toast(`${txShort(n)} · ${a2t(O.a)}부터 처치표에 넣었어요`)},
+ obpick:()=>{const O=S.ob;if(!O)return;obNames();O.L=O.L.includes(d.v)?O.L.filter(n=>n!==d.v):[...O.L,d.v];obRender(shP())},
+ /* 바이탈 4종: 아직 처치표에 없는 것만 고름 · 다시 누르면 뺌 */obv4:()=>{const O=S.ob,p=shP();if(!O||!p)return;obNames();const N=OBV.filter(n=>!obHas(p,n));if(!N.length){toast("바이탈 4종이 이미 처치표에 있어요");return}O.L=N.every(n=>O.L.includes(n))?O.L.filter(n=>!N.includes(n)):[...new Set([...O.L,...N])];obRender(p)},
+ obev:()=>{if(!S.ob)return;S.ob.e=S.ob.e===+d.v?null:+d.v;obSync()},
+ obgo:()=>{const p=find("care",id),O=S.ob;if(!p||!O)return;const N=obNames();if(!N.length){toast("처치 이름을 골라 주세요");return}const at=O.a>Date.now()?O.a:Date.now();N.forEach(n=>tAddOne(p,n,obEv(n),at));S.ob=null;save("care");render();shClose();tkRender();toast(`${N.length>1?`${txShort(N[0])} 외 ${N.length-1}개`:txShort(N[0])} · ${a2t(O.a)}부터 처치표에 넣었어요`)},
  shdone:()=>{const p=find("care",id);if(!p)return;shClose();tDone(p,d.t);tkRender()},
  shdel:()=>{const p=find("care",id);if(!p)return;const t=(p.tasks||[]).find(x=>x.id===d.t);if(!t||!confirm(`${txShort(t.name)} ${hhmm(t.due)}를 뺄까요?`))return;(t.h||[]).forEach(h=>{p.logs=(p.logs||[]).filter(l=>l.id!==h.lid)});p.tasks=p.tasks.filter(x=>x!==t);save("care");render();tkRender();isDrug(t)?dpOpen(p,S.dp.a,true):shOpen(p,S.shA)},
  gcell:()=>{const p=find("care",id),t=p&&(p.tasks||[]).find(x=>x.id===d.t);if(!t)return;const x=+d.x;if((t.h||[]).some(h=>h.due===x)){tUndo(p,t,x);return}
