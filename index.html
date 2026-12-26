@@ -1031,6 +1031,7 @@ b.dx,.apt.dx{background:#e6f6f2;color:#0f766e}b.dd,.apt.dd{background:#fff4e5;co
 :root[data-theme=dark] .tkjump .cj{background:#323a38;color:#e3b9a1}
 :root[data-theme=dark] .rgbox{background:#303a39;color:#b9bec5}
 :root[data-theme=dark] .rgbox.out{background:#323a38;color:#e3b9a1}
+[data-theme=dark] .rsw{background:var(--warn-s)}[data-theme=dark] .rsw b{color:var(--warn)}[data-theme=dark] .rsw.r{background:var(--bad-s)}[data-theme=dark] .rsw.r b{color:var(--bad)}
 :root[data-theme=dark] .rgl2.out{color:#e3b9a1}
 :root[data-theme=dark] .gsum{border:1px solid #48565b;background:#313b3a;color:#b9bec5}
 :root[data-theme=dark] .gsum.bad{background:#323a39;color:#e2aba7}
@@ -1389,7 +1390,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 01:58</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 02:22</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2839,7 +2840,7 @@ function fxHtml(p){const x=fxCalc(p),f=S.fx,cf=x.cf;if(!S.fxOpen)return `<button
  <details${Object.values(f.cri).some(Boolean)||f.mix||S.fxCrOpen?" open":""} ontoggle="S.fxCrOpen=this.open"><summary>🧪 CRI (따로 연결)</summary><div style="display:grid;gap:5px;margin-top:6px">
  <div class="ln"><i>만드는 양</i><div class="sg">${[[50,"50mL 시린지"],[100,"100mL"],[500,"수액백에 섞기"]].map(([v,l])=>`<button type="button" class="${(num(f.crV)||50)===v?"on":""}" data-act="fxcrv" data-v="${v}">${l}</button>`).join("")}</div></div>
  ${x.cri.map(c=>`<div class="cr${c.on?" on":""}"><div class="ln"><button type="button" class="btn-xs" data-act="fxcri" data-k="${c.k}">${c.on?"✓ ":""}${esc(c.n)}</button><input class="nm fxc" data-k="${c.k}" data-f="r" inputmode="decimal" value="${c.r}"><i>${esc(c.u)}</i><i>희석</i><input class="nm fxc" data-k="${c.k}" data-f="dil" inputmode="decimal" value="${c.dil}"><i>mg/mL</i></div>
-  ${rgOf(c)?`<div class="rgl2${rgOut(rgOf(c),c.r)?" out":""}">📏 ${esc(rgOf(c))}${rgOut(rgOf(c),c.r)?" · ⚠ 범위 밖":""}</div>`:""}<div class="rs" style="font-size:12.5px">${c.bagMode?`→ 수액 ${c.mlh||"?"} mL/h로 들어감${c.stock!=null?` <span style="font-weight:600;color:var(--ink)">· 이 백(${c.V}mL)에 원액 ${c.stock}mL 넣기</span>`:""}${c.hrs?` · 약 ${c.hrs}시간`:""}`:`→ ${c.mlh!=null?c.mlh+" mL/h":"?"}${c.stock!=null?` <span style="font-weight:600;color:var(--ink)">· ${c.V}mL 만들기: 원액 ${c.stock}mL + 희석액 ${c.dl}mL</span>`:""}${c.hrs?` · 약 ${c.hrs}시간 분량`:""}`}${c.note?` · ${esc(c.note)}`:""}</div></div>`).join("")}
+  ${rgOf(c)?`<div class="rgl2${rgOut(rgOf(c),c.r,p.species==="cat")?" out":""}">📏 ${esc(rgOf(c))}${rgOut(rgOf(c),c.r,p.species==="cat")?" · ⚠ 범위 밖":""}</div>`:""}<div class="rs" style="font-size:12.5px">${c.bagMode?`→ 수액 ${c.mlh||"?"} mL/h로 들어감${c.stock!=null?` <span style="font-weight:600;color:var(--ink)">· 이 백(${c.V}mL)에 원액 ${c.stock}mL 넣기</span>`:""}${c.hrs?` · 약 ${c.hrs}시간`:""}`:`→ ${c.mlh!=null?c.mlh+" mL/h":"?"}${c.stock!=null?` <span style="font-weight:600;color:var(--ink)">· ${c.V}mL 만들기: 원액 ${c.stock}mL + 희석액 ${c.dl}mL</span>`:""}${c.hrs?` · 약 ${c.hrs}시간 분량`:""}`}${c.note?` · ${esc(c.note)}`:""}</div></div>`).join("")}
  ${x.mix?`<div class="cr${f.mix?" on":""}"><div class="ln"><button type="button" class="btn-xs" data-act="fxmix">${f.mix?"✓ ":""}도부+니트로 합제</button><i>도부</i><input class="nm fxm" data-f="ra" inputmode="decimal" value="${x.mix.ra}"><i>mcg/kg/min</i><i>니트로</i><input class="nm fxm" data-f="rb" inputmode="decimal" value="${x.mix.rb}"><i>mcg/kg/min</i></div>
   <div class="ln"><i>시린지</i><input class="nm fxm" data-f="V" inputmode="decimal" value="${x.mix.V}"><i>mL · 속도</i><input class="nm fxm" data-f="Q" inputmode="decimal" value="${x.mix.Q}"><i>mL/h</i></div>
   <div class="${x.mix.ok?"rs":"wn"}" style="font-size:12.5px">→ 도부 ${x.mix.mgA}mg(원액 ${x.mix.sa}mL) + 니트로 ${x.mix.mgB}mg(원액 ${x.mix.sb}mL) + 희석액 ${x.mix.dl}mL · ${x.mix.Q}mL/h로 약 ${x.mix.h}시간${x.mix.ok?"":" ⚠ 원액이 시린지보다 많아요 · 속도를 올리거나 시린지를 키우세요"}</div></div>`:""}
@@ -2956,7 +2957,20 @@ function rxInfoHtml(p,cur,dose,fq){const day=(+dose||0)*({SID:1,BID:2,TID:3,QID:
  return `<details class="rxinfo"${W.length?" open":""}><summary>ℹ 약 정보${I?` · ${esc(I.c)}`:""}${W.length?` <b>⚠ 이 환축 ${W.length}</b>`:""}</summary>
  ${W.map(w=>`<div class="rxw">⚠ ${esc(w)}</div>`).join("")}${I?I.k.map(k=>`<div>• ${esc(k)}</div>`).join(""):""}${I&&I.cat?`<div class="${cat?"rxc":""}">🐱 ${esc(I.cat)}</div>`:""}<div class="rxsrc">출처: ${RX_SRC} · 병원 프로토콜이 우선</div></details>`}
 const rgOf=x=>x&&(x.rg!=null&&x.rg!==""?x.rg:RX_RG[x.n]||"");
-function rgOut(rg,v){const m=String(rg||"").match(/([\d.]+)\s*[–-]\s*([\d.]+)/);if(!m||!(num(v)>0))return false;const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo;return num(v)<lo*0.999||num(v)>hi*1.001}
+/* 고양이에게 쓸 참고 범위 {lo,hi} mg/kg: 글에 적은 "고양이 1–2"(안 적었으면 앱 기본 글의 고양이 숫자) · 없으면 null = 지금처럼 공통 범위로 봄
+   숫자 하나("5 이하"·"0.3")는 상한만(lo 0) · U/kg처럼 mg/kg이 아닌 글은 안 봄 · "고양이 0.3 1회"는 1회 주사에만 쓰는 숫자라 간격이 1회가 아니면 once:true */
+function rxCatRg(x){if(!x||x.f==="CRI")return null;const rd=t=>/\/kg/.test(t)&&!/mg\/kg/.test(t)?null:rxsRgNum(t,true);let t=String(rgOf(x)||""),a=rd(t);if(!a){t=RX_RG[x.n]||"";a=rd(t)}if(!a)return null;
+ const c=(t.match(/고양이[^·,]*/)||[""])[0].replace(/(하루|매일|1일)\s*1\s*회/g,"");return {lo:a[0]<a[1]?a[0]:0,hi:a[1],once:/1\s*회/.test(c)&&x.f!=="1회"}}
+const rxCatTx=c=>c.lo>0?`${c.lo}–${c.hi} mg/kg`:`${c.hi} mg/kg 이하`;
+/* 공통(개) 참고 범위: 고양이 부분을 뺀 글에서 mg/kg 바로 앞의 숫자 (남는 게 없으면 글 전체) · mcg 글은 null */
+const rgMgkg=rg=>{const t=String(rg||""),f=s=>s.match(/([\d.]+)(?:\s*[–~-]\s*([\d.]+))?\s*mg\/kg/);return /mcg/.test(t)?null:f(t.replace(/고양이[^·,]*/g,""))||f(t)};
+/* 📏 참고 범위 상자 (칸 팝업·예전 방식 같이 씀): 지금 용량이 범위 밖이면 빨강 · 고양이는 고양이 범위로 */
+function rgBox(p,x){const g=rgOf(x);if(!g)return"";const v=num(x.d),q=p&&p.species==="cat"?rxCatRg(x):null,c=q&&!q.once?q:null,m=c&&!c.lo&&rgMgkg(g),lowOnly=!!m&&v>0&&v<num(m[1])/2,
+  out=c?v>0&&(v>c.hi*1.001||v<c.lo*.999||lowOnly):rgOut(g,x.d);
+ return `<div class="rgbox${out?" out":""}">📏 참고 범위 <b>${esc(g)}</b>${out?` · ⚠ 지금 ${esc(x.d)} 은(는) ${c&&!lowOnly?`고양이 범위(${rxCatTx(c)}) 밖`:lowOnly?"많이 적어요":"범위 밖"}`:""}</div>`}
+/* 지금 값이 a–b 범위 밖인지: mg/kg 글은 mg/kg 앞의 a–b만(q8–12h·3–5일은 용량이 아님), 그 밖의 글(mcg 등)은 첫 a–b · cat이면 "고양이 1–5"를 먼저 */
+function rgOut(rg,v,cat){const t=String(rg||""),c=cat&&t.match(/고양이(?:는|:)?\s*([\d.]+)\s*[–~-]\s*([\d.]+)/),g=c?null:rgMgkg(t),m=c||(g?g[2]!=null&&g:t.match(/([\d.]+)\s*[–~-]\s*([\d.]+)(?!\s*[\d.]*\s*(?:일|회|분|시간|주|h|%))/));
+ return !!m&&num(v)>0&&(num(v)<num(m[1])*.999||num(v)>num(m[2])*1.001)}
 const RX_FQ={SID:24,BID:12,TID:8,"1회":0,CRI:24};
 const rxCfg=()=>{const v=ST.drugs&&ST.drugs.v;if(!(v&&Array.isArray(v.list)&&v.list.length))return {list:RX_DEF,ok:false};
  /* 저장된 목록에 새로 생긴 기본 약은 뒤에 붙여 줌 (원장님이 지운 약은 seen에 있어서 다시 안 나옴) */
@@ -3000,7 +3014,7 @@ function rxCard(x,k,bw,g,p){const r=rxCalc(x,bw),on=S.rx.k===k&&S.rx.g===g,got=p
 function rxPanel(p,bw){const L=rxCfg().list,s=S.rx,cur={...(s.k!=null?L[s.k]:s.ex),d:s.d,c:s.c,f:s.f,i:s.i},cr=rxCalc(cur,bw),rate=cr&&num(s.i)&&s.f!=="CRI"?Math.round(cr.ml/(num(s.i)/60)*10)/10:null;
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:15px">${esc(cur.n)} ${cur.r==="SC"||cur.r==="IM"||cur.r==="PO"?rtBadge(" "+cur.r+" "):`<span class="meta">${esc(cur.r||"IV")}</span>`}</b><button type="button" class="btn-xs" data-act="rxcancel">닫기</button></div>
   <div class="rxbig" id="rxRes">${cr?(s.f==="CRI"?`${cr.mlh} <small>mL/h · 하루 ${cr.ml}mL</small>`:`${cr.ml} <small>mL</small>${rate?`<i class="tinf" style="text-align:left">⏱ ${rate}mL/h로 ${s.i}분</i>`:""}`):`<small>${bw?"농도를 넣어 주세요":"체중을 넣어 주세요"}</small>`}</div>
-  ${rgOf(cur)?`<div class="rgbox${rgOut(rgOf(cur),s.d)?" out":""}">📏 참고 범위 <b>${esc(rgOf(cur))}</b>${rgOut(rgOf(cur),s.d)?` · ⚠ 지금 ${esc(s.d)} 은(는) 범위 밖`:""}</div>`:""}${rxInfoHtml(p,cur,s.d,s.f)}
+  ${rgBox(p,cur)}${rxInfoHtml(p,cur,s.d,s.f)}
   <div class="row" style="gap:6px;flex-wrap:wrap;align-items:center"><span class="meta">용량</span><input class="in rxi" id="rxD" inputmode="decimal" style="width:64px;height:34px" value="${esc(s.d)}"><span class="meta">mg/kg${s.f==="CRI"?"/일":""}</span><span class="meta" style="margin-left:6px">농도</span><input class="in rxi" id="rxC" inputmode="decimal" style="width:64px;height:34px" value="${esc(s.c)}"><span class="meta">mg/mL</span></div>
   <div class="sg">${Object.keys(RX_FQ).map(f=>`<button type="button" class="${s.f===f?"on":""}" data-act="rxfq" data-v="${f}">${f}</button>`).join("")}</div>
   ${s.f==="CRI"?"":`<div class="sg">${[0,30,60].map(m=>`<button type="button" class="${num(s.i)===m?"on":""}" data-act="rxinf" data-v="${m}">${m?m+"분 주입":"바로 주사"}</button>`).join("")}</div>`}
@@ -3059,14 +3073,18 @@ document.addEventListener("change",e=>{const t=e.target;if(!t||!t.dataset||!t.da
 /* 약·처치를 고르러 가면 펼친 '고른 처치' 창을 접어서 담기 버튼을 가리지 않게 */
 function cartFold(){if(!S.cartOpen)return;S.cartOpen=false;const c=$("#jCart"),p=find("care",S.tkId);if(c&&p){const t=document.createElement("div");t.innerHTML=cartHtml(p);if(t.firstElementChild)c.replaceWith(t.firstElementChild);else c.remove()}}
 /* ---- 💊 약 안전 확인: 처치표에 확정하기 직전에 한 번 · 막지 않고 "고치기 / 이유 쓰고 넣기" · 남긴 이유는 처치·케어 기록에 같이
-   ⛔ 빨강 = 용량이 참고 범위의 2배 초과(또는 절반 미만) · 고양이 금기약 / ⚠ 노랑 = NSAID+스테로이드 · NSAID 중복 · 약 알레르기 · MDR1 견종 · 고양이 하루 최대 */
+   ⛔ 빨강 = 용량이 참고 범위의 2배 초과 · 고양이 금기약 / ⚠ 노랑 = 절반 미만 · 고양이 범위를 넘김(고양이 범위가 적힌 약만, 2배를 넘으면 ⛔) · NSAID+스테로이드 · NSAID 중복 · 약 알레르기 · MDR1 견종 · 고양이 하루 최대 */
 const MDR1_BR=/콜리|셸티|쉘티|셰틀랜드|오스트레일리안\s*셰퍼드|오시\b|올드\s*잉글리시|저먼\s*셰퍼드|롱헤어\s*휘핏|실켄\s*윈드하운드|화이트\s*셰퍼드|collie|sheltie|aussie/i,
  MDR1_RX=/이버멕틴|아이버멕틴|로페라마이드|아세프로마진|부토르파놀|빈크리스틴|빈블라스틴|독소루비신|에모뎁사이드|밀베마이신|셀라멕틴|목시덱틴/,
  CAT_NO=/퍼메트린|아세트아미노펜|파라세타몰|타이레놀|이부프로펜|나프록센/;
 function rxSafety(p,C){const W=[],cat=p.species==="cat",cur=tasksOf(p).filter(t=>!t.off).map(t=>t.name||""),cn=C.map(it=>it.kind==="rx"&&it.x?it.x.n+" "+it.name:it.name||""),all=[...cur,...cn];
  C.forEach((it,i)=>{const n=cn[i],x=it.kind==="rx"?it.x:null,I=x&&RX_INFO[x.n],nm=x?x.n:noRt(txShort(it.name));
-  if(x){const rg=String(rgOf(x)||""),m=x.f!=="CRI"&&!/mcg/.test(rg)&&rg.match(/([\d.]+)(?:\s*[–-]\s*([\d.]+))?\s*mg\/kg/),d=num(x.d);if(m&&d>0){const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo;if(d>hi*2)W.push({lv:2,m:`${nm} ${d} mg/kg${(txDose(it.name).ml?` (${txDose(it.name).ml})`:"")}`,d:`참고 범위 ${lo}~${hi} mg/kg의 ${+(d/hi).toFixed(1)}배예요. 농도·소수점 확인`});else if(d<lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`참고 범위 ${lo}~${hi} mg/kg보다 많이 적어요. 농도·소수점 확인`})}
-   if(cat&&I&&I.catMax){const day=d*({SID:1,BID:2,TID:3,QID:4}[x.f]||1);if(day>I.catMax)W.push({lv:1,m:`${nm} 고양이 하루 최대 초과`,d:`하루 ${+day.toFixed(2)} mg/kg · 최대 ${I.catMax} mg/kg`})}}
+  if(x){const m=x.f!=="CRI"&&rgMgkg(rgOf(x)||""),d=num(x.d),big=`${nm} ${d} mg/kg${(txDose(it.name).ml?` (${txDose(it.name).ml})`:"")}`,q=cat?rxCatRg(x):null,c=q&&!q.once?q:null,day=cat&&I&&I.catMax?d*({SID:1,BID:2,TID:3,QID:4}[x.f]||1):0,dOv=day>0&&day>I.catMax;
+   if(c&&d>c.hi*2)W.push({lv:2,m:big,d:`고양이 참고 범위(${rxCatTx(c)})의 ${+(d/c.hi).toFixed(1)}배예요. 농도·소수점 확인`});
+   else if(c&&d>c.hi*1.001){if(!dOv)W.push({lv:1,m:big,d:`고양이 참고 범위(${rxCatTx(c)})보다 많아요. 농도·소수점 확인`})}
+   else if(c&&c.lo>0){if(d>0&&d<c.lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`고양이 참고 범위(${rxCatTx(c)})보다 많이 적어요. 농도·소수점 확인`})}
+   else if(m&&d>0){const lo=num(m[1]),hi=m[2]!=null?num(m[2]):lo,rt=lo===hi?lo:lo+"~"+hi;if(!c&&d>hi*2)W.push({lv:2,m:big,d:`참고 범위 ${rt} mg/kg의 ${+(d/hi).toFixed(1)}배예요. 농도·소수점 확인${q&&q.once&&d<=q.hi*1.001?` · 고양이 ${q.hi} mg/kg은 한 번만 줄 때 용량이에요(간격을 "1회"로)`:""}`});else if(d<lo/2)W.push({lv:1,m:`${nm} ${d} mg/kg`,d:`참고 범위 ${rt} mg/kg보다 많이 적어요. 농도·소수점 확인${c?` · 고양이는 ${rxCatTx(c)}`:""}`})}
+   if(dOv)W.push({lv:1,m:`${nm} 고양이 하루 최대 초과`,d:`하루 ${+day.toFixed(2)} mg/kg · 최대 ${I.catMax} mg/kg`})}
   if(cat&&CAT_NO.test(n))W.push({lv:2,m:`고양이 금기약: ${nm}`,d:"고양이는 이 약을 분해하지 못해 중독될 수 있어요"});
   if(!cat&&MDR1_BR.test(p.breed||"")&&MDR1_RX.test(n))W.push({lv:1,m:`MDR1 견종 (${p.breed}) · ${nm}`,d:"유전자 검사 전이면 감량·대체 약 검토 (신경 증상 위험)"});
   const al=[...(p.alerts||[])].filter(a=>/알레르기/.test(a)),pen=al.some(a=>/페니실린|베타\s*락탐|β/.test(a));
@@ -3237,10 +3255,10 @@ function dpOpen(p,a,sh){S.shPid=p.id;S.dp={a:+a,k:null,f:sh?"1회":"BID",d:"",c:
 function dpAt(){const D=S.dp,n=Date.now();if(D.sh)return n>=D.a&&n<D.a+H1?n:D.a+30*60000;const t=Math.max(D.a,n);return RX_FQ[D.f]===12?bidSnap(t):t}
 const dpCur=()=>{const D=S.dp,x=rxCfg().list[D.k];return x&&{...x,d:D.d,c:D.c,f:D.f,i:D.i}};
 /* 숫자를 바꿀 때마다 mL·범위·주의만 다시 그림 (입력칸은 그대로 두어 키보드가 안 튕김) */
-function dpRes(p){const D=S.dp,cur=dpCur(),bw=rxBwOf(p),r=cur&&rxCalc(cur,bw),g=cur&&rgOf(cur),out=g&&rgOut(g,D.d),q=(k,h)=>{const e=$(k);if(e)e.innerHTML=h};if(!cur)return;
+function dpRes(p){const D=S.dp,cur=dpCur(),bw=rxBwOf(p),r=cur&&rxCalc(cur,bw),q=(k,h)=>{const e=$(k);if(e)e.innerHTML=h};if(!cur)return;
  q("#dpMl",r?(D.f==="CRI"?`${r.mlh}<small>mL/h</small>`:`${r.ml}<small>mL</small>`):`<small>${!bw?"체중을 넣어 주세요":!(num(D.d)>0)?"용량을 넣어 주세요":"농도를 넣어 주세요"}</small>`);
  q("#dpSub",`${esc(p.name)}${bw?` ${bw}kg`:""}${r?` · ${r.mg}mg${D.f==="CRI"?"/일":""}`:""}${r&&num(D.i)&&D.f!=="CRI"?` · ${Math.round(r.ml/(num(D.i)/60)*10)/10}mL/h로 ${D.i}분`:""}`);
- q("#dpRg",(g?`<div class="rgbox${out?" out":""}">📏 참고 범위 <b>${esc(g)}</b>${out?` · ⚠ 지금 ${esc(D.d)} 은(는) 범위 밖`:""}</div>`:"")+rxInfoHtml(p,cur,D.d,D.f))}
+ q("#dpRg",rgBox(p,cur)+rxInfoHtml(p,cur,D.d,D.f))}
 function dpStep(v,s){v=num(v)||0;const w=s<0?v-1e-9:v,st=w>=10?1:w>=2?.5:w>=.2?.1:w>=.02?.01:.001,n=Math.round((v+s*st)*1000)/1000;return n>0?n:v}
 /* 팝업에서 고른 한 줄만 넣기: 예전 방식 바구니에 담아 둔 것은 따로 빼 두었다가 돌려놓음 */
 function dpAdd(p,it,sh){S.dpKeep=cartOf(p).filter(x=>!x.dp);it.dp=1;it.sh=!!sh;S.cart[p.id]=[it];S.cartOpen=true;shClose();cartGo(p);const m=$("#rsM");if(cartOf(p).some(x=>x.dp)&&!(m&&m.classList.contains("open")))dpBack(p)}
