@@ -30,7 +30,7 @@ function Rx([string]$no, [string]$ow, [string]$t, [string]$sp, [string]$bw, [str
     if (-not $first) { $j += ',' }; $first = $false
     $j += '{"n":' + (Js $it[0]) + ',"u":' + (Js $it[1]) + ',"q":' + $it[2] + ',"qt":' + $it[3] + ',"ea":' + $it[4] + ',"dy":' + $it[5] + ',"tt":' + $it[6] + ',"rt":' + (Js $it[7]) + '}'
   }
-  return $j + ']}'
+  return $j + '],"v":"fake"}'
 }
 $now = Get-Date; $T1 = $now.ToString('yyyy-MM-ddTHH:mm:ss'); $T2 = $now.AddMinutes(2).ToString('yyyy-MM-ddTHH:mm:ss')
 $ceph = @('Cephalexin 500mg', 'mg/kg', '20', '520', '1.04', '2', '10', 'PO')
@@ -42,7 +42,7 @@ $cases = @{
   warn   = { Rx '90001' '김○수' $T1 'Canine' '5.2' '5' @($ceph, $famoBad) }
   again  = { Rx '90001' '김○수' $T1 'Canine' '5.2' '5' @($ceph, $pred) }
   fix    = { Rx '90001' '김○수' $T2 'Canine' '5.2' '5' @($ceph, $famoOk) }
-  cat    = { Rx '90002' '이○' $T1 'Feline' '3.4' '3' @(@('Cephalexin 500mg', 'mg/kg', '20', '204', '0.41', '2', '6', 'PO')) }
+  cat    = { Rx '90002' '이○' $T1 'Feline' '3.4' '3' @(, @('Cephalexin 500mg', 'mg/kg', '20', '204', '0.41', '2', '6', 'PO')) }   # 약이 하나뿐이면 앞에 쉼표가 있어야 해요(없으면 글자들로 흩어져 서버 PC가 400 으로 거절)
 }
 if ($Hb -or $Case -eq 'all') { Post ($Url.TrimEnd('/') + '/hb') '{"st":"ok","v":"fake"}'; Write-Host '신호(hb) 보냄' }
 $run = if ($Case -eq 'all') { @('normal', 'again', 'warn', 'fix', 'cat') } else { @($Case) }

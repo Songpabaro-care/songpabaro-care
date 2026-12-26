@@ -70,6 +70,9 @@ s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});J=json.loads(b);L2=J['list']
 check('가짜 처방 1장이 올라가요',len(L2)==n0+1 and L2[-1]['r']['no'] in('90001','90002'))
 check('-Hb 를 주면 신호가 ok 로 바뀌어요',(J.get('hb') or {}).get('st')=='ok')
 check('가짜 처방에도 큰 이름·번호 없이 가운데 가린 이름만',all('○' in x['r']['ow'] for x in L2[n0:]))
+r=subprocess.run([pw,'-NoProfile','-File','rx/fake-send.ps1','-Case','cat','-Url',U+'/rx','-Key','SECRET1'],capture_output=True,text=True,timeout=60)
+s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});L3=json.loads(b)['list']
+check('약이 하나뿐인 가짜 고양이 처방도 올라가요(400 오류 안 남)',len(L3)==len(L2)+1 and L3[-1]['r']['sp']=='Feline' and [i['n'] for i in L3[-1]['r']['items']]==['Cephalexin 500mg'])
 # 처방 확인 사진(/rxpic): 승인 기기만 · JPEG만 · 폴더/파일 이름 = 번호_이름 / 번호_이름_지은사람_날짜 · 60일 지난 건 정리
 import urllib.parse,datetime
 RXD='/tmp/sbhome2/처방확인'

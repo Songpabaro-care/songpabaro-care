@@ -1381,7 +1381,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 15:54</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/26 20:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7484,13 +7484,19 @@ const rxvEl=()=>document.getElementById("rxv");
 const rxvHm=t=>{const m=String(t||"").match(/T(\d\d:\d\d)/);return m?m[1]:""};
 function rxvRows(r){return(r.items||[]).map(it=>{const st=(String(it.n||"").match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b/gi)||[]).pop(),stv=st?parseFloat(st)*(/mcg/i.test(st)?.001:/\dg\b/i.test(st)?1000:1):0,fq=+it.dy||0,days=+r.days||(fq&&+it.tt?Math.round(+it.tt/fq):0);
  return{line:"",name:String(it.n||""),st:stv,unit:String(it.u||"").toLowerCase(),d:+it.q||0,dq:String(it.q),tot:+it.qt||0,tq:String(it.qt),days,fq,route:String(it.rt||"").toUpperCase()}})}
+/* 이 날짜보다 옛 읽기 프로그램은 단위가 'mg/kg sid' 인 약을 다음 약에 붙이거나, 맨 끝에 있으면 빼먹어요. 빠진 약은 화면만 봐선 알 수 없어서 처방마다 알려요(r.v = 읽은 프로그램 버전, 옛것은 안 보내요) */
+const RXV_RD="2026-12-26",rxvOldRd=r=>String(r&&r.v||"")<RXV_RD;
+/* 읽기가 틀린 줄: ① raw = 숫자를 못 나눈 줄(읽은 글자 그대로) ② 약 이름 속에 숫자가 4칸 넘게 이어짐 = 앞 약의 숫자 줄까지 이름에 붙음(2026-12-26 전 읽기 프로그램).
+   남의 용량으로 판정하게 되니 용량은 안 보고 "읽기 의심"으로만 알려요 */
+const rxvMis=it=>it.raw?"숫자를 못 읽었어요 · 읽은 글자: "+it.raw:/(\s+\d[\d.]*){4}(?=\s|$)/.test(String(it.n||""))?"약 여러 개가 한 줄로 붙어 읽혔어요 · 숫자 칸은 맨 끝에 적힌 약의 것이에요":"";
 function rxvJudge(r){const k=r.id+"|"+(r.items||[]).length;if(RXV.cache.has(k))return RXV.cache.get(k);
- const bw=+r.bw||0,cat=/feline|cat|고양이/i.test(String(r.sp||"")),out=rxvRows(r).map(row=>{try{return rxsJudge(row,bw,cat)}catch(e){return{lv:-1,msg:"판정 못 했어요 · 직접 확인",name:row.name}}});
+ const bw=+r.bw||0,cat=/feline|cat|고양이/i.test(String(r.sp||"")),out=rxvRows(r).map((row,i)=>{if(rxvMis(r.items[i]))return{lv:-1,msg:"",name:row.name};try{return rxsJudge(row,bw,cat)}catch(e){return{lv:-1,msg:"판정 못 했어요 · 직접 확인",name:row.name}}});
  RXV.cache.set(k,out);return out}
 /* 검산: 처방전 숫자끼리 서로 맞는지(읽기가 틀렸는지 의심). 총량은 병원이 알(정)에 맞춰 정한 mg라서 용량×체중과 정확히 같지 않아요 →
-   ① 총량÷함량 = 알 수(엄격) ② 실제 나가는 mg/kg이 처방 mg/kg과 크게(±50% 넘게) 다르면 ③ 하루 횟수×일수=총 횟수 */
+   ① 총량÷함량 = 알 수(엄격) ② 실제 나가는 mg/kg이 처방 mg/kg과 크게(±50% 넘게) 다르면 ③ 하루 횟수×일수=총 횟수 ④ 잘못 읽힌 줄(rxvMis) ⑤ 숫자 5칸 중 빈 칸 */
 function rxvCheck(r){const bw=+r.bw||0,days=+r.days||0,near=(a,b,t,k)=>Math.abs(a-b)<=Math.max((k||.06)*Math.max(Math.abs(a),Math.abs(b)),t),num=v=>v===null||v===undefined||v===""||isNaN(+v)?null:+v;
- return(r.items||[]).map(it=>{const m=[],q=num(it.q),qt=num(it.qt),ea=num(it.ea),dy=num(it.dy),tt=num(it.tt);
+ return(r.items||[]).map(it=>{const mis=rxvMis(it);if(mis)return[mis];const m=[],q=num(it.q),qt=num(it.qt),ea=num(it.ea),dy=num(it.dy),tt=num(it.tt);
+  if([q,qt,ea,dy,tt].includes(null))m.push("숫자 칸이 모자라요 · 칸이 밀려 읽혔을 수 있어요");
   if(/mg\/kg/i.test(it.u||"")&&q!=null&&qt!=null&&bw>0&&q>0){const c=[tt,dy,days,1].filter(x=>x>0).map(x=>qt/x/bw);if(!c.some(x=>near(q,x,.05,.5)))m.push("실제 나가는 양(총 "+qt+"mg)이 처방 "+q+"mg/kg과 많이 달라요")}
   const st=[...String(it.n||"").matchAll(/(\d+(?:\.\d+)?)\s*(mg|g)\b/gi)].pop();
   if(st&&qt!=null&&ea!=null){const mg=+st[1]*(/^g$/i.test(st[2])?1000:1);if(mg>0&&!near(ea,qt/mg,.03))m.push("알 수 "+ea+"이 총량÷함량("+Math.round(qt/mg*100)/100+")과 안 맞아요")}
@@ -7540,7 +7546,7 @@ function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),MU=(r.items
  const same=it=>nw&&(nw.items||[]).some(x=>x.n===it.n&&x.q===it.q&&x.dy===it.dy&&x.tt===it.tt&&x.qt===it.qt),dt=String(r.t||"").replace("T"," ");
  const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},w=o.lv>=1,mu=MU[i]?`<tr class="rxv-mu"><td class="wm" colspan="8">🔶 ${esc(MU[i])}</td></tr>`:"",ck=(CK[i]||[]).length?`<tr class="rxv-w l2"><td class="wm" colspan="8">⚠️ 읽기 의심 · ${esc(CK[i].join(" / "))}</td></tr>`:"",chg=newest&&newest!==g&&!same(it)?'<span class="rxv-chg">달라짐</span>':"";
   const ckk=g.id+"|"+i,ck0=RXV.ck[ckk],cc=ck0?" ckd":"";
-  return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}${cc}"><td class="dn" colspan="8" data-rv="ckrow" data-c="${esc(ckk)}">${ck0?"✅":"⬜"} ${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}${cc}"><td></td><td>${esc(it.u)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+mu+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
+  return `<tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}${cc}"><td class="dn" colspan="8" data-rv="ckrow" data-c="${esc(ckk)}">${ck0?"✅":"⬜"} ${esc(it.n)} ${chg}</td></tr><tr class="${w?"rxv-w"+(o.lv>=2?" l2":""):""}${cc}"><td></td><td>${esc((it.u||"")+(it.uf?" "+it.uf:""))}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`+mu+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")}).join("");
  return `<div class="rxv-paper"><div class="stamp">${g.qs.length>1?g.qs.length+"번 출력됨":"1번 출력"}</div><div class="hosp">송파바로동물병원</div><h3>처 방 전</h3><div class="eq"></div>
  <div class="fg">${f("고객 이름",r.ow||"-")}${f("동물 이름",r.nm||"-")}${f("동물 번호",r.no||"-")}${f("몸 무 게",(r.bw!=null&&r.bw!==""?r.bw+" KG":"-"))}${f("축　　종",r.sp||"-")}${f("나　　이",r.age||"-")}${f("성　　별",r.sx||"-")}${f("처방 일수",(r.days?r.days+" 일":"-"))}</div><div class="eq"></div>
  <table class="tbl"><tr><th>약</th><th>Unit</th><th>Qty</th><th>Qty_T</th><th>EA</th><th>Dy</th><th>Tt</th><th>RT</th></tr>${rows}</table><div class="eq"></div><div class="foot">처방일 : ${esc(dt)}</div></div>`}
@@ -7580,7 +7586,7 @@ function rxvRender(){const o=rxvEl();if(!o||!RXV.on)return;const gs=rxvGroups(),
   const ask=RXV.ask&&RXV.ask.pk===p.pk&&p.list.length?`<div class="alert" style="background:#fff;border-color:var(--brand);color:#14201f">같은 환자의 다른 장 ${p.list.length}개도 지울까요? <button class="pill" data-rv="askyes">같이 지우기</button> <button class="pill" data-rv="askno">남기기</button></div>`:"";
   const mkS=RXV.st[rxvKey(cur.r)],me=mkS&&RXV.mk[rxvKey(cur.r)],mkHm=mkS?new Date(mkS.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false}):"",
   mkbar=`<div class="mkbar${mkS?" on":""}"><div class="mki">${!mkS?`<button type="button" class="mkgo" data-rv="mkstart" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">▶ 짓기 시작했어요</button><button type="button" data-rv="mkstart2" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">👥 2명</button>`:`<span class="mkt">🔵 <b>${esc(mkS.by||"누군가")}</b> 짓는 중 · ${esc(mkHm)}</span>${me?"":`<button type="button" data-rv="mkstart" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">내가 이어서</button>`}<button type="button" data-rv="mkstop" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button>`}</div></div>`;
-  body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${mkbar}${rxvPaper(cur,nw)}${mu.length?`<div class="alert" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 함량이 여러 가지인 약이 있어요 · ${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 숫자가 서로 안 맞아요 · 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
+  body=`<div class="rxv-w0"><div>${left}</div><div>${tabs}${mkbar}${rxvPaper(cur,nw)}${rxvOldRd(cur.r)?`<div class="alert old">⚠️ 처방전 읽기 프로그램이 옛 버전이에요 · 약이 빠지거나 붙어 보일 수 있어요. <b>약 개수를 종이와 꼭 맞춰 보세요</b><br><small>처방전을 읽는 노트북이 새 버전을 받고 나면, 그 뒤에 뽑은 처방부터는 이 안내가 안 떠요 (보통 1시간 안 · 노트북을 껐다 켜면 더 빨라요)</small></div>`:""}${mu.length?`<div class="alert" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 함량이 여러 가지인 약이 있어요 · ${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}${wl.length?`<div class="alert">${wl.some(x=>x.lv>=2)?"🔴":"🟠"} 확인해 주세요 · ${wl.map(x=>esc((x.name||"")+": "+(x.msg||""))).join(" / ")}</div>`:""}
    <div class="picrow"><button type="button" class="picbtn${RXV.pic[cur.id]?" has":""}" data-rv="pic" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">${RXV.pic[cur.id]?"📷 다시 찍기":rxpNeed(cur.r).length?"📷 알약 사진 찍기 (필수)":"📷 알약 사진 찍기"}</button>${RXV.pic[cur.id]?`<img class="picth" src="${RXV.pic[cur.id].url}" alt=""><button type="button" class="picx" data-rv="picx" data-i="${esc(cur.id)}">사진 빼기</button>`:""}</div>
    ${RXV.vc&&RXV.vc.id===cur.id?`<div class="alert vcp${RXV.vc.lv>=2?"":" o"}"><b>${RXV.vc.lv>=2?"🔴 수의사에게 확인했나요?":"🟠 수의사에게 확인하면 더 안전해요"}</b><br><small>${RXV.vc.lv>=2?"용량이 많이 벗어난 처방이에요 · 수의사에게 꼭 확인한 뒤 눌러 주세요":"용량이 기준을 벗어난 약이 있어요 · 수의사에게 물어봤나요?"}</small><div class="btns"><button class="go" data-rv="vcyes" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 수의사에게 확인했어요</button>${RXV.vc.lv>=2?"":`<button class="gh" data-rv="vcskip" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">그냥 끝내기</button>`}<button class="gh" data-rv="vcno" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button></div></div>`:`<div class="btns"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 이 장 삭제</button></div>`}
    ${RXV.vc&&RXV.vc.id===cur.id?"":`<div class="meta" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>`}${ask}</div></div>`}
@@ -7652,7 +7658,7 @@ function rxvDone(p,g){const pn=rxpNeed(g.r);if(pn.length&&!RXV.pic[g.id]){RXV.no
    정상 처방은 작은 카드가 8초만 · 🟠 주황/🔴 빨강은 색깔 카드가 확인할 때까지 남고 소리 · 서버 PC에서 처방이 지워지면(삭제·다 지었어요) 카드도 사라져요 · 컴퓨터마다 ⚙ 설정에서 켜요 */
 const RXN={on:false,seen:null,tm:null,cards:new Map(),kn:new Map(),ic:{}};
 function rxnInfo(r){const J=rxvJudge(r),CK=rxvCheck(r),mu=(r.items||[]).map(rxvMulti),jl=rxvLv(J),ck=CK.some(m=>m.length),mm=mu.some(Boolean);
- const lv=jl>=2?2:(jl>=1||ck||mm)?1:0,ms=[];J.forEach(x=>{if(x.lv>=1)ms.push((x.name||"")+": "+(x.msg||""))});if(ck)ms.push("숫자가 안 맞는 줄이 있어요 · 종이 확인");
+ const lv=jl>=2?2:(jl>=1||ck||mm)?1:0,ms=[];J.forEach(x=>{if(x.lv>=1)ms.push((x.name||"")+": "+(x.msg||""))});if(ck)ms.push("읽기가 틀렸을 수 있는 줄이 있어요 · 종이 확인");
  (r.items||[]).forEach((it,i)=>{if(mu[i])ms.push((it.n||"")+": 함량이 여러 가지예요 · 꺼낸 약 확인")});return{lv,msg:ms[0]||"",more:Math.max(0,ms.length-1)}}
 function rxnIcon(lv){if(RXN.ic[lv])return RXN.ic[lv];try{const c=document.createElement("canvas");c.width=c.height=96;const x=c.getContext("2d"),col=lv>=2?"#c93a3a":lv===1?"#e08a00":"#0b7a75";
   x.fillStyle=col;x.beginPath();x.arc(48,48,46,0,7);x.fill();x.fillStyle="#fff";x.font="700 60px sans-serif";x.textAlign="center";x.textBaseline="middle";x.fillText(lv>=1?"!":"+",48,52);return RXN.ic[lv]=c.toDataURL("image/png")}catch(e){return""}}
