@@ -121,6 +121,10 @@ async def main():
         r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["강원장","정하늘"]});ck('고른 뒤에는 늘 보이는 다른 이름(원장님)에 안 흔들림','‘정하늘’' in c1 and '정하늘(수의사)' in r['card'] and room()['staff'].get('not')=={'강원장':1},[c1,r['card'],room()['staff'].get('not')])
         r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["강원장","강원장"]});ck('그 이름이 두 번 보이면 그 사람이 로그인한 것',"강원장(수의사)" in r['card'],r['card'])
         print('── 안전')
+        # 앞에서 누른 🧾의 뒷정리(1.5초 뒤 원래 클립보드 되돌리기)가 그 사이 또 누른 🧾의 요청을 지우면, 인투벳 프로그램이 무엇을 읽을지 모름
+        x=await pg.evaluate("""async o=>{const st=window.setTimeout,z=ms=>new Promise(r=>st(r,ms));let t0=0;S.chLast=null;window.setTimeout=(f,t,...a)=>{if(t===1500&&/SBMODE/.test(String(f)))t0=performance.now();return st(f,t,...a)};const r=await iv(o);window.setTimeout=st;
+          await z(Math.max(0,t0+1300-performance.now()));KB.v='원래 글';const go=chartGo();await z(500);const q=KB.v;KB.v='SBPLAN:'+JSON.stringify({v:2,t:Date.now(),rows:[],err:'novet'});await go;await z(100);return [t0>0,r.card,q,KB.v]}""",{**P,"bot":["박간호"]})
+        ck('결과가 나온 뒤 곧바로 🧾를 또 눌러도 새 요청이 안 지워짐',x[0] and '새 기록이 없어요' in x[1] and x[2].startswith('SBMODE:id') and x[3]=='원래 글',x)
         await pg.evaluate("()=>{const p=find('care','c');p.cpV2=undefined}")
         r=await pg.evaluate("o=>iv(o)",{"pet":"다른애","nums":["301"],"bot":["김수의"]});ck('번호는 맞는데 이름이 다르면 복사하지 않음',r['clip']=='원래 글' and await cnt(pg,'c')==[2,0,2] and '못 찾았어요' in r['toast'],r)
         r=await pg.evaluate("o=>iv(o)",{"pet":"","nums":["301"],"bot":["김수의"]});ck('이름을 못 읽었으면 바로 복사하지 않고 보드를 열어 확인하게 함',r['clip']=='원래 글' and await cnt(pg,'c')==[2,0,2] and r['win']=='show' and await pg.evaluate("()=>S.pc&&S.pcSel==='c'"),r)
