@@ -1205,6 +1205,7 @@ if ($Reception) {
     $k = "$($g.no)|R"; if (Recent $k) { return }; $script:DONE[$k] = Get-Date
     # 등록 전엔 항상 새로 확인 (다른 PC·인투링크가 방금 등록했을 수 있음 → 중복 카드 방지)
     $ex = Find-Card $g.no 0
+    if ($ex -and $ex.paid) { Fb 'Patch' "rooms/$ROOM/care_patients/$($ex.id)" (@{ paid = $null }) | Out-Null; $script:DONE.Remove("$($g.no)|O"); Log "🔁 다시 접수 · 수납 끝남 표시 지움 · #$($g.no)" }
     if ($ex) { Fill-Missing $ex $g; Log "이미 케어 노트에 있음 · #$($g.no) $($g.name)"; return }
     $id = "p-care-$(NowMs)"; $today = Get-Date -Format 'yyyy-MM-dd'
     $sp = if ($g.sp -eq 'Feline') { 'cat' } else { 'dog' }
@@ -1220,7 +1221,7 @@ if ($Reception) {
     $x = Find-Card $g.no 15
     if ($x) {
       Fill-Missing $x $g
-      if ($x.category -ne $c) { Fb 'Patch' "rooms/$ROOM/care_patients/$($x.id)" (@{ category = $c; catBy = 'intovet'; catAt = @{ '.sv' = 'timestamp' } }) | Out-Null; Log "🏥 $c(으)로 바꿈 · #$($g.no) $($x.name)" }
+      if ($x.category -ne $c) { Fb 'Patch' "rooms/$ROOM/care_patients/$($x.id)" (@{ category = $c; catBy = 'intovet'; catAt = @{ '.sv' = 'timestamp' }; paid = $null }) | Out-Null; Log "🏥 $c(으)로 바꿈 · #$($g.no) $($x.name)" }
       return
     }
     Opd-Register $g $c
@@ -1230,13 +1231,11 @@ if ($Reception) {
     $x = Find-Card $g.no 15
     if (-not $x) { return }
     if ($x.category -ne '외래') { Log "입원·호텔 환축이라 자동 정리 안 함 · #$($g.no)"; return }
-    $x | Add-Member -NotePropertyName dischargedAt -NotePropertyValue ((Get-Date -Format 'yyyy-MM-dd HH:mm')) -Force
-    $x | Add-Member -NotePropertyName dischargedTs -NotePropertyValue (NowMs) -Force
-    $x | Add-Member -NotePropertyName autoOut -NotePropertyValue $g.st -Force
-    Fb 'Put' "rooms/$ROOM/discharged_patients/$($x.id)" $x | Out-Null
-    Fb 'Delete' "rooms/$ROOM/care_patients/$($x.id)" $null | Out-Null
-    $script:CI.Remove($g.no); $script:DONE.Remove("$($g.no)|R")
-    Log "🧾 $($g.st) · 외래 정리 · #$($g.no) $($x.name)"
+    # 카드는 옮기지 않고 '수납 끝남' 표시만 (12/28: 호텔 중인데 카드가 외래로 남은 아이가 차트만 열어도 사라졌음) · 정리는 앱에서 사람이 눌러요
+    # 직원이 [아직 진료 중]을 누른 카드는 3시간 동안 다시 묻지 않음
+    $okd = $x.paid -and $x.paid.ok -and (((NowMs) - [int64]$x.paid.ok) -lt 10800000)
+    if (-not $okd -and -not $x.paid.t) { Fb 'Patch' "rooms/$ROOM/care_patients/$($x.id)" (@{ paid = @{ st = "$($g.st)"; t = @{ '.sv' = 'timestamp' } } }) | Out-Null; Log "🧾 $($g.st) 표시 · 카드는 그대로 · #$($g.no) $($x.name)" }
+    $script:DONE.Remove("$($g.no)|R")
   }
   # PC 부담 줄이기: 처음 한 번만 화면 전체를 훑고, 환축 정보가 있는 칸만 기억해 그 부분만 읽음
   $script:GEC = $null; $script:GECt = [datetime]::MinValue; $script:nextFull = [datetime]::MinValue
