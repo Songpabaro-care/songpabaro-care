@@ -15,8 +15,8 @@ ok1=[(T(28,9),T(28,9,3))]   # 오늘 09시 것을 제때 줌
 DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"처치실 PC","ok":True}},"rooms":{}})
 ROOM={"care_patients":{
  "h1":pt("h1","초코",[]),
- "h2":pt("h2","나비",[tk("a","EOD",T(28,10)),tk("b","EOD",T(27,9)),tk("c","EOD",T(27,9)),tk("s","EOD",T(27,9)),tk("u","EOD",T(27,9))]),
- "h3":pt("h3","두부",[tk("sid","SID",T(29,9),ok1),tk("bid","BID",T(28,20,30),[(T(28,9,30),T(28,9,31))]),tk("eod","EOD",T(30,9),ok1),tk("late","EOD",T(30,9),[(T(27,9),T(28,9,50))]),tk("rest","EOD",T(29,9),[(T(27,9),T(27,9,5))]),tk("new","EOD",T(29,9)),tk("new2","SID",T(28,11)),tk("one","SID",T(28,9),[(T(27,9),T(27,9,2))]),
+ "h2":pt("h2","나비",[tk("a","EOD",T(28,10)),tk("b","EOD",T(27,9)),tk("c","EOD",T(27,9)),tk("s","EOD",T(27,9)),tk("u","EOD",T(27,9)),tk("s2","EOD",T(26,8))]),
+ "h3":pt("h3","두부",[tk("sid","SID",T(29,9),ok1),tk("bid","BID",T(28,20,30),[(T(28,9,30),T(28,9,31))]),tk("eod","EOD",T(30,9),ok1),tk("late","EOD",T(30,9),[(T(27,9),T(28,9,50))]),tk("rest","EOD",T(29,9),[(T(27,9),T(27,9,5))]),tk("new","EOD",T(29,9)),tk("new2","SID",T(28,11)),tk("one","SID",T(28,9),[(T(27,9),T(27,9,2))]),tk("rest2","EOD",T(29,8),[(T(27,8),T(27,8,5))]),
     {"id":"dr","name":"드레싱","due":T(28,15),"every":24,"c":T(20,9)}]),
  "h4":pt("h4","까미",[tk("rest","EOD",T(29,9),[(T(27,9),T(27,9,5))]),tk("miss","EOD",T(27,9),name="세레니아(마로피탄트) SC 0.4mL (1mg/kg EOD)"),tk("po","EOD",T(28,11),name="경구약 PO · 처방약 · 식후 (EOD)")]),
  "h5":pt("h5","해피",[tk("e","EOD",T(30,9),ok1),tk("d","SID",T(29,9),ok1),tk("n","EOD",T(30,9),ok1),tk("m","EOD",T(30,9),ok1),tk("x","SID",T(29,9),ok1),tk("y","EOD",T(30,9),ok1)]),
@@ -65,14 +65,16 @@ async def main():
         await ev("tDone(find('care','h2'),'b',{noask:1})");await w();t=await TK('h2','b');check('하루 늦게(어제 09시 → 오늘 10시) → 오늘부터 이틀 뒤 09:00',t['d']==T(30,9),(t['d']-T(30,9))/36e5)
         await ev("tDone(find('care','h2'),'c')");await w(600);a=await TK('h2','c');la=await ev("[...document.querySelectorAll('.lthd')].map(e=>e.innerText).join(' ')");check('늦게 눌렀을 때 안내: 어제 것이면 "예정 12/27 09:00"','예정 12/27 09:00' in la,la);await ev("lateFix('due')");await w();t=await TK('h2','c');check('늦게 누른 것뿐이면 [제시간에 했어요] → 원래 날짜(내일)로',a['d']==T(30,9) and t['d']==T(29,9),(a['d'],t['d']))
         await ev("tDone(find('care','h2'),'s',{skip:true})");await w();t=await TK('h2','s');check('생략은 원래 날짜 그대로(어제에서 이틀 뒤 = 내일)',t['d']==T(29,9),t['d'])
+        await ev("tDone(find('care','h2'),'s2',{skip:true})");await w();t=await TK('h2','s2');check('이틀 밀린 것(26일)을 생략해도 오늘 것(28일 08:00)은 안 건너뜀',t['d']==T(28,8),t['d'])
         await ev("(p=>{tDone(p,'u',{noask:1});const t=p.tasks.find(t=>t.id==='u');tUndo(p,t,t.h[0].due,t.h[0],1)})(find('care','h2'))");await w();t=await TK('h2','u');check('완료 취소 → 어제 09:00으로 돌아옴',t['d']==T(27,9),t['d'])
         # ---- 3) 현황판에서 간격 바꾸기 ----
         await ev("lateShut();$('#tk').classList.remove('open');qls('txgrid','1');scrOpen('tx')");await w(600);await ev("document.querySelector('td[data-act=txgsel][data-id=h3][data-k=d][data-i=\"22\"]').click()");await w(400);await ev("document.querySelector('.txgpr [data-act=txgmgt]').click()");await w(300)
-        bt=await ev("[...document.querySelectorAll('.txgt')].map(e=>[e.querySelector('.txgtn').textContent.slice(0,3),!!e.querySelector('[data-act=txgev][data-v=\"48\"]')])");check('현황판 ⚙ 관리: 약에만 EOD 단추(드레싱에는 없음)',len(bt)==9 and all(x[1]==(x[0]!='드레싱') for x in bt),bt)
+        bt=await ev("[...document.querySelectorAll('.txgt')].map(e=>[e.querySelector('.txgtn').textContent.slice(0,3),!!e.querySelector('[data-act=txgev][data-v=\"48\"]')])");check('현황판 ⚙ 관리: 약에만 EOD 단추(드레싱에는 없음)',len(bt)==10 and all(x[1]==(x[0]!='드레싱') for x in bt),bt)
         async def tap(i,v): await ev("([i,v])=>document.querySelector(`[data-act=txgev][data-t=\"${i}\"][data-v=\"${v}\"]`).click()",[i,v]);await w(250);return await TK('h3',i)
         t=await tap('sid',48);tx=await toast();lg=await ev("find('care','h3').logs[0].text");check('오늘 SID로 준 약을 EOD로 → 내일이 아니라 모레 · 이름·용량 설정도 EOD',t['d']==T(30,9) and t['n'].endswith(' EOD)') and t['f']=='EOD' and '이틀에 한 번(EOD) · 다음 모레 09:00' in tx and '1일 → EOD' in lg,(t,tx,lg))
         t=await tap('bid',48);check('오늘 아침 BID로 준 약을 EOD로 → 모레 09:30',t['d']==T(30,9,30) and t['f']=='EOD',t)
-        t=await tap('eod',24);check('오늘 준 EOD를 매일로 → 내일 09:00(하루를 건너뛰지 않음)',t['d']==T(29,9) and t['n'].endswith(' SID)') and t['f']=='SID',t)
+        t=await tap('eod',24);tx=await toast();check('오늘 준 EOD를 매일로 → 내일 09:00(하루를 건너뛰지 않음) · 알림에 날짜',t['d']==T(29,9) and t['n'].endswith(' SID)') and t['f']=='SID' and '다음 내일 09:00' in tx,(t,tx))
+        t=await tap('rest2',24);check('쉬는 날 오전 10시에 매일로 → 오늘 08:00이 늦음으로 남음(내일로 안 넘어감)',t['d']==T(28,8) and t['f']=='SID',t)
         t=await tap('late',24);check('어제 것을 방금 준 EOD를 매일로 → 내일(오늘 또 뜨지 않음)',t['d']==T(29,9),t)
         t=await tap('rest',12);check('쉬는 날 EOD를 BID로 → 오늘 09:30 칸부터',t['d']==T(28,9,30) and t['f']=='BID',t)
         t=await tap('new',24);check('아직 한 번도 안 준 약은 첫 시각 그대로',t['d']==T(29,9),t)
@@ -85,7 +87,7 @@ async def main():
         check('처치표: 쉬는 날 줄에 "다음 내일 09:00" · 빈 칸 · 어제 못 준 약은 맨 앞 빨간 칸',len(rw)==3 and '다음 내일 09:00' in rw[0][0] and rw[0][1:]==[0,0] and rw[1][2]==1 and rw[2][1]==1 and '다음' not in rw[2][0],rw)
         await ev("S.tkTab='do';S.tkSub='all';tkRender()");await w();G="[...document.querySelectorAll('#tkBody .gwrap')].slice(0,1).map(g=>[[...g.querySelectorAll('tbody tr')].map(r=>r.innerText.replace(/\\s+/g,' ').trim()),g.querySelectorAll('thead th').length])[0]"
         g=await ev(G);rs=await pg.inner_text('.grest');check('처치하기: 어제 못 준 약이 날짜와 함께 보임',g[0][0].startswith('12/27 09:00') and '!' in g[0][0] and g[1]==3,g);check('처치하기: 쉬는 약 한 줄','오늘은 쉬는 EOD 약' in rs and '덱사메타손' in rs and '다음 내일 09:00' in rs and '세레니아' not in rs,rs)
-        await ev("S.tkDay=1;tkRender()");await w();g=await ev(G);check('내일 표: 쉬었던 약만(어제 못 준 약의 다음 날은 준 뒤에 정해짐)',g and len(g[0])==1 and g[0][0].startswith('09:00') and '세레니아' in await pg.inner_text('.grest'),g)
+        await ev("S.tkDay=1;tkRender()");await w();g=await ev(G);check('내일 표: 쉬었던 약만(어제 못 준 약의 다음 날은 준 뒤에 정해짐)',g and len(g[0])==1 and g[0][0].startswith('09:00'),g);rs=await pg.inner_text('.grest');check('내일 표의 쉬는 줄: 오늘 줄 약은 "오늘 11:00" · 아직 못 준 약은 안 적음','처방약 오늘 11:00' in rs and '세레니아' not in rs,rs)
         await ev("tkOpen('h7');S.tkTab='do';S.tkSub='all';S.tkDay=1;tkRender()");await w();tx=await pg.inner_text('#tkBody');check('내일 걸린 것이 쉬는 EOD뿐이면 "걸린 처치가 없어요" 밑에 다음 날짜','이날은 걸린 처치가 없어요' in tx and re.search(r'내일은 쉬는 EOD 약 · 경구약( PO)? 다음 모레 09:00',tx),tx.replace('\n',' ')[-150:])
         await ev("tkOpen('h4');S.tkTab='do';S.tkSub='all';S.tkDay=-1;tkRender()");await w();g=await ev(G);check('어제 표: 준 약 ✓ · 못 준 약 !',len(g[0])==1 and '✓' in g[0][0] and '!' in g[0][0],g)
         await ev("S.tkDay=0;tkRender()");await w();await pg.click('#tkBody .gwrap [data-act=gcell][data-t=miss]');await w(600);t=await TK('h4','miss');g=await ev(G);tx=await pg.inner_text('#tkBody')
@@ -109,6 +111,7 @@ async def main():
         await ev("(p=>rxEditOpen(p,p.tasks.find(t=>t.id==='x')))(find('care','h5'))");await w(400);on=await ev("[...document.querySelectorAll('#rxEditBox [data-act=rxfq].on')].map(b=>b.textContent)");await pg.click('#rxEditBox [data-act=rxfq][data-v=SID]');await w();await pg.click('#rxEditBox [data-act=rxeditsave]');await w(400);t=await TK('h5','x')
         check('✏ 용량 창에 EOD가 골라져 있고, SID로 바꿔 저장 → 내일',on==['EOD'] and t['d']==T(29,9) and t['e']==24 and t['n'].endswith(' SID)'),(on,t))
         await ev("(p=>rxEditOpen(p,p.tasks.find(t=>t.id==='x')))(find('care','h5'))");await w(400);await pg.click('#rxEditBox [data-act=rxfq][data-v=EOD]');await w();await pg.click('#rxEditBox [data-act=rxeditsave]');await w(400);t=await TK('h5','x');tx=await toast();check('다시 EOD로 저장 → 모레 · 알림에 날짜',t['d']==T(30,9) and t['e']==48 and '다음 모레 09:00' in tx,(t,tx))
+        f=await ev("(p=>{const t=p.tasks.find(t=>t.id==='y'),o=t.every;t.every=6;rxEditOpen(p,t);const f=S.rx.f;t.every=o;S.rx={k:null,d:'',c:'',f:'',i:''};tkRender();return [t.rx.f,f]})(find('care','h5'))");check('예전 버전에서 6시간으로 바꾼 약(약 정보는 SID)도 ✏ 용량에서 q6h로 열림',f==['SID','q6h'],f)
         await ev("(p=>{const t=p.tasks.find(t=>t.id==='y');evSet(t,6);save('care');rxEditOpen(p,t)})(find('care','h5'))");await w(400);on=await ev("[...document.querySelectorAll('#rxEditBox [data-act=rxfq].on')].map(b=>b.textContent)");await pg.fill('#rxEditBox #rxD','0.15');await w();await pg.click('#rxEditBox [data-act=rxeditsave]');await w(400);t=await TK('h5','y')
         check('6시간마다인 약의 용량만 고치면 간격은 그대로(BID로 안 바뀜)',on==['q6h'] and t['e']==6 and t['n'].endswith('(0.15mg/kg q6h)') and t['f']=='q6h',(on,t))
         n=await ev("rxReweigh(find('care','h5'),5).filter(x=>x.t.id==='x').map(x=>x.nm)");check('체중을 바꿔도 EOD 그대로 · mL만 다시 계산',n==['덱사메타손 IV 0.1mL (0.1mg/kg EOD)'],n)
