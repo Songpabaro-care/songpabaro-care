@@ -1400,7 +1400,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 08:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 09:16</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3212,7 +3212,6 @@ document.addEventListener("change",e=>{const t=e.target;if(t.classList&&(t.class
 function vSplitOld(p){let ch=false;(p.tasks||[]).slice().forEach(t=>{if(!t||t.adhoc||!/바이탈/.test(t.name||""))return;ch=true;const i=p.tasks.indexOf(t),ks=["hr","rr","t"];
   const nt=VSPLIT.map((n,j)=>({...t,id:t.id+ks[j],name:n,h:(t.h||[]).map(h=>h.v?(h.v[ks[j]]!=null?{...h,v:{[ks[j]]:h.v[ks[j]]}}:{...h,v:undefined}):h).map(h=>{if(!h.v)delete h.v;return h}),pk:undefined}));
   nt.forEach(x=>{if(!x.pk)delete x.pk});p.tasks.splice(i,1,...nt)});if(ch)save("care");return ch}
-const p0x=(id,sub)=>{const p=find("care",id);if(!p)return false;const F=sub==="rx"?isRx:(t=>isMon(t)||isFx(t));return !tasksOf(p).some(F)};
 function tileTk(p){const ts=tasksOf(p),c=cat(p);if(!ts.length&&c==="외래")return "";
  const b=(v,ic,lab,F,show)=>{if(!show)return "";const L=ts.filter(F),late=L.filter(t=>tStat(t).c==="late").length;
   return L.length?`<button type="button" class="tkb has${late?" late":""}" data-act="tkopen" data-id="${p.id}" data-v="${v}" title="${lab} 처치표">${ic}<b>${late?`⚠ ${late}`:hhmm(L[0].due)}</b></button>`:`<button type="button" class="tkb none" data-act="tkopen" data-id="${p.id}" data-v="${v}" title="${lab} 처치표 만들기">＋${ic}</button>`};
@@ -3232,7 +3231,7 @@ addEventListener("resize",()=>{try{if(tkBigSync()&&$("#tk").classList.contains("
 const TK_IDLE=300000;let tkWheel=0;addEventListener("wheel",()=>{tkWheel=Date.now()},{capture:true,passive:true});/* 마우스 휠로 넘겨 가며 읽는 것도 쓰는 중(누르기·글자 넣기는 RXA.act) */
 function tkIdle(){const b=document.body.classList;if(!b.contains("tkbig")||Q.view!=="tx"||Q.temp||Q.hold||Date.now()-Math.max(RXA.act,tkWheel)<TK_IDLE)return false;if(tkTyping()||PHC.rec||$("#rcM.open")||document.querySelectorAll(".mask.open").length>1)return false;/* CPR·동영상 녹화 중에는 화면 위에 안내 글을 띄우지 않아요 */$("#tk").classList.remove("open");toast("5분 동안 안 만져서 현황판으로 돌아왔어요");return true}
 setInterval(()=>{try{tkIdle()}catch(e){}},15000);
-function tkOpen(id,sub){const p0=find("care",id);if(p0)vSplitOld(p0);S.tkId=id;S.tAdd=id;S.tkTab=null;S.tkDay=0;S.tkSub=sub||(Q.view==="tx"&&$("#scr").classList.contains("open")?"all":null);S.tkNav=null;if(sub==="plan"){S.tkTab="plan";S.tkSub=null}else if(sub&&p0x(id,sub))S.tkTab="plan";else if(!sub&&S.tkSub==="all"&&p0&&tasksOf(p0).length)S.tkTab="do";/* 현황판 카드 보기의 [열기] = 👀 라운딩부터(예전 그대로) */
+function tkOpen(id,sub){const p0=find("care",id);if(p0)vSplitOld(p0);S.tkId=id;S.tAdd=id;S.tkTab=null;S.tkDay=0;S.tkSub=sub||(Q.view==="tx"&&$("#scr").classList.contains("open")?"all":null);S.tkNav=null;if(sub==="plan")S.tkSub=null;/* 탭은 여기서 안 정해요 = 어디서 열든 📋 처치표 만들기부터(tkRender) · S.tkSub 는 ✅ 처치하기로 넘어갔을 때 먼저 보일 칸(현황판에서 열면 👀 라운딩, 카드의 💊·🩺 단추면 그 칸) */
  $("#tk").classList.add("open");tkBigSync();tkRender()}
 /* ⏰ 처치 창: [✅ 처치하기] 걸린 처치를 하고 완료 체크 → 오늘 한 처치를 차트로 복사 / [📋 처치표] 주사·수액·처치를 만들고 언제든 고치기 */
 S.tkTab=null;
@@ -3412,7 +3411,7 @@ function tkSubHtml(p){const ts=tasksOf(p),fx=ts.filter(isFx),nd=ts.filter(isRx).
  return `<div class="seg2 sm">${b("all","👀 라운딩",ts.length,"")}${b("rx","💊 약물 및 처치",nd,lt(isRx))}${b("mon","🩺 바이탈·관찰",nm,lt(t=>isMon(t)||isFx(t)))}</div>`}
 function selTop(sel){setTimeout(()=>{const e=document.querySelector(sel);if(e)e.scrollIntoView({block:"start",behavior:"smooth"})},40)}
 function tkJumpHtml(p){const n=tasksOf(p).length,c=cartOf(p).length;return `<div class="tkjump">${(isHotel(p)?[["jPo","💊 경구"],["jAdd","🐾 케어"],["jRx","💉 주사"],["fxBox","💧 수액"],["jList",`📋 걸린 ${n}`]]:[["jRx","💉 주사"],["jPo","💊 경구"],["fxBox","💧 수액"],["jAdd","＋ 처치"],["jList",`📋 걸린 ${n}`]]).map(([id,l])=>`<button data-act="tkjump" data-v="${id}">${l}</button>`).join("")}${c?`<button class="cj" data-act="tkjump" data-v="jCart">🧺 ${c}</button>`:""}</div>`}
-function tkRender(){if(Q.hold){Q.hold.t=1;return}const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}/* 처치 태블릿은 📋 처치표 만들기부터 */if(!S.tkTab)S.tkTab=tkDk()||!tasksOf(p).length?"plan":"do";try{const pl=document.body.classList.contains("tkdock")&&(S.tkTab||"do")==="plan";document.body.classList.toggle("tkplan",pl);if(pl&&!+(qls("tabw")||0))document.documentElement.style.setProperty("--tabw","170px");else if(document.body.classList.contains("tkdock"))tabWApply()}catch(e){}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;$("#tk").classList.toggle("rnd",(S.tkTab||"do")==="do"&&S.tkSub==="all"&&tasksOf(p).length>0);
+function tkRender(){if(Q.hold){Q.hold.t=1;return}const p=find("care",S.tkId);if(!p){$("#tk").classList.remove("open");return}/* 어디서 열든(폰·현황판 카드 보기의 [열기] 포함) 📋 처치표 만들기부터 · 12/27 코드맨: "카드 누르고 들어가는 처치하기에서도 처치표 만들기 쪽이 먼저 뜨도록" · 지난 처치는 맨 앞 칸의 빨간 ●로 바로 완료(tkTimeTable) */if(!S.tkTab)S.tkTab="plan";try{const pl=document.body.classList.contains("tkdock")&&(S.tkTab||"do")==="plan";document.body.classList.toggle("tkplan",pl);if(pl&&!+(qls("tabw")||0))document.documentElement.style.setProperty("--tabw","170px");else if(document.body.classList.contains("tkdock"))tabWApply()}catch(e){}$("#tkTitle").textContent=`⏰ ${p.name} 처치`;$("#tk").classList.toggle("rnd",(S.tkTab||"do")==="do"&&S.tkSub==="all"&&tasksOf(p).length>0);
  const tab=S.tkTab;const ow=$("#tkBody .gwrap"),okey=S.gKey,og=$("#tkBody .shg"),ogk=S.shgK,ogl=og?og.scrollLeft:0,osc=ow?[ow.scrollTop,ow.scrollLeft]:null;
  const dk=tkDk(),sg=`<div class="seg2${dk?" tkseg":""}"><button class="${tab==="do"?"on":""}" data-act="tktab" data-v="do">✅ 처치하기${tasksOf(p).length?` ${tasksOf(p).length}`:""}</button><button class="${tab==="plan"?"on":""}" data-act="tktab" data-v="plan">📋 처치표 만들기</button></div>`,hb=cat(p)!=="외래"?`<div class="hbar"${dk?"":` style="margin-top:6px"`}>${feBtn(p)}${vgBtn(p)}</div>`:"",sub=tab==="do"?tkSubHtml(p):"";
  $("#tkBody").innerHTML=`<div class="tkhd"><div class="row${dk?" tkrow":""}" style="align-items:center;gap:6px"><b class="tkhn">⏰ ${esc(p.name)} <small>${esc(cat(p))}</small>${dk?"":` <button type="button" class="sxb${p.bw?"":" add"}" style="vertical-align:middle" data-act="bwpick" data-id="${p.id}" title="체중 고치기">${p.bw?esc(p.bw)+"kg":"+ 체중"}</button>`}</b>${phMini(p)}${dk?bwChk(p)+sg:""}${isShared()?`<button class="whochip" data-act="whoopen">${S.who&&whoOk()?`👤 ${esc(S.who.n)} ▾`:"👤 이름 ▾"}</button>`:""}<button class="ib tkx" data-act="tkclose" aria-label="닫기">✕<span> 닫기</span></button></div>

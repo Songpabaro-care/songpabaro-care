@@ -69,7 +69,7 @@ async def main():
         pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()))
         await pg.route(re.compile(r'^https://'),handle)
         await pg.goto('http://localhost:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(3000)
-        await pg.evaluate("()=>{tkOpen('h1');S.tkSub='rx';tkRender()}");await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{tkOpen('h1');S.tkTab='do';S.tkSub='rx';tkRender()}");await pg.wait_for_timeout(500)
         # complete PO now (ok), then try again repeatedly -> next slot is >3h ahead? 
         r1=await pg.evaluate("()=>tDone(find('care','h1'),'tA',{quiet:true})");due=await pg.evaluate("find('care','h1').tasks.find(t=>t.id==='tA').due")
         r2=await pg.evaluate("()=>tDone(find('care','h1'),'tA',{quiet:true})")

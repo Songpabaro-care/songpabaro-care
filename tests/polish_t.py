@@ -113,7 +113,7 @@ async def main():
         check('다른 환축을 열면 앞 환축 체중(9.9)이 안 남고 그 환축 체중 · 오늘 잰 체중은 "오늘 HH:MM에 잰"', r[0]=='6.85' and 'old' not in r[1] and '오늘' in r[2] and '잰 카드 체중' in r[2], r)
         await pg.evaluate("document.querySelectorAll('.mask.open').forEach(m=>m.classList.remove('open'))")
         # 처치 세트 (약물 및 처치)
-        await pg.evaluate("S.tkSub='rx';document.querySelector('[data-act=tkopen][data-id=h1]').click()");await pg.wait_for_timeout(600)
+        await pg.evaluate("document.querySelector('[data-act=tkopen][data-id=h1]').click();S.tkTab='do';S.tkSub='rx';tkRender()");await pg.wait_for_timeout(600)
         st=await pg.evaluate("[document.querySelectorAll('#tk .tset').length,[...document.querySelectorAll('#tk .tset')].filter(s=>s.innerText.includes('누를 때마다')).length,document.querySelectorAll('#tk .tset .tsnone').length,(document.querySelector('#tk .tset')||{}).innerText||'']")
         check('처치 세트 2개 · 안내는 첫 세트에만 · 작은 "전부 안 함"', st[0]==2 and st[1]==1 and st[2]==2, st[:3])
         check('지난 세트 머리에 "20분 지남"', '20분 지남' in st[3], st[3][:60])

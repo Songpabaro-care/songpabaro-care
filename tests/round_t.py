@@ -74,7 +74,9 @@ async def main():
         ok('현황판 전환 버튼',await pg.locator('#scr .qsw [data-act=scrsw]').count()>=2)  # 💬 채팅·검사 버튼이 늘어 3개
         await pg.screenshot(path='/tmp/sw_tx.png')
         await pg.locator('#scr [data-act=tkopen][data-id=h1]').first.click();await pg.wait_for_timeout(700)
-        ok('현황판에서 열면 라운딩 보기',await pg.evaluate("S.tkSub")=='all' and await pg.locator('#tk.rnd').count()==1)
+        ok('현황판에서 열면 처치표 만들기부터(12/27 · 전에는 라운딩부터)',await pg.evaluate("S.tkTab")=='plan' and await pg.locator('#tk .sht').count()==1 and await pg.locator('#tk.rnd').count()==0)
+        await pg.locator('#tk [data-act=tktab][data-v=do]').first.click();await pg.wait_for_timeout(500)
+        ok('✅ 처치하기를 누르면 라운딩 보기',await pg.evaluate("S.tkSub")=='all' and await pg.locator('#tk.rnd').count()==1)
         g=await pg.locator('#tk table.grid').count();ok('표 2개(약물·처치 / 바이탈)',g==2,g)
         heads=await pg.evaluate("[...document.querySelectorAll('#tk table.grid')].map(t=>[...t.querySelectorAll('th.gh')].map(h=>h.textContent.slice(0,6)))")
         ok('처치는 위 표에만 한 번',sum('귀 세척' in h for H in heads for h in H)==1,heads)
