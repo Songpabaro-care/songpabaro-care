@@ -1400,7 +1400,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 15:13</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 15:34</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3037,7 +3037,7 @@ function fxReweigh(p,bw){const out=[],T=(p.tasks||[]).filter(t=>t&&!t.off),S0=S.
   T.filter(t=>t.fxg===ft.fxg&&t.fxi!=null).forEach(ct=>{const c=r.n.cs[ct.fxi];if(!c)return;const nm2="🧪 CRI 확인 · "+c;if(nm2!==ct.name){const m=String(ct.name).match(/([\d.]+)mL\/h/);out.push({t:ct,old:ct.name,nm:nm2,a:(m?m[1]:"?")+"mL/h",b:r.n.cm[ct.fxi]+"mL/h"})}})}
  return out}
 const fxOld=p=>(p.tasks||[]).filter(t=>t&&!t.off&&/^💧 수액 확인|^🧪 CRI 확인/.test(t.name||"")&&!t.fxg).length;
-function rxReweigh(p,bw){const L=[];(p.tasks||[]).forEach(t=>{if(!t||t.off||!t.rx)return;const r=rxCalc(t.rx,bw);if(!r)return;const nm=rxName(t.rx,r);if(nm!==t.name)L.push({t,old:t.name,nm,a:txDose(t.name).ml,b:txDose(nm).ml})});return L}
+function rxReweigh(p,bw){const L=[];(p.tasks||[]).forEach(t=>{if(!t||t.off||!t.rx)return;const r=rxCalc(t.rx,bw);if(!r)return;const nm=rxName({...t.rx,r:rtOf(t.name)||t.rx.r},r);if(nm!==t.name)L.push({t,old:t.name,nm,a:txDose(t.name).ml,b:txDose(nm).ml})});return L}
 function bwPrev(){const W=S.wp;if(!W||!W.bw)return;const box=$("#bwPv");if(!box)return;const p=find(W.room,W.id)||find("care",W.id);const v=num(String(($("#bwIn")||{}).value||"").replace(",","."));
  const ch=p&&v>0.04&&v<200&&String(Math.round(v*100)/100)!==String(p.bw||""),L=ch?[...rxReweigh(p,v),...fxReweigh(p,v)]:[],old=ch?fxOld(p):0;
  box.innerHTML=(L.length?`<label class="bwrx"><input type="checkbox" id="bwRx" checked> 걸린 약·수액 <b>${L.length}개</b> 용량·속도도 새 체중으로 바꾸기</label><div class="meta">${L.map(x=>`${esc(noRt(txShort(x.old)).replace(/^💧 수액 확인 · |^🧪 CRI 확인 · /,"").slice(0,24))} ${esc(x.a)} → <b>${esc(x.b)}</b>`).join("<br>")}</div><div class="meta">이미 한 기록은 그대로 두고 다음 처치부터 바뀌어요. 직접 입력한 처치, mL/h로 직접 정한 수액, 수액백에 섞은 CRI는 그대로예요. 속도가 바뀐 수액·CRI는 펌프 속도도 바꿔 주세요.</div>`:"")+(old?`<div class="meta" style="color:#b54708">⚠ 이번 업데이트 전에 건 수액·CRI ${old}개는 자동으로 못 바꿔요 · 필요하면 다시 걸어 주세요</div>`:"")}
@@ -3056,7 +3056,7 @@ function lasaHtml(n){const L=rxCfg().list.map(x=>x.n).filter(x=>x&&x!==n);let be
 const rxGi=x=>{const g=rxGrp(x),i=RX_GRP.findIndex(r=>r[0]===g);return i<0?RX_GRP.length:i};
 function rxCard(x,k,bw,g,p){const r=rxCalc(x,bw),on=S.rx.k===k&&S.rx.g===g,got=p&&tasksOf(p).some(t=>String(t.name||"").startsWith(x.n+" ")),inc=p&&cartOf(p).some(c=>c.key==="rx:"+x.n);
  return `<button type="button" class="rxc rg${rxGi(x)}${on?" on":""}${inc?" inc":""}${got?" got":""}${r?"":" na"}" data-act="rxsel" data-k="${k}" data-g="${esc(g)}"><span class="rxn">${lasaHtml(x.n)}${x.r==="SC"||x.r==="IM"||x.r==="PO"?" "+rtBadge(" "+x.r+" "):""}</span><span class="rxm">${r?(x.f==="CRI"?`${r.mlh}<small>mL/h</small>`:`${r.ml}<small>mL</small>`):num(x.c)?"<small>체중 필요</small>":"<small>농도 넣기</small>"}</span><span class="rxd">${x.d}mg/kg${x.f==="CRI"?"/일":""} · ${x.f}${num(x.i)?` · ${x.i}분`:""}${inc?` · <b style="color:#b54708">🧺 담음</b>`:got?` · <b>✓ 걸림</b>`:""}</span></button>`}
-function rxPanel(p,bw){const L=rxCfg().list,s=S.rx,cur={...(s.k!=null?L[s.k]:s.ex),d:s.d,c:s.c,f:s.f,i:s.i},cr=rxCalc(cur,bw),rate=cr&&num(s.i)&&s.f!=="CRI"?Math.round(cr.ml/(num(s.i)/60)*10)/10:null;
+function rxPanel(p,bw){const L=rxCfg().list,s=S.rx,cur={...(s.k!=null?L[s.k]:s.ex),...(s.g==="edit"&&s.ex?{r:s.ex.r}:{}),d:s.d,c:s.c,f:s.f,i:s.i},cr=rxCalc(cur,bw),rate=cr&&num(s.i)&&s.f!=="CRI"?Math.round(cr.ml/(num(s.i)/60)*10)/10:null;
  return `<div class="rxp"><div class="row" style="align-items:center;gap:6px"><b style="flex:1;font-size:15px">${esc(cur.n)} ${cur.r==="SC"||cur.r==="IM"||cur.r==="PO"?rtBadge(" "+cur.r+" "):`<span class="meta">${esc(cur.r||"IV")}</span>`}</b><button type="button" class="btn-xs" data-act="rxcancel">닫기</button></div>
   <div class="rxbig" id="rxRes">${cr?(s.f==="CRI"?`${cr.mlh} <small>mL/h · 하루 ${cr.ml}mL</small>`:`${cr.ml} <small>mL</small>${rate?`<i class="tinf" style="text-align:left">⏱ ${rate}mL/h로 ${s.i}분</i>`:""}`):`<small>${bw?"농도를 넣어 주세요":"체중을 넣어 주세요"}</small>`}</div>
   ${rgBox(p,cur)}${rxInfoHtml(p,cur,s.d,s.f)}
@@ -3201,9 +3201,9 @@ function tkAddHtml(p){const C=cartOf(p),T=S.tp,inC=n=>C.some(x=>x.key==="t:"+n),
  <div class="rxg"><button type="button" class="rxc${T&&T.custom?" on":""}" data-act="tpcustom" style="grid-column:1/-1"><span class="rxn">✏ 직접 입력</span><span class="rxd">목록에 없는 처치</span></button>${T&&T.custom?tpPanel(p):""}</div></div>`}
 function rxEditOpen(p,t){const L=rxCfg().list,n=String(t.name||""),R=t.rx||{};const k=L.findIndex(x=>n.startsWith(x.n+" "));const base=k>=0?L[k]:{n:n.split(" ")[0],c:0,r:"IV"};
  const d=R.d??num((n.match(/\(([\d.]+)\s*mg\/kg/)||[])[1]),f0=R.f||((n.match(/\b(EOD|SID|BID|TID|CRI|q\d+h)\b/)||[])[1]),f=f0==="CRI"||f0&&fqH(f0)===(+t.every||0)?f0:evF(+t.every||0)/* 글자가 실제 간격과 다르면(예전 버전에서 바꾼 것) 실제 간격 */,i=R.i??num((n.match(/(\d+)분 주입/)||[])[1]),c=R.c||base.c||"";
- S.rx={k:k>=0?k:null,g:"edit",edit:t.id,d:String(d||""),c:String(c||""),f,i,ex:{...base,r:R.r||rtOf(n)||base.r||"IV"}};S.tkTab="plan";if(S.tkOpenE)delete S.tkOpenE[t.id];tkRender();setTimeout(()=>{const e=$("#rxEditBox");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)}
+ S.rx={k:k>=0?k:null,g:"edit",edit:t.id,d:String(d||""),c:String(c||""),f,i,ex:{...base,r:rtOf(n)||R.r||base.r||"IV"}};S.tkTab="plan";if(S.tkOpenE)delete S.tkOpenE[t.id];tkRender();setTimeout(()=>{const e=$("#rxEditBox");if(e)e.scrollIntoView({block:"center",behavior:"smooth"})},60)}
 /* ✏ 걸린 약의 용량·간격 고치기 저장 · 용량이 범위 밖이면 확인 창에서 [확인하고 저장]을 눌러야 저장돼요 */
-function rxEditSave(ok){const p=find("care",S.tkId),s=S.rx,t=p&&(p.tasks||[]).find(x=>x.id===s.edit);if(!t){if(ok)toast("그 사이 처치가 빠져서 저장하지 않았어요");return}const L=rxCfg().list,base=s.k!=null?L[s.k]:s.ex,x={...base,d:num(s.d),c:num(s.c),f:s.f,i:num(s.i)},bw=rxBwOf(p),r=rxCalc(x,bw);
+function rxEditSave(ok){const p=find("care",S.tkId),s=S.rx,t=p&&(p.tasks||[]).find(x=>x.id===s.edit);if(!t){if(ok)toast("그 사이 처치가 빠져서 저장하지 않았어요");return}const L=rxCfg().list,base=s.k!=null?L[s.k]:s.ex,x={...base,r:(s.ex||base).r/* 걸려 있던 방법(SC·IM)을 지켜요: 예전에는 ⚙ 설정의 방법으로 바뀌었어요 */,d:num(s.d),c:num(s.c),f:s.f,i:num(s.i)},bw=rxBwOf(p),r=rxCalc(x,bw);
  if(!r){toast("체중·용량·농도를 확인해 주세요");return}const old=t.name,nm=rxName(x,r),ev=fqH(x.f)??12,W=ok?[]:rxDoseW(p,x,txDose(nm).ml);
  if(W.length){rxSafeOpen(p,W,{h:"저장하기 전에",ok:"저장",go:(q,o)=>rxEditSave(o)});return}
  t.name=nm;t.rx={n:x.n,d:x.d,c:x.c,f:x.f,i:x.i,r:x.r||"IV"};const lg=ev>24||t.every>24;evSet(t,ev);
