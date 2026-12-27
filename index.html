@@ -1400,7 +1400,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 17:56</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/27 22:54</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7461,7 +7461,7 @@ function dentPng(p,copy){const {ms,sets}=dentSets(p),on=ms.filter(m=>sets[m[0]].
    서버 PC 보관소로 보내 24시간만 두고, 방에는 p.ph={t,n}(시각·장수)만 남겨요.
    보내는 길: labx/방/dpu/ID (방 밖 · 다른 기기로 안 퍼짐) → 규칙이 막으면 rooms/방/dpq/ID (방 안 · 서버 PC가 바로 가져가고 지움)
    받는 길: labreq/dp-번호 → 서버 PC가 labx/방/dp-번호 로 올림 → 요청한 기기만 받고 바로 지움 · 사진 지우기: labreq/dpd-ID */
-const PH={by:{},mode:null,cur:null,pull:0,tries:44,gap:1000,ptries:30},PHMAX=40,PHTTL=864e5,PHPX=1600;
+const PH={by:{},mode:null,cur:null,pull:0,tries:44,gap:1000,ptries:30},PHMAX=40,PHTTL=864e5,PHPX=2048;/* 저장 크기(긴 변) · cam.html의 PX와 같게 */
 const phKey=p=>ckKey(p)||("id:"+p.id),phList=p=>PH.by[phKey(p)]||(PH.by[phKey(p)]=[]);
 const phFresh=p=>{const k=ckKey(p),f=q=>q&&q.ph&&q.ph.t>Date.now()-PHTTL?(q.ph.n||0):0;let n=f(p);if(k)[...(S.p.care||[]),...(S.p.checkup||[])].forEach(q=>{if(q!==p&&ckKey(q)===k)n=Math.max(n,f(q))});return n},phCnt=p=>Math.max(phList(p).length,phFresh(p));
 /* 📸 사진 먼저 찍고 나중에 환축 고르기: 아직 누구 사진인지 모르는 사진을 '미분류' 칸(PHQ)에 이 기기 메모리로만 담아 두었다가, 환축 카드를 눌러 옮기면 그때 서버 PC로 보내요(그 전엔 어디에도 안 보내요) */

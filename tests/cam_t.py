@@ -42,7 +42,7 @@ async def main():
         for i in range(3):
             await pg.click('#shot');await pg.wait_for_function(f"Q.length==={i+1}&&!CAM.busy",timeout=9000)
         d=await pg.evaluate("(async()=>{const m=await createImageBitmap(Q[0].b);return [m.width,m.height,Q[0].b.type]})()")
-        check('긴 변 1600 이하 JPEG',max(d[:2])<=1600 and d[2]=='image/jpeg')
+        check('긴 변 2048 이하 JPEG',max(d[:2])<=2048 and d[2]=='image/jpeg')
         await pg.screenshot(path='/tmp/cam1.png')
         await pg.click('#done');await pg.wait_for_function("PT.st==='ok'",timeout=9000)
         check('고르는 동안 카메라 꺼짐',await pg.evaluate("CAM.st===null"))
@@ -90,7 +90,7 @@ async def main():
         await pg.evaluate("()=>{CFG.sharpMs=200;CAM.sharp=true;window.ImageCapture=class{takePhoto(){return new Promise(()=>{})}}}");await pg.click('#shot')
         await pg.wait_for_function("Q.length===1&&!CAM.busy&&!!CAM.st&&$('#v').videoWidth>0",timeout=9000);check('선명 촬영이 멈춰도 사진은 찍히고 ✨ 버튼은 그대로',await pg.evaluate("CAM.sharp===true&&$('[data-a=sharp]').getAttribute('aria-pressed')==='true'"))
         await pg.evaluate("()=>{CAM.sharp=true;window.ImageCapture=class{async takePhoto(){const k=document.createElement('canvas');k.width=4000;k.height=3000;const g=k.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,4000,3000);g.fillStyle='#333';for(let y=0;y<3000;y+=60)for(let x=y/60%2*60;x<4000;x+=120)g.fillRect(x,y,60,60);return new Promise(r=>k.toBlob(r,'image/jpeg'))}}}");await pg.click('#shot')
-        await pg.wait_for_function("Q.length===2&&!CAM.busy",timeout=9000);w=await pg.evaluate("(async()=>{const m=await createImageBitmap(Q[1].b);return [m.width,m.height]})()");check('선명 촬영 4000px → 1600px',w==[1600,1200] and await pg.evaluate("CAM.inf.how==='✨ 사진 기능'"))
+        await pg.wait_for_function("Q.length===2&&!CAM.busy",timeout=9000);w=await pg.evaluate("(async()=>{const m=await createImageBitmap(Q[1].b);return [m.width,m.height]})()");check('선명 촬영 4000px → 2048px',w==[2048,1536] and await pg.evaluate("CAM.inf.how==='✨ 사진 기능'"))
         print('errors',errs);ok=ok and not errs;await b.close()
     sys.exit(0 if ok else 1)
 asyncio.run(main())

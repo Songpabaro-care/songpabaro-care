@@ -59,7 +59,7 @@ async def main():
         # 큰 사진 → 줄이기 + 업로드(방 밖 labx)
         await pg.evaluate("async f=>{const p=find('checkup','c1');await phAdd(p,[...f],'checkup')}",files);await pg.wait_for_timeout(500)
         L=await pg.evaluate("phList(find('checkup','c1')).map(x=>({w:x.w,h:x.h,st:x.st,kb:x.kb}))")
-        check('shrunk to long edge 1600',L[0]['w']==1600 and L[0]['h']==1200 and L[1]['w']==1200 and L[1]['h']==1600)
+        check('shrunk to long edge 2048',L[0]['w']==2048 and L[0]['h']==1536 and L[1]['w']==1536 and L[1]['h']==2048)
         check('both stored on server PC (st ok)',[x['st'] for x in L]==['ok','ok'] and len(SRV['files'].get('12345',{}))==2)
         check('uploaded outside room (labx), not dpq',any(x.startswith('PHOTO-PUT /labx/') for x in LOG) and not any('/dpq/' in x for x in LOG))
         check('room has only tiny ref p.ph',await pg.evaluate("(()=>{const q=find('checkup','c1').ph;return q&&q.n===2&&q.t>0})()"))
@@ -118,7 +118,7 @@ async def main():
         # 한 장씩 복사: 사진 1장 = 줄인 크기 그대로
         await pg2.evaluate("async()=>{const p=find('care','h1');phOne(p,phList(p)[0].id)}");await pg2.wait_for_timeout(800)
         o1=await pg2.evaluate("""async()=>{const it=await navigator.clipboard.read();const b=await it[0].getType('image/png');const m=await createImageBitmap(b);const x=phList(find('care','h1'))[0];return [m.width,m.height,x.w,x.h,!!x.cp]}""")
-        check('one-by-one copy keeps shrunk size (1600 long edge)',o1[0]==o1[2] and o1[1]==o1[3] and max(o1[0],o1[1])==1600 and o1[4])
+        check('one-by-one copy keeps shrunk size (2048 long edge)',o1[0]==o1[2] and o1[1]==o1[3] and max(o1[0],o1[1])==2048 and o1[4])
         check('one-by-one button on each photo',await pg2.evaluate("document.querySelectorAll('#phS [data-act=phone]').length===phList(find('care','h1')).length"))
         # ▶ 다음 사진 복사: 고른 사진을 한 장씩 차례로
         await pg2.evaluate("async()=>{const p=find('care','h1');const L=phList(p);L.forEach(x=>{x.cp=false;x.use=true});phDraw()}")

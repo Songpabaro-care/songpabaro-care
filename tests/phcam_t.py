@@ -56,7 +56,7 @@ async def main():
         check('2× 누르면 화면 확대',await pg.evaluate("$('#phCv').style.transform.includes('scale(2)')"))
         await pg.evaluate("phCamShot()");await pg.wait_for_timeout(1500)
         wz=await pg.evaluate("phList(find('checkup','c1')).slice(-1)[0].w")
-        check('확대해 찍은 사진은 가운데만 잘림',wz<w0 or w0<=1600)
+        check('확대해 찍은 사진은 가운데만 잘림',wz<w0 or w0<=2048)
         await pg.evaluate("document.querySelector('#phCz [data-z=\"1\"]').click()")
         check('1×로 돌아감',await pg.evaluate("$('#phCv').style.transform===''"))
         r4=await pg.evaluate("""()=>{const calls=[],tr={getCapabilities:()=>({zoom:{min:1,max:4,step:.1}}),applyConstraints:c=>{calls.push(JSON.stringify(c));return Promise.resolve()}};PHC.st={getVideoTracks:()=>[tr]};phCamZoomInit(PHC.st,$('#phCv'));document.querySelector('#phCz [data-z="2"]').click();return calls}""")
