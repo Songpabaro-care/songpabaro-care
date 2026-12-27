@@ -1,9 +1,16 @@
 // 뒤에서 인투링크 화면을 받아 와 읽기 (탭 없음). 읽기만 하고 인투링크에는 아무것도 쓰지 않음.
 const H = 'https://intolink.co.kr';
 const nz = s => String(s || '').replace(/\s+/g, '').trim();
+// 인투링크가 멈춰 있으면 끝없이 기다리지 않고 20초 뒤 그만둠 (안 열림·오래 걸림·서버 오류를 e.down 으로 알림)
+let OPEN_MS = 20000;
+function downErr(why) { const e = new Error(`인투링크가 안 열려요 (${why})`); e.down = true; return e; }
 async function getDoc(p) {
-  const r = await fetch(H + p, { credentials: 'include' });
-  const t = await r.text();
+  const ac = new AbortController(), tm = setTimeout(() => ac.abort(), OPEN_MS); let r, t;
+  try { r = await fetch(H + p, { credentials: 'include', signal: ac.signal }); t = await r.text(); }
+  catch (e) { throw downErr(ac.signal.aborted ? `${Math.round(OPEN_MS / 1000)}초 동안 응답 없음` : '연결 안 됨'); }
+  finally { clearTimeout(tm); }
+  if (r.status === 403 || r.status === 429) { const e = downErr('접속 거부 ' + r.status); e.deny = true; throw e; }
+  if (r.status >= 500) throw downErr('서버 오류 ' + r.status);
   const meta = { status: r.status, url: r.url.replace(/\?.*$/, '').replace(/^https?:\/\/[^/]+/, ''), redirected: r.redirected };
   // 읽기만 하므로 onclick 같은 인라인 실행 코드를 미리 지워 둠 (크롬 보안 경고 방지)
   const safe = t.replace(/\son([a-z]+)\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, ' data-sbon-$1=$2').replace(/(href|src|action)\s*=\s*"\s*javascript:([^"]*)"/gi, 'data-sbon-$1="$2" $1="#"').replace(/(href|src|action)\s*=\s*'\s*javascript:([^']*)'/gi, "data-sbon-$1='$2' $1=\"#\"");
@@ -121,7 +128,7 @@ async function collectWait(q = {}) {
   const res = { at: Date.now(), err: [], items: [], unknown: [], learn: { ...(q.learn || {}) }, nOpd: 0, nInp: 0 };
   const now = new Date(), mm = String(now.getMonth() + 1).padStart(2, '0'), dd = String(now.getDate()).padStart(2, '0'), ymd = `${now.getFullYear()}-${mm}-${dd}`;
   let w;
-  try { w = await getDoc('/plus/waitList'); } catch (e) { res.err.push('진료대기 읽기 실패: ' + e.message); return res; }
+  try { w = await getDoc('/plus/waitList'); } catch (e) { res.down = !!e.down; res.deny = !!e.deny; res.err.push(e.down ? e.message : '진료대기 읽기 실패: ' + e.message); return res; }
   if (w._login) { res.err.push('인투링크 로그인 필요 · 접수실 크롬에서 인투링크에 다시 로그인해 주세요'); return res; }
   if (!w.getElementById('waitListTable') && !w.getElementById('fixedWaitTab2Tab2') && !w.getElementById('fixedWaitTab2Tab3')) { res.err.push('진료대기 화면 모양이 예전과 달라요 · 아무것도 바꾸지 않았어요'); return res; }
   const opdAll = [...w.querySelectorAll('#waitListTable tr')].filter(r => r.querySelector('td')).map(r => { const c = cells(r); return { kind: '외래', owner: c[0], pet: c[1], time: c[2], vet: c[3], room: c[4], all: c.join(' '), cl: clues(r) }; });

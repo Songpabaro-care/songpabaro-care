@@ -93,6 +93,10 @@ async def main():
         # 3) login error
         await pg.evaluate("()=>{IL.auto=true;IL.mine='a3';ST.ilres={v:{t:Date.now()+200,id:'a3',apply:false,err:'인투링크 로그인이 풀렸어요',lines:[],n:{}}};ilOn()}");await pg.wait_for_timeout(500)
         ok('로그인 풀림 안내 창',await pg.locator('#ilM.open:has-text("로그인이 풀린 것 같아요")').count()==1)
+        for k,x,t in (('a4','','인투링크가 지금 안 열려요'),('a5','deny:true,','인투링크가 접속을 거부했어요')):
+            await pg.evaluate("([k,d])=>{IL.auto=true;IL.mine=k;ST.ilres={v:{t:Date.now()+(k==='a4'?300:400),id:k,down:true,...(d?{deny:true}:{}),apply:false,err:'인투링크가 안 열려요 (시험)',lines:[],n:{}}};ilOn()}",[k,x]);await pg.wait_for_timeout(400)
+            ok('안내 창: '+t,await pg.locator('#ilM.open:has-text("%s")'%t).count()==1 and await pg.locator('#ilM [data-act=ilapply]').count()==0)
+        await pg.screenshot(path='/tmp/ildown.png')
         print('\n'.join(LOG));print('errors',errs);await b.close()
 try:
     asyncio.run(main())
