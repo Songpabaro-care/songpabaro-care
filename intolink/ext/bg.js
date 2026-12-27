@@ -15,6 +15,7 @@ async function bgRule(on) {
   await chrome.declarativeNetRequest.updateSessionRules({ removeRuleIds: [2], addRules: [{ id: 2, priority: 1,
     action: { type: 'modifyHeaders', requestHeaders: UAH }, condition: { requestDomains: ['intolink.co.kr'], tabIds: [-1] } }] });
 }
+importScripts('match.js');   // 이름·번호 견주기 (sbNm·sbNo·sbRoomLike)
 importScripts('bgsync.js');
 importScripts('realsync.js');
 importScripts('correct.js');

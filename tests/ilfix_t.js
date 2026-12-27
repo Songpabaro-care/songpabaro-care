@@ -1,12 +1,12 @@
 // 🔄 인투링크 맞추기: 직접 입원·호텔로 바꾼/직접 등록한 카드는 목록에 없어도 퇴원 처리하지 않는지 (node tests/ilfix_t.js · 크롬 없이 가짜 DB로)
 const fs=require('fs'),vm=require('vm');
-const src=fs.readFileSync(__dirname+'/../intolink/ext/correct.js','utf8');
+const src=fs.readFileSync(__dirname+'/../intolink/ext/match.js','utf8')+';'+fs.readFileSync(__dirname+'/../intolink/ext/correct.js','utf8');
 let bad=0;const chk=(l,c)=>{console.log(c?'OK ':'BAD',l);if(!c)bad++};
-async function run(cards,items,oldInp,unknown,labv){
+async function run(cards,items,oldInp,unknown,labv,oldOpd){
   const DB={care_patients:{},discharged_patients:{},orders:{}};if(labv&&labv!=='err')DB.labv=labv;cards.forEach(c=>DB.care_patients[c.id]=c);
   const out={};const sandbox={console,Date,Math,JSON,Promise,Object,Array,String,Set,Map,Number,Error,setTimeout,
     chrome:{alarms:{get:async()=>({}),create(){},onAlarm:{addListener(){}}},runtime:{onStartup:{addListener(){}},onInstalled:{addListener(){}},
-      sendMessage:async m=>({items,unknown:unknown||[],oldInp:oldInp||[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
+      sendMessage:async m=>({items,unknown:unknown||[],oldInp:oldInp||[],oldOpd:oldOpd||[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
     digits:s=>String(s||'').replace(/\D/g,''),today:()=>'2026-12-12',nowDT:()=>'2026-12-12 10:00',
     P:p=>p,rsDevice:async()=>({ok:true}),rsGet:async()=>null,rsSet:async()=>{},rsLog:async()=>{},rsTok:async()=>'x',bgRule:async()=>{},ensureOff:async()=>{},
     hasRec:c=>!!(c.logs&&c.logs.length),
@@ -14,7 +14,8 @@ async function run(cards,items,oldInp,unknown,labv){
       if(path==='ilres'&&m==='PUT'){out.res=body;return}
       if(path==='labv'&&labv==='err')throw new Error('403');
       if(m==='POST'){(DB[path]=DB[path]||{}).k1=body;return {name:'k1'}}
-      if(m==='GET'){return DB[path]||null}
+      if(m==='GET'){const[k,id]=path.split('/');return (id?(DB[k]||{})[id]:DB[k])||null}
+      if(m==='PATCH'){const[k,id]=path.split('/');DB[k]=DB[k]||{};DB[k][id]={...(DB[k][id]||{}),...body};return}
       if(m==='DELETE'){const[k,id]=path.split('/');if(DB[k])delete DB[k][id];return}
       if(m==='PUT'){const[k,id]=path.split('/');if(id){DB[k]=DB[k]||{};DB[k][id]=body}return}
       return null}};
@@ -48,4 +49,17 @@ chk('그 줄과 상관없는 외래 카드는 예전처럼 정리 대상',(o2.re
   chk('결과가 2일 지났거나 없는 카드는 예전처럼 휴지통으로',!d5.q&&!d5.r&&!o5.DB.care_patients.q&&!o5.DB.care_patients.r&&(o5.res.lines||[]).filter(l=>l.includes('🗑')).length===2);
   const o6=await run(lc(),base,[],[],'err');
   chk('검사 결과를 못 읽으면 안전하게 모두 퇴원 목록으로',['p','q','r'].every(k=>(o6.DB.discharged_patients||{})[k])&&!o6.DB.trash);
+  // 12/28: 호텔 중인 아이가 빠지던 문제 (방 이름 '호텔(일반)5'를 동물 이름으로 읽음 등)
+  const A={auto:'intovet',logs:[1]},z={kind:'입원',psno:'100',pet:'가나'},Z=()=>mk('a','100','입원',{...A,name:'가나'}),D=(cat,no)=>mk('d',no||'800',cat,{...A,name:'초코'}),H={kind:'호텔',psno:'800',pet:'초코'};
+  const stay=(o,cat)=>{const c=o.DB.care_patients.d;return !!c&&c.name==='초코'&&c.category===cat&&!o.DB.discharged_patients.d};
+  for(const [t,u] of [['방 이름만 읽힘','호텔'],['이름을 못 읽음',''],['카드와 다른 이름','까미']]){const o=await run([Z(),D('호텔')],[z],[],[{kind:'호텔',pet:u}]);chk(`번호 못 찾은 호텔 줄(${t})이 있으면 호텔 카드를 빼지 않음`,stay(o,'호텔')&&o.res.lines.some(l=>l.includes('빼지 않았어요')))}
+  let o7=await run([Z(),D('외래')],[{kind:'외래',psno:'800',pet:'초코',hold:'수납대기'},z,H]);chk('호텔 중인 아이의 외래 줄이 수납대기여도 카드가 남고 호텔로 바뀜 · 이름 없는 카드 안 생김',stay(o7,'호텔')&&Object.values(o7.DB.care_patients).every(c=>c.name));
+  o7=await run([Z(),D('호텔','0800')],[z,H]);chk('번호 앞의 0이 달라도 같은 카드로 봄',stay(o7,'호텔')&&Object.keys(o7.DB.care_patients).length===2);
+  o7=await run([D('호텔')],[{kind:'외래',psno:'101',pet:'다라'}]);chk('입원·호텔 칸이 비어 읽히면 한 마리뿐이어도 빼지 않음',stay(o7,'호텔'));
+  for(const q of [{pet:'초코',psno:''},{pet:'',psno:'800'}]){o7=await run([Z(),D('외래')],[z],[],[],null,[q]);chk('어제 접수해 자정을 넘긴 외래는 빼지 않음('+(q.psno?'번호':'이름')+')',stay(o7,'외래'))}
+  o7=await run([Z(),mk('g','10','호텔',{auto:'ilfix',name:'호텔'})],[z,{kind:'호텔',psno:'10',pet:'구름',how:'칸 속 번호'}]);chk("이름이 '호텔'로 들어간 옛 카드는 번호가 확실할 때 진짜 이름으로 고침",o7.DB.care_patients.g.name==='구름');
+  o7=await run([Z(),mk('g','10','호텔',{auto:'ilfix',name:'호텔'})],[z,{kind:'호텔',psno:'10',pet:'구름',how:'차트 여는 코드'}]);chk('번호가 확실하지 않으면 이름을 고치지 않음',o7.DB.care_patients.g.name==='호텔');
+  o7=await run([Z(),mk('g','10','호텔',{auto:'ilfix',name:'호텔'})],[z]);chk('방 이름 카드는 저절로 빼지 않고 확인하라고 알림',o7.DB.care_patients.g&&o7.res.lines.some(l=>l.includes('누구인지 확인')));
+  o7=await run([Z(),D('호텔')],[z]);chk('명단을 다 읽었는데 정말 없으면 예전처럼 퇴원 처리',!o7.DB.care_patients.d&&o7.DB.discharged_patients.d);
+  chk('결과에 확장 버전이 들어감',o7.res.v>=512);
   console.log('bad',bad);process.exit(bad?1:0)})();

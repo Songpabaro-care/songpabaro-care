@@ -81,6 +81,15 @@ async def main():
         await pg.evaluate("()=>{IL.auto=true;IL.mine='a2';ST.ilres={v:{t:Date.now()+100,id:'a2',apply:false,lines:['🏥 멍1 #101 · 외래 → 입원'],n:{}}};ilOn()}");await pg.wait_for_timeout(500)
         ok('옛 확장이면 미리보기만',await pg.locator('#ilM.open:has-text("옛 버전")').count()==1 and await pg.locator('#ilM [data-act=ilapply]').count()==0)
         await pg.evaluate("$('#ilM').classList.remove('open')")
+        # 2-1) 카드가 빠지는 줄이 하나라도 있으면 저절로 반영하지 않고 보여 줌 (12/28)
+        for n,(v,cnt) in enumerate(((512,1),(None,0))):
+            DB['rooms']['songpa-baro-care'].pop('ilreq',None)
+            await pg.evaluate("([i,v])=>{IL.auto=true;IL.at=0;IL.mine=i;ST.ilres={v:{t:Date.now()+110+(v?0:20),id:i,v,apply:false,lines:['📤 퇴원 처리 · 호텔 · 멍1 #101'],n:{},mode:'status'}};ilOn()}",[f'b{n}',v]);await pg.wait_for_timeout(600)
+            ok('빠질 카드가 1개여도 먼저 보여 줌 · 반영 요청 안 감'+('' if v else ' (옛 확장)'),await pg.locator('#ilM.open').count()==1 and not (DB['rooms']['songpa-baro-care'].get('ilreq') or {}).get('apply'))
+            ok('반영 버튼은 5.12부터' if v else '옛 확장이면 반영을 막고 다시 설치하라고 안내',await pg.locator('#ilM [data-act=ilapply]').count()==cnt and await pg.locator('#ilM.open:has-text("%s")'%('카드가 빠져요' if v else '반영을 막았어요')).count()==1)
+            await pg.evaluate("$('#ilM').classList.remove('open')")
+        await pg.evaluate("()=>{S.dis=[{id:'z',name:'초코',chartNo:'9',dischargedAt:'2026-12-28 00:20',dischargedTs:Date.now(),autoOut:'인투링크 호텔 목록에 없음'}];setRoom('care');renderDis()}")
+        ok('퇴원 명단에 저절로 빠진 까닭이 보임','자동: 인투링크 호텔 목록에 없음' in await pg.locator('#dis').inner_text())
         # 3) login error
         await pg.evaluate("()=>{IL.auto=true;IL.mine='a3';ST.ilres={v:{t:Date.now()+200,id:'a3',apply:false,err:'인투링크 로그인이 풀렸어요',lines:[],n:{}}};ilOn()}");await pg.wait_for_timeout(500)
         ok('로그인 풀림 안내 창',await pg.locator('#ilM.open:has-text("로그인이 풀린 것 같아요")').count()==1)
