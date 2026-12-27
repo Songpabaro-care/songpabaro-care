@@ -30,6 +30,8 @@ async def main():
         r=await go(page('한 줄','코드'),[{"psno":"10","pet":"호텔"}]);check("이름이 '호텔'인 잘못된 카드의 번호를 다른 아이 번호로 쓰지 않음",not r['items'] and [x['pet'] for x in r['unknown']]==['나비','초코'],r)
         o=lambda pet,dt,no:f'<tr data-psno="{no}"><td>박</td><td>{pet}</td><td>{dt}</td><td></td><td>진료중</td></tr>'
         r=await go(page('한 줄','칸',o('구름',d(1)+' 23:40','800')+o('별이',d(0)+' 00:10','801')+o('옛날',d(9)+' 10:00','802')),PETS);check('어제 접수한 외래는 지킬 줄로 남기고 오늘 것만 읽음',r['oldOpd']==[{'pet':'구름','psno':'800'}] and [x['psno'] for x in r['items'] if x['kind']=='외래']==['801'],r['oldOpd'])
+        for t,js,why,deny in (('연결 안 됨',"async()=>{throw new TypeError('Failed to fetch')}",'연결 안 됨',False),('서버 오류',"async()=>({status:503,url:'https://x/',text:async()=>''})",'서버 오류 503',False),('접속 거부',"async()=>({status:403,url:'https://x/',text:async()=>''})",'접속 거부 403',True),('응답 없음',"(u,o)=>new Promise((a,b)=>o.signal.addEventListener('abort',()=>b(new Error('abort'))))",'응답 없음',False)):
+            r=await g.evaluate("([js])=>{OPEN_MS=300;window.fetch=eval(js);return collectWait({pets:[]})}",[js]);check(f'인투링크가 안 열리면 까닭을 알림({t})',r['down'] and r['deny']==deny and '안 열려요' in r['err'][0] and why in r['err'][0] and not r['items'],r)
         if shutil.which('node'):   # 자동 테스트는 *_t.py만 돌려서, 카드를 빼는 조건 시험(ilfix_t.js)을 여기서 같이 돌림
             x=subprocess.run(['node','tests/ilfix_t.js'],capture_output=True,text=True);print(x.stdout);check('ilfix_t.js 모두 통과',x.returncode==0,x.stderr[-300:])
         check('errors []',not errs,errs);print('errors',errs);await b.close()

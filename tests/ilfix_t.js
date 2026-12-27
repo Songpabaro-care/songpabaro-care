@@ -2,11 +2,11 @@
 const fs=require('fs'),vm=require('vm');
 const src=fs.readFileSync(__dirname+'/../intolink/ext/match.js','utf8')+';'+fs.readFileSync(__dirname+'/../intolink/ext/correct.js','utf8');
 let bad=0;const chk=(l,c)=>{console.log(c?'OK ':'BAD',l);if(!c)bad++};
-async function run(cards,items,oldInp,unknown,labv,oldOpd){
+async function run(cards,items,oldInp,unknown,labv,oldOpd,fail){
   const DB={care_patients:{},discharged_patients:{},orders:{}};if(labv&&labv!=='err')DB.labv=labv;cards.forEach(c=>DB.care_patients[c.id]=c);
   const out={};const sandbox={console,Date,Math,JSON,Promise,Object,Array,String,Set,Map,Number,Error,setTimeout,
     chrome:{alarms:{get:async()=>({}),create(){},onAlarm:{addListener(){}}},runtime:{onStartup:{addListener(){}},onInstalled:{addListener(){}},
-      sendMessage:async m=>({items,unknown:unknown||[],oldInp:oldInp||[],oldOpd:oldOpd||[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
+      sendMessage:async m=>fail||({items,unknown:unknown||[],oldInp:oldInp||[],oldOpd:oldOpd||[],nOpd:items.filter(i=>i.kind==='외래').length,nInp:items.filter(i=>i.kind!=='외래').length,learn:{}})}},
     digits:s=>String(s||'').replace(/\D/g,''),today:()=>'2026-12-12',nowDT:()=>'2026-12-12 10:00',
     P:p=>p,rsDevice:async()=>({ok:true}),rsGet:async()=>null,rsSet:async()=>{},rsLog:async()=>{},rsTok:async()=>'x',bgRule:async()=>{},ensureOff:async()=>{},
     hasRec:c=>!!(c.logs&&c.logs.length),
@@ -61,5 +61,6 @@ chk('그 줄과 상관없는 외래 카드는 예전처럼 정리 대상',(o2.re
   o7=await run([Z(),mk('g','10','호텔',{auto:'ilfix',name:'호텔'})],[z,{kind:'호텔',psno:'10',pet:'구름',how:'차트 여는 코드'}]);chk('번호가 확실하지 않으면 이름을 고치지 않음',o7.DB.care_patients.g.name==='호텔');
   o7=await run([Z(),mk('g','10','호텔',{auto:'ilfix',name:'호텔'})],[z]);chk('방 이름 카드는 저절로 빼지 않고 확인하라고 알림',o7.DB.care_patients.g&&o7.res.lines.some(l=>l.includes('누구인지 확인')));
   o7=await run([Z(),D('호텔')],[z]);chk('명단을 다 읽었는데 정말 없으면 예전처럼 퇴원 처리',!o7.DB.care_patients.d&&o7.DB.discharged_patients.d);
+  o7=await run([Z(),D('호텔')],[],[],[],null,[],{err:['인투링크가 안 열려요 (연결 안 됨)'],down:true,items:[],unknown:[]});chk('인투링크가 안 열리면 카드는 그대로 두고 안 열린다고 알림 · 15분 간격은 그대로',stay(o7,'호텔')&&o7.res.down&&!o7.res.deny&&/안 열려요/.test(o7.res.err)&&!o7.res.lines.length&&o7.res.nextAt-o7.res.t===15*60000);
   chk('결과에 확장 버전이 들어감',o7.res.v>=512);
   console.log('bad',bad);process.exit(bad?1:0)})();

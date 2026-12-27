@@ -50,7 +50,9 @@ async function ilRun(req) {
   else {
     await bgRule(true); await ensureOff();
     d = await chrome.runtime.sendMessage({ t: 'collectWait', to: 'off', q: { pets, learn: (await rsGet('ilLearn2')) || {} } });
-    if (!d || (d.err && d.err.length)) { res.err = ((d && d.err) || ['응답 없음']).join(' / '); return put(); }
+    if (!d || (d.err && d.err.length)) { res.err = ((d && d.err) || ['응답 없음']).join(' / ');
+      if (d && d.down) { res.down = true; if (d.deny) res.deny = true; }   // 안 열려도 15분에 한 번은 그대로: 막혔거나 바쁜 서버를 자꾸 두드리지 않음
+      return put(); }
     // 번호를 못 찾은 줄: 인투링크 환축 목록에서 고객명+동물명으로 다시 찾기 (미리보기 화면과 같은 방식)
     // 입원·호텔이 있으면 입원일까지 거슬러, 외래만이면 오늘 내원 페이지만 읽음
     if ((d.unknown || []).length) {
