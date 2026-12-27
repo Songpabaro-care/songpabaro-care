@@ -74,7 +74,7 @@ async def main():
         mon=await pg.evaluate("()=>tasksOf(find('care','h1')).filter(isMon).map(t=>t.id).sort()")
         ok('약물 및 처치 탭',rx==sorted(['rx','xr','dr','ear','po']),rx)
         ok('바이탈·관찰 탭',mon==sorted(['xr','dr','ear','hr','bw','po']),mon)
-        await pg.evaluate("()=>{tkOpen('h1');S.tkSub='rx';tkRender()}");await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{tkOpen('h1');S.tkTab='do';S.tkSub='rx';tkRender()}");await pg.wait_for_timeout(500)
         lab=await pg.evaluate("document.querySelector('#tk [data-act=tksub][data-v=rx]').textContent");ok('탭 이름',('약물 및 처치' in lab),lab)
         await pg.screenshot(path='/tmp/proc_rx.png')
         # tick: X-ray (plain) then dressing (popup)

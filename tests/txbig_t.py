@@ -1,5 +1,5 @@
 # 🪟 큰 처치 창 + 현황판 칸 보기 왼쪽 동물 카드 (현황판·처치 태블릿을 하나로, 12/27)
-#    · 처치 창은 처치 태블릿(옆에 붙는 창)이 아니면 어디서 열든 화면 가득 뜨고, 닫으면 보던 화면·자리 그대로 · 넓은 화면은 📋 처치표 만들기부터
+#    · 처치 창은 처치 태블릿(옆에 붙는 창)이 아니면 어디서 열든 화면 가득 뜨고, 닫으면 보던 화면·자리 그대로 · 어디서 열든(폰·현황판 카드 보기 [열기] 포함) 📋 처치표 만들기부터
 #    · 처치표 만들기: 1시간 넘게 지난 처치는 맨 앞 칸에 빨갛게 당겨 보여서 바로 완료
 #    · 현황판 칸 보기: 넓은 화면은 왼쪽이 동물 카드(처치 태블릿 왼쪽 카드와 같은 모양), 좁은 화면은 이름 + 분류 색
 #    · 현황판이 기본 화면인 기기(벽 모니터 등)는 큰 창을 5분 동안 안 만지면 닫힘
@@ -59,7 +59,8 @@ async def main():
             check('뒤로가기는 큰 처치 창만 닫아요(현황판은 그대로)',r==[False,False,'tx',True],r)
             # 카드 보기 [열기] → 큰 창 · 라운딩부터(예전 그대로)
             await pg.evaluate("(()=>{qls('txgrid','0');qRender()})()");await pg.wait_for_timeout(300);await pg.locator('#scr .txc [data-act=tkopen]').first.click();await pg.wait_for_timeout(500);r=await pg.evaluate(BIG)
-            check('현황판 카드 보기의 [열기]도 화면 가득 떠요(👀 라운딩부터, 예전 그대로)',r['big'] and r['full'] and r['fill'] and r['tab']=='do' and r['sub']=='all',r)
+            check('현황판 카드 보기의 [열기]도 화면 가득 떠요 · 여기서도 📋 처치표 만들기부터(12/27 코드맨, 전에는 👀 라운딩부터)',r['big'] and r['full'] and r['fill'] and r['tab']=='plan' and r['sub']=='all' and await pg.evaluate("!!document.querySelector('#tk .sht')&&!$('#tk').classList.contains('rnd')"),r)
+            await pg.locator('#tk .tkseg [data-v=do]').click();await pg.wait_for_timeout(350);x=await pg.evaluate("[S.tkTab,S.tkSub,$('#tk').classList.contains('rnd')]");check('거기서 ✅ 처치하기로 넘어가면 👀 라운딩이 먼저 보여요',x==['do','all',True],x)
             if OUT: await pg.screenshot(path=OUT+'/big_round_1180.png')
             await pg.evaluate("document.querySelector('#tk .tkx').click()");check('열고 닫는 동안 저장(Firebase 쓰기)은 한 번도 안 나가요',pg.W==[],pg.W[:3]);await pg.context.close()
         # ② 케어 노트 동물 카드 · 폰 · 세로 태블릿 · 진료실 PC · 돌리기
@@ -71,7 +72,8 @@ async def main():
             CART="(()=>{const p=find('care','h5');tkOpen('h5');S.tkTab='plan';cartPut(p,{key:'tx:발톱 깎기',kind:'tx',name:'발톱 깎기',every:0});cartGo(p);const r=[S.tkTab,(p.tasks||[]).some(t=>t.name==='발톱 깎기'),document.body.classList.contains('tkfull')];$('#tk').classList.remove('open');return r})()"
             x=await pg.evaluate(CART);check('큰 창(넓은 화면)에서 처치를 담아 넣은 뒤에도 📋 처치표 만들기에 그대로 있어요(처치 태블릿과 같게)',x==['plan',True,True],x);await pg.context.close()
             pg=await op(390,780);await pg.evaluate("S.sel.care='h1';render()");await pg.wait_for_timeout(400);await pg.locator('#list [data-act=tkopen]').first.click();await pg.wait_for_timeout(500);r=await pg.evaluate(BIG)
-            check('폰: 화면 가득(위아래 끝까지) · 배치와 첫 탭(✅ 처치하기)은 예전 그대로',r['big'] and not r['full'] and r['fill'] and r['tab']=='do',r);x=await pg.evaluate("(()=>{const e=document.querySelector('#tk .tkx'),b=e.getBoundingClientRect();return [b.right<=innerWidth&&b.top>=0&&b.width>=36&&b.width<=52,e.innerText.trim()==='✕',!document.querySelector('#tk .tkseg'),document.documentElement.scrollWidth<=innerWidth]})()");check('폰: 닫기는 예전처럼 ✕ 하나(글자 없음)이고 화면 안에 있어요 · 옆으로 안 넘쳐요',all(x),x)
+            check('폰: 화면 가득(위아래 끝까지) · 배치는 예전 그대로 · 첫 탭은 폰에서도 📋 처치표 만들기(12/27 코드맨)',r['big'] and not r['full'] and r['fill'] and r['tab']=='plan' and await pg.evaluate("!!document.querySelector('#tk .sht')"),r)
+            x=await pg.evaluate("(()=>{tkOpen('h1','rx');const a=[S.tkTab,!!document.querySelector('#tk .sht')];document.querySelector('#tk [data-act=tktab][data-v=do]').click();return [a,S.tkTab,S.tkSub]})()");check('폰: 카드의 💊 단추로 열어도 처치표 만들기부터 · ✅ 처치하기로 넘어가면 약물 및 처치 칸',x==[['plan',True],'do','rx'],x);await pg.evaluate("tkOpen('h1')");x=await pg.evaluate("(()=>{const e=document.querySelector('#tk .tkx'),b=e.getBoundingClientRect();return [b.right<=innerWidth&&b.top>=0&&b.width>=36&&b.width<=52,e.innerText.trim()==='✕',!document.querySelector('#tk .tkseg'),document.documentElement.scrollWidth<=innerWidth]})()");check('폰: 닫기는 예전처럼 ✕ 하나(글자 없음)이고 화면 안에 있어요 · 옆으로 안 넘쳐요',all(x),x)
             if OUT: await pg.screenshot(path=OUT+'/big_phone.png')
             await pg.locator('#tk .tkx').click();await pg.wait_for_timeout(200);check('폰: 닫으면 카드로',await pg.evaluate("S.sel.care==='h1'&&!document.body.classList.contains('tkbig')"))
             x=await pg.evaluate(CART);check('폰: 담아 넣은 뒤에는 예전처럼 ✅ 처치하기로',x==['do',True,False],x);await pg.context.close()
