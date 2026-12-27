@@ -1400,7 +1400,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 00:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 01:08</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5444,7 +5444,7 @@ function dataSize(){const trv=(ST.trash&&ST.trash.got&&ST.trash.v)||{},trE=Objec
 function syncHtml(){const m=syncMode(),c=ST.config&&ST.config.v&&ST.config.v.sync||{};
  const btn=(v,t)=>`<button class="qtg${m===v?" on":""}" data-act="syncmode" data-v="${v}"${S.adm?"":" disabled"}>${t}</button>`;
  return `<div class="row" style="flex-wrap:wrap;gap:6px">${btn("both","🔗 인투링크 + 차트 읽기")}${btn("lis","🧾 차트 읽기(LIS)만")}</div>
- <div class="meta">${m==="lis"?"지금: <b>차트 읽기(LIS)만</b> · 인투링크는 읽지 않아요. 직원이 인투벳에서 차트를 열 때 외래·입원·호텔이 등록·구분되고 수납완료면 외래 카드가 정리돼요.":"지금: <b>인투링크 + 차트 읽기</b> · 접수실 크롬 확장이 3분마다 인투링크 진료대기를 읽고, 차트 읽기(LIS)도 함께 돌아요."}${c.by?` · 바꾼 기기 ${esc(c.by)} ${c.at?agoTxt(c.at):""}`:""}${c.extSeen?` · 접수실 확장 마지막 확인 ${agoTxt(c.extSeen)}`:""}${S.adm?"":" · 관리자 기기에서만 바꿀 수 있어요"}</div>
+ <div class="meta">${m==="lis"?"지금: <b>차트 읽기(LIS)만</b> · 인투링크는 읽지 않아요. 직원이 인투벳에서 차트를 열 때 외래·입원·호텔이 등록·구분되고, 수납완료면 외래 카드에 표시만 해요(정리는 🧾 수납 끝난 외래에서).":"지금: <b>인투링크 + 차트 읽기</b> · 접수실 크롬 확장이 3분마다 인투링크 진료대기를 읽고, 차트 읽기(LIS)도 함께 돌아요."}${c.by?` · 바꾼 기기 ${esc(c.by)} ${c.at?agoTxt(c.at):""}`:""}${c.extSeen?` · 접수실 확장 마지막 확인 ${agoTxt(c.extSeen)}`:""}${S.adm?"":" · 관리자 기기에서만 바꿀 수 있어요"}</div>
  <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><button class="qtg" data-act="ilreq">🔄 인투링크로 맞추기</button><button class="qtg${c.ilApply?"":" on"}" data-act="ilmode" data-v="0"${S.adm?"":" disabled"}>👀 미리보기 후 반영</button><button class="qtg${c.ilApply?" on":""}" data-act="ilmode" data-v="1"${S.adm?"":" disabled"}>⚡ 누르면 바로 반영</button></div>
  ${labHtml()}${dataSize()}<div class="meta">🔄 맞추기: 누를 때만 접수실 PC가 인투링크 진료대기를 한 번 읽어 입원·호텔 구분, 퇴원, 빠진 아이 등록, 명단에 없는 외래 정리를 해요 (15분에 한 번까지 · 자동 반복 없음). 번호가 확실한 아이만 바꾸고, 직접 바꾼 구분·직접 등록한 카드는 그대로 둬요.</div>
  <div class="row" style="flex-wrap:wrap;gap:6px;margin-top:6px"><a class="qtg" href="lis/songpabaro-lis-setup.bat" download style="text-decoration:none" title="받은 파일을 한 번 실행하면 설치와 자동 실행 등록까지 끝나요">🧾 차트 읽기(LIS) 설치 파일</a><a class="qtg" href="intolink/songpabaro-intolink.zip" download style="text-decoration:none">🔗 인투링크 연동 확장 받기</a></div>
@@ -5566,12 +5566,27 @@ setTimeout(()=>{if(qls("xstrip")!=="1"||!window.documentPictureInPicture)return;
 const ocHas=c=>{const n=v=>Array.isArray(v)?v.length:v&&typeof v==="object"?Object.keys(v).length:0;return !!(n(c.logs)||c.dx||c.memo||c.mjNo||n(c.tasks)||n(c.alerts)||c.anes||n(c.anesthesia))};
 const ocTs=c=>{const m=String(c.id||"").match(/^p-care-(\d{12,})/);return m?+m[1]:0};
 const ocDay=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`};
-function ocStale(c){if(!c||!["intovet","intolink","ilfix"].includes(c.auto))return false;if((c.category||"외래")!=="외래")return false;if(c.chk===ocDay())return false;
+function ocStale(c){if(!c||pdIs(c)||!["intovet","intolink","ilfix"].includes(c.auto))return false;if((c.category||"외래")!=="외래")return false;if(c.chk===ocDay())return false;
  const ts=ocTs(c),t0=new Date();t0.setHours(0,0,0,0);const old=(c.adm&&c.adm<ocDay())||(ts&&(ts<t0.getTime()||Date.now()-ts>4*3600000));if(!old||ocHas(c))return false;
  const dr=S.drafts&&S.drafts[c.id];if(dr&&((dr.items&&dr.items.length)||(dr.memo&&String(dr.memo).trim())||(dr.f&&Object.values(dr.f).some(v=>v!==""&&v!=null))))return false;
  const ch=String(c.chartNo||"").replace(/\D/g,"");if(Object.values(Q.ords).some(o=>o&&(o.pid===c.id||(ch&&String(o.chart||"").replace(/\D/g,"")===ch))))return false;return true}
 const ocN=()=>(S.p.care||[]).filter(ocStale).length;
-function ocBox(p){if(!ocStale(p))return"";return `<div class="card" style="border:1.5px solid #f0c36d;background:#fff8e6;padding:10px 12px;display:grid;gap:8px;margin:6px 0"><b style="color:#8a5200">❓ 확인 필요 · 기록이 없는 자동 등록 외래예요</b><div class="meta">인투벳에서 이 아이 상태를 골라 주세요. 모르면 '🔄 인투링크로 맞추기'를 눌러도 돼요.</div>
+/* 🧾 수납 끝난 외래(차트 읽기가 표시한 paid): 저절로 빼지 않고 사람이 정리해요. 호텔·입원으로 남은 아이가 사라지지 않게 (12/28) */
+const pdIs=c=>!!(c&&c.paid&&c.paid.t&&cat(c)==="외래"),pdL=()=>(S.p.care||[]).filter(pdIs);
+const pdWarn=p=>{const n=(p.tasks||[]).filter(t=>t&&!t.off).length,u=disUncopied(p)||disCk(p).length;return[n?`처치 ${n}개가 걸려 있어요`:"",u?"아직 복사 안 한 기록이 있어요":""].filter(Boolean).join(" · ")};
+const pdBtn=(p,v,t)=>`<button class="btn gh" data-act="pdx" data-id="${p.id}" data-v="${v}">${t}</button>`;
+function pdBox(p){return `<div class="card" style="border:1.5px solid var(--line);padding:10px 12px;display:grid;gap:8px;margin:6px 0"><b>🧾 ${esc(p.paid.st||"수납완료")} · ${fxWhen(p.paid.t)}</b><div class="meta">집에 갔으면 퇴원을, 병원에 있으면 호텔·입원을 눌러 주세요.${pdWarn(p)?` <b>⚠ ${pdWarn(p)}</b>`:""}</div><div class="row" style="gap:6px;flex-wrap:wrap">${pdBtn(p,"out","📤 퇴원")}${pdBtn(p,"호텔","🏨 호텔")}${pdBtn(p,"입원","🏥 입원")}${pdBtn(p,"ing","🩺 아직 진료 중")}</div></div>`}
+function pdOpen(){const L=pdL(),m=peSheet();if(!L.length){m.classList.remove("open");toast("수납 끝난 외래가 없어요");return}
+ S.pdOff=S.pdOff||{};L.forEach(p=>{if(S.pdOff[p.id]==null)S.pdOff[p.id]=!!pdWarn(p)});const n=L.filter(p=>!S.pdOff[p.id]).length;
+ $("#wpS").innerHTML=`<div class="row" style="align-items:center"><b style="flex:1;font-size:17px">🧾 수납 끝난 외래 ${L.length}마리</b><button class="btn gh" data-act="pdclose">닫기</button></div><div class="meta">병원에 남아 있는 아이는 체크를 빼거나 호텔·입원을 눌러 주세요. 퇴원한 카드는 48시간 안에 복원할 수 있어요.</div>
+ <div style="display:grid;gap:8px;max-height:55vh;overflow:auto">${L.map(p=>`<div style="border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px"><label style="display:flex;gap:8px;align-items:center;min-height:36px"><input type="checkbox" style="width:20px;height:20px" data-pdk="${p.id}"${S.pdOff[p.id]?"":" checked"}><span><b>${esc(p.name)}</b> <span class="meta">#${esc(p.chartNo||"")} · ${fxWhen(p.paid.t)}</span>${pdWarn(p)?`<br><small style="color:#b54708">⚠ ${pdWarn(p)}</small>`:""}</span></label><div class="row" style="gap:6px;flex-wrap:wrap">${pdBtn(p,"호텔","🏨 호텔")}${pdBtn(p,"입원","🏥 입원")}${pdBtn(p,"ing","🩺 아직 진료 중")}</div></div>`).join("")}</div>
+ <button class="btn" data-act="pdall"${n?"":" disabled"}>📤 체크한 ${n}마리 퇴원 명단으로</button>`;m.classList.add("open")}
+document.addEventListener("change",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.pdk;if(k){S.pdOff[k]=!e.target.checked;pdOpen()}});
+function pdAct(id,v){const p=(S.p.care||[]).find(x=>x.id===id),open=!!$("#wpM.open [data-act=pdall]");if(!p)return;
+ if(v==="out"){discharge(id);return}
+ if(v==="ing")p.paid={ok:Date.now()};else delete p.paid;if(v==="ing"){render();save("care");toast(`${p.name} · 외래에 그대로 둬요`)}else catSet(id,v);if(open)pdL().length?pdOpen():$("#wpM").classList.remove("open")}
+function pdAll(){const L=pdL().filter(p=>S.pdOff&&S.pdOff[p.id]===false);$("#wpM").classList.remove("open");if(!L.length)return;L.forEach(p=>discharge(p.id,1));S.pdOff={};toast(`📤 ${L.length}마리를 퇴원 명단으로 옮겼어요 · 48시간 안에 복원할 수 있어요`)}
+function ocBox(p){if(pdIs(p))return pdBox(p);if(!ocStale(p))return"";return `<div class="card" style="border:1.5px solid #f0c36d;background:#fff8e6;padding:10px 12px;display:grid;gap:8px;margin:6px 0"><b style="color:#8a5200">❓ 확인 필요 · 기록이 없는 자동 등록 외래예요</b><div class="meta">인투벳에서 이 아이 상태를 골라 주세요. 모르면 '🔄 인투링크로 맞추기'를 눌러도 돼요.</div>
  <div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn gh" data-act="ocx" data-id="${p.id}" data-v="cancel">🗑 접수 취소됨</button><button class="btn gh" data-act="ocx" data-id="${p.id}" data-v="입원">🏥 입원</button><button class="btn gh" data-act="ocx" data-id="${p.id}" data-v="호텔">🏨 호텔</button><button class="btn gh" data-act="ocx" data-id="${p.id}" data-v="ing">🩺 오늘 진료 중</button></div></div>`}
 function ocAct(id,v){const p=(S.p.care||[]).find(x=>x.id===id);if(!p)return;
  if(v==="cancel"){S.p.care=S.p.care.filter(x=>x.id!==id);if(S.drafts)delete S.drafts[id];if(S.sel===id)S.sel=null;render();save("care");trashed("patient",`${p.name} (접수 취소)`,{room:"care",p},`${p.name} 카드를 정리했어요`);return}
@@ -6134,7 +6149,7 @@ function renderDash(){
  const a=S.p.care||[],n=f=>a.filter(f).length;
  const st=[["ALL","전체",a.length],["입원","입원",n(p=>cat(p)==="입원")],["호텔","호텔",n(p=>cat(p)==="호텔")],["외래","외래",n(p=>cat(p)==="외래")],["LATE","⚠ 지남",n(hasLate)]];
  el.innerHTML=`<div class="stats">${st.map(([k,l,v])=>`<button class="stat ${S.filter===k?"on":""}${k==="LATE"&&v?" late":""}" data-act="filter" data-k="${k}"><b>${v}</b><small>${l}</small></button>`).join("")}</div>`+
- `<div class="sub" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="pill" data-act="ilreq">🔄 인투링크로 맞추기${ilWait()?` · ${ilWait()}분 뒤`:""}</button>${ocN()?`<button class="pill" style="border-color:#f0c36d;background:${S.filter==="CHK"?"#f0c36d":"#fff8e6"};color:#8a5200" data-act="filter" data-k="CHK">❓ 확인 필요 ${ocN()}</button>`:""}</div>`;
+ `<div class="sub" style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap"><button class="pill" data-act="ilreq">🔄 인투링크로 맞추기${ilWait()?` · ${ilWait()}분 뒤`:""}</button>${ocN()?`<button class="pill" style="border-color:#f0c36d;background:${S.filter==="CHK"?"#f0c36d":"#fff8e6"};color:#8a5200" data-act="filter" data-k="CHK">❓ 확인 필요 ${ocN()}</button>`:""}${pdL().length?`<button class="pill" data-act="pdopen">🧾 수납 끝난 외래 ${pdL().length}</button>`:""}</div>`;
 }
 
 function qOrdBtn(p){const n=Object.values(Q.ords).filter(o=>o&&o.pid===p.id&&qActive(o)).length;return `<button class="hb${n?" on":""}" style="${n?"border-color:#c7cdf6;background:#eef0fd;color:#4655c9":""}" data-act="qord" data-id="${p.id}">🧪 오더${n?`<i>${n}</i>`:""}</button>`}
@@ -6424,13 +6439,13 @@ function copyOsub(id,catName){const p=find("checkup",id),c=OSC.find(x=>x.t===cat
 const disUncopied=p=>{try{return careRows({...p,logs:(p.logs||[]).filter(Boolean)},"new").filter(inToday).length}catch(e){return 0}};/* 세다가 잘못돼도 퇴원은 되게 */
 /* 검진 기록도 같이 · 오늘 것만이 아니라 이번 입원·내원에 적고 안 옮긴 것 전부(⚡ 소견은 퇴원하면 카드와 함께 목록에서 빠지므로) · 검진을 '빼기'로 둔 PC가 옮긴 환축은 그때까지 적은 소견을 인투벳에 직접 적은 것으로 봄(cpCk의 ~x) */
 const disCk=p=>{try{const x=(p.cpCk||{})["~x"]||0;return cpF(p,"new","vet").filter(b=>!x||b.at>x)}catch(e){return []}};
-function discharge(id){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]),F=disCk(l[i]);if((n||F.length)&&!confirm(`${l[i].name} · ${cpWhat("오늘 기록",n,F)}을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);try{bphKeep(x)}catch(e){}const full={...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()};S.disFull=S.disFull||{};S.disFull[x.id]=full;S.dis.unshift(disSlim(full));
- disArc(full).then(ok=>{if(ok)return;const j=S.dis.findIndex(d=>d.id===x.id);if(j>=0){S.dis[j]=full;saveDis()}});render();save("care");saveDis();toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
+function discharge(id,quiet){const l=S.p.care,i=l.findIndex(p=>p.id===id);if(i<0)return;{const n=disUncopied(l[i]),F=disCk(l[i]);if(!quiet&&(n||F.length)&&!confirm(`${l[i].name} · ${cpWhat("오늘 기록",n,F)}을 아직 인투벳 차트로 복사하지 않았어요.\n\n그래도 퇴원할까요? (퇴원 명단에서 48시간 안에 복원할 수 있어요)`))return}const[x]=l.splice(i,1);try{bphKeep(x)}catch(e){}const full={...x,category:cat(x),dischargedAt:nowDT(),dischargedTs:Date.now()};S.disFull=S.disFull||{};S.disFull[x.id]=full;S.dis.unshift(disSlim(full));
+ disArc(full).then(ok=>{if(ok)return;const j=S.dis.findIndex(d=>d.id===x.id);if(j>=0){S.dis[j]=full;saveDis()}});render();save("care");saveDis();if(!quiet)toast(`${x.name} 퇴원 처리했어요`,{label:"되돌리기",fn:()=>restore(x.id)})}
 function restore(id){const d=S.dis.find(p=>p.id===id);if(!d)return;
  if(!d.slim){restoreDo(id,null);return}
  if(S.disBusy&&S.disBusy[id])return;S.disBusy=S.disBusy||{};S.disBusy[id]=1;toast(`${d.name} 퇴원 기록 받는 중… (서버 PC)`);
  disFull(d).then(full=>{delete S.disBusy[id];if(!full){toast("서버 PC에서 퇴원 기록을 받지 못했어요 · 서버 PC가 켜져 있는지 확인하고 다시 눌러 주세요 (퇴원 명단은 그대로예요)");return}restoreDo(id,full)}).catch(()=>{delete S.disBusy[id]})}
-function restoreDo(id,full){const i=S.dis.findIndex(p=>p.id===id);if(i<0)return;const x0=S.dis.splice(i,1)[0],x=full?{...full}:x0;delete x.dischargedAt;delete x.dischargedTs;delete x.slim;if(dup(x)){x.adm=x.adm||admOf(x);x.id="p-care-"+Date.now()}S.p.care.unshift({...x,category:cat(x)});if(S.disFull)delete S.disFull[id];render();save("care");saveDis();toast(`${x.name} 케어 룸으로 복원했어요`)}
+function restoreDo(id,full){const i=S.dis.findIndex(p=>p.id===id);if(i<0)return;const x0=S.dis.splice(i,1)[0],x=full?{...full}:x0;delete x.dischargedAt;delete x.dischargedTs;delete x.slim;delete x.autoOut;delete x.syncOut;delete x.paid;if(dup(x)){x.adm=x.adm||admOf(x);x.id="p-care-"+Date.now()}S.p.care.unshift({...x,category:cat(x)});if(S.disFull)delete S.disFull[id];render();save("care");saveDis();toast(`${x.name} 케어 룸으로 복원했어요`)}
 /* 퇴원 명단에는 요약만(방은 모든 기기가 받음) · 기록 전체는 서버 PC 보관소가 가져가 두고, 복원할 때만 받음(labreq dis-ID → labx).
    서버 PC가 아직 안 가져갔으면 방의 disq에서 · 서버 PC에 못 올리면 전체를 명단에 그대로 둠 */
 const DIS_KEEP_FIELDS=["id","name","species","breed","sx","neu","sex","birth","bw","chartNo","room","dx","category","adm","dischargedAt","dischargedTs","autoOut"];
@@ -10241,7 +10256,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
   const log=chg.length?[...old,{by:who,adm:!!S.adm,at,chg:chg.slice(0,30)}].slice(-30):old,v={list:L,ok:true,by:who,at,seen:RX_DEF.map(x=>x.n),log};
   try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/drugs.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(v)});if(!r.ok)throw 0;ST.drugs={v,got:true};
    $("#rxM").classList.remove("open");rxRefresh();toast("약물 설정을 저장했어요 · 모든 기기에 반영돼요")}catch(e){toast("저장하지 못했어요")}},
- ocx:()=>ocAct(id,d.v),ilreq:()=>{IL.auto=true;ilReq(false)},ilapply:()=>{const r0=ST.ilres&&ST.ilres.v;if(r0&&ilOld(r0)){toast("접수실 인투링크 확장을 5.12로 다시 설치해야 반영할 수 있어요");return}if(!IL.statusOK){toast("접수실 인투링크 확장을 5.1로 업데이트해야 반영할 수 있어요");return}const m=$("#ilM");if(m)m.classList.remove("open");IL.at=0;IL.fin=true;ilReq(true,IL.last)},ilundo:()=>ilUndo(),ilclose:()=>{const m=$("#ilM");if(m)m.classList.remove("open")},
+ ocx:()=>ocAct(id,d.v),pdx:()=>pdAct(id,d.v),pdopen:()=>{S.pdOff={};pdOpen()},pdall:()=>pdAll(),pdclose:()=>$("#wpM").classList.remove("open"),ilreq:()=>{IL.auto=true;ilReq(false)},ilapply:()=>{const r0=ST.ilres&&ST.ilres.v;if(r0&&ilOld(r0)){toast("접수실 인투링크 확장을 5.12로 다시 설치해야 반영할 수 있어요");return}if(!IL.statusOK){toast("접수실 인투링크 확장을 5.1로 업데이트해야 반영할 수 있어요");return}const m=$("#ilM");if(m)m.classList.remove("open");IL.at=0;IL.fin=true;ilReq(true,IL.last)},ilundo:()=>ilUndo(),ilclose:()=>{const m=$("#ilM");if(m)m.classList.remove("open")},
  labmode:async()=>{if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/lab.json`,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode:d.v,by:qMe(),at:{".sv":"timestamp"}})});if(!r.ok)throw 0;toast(d.v==="off"?"혈액 수치 연결을 껐어요":d.v==="collect"?"수집만 켰어요 · 서버 PC는 5분 안에 반영돼요":"사용으로 켰어요")}catch(e){toast("바꾸지 못했어요")}},
  labput:()=>{const p=find("checkup",id);if(!p)return;const n=labvFill(p);render();save("checkup");toast(n?`Lab 칸 ${n}개를 채웠어요`:"넣을 수 있는 빈칸이 없어요")},
  ilmode:async()=>{if(d.v==="1"){toast("지금은 바로 반영을 막아 뒀어요 (번호 매칭 점검 중)");return}if(!S.adm){toast("관리자 기기에서만 바꿀 수 있어요");return}try{const r=await fetch(`${base()}/rooms/${encodeURIComponent(S.code)}/config/sync.json`,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({ilApply:d.v==="1"})});if(!r.ok)throw 0;toast(d.v==="1"?"이제 맞추기를 누르면 바로 반영돼요":"맞추기는 미리보기 후 반영해요")}catch(e){toast("저장하지 못했어요")}},
