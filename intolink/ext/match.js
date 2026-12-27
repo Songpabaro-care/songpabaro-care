@@ -1,5 +1,9 @@
 // 인투링크에서 읽은 줄 ↔ 환축 목록(동물번호) 맞추기. 미리보기(sync.js)와 실제 연동(offscreen.js)이 같이 씀.
 const SB_SKIP = /약\s*처방|전화\s*문의|수납\s*대기|면회/;   // 외래로 등록하지 않고 보류(퇴원 목록)로 두는 접수 항목
+// 이름 견주기용: 띄어쓰기·괄호·끝의 '님'·끝 숫자 빼기 / 번호 앞의 0 빼기 / 방 이름('호텔(일반)5', '고양이입원장1', '호텔')인지
+function sbNm(x) { return String(x || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''); }
+function sbNo(s) { return String(s == null ? '' : s).replace(/\D/g, '').replace(/^0+(?=\d)/, ''); }
+function sbRoomLike(x) { return /^(?:(?:고양이|강아지|개|격리|일반|집중)?(?:호텔|입원)(?:장|실)?|ICU)$/i.test(sbNm(x)); }
 function sbNz(s) { return String(s || '').replace(/\s+/g, '').trim(); }
 function sbSkipOf(o) { const m = [o.room, o.vet, o.time, o.all].join(' ').match(SB_SKIP); return m ? m[0].replace(/\s+/g, '') : ''; }
 function sbMatch(d) {

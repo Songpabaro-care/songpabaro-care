@@ -41,15 +41,21 @@ function readInner(sec, kind) {
   if (!sec) return [];
   return [...sec.querySelectorAll('.wait-inner')].map(it => {
     const t = [...it.querySelectorAll('*')].filter(e => !e.children.length && e.textContent.trim() && !e.classList.contains('slash')).map(e => e.textContent.replace(/\s+/g, ' ').trim());
-    const first = t[0] || '';
+    const first = t[0] || '', SPR = /^(Canine|Feline|Exotic|Avian|Rabbit|Other)/i;
+    // 인투링크 줄은 '방 이름 · 날짜 · 고객 / 동물 / 종 · 담당' 차례 (2026-12-28 화면으로 확인). 첫 글자칸은 방 이름이라 동물 이름으로 쓰지 않음
+    // 이름을 알 수 없으면 빈칸으로 둠 → 맞추기가 아무 입원·호텔 카드도 빼지 않음
     let owner = '', pet = '';
-    let m = first.match(/^(.+?)\s*\/\s*(.+)$/);
-    if (m) { owner = m[1]; pet = m[2]; } else if ((m = first.match(/^(.+?)\((.+?)\)\s*\d*$/))) { pet = m[1]; owner = m[2]; } else pet = first;
+    const tx = [it, ...it.querySelectorAll('*')].map(e => e.textContent.replace(/\s+/g, ' ').trim()).filter(x => x.includes('/')).sort((a, b) => a.length - b.length);
+    let m = null; for (const x of tx) { m = x.match(/^(.*?)\/(.+)\/\s*(?:Canine|Feline|Exotic|Avian|Rabbit|Other)/i); if (m) break; }
+    if (!m) for (const x of tx) { m = x.match(/^([^/]+)\/([^/]+)(?:\/[^/]*)?$/); if (m) break; }
+    if (m) { owner = m[1].trim(); pet = m[2].trim(); }
+    else { const i = t.findIndex(x => SPR.test(x)); if (i >= 2) { owner = t[i - 2]; pet = t[i - 1]; } }
+    if (sbRoomLike(pet) || /담당$|^\d{4}-\d{2}/.test(pet)) { owner = ''; pet = ''; }
     const dt = t.find(x => /^\d{4}-\d{2}-\d{2}/.test(x)) || '';
     const sp = t.find(x => /^(Canine|Feline|Exotic|Avian|Rabbit|Other)/i.test(x)) || '';
     let old = false; const dm = dt.match(/^(\d{4})-(\d{2})-(\d{2}).*?\((\d+)\s*일\)/);
     if (dm) { const since = Math.round((new Date(new Date().toDateString()) - new Date(+dm[1], dm[2] - 1, +dm[3])) / 864e5); old = Math.abs(since - +dm[4]) > 1; }
-    return { kind, owner, pet, first, dt, sp, room: t[t.length - 1] || '', texts: t.length, old, cl: clues(it), full: nz(t.join('')) };
+    return { kind, owner, pet, first, dt, sp, room: t.find(x => !x.includes('/') && !SPR.test(x) && !/담당$|^\d{4}-\d{2}/.test(x) && x !== owner && x !== pet) || '', texts: t.length, old, cl: clues(it), full: nz(t.join('')) };
   });
 }
 // 이름으로 /plus/main 검색해서 동물번호 찾기
@@ -118,24 +124,30 @@ async function collectWait(q = {}) {
   try { w = await getDoc('/plus/waitList'); } catch (e) { res.err.push('진료대기 읽기 실패: ' + e.message); return res; }
   if (w._login) { res.err.push('인투링크 로그인 필요 · 접수실 크롬에서 인투링크에 다시 로그인해 주세요'); return res; }
   if (!w.getElementById('waitListTable') && !w.getElementById('fixedWaitTab2Tab2') && !w.getElementById('fixedWaitTab2Tab3')) { res.err.push('진료대기 화면 모양이 예전과 달라요 · 아무것도 바꾸지 않았어요'); return res; }
-  const opd = [...w.querySelectorAll('#waitListTable tr')].filter(r => r.querySelector('td')).map(r => { const c = cells(r); return { kind: '외래', owner: c[0], pet: c[1], time: c[2], vet: c[3], room: c[4], all: c.join(' '), cl: clues(r) }; }).filter(o => String(o.time || '').startsWith(ymd));
+  const opdAll = [...w.querySelectorAll('#waitListTable tr')].filter(r => r.querySelector('td')).map(r => { const c = cells(r); return { kind: '외래', owner: c[0], pet: c[1], time: c[2], vet: c[3], room: c[4], all: c.join(' '), cl: clues(r) }; });
+  // 어제 접수해 자정을 넘긴 외래: 새로 등록하지는 않지만 카드를 빼지 않게 이름·번호를 남김
+  const yd = new Date(now); yd.setDate(yd.getDate() - 1); const ymd1 = `${yd.getFullYear()}-${String(yd.getMonth() + 1).padStart(2, '0')}-${String(yd.getDate()).padStart(2, '0')}`;
+  const opdY = opdAll.filter(o => String(o.time || '').startsWith(ymd1)), opd = opdAll.filter(o => String(o.time || '').startsWith(ymd));
   const inpAll = [...readInner(w.getElementById('fixedWaitTab2Tab2'), '입원'), ...readInner(w.getElementById('fixedWaitTab2Tab3'), '호텔')];
   const inp = inpAll.filter(o => !o.old);
   res.oldInp = inpAll.filter(o => o.old).map(o => ({ kind: o.kind, pet: String(o.pet || '').slice(0, 30) }));   // 입원일 계산이 안 맞아 빠진 줄: 이름만 남겨 외래 카드 정리에서 보호
   res.nOpd = opd.length; res.nInp = inp.length;
-  const pets = q.pets || [], K = new Set(pets.map(p => String(p.psno)));
-  const nn = x => nz(x).replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '');
-  const byName = new Map(); pets.forEach(p => { const k = nn(p.pet); if (!k) return; if (!byName.has(k)) byName.set(k, new Set()); byName.get(k).add(String(p.psno)); });
+  const pets = q.pets || [], K = new Map(pets.map(p => [sbNo(p.psno), sbNm(p.pet)])), nn = sbNm;
+  const byName = new Map(); pets.forEach(p => { const k = nn(p.pet); if (!k) return; if (!byName.has(k)) byName.set(k, new Set()); byName.get(k).add(sbNo(p.psno)); });
   const uniq = name => { const s = byName.get(nn(name)); return s && s.size === 1 ? [...s][0] : ''; };
   // 차트 여는 코드의 몇 번째 숫자가 동물번호인지: 이름이 하나뿐인 케어 노트 카드로 배우기
-  [...opd, ...inp].forEach(o => { const ps = uniq(o.pet); if (!ps) return; o.cl.calls.forEach(c => { const i = c.nums.indexOf(ps); if (i >= 0) res.learn[c.fn] = i; }); });
+  [...opd, ...inp].forEach(o => { const ps = uniq(o.pet); if (!ps) return; o.cl.calls.forEach(c => { const i = c.nums.map(sbNo).indexOf(ps); if (i >= 0) res.learn[c.fn] = i; }); });
   const numOf = o => { const cl = o.cl || { calls: [], data: {} };
-    if (cl.pno) return [String(cl.pno), '칸 속 번호'];
-    for (const c of cl.calls) { const i = res.learn[c.fn]; if (i != null && c.nums[i]) return [String(c.nums[i]), '차트 여는 코드']; }
-    const hit = [...new Set([...cl.calls.flatMap(c => c.nums), ...Object.values(cl.data)].map(String).filter(v => K.has(v)))];
+    if (cl.pno) return [sbNo(cl.pno), '칸 속 번호'];
+    for (const c of cl.calls) { const i = res.learn[c.fn]; if (i != null && c.nums[i]) return [sbNo(c.nums[i]), '차트 여는 코드']; }
+    const hit = [...new Set([...cl.calls.flatMap(c => c.nums), ...Object.values(cl.data)].map(sbNo).filter(v => K.has(v) && !sbRoomLike(K.get(v))))];   // 이름이 '호텔'로 잘못 들어간 카드의 번호는 근거로 안 씀 (그 번호도 틀릴 수 있음)
+    const same = hit.filter(v => nn(o.pet) && K.get(v) === nn(o.pet)); if (same.length === 1) return [same[0], '번호·이름 일치'];
     if (hit.length === 1) return [hit[0], '케어 노트 번호와 일치'];
     return ['', '']; };
-  [...opd, ...inp].forEach(o => { const [ps, how] = numOf(o);
+  // 찾은 번호가 케어 노트에서 다른 이름의 아이면 엉뚱한 숫자를 읽은 것일 수 있어 '번호 못 찾음'으로 (방 이름이 이름으로 들어간 옛 카드는 예외)
+  const num = o => { const r = numOf(o), a = r[0] ? K.get(r[0]) : '', b = nn(o.pet); return a && b && !sbRoomLike(a) && !a.includes(b) && !b.includes(a) ? ['', ''] : r; };
+  res.oldOpd = opdY.map(o => ({ pet: String(o.pet || '').slice(0, 30), psno: num(o)[0] }));
+  [...opd, ...inp].forEach(o => { const [ps, how] = num(o);
     const it = { kind: o.kind, pet: String(o.pet || '').slice(0, 30), sp: o.sp || '', room: o.kind === '외래' ? '' : String(o.room || '').slice(0, 30), hold: o.kind === '외래' ? sbSkipOf(o) : '' };
     if (ps) res.items.push({ ...it, psno: ps, how }); else res.unknown.push(it); });
   return res;

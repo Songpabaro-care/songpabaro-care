@@ -29,7 +29,7 @@ async function ilClaim(id) {
 }
 async function ilRun(req) {
   const now = Date.now(), td = today();
-  const res = { t: now, id: req.id, by: req.by || '', apply: false, lines: [], unknown: [], err: '', n: {} };
+  const res = { t: now, id: req.id, v: 512 /* 앱이 보는 확장 버전: 이보다 옛것은 카드를 빼는 반영을 앱이 막음 */, by: req.by || '', apply: false, lines: [], unknown: [], err: '', n: {} };
   const put = async () => { res.lines = res.lines.slice(0, 120); res.unknown = res.unknown.slice(0, 60); await fb('PUT', P('ilres'), res); await rsLog(`🔄 맞추기 (${res.by}) · ${res.err || (res.apply ? '반영 ' : '미리보기 ') + res.lines.length + '건'}`); };
   const GAP = 15 * 60000, last = (await rsGet('ilLast')) || 0, snap = await rsGet('ilSnap');
   // 미리보기 뒤 10분 안에 '이대로 반영'을 누르면 진료대기를 다시 받지 않고 그 미리보기 결과로 반영 (인투링크 요청 추가 없음)
@@ -40,6 +40,7 @@ async function ilRun(req) {
   const cfg = (await fb('GET', P('config/sync'))) || {};
   res.apply = !!(req.apply || cfg.ilApply);
   const care = (await fb('GET', P('care_patients'))) || {}, dis = (await fb('GET', P('discharged_patients'))) || {};
+  const digits = sbNo;   // 번호는 앞의 0을 빼고 견줌 (0100 = 100)
   const cards = Object.values(care).filter(c => c && c.id), cBy = {}, dBy = {};
   cards.forEach(c => { const k = digits(c.chartNo); if (k) cBy[k] = c; });
   Object.values(dis).forEach(c => { if (!c || !c.id) return; const k = digits(c.chartNo); if (k && (!dBy[k] || (c.dischargedTs || 0) > (dBy[k].dischargedTs || 0))) dBy[k] = c; });
@@ -48,7 +49,7 @@ async function ilRun(req) {
   if (reuse) { d = snap.d; res.reused = true; }
   else {
     await bgRule(true); await ensureOff();
-    d = await chrome.runtime.sendMessage({ t: 'collectWait', to: 'off', q: { pets, learn: (await rsGet('ilLearn')) || {} } });
+    d = await chrome.runtime.sendMessage({ t: 'collectWait', to: 'off', q: { pets, learn: (await rsGet('ilLearn2')) || {} } });
     if (!d || (d.err && d.err.length)) { res.err = ((d && d.err) || ['응답 없음']).join(' / '); return put(); }
     // 번호를 못 찾은 줄: 인투링크 환축 목록에서 고객명+동물명으로 다시 찾기 (미리보기 화면과 같은 방식)
     // 입원·호텔이 있으면 입원일까지 거슬러, 외래만이면 오늘 내원 페이지만 읽음
@@ -57,18 +58,18 @@ async function ilRun(req) {
         const needDeep = d.unknown.some(u => u.kind !== '외래');
         const deep = await chrome.runtime.sendMessage({ t: 'collect', to: 'off', opt: { deep: needDeep, diag: false } });
         const di = (deep && deep.items || []).filter(x => x.psno);
-        const nk = x => String(x || '').replace(/\s+/g, '');
+        const nk = sbNm;
         const keep = [];
         for (const u of d.unknown) {
-          const c = di.filter(x => x.kind === u.kind && nk(x.pet) === nk(u.pet));
-          const ps = [...new Set(c.map(x => x.psno))];
+          const c = di.filter(x => x.kind === u.kind && nk(u.pet) && nk(x.pet) === nk(u.pet));
+          const ps = [...new Set(c.map(x => sbNo(x.psno)))];
           if (ps.length === 1) d.items.push({ ...u, psno: ps[0], how: '환축 목록' }); else keep.push(u);
         }
         d.unknown = keep;
       } catch (e) { /* 못 읽으면 그 줄은 그대로 둠 (지우지 않음) */ }
     }
-    await rsSet('ilLearn', d.learn || {});
-    await rsSet('ilSnap', { id: req.id, t: now, d: { items: d.items, unknown: d.unknown, oldInp: d.oldInp || [], nOpd: d.nOpd, nInp: d.nInp } });
+    await rsSet('ilLearn2', d.learn || {});
+    await rsSet('ilSnap', { id: req.id, t: now, d: { items: d.items, unknown: d.unknown, oldInp: d.oldInp || [], oldOpd: d.oldOpd || [], nOpd: d.nOpd, nInp: d.nInp } });
   }
   res.n = { opd: d.nOpd, inp: d.nInp, unknown: d.unknown.length };
   res.unknown = d.unknown.map(u => `${u.kind} · ${u.pet || '(이름 없음)'}`);
@@ -85,6 +86,9 @@ async function ilRun(req) {
   // 휴지통: 방에는 요약(slim)만, 전체는 trq 로 올려 서버 PC가 가져가게 함 (서버 PC에 못 올리면 전체를 그대로 둠)
   const trashDel = (c, why) => async () => { const base = { t: Date.now(), by: '인투링크 맞추기', kind: 'patient', label: `${c.name || '#' + digits(c.chartNo)} (${why})`.slice(0, 120) }, data = { room: 'care', p: c }; let key = null, ok = false; try { const r = await fb('POST', P('trash'), { ...base, slim: 1 }); key = r && r.name; if (key) { await fb('PUT', P(`trq/${key}`), { t: base.t, kind: 'patient', data }); ok = true; } } catch (e) { /* 아래에서 전체를 그대로 보관 */ } if (!ok) { if (key) await fb('PATCH', P(`trash/${key}`), { data, slim: null }); else await fb('POST', P('trash'), { ...base, data }); } await fb('DELETE', P(`care_patients/${c.id}`)); };
   const back = (x, cat) => async () => { const c = { ...x, category: cat, catBy: 'intolink', catAt: Date.now() }; ['dischargedAt', 'dischargedTs', 'autoOut', 'syncOut'].forEach(k => delete c[k]); await fb('PUT', P(`care_patients/${c.id}`), c); await fb('DELETE', P(`discharged_patients/${x.id}`)); };
+  // 그 사이 지워진 카드에 쓰면 이름 없는 카드가 생기므로, 있을 때만 고침
+  const patch = (c, v) => async () => { if (!(await fb('GET', P(`care_patients/${c.id}`)))) throw new Error('그 사이 카드가 없어졌어요'); await fb('PATCH', P(`care_patients/${c.id}`), v); };
+  const inpNos = new Set(d.items.filter(x => x.kind !== '외래').map(x => x.psno)), inpNms = new Set([...d.items, ...(d.unknown || []), ...(d.oldInp || [])].filter(x => x.kind !== '외래').map(x => sbNm(x.pet)).filter(Boolean));
   const add = (it, cat) => async () => { const now2 = (await fb('GET', P('care_patients'))) || {}; if (Object.values(now2).some(c => c && digits(c.chartNo) === it.psno)) throw new Error('그 사이 같은 번호 카드가 생겨서 만들지 않았어요'); const id = 'p-care-' + Date.now() + '-' + it.psno; await fb('PUT', P(`care_patients/${id}`), { id, name: it.pet || '#' + it.psno, room: cat === '외래' ? '' : it.room || '', chartNo: it.psno, species: /Feline/i.test(it.sp) ? 'cat' : 'dog', spUnk: !it.sp, breed: '', owner: '', dx: '', category: cat, adm: td, auto: 'ilfix' }); };
   // 5.1: 번호가 맞는 카드는 '상태(외래·입원·호텔)'만 바꾸고, 케어 노트에 없는 번호는 새로 등록. 명단에 없다고 지우거나 퇴원시키지는 않음
   // (진료대기 뒤쪽 페이지·예전 입원 환축은 번호를 못 찾을 수 있어서 '없음'을 믿지 않음)
@@ -93,23 +97,26 @@ async function ilRun(req) {
   for (const it of d.items) {
     const k = it.psno, c = cBy[k], x = dBy[k];
     if (!k) continue;
+    if (it.kind === '외래' && inpNos.has(k)) continue;   // 입원·호텔 중인 아이의 외래 줄(수납대기 등)은 보지 않음
+    if (c && sbRoomLike(c.name) && it.pet && !sbRoomLike(it.pet) && /^(칸 속 번호|환축 목록)$/.test(it.how || '')) A.push([`✏ 이름 고침 · ${nm(c)} → ${it.pet}`, patch(c, { name: it.pet })]);
     if (!c) {
       // 인투링크에 있고 케어 노트에 같은 번호 카드가 없으면 등록 (같은 번호가 있으면 중복이라 안 만듦)
       if (madeK.has(k)) continue; madeK.add(k);
       if (it.kind === '외래' && it.hold) continue;
+      if (!it.pet) { res.lines.push(`⚠ 이름을 못 읽어 등록하지 않음 · ${it.kind} · #${k}`); continue; }
       const recentByHand = x && x.syncOut !== 'ilfix' && x.syncOut !== 'intolink' && (x.dischargedTs || 0) > now - 12 * 3600000;
       if (recentByHand) { res.lines.push(`✋ 그대로 둠 · ${it.pet} #${k} · 오늘 직접 퇴원시킨 카드`); continue; }
       if (x) A.push([`↩ 퇴원 목록에서 되돌림 · ${it.kind} · ${nm(x)}`, back(x, it.kind)]);
       else A.push([`✅ 새로 등록 · ${it.kind} · ${it.pet} #${k}`, add(it, it.kind)]);
       newN++; continue; }
-    if (it.kind === '외래') { if (it.hold && (c.category || '외래') === '외래' && c.auto) A.push([`⏸ 보류(${it.hold}) → 퇴원 목록 · ${nm(c)}`, toDis(c, `보류(${it.hold})`)]); continue; }
+    if (it.kind === '외래') { if (it.hold && (c.category || '외래') === '외래' && c.auto && !inpNms.has(sbNm(c.name))) A.push([`⏸ 보류(${it.hold}) → 퇴원 목록 · ${nm(c)}`, toDis(c, `보류(${it.hold})`)]); continue; }
     if ((c.category || '외래') !== it.kind) {
       if (c.catBy === 'manual') res.lines.push(`✋ 그대로 둠 · ${nm(c)} · 직접 '${c.category || '외래'}'로 바꾼 카드 (인투링크는 ${it.kind})`);
-      else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: it.kind, catBy: 'intolink', catAt: Date.now() })]);
+      else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, patch(c, { category: it.kind, catBy: 'intolink', catAt: Date.now() })]);
     }
   }
   // 번호는 못 찾았지만 이름이 같은 외래 카드가 딱 하나면 → 같은 카드(기록 유지)를 호텔·입원으로 옮기자고 제안 (미리보기에서 확인 후 반영)
-  const nmK = x => String(x || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '');
+  const nmK = x => sbRoomLike(x) ? '' : sbNm(x);
   const moved = new Set();
   for (const u of (d.unknown || []).filter(u => u.kind !== '외래')) {
     const key = nmK(u.pet); if (!key) continue;
@@ -117,18 +124,19 @@ async function ilRun(req) {
     if (same.length !== 1) continue;
     const c = same[0]; if (moved.has(c.id) || (c.category || '외래') !== '외래' || c.catBy === 'manual') continue;
     moved.add(c.id);
-    A.push([`🏥 ${nm(c)} · 외래 → ${u.kind} (이름이 같아 같은 카드로 봄 · 번호는 못 찾음 · 확인해 주세요)`, async () => fb('PATCH', P(`care_patients/${c.id}`), { category: u.kind, room: u.room || c.room || '', catBy: 'intolink', catAt: Date.now() })]);
+    A.push([`🏥 ${nm(c)} · 외래 → ${u.kind} (이름이 같아 같은 카드로 봄 · 번호는 못 찾음 · 확인해 주세요)`, patch(c, { category: u.kind, room: u.room || c.room || '', catBy: 'intolink', catAt: Date.now() })]);
   }
   // 인투링크 목록 = 현황. 단, 그 구역(외래 / 입원·호텔)의 인투링크 줄을 '전부' 번호로 찾았을 때만 목록에 없는 카드를 정리
   // (한 줄이라도 번호를 못 찾으면 그게 그 카드일 수 있어서 그 구역은 아무것도 빼지 않음)
   const seenK = new Set(d.items.map(it => it.psno));
   const unkOpd = (d.unknown || []).filter(u => u.kind === '외래').length, unkInp = (d.unknown || []).length - unkOpd;
-  const inpCards = cards.filter(c => (c.category || '외래') !== '외래').length;
-  const unkInpNoName = (d.unknown || []).filter(u => u.kind !== '외래' && !nmK(u.pet)).length;   // 이름도 없는 줄만 '아무것도 못 뺌'으로 막음 · 이름이 있으면 같은 이름 카드만 지키고 나머지는 정리
-  const inpOK = !unkInpNoName && !(!d.nInp && inpCards >= 2), opdOK = !unkOpd && !unkInpNoName;   // 입원·호텔 줄 번호를 못 찾았으면 '외래에서 막 옮겨간 아이'일 수 있어 외래 정리도 미룸
-  const hideNm = new Set([...(d.unknown || []), ...(d.oldInp || [])].filter(u => u.kind !== '외래').map(u => String(u.pet || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, '')).filter(Boolean));
+  const inpCards = cards.filter(c => (c.category || '외래') !== '외래').length, cardNm = new Set(cards.map(c => nmK(c.name)).filter(Boolean));
+  const unkInpNoName = (d.unknown || []).filter(u => u.kind !== '외래' && !cardNm.has(nmK(u.pet))).length;   // 이름이 없거나, 그 이름의 카드가 없는 줄(다르게 적힌 같은 아이일 수 있음)이 있으면 아무것도 빼지 않음 · 같은 이름 카드가 있으면 그 카드만 지키고 나머지는 정리
+  const inpOK = !unkInpNoName && !(!d.nInp && !(d.oldInp || []).length && inpCards), opdOK = !unkOpd && !unkInpNoName;   // 입원·호텔 줄 번호를 못 찾았으면 '외래에서 막 옮겨간 아이'일 수 있어 외래 정리도 미룸
+  const hideNm = new Set([...(d.unknown || []), ...(d.oldInp || [])].filter(u => u.kind !== '외래').map(u => nmK(u.pet)).filter(Boolean));
+  const oldO = d.oldOpd || [], oldONo = new Set(oldO.map(o => o.psno).filter(Boolean)), oldONm = new Set(oldO.map(o => nmK(o.pet)).filter(Boolean));
   if (unkInp && inpOK) res.lines.push(`ℹ 인투링크 입원·호텔 중 번호를 못 찾은 줄 ${unkInp}개 · 같은 이름의 카드만 그대로 두고 나머지는 인투링크 기준으로 정리해요`);
-  if (!inpOK) res.lines.push(`⚠ 인투링크 입원·호텔을 제대로 읽지 못했거나 이름 없는 줄이 있어서 입원·호텔 카드는 빼지 않았어요`);
+  if (!inpOK) res.lines.push(`⚠ 인투링크 입원·호텔을 제대로 읽지 못했거나 누구인지 모르는 줄이 있어서 입원·호텔 카드는 빼지 않았어요`);
   if (!opdOK && !unkOpd) res.lines.push(`⚠ 인투링크 입원·호텔 줄을 다 알아보지 못해서 외래 카드 정리도 미뤘어요`);
   if (unkOpd) res.lines.push(`⚠ 인투링크 외래 중 번호를 못 찾은 줄이 있어서 외래 카드는 빼지 않았어요`);
   for (const c of cards) {
@@ -136,13 +144,15 @@ async function ilRun(req) {
     const cat = c.category || '외래';
     if (cat === '외래') {
       if (!opdOK) { notIn++; continue; }
-      if (hideNm.has(String(c.name || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''))) { res.lines.push(`⏳ 그대로 둠 · ${nm(c)} · 인투링크 입원·호텔에 같은 이름이 있어요 (번호 확인 전)`); continue; }
+      if (oldONo.has(k) || oldONm.has(nmK(c.name))) { res.lines.push(`⏳ 그대로 둠 · ${nm(c)} · 어제 접수해 아직 대기에 있어요`); continue; }
+      if (hideNm.has(nmK(c.name))) { res.lines.push(`⏳ 그대로 둠 · ${nm(c)} · 인투링크 입원·호텔에 같은 이름이 있어요 (번호 확인 전)`); continue; }
       if (!c.auto) { res.lines.push(`✋ 그대로 둠 · 직접 등록한 외래 · ${nm(c)}`); continue; }
       if (!hasRec(c) && !hasOrd(c) && !hasLab(c)) A.push([`🗑 정리 · 외래 · ${nm(c)} (인투링크 대기에 없음 · 기록 없음 · 최근 지운 항목에 보관)`, trashDel(c, '인투링크 대기에 없음')]);
       else A.push([`📤 퇴원 목록으로 · 외래 · ${nm(c)} (인투링크 대기에 없음 · ${hasRec(c) || hasOrd(c) ? '기록 있음' : labErr ? '검사 결과를 확인 못 해 안전하게' : '검사 결과 있음'})`, toDis(c, '인투링크 대기에 없음')]);
     } else {
       if (!inpOK) { notIn++; continue; }
-      if (hideNm.has(String(c.name || '').replace(/\s+/g, '').replace(/\(.*?\)/g, '').replace(/님$/, '').replace(/\d+$/, ''))) { res.lines.push(`⏳ 그대로 둠 · ${cat} · ${nm(c)} · 인투링크에 같은 이름 줄이 있는데 입원일이 안 맞아 못 읽었어요 (번호 확인 전)`); continue; }
+      if (sbRoomLike(c.name)) { res.lines.push(`⚠ 그대로 둠 · ${cat} · ${nm(c)} · 방 이름이 이름으로 들어간 카드예요 · 인투벳에서 이 번호가 누구인지 확인해 주세요`); continue; }
+      if (hideNm.has(nmK(c.name))) { res.lines.push(`⏳ 그대로 둠 · ${cat} · ${nm(c)} · 인투링크에 같은 이름 줄이 있는데 번호나 입원일을 확인하지 못했어요`); continue; }
       if (c.catBy === 'manual' || !c.auto) { res.lines.push(`✋ 그대로 둠 · ${cat} · ${nm(c)} · 직접 ${c.catBy === 'manual' ? "'" + cat + "'로 바꾼" : '등록한'} 카드 (인투링크 ${cat} 목록에는 없어요)`); continue; }
       A.push([`📤 퇴원 처리 · ${cat} · ${nm(c)} (인투링크 ${cat} 목록에 없음)`, toDis(c, `인투링크 ${cat} 목록에 없음`)]);
     }
