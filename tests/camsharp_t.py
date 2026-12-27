@@ -25,7 +25,7 @@ async def main():
         c,g=await go();check('처음부터 ✨ 켜짐',await g.evaluate(btn))
         await g.click('#shot');await g.wait_for_timeout(40);check('찍는 동안 "잠깐 그대로" 안내',await g.evaluate("$('#ing').style.display==='block'&&$('#shot').classList.contains('w')"))
         await g.wait_for_function("Q.length===1&&!CAM.busy");r=await see(g,0);REF=r['s']
-        check('폰 사진 기능으로 찍음(3000×4000 → 1200×1600)',[r['w'],r['h']]==[1200,1600] and await g.evaluate("PHONE.shots===1&&CAM.inf.how==='✨ 사진 기능'"))
+        check('폰 사진 기능으로 찍음(3000×4000 → 1536×2048)',[r['w'],r['h']]==[1536,2048] and await g.evaluate("PHONE.shots===1&&CAM.inf.how==='✨ 사진 기능'"))
         check('사진 크기를 정해 주지 않음(정하면 잘리는 폰이 있음)',await g.evaluate("PHONE.opt===undefined"))
         check('끝나면 안내가 사라짐',await g.evaluate("$('#ing').style.display==='none'&&!$('#shot').classList.contains('w')"))
         # 사진 기능이 흐리거나 어두우면 화면에서 고른 장면
@@ -43,7 +43,7 @@ async def main():
         check('멈춘 뒤에도 ✨ 버튼이 그대로 켜져 있음',await g.evaluate("CAM.sharp===true&&"+btn) and await g.evaluate("localStorage.camSharp===undefined"))
         await g.wait_for_function("PHONE.calls.length===2&&!!CAM.st&&!PHONE.frozen");check('멈춘 화면은 카메라를 다시 켜서 풀어 줌 · 이유 알림',await g.evaluate("$('#toast').textContent.includes('다시 켤게요')"))
         await g.evaluate("PHONE.mode='ok';PHONE.tint='#f22'");await g.wait_for_timeout(300);await shot(g,2);r=await see(g,1,(255,34,34))
-        check('다음 장은 ✨를 다시 써 봄 · 새 화면이 찍힘',r['c'] and [r['w'],r['h']]==[1200,1600] and await g.evaluate("PHONE.shots===2&&CAM.fail===0"));await c.close()
+        check('다음 장은 ✨를 다시 써 봄 · 새 화면이 찍힘',r['c'] and [r['w'],r['h']]==[1536,2048] and await g.evaluate("PHONE.shots===2&&CAM.fail===0"));await c.close()
         # 두 번 잇달아 안 되면 이번에는 장면만(매번 기다리지 않게), ✨를 껐다 켜면 다시 시도
         c,g=await go(mode='reject');await shot(g,1);await g.wait_for_function("PHONE.calls.length===2&&!!CAM.st");await g.wait_for_timeout(250);await shot(g,2);await g.wait_for_function("PHONE.calls.length===3&&!!CAM.st");await g.wait_for_timeout(250)
         check('두 번 안 되면 알림',await g.evaluate("$('#toast').textContent.includes('가장 또렷한')"));await shot(g,3)

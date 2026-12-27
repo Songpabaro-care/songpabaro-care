@@ -71,7 +71,7 @@ const $=s=>document.querySelector(s),LS={get(k){try{return localStorage.getItem(
 const FULL="index.html?cam=1#phq",ROOM=LS.get("roomCode")||"songpa-baro-care";
 const DB="https://songpabaro-default-rtdb.asia-southeast1.firebasedatabase.app",RCURL="https://photo.baroah.co.kr:8443";
 const FBK="AIzaSyB7SmDVueDq1ghmIbNTjcHGxMM2vpHSvWw";
-const MAX=40,HOLD=80,PX=1600,CFG={gap:1000,tries:44,dfail:0,mode:null,sharpMs:6000,keepMs:1500,openMs:3000};/* 한 번에 보내는 장수 · 이 폰에 두는 장수 */
+const MAX=40,HOLD=80,PX=2048,CFG={gap:1000,tries:44,dfail:0,mode:null,sharpMs:6000,keepMs:1500,openMs:3000};/* 한 번에 보내는 장수 · 이 폰에 두는 장수 */
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TT;function toast(m){const t=$("#toast");t.textContent=m;t.style.display="block";clearTimeout(TT);TT=setTimeout(()=>{t.style.display="none"},3800)}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -183,7 +183,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&purge())d
 if(GO)camOpen();
 
 /* ---------- 찍기 ---------- */
-/* 원본에서 가운데 1/dz 만 잘라 긴 변 1600px JPEG로 (저장 크기·화질은 케어 노트 사진과 같음 → LENS.jpg) */
+/* 원본에서 가운데 1/dz 만 잘라 긴 변 2048px JPEG로 (저장 크기·화질은 케어 노트 사진과 같음 → LENS.jpg) */
 function fit(src,w,h,dz){const sw=w/dz,sh=h/dz,k=Math.min(1,PX/Math.max(sw,sh)),c=document.createElement("canvas");c.width=Math.round(sw*k);c.height=Math.round(sh*k);
  const g=c.getContext("2d");g.imageSmoothingQuality="high";g.fillStyle="#fff";g.fillRect(0,0,c.width,c.height);g.drawImage(src,(w-sw)/2,(h-sh)/2,sw,sh,0,0,c.width,c.height);return c}
 async function jpg(c){const b=await LENS.jpg(c);c.width=0;return b}
