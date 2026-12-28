@@ -1418,7 +1418,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 13:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 13:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3643,10 +3643,10 @@ const cmF=(k,v)=>String(+v.toFixed(CMM[k][2]));
 /* 심장 수치 기준은 앱에 이미 있는 강아지 값만(고양이는 표시 안 함) */
 const cmRef=(k,cat)=>LABR[k]?labRg(k,cat):cat?null:({la:[0,1.6,1],lvn:[0,1.7,1],vhs:[0,10.5]})[k]||null;
 const cmOut=(r,v)=>!r?"":r[0]&&v<r[0]?"▼":v>r[1]||r[2]&&v>=r[1]?"▲":"";
-const cmIsFl=n=>/피하\s*(수액|주입)|(^|\s)(SC|SQ)\s*수액|수액\s*\(?(SC|SQ|피하)(?![a-z가-힣])/i.test(n),cmIsEo=n=>/[에어]리[스쓰]로포|erythropo|(?<![a-z])epo(?![a-z])|에포(?![가-힣])|에포(젠|카인|에틴)|epoetin/i.test(n)&&!/darbe/i.test(n),cmIsEp=n=>cmIsEo(n)||/다베포|다베(?![가-힣])|darbe|네스프|조혈/i.test(n),cmEpU=n=>cmIsEo(n)?"IU/kg":"mcg/kg";/* 조혈 주사는 약마다 단위가 달라요 */
+const cmIsFl=n=>/피하\s*(수액|주입)|(^|\s)(SC|SQ)\s*수액|수액\s*\(?(SC|SQ|피하)(?![a-z가-힣])/i.test(n),cmIsEo=n=>/[에어]리[스쓰]로포|erythropo|(?<![a-z])epo(?![a-z])|에포(?![가-힣])|에포(젠|카인|에틴)|epoi?etin|epogen|epokine/i.test(n)&&!/darb/i.test(n),cmIsEp=n=>cmIsEo(n)||/다베포|다베(?![가-힣])|darb[aeo]|aranesp|(?<![a-z])nesp(?![a-z])|네스프|조혈/i.test(n),cmEpU=n=>cmIsEo(n)?"IU/kg":"mcg/kg";/* 조혈 주사는 약마다 단위가 달라요 */
 /* 처방전의 조혈 주사 용량: 용량 칸 → 이름에 적힌 용량 → 개수 칸 · 적힌 그대로만(계산하지 않음) */
 const cmEpT=it=>{const u=String(it.u||"").trim(),m=String(it.n||"").match(/\d[\d.,]*\s*(mcg|µg|ug|iu|u|ml|cc)(\s*\/\s*kg)?(?![a-z\/])/i);return +it.q>0&&!/^(ea|t|개)?$/i.test(u)?`${it.q} ${u}`:m?m[0]:+it.ea>0?`개수 칸 ${it.ea}`:""};
-function cmName(n){const s=String(n||"").trim();if(cmIsFl(s))return"피하수액";if(/다베|darbe|네스프/i.test(s))return"다베포이에틴";if(cmIsEo(s))return"에리스로포이에틴";const r=rxsFind(s);if(r)return r[0];
+function cmName(n){const s=String(n||"").trim();if(cmIsFl(s))return"피하수액";if(/다베|darb[aeo]|aranesp|(?<![a-z])nesp(?![a-z])|네스프/i.test(s))return"다베포이에틴";if(cmIsEo(s))return"에리스로포이에틴";const r=rxsFind(s);if(r)return r[0];
  return(s.replace(/^[^\w가-힣]+/,"").replace(/\([^)]*\)/g," ").replace(/\s(IV|SC|SQ|IM|IP|PO)(?=\s|$).*$/i,"").replace(/\s*\d[\d.]*\s*(mg|mcg|ug|g|ml|cc|iu|%).*$/i,"").replace(/\b(tab|cap|inj|syr|powder)\b\.?/gi,"").replace(/\s+/g," ").trim()||s).slice(0,30)}
 const cmLines=t=>{const o=[];String(t||"").split("\n").forEach(l=>{if(l.trim())try{const x=JSON.parse(l);if(x&&typeof x==="object")o.push(x)}catch(e){}});return o};
 const cmObj=t=>{try{const x=JSON.parse(t||"null");return x&&typeof x==="object"?x:{}}catch(e){return {}}};

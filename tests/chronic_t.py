@@ -64,6 +64,7 @@ async def main():
         check('질환을 고르기 전(그 밖)에는 먹는 약이 다 보여요',await pg.evaluate("r=>cmBuild(r,false,['etc']).R.every(x=>x.on)",RAW))
         check('추가조제는 약으로 안 셈',not any('추가' in x['n'] for x in B['R']+B['J']),[x['n'] for x in B['R']])
         nm=await pg.evaluate("['(02) 피하수액 (SC)','SC 수액','다베 1','Darbepoetin inj','네스프','에포카인','에리스로포이에틴 SC','어리스로포이에틴','Erythropoietin inj','EPO','에리스로마이신','Telmisartan 80mg','레날 어드밴스드 40g'].map(cmName)");check('이름이 조금 달라도 한 줄로',nm==['피하수액','피하수액','다베포이에틴','다베포이에틴','다베포이에틴',*['에리스로포이에틴']*5,'에리스로마이신','텔미사르탄','레날 어드밴스드'],nm)
+        en=await pg.evaluate("['Darbepoetin alfa inj 25mcg','Darbepoietin','Darbopoetin SC','Aranesp','Erythropoetin 4000IU/ml','Epoetin alfa','Epokine','Erythromycin'].map(n=>[cmName(n),cmIsEp(n)])");check('영어 이름·철자 차이·제품명도 두 약으로 모여요',en==[['다베포이에틴',True]]*4+[['에리스로포이에틴',True]]*3+[en[7]] and en[7][1] is False,en)
         ep=await pg.evaluate("[{n:'다베포이에틴',u:'mcg/kg',q:1,ea:1},{n:'Darbepoetin',u:'mcg/kg',q:0,ea:1},{n:'에리스로포이에틴',u:'ml',q:0,ea:.2},{n:'에리스로포이에틴 100IU/kg',u:'EA',q:1,ea:1},{n:'에리스로포이에틴',u:'IU/kg',q:100,ea:.2}].map(cmEpT)");check('조혈 주사 용량은 용량 칸·이름·개수 칸에 적힌 그대로',ep==['1 mcg/kg','개수 칸 1','개수 칸 0.2','100IU/kg','100 IU/kg'],ep)
         z=await pg.evaluate("(()=>{const b=cmBuild({},true,['ckd']);return [b.d0,b.R.length,cmRef('la',true),cmRef('bp',false),!!cmRef('crea',true),cmBuild({lab:'깨짐',ck:'[1',rx:'x',shot:'{',man:'}'},false,['gi']).d0]})()");check('빈 기록·깨진 파일도 멈추지 않아요 · 고양이 심장·혈압은 기준을 지어내지 않아요',z==['',0,None,None,True,''],z)
         # ② 카드 ⋯ → 창 → 질환 고르면 목록에 들어감
