@@ -4,7 +4,7 @@
 # 🧾 차트 버튼(클립보드 SBMODE:id…): 차트 번호·이름만 읽음 · 뒤에 붙는 말: +u 로그인한 사람(창 맨 아래 줄 글자)도 · +ocr 그 줄은 글자 인식으로 · +copy 케어 노트가 복사까지 마치면 인투벳을 앞으로
 $ErrorActionPreference = 'Stop'
 $D = Split-Path -Parent $MyInvocation.MyCommand.Path
-$res = @{ v = 2; t = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); rows = @(); pet = ''; nums = @(); err = '' }
+$res = @{ v = 3; t = [DateTimeOffset]::Now.ToUnixTimeMilliseconds(); rows = @(); pet = ''; nums = @(); err = '' }
 $idm = $false; $opt = ''
 try { $pv = Get-Clipboard -Raw -ErrorAction SilentlyContinue; if ($pv -and $pv.StartsWith('SBMODE:id')) { $idm = $true; $opt = $pv.Substring(9) } elseif ($pv -and $pv.Length -lt 5000 -and -not $pv.StartsWith('SBPLAN:')) { $res.prev = $pv } } catch {}
 # 창을 앞으로 (이미 맨 앞이면 그대로 · Alt 를 눌렀다 떼면 윈도우가 다른 프로그램에 자리를 내줌)
@@ -14,6 +14,56 @@ function Show-Win([IntPtr]$w) {
   if ([SbPl]::GetForegroundWindow() -eq $w) { return }
   [SbPl]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [SbPl]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [void][SbPl]::SetForegroundWindow($w)
 }
+# 작은 채팅창(항상 위)이 있으면 그 창, 없으면 케어 노트 큰 창 · 작은 창만 앞에 와도 케어 노트가 결과를 읽을 수 있어서, 인투벳을 가리는 큰 창은 마지막에만
+function Show-Care([bool]$small) {
+  $c = [IntPtr]::Zero; if ($small) { try { $c = [SbPl]::Pip() } catch {} }
+  if ($c -eq [IntPtr]::Zero) { $c = [SbPl]::Find('케어 노트', 'Picture'); $script:bigUp = $true }
+  Show-Win $c
+}
+# 🔔 인투벳 위에 잠깐 뜨는 알림 (12/28 코드맨 요청): 초점을 안 뺏어서 떠 있는 동안에도 바로 Ctrl+V · 누르면 닫힘 · 잘못돼도 복사는 그대로 되게 모두 try 안에서
+function Show-Note([string]$t, [string]$d, [bool]$good) {
+  try {
+    if (-not ('SbNote' -as [type])) { Add-Type -AssemblyName System.Windows.Forms; Add-Type -ReferencedAssemblies System.Windows.Forms, System.Drawing -TypeDefinition $NOTE }
+    $a = @(0, 0, 0, 0); if ($wr -and -not [SbPl]::IsIconic($h)) { $a = $wr }
+    [SbNote]::Pop($t, $d, $good, $a[0], $a[1], $a[2], $a[3])
+  } catch {}
+}
+$NOTE = @'
+using System; using System.Drawing; using System.Windows.Forms; using System.Runtime.InteropServices;
+public class SbNote : Form {
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern IntPtr FindWindow(string c, string t);
+  [DllImport("user32.dll")] static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);
+  [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr a, int x, int y, int cx, int cy, uint f);
+  string a, b; bool ok; Font f1 = new Font("Malgun Gothic", 14f, FontStyle.Bold), f2 = new Font("Malgun Gothic", 11f); int pad, bar, h1;
+  const TextFormatFlags TF = TextFormatFlags.NoPrefix | TextFormatFlags.WordBreak;
+  protected override bool ShowWithoutActivation { get { return true; } }
+  // 초점을 안 받음(NOACTIVATE) · 항상 위 · 작업표시줄에 안 나옴
+  protected override CreateParams CreateParams { get { CreateParams p = base.CreateParams; p.ExStyle |= 0x08000000 | 0x8 | 0x80; return p; } }
+  protected override void WndProc(ref Message m) { if (m.Msg == 0x21) { m.Result = (IntPtr)3; return; } base.WndProc(ref m); }
+  public static void Pop(string t, string d, bool good, int l, int top, int r, int bot) {
+    for (int i = 0; i < 5; i++) { IntPtr o = FindWindow(null, "SBNOTE"); if (o == IntPtr.Zero) break; PostMessage(o, 0x10, IntPtr.Zero, IntPtr.Zero); System.Threading.Thread.Sleep(40); }
+    Rectangle w = r - l > 200 ? Rectangle.Intersect(new Rectangle(l, top, r - l, bot - top), Screen.FromRectangle(new Rectangle(l, top, r - l, bot - top)).WorkingArea) : Screen.PrimaryScreen.WorkingArea;
+    Application.Run(new SbNote(t, d, good, w));
+  }
+  SbNote(string t, string d, bool good, Rectangle w) {
+    a = (good ? "\u2714  " : "\u26A0  ") + t; b = d ?? ""; ok = good; Text = "SBNOTE"; FormBorderStyle = FormBorderStyle.None; ShowInTaskbar = false; StartPosition = FormStartPosition.Manual; AutoScaleMode = AutoScaleMode.None; DoubleBuffered = true;
+    BackColor = ok ? Color.FromArgb(12, 74, 58) : Color.FromArgb(122, 62, 0); ForeColor = Color.White;
+    pad = f2.Height; bar = Math.Max(6, pad / 3); int mw = Math.Max(200, Math.Min(w.Width - pad * 4, f2.Height * 30));
+    Size s1 = TextRenderer.MeasureText(a, f1, new Size(mw, 0), TF), s2 = b == "" ? Size.Empty : TextRenderer.MeasureText(b, f2, new Size(mw, 0), TF); h1 = s1.Height;
+    Size = new Size(Math.Max(s1.Width, s2.Width) + pad * 2 + bar, h1 + s2.Height + pad + (b == "" ? 0 : 4));
+    Location = new Point(w.Left + (w.Width - Width) / 2, w.Top + w.Height / 8);
+    Click += delegate { Close(); };
+    Timer tm = new Timer(); tm.Interval = ok ? 2800 : 7000; tm.Tick += delegate { tm.Stop(); Close(); }; tm.Start();
+  }
+  protected override void OnShown(EventArgs e) { base.OnShown(e); SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x0001 | 0x0002 | 0x0010 | 0x0040); }
+  protected override void OnPaint(PaintEventArgs e) {
+    using (SolidBrush br = new SolidBrush(ok ? Color.FromArgb(61, 220, 151) : Color.FromArgb(255, 179, 71))) e.Graphics.FillRectangle(br, 0, 0, bar, Height);
+    int x = bar + pad, y = pad / 2, cw = Width - x;
+    TextRenderer.DrawText(e.Graphics, a, f1, new Rectangle(x, y, cw, h1), Color.White, TF);
+    if (b != "") TextRenderer.DrawText(e.Graphics, b, f2, new Rectangle(x, y + h1 + 4, cw, Height - y - h1), Color.FromArgb(235, 240, 238), TF);
+  }
+}
+'@
 # 🔑 인투벳에 로그인한 사람: 창 맨 아래 줄의 글자만 읽어 넘김 (누구인지 고르는 건 케어 노트가 함 · 읽기만, 이 PC 안에서만)
 #   ① 그 줄에 있는 칸들의 글자 값 → ② 이름 같은 말이 없으면 그 줄만 잘라 글자 인식 · 무엇이 잘못돼도 차트 번호 읽기는 그대로 되게 모두 try 안에서
 $NOTNAME = '^(사용자|사용|로그인|접속|접속자|작성자|담당|담당자|병원|서버|버전|날짜|시간|오전|오후|.요일|정상|연결|연결됨|온라인|대기|완료|준비|알림|공지|메시지|쪽지|문자|한글|영문|인투벳)$'
@@ -102,6 +152,13 @@ public static class SbPl {
       if (t >= 10 && t <= hi && r.R - r.L >= 24 && r.B >= f - 12 && r.B <= f + 12) a.Add(c); return a.Count < 60; }, IntPtr.Zero);
     return a.ToArray(); }
   public static string Txt(IntPtr h) { var sb = new StringBuilder(256); IntPtr r; return SendMessageTimeout(h, 0x000D, (IntPtr)255, sb, 2, 120, out r) == IntPtr.Zero ? "" : sb.ToString(); }
+  // 항상 위에 떠 있는 작은 채팅창 (자리 비키기 sbdock과 같은 찾는 법)
+  [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int i);
+  [DllImport("user32.dll", CharSet=CharSet.Unicode)] static extern int GetClassName(IntPtr h, StringBuilder s, int n);
+  public static IntPtr Pip() { IntPtr hit = IntPtr.Zero;
+    EnumWindows(delegate(IntPtr h, IntPtr l) { if (!IsWindowVisible(h) || (GetWindowLong(h, -20) & 0x8) == 0) return true; StringBuilder c = new StringBuilder(256), t = new StringBuilder(512); GetClassName(h, c, 256); GetWindowText(h, t, 512);
+      string s = t.ToString(); if (c.ToString().StartsWith("Chrome_WidgetWin") && (s.IndexOf("송파바로 채팅", StringComparison.Ordinal) >= 0 || s.IndexOf("케어 노트", StringComparison.Ordinal) >= 0)) { hit = h; return false; } return true; }, IntPtr.Zero);
+    return hit; }
   public static int[] Rect(IntPtr h) { RECT r; GetWindowRect(h, out r); return new int[] { r.L, r.T, r.R, r.B }; }
   public static Bitmap Cap(IntPtr h) { RECT r; GetWindowRect(h, out r); var b = new Bitmap(r.R - r.L, r.B - r.T);
     using (var g = Graphics.FromImage(b)) { IntPtr dc = g.GetHdc(); PrintWindow(h, dc, 2); g.ReleaseHdc(dc); } return b; }
@@ -183,31 +240,46 @@ try { Set-Clipboard -Value ('SBPLAN:' + $js) } catch {}
 if ($res.id -and $opt -match '\+copy') {
   # 🧾 바로 복사: 케어 노트가 결과를 읽고 클립보드를 '붙여 넣을 글'로 바꾸면 인투벳을 앞으로 → 바로 Ctrl+V
   #   케어 노트의 답: SBMODE:show|원래 내용 = 케어 노트 창을 보여 주세요 · SBMODE:stay|원래 내용 = 창은 그대로 (둘 다 클립보드는 원래 내용으로 되돌림) · 그 밖의 글 = 복사 끝
-  #   1.5초 안에 답이 없으면(작은 채팅창을 누른 뒤 다른 곳을 눌러 못 읽음) 예전처럼 케어 노트 큰 창을 앞으로 → 거기서 읽음
+  #   SBMODE:stay;제목¶설명|원래 내용 = 창은 그대로 두고 인투벳 위 알림으로 이유를 알려 주세요 (v3)
+  #   1.5초 안에 답이 없으면(작은 채팅창을 누른 뒤 다른 곳을 눌러 못 읽음) 작은 채팅창을 앞으로 → 1.5초 더 없으면 케어 노트 큰 창
+  $n1 = ''; $n2 = ''; $nok = $false; $done = $false; $bigUp = $false; $pipUp = $false
   try {
-    $q = [SbPl]::GetClipboardSequenceNumber(); $big = $false
+    $q = [SbPl]::GetClipboardSequenceNumber()
     for ($i = 0; $i -lt 70; $i++) {
       Start-Sleep -Milliseconds 100
       if ([SbPl]::GetClipboardSequenceNumber() -ne $q -or $i -eq 2) {
         $c = ''; for ($j = 0; $j -lt 5 -and -not $c; $j++) { if ($j) { Start-Sleep -Milliseconds 40 }; try { $c = "$(Get-Clipboard -Raw -ErrorAction SilentlyContinue)" } catch {} }
         $q = [SbPl]::GetClipboardSequenceNumber()
         if (-not $c.StartsWith('SBPLAN:')) {
+          $done = $true
           if ($c.StartsWith('SBMODE:')) {
             $p0 = $c.IndexOf('|') + 1; try { if ($p0 -gt 0 -and $c.Length -gt $p0) { Set-Clipboard -Value $c.Substring($p0) } else { Set-Clipboard -Value $null } } catch {}
-            if ($c.StartsWith('SBMODE:show') -and -not $big) { Show-Win ([SbPl]::Find('케어 노트', 'Picture')) }
-          } else { Show-Win $h }
+            if ($c.StartsWith('SBMODE:show')) { if (-not $bigUp) { Show-Care $false } }
+            else { if ($pipUp -or $bigUp) { Show-Win $h }
+              if ($c.StartsWith('SBMODE:stay;') -and $p0 -gt 13) { $m = @($c.Substring(12, $p0 - 13) -split '¶'); $n1 = $m[0]; if ($m.Count -gt 1) { $n2 = $m[1] } } }
+          } else { Show-Win $h
+            # '복사됨'은 클립보드에 케어 노트가 만든 차트 글이 정말 들어 있을 때만 (그 사이 다른 글을 복사했을 수도 있음)
+            if ($c -match '^\[IntoVet ([^\]\r\n]+)\]( 이어서)?') { $nok = $true; $w = $Matches[1]; $ct = $Matches[2]
+              $nm = ''; if ($w -match '^(.*?) - (.+)$') { $w = $Matches[1]; $nm = $Matches[2] }; $w = $w -replace '^.*/', ''
+              $n1 = $(if ($nm) { "$nm · $w 복사됨" } else { "$w 복사됨" }); $n2 = $(if ($ct) { '앞에 붙인 글은 두고 그 아래에 Ctrl+V' } else { '차트 칸을 누르고 Ctrl+V' })
+            } else { $n1 = '차트 글이 복사됐는지 확인하지 못했어요'; $n2 = '붙이기 전에 케어 노트의 🧾를 다시 눌러 주세요' }
+          }
           break
         }
       }
-      if (-not $big -and $i -ge 14) { $big = $true; Show-Win ([SbPl]::Find('케어 노트', 'Picture')) }
+      if (-not $pipUp -and $i -ge 14) { $pipUp = $true; Show-Care $true } elseif ($pipUp -and -not $bigUp -and $i -ge 29) { Show-Care $false }
     }
   } catch {}
+  if (-not $done) { $n1 = '복사하지 못했어요'; $n2 = '케어 노트가 답하지 않았어요 · 🧾를 다시 눌러 주세요' }
+  if ($n1) { Show-Note $n1 $n2 $nok }
+} elseif ($idm -and $opt -match '\+copy') {
+  # 인투벳 창을 못 찾음·최소화: 큰 창 대신 작은 채팅창만 앞으로(결과를 읽고 원래 클립보드를 되돌리게) + 알림
+  try { Show-Care $true } catch {}
+  $n1 = $(if ($res.err -eq 'novet') { '인투벳 창을 못 찾았어요' } elseif ($res.err -eq 'min') { '인투벳 창이 최소화돼 있어요' } else { '인투벳 차트를 읽지 못했어요' })
+  Show-Note $n1 '복사하지 않았어요 · 차트를 띄운 채로 🧾를 다시 눌러 주세요' $false
 } else {
 # 케어 노트 창을 앞으로 (작은 채팅창 말고 큰 창)
-try {
-  $k = [SbPl]::Find('케어 노트', 'Picture'); if ($k -ne [IntPtr]::Zero) { if ([SbPl]::IsIconic($k)) { [void][SbPl]::ShowWindow($k, 9) }
-    [SbPl]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [SbPl]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero); [void][SbPl]::SetForegroundWindow($k) }
-} catch {}
+try { Show-Care $false } catch {}
 }
 # 최신 버전 받아 두기 (결과를 넘긴 뒤라 기다림 없음 · 다음 실행부터 적용)
 try { $me = $MyInvocation.MyCommand.Path; if (((Get-Date) - (Get-Item $me).LastWriteTime).TotalMinutes -gt 5) {
