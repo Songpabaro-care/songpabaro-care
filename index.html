@@ -1419,7 +1419,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 17:20</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 19:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7919,7 +7919,7 @@ const PHVMAX=157286400,PHVSEC=60,PHVNO="동영상은 병원 와이파이에서 �
    · 지울 땐 7초 동안 되돌릴 수 있고, 그 뒤에 서버 PC에서 지워요 · 자동으로 지우는 건 없어요(서버 PC가 24시간 뒤 비움)
    · [다 지었어요]: 7초 되돌리기가 지나면 서버 PC(/rx/used)가 약장 앱 재고에서 빼고(켜져 있을 때만), 성공하면 화면에서 지워요 · 실패하면 처방을 남겨 두고 다시 누르게 해요(서버 PC가 한꺼번에 빼서 두 번 빠지지 않아요)
    · 같은 환자의 고친 처방을 또 지으면 서버 PC가 3시간 안에 지은 것보다 늘어난 만큼만 빼요 */
-const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,ask:null,lastSnd:{},cache:new Map(),pic:{},vok:{},vc:null,st:{},mk:{},ck:{}};
+const RXV={on:false,list:[],sel:"",tab:{},seen:null,hid:new Map(),ac:null,snd:0,err:"",tm:null,lastSnd:{},cache:new Map(),pic:{},vok:{},vc:null,st:{},mk:{},ck:{},kn:new Map(),fin:new Map(),keep:new Set()};
 const rxvEl=()=>document.getElementById("rxv");
 const rxvHm=t=>{const m=String(t||"").match(/T(\d\d:\d\d)/);return m?m[1]:""};
 function rxvRows(r){return(r.items||[]).map(it=>{const st=(String(it.n||"").match(/(\d+(?:\.\d+)?)\s*(mg|mcg|g)\b/gi)||[]).pop(),stv=st?parseFloat(st)*(/mcg/i.test(st)?.001:/\dg\b/i.test(st)?1000:1):0,fq=+it.dy||0,dl=fq&&+it.tt?+it.tt/fq:0,days=Number.isInteger(dl)&&dl>0?dl:+r.days||Math.round(dl);
@@ -7933,8 +7933,8 @@ const rxvMis=it=>it.raw?(rxvPo(it)?"숫자를 못 읽었어요 · 읽은 글자:
    그런 숫자를 맞춰 보면 멀쩡한 처방이 "문제"로 떠서 모든 기기가 울려요 → PO가 아닌 줄은 검산·용량 판단·재고에서 빼요. 줄은 버리지 않고 처방전에 그대로 보여 주고, 안 봤다고 회색으로 적어요(rxvEtc)
    · 경로가 비었는데 mg/kg 줄의 숫자까지 모자라면 PO가 잘려 읽힌 것일 수 있어서 PO처럼 알려요 · 숫자를 못 나눈 줄(raw)은 그 글자 속에서 찾아요 */
 const rxvN=v=>v===null||v===undefined||v===""||isNaN(+v)?null:+v,rxvGap=it=>[it.q,it.qt,it.ea,it.dy,it.tt].some(v=>rxvN(v)===null);
-/* 조제료 줄: '추가조제' '추가조제(SID)' '조제료 3일'처럼 약 이름이 없는 줄 · 경로에 PO가 적혀 있어도 약이 아니에요 */
-const rxvFee=it=>/조제/.test(it.n||"")&&!String(it.n).replace(/추가|야간|휴일|조제|[료비]|[sbtq]id|eod|\d+\s*(일분?|회분?|봉|포)?|[^a-z가-힣]/gi,"");
+/* 조제료 줄: '추가조제' '추가조제(SID)' '조제료 3일' '내복약-가루약'(12/28 진짜 처방전: mg 0 0 0 1 1)처럼 약 이름이 없는 줄 · 경로에 PO가 적혀 있어도 약이 아니에요 */
+const rxvFee=it=>/조제|내복약|가루약|물약|알약/.test(it.n||"")&&!String(it.n).replace(/추가|야간|휴일|조제|내복약|가루약|물약|알약|시럽|캡슐|[료비]|[sbtq]id|eod|\d+\s*(일분?|회분?|봉|포)?|[^a-z가-힣]/gi,"");
 function rxvPo(it){if(rxvFee(it))return false;const rt=String(it.rt||"").trim().replace(/^([sbtq]id|eod|qod|qd)$/i,"")/* 횟수 말은 경로가 아니에요 */,kg=/\/\s*(kg|cat|dog|head)\b/i;
  if(it.raw)return/(^|[^a-z])p\.?o\.?(?![a-z])/i.test(it.raw)||kg.test(it.raw)&&!/(^|\s)(SC|SQ|IM|IV|IP|CRI|O[UDS]|A[UDS]|외용|주사|점안|점이|도포|흡입)(?=\s|$)/i.test(it.raw);
  return/^(p\.?[o0]?\.?(?![a-z])|oral|경구|내복)/i.test(rt)||!/[a-z가-힣]/i.test(rt)&&kg.test(it.u||"")&&rxvGap(it)}
@@ -7970,58 +7970,99 @@ const RXV_MULTI=[{re:/gabapentin|가바펜틴/i,s:[100,300]},{re:/spironolactone
 /* 📷 사진 필수 약: 이 약이 처방에 있으면 [다 지었어요] 전에 알약 사진을 꼭 찍어야 해요 · 목록은 ⚙ 설정에서 이 기기마다 고쳐요 · 스테로이드는 일부러 뺐어요 */
 const RXPIC_DEF="furosemide,푸로세미드,퓨로세미드,torsemide,torasemide,토르세미드,토라세미드,spironolactone,스피로놀락톤,스피로락톤,tolvaptan,톨밥탄,chlorothiazide,클로로티아지드,enalapril,에날라프릴,benazepril,베나제프릴,ramipril,라미프릴,imidapril,이미다프릴,telmisartan,텔미사르탄,amlodipine,암로디핀,pimobendan,피모벤단,atenolol,아테놀롤,diltiazem,딜티아젬,digoxin,디곡신,rivaroxaban,리바록사반,sildenafil,실데나필,trilostane,트릴로스탄,methimazole,메티마졸,thiamazole,티아마졸,levothyroxine,레보티록신,insulin,인슐린,desmopressin,데스모프레신";
 function rxpList(){const v=qls("rxpic");return String(v==null?RXPIC_DEF:v).split(/[,\n]/).map(x=>x.trim().toLowerCase()).filter(Boolean)}
-function rxpNeed(r){const L=rxpList();return(r.items||[]).filter(it=>{const n=String(it.n||"").toLowerCase();return L.some(k=>n.includes(k))}).map(it=>it.n)}
+/* 나가는 약이 없는 주사 줄(PO가 아니고 EA 0: 병원에서 놓은 Diltiazem Inj. 등)은 찍을 알약이 없어서 빼요(12/28 · 인투벳 처방전의 주사 줄은 EA가 0이에요) */
+function rxpNeed(r){const L=rxpList();return(r.items||[]).filter(it=>{const n=String(it.n||"").toLowerCase();return L.some(k=>n.includes(k))&&(it.raw||rxvPo(it)||+it.ea>0)}).map(it=>it.n)}
 function rxvMulti(it){const n=String(it.n||""),e=RXV_MULTI.find(x=>x.re.test(n));if(!e)return"";const st=[...n.matchAll(/(\d+(?:\.\d+)?)\s*mg\b/gi)].pop();return"함량이 "+e.s.join("·")+"mg 두 가지예요"+(st?" · 이 처방은 "+st[1]+"mg":"")+" · 꺼낸 약의 함량을 꼭 확인하세요"}
 const rxvLv=a=>Math.max(-1,...a.map(o=>o.lv));
 /* 환자(동물 번호)별 → 같은 내용(id)끼리 묶음 */
 const rxvPk=r=>r.no||("?"+(r.sp||"")+(r.bw||""));
+/* 처방 번호(q)는 서버 PC 프로그램이 새 버전으로 다시 켜지면 1부터 다시예요 → 받은 시각까지 붙여서 구분해요. 12/28까지는 번호만 봐서, 화면을 켜 둔 기기에서 아까 끝낸 번호와 같은 번호로 온 새 처방이 안 보였어요 */
+const rxvQ=e=>e.q+"@"+(e.at||0);
+/* ---- 같은 환자의 처방이 여러 장일 때 (12/28 코드맨: "한 번 뽑았는데 다른 게 나옴") ----
+   인투벳에서 고쳐서 다시 뽑으면 처방일(초)이 달라서 따로 한 장이 와요. 전에는 새 장을 다 지으면 고치기 전 장이 아무 표시 없이 지금 처방처럼 떠서, 손에 든 종이와 약이 달랐어요.
+   → 더 나중에 뽑은 장이 있으면(남아 있든 이미 지었든) 먼저 뽑은 장은 "이전 처방"(g.old): 크게 알리고 흐리게, [다 지었어요] 대신 [이전 처방 지우기]·[이것도 지어야 해요]만. 저절로 지우지는 않아요(따로 지을 처방일 수도 있어요)
+   · 다시 뽑은 것인지는 약 이름이 절반 넘게 같은지로 봐요(rxvLike, 조제료 줄은 빼고). 약이 다르면 따로 지을 처방으로 보고 안 잠그고 알려만 줘요
+   · RXV.kn = 본 처방의 약(이름 없이), RXV.fin = 다 지은 처방(이 기기에서 누른 것 + 서버 PC가 2시간 동안 알려 주는 것). 둘 다 메모리에만 24시간 · RXV.keep = [이것도 지어야 해요]를 누른 장 */
+function rxvKnow(j){const s=Date.now();(j.list||[]).forEach(e=>{const r=e.r||{};if(r.id)RXV.kn.set(r.id,{s,at:e.at||0,r:{id:r.id,no:r.no,t:r.t,items:r.items||[]}})});
+ (j.done||[]).forEach(d=>{const [id,no]=String(d.k||"").split(":");if(id&&no&&!(RXV.fin.get(id)||{}).me)RXV.fin.set(id,{s,no,at:+d.at||0,by:d.by||""})});[RXV.kn,RXV.fin].forEach(M=>M.forEach((v,k)=>{if(s-v.s>864e5)M.delete(k)}))}
+const rxvNs=r=>[...new Set((r.items||[]).filter(it=>!rxvFee(it)).map(it=>String(it.n||"")))],rxvLike=(a,b)=>{const A=rxvNs(a),B=rxvNs(b),m=Math.max(A.length,B.length);return m>0&&A.filter(n=>B.includes(n)).length/m>=.5};
+/* 이전 장(a) → 나중 장(b)에서 달라진 곳: k = "-" 빠진 약 · "+" 새 약 · "~" 숫자가 바뀐 약(tx에 무엇이) */
+function rxvDf(a,b){const F=[["q","용량"],["ea","EA"],["dy","하루"],["tt","총 횟수"],["qt","총량"],["u","단위"],["rt","경로"],["raw","읽은 글자"]],v=(x,k)=>x[k]==null?"":String(x[k]),A=(a.items||[]).slice(),B=(b.items||[]).slice(),o=[];
+ for(let i=A.length-1;i>=0;i--){const j=B.findIndex(y=>y.n===A[i].n&&F.every(([k])=>v(y,k)===v(A[i],k)));if(j>=0){A.splice(i,1);B.splice(j,1)}}
+ A.forEach(x=>{const j=B.findIndex(y=>y.n===x.n);if(j<0)return o.push({k:"-",n:x.n});const y=B.splice(j,1)[0],c=F.filter(([k])=>v(x,k)!==v(y,k)),m=c.filter(([k])=>k!=="qt"||c.length<2);o.push({k:"~",n:x.n,tx:m.slice(0,3).map(([k,l])=>`${l} ${v(x,k)||"빈칸"}→${v(y,k)||"빈칸"}`).join(", ")})});
+ B.forEach(y=>o.push({k:"+",n:y.n}));return o}
+/* 같은 환자의 다른 장과의 관계: nw = 나중에 다시 뽑은 장 · unk = 내용을 모르는 다른 처방을 이 장이 온 뒤에 지음(새로 켠 기기) · left = 나중에 뽑은, 약이 다른 처방은 이미 지음 · pv = 이 장이 다시 뽑은 앞 장 · 각각 f = 이미 지은 것 */
+function rxvKin(p,g){if(!p.no)return{};const lt=(a,b)=>a.r.t&&b.r.t&&a.r.t!==b.r.t?a.r.t<b.r.t:a.at<b.at,A=p.list.filter(x=>x!==g).map(x=>({id:x.id,r:x.r,at:x.at})),F=[];
+ RXV.fin.forEach((f,id)=>{if(String(f.no)===String(p.no)&&!p.list.some(x=>x.id===id)){const k=RXV.kn.get(id);F.push({id,f,r:k&&k.r,at:k?k.at:f.at})}});
+ const L=[...A,...F.filter(x=>x.r)],last=a=>a.reduce((m,x)=>!m||lt(m,x)?x:m,null),nw=L.filter(x=>lt(g,x)),lk=x=>rxvLike(x.r,g.r);
+ return{nw:last(nw.filter(lk)),left:last(nw.filter(x=>x.f&&!lk(x))),unk:F.filter(x=>!x.r&&x.f.at>g.at).sort((a,b)=>b.f.at-a.f.at)[0],pv:last(L.filter(x=>lt(x,g)&&lk(x)))}}
+/* 환자마다 {list 장(나중에 뽑은 것부터), wait 지을 장 수, old 이전 처방 수, lv 경고(이전 처방은 빼고)} · 지을 것이 없는 환자는 맨 뒤 */
 function rxvGroups(){const P=new Map();
- RXV.list.filter(e=>!RXV.hid.has(e.q)).forEach(e=>{const r=e.r||{},pk=rxvPk(r);let p=P.get(pk);if(!p){p={pk,no:r.no||"",nm:r.nm||"",ow:r.ow||"",sp:r.sp||"",bw:r.bw,sx:r.sx||"",age:r.age||"",prints:new Map(),at:0};P.set(pk,p)}
-  let g=p.prints.get(r.id);if(!g){g={id:r.id,r,qs:[],at:0};p.prints.set(r.id,g)}g.qs.push(e.q);g.at=Math.max(g.at,e.at||0);p.at=Math.max(p.at,e.at||0);if(e.at>=g.at)g.r=r});
- const L=[...P.values()].map(p=>{p.list=[...p.prints.values()].sort((a,b)=>(b.r.t||"").localeCompare(a.r.t||"")||b.at-a.at);p.lv=Math.max(...p.list.map(g=>rxvLv(rxvJudge(g.r))));return p}).sort((a,b)=>b.at-a.at);return L}
+ RXV.list.filter(e=>!RXV.hid.has(rxvQ(e))).forEach(e=>{const r=e.r||{},pk=rxvPk(r);let p=P.get(pk);if(!p){p={pk,no:r.no||"",nm:r.nm||"",ow:r.ow||"",sp:r.sp||"",bw:r.bw,sx:r.sx||"",age:r.age||"",prints:new Map(),at:0};P.set(pk,p)}
+  let g=p.prints.get(r.id);if(!g){g={id:r.id,r,qs:[],at:0};p.prints.set(r.id,g)}g.qs.push(rxvQ(e));g.at=Math.max(g.at,e.at||0);p.at=Math.max(p.at,e.at||0);if(e.at>=g.at)g.r=r});
+ return[...P.values()].map(p=>{p.list=[...p.prints.values()].sort((a,b)=>(b.r.t||"").localeCompare(a.r.t||"")||b.at-a.at);p.list.forEach(g=>{g.kin=rxvKin(p,g);g.old=!!(g.kin.nw||g.kin.unk)&&!RXV.keep.has(g.id)});
+  const W=p.list.filter(g=>!g.old);p.wait=W.length;p.old=p.list.length-p.wait;p.lv=Math.max(-1,...W.map(g=>rxvLv(rxvJudge(g.r))));return p}).sort((a,b)=>!a.wait-!b.wait||b.at-a.at)}
+/* 지금 보이는 환자와 장 */
+function rxvCur(gs){gs=gs||rxvGroups();const p=gs.find(x=>x.pk===RXV.sel)||gs[0];return{p,g:p&&(p.list.find(x=>x.id===RXV.tab[p.pk])||p.list[0])}}
 /* 소리: 새 처방 = 딩동, 경고 있음 = 낮은 삐삐삐 · 같은 환자는 10초 안에 한 번만 · 화면에서 🔔를 눌러야 켜져요(브라우저 규칙) */
 /* 소리는 화면을 한 번 눌러야 나요(브라우저 규칙) · 켜 둔 기기는 아무 데나 처음 누를 때 저절로 준비돼요 */
 function rxvAudio(){if(!RXV.snd&&qls("rxvsnd")!=="1")return;try{if(!RXV.ac)RXV.ac=new (window.AudioContext||window.webkitAudioContext)();if(RXV.ac.state==="suspended")RXV.ac.resume()}catch(e){}}
 function rxvBeep(w){if(!RXV.snd)return;try{rxvAudio();const A=RXV.ac,n=A.currentTime,T=w?[[330,0],[330,.22],[330,.44]]:[[880,0],[1175,.18]];
  T.forEach(([f,d])=>{const o=A.createOscillator(),g=A.createGain();o.frequency.value=f;o.type=w?"square":"sine";g.gain.setValueAtTime(.0001,n+d);g.gain.exponentialRampToValueAtTime(w?.25:.3,n+d+.02);g.gain.exponentialRampToValueAtTime(.0001,n+d+.17);o.connect(g);g.connect(A.destination);o.start(n+d);o.stop(n+d+.2)})}catch(e){}}
-function rxvIngest(list){RXV.list=list;const first=RXV.seen===null;if(first)RXV.seen=new Set();const now=Date.now(),fresh=[];
- list.forEach(e=>{if(!RXV.seen.has(e.q)){RXV.seen.add(e.q);if(!first)fresh.push(e)}});
+function rxvIngest(list){const c0=rxvCur();RXV.list=list;const first=RXV.seen===null;if(first)RXV.seen=new Set();const now=Date.now(),fresh=[];
+ list.forEach(e=>{const q=rxvQ(e);if(!RXV.seen.has(q)){RXV.seen.add(q);if(!first)fresh.push(e)}});
  const by={};fresh.forEach(e=>{const r=e.r||{},k=r.no||r.id;by[k]=(by[k]||0)||rxvLv(rxvJudge(r))>=1?1:0});
  Object.keys(by).forEach(k=>{if(now-(RXV.lastSnd[k]||0)<10000)return;RXV.lastSnd[k]=now;rxvBeep(by[k]===1)});if(fresh.length&&rxaOn())rxaNote(fresh.map(e=>e.r||{}));
- const gs=rxvGroups();if(!gs.some(p=>p.pk===RXV.sel))RXV.sel=gs[0]?gs[0].pk:""}
+ const gs=rxvGroups();if(!gs.some(p=>p.pk===RXV.sel))RXV.sel=gs[0]?gs[0].pk:"";
+ /* 보던 환자의 처방이 다시 뽑혀 저절로 새 장으로 바뀐 직후: 옛 장을 보고 누르던 손이 새 장의 [다 지었어요]를 누르지 않게 잠깐 안 눌려요 */
+ const c1=rxvCur(gs);if(!first&&c0.g&&c1.g&&c0.p.pk===c1.p.pk&&c0.g.id!==c1.g.id)RXV.guard=Date.now()+700}
 /* 겹쳐 불리면 마지막 것만 · 처방 전용 기기는 이 창이 다른 프로그램에 가려져 있어도 계속 확인해요(윈도우 알림을 띄우려고) */
 async function rxvPoll(){if(!RXV.on)return;const me=RXV.run=(RXV.run||0)+1;rxcOff(RXV.tm);if(document.hidden&&!rxaOn()){RXV.tm=rxcSet(rxvPoll,3000);return}try{const tok=await auTok(),c=new AbortController(),tm=rxcSet(()=>c.abort(),4000);
   const r=await fetch(phRecv()+"/rx",{headers:{"X-SB-Token":tok},signal:c.signal,cache:"no-store"});rxcOff(tm);
   if(r.status===401)throw new Error("이 기기가 아직 승인되지 않았어요 · 원장님 기기에서 🔐 기기 승인을 해 주세요");if(!r.ok)throw new Error("서버 PC가 이상해요 (http "+r.status+")");
   const j=await r.json();if(me!==RXV.run||!RXV.on)return;/* 그새 닫았으면 버려요: 닫은 뒤 온 처방을 이미 본 것으로 적으면 안 돼요 */RXV.err="";RXV.hb=j.hb===undefined?undefined:j.hb;RXV.hbAt=Date.now();RXV.st=j.st||{};rxvIngest(j.list||[]);rxnMark(j)}catch(e){if(me!==RXV.run||!RXV.on)return;RXV.err=e&&e.name==="AbortError"?"서버 PC에 닿지 않아요 · 병원 와이파이인지 확인해 주세요":(e&&e.message&&!/Failed to fetch|NetworkError|Load failed/i.test(e.message)?e.message:"서버 PC에 닿지 않아요 · 병원 와이파이·크롬 \"로컬 네트워크\" 허용을 확인해 주세요")}
  if(me!==RXV.run||!RXV.on)return;rxvRender();RXV.tm=rxcSet(rxvPoll,3000)}
-async function rxvDelNow(qs){try{const tok=await auTok();await fetch(phRecv()+"/rx/del",{method:"POST",headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify({q:qs})})}catch(e){}}
+/* 지금 목록에 있는 것만 번호로 바꿔 보내요(서버 PC가 다시 켜졌으면 같은 번호가 다른 처방일 수 있어요) */
+async function rxvDelNow(ks){const qs=RXV.list.filter(e=>ks.includes(rxvQ(e))).map(e=>e.q);if(!qs.length)return;try{const tok=await auTok();await fetch(phRecv()+"/rx/del",{method:"POST",headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify({q:qs})})}catch(e){}}
 /* 지우기: 바로 가리고, 7초 안에 [되돌리기]가 없으면 서버 PC에서 지워요 */
-function rxvHide(qs,label,used,job,ok,nx){qs.forEach(q=>RXV.hid.set(q,1));
- const tm=setTimeout(async()=>{RXV.undo=null;let fail=false,picNote="";
-  if(job){try{picNote=await job()}catch(e){qs.forEach(q=>RXV.hid.delete(q));RXV.note="⚠ 사진이 서버 PC에 아직 저장 안 됐어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 서버 PC가 켜져 있는지 확인해 주세요)";RXV.nt=0;rxvRender();return}}
+/* o: used 재고로 보낼 것 · job 사진 저장 · ok 끝난 뒤 할 일 · nx 재고에서 안 빼는 줄 수 · fin 다 지은 장의 id(되돌리거나 실패하면 다 지은 것에서 빼요) · 되돌리기 줄에 얹은 것(RXV.undo.more)은 끝난 뒤 같이 해요 */
+function rxvHide(qs,label,o={}){const{used,job,ok,nx,fin}=o,more=[],back=()=>{qs.forEach(q=>RXV.hid.delete(q));if(fin)RXV.fin.delete(fin)};qs.forEach(q=>RXV.hid.set(q,1));
+ const tm=setTimeout(async()=>{if(RXV.undo&&RXV.undo.tm===tm)RXV.undo=null;let fail=false,picNote="";
+  if(job){try{picNote=await job()}catch(e){back();RXV.note="⚠ 사진이 서버 PC에 아직 저장 안 됐어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 서버 PC가 켜져 있는지 확인해 주세요)";RXV.nt=0;rxvRender();return}}
   if(used&&!used.items.length)RXV.note=nx?`PO가 아닌 ${nx}줄은 재고에서 안 뺐어요`:"";
   else if(used){try{const tok=await auTok(),c=new AbortController(),t2=setTimeout(()=>c.abort(),25000);
     const r=await fetch(phRecv()+"/rx/used",{method:"POST",signal:c.signal,headers:{"X-SB-Token":tok,"Content-Type":"application/json"},body:JSON.stringify(used)});clearTimeout(t2);
     const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error("stock");
     RXV.note=j.off?"약장 앱 재고 연결이 아직 꺼져 있어요 · 재고는 안 빠졌어요":j.dup?"이미 뺀 처방이에요 · 두 번 안 빼요":(j.dry?"🧪 시험 모드예요 · 재고는 안 빠졌어요 (서버 PC 로그에 '빼려던 것'이 남아요)":j.same>0&&!(j.n>0||j.short>0)?"방금 지은 처방과 같은 약이라 재고에서 더 안 뺐어요":`📦 약장 앱 재고에서 뺐어요`)+(!j.dry&&(j.less>0||j.same>0&&(j.n>0||j.short>0))?" · 고친 처방이라 늘어난 만큼만 뺐어요":"")+((j.unk>0?` · 연결 안 된 약 ${j.unk}개는 약장 앱에서 연결해 주세요`:"")+(j.skip>0?` · 낱개로 안 세는 약 ${j.skip}개는 안 뺐어요`:"")+(j.short>0?` · 재고가 모자란 약: ${(j.shortN||[]).join(", ")||j.short+"개"}`:"")+(nx&&!j.off&&!j.dup&&!j.dry?` · PO가 아닌 ${nx}줄은 안 뺐어요`:""))
    }catch(e){fail=true}}
-  if(fail){qs.forEach(q=>RXV.hid.delete(q));RXV.note="⚠ 재고 차감에 실패했어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 약장 앱에서 직접 빼 주세요)";RXV.nt=0}
-  else{await rxvDelNow(qs);qs.forEach(q=>RXV.hid.set(q,2));RXV.nt=Date.now();if(job&&job.fin)job.fin();if(ok)ok();if(picNote)RXV.note=picNote+(RXV.note?" · "+RXV.note:"")}
-  rxvRender()},7000);RXV.undo={qs,label,tm,used};rxvRender()}
-function rxvUndo(){const u=RXV.undo;if(!u)return;clearTimeout(u.tm);u.qs.forEach(q=>RXV.hid.delete(q));RXV.undo=null;RXV.ask=null;rxvRender()}
-function rxvPaper(g,newest){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),MU=(r.items||[]).map(rxvMulti),f=(a,b)=>`<div class="f"><span>${a}</span><span>:&nbsp;${esc(String(b))}</span></div>`,nw=newest&&newest.r;
+  if(fail){back();RXV.note="⚠ 재고 차감에 실패했어요 · 처방은 그대로 두었어요 · 다시 [다 지었어요]를 눌러 주세요 (계속 안 되면 약장 앱에서 직접 빼 주세요)";RXV.nt=0}
+  else{await rxvDelNow(qs);qs.forEach(q=>RXV.hid.set(q,2));RXV.nt=Date.now();if(job&&job.fin)job.fin();if(ok)ok();more.forEach(f=>f());if(picNote)RXV.note=picNote+(RXV.note?" · "+RXV.note:"")}
+  rxvRender()},7000);RXV.undo={qs,label,tm,fin,back,more};rxvRender()}
+function rxvUndo(){const u=RXV.undo;if(!u)return;clearTimeout(u.tm);u.back();RXV.undo=null;rxvRender()}
+/* newest = 견줄 나중 장(이전 처방이면 "달라짐" 표시) · prev = 이 장이 다시 뽑은 앞 장의 내용(새 약 "새로", 숫자가 바뀐 약 "고침") */
+function rxvPaper(g,newest,prev){const r=g.r,J=rxvJudge(r),CK=rxvCheck(r),MU=(r.items||[]).map(rxvMulti),f=(a,b)=>`<div class="f"><span>${a}</span><span>:&nbsp;${esc(String(b))}</span></div>`,nw=newest&&newest.r;
  const same=it=>nw&&(nw.items||[]).some(x=>x.n===it.n&&x.q===it.q&&x.dy===it.dy&&x.tt===it.tt&&x.qt===it.qt),dt=String(r.t||"").replace("T"," ");
- const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},own=rxvOwn(it,r),w=o.lv>=1,mu=MU[i]?`<tr class="rxv-mu"><td class="wm" colspan="8">🔶 ${esc(MU[i])}</td></tr>`:"",ck=(CK[i]||[]).length?`<tr class="rxv-w l2"><td class="wm" colspan="8">⚠️ 읽기 의심 · ${esc(CK[i].join(" / "))}</td></tr>`:"",chg=newest&&newest!==g&&!same(it)?'<span class="rxv-chg">달라짐</span>':"";
+ const rows=(r.items||[]).map((it,i)=>{const o=J[i]||{lv:-1},own=rxvOwn(it,r),w=o.lv>=1,mu=MU[i]?`<tr class="rxv-mu"><td class="wm" colspan="8">🔶 ${esc(MU[i])}</td></tr>`:"",ck=(CK[i]||[]).length?`<tr class="rxv-w l2"><td class="wm" colspan="8">⚠️ 읽기 의심 · ${esc(CK[i].join(" / "))}</td></tr>`:"",was=prev&&!rxvFee(it)?(prev.items||[]).filter(x=>x.n===it.n):null,cw=newest&&newest!==g&&!same(it)?"달라짐":was?!was.length?"새로":was.some(x=>x.q===it.q&&x.dy===it.dy&&x.tt===it.tt&&x.qt===it.qt)?"":"고침":"",chg=cw?`<span class="rxv-chg">${cw}</span>`:"";
   const ckk=g.id+"|"+i,ck0=RXV.ck[ckk],cc=ck0?" ckd":"";
   /* rxv-vl=종이 모양 한 줄(넓은 화면) · 폰: 이름 옆에 큰 알 수(rxv-ve) + 아래 한 줄(rxv-vp). 둘 중 하나만 보여요(CSS). 폰에서는 글이 길면 줄만 늘고 숫자는 절대 쪼개지지 않아요 */
   const rc=`${w?" rxv-w"+(o.lv>=2?" l2":""):""}${cc}`,ut=(it.u||"")+(it.uf?" "+it.uf:""),pv=(l,v)=>v===undefined||v===null||v===""?"":`<span>${l} <b>${esc(v)}</b></span>`;
   return `<tbody class="rxv-g${w?" w"+(o.lv>=2?2:1):""}"><tr class="rxv-nl${rc}"><td class="dn" colspan="8" data-rv="ckrow" data-c="${esc(ckk)}"><span class="rxv-nn">${ck0?"✅":"⬜"}&nbsp;${esc(it.n)} ${chg}</span>${it.raw?"":`<span class="rxv-ve"><small>EA</small> <b>${esc(it.ea)}</b></span>`}</td></tr>`+(it.raw?"":`<tr class="rxv-vp${rc}"><td colspan="8" data-rv="ckrow" data-c="${esc(ckk)}"><div class="rxv-vd"><span><b>${esc(it.q)}</b> ${esc(ut)}</span>${pv("Qty_T",it.qt)}${pv("Dy",it.dy)}${pv("Tt",it.tt)}${it.rt?`<span>${esc(it.rt)}</span>`:""}</div></td></tr><tr class="rxv-vl${rc}" data-rv="ckrow" data-c="${esc(ckk)}"><td></td><td>${esc(ut)}</td><td>${esc(it.q)}</td><td>${esc(it.qt)}</td><td>${esc(it.ea)}</td><td>${esc(it.dy)}</td><td>${esc(it.tt)}</td><td>${esc(it.rt)}</td></tr>`)+mu+ck+(o.lv>=1?`<tr class="rxv-w${o.lv>=2?" l2":""}"><td class="wm" colspan="8">${o.lv>=2?"🔴":"🟠"} ${esc(o.msg||"")}</td></tr>`:o.lv<0&&o.msg&&!o.sup?`<tr><td class="wm gr" colspan="8">⚪ ${esc(o.msg)}</td></tr>`:"")+(own?`<tr><td class="wm gr" colspan="8">📅 ${esc(own)}</td></tr>`:"")+`<tr class="rxv-sp${w?"":cc}"><td colspan="8"></td></tr></tbody>`}).join("");
  /* rxv-phd = 폰에서만 보이는 짧은 머리(종이 머리 8줄 대신 두 줄 · 이름과 체중은 맨 위 줄 rxv-who 에 늘 보여요) · rxv-sm = 폰에서만 보이는 글 */
- const pst=g.qs.length>1?g.qs.length+"번 출력됨":"1번 출력",md=dt.match(/^\d+-(\d+)-(\d+) (\d\d:\d\d)/),J2=a=>a.filter(Boolean).map(x=>esc(String(x))).join(" · ");
- return `<div class="rxv-paper"><div class="rxv-phd"><div>${J2([r.bw!=null&&r.bw!==""?"":"⚠️ 체중 안 적힘",r.sp,r.age,r.sx])}</div><div>${J2(["보호자 "+(r.ow||"-"),"No. "+(r.no||"-"),md?+md[1]+"/"+ +md[2]+" "+md[3]:dt])}</div></div><div class="stamp">${pst}</div><div class="hosp">송파바로동물병원</div><h3>처 방 전</h3><div class="eq"></div>
+ const ow=g.kin&&g.kin.nw?"이전 처방":"확인 필요",pst=g.old?ow:g.qs.length>1?g.qs.length+"번 출력됨":"1번 출력",md=dt.match(/^\d+-(\d+)-(\d+) (\d\d:\d\d)/),J2=a=>a.filter(Boolean).map(x=>esc(String(x))).join(" · ");
+ return `<div class="rxv-paper${g.old?` old" data-w="${ow}`:""}"><div class="rxv-phd"><div>${J2([r.bw!=null&&r.bw!==""?"":"⚠️ 체중 안 적힘",r.sp,r.age,r.sx])}</div><div>${J2(["보호자 "+(r.ow||"-"),"No. "+(r.no||"-"),md?+md[1]+"/"+ +md[2]+" "+md[3]:dt])}</div></div><div class="stamp">${pst}</div><div class="hosp">송파바로동물병원</div><h3>처 방 전</h3><div class="eq"></div>
  <div class="fg">${f("고객 이름",r.ow||"-")}${f("동물 이름",r.nm||"-")}${f("동물 번호",r.no||"-")}${f("몸 무 게",(r.bw!=null&&r.bw!==""?r.bw+" KG":"-"))}${f("축　　종",r.sp||"-")}${f("나　　이",r.age||"-")}${f("성　　별",r.sx||"-")}${f("처방 일수",(r.days?r.days+" 일":"-"))}</div><div class="eq"></div>
- <table class="tbl"><tbody><tr class="rxv-hd"><th>약 ${(r.items||[]).length}개<span class="rxv-sm"> · ${r.days?esc(String(r.days))+"일치":"일수 안 적힘"}</span><span class="rxv-sm rxv-pst${g.qs.length>1?" m":""}">${pst}</span></th><th>Unit</th><th>Qty</th><th>Qty_T</th><th>EA</th><th>Dy</th><th>Tt</th><th>RT</th></tr></tbody>${rows}</table><div class="eq"></div><div class="foot">처방일 : ${esc(dt)}</div></div>`}
+ <table class="tbl"><tbody><tr class="rxv-hd"><th>약 ${(r.items||[]).length}개<span class="rxv-sm"> · ${r.days?esc(String(r.days))+"일치":"일수 안 적힘"}</span><span class="rxv-sm rxv-pst${g.old||g.qs.length>1?" m":""}">${pst}</span></th><th>Unit</th><th>Qty</th><th>Qty_T</th><th>EA</th><th>Dy</th><th>Tt</th><th>RT</th></tr></tbody>${rows}</table><div class="eq"></div><div class="foot">처방일 : ${esc(dt)}</div></div>`}
+const rxvPvR=g=>{const v=g.kin.pv;return v&&!(v.f&&g.at-v.f.at>108e5)?v.r:null};
+/* 처방일 시각(초까지: 종이 맨 아래와 맞춰 보게) · 날짜가 다르면 날짜도 */
+const rxvT=(t,ref)=>{const m=String(t||"").match(/^\d+-(\d+)-(\d+)T(\d\d:\d\d:\d\d)/);return m?(ref&&String(ref).slice(0,10)!==String(t).slice(0,10)?+m[1]+"/"+ +m[2]+" ":"")+m[3]:rxvHm(t)||"시각 모름"};
+/* 처방전 위 안내: 이전 처방(크게) · 이것도 짓기로 한 이전 처방 · 다른 처방을 먼저 지은 환자 · 다시 뽑은 새 장 */
+function rxvOd(p,g){const K=g.kin||{},t=x=>`<u>${esc(rxvT(x.r.t,g.r.t))}</u>`,me=esc(rxvT(g.r.t)),dn=f=>f?` (${esc([hhmm(f.at),f.by].filter(Boolean).join(" "))})`:"",box=(c,h)=>`<div class="rxv-od${c}">${h}</div>`,
+ df=(h,a,b)=>{const D=rxvDf(a,b);return D.length?`<div class="df">${h} ${D.slice(0,5).map(x=>`<span class="${x.k==="-"?"m":x.k==="+"?"p":"c"}">${x.k==="-"?"뺀 약":x.k==="+"?"새 약":"고친 약"} <b>${esc(x.n)}</b>${x.tx?` (${esc(x.tx)})`:""}</span>`).join(" ")}${D.length>5?` <span>외 ${D.length-5}곳</span>`:""}</div>`:'<div class="df">약과 숫자는 모두 같아요</div>'},also="이 장도 따로 지을 처방이면 [이것도 지어야 해요]를 눌러 주세요.";
+ if(K.nw){const x=K.nw,d=df("나중 처방에서",g.r,x.r);return g.old?box("",`<b class="h">⏪ 이전 처방이에요 · ${me}</b><div>나중에 뽑은 ${t(x)} 처방${x.f?`을 이미 지었어요${dn(x.f)}. 보통은 지우면 돼요. `:"이 따로 있어요. 보통은 그것만 지으면 돼요. "}${also}</div>${d}`):box(" n",`⏪ 먼저 뽑은 이전 처방(${me})이에요 · 나중에 뽑은 처방은 ${t(x)}${dn(x.f)}${d}`)}
+ if(K.unk)return g.old?box("",`<b class="h">⏪ 이미 지은 처방인지 확인해 주세요 · ${me}</b><div>이 처방이 온 뒤에 같은 환자의 다른 처방을 다 지었어요${dn(K.unk.f)}. 종이 맨 아래 처방일과 맞춰 보고, ${also}</div>`):box(" n",`⏪ 같은 환자의 다른 처방을 이미 지었어요${dn(K.unk.f)} · 이 장의 처방일은 ${me}`);
+ if(K.left)return box(" n",`📄 같은 환자의 다른 처방이에요(${me}) · 이미 지은 ${t(K.left)} 처방과 약이 달라요. 이것도 지을 처방인지 종이를 봐 주세요.`);
+ const v=K.pv;if(!v||v.f&&g.at-v.f.at>108e5)return"";/* 다 지은 지 3시간이 넘었으면 새 처방으로 봐요(재고 차감과 같은 기준) */
+ const D=rxvDf(v.r,g.r).length,ms=!v.f&&D&&RXV.st[v.id+":"+p.no];return box(" n",(v.f?`🔁 이미 지은 ${t(v)} 처방${dn(v.f)}을 다시 뽑은 거예요${D?"":" · 두 번 짓지 않게 확인해 주세요"}`:D?`🔁 ${t(v)} 처방을 고쳐서 다시 뽑은 것 같아요`:`🔁 같은 처방을 한 번 더 뽑았어요 (앞 장 ${t(v)})`)+(D||v.f?df(D?"달라진 곳:":"",v.r,g.r):"")+(ms?`<div>🔵 ${esc(ms.by||"누군가")} 님이 앞 장을 짓는 중이었어요 · 바뀐 것을 알려 주세요</div>`:""))}
 function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.createElement("style");s.id="rxvCss";s.textContent=`
 /* 9100: 카메라(9000)·혈당 알림(9001) 위, 🩺 호출(9400~9500)·🫀 CPR(9500)·🚨 응급(9600) 아래 → 응급은 처방 화면 위로 보여요 */
 #rxv{position:fixed;inset:0;z-index:9100;overscroll-behavior:contain;background:var(--bg,#eef2f1);color:var(--ink,#14201f);overflow:auto;font-size:15px;overflow-wrap:anywhere;--rx-on:#f3fbfa;--rx-gh:#e4ebea}
@@ -8039,7 +8080,6 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 .rxv-paper .foot{text-align:right;font-size:14px}.rxv-paper .stamp{position:absolute;right:14px;top:12px;border:2px solid var(--brand,#0b7a75);color:var(--brand,#0b7a75);border-radius:6px;padding:2px 8px;font-family:"Noto Sans KR",sans-serif;font-size:12px;font-weight:700;transform:rotate(4deg)}
 .rxv-chg{background:var(--warn-s,#fbeed6);color:var(--warn,#a8680f);border-radius:6px;font-size:12px;padding:1px 7px;font-family:"Noto Sans KR",sans-serif;font-weight:500}
 #rxv .alert{margin-top:10px;background:var(--bad-s,#fbe4e4);border:2px solid var(--bad,#c93a3a);border-radius:12px;padding:10px 14px;color:var(--bad,#c93a3a);font-weight:700}
-#rxv .alert.rxv-ask{background:var(--card,#fff);border-color:var(--brand,#0b7a75);color:var(--ink,#14201f)}
 #rxv .btns{display:flex;gap:10px;margin-top:12px}#rxv .btns button{font:inherit;border:0;border-radius:12px;padding:15px;font-size:17px;cursor:pointer}#rxv .go{background:var(--brand,#0b7a75);color:#fff;flex:1;font-weight:700}#rxv .gh{background:var(--rx-gh)}#rxv .dl{background:var(--card,#fff);border:1px solid var(--line,#dfe6e4)!important;color:var(--bad,#c93a3a)}
 /* [다 지었어요]는 약이 많아도 늘 화면 아래에 · 되돌리기 줄은 그 위로 */
 #rxv .rxv-act{position:sticky;bottom:0;z-index:2;background:var(--bg,#eef2f1);margin:4px -4px 0;padding:0 4px calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 12px -14px #0007}#rxv .rxv-act .btns{margin-top:0;padding-top:10px}#rxv .rxv-act .alert{margin-top:8px}@media(max-height:480px){#rxv .rxv-act{position:static;box-shadow:none}}/* 낮은 화면은 고정하지 않아요(처방전이 안 보여서) · 눕힌 폰은 아래 폰 묶음에서 얇은 줄로 다시 고정해요 */
@@ -8050,8 +8090,12 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 #whoM{z-index:100001}#rxv .vcp{background:var(--card,#fff);border-color:var(--bad,#c93a3a)}#rxv .vcp.o{border-color:#d9a21b;color:#8a5a00}#rxv .vcp small{font-weight:400}#rxv .picrow{display:flex;gap:10px;align-items:center;margin-top:10px}#rxv .picbtn{font:inherit;flex:1;border:2px dashed var(--brand,#0b7a75);background:var(--rx-on);color:var(--brand-d,#085c58);border-radius:14px;padding:18px;font-size:19px;font-weight:700;cursor:pointer}#rxv .picbtn.has{border-style:solid;background:var(--card,#fff);padding:8px 14px;font-size:15px}#rxv .picth{height:76px;border-radius:10px;border:1px solid #cfd6d4}#rxv .picx{background:var(--card,#fff);border:1px solid var(--line,#dfe6e4);border-radius:10px;padding:10px 12px;font:inherit;cursor:pointer}
 #rxv .rxv-hb{background:var(--warn-s,#fbeed6);color:var(--warn,#a8680f);font-weight:700;padding:9px 14px;border-bottom:1px solid #e9d3a6}#rxv .rxv-hb small{font-weight:400}
 #rxv .empty{color:var(--mute,#566664);text-align:center;padding:60px 10px}#rxv .empty .btns{max-width:340px;margin:22px auto 0}
+/* ⏪ 이전 처방(크게·종이는 흐리게) · .n = 파란 안내(다시 뽑은 새 장, 같은 환자의 다른 처방) */
+#rxv .rxv-od{background:#14201f;color:#fff;border-radius:12px;padding:11px 15px;margin-bottom:10px;font-size:15px;line-height:1.5}#rxv .rxv-od .h{display:block;font-size:20px;line-height:1.35}#rxv .rxv-od u{font-weight:700;text-underline-offset:3px}#rxv .rxv-od .df>span{display:inline-block;border-radius:8px;padding:0 8px;margin:2px 0;background:#ffffff24;max-width:100%;box-sizing:border-box}#rxv .rxv-od .m{color:#ffc2b8}#rxv .rxv-od .p{color:#a6ecc0}#rxv .rxv-od .c{color:#ffe49a}
+#rxv .rxv-od.n{background:#e3eefc;color:#0b3f86;padding:8px 14px;font-size:14px}#rxv .rxv-od.n .df>span{background:#fff}#rxv .rxv-od.n .m{color:#b52f2f}#rxv .rxv-od.n .p{color:#14702f}#rxv .rxv-od.n .c{color:#7a4d00}
+.rxv-paper.old>*{opacity:.5}.rxv-paper.old .stamp{opacity:1;border-color:var(--bad);color:var(--bad)}.rxv-paper.old::after{content:attr(data-w);position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-16deg);font:800 clamp(42px,12vw,88px)/1 "Noto Sans KR","Malgun Gothic",sans-serif;color:var(--bad);opacity:.26;white-space:nowrap;pointer-events:none}#rxv .btns .od{background:#14201f;color:#fff;flex:1 1 auto;font-weight:700}#rxv .rxv-odb{flex-wrap:wrap}#rxv .rxv-odb button{flex:1 1 auto;white-space:nowrap}#rxv .rxv-bdg.od{background:#5b6a67}
 /* 🌙 어두운 화면(자동이면 밤 9시~아침 7시): 처방전은 흰 종이 그대로 두고(위 .rxv-paper 가 밝은 색을 다시 정해요) 둘레만 어둡게. 새 바탕색을 넣을 때 #fff 로 고정하지 말고 var(--card)를 써요 · tests/rxdark_t.py */
-:root[data-theme=dark] #rxv{--rx-on:#14302d;--rx-gh:#2b3a37}:root[data-theme=dark] #rxv .pill:not(.bad):not(.rxv-x),:root[data-theme=dark] #rxv .picbtn{color:#7fd6c9}:root[data-theme=dark] #rxv .rxv-x{background:#e7f0ee;color:#14201f}:root[data-theme=dark] #rxv .go{background:#0f857b}:root[data-theme=dark] #rxv .rxv-pt .rxv-by{color:#8cc2ff}:root[data-theme=dark] #rxv .rxv-bdg{background:#c93a3a}:root[data-theme=dark] #rxv .vcp.o{color:var(--warn)}:root[data-theme=dark] #rxv .bar{outline:1px solid #55656a}
+:root[data-theme=dark] #rxv{--rx-on:#14302d;--rx-gh:#2b3a37}:root[data-theme=dark] #rxv .pill:not(.bad):not(.rxv-x),:root[data-theme=dark] #rxv .picbtn{color:#7fd6c9}:root[data-theme=dark] #rxv .rxv-x{background:#e7f0ee;color:#14201f}:root[data-theme=dark] #rxv .go{background:#0f857b}:root[data-theme=dark] #rxv .rxv-pt .rxv-by{color:#8cc2ff}:root[data-theme=dark] #rxv .rxv-bdg{background:#c93a3a}:root[data-theme=dark] #rxv .vcp.o{color:var(--warn)}:root[data-theme=dark] #rxv .bar{outline:1px solid #55656a}:root[data-theme=dark] #rxv .rxv-od:not(.n),:root[data-theme=dark] #rxv .btns .od{background:#e7f0ee;color:#14201f}:root[data-theme=dark] #rxv .rxv-od:not(.n) .df>span{background:#fff}:root[data-theme=dark] #rxv .rxv-od .m{color:#b52f2f}:root[data-theme=dark] #rxv .rxv-od .p{color:#14702f}:root[data-theme=dark] #rxv .rxv-od .c{color:#7a4d00}
 /* 📱 폰 배치(RXPH: 세운 폰 + 눕힌 폰). 다른 규칙에 안 덮이게 맨 끝에 둬요. 이름·단위·숫자가 아무리 길어도 줄만 늘고 옆으로 안 밀려요(tests/rxphone_t.py) */
 @media${RXPH}{
 #rxv .rxv-lg{display:none}#rxv .rxv-sm{display:inline}#rxv .rxv-nb{white-space:nowrap}
@@ -8063,10 +8107,10 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 #rxv .rxv-pts{flex:none;display:flex;gap:6px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;margin:0 -8px;padding:0 8px}#rxv .rxv-pts::-webkit-scrollbar{display:none}#rxv .rxv-pts.one{display:none}
 #rxv .rxv-pt{flex:none;display:grid;grid-template-columns:minmax(0,auto) 1fr;align-items:center;column-gap:5px;max-width:64vw;box-sizing:border-box;margin:0;padding:4px 11px;border-radius:12px;line-height:1.35}#rxv .rxv-pt b,#rxv .rxv-pt small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #rxv .rxv-pt b{grid-area:1/1}#rxv .rxv-pt small{grid-column:1/-1}#rxv .rxv-pt .rxv-bdg{grid-area:1/2;float:none;margin:0;justify-self:start}#rxv .rxv-pt .rxv-no,#rxv .rxv-pt .rxv-cn,#rxv .rxv-pt.mk .rxv-ow{display:none}
-/* 처방전 한 장: 위에서부터 (다른 장도 지울까요) · 탭 · 빨간 안내 · 약 목록 · 사진, 맨 끝은 늘 아래에 붙는 버튼 줄 */
-#rxv .rxv-sh{flex:1 0 auto;display:flex;flex-direction:column;width:100%;min-width:0}#rxv .alert.rxv-ask{order:-1;margin:0 0 8px}#rxv .rxv-ask .pill{min-height:40px;margin-top:6px;padding:4px 16px;font-size:14px}#rxv .rxv-act{order:9}
+/* 처방전 한 장: 위에서부터 탭 · 이전 처방/다시 뽑음 안내 · 빨간 안내 · 약 목록 · 사진, 맨 끝은 늘 아래에 붙는 버튼 줄 */
+#rxv .rxv-sh{flex:1 0 auto;display:flex;flex-direction:column;width:100%;min-width:0}#rxv .rxv-act{order:9}
 #rxv .rxv-tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:8px}#rxv .rxv-tab{box-sizing:border-box;padding:2px 4px 2px 10px}#rxv .rxv-tab .rxv-tl{padding:4px 0;line-height:1.3}#rxv .rxv-ti{display:block;font-size:12px;font-weight:400}
-#rxv .rxv-warn{padding:9px 12px;margin-bottom:8px;font-size:14px;line-height:1.4}#rxv .rxv-warn b{font-size:16px}#rxv .alert{margin-top:8px;padding:8px 11px;font-size:14px;line-height:1.4}#rxv .alert.rxv-mu2{padding:6px 11px;font-size:13px}
+#rxv .rxv-od{padding:9px 12px;margin-bottom:8px;font-size:14px;line-height:1.45}#rxv .rxv-od .h{font-size:18px}#rxv .rxv-od.n{padding:7px 11px;font-size:13px}#rxv .rxv-warn{padding:9px 12px;margin-bottom:8px;font-size:14px;line-height:1.4}#rxv .rxv-warn b{font-size:16px}#rxv .alert{margin-top:8px;padding:8px 11px;font-size:14px;line-height:1.4}#rxv .alert.rxv-mu2{padding:6px 11px;font-size:13px}
 .rxv-paper{padding:8px 10px 6px;border-radius:12px;font-family:inherit;font-variant-numeric:tabular-nums;line-height:1.35}.rxv-paper .stamp,.rxv-paper .hosp,.rxv-paper h3,.rxv-paper .eq,.rxv-paper .fg,.rxv-paper .foot{display:none}
 .rxv-paper .rxv-phd{display:flex;flex-wrap:wrap;gap:0 16px;font-size:13px;line-height:1.45;color:#4a5553}.rxv-paper .rxv-phd>div{min-width:0;max-width:100%}
 .rxv-paper .tbl,.rxv-paper .tbl tbody,.rxv-paper .tbl tr,.rxv-paper .tbl td{display:block}.rxv-paper .tbl tr.rxv-vp{display:block}.rxv-paper .tbl tr.rxv-vl,.rxv-paper .tbl tr.rxv-hd th:not(:first-child){display:none}
@@ -8076,6 +8120,7 @@ function rxvCss(){if(document.getElementById("rxvCss"))return;const s=document.c
 .rxv-paper .rxv-ve{display:block;flex:none;white-space:nowrap;line-height:1}.rxv-paper .rxv-ve small{font-size:11px;font-weight:400;color:#4a5553}.rxv-paper .rxv-ve b{font-size:21px;color:#111}
 .rxv-paper .rxv-vp td{white-space:normal;text-align:left;padding:1px 2px 1px 27px;cursor:pointer}.rxv-paper .rxv-vd{display:flex;flex-wrap:wrap;gap:0 11px;font-size:14px;color:#4a5553}.rxv-paper .rxv-vd span{max-width:100%}.rxv-paper .rxv-vd b{color:#111;white-space:nowrap}.rxv-paper .tbl td.wm{font-size:13.5px;padding:1px 4px 2px 27px}
 #rxv .picrow,#rxv .btns{flex-wrap:wrap}#rxv .picrow{margin-top:8px}#rxv .picbtn{flex:1 1 auto;overflow-wrap:normal;padding:11px;font-size:16px;border-radius:12px}#rxv .btns button{flex:1 1 auto;overflow-wrap:normal;padding:14px 12px;font-size:16px}#rxv .btns .go{flex-grow:3}
+#rxv .rxv-act>.rxv-odb button{min-height:48px;padding:4px 12px;font-size:15px}
 /* 맨 아래 줄: [▶ 짓기 시작][👥 2명] [✅ 다 지었어요][🗑] · 좁거나 글씨가 크면 두 줄 · 짓는 중이면 그 이름이 윗줄에 */
 #rxv .rxv-act{position:sticky;margin:auto -8px 0;padding:0 8px calc(8px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 12px -14px #0007}#rxv .rxv-act>.btns{gap:6px 5px;padding-top:8px}#rxv .rxv-dn{display:flex;gap:5px;flex:1 1 auto}#rxv .rxv-dn button{min-height:48px;padding:4px 7px;font-size:15px;white-space:nowrap}#rxv .rxv-dn .dl{flex:none;min-width:42px;font-size:17px}
 #rxv .rxv-act .mkbar{position:static;height:auto;flex:1 1 auto;display:flex}#rxv .rxv-act .mki{position:static;flex:1 1 auto;flex-wrap:nowrap;gap:5px;max-width:none;padding:0;background:none;box-shadow:none}#rxv .rxv-act .mki button{flex:none;min-height:48px;padding:4px 7px;border-radius:12px;font-size:15px}#rxv .rxv-act .mki .mkgo{flex:1 1 auto}
@@ -8088,25 +8133,24 @@ function rxvRender(){try{rxvRender0()}catch(e){const o=rxvEl();if(!o||!RXV.on)re
    → 약이 첫 화면에 바로 보여요. 모양은 CSS 맨 끝의 폰 묶음이, 버튼 자리만 여기(rxvPh)서 정해요. rxv-lg = 넓은 화면에서만 보이는 글, rxv-sm = 폰에서만 보이는 글 */
 const RXPH="(max-width:640px),(max-height:480px) and (max-width:960px)",rxvPh=()=>matchMedia(RXPH).matches;
 addEventListener("resize",()=>{if(RXV.on&&RXV.ph!==undefined&&RXV.ph!==rxvPh())rxvRender()});
-function rxvRender0(){const o=rxvEl();if(!o||!RXV.on)return;const ph=RXV.ph=rxvPh(),gs=rxvGroups(),p=gs.find(x=>x.pk===RXV.sel)||gs[0],cur=p&&(RXV.tab[p.pk]&&p.list.find(g=>g.id===RXV.tab[p.pk])||p.list[0]),
+function rxvRender0(){const o=rxvEl();if(!o||!RXV.on)return;const ph=RXV.ph=rxvPh(),gs=rxvGroups(),{p,g:cur}=rxvCur(gs),nWt=gs.reduce((a,x)=>a+x.wait,0),nOd=gs.reduce((a,x)=>a+x.old,0),
  ic=sp=>/feline|cat|고양이/i.test(sp)?"🐱":/canine|dog|개/i.test(sp)?"🐶":"🐾",lg=t=>`<span class="rxv-lg">${t}</span>`,who=!RXV.err&&cur?`<b class="rxv-who">${ic(p.sp)}&nbsp;${esc(p.nm||"No. "+(p.no||"-"))}${cur.r.bw!=null&&cur.r.bw!==""?` <span>${esc(String(cur.r.bw))}kg</span>`:""}</b>`:"";
  const hb=RXV.hb,hbBad=!RXV.err&&hb!==undefined&&(!hb||hb.st!=="ok"||hb.age>90),hbMsg=!hb?"진료실 처방 읽기 프로그램 신호가 없어요 · 아직 연결된 적이 없거나 꺼져 있어요":hb.st!=="ok"?"진료실 읽기 프로그램은 켜져 있는데 엿보기 선(USB 변환기)을 못 찾고 있어요":`진료실 읽기 프로그램 신호가 ${Math.max(1,Math.round(hb.age/60))}분 전에 끊겼어요 · 꺼졌는지 확인해 주세요`,
- top=`<div class="rxv-top"><b class="rxv-ttl${who?" has":""}">💊 처방 화면</b>${who}<button class="pill${RXV.snd?"":" bad"}" data-rv="snd" aria-label="${RXV.snd?"소리 끄기":"소리 켜기"}">${!RXV.snd?"🔕"+lg(" 소리 켜기"):RXV.ac&&RXV.ac.state==="running"?"🔔"+lg(" 소리 켜짐"):"🔔 "+lg("화면을 ")+"누르면 소리"+lg("가 나요")}</button>${UPB.classList.contains("on")?`<button class="pill" data-rv="upd">🔄 새 버전${lg(" 받기")}</button>`:""}<span class="sp"></span><span class="meta">${lg((RXV.err?"":"서버 PC 연결됨 ● ")+(!RXV.err&&hb&&!hbBad?"진료실 읽기 연결됨 ● ":""))}대기 ${gs.reduce((a,x)=>a+x.list.length,0)}장${(n=>n&&gs.length>1?`<span class="rxv-sm rxv-wn"> · 경고 ${n}명</span>`:"")(gs.filter(x=>x.lv>=1).length)/* 폰은 칩이 한 줄이라 경고 난 환자가 화면 밖에 있을 수 있어요 */}</span><button class="pill rxv-x" data-rv="x">✕ ${RXV.pop?lg("닫고 ")+"하던 화면으로":"닫기"}</button></div>${hbBad?`<div class="rxv-hb">⚠️ ${esc(hbMsg)}<br><small>처방전을 출력해도 이 화면에 안 올라올 수 있어요</small></div>`:""}`;
+ top=`<div class="rxv-top"><b class="rxv-ttl${who?" has":""}">💊 처방 화면</b>${who}<button class="pill${RXV.snd?"":" bad"}" data-rv="snd" aria-label="${RXV.snd?"소리 끄기":"소리 켜기"}">${!RXV.snd?"🔕"+lg(" 소리 켜기"):RXV.ac&&RXV.ac.state==="running"?"🔔"+lg(" 소리 켜짐"):"🔔 "+lg("화면을 ")+"누르면 소리"+lg("가 나요")}</button>${UPB.classList.contains("on")?`<button class="pill" data-rv="upd">🔄 새 버전${lg(" 받기")}</button>`:""}<span class="sp"></span><span class="meta">${lg((RXV.err?"":"서버 PC 연결됨 ● ")+(!RXV.err&&hb&&!hbBad?"진료실 읽기 연결됨 ● ":""))}대기 ${nWt}장${nOd?` · 이전 ${nOd}장`:""}${(n=>n&&gs.length>1?`<span class="rxv-sm rxv-wn"> · 경고 ${n}명</span>`:"")(gs.filter(x=>x.lv>=1).length)/* 폰은 칩이 한 줄이라 경고 난 환자가 화면 밖에 있을 수 있어요 */}</span><button class="pill rxv-x" data-rv="x">✕ ${RXV.pop?lg("닫고 ")+"하던 화면으로":"닫기"}</button></div>${hbBad?`<div class="rxv-hb">⚠️ ${esc(hbMsg)}<br><small>처방전을 출력해도 이 화면에 안 올라올 수 있어요</small></div>`:""}`;
  let body;
  if(RXV.err)body=`<div class="empty">⚠️ ${esc(RXV.err)}</div>`;
  else if(!gs.length)body=`<div class="empty">처방전이 오면 여기에 떠요.<br><small>진료실에서 처방전을 출력하면 몇 초 안에 나타나요.</small>${RXV.pop?'<div class="btns"><button class="go" data-rv="x">하던 화면으로 돌아가기</button></div>':""}</div>`;
  else{const left=gs.map(x=>{const g0=x.list[0],bad=x.lv>=1,mb=RXV.st[rxvKey(g0.r)];
-   return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}${mb?" mk":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="rxv-bdg">경고</span>':""}<b>${ic(x.sp)}&nbsp;${x.nm?esc(x.nm)+" ":""}${x.bw!=null&&x.bw!==""?'<span style="font-weight:400;font-size:13px">'+esc(String(x.bw))+"kg</span>":""}</b>${mb?`<small class="rxv-by">🔵 ${esc(mb.by||"")} 짓는 중</small>`:""}<small class="rxv-no">No. ${esc(x.no||"-")}</small><small class="rxv-ow">${lg("보호자 ")}${esc(x.ow||"-")} · ${esc(rxvHm(g0.r.t))}</small>${x.list.length>1?`<small class="rxv-cn">처방 ${x.list.length}종</small>`:""}</div>`}).join("");
+   return `<div class="rxv-pt${x===p?" on":""}${bad?" bad":""}${mb?" mk":""}" data-rv="pt" data-k="${esc(x.pk)}">${bad?'<span class="rxv-bdg">경고</span>':x.wait?"":`<span class="rxv-bdg od">${x.list.some(g=>g.kin.nw)?"이전 처방":"확인 필요"}</span>`}<b>${ic(x.sp)}&nbsp;${x.nm?esc(x.nm)+" ":""}${x.bw!=null&&x.bw!==""?'<span style="font-weight:400;font-size:13px">'+esc(String(x.bw))+"kg</span>":""}</b>${mb?`<small class="rxv-by">🔵 ${esc(mb.by||"")} 짓는 중</small>`:""}<small class="rxv-no">No. ${esc(x.no||"-")}</small><small class="rxv-ow">${lg("보호자 ")}${esc(x.ow||"-")} · ${esc(rxvHm(g0.r.t))}</small>${x.wait>1||x.wait&&x.old?`<small class="rxv-cn">처방 ${x.wait}장${x.old?` · 이전 ${x.old}장`:""}</small>`:""}</div>`}).join("");
   const nw=p.list[0],J=rxvJudge(cur.r),wl=J.filter(x=>x.lv>=1),mu=(cur.r.items||[]).map(it=>rxvMulti(it)?(it.n||""):"").filter(Boolean),ck=rxvCheck(cur.r).map((m,i)=>m.length?(cur.r.items[i].n||"")+": "+m.join(", "):"").filter(Boolean);
-  const dif=g=>{if(g===nw)return"";const k=x=>[x.n,x.q,x.dy,x.tt,x.qt].join("|"),m=l=>{const o={};(l||[]).forEach(x=>{o[x.n]=k(x)});return o},A=m(g.r.items),B=m(nw.r.items),n=[...new Set([...Object.keys(A),...Object.keys(B)])].filter(x=>A[x]!==B[x]).length;return n?` · 최근과 ${n}곳 다름`:""};
-  const tabs=p.list.length>1?`<div class="rxv-tabs">${p.list.map((g,i)=>`<span class="rxv-tab${g===cur?" on":""}"><span class="rxv-tl" data-rv="tab" data-k="${esc(p.pk)}" data-i="${esc(g.id)}"><b>${esc(rxvHm(g.r.t))}</b> ${i?"이전":"최근"}<span class="rxv-ti">${lg(" · ")}약 ${(g.r.items||[]).length}개${g.qs.length>1?" · "+g.qs.length+"번 출력":""}${esc(dif(g))}</span></span><button type="button" class="rxv-tdel" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(g.id)}" title="이 장 삭제">🗑</button></span>`).join("")}</div>`:"";
-  const ask=RXV.ask&&RXV.ask.pk===p.pk&&p.list.length?`<div class="alert rxv-ask">같은 환자의 다른 장 ${p.list.length}개도 지울까요? <button class="pill" data-rv="askyes">같이 지우기</button> <button class="pill" data-rv="askno">남기기</button></div>`:"";
+  const dif=g=>{if(g===nw)return"";if(!rxvLike(g.r,nw.r))return" · 다른 처방";const n=rxvDf(g.r,nw.r).length;return n?` · 최근과 ${n}곳 다름`:" · 최근과 같음"},sec=new Set(p.list.map(g=>rxvHm(g.r.t))).size<p.list.length;/* 같은 분에 뽑은 장은 초까지 */
+  const tabs=p.list.length>1?`<div class="rxv-tabs">${p.list.map((g,i)=>`<span class="rxv-tab${g===cur?" on":""}"><span class="rxv-tl" data-rv="tab" data-k="${esc(p.pk)}" data-i="${esc(g.id)}"><b>${esc(sec?rxvT(g.r.t):rxvHm(g.r.t))}</b> ${i?"이전":"최근"}<span class="rxv-ti">${lg(" · ")}약 ${(g.r.items||[]).length}개${g.qs.length>1?" · "+g.qs.length+"번 출력":""}${esc(dif(g))}</span></span><button type="button" class="rxv-tdel" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(g.id)}" title="이 장 삭제">🗑</button></span>`).join("")}</div>`:"";
   const mkS=RXV.st[rxvKey(cur.r)],me=mkS&&RXV.mk[rxvKey(cur.r)],mkHm=mkS?new Date(mkS.at).toLocaleTimeString("ko-KR",{hour:"2-digit",minute:"2-digit",hour12:false}):"",
   mkbar=`<div class="mkbar${mkS?" on":""}"><div class="mki">${!mkS?`<button type="button" class="mkgo" data-rv="mkstart" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">▶ 짓기 시작${lg("했어요")}</button><button type="button" data-rv="mkstart2" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">👥 2명</button>`:`<span class="mkt">🔵 <b>${esc(mkS.by||"누군가")}</b> <span class="rxv-nb">짓는 중 · ${esc(mkHm)}</span></span><span class="rxv-mkb">${me?"":`<button type="button" data-rv="mkstart" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">내가 이어서</button>`}<button type="button" data-rv="mkstop" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button></span>`}</div></div>`;
   const top2=wl.length?`<div class="rxv-warn${wl.some(x=>x.lv>=2)?"":" o"}"><b>${wl.some(x=>x.lv>=2)?"🔴 이 처방은 수의사에게 꼭 확인해 주세요":"🟠 이 처방은 확인해 주세요"}</b>${wl.slice(0,3).map(x=>`<div>${esc((x.name||"")+": "+(x.msg||""))}</div>`).join("")}${wl.length>3?`<div>외 ${wl.length-3}건 · 아래 처방전의 빨간 줄을 봐 주세요</div>`:""}</div>`:"";
-  body=`<div class="rxv-w0"><div class="rxv-pts${gs.length<2?" one":""}">${left}</div><div class="rxv-sh">${tabs}${top2}${ph?"":mkbar}${rxvPaper(cur,nw)}${rxvOldRd(cur.r)?`<div class="alert rxv-old">⚠️ 처방전 읽기 프로그램이 옛 버전이에요 · 약이 빠지거나 붙어 보일 수 있어요. <b>약 개수를 종이와 꼭 맞춰 보세요</b><br><small>처방전을 읽는 노트북이 새 버전을 받고 나면, 그 뒤에 뽑은 처방부터는 이 안내가 안 떠요 (보통 1시간 안 · 노트북을 껐다 켜면 더 빨라요)</small></div>`:""}${mu.length?`<div class="alert rxv-mu2" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 ${lg("함량이 여러 가지인 약이 있어요 · ")}${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}   <div class="picrow"><button type="button" class="picbtn${RXV.pic[cur.id]?" has":""}" data-rv="pic" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">${RXV.pic[cur.id]?"📷 다시 찍기":rxpNeed(cur.r).length?"📷 알약 사진 찍기 (필수)":"📷 알약 사진 찍기"}</button>${RXV.pic[cur.id]?`<img class="picth" src="${RXV.pic[cur.id].url}" alt=""><button type="button" class="picx" data-rv="picx" data-i="${esc(cur.id)}">사진 빼기</button>`:""}</div>
+  body=`<div class="rxv-w0"><div class="rxv-pts${gs.length<2?" one":""}">${left}</div><div class="rxv-sh">${tabs}${rxvOd(p,cur)}${cur.old?`${rxvPaper(cur,cur.kin.nw)}<div class="rxv-act"><div class="btns rxv-odb">${cur.kin.nw&&!cur.kin.nw.f?`<button class="go" data-rv="tab" data-k="${esc(p.pk)}" data-i="${esc(cur.kin.nw.id)}">새 처방 보기</button>`:""}<button class="od" data-rv="olddel" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">🗑 ${cur.kin.nw?"이전 처방":"이 처방"}${p.old>1?` ${p.old}장`:""} 지우기</button><button class="gh" data-rv="oldkeep" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">이것도 지어야 해요</button></div></div>`:`${top2}${ph?"":mkbar}${rxvPaper(cur,cur.kin.nw,cur.kin.nw?null:rxvPvR(cur))}${rxvOldRd(cur.r)?`<div class="alert rxv-old">⚠️ 처방전 읽기 프로그램이 옛 버전이에요 · 약이 빠지거나 붙어 보일 수 있어요. <b>약 개수를 종이와 꼭 맞춰 보세요</b><br><small>처방전을 읽는 노트북이 새 버전을 받고 나면, 그 뒤에 뽑은 처방부터는 이 안내가 안 떠요 (보통 1시간 안 · 노트북을 껐다 켜면 더 빨라요)</small></div>`:""}${mu.length?`<div class="alert rxv-mu2" style="background:#fff3cf;border-color:#d9a21b;color:#8a5a00">🔶 ${lg("함량이 여러 가지인 약이 있어요 · ")}${mu.map(esc).join(", ")} · <b>꺼낸 약 함량 확인</b></div>`:""}${ck.length?`<div class="alert">⚠️ 읽기가 틀렸을 수 있어요. <b>종이 처방전과 꼭 맞춰 보세요</b><br><small>${ck.map(esc).join("<br>")}</small></div>`:""}   <div class="picrow"><button type="button" class="picbtn${RXV.pic[cur.id]?" has":""}" data-rv="pic" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">${RXV.pic[cur.id]?"📷 다시 찍기":rxpNeed(cur.r).length?"📷 알약 사진 찍기 (필수)":"📷 알약 사진 찍기"}</button>${RXV.pic[cur.id]?`<img class="picth" src="${RXV.pic[cur.id].url}" alt=""><button type="button" class="picx" data-rv="picx" data-i="${esc(cur.id)}">사진 빼기</button>`:""}</div>
    <div class="rxv-act">${RXV.vc&&RXV.vc.id===cur.id?`<div class="alert vcp${RXV.vc.lv>=2?"":" o"}"><b>${RXV.vc.lv>=2?"🔴 수의사에게 확인했나요?":"🟠 수의사에게 확인하면 더 안전해요"}</b><br><small>${RXV.vc.lv>=2?"용량이 많이 벗어난 처방이에요 · 수의사에게 꼭 확인한 뒤 눌러 주세요":"확인이 필요한 약이 있어요 · 수의사에게 물어봤나요?"}</small><div class="btns"><button class="go" data-rv="vcyes" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 수의사에게 확인했어요</button>${RXV.vc.lv>=2?"":`<button class="gh" data-rv="vcskip" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">그냥 끝내기</button>`}<button class="gh" data-rv="vcno" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">취소</button></div></div>`:`<div class="btns">${ph?mkbar:""}<div class="rxv-dn"><button class="go" data-rv="done" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}">✅ 다 지었어요</button><button class="dl" data-rv="del" data-k="${esc(p.pk)}" data-i="${esc(cur.id)}" aria-label="이 장 삭제" title="이 장 삭제">🗑${lg(" 이 장 삭제")}</button></div></div>`}</div>
-   ${RXV.vc&&RXV.vc.id===cur.id?"":`<div class="meta rxv-tip" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>`}${ask}</div></div>`}
+   ${RXV.vc&&RXV.vc.id===cur.id?"":`<div class="meta rxv-tip" style="margin-top:6px;font-size:12px">[다 지었어요]를 누르면 7초 뒤 약장 앱 재고에서 빠지고 이 화면에서 지워져요 (그 전엔 되돌릴 수 있어요)</div>`}`}</div></div>`}
  const u=RXV.undo?`<div class="bar">${esc(RXV.undo.label)} <button data-rv="undo">되돌리기</button></div>`:RXV.note?`<div class="bar"${RXV.nt?"":" style=\"background:#a33\""}>${esc(RXV.note)} <button data-rv="noteok">확인</button></div>`:"";
  /* 3초마다 물어봐도 바뀐 것이 없으면 다시 그리지 않아요: 누르는 순간에 버튼이 새것으로 바뀌면 눌린 것이 사라지고, 폰에서 환자 칩을 미는 중이면 끊겨요 */
  const H=top+body+u;if(o._h!==H){const k=RXV.err||!cur?"":p.pk+"|"+cur.id,st0=o.querySelector(".rxv-pts"),sl=st0?st0.scrollLeft:0,sc=ph&&k&&RXV.shown&&k!==RXV.shown?0:o.scrollTop/* 폰: 다른 장으로 바뀌면 맨 위부터(아래쪽을 보던 채로 다음 환자가 나오지 않게) */;
@@ -8117,17 +8161,15 @@ function rxvClick(e){const b=e.target.closest("[data-rv]");if(!b||Date.now()<(RX
  if(a==="ckrow"){RXV.ck[b.dataset.c]=!RXV.ck[b.dataset.c];return rxvRender()}
  if(a==="x")return rxvClose();if(a==="upd")return location.reload();if(a==="undo")return rxvUndo();if(a==="noteok"){RXV.note="";return rxvRender()}
  if(a==="snd"){RXV.snd=RXV.snd?0:1;qls("rxvsnd",RXV.snd?"1":null);if(RXV.snd){try{(RXV.ac||(RXV.ac=new (window.AudioContext||window.webkitAudioContext)())).resume()}catch(er){}rxvBeep(false)}return rxvRender()}
- if(a==="pt"){RXV.sel=k;RXV.ask=null;return rxvRender()}
+ if(a==="pt"){RXV.sel=k;return rxvRender()}
  if(a==="tab"){RXV.tab[k]=i;return rxvRender()}
- const p=rxvGroups().find(x=>x.pk===(a==="askyes"&&RXV.ask?RXV.ask.pk:k));
- if(a==="askyes"){const q=[],n=p?p.list.length:0;(RXV.ask&&p?p.list:[]).forEach(g=>g.qs.forEach(x=>q.push(x)));RXV.ask=null;if(!q.length)return rxvRender();
-  /* 어느 환자인지는 RXV.ask 로 찾아요 · [다 지었어요]의 7초가 아직 안 지났으면 거기에 얹어서, 되돌리기 한 번에 같이 돌아와요 */
-  if(RXV.undo&&RXV.undo.used){q.forEach(x=>{RXV.hid.set(x,1);RXV.undo.qs.push(x)});RXV.undo.label+=" · 다른 장 "+n+"개도 지워요";return rxvRender()}
-  return rxvHide(q,"같은 환자의 다른 장 "+n+"개를 지웠어요")}
- if(a==="askno"){RXV.ask=null;return rxvRender()}
+ const p=rxvGroups().find(x=>x.pk===k);
  const g=p&&p.list.find(x=>x.id===i);if(!g)return;
  if(a==="mkstart")return rxvStart(g);if(a==="mkstart2")return rxvStart(g,true);if(a==="mkstop")return rxvStop(g);
- if(a==="del"){RXV.ask=null;return rxvHide(g.qs,"이 장을 지웠어요")}
+ if(a==="del")return rxvHide(g.qs,"이 장을 지웠어요",{ok:()=>rxvStOff([g])});
+ if(a==="oldkeep"){RXV.keep.add(g.id);return rxvRender()}
+ /* [다 지었어요]의 7초가 아직 안 지났으면 거기에 얹어서, 되돌리기 한 번에 같이 돌아와요 */
+ if(a==="olddel"){const L=p.list.filter(x=>x.old),q=L.flatMap(x=>x.qs),u=RXV.undo,ok=()=>rxvStOff(L);if(!u||!u.fin)return rxvHide(q,`이전 처방 ${L.length}장을 지웠어요`,{ok});q.forEach(x=>{RXV.hid.set(x,1);u.qs.push(x)});u.more.push(ok);u.label+=` · 이전 처방 ${L.length}장도 지워요`;return rxvRender()}
  if(a==="pic")return rxvPick(g);
  if(a==="picx"){delete RXV.pic[g.id];return rxvRender()}
  if(a==="vcyes"){RXV.vok[g.id]=1;RXV.vc=null;return rxvDone(p,g)}
@@ -8166,20 +8208,22 @@ function rxvStart(g,two){const pick=(title,cb)=>{S.who=null;whoOpen(()=>cb(S.who
   more=a=>two?pick("함께 짓는 두 번째 사람",b=>go(!b||b===a?a:a+"·"+b)):go(a);
  if(isShared())pick(two?"첫 번째 사람":"누가 지으나요?",more);else more(whoBy())}
 function rxvStop(g){const k=rxvKey(g.r);delete RXV.st[k];delete RXV.mk[k];S.who=null;rxvRender();rxvPost("/rx/start",{k,cancel:1})}
+/* 지우는 장에 "짓는 중"이 남아 있으면 같이 꺼요(접수실에 계속 짓는 중으로 보이지 않게) */
+function rxvStOff(L){L.forEach(g=>{const k=rxvKey(g.r);if(RXV.st[k]){delete RXV.st[k];delete RXV.mk[k];rxvPost("/rx/start",{k,cancel:1})}})}
 function rxvWorst(r){return Math.max(0,rxvLv(rxvJudge(r)),rxvCheck(r).some(m=>m.length)?1:0)}
 /* 재고로 보내는 줄: PO 약만. 주사·추가조제는 낱알 재고가 아닌데 보내면 "연결 안 된 약"으로 늘 떠요 · 페노바르비탈은 서버 PC가 나간 기록(페노기록)을 남기니까 경로와 상관없이 보내요 */
 const rxvStk=it=>rxvPo(it)||/phenobarb|페노|barbital/i.test(it.n||"");
 /* 값 줄이 없는 '추가조제' 글자는 다음 약 이름 앞에 붙어 읽혀요('추가조제 Famotidine 10mg') → 약장 앱의 연결 이름과 맞게 떼고 보내요 */
 const rxvNm=n=>String(n||"").replace(/^\s*추가\s*조제(\s+\d+)?\s+(?=\S)/,"");
-function rxvDone(p,g){const pn=rxpNeed(g.r);if(pn.length&&!RXV.pic[g.id]){RXV.note="📷 사진이 꼭 필요한 약이에요 · "+pn.join(", ")+" · 알약 사진을 찍은 뒤 눌러 주세요";rxvRender();try{rxvEl().querySelector(".picbtn").scrollIntoView({block:"center"})}catch(e){}return}
+function rxvDone(p,g){if(g.old)return rxvRender();/* 이전 처방은 [이것도 지어야 해요]를 먼저 */const pn=rxpNeed(g.r);if(pn.length&&!RXV.pic[g.id]){RXV.note="📷 사진이 꼭 필요한 약이에요 · "+pn.join(", ")+" · 알약 사진을 찍은 뒤 눌러 주세요";rxvRender();try{rxvEl().querySelector(".picbtn").scrollIntoView({block:"center"})}catch(e){}return}
  const wl=rxvWorst(g.r);if(wl>=1&&!RXV.vok[g.id]){RXV.vc={id:g.id,lv:wl};return rxvRender()}
  const sk=rxvKey(g.r),ss=RXV.st[sk];if(ss&&RXV.mk[sk]&&isShared()&&ss.by)S.who={n:ss.by,t:Date.now()};
  if(isShared()&&!whoOk())return whoOpen(()=>rxvDone(p,g),"누가 지었나요?","고르면 처방 확인 사진 파일 이름과 기록에 이 이름이 남아요");
- const by=whoBy(),others=p.list.length>1,pic=RXV.pic[g.id];RXV.note="";
+ const by=whoBy(),pic=RXV.pic[g.id];RXV.note="";
  const job=pic?async()=>{if(!pic.sent){const blob=await rxvCompose(g,by);await rxvUpPic(blob,{no:g.r.no,nm:g.r.nm||"",by,vc:RXV.vok[g.id]||0,t:Date.now()});pic.sent=1}return"🧾 처방 확인 사진을 서버 PC에 저장했어요 · "+by}:null;if(job)job.fin=()=>{delete RXV.pic[g.id]};
- const dn=()=>{rxvPost("/rx/done",{k:sk,by,nm:g.r.nm||"",no:g.r.no||""});delete RXV.st[sk];delete RXV.mk[sk]};
- const L=g.r.items||[],st=L.filter(rxvStk);
- rxvHide(g.qs,"✅ 다 지었어요 · 7초 뒤 "+(st.length?"재고에서 빼요":"화면에서 지워요"),{k:rxvKey(g.r),by,items:st.map(it=>({n:rxvNm(it.n),ea:+it.ea||0}))},job,dn,L.filter(it=>!rxvStk(it)&&!rxvFee(it)&&+it.ea>0).length);if(others)RXV.ask={pk:p.pk};rxvRender()}
+ const dn=()=>{rxvPost("/rx/done",{k:sk,by,nm:g.r.nm||"",no:g.r.no||""});delete RXV.st[sk];delete RXV.mk[sk];rxvStOff(tw)},tw=p.no?p.list.filter(x=>x!==g&&!rxvDf(x.r,g.r).length):[];/* 똑같이 한 번 더 뽑은 장은 같이 지워요 */
+ const L=g.r.items||[],st=L.filter(rxvStk);RXV.kn.set(g.id,{s:Date.now(),at:g.at,r:{id:g.id,no:p.no,t:g.r.t,items:L}});RXV.fin.set(g.id,{s:Date.now(),no:p.no,at:Date.now(),by,me:1});
+ rxvHide([g,...tw].flatMap(x=>x.qs),"✅ 다 지었어요 · 7초 뒤 "+(st.length?"재고에서 빼요":"화면에서 지워요")+(tw.length?` · 똑같은 처방 ${tw.length}장도 같이 지워요`:""),{used:{k:rxvKey(g.r),by,items:st.map(it=>({n:rxvNm(it.n),ea:+it.ea||0}))},job,ok:dn,nx:L.filter(it=>!rxvStk(it)&&!rxvFee(it)&&+it.ea>0).length,fin:g.id});rxvRender()}
 /* 🔔 처방 알림(우측 하단): 케어 노트가 서버 PC에서 직접 처방 소식을 확인해서(인터넷 안 거쳐요) 이 기기 자리에 맞는 것만 알려요 (12/26 코드맨이 정한 규칙)
    · 처방전이 뽑힘 = 진료실, 8초 · 짓기 시작 = 진료실+접수실, 2초 · 다 지었어요 = 진료실+접수실, 2분+소리
    · 문제 있는 처방(🟠 용량·읽기 의심, 🔴 위험) = 케어 노트가 켜진 모든 기기. 진료실은 보호자가 볼 수 있어서 짧은 글만 소리 없이(누르면 자세히) · 💬 채팅·검사 화면은 가운데에 크게 + 소리·목소리(rxnBig) · 처방 전용 기기는 처방 화면이 뜨고 맨 위에 크게
@@ -8249,11 +8293,11 @@ function rxnFlow(j,W,quiet){W=W||RXNW.clinic;const first=RXN.stSeen===undefined;
  Object.keys(st).forEach(k=>{const v=st[k],id="s"+k+"@"+v.at;if(S2.has(id))return;S2.add(id);if(mute||!W.start)return;const t="🔵 "+nm(v)+" 약 짓는 중";rxnDrop("st|"+k);rxnSimple("st|"+k,"b n","<b>"+esc(t)+"</b><div>"+esc(v.by||"")+"</div>",2000,false,t,v.by||"")});
  (j.done||[]).forEach(v=>{const id="d"+v.k+"@"+v.at;if(S2.has(id))return;S2.add(id);rxnDrop("st|"+v.k);if(mute||!W.done)return;const t="✅ "+nm(v)+" 약 다 지었어요",b=(v.by||"")+(rcp?" · 내 드리세요":"");rxnSimple("dn|"+v.k+"@"+v.at,"g","<b>"+esc(t)+"</b><div>"+esc(b)+"</div>",120000,true,t,b,rcp)})}
 /* 서버 PC 답 하나 처리 · 번호(q)는 서버 PC를 껐다 켜면 1부터 다시라서 받은 시각까지 붙여 구분해요 */
-function rxnTake(j,W){const now=Date.now(),L=j.list||[],id=e=>e.q+"@"+(e.at||0),live=new Set(L.map(id)),first=RXN.seen===null,quiet=!first&&now-RXN.ok>180000;
+function rxnTake(j,W){rxvKnow(j);const now=Date.now(),L=j.list||[],/* 더 나중에 다시 뽑은 장이 있는 처방 */sup=r=>!!(r&&r.no)&&L.some(e=>{const x=e.r||{};return x.no===r.no&&x.id!==r.id&&(x.t||"")>(r.t||"")&&rxvLike(x,r)}),id=e=>e.q+"@"+(e.at||0),live=new Set(L.map(id)),first=RXN.seen===null,quiet=!first&&now-RXN.ok>180000;
  if(first)RXN.seen=new Set();RXN.last=j;RXN.ok=now;RXN.bad=0;RXN.reach=1;rxnDrop("ask");rxnFlow(j,W,quiet);
- RXN.cards.forEach((c,k)=>{if(!c.sim&&![...c.qs].some(q=>live.has(q)))rxnDrop(k)});RXN.kn.forEach((qs,k)=>{if(!qs.some(q=>live.has(q)))RXN.kn.delete(k)});
+ RXN.cards.forEach((c,k)=>{if(!c.sim&&(![...c.qs].some(q=>live.has(q))||sup((RXV.kn.get(k.split("|")[0])||{}).r)))rxnDrop(k)});RXN.kn.forEach((qs,k)=>{if(!qs.some(q=>live.has(q)))RXN.kn.delete(k)});
  const by=new Map();L.forEach(e=>{const q=id(e);if(RXN.seen.has(q))return;RXN.seen.add(q);const r=e.r||{},k=(r.id||"")+"|"+(r.no||""),kn=RXN.kn.get(k),c=RXN.cards.get(k);if(kn){kn.push(q);if(c)c.qs.add(q);return}if(first){RXN.kn.set(k,[q]);return}if(!by.has(k))by.set(k,{r,qs:[],at:e.at||0});by.get(k).qs.push(q)});
- const P=[];by.forEach((v,k)=>{RXN.kn.set(k,v.qs.slice());if(W.pop)P.push(v);else rxnShow(v.r,v.qs,W,quiet)});if(P.length)rxaPop(P.sort((a,b)=>a.at-b.at).map(v=>v.r))}
+ const P=[];by.forEach((v,k)=>{RXN.kn.set(k,v.qs.slice());if(sup(v.r))return;if(W.pop)P.push(v);else rxnShow(v.r,v.qs,W,quiet)});if(P.length)rxaPop(P.sort((a,b)=>a.at-b.at).map(v=>v.r))}
 /* 처방 화면이 본 소식은 알린 것으로 적어 둬요: 닫은 뒤 그동안 것이 쏟아지지 않고, 닫자마자 온 처방은 놓치지 않아요 */
 function rxnMark(j){RXN.seen=null;RXN.stSeen=undefined;RXN.kn.clear();rxnTake(j,{})}
 /* 처방 전용 기기는 3초마다, 진료실·접수실은 6초마다(문제만 받는 기기는 15초마다) 확인 · 세 번 이어서 안 되면(서버 PC 꺼짐·병원 밖) 1분마다 · 폰은 화면이 꺼져 있으면 쉬어요 · 겹쳐 불리면 마지막 것만 */
