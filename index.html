@@ -1419,7 +1419,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 16:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 17:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4786,6 +4786,7 @@ function planImg(nm){const xr=/방사|X-?ray|엑스|xr|방\s*사\s*선/i.test(nm
  if(us){if(/심장|heart|echo|cardi/i.test(nm))return "심장 초음파";if(RX_AB.test(nm)||/복/.test(nm))return "복부 초음파";return ""}
  if(/치과|dental|치아/i.test(nm))return "치과 방사선";if(/앞다리|전지|fore/i.test(nm))return "앞다리 방사선";if(/뒷다리|후지|hind/i.test(nm))return "뒷다리 방사선";
  if(RX_CHAB.test(nm)||(RX_CH.test(nm)&&RX_AB.test(nm)))return "흉복부 방사선";if(/컷|것|cut/i.test(nm))return "";if(RX_CH.test(nm))return "흉부 방사선";if(RX_AB.test(nm))return "복부 방사선";return ""}
+const planOrg=t=>{t=String(t).replace(/\s/g,"");const o=[],m=/(?:^|[^가-힣])[간갼깐]([45])[종증총쫑]/.exec(t);if(m)o.push(`간 ${m[1]}종`);if(/[신싱][장잠창]4[종증총쫑]/.test(t))o.push("신장 4종");return o};
 function planParse(j,pt){const tests=new Set(),raw=[];let chem=0,pkgN=0;const qx=+j.qx;
  (j.rows||[]).forEach(r=>{const c=[].concat(r.c||[]),nc=c.find(x=>{const t=String(x.t||"");return /검사|Chem|CBC|방사|초음|X-?ray|엑스|레이[저져]|laser/i.test(t)||EYE_STT.test(t)||EYE_FLU.test(t)||EYE_ANY.test(t)||PKG_RE.test(t)||/[s5]\s*d\s*m\s*[a4]/i.test(t)});let nm=nc?String(nc.t):"";if(!nm||/^Tx|Total|Price/i.test(nm))return;
   /* 이름이 여러 칸으로 나뉘어 읽힌 줄("검사-혈액-" · "코르티솔"): 이름 칸 오른쪽부터 수량 칸 왼쪽까지의 글자("회" 같은 단위와 숫자는 뺌)를 이어 붙여서 봄.
@@ -4805,6 +4806,8 @@ function planParse(j,pt){const tests=new Set(),raw=[];let chem=0,pkgN=0;const qx
    else if(/fluid|요.?분석/i.test(nm))u.push("요분석기(기계)");
    else{if(/스틱|Stick/i.test(nm))u.push("요스틱");if(/비중/.test(nm))u.push("요비중(USG)");if(/현미경|도말|침사/.test(nm))u.push("요침사(현미경)")}
    u.forEach(x=>tests.add(x));raw.push([u.join(" · "),nm]);return}
+  /* 간 4종·신장 4종 청구 항목("검사-혈액(혈청)-Chemistry(간4종)", 12/28 인투벳 화면) → 앱의 같은 묶음. 이름이 두 칸으로 나뉘어 읽혀도 보고, 항목당 줄과는 따로 청구라 개수를 더함 */
+  {const g=planOrg([nm,...mo].join(""));if(g.length){const it=[...new Set(g.flatMap(n=>PANELS.find(x=>x[0]===n)[1]))];it.forEach(x=>tests.add(x));chem+=it.length;raw.push([`${g.join(" · ")} · 혈청화학 ${it.length}개`,nm]);return}}
   if(/Chem|항목당|혈청화학/i.test(nm)){const tl=nm.replace(/^[^(]*/,""),sp=CHEMI.filter(x=>new RegExp("(^|[^A-Za-z])"+x+"([^A-Za-z]|$)","i").test(tl));/* 췌장기능 2종 = v-AMYL·v-LIP (글자 인식은 "Q장기능"처럼 첫 글자가 깨짐) */const pk=/장\s*기능|췌장|amyl|lip/i.test(tl)?["v-AMYL","v-LIP"]:[];pk.forEach(x=>{if(!sp.includes(x))sp.push(x)});sp.forEach(x=>tests.add(x));chem+=pk.length?pk.length*q:q;raw.push([(sp.length?sp.join("·")+" · ":"")+"혈청화학 "+(pk.length?pk.length*q:q)+"개",nm]);return}
   const img=planImg(nm);if(img!==null){if(img){tests.add(img);raw.push([img,nm])}else raw.push([/컷|것|cut/i.test(nm)?`(컷당 ${q}장 · 부위 직접 고르기)`:"(부위 확인 필요)",nm]);return}
   const hit=PLMAP.find(([,re])=>re.test(nm));if(hit){tests.add(hit[0]);let lb=hit[0];if(hit[0]==="T4"&&/TSH/i.test(nm)){tests.add("TSH");lb="T4·TSH"}raw.push([lb,nm])}else if(sdmaLike(nm)){tests.add("SDMA");raw.push(["SDMA",nm])}else raw.push(["",[nm.trim(),...mo].join(" "),0,qx>0?0:1])});
