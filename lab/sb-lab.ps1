@@ -310,15 +310,19 @@ function Migrate-Ckh {
 }
 
 # ---------- 💉 완료한 주사 이력: shot-history\번호.jsonl (한 줄에 하나 · 지우지 않음 · 동물·보호자·직원 이름 없음) ----------
-#  케어 앱에서 ✓ 완료한 주사(이름에 IV·SC·IM·SQ·IP 또는 '주사')만 날짜와 함께 남겨요. 맞다 틀리다는 따지지 않아요. 수액·CRI 확인(💧🧪)과 생략한 것은 빼요.
+#  케어 앱에서 ✓ 완료한 주사(이름에 IV·SC·IM·SQ·IP 또는 '주사' · 피하수액과 조혈 주사는 안 적혀도)만 날짜와 함께 남겨요. 맞다 틀리다는 따지지 않아요. 수액·CRI 확인(💧🧪)과 생략한 것은 빼요.
 #  어디서: ① LIS 프로그램이 2시간마다 받아 두는 방 백업(care-*.json · 이미 이 PC에 있어서 트래픽이 안 늘어요) ② 퇴원할 때 받는 전체 기록 ③ 지운 카드(휴지통)
 #  한 줄: {"id":완료 기록 번호,"c":카드,"n":처치 이름(용량 포함),"rt","t":준 시각,"bw","s":이 자료를 본 시각,"src":"care"}
 #  같은 id 가 또 나오면 아래 줄이 맞아요(시각을 고친 것). {"undo":1} 줄 = 앱에서 완료를 취소한 것
 $SHD = Join-Path $HOME_DIR 'shot-history'
 function Sh-Q([string]$v, [int]$n) { $t = ("$v" -replace '[\x00-\x1f"\\]', '').Trim(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) }; return '"' + $t + '"' }
 function Sh-Vals($x) { if ($x -is [System.Collections.IDictionary]) { return @($x.Values) }; return @($x) }   # Firebase 는 목록을 배열로도, 번호 붙은 묶음으로도 줘요
+function Sh-Fl([string]$n) { return ($n -match '피하\s*(수액|주입)' -or $n -match '(^|\s)(SC|SQ)\s*수액' -or $n -match '수액\s*\(?(SC|SQ|피하)(?![a-z가-힣])') }   # 피하수액인지
 function Sh-Is([string]$n) {
-  if ($n -match '^\s*(💧|🧪)' -or $n -match '확인|카테터|플러싱|라인|측정') { return $false }
+  if ($n -match '확인|카테터|플러싱|라인|측정') { return $false }
+  # 피하수액·조혈 주사는 SC 를 안 적어도 주사예요(12/28 코드맨) · 교육·준비 같은 일은 빼요
+  if ((Sh-Fl $n) -or $n -match '다베포|다베(?![가-힣])|darbe|에포(?![가-힣])|에포(젠|카인|에틴)|epoetin|네스프') { return ($n -notmatch '교육|설명|준비|챙기|예약|주문|안내|세트') }
+  if ($n -match '^\s*(💧|🧪)') { return $false }
   return ($n -match '주사' -or $n -match '\S\s+(IV|SC|SQ|IM|IP)(?=\s|$|\()' )
 }
 # 카드 하나에서 완료한 주사 모으기: 처치 이력(h)이 먼저, 처치를 뺐으면 기록 글(logs)에서
@@ -353,7 +357,7 @@ function Sh-Merge($p, [int64]$seen) {
     $e = $o[$k]; $q = $h[$k]
     if ($q -and $e.lg -and -not $q['undo']) { continue }   # 기록 글에는 누른 시각만 있어서, 이미 적어 둔(고친) 시각을 덮지 않아요
     if ($q -and ([int64]$q['s'] -ge $seen -or (-not $q['undo'] -and [int64]$q['t'] -eq $e.t -and "$($q['n'])" -eq (Sh-Q $e.n 160).Trim('"')))) { continue }
-    $rt = if ($e.n -cmatch '\s(IV|SC|SQ|IM|IP)(?=\s|$|\()') { $Matches[1] } else { '' }
+    $rt = if ($e.n -cmatch '\s(IV|SC|SQ|IM|IP)(?=\s|$|\()') { $Matches[1] } elseif (Sh-Fl $e.n) { 'SC' } else { '' }
     $bw = "$($p['bw'])"; if ($bw -notmatch '^\d+(\.\d+)?$') { $bw = '""' }
     $w += '{"id":' + (Sh-Q $k 40) + ',"c":' + $c + ',"n":' + (Sh-Q $e.n 160) + ',"rt":"' + $rt + '","t":' + $e.t + ',"bw":' + $bw + ',"s":' + $seen + ',"src":"care"}'
     if (-not $q) { $new++ }
@@ -389,10 +393,11 @@ function Sh-Snap {
   [IO.File]::WriteAllText($mk, $f.Name)
   if ($n -gt 0) { Log "💉 완료한 주사 $n건 이력에 저장 (백업 $($f.Name))" }
 }
-# 처음 한 번: 이미 갖고 있는 퇴원 기록·지운 카드(14일치)에서도 채움
+# 처음 한 번(고르는 규칙을 넓히면 표시 이름의 숫자를 올려 한 번 더 · 백업도 처음부터 다시 읽음 · 이미 적은 것은 두 번 안 적음): 이미 갖고 있는 퇴원 기록·지운 카드(14일치)에서도 채움
 function Sh-First {
-  $mk = Join-Path $SHD '.first-done'; if (Test-Path $mk) { return }
+  $mk = Join-Path $SHD '.first-done2'; if (Test-Path $mk) { return }
   New-Item -ItemType Directory -Force -Path $SHD | Out-Null
+  $la = Join-Path $SHD '.last'; if (Test-Path $la) { Remove-Item $la -Force }
   foreach ($d in @($DISD, $TRD)) {
     foreach ($f in @(Get-ChildItem $d -Filter '*.json' -ErrorAction SilentlyContinue)) {
       try { $x = $JS.DeserializeObject([IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8)) } catch { continue }
