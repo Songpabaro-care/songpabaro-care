@@ -91,6 +91,12 @@ async def main():
         for rows in (["검사-건강검진-강아지-골드 할인","검사-혈액(혈청)-Chemistry(항목당)"],["검사-혈액(혈청)-Chemistry(항목당)","검사-건강검진-강아지-골드 할인"]):
             r=await pg.evaluate("""(rows)=>{const j={qx:500,rows:rows.map((t,i)=>({y:40*i,c:[{x:120,t},{x:500,t:i==(rows[0].includes('Chem')?0:1)?'13':'1'}]}))};const R=planParse(j,{species:'dog'});return [R.tests.size,R.chem]}""",rows)
             check('청구 묶음+Chem 13개 → 고른 13 · 목표 13',r==[13,13],r)
+        # 간 4종·신장 4종 청구 항목(12/28 인투벳 화면) → 앱의 같은 묶음
+        L,K='검사-혈액(혈청)-Chemistry(간4종)','검사-혈액(혈청)-Chemistry(신장 4종)';LI='ALT AST ALP GGT'.split();KI='BUN CRE IP Ca'.split()
+        go=lambda rows:pg.evaluate("(rows)=>{const R=planParse({qx:500,rows:rows.map((r,i)=>({y:40*i,c:[...[].concat(r[0]).map((t,k)=>({x:120+k*150,t})),{x:500,t:String(r[1])}]}))},{species:'dog'});return [[...R.tests],R.chem,R.raw.map(x=>x[0])]}",rows)
+        for n,rows,want,cnt in (('간4종',[[L,1]],LI,4),('신장 4종',[[K,1]],KI,4),('간4종 + 신장 4종 → 8개',[[L,1],[K,1]],LI+KI,8),('두 칸으로 나뉘어 읽힘',[[['검사-혈액(혈청)-Chemistry(신장','4종)'],1]],KI,4),('글자가 조금 깨짐',[['검사-혈액(혈청)-Chemistry(갼 4증)',1],['검사-일역(혈청)-Chernistry(신잠4종)',1]],LI+KI,8),('항목당 2개가 따로 있으면 더함',[[L,1],['검사-혈액(혈청)-Chemistry(항목당)',2]],LI,6),('건강검진 묶음과 겹치면 두 번 안 셈',[['검사-건강검진-강아지-골드 할인',1],[L,1]],None,13)):
+            r=await go(rows);check(n,(want is None or sorted(r[0])==sorted(want)) and r[1]==cnt,r)
+        r=await go([['내복약-항경련제추가(4종류)',1],['검사-혈액(혈청)-Chemistry(항목당)',3],['검사-호르몬 시간4종',1]]);check('내복약 4종류·항목당·다른 4종은 간·신장으로 안 읽음',r[0]==[] and r[1]==3,r)
         print('errors',errs);check('errors 없음',not errs)
         await b.close()
     print('ALL OK' if ok else 'SOME FAILED')
