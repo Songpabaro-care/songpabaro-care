@@ -1,4 +1,4 @@
-﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기)
+﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기 · /chr 만성 관리 기록)
 # 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
 # 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
 param([string]$Prefix = '', [string]$Origin = '', [string]$RxKey = '', [string]$StkDb = '', [string]$StkAuth = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-28-a'
+$VER = '2026-12-28-b'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -313,6 +313,53 @@ function Handle-RxDel($ctx) {
   Log "🗑 처방 $n장 지움 (대기 $($script:RXQ.Count)장)"
   Send-Resp $ctx 200 ('{"ok":1,"n":' + $n + '}')
 }
+# ---------- 📈 만성 관리 (/chr) · 승인된 기기만 · 병원 안에서만(Firebase 안 거침) ----------
+#  GET /chr?no=번호 → 이 번호의 처방 이력·주사 이력·손으로 넣은 기록·혈액 기록·검진 요약을 한꺼번에. 파일 글자를 그대로 따옴표에 담아 보내고 풀기는 앱이 해요(한 줄이 깨져도 나머지는 보이게)
+#  POST /chr → 손으로 넣은 기록을 chronic\번호.jsonl 에 덧붙임 · 고치면 같은 id 새 줄, 지우면 {"del":1} 줄(아래 줄이 맞아요) · 동물·보호자·직원 이름은 안 적어요
+$CHD = Join-Path $HOME_DIR 'chronic'
+function Ch-Read([string]$f) {
+  if (-not (Test-Path $f)) { return '' }
+  try {
+    # 읽는 동안에도 보관 프로그램(sb-lab.ps1)이 쓰거나 바꿔치기할 수 있게 열어요
+    $fs = New-Object IO.FileStream($f, [IO.FileMode]::Open, [IO.FileAccess]::Read, ([IO.FileShare]::ReadWrite -bor [IO.FileShare]::Delete))
+    try { $sr = New-Object IO.StreamReader($fs, [Text.Encoding]::UTF8); return $sr.ReadToEnd() } finally { $fs.Dispose() }
+  } catch { Log "⚠ 만성 관리: 파일을 읽지 못했어요 ($(Split-Path $f -Leaf)): $($_.Exception.Message)"; return '' }
+}
+function Ch-Js([string]$v) { return (Rs-Js ($v -replace '[\x00-\x09\x0b-\x1f]', ' ')).Replace("`n", '\n') }
+# 처방 이력 파일은 번호 앞의 0이 남아 있을 수 있어서(00123.jsonl) 0을 뗀 번호가 같은 파일을 모두 읽어요
+function Ch-Lines([string]$dir, [string]$no) {
+  $t = ''
+  foreach ($f in @(Get-ChildItem $dir -Filter ('*' + $no + '.jsonl') -ErrorAction SilentlyContinue | Where-Object { $_.Name -match ('^0*' + $no + '\.jsonl$') } | Sort-Object Name)) { $t += (Ch-Read $f.FullName) + "`n" }
+  return $t
+}
+function Handle-ChrGet($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $no = ("$($ctx.Request.QueryString['no'])" -replace '[^0-9]', '').TrimStart('0')
+  if (-not $no -or $no.Length -gt 12) { Send-Resp $ctx 400 '{"ok":0,"err":"no"}'; return }
+  Send-Resp $ctx 200 ('{"ok":1,"no":"' + $no + '","rx":' + (Ch-Js (Ch-Lines $RXHD $no)) + ',"shot":' + (Ch-Js (Ch-Lines (Join-Path $HOME_DIR 'shot-history') $no)) + ',"man":' + (Ch-Js (Ch-Lines $CHD $no)) +
+    ',"lab":' + (Ch-Js (Ch-Read (Join-Path (Join-Path $HOME_DIR 'data') ($no + '.json')))) + ',"ck":' + (Ch-Js (Ch-Read (Join-Path (Join-Path (Join-Path $HOME_DIR 'checkup') $no) 'index.json'))) + '}')
+}
+function Handle-ChrPost($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $t = Read-Body $ctx.Request 4000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
+  $no = ''; $id = ''; $k = ''
+  if ($o) { $no = ("$($o.no)" -replace '[^0-9]', '').TrimStart('0'); $id = "$($o.id)"; $k = "$($o.k)" }
+  if (-not $no -or $no.Length -gt 12 -or $id -notmatch '^[\w-]{4,40}$') { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  $at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  if ($o.del) { $l = '{"id":"' + $id + '","del":1,"at":' + $at + '}' }
+  else {
+    # 날짜는 글자에서 바로 꺼내요(PowerShell 버전에 따라 날짜 모양이 바뀌는 것을 막으려고)
+    $f = ''; $to = ''; if ($t -match '"f"\s*:\s*"(\d{4}-\d{2}-\d{2})"') { $f = $Matches[1] }; if ($t -match '"to"\s*:\s*"(\d{4}-\d{2}-\d{2})"') { $to = $Matches[1] }
+    if ($k -notmatch '^[a-z]{2,8}$' -or -not $f) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+    $l = '{"id":"' + $id + '","k":"' + $k + '","f":"' + $f + '","to":"' + $to + '","n":' + (Rh-Str $o.n 60) + ',"q":' + (Rh-Str $o.q 20) + ',"w":' + (Rh-Str $o.w 200) + ',"at":' + $at + '}'
+  }
+  try {
+    if (-not (Test-Path $CHD)) { New-Item -ItemType Directory -Force -Path $CHD | Out-Null }
+    [IO.File]::AppendAllText((Join-Path $CHD ($no + '.jsonl')), $l + "`r`n", (New-Object Text.UTF8Encoding($false)))
+  } catch { Log "⚠ 만성 관리 기록 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Log "📈 만성 관리 기록 $(if ($o.del) { '지움' } else { '저장' }) · #$no"
+  Send-Resp $ctx 200 '{"ok":1}'
+}
 # ---------- 💊 나간 약 받아서 약장 앱 재고에서 빼기 (/rx/used) ----------
 # 처방 화면의 [✅ 다 지었어요](7초 되돌리기가 지난 뒤)가 "이 약이 이만큼 나갔어요"를 보내면, 약장 앱(expiry-app) 재고에서 빼요.
 # 켜는 법: %APPDATA%\songpabaro-lab\rxstock.json 에  {"room":"약장 앱 병원 코드","dry":true}  (파일이 없으면 아무것도 안 해요)
@@ -596,6 +643,8 @@ function Handle-Ctx($ctx) {
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/del') { Handle-RxDel $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/start') { Handle-RxStart $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/done') { Handle-RxDone $ctx; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/chr') { Handle-ChrGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/chr') { Handle-ChrPost $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }

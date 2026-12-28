@@ -24,6 +24,7 @@ $HOME_DIR = 'C:\songpabaro-lab'
 $DATA = Join-Path $HOME_DIR 'data'
 $BKD  = Join-Path $HOME_DIR 'data-backup'
 $RXHD = Join-Path $HOME_DIR 'rx-history'   # 📒 약 처방 이력(sb-recv.ps1 이 적음 · 여기서는 백업만)
+$CHD  = Join-Path $HOME_DIR 'chronic'      # 📈 만성 관리에 손으로 넣은 기록(sb-recv.ps1 이 적음 · 여기서는 백업만)
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
 $TRD  = Join-Path $HOME_DIR 'trash'       # 🗑 앱 휴지통의 큰 항목(지운 환축 카드 등) 14일 보관
@@ -829,11 +830,12 @@ function Daily-Backup {
     $cs = @(Get-ChildItem $CKD -Directory -ErrorAction SilentlyContinue)
     $hs = @(Get-ChildItem $SHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
     $rs = @(Get-ChildItem $RXHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
-    if ($fs.Count -eq 0 -and $cs.Count -eq 0 -and $rs.Count -eq 0 -and $hs.Count -eq 0) { return }
-    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }; if ($rs.Count) { $src += $RXHD }; if ($hs.Count) { $src += $SHD }
+    $ms = @(Get-ChildItem $CHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
+    if ($fs.Count -eq 0 -and $cs.Count -eq 0 -and $rs.Count -eq 0 -and $hs.Count -eq 0 -and $ms.Count -eq 0) { return }
+    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }; if ($rs.Count) { $src += $RXHD }; if ($hs.Count) { $src += $SHD }; if ($ms.Count) { $src += $CHD }
     Compress-Archive -Path $src -DestinationPath $z -Force
     Get-ChildItem $BKD -Filter 'lab-*.zip' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
-    Log "💾 보관소 백업 · $z (혈액 $($fs.Count) 마리 · 검진 $($cs.Count) 마리 · 약 처방 $($rs.Count) 마리 · 주사 $($hs.Count) 마리)"
+    Log "💾 보관소 백업 · $z (혈액 $($fs.Count) 마리 · 검진 $($cs.Count) 마리 · 약 처방 $($rs.Count) 마리 · 주사 $($hs.Count) 마리 · 만성 관리 $($ms.Count) 마리)"
   } catch { Log "⚠ 보관소 백업 실패: $($_.Exception.Message)" }
 }
 

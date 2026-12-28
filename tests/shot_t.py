@@ -19,7 +19,7 @@ function Get-J([string]$p) { $x = Join-Path $Dir (($p -split '/')[-1] + '.q'); i
 $JS = New-Object psobject
 $JS | Add-Member ScriptMethod DeserializeObject { param($s) ConvertFrom-Json $s -AsHashtable }
 $JS | Add-Member ScriptMethod Serialize { param($o) ConvertTo-Json $o -Compress -Depth 20 }
-$ROOM = 'test'; $LISBK = "$Dir/lis"; $SHD = "$Dir/shot-history"; $RXHD = "$Dir/rx-history"; $DISD = "$Dir/discharge"; $TRD = "$Dir/trash"; $DATA = "$Dir/data"; $CKD = "$Dir/checkup"; $BKD = "$Dir/bk"
+$ROOM = 'test'; $LISBK = "$Dir/lis"; $SHD = "$Dir/shot-history"; $RXHD = "$Dir/rx-history"; $CHD = "$Dir/chronic"; $DISD = "$Dir/discharge"; $TRD = "$Dir/trash"; $DATA = "$Dir/data"; $CKD = "$Dir/checkup"; $BKD = "$Dir/bk"
 Sh-First
 for ($i = 0; $i -lt $Snaps; $i++) { Sh-Snap }
 Handle-Discharges; Handle-TrashQ; Daily-Backup
