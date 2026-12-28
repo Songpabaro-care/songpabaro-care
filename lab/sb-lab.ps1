@@ -321,7 +321,7 @@ function Sh-Fl([string]$n) { return ($n -match '피하\s*(수액|주입)' -or $n
 function Sh-Is([string]$n) {
   if ($n -match '확인|카테터|플러싱|라인|측정') { return $false }
   # 피하수액·조혈 주사는 SC 를 안 적어도 주사예요(12/28 코드맨) · 교육·준비 같은 일은 빼요
-  if ((Sh-Fl $n) -or $n -match '다베포|다베(?![가-힣])|darbe|에포(?![가-힣])|에포(젠|카인|에틴)|epoetin|네스프') { return ($n -notmatch '교육|설명|준비|챙기|예약|주문|안내|세트') }
+  if ((Sh-Fl $n) -or $n -match '다베포|다베(?![가-힣])|darb[aeo]|aranesp|(?<![a-z])nesp(?![a-z])|네스프|[에어]리[스쓰]로포|erythropo|(?<![a-z])epo(?![a-z])|에포(?![가-힣])|에포(젠|카인|에틴)|epoi?etin|epogen|epokine') { return ($n -notmatch '교육|설명|준비|챙기|예약|주문|안내|세트') }
   if ($n -match '^\s*(💧|🧪)') { return $false }
   return ($n -match '주사' -or $n -match '\S\s+(IV|SC|SQ|IM|IP)(?=\s|$|\()' )
 }
@@ -395,7 +395,7 @@ function Sh-Snap {
 }
 # 처음 한 번(고르는 규칙을 넓히면 표시 이름의 숫자를 올려 한 번 더 · 백업도 처음부터 다시 읽음 · 이미 적은 것은 두 번 안 적음): 이미 갖고 있는 퇴원 기록·지운 카드(14일치)에서도 채움
 function Sh-First {
-  $mk = Join-Path $SHD '.first-done2'; if (Test-Path $mk) { return }
+  $mk = Join-Path $SHD '.first-done3'; if (Test-Path $mk) { return }
   New-Item -ItemType Directory -Force -Path $SHD | Out-Null
   $la = Join-Path $SHD '.last'; if (Test-Path $la) { Remove-Item $la -Force }
   foreach ($d in @($DISD, $TRD)) {

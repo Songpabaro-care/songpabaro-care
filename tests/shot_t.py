@@ -82,10 +82,10 @@ check('처음부터 다시 읽어도 결과가 같음',set(cur('123'))=={lid(a),
 json.dump({'tr1':{'t':NOW,'kind':'patient','data':{'room':'care','p':{'id':'c5','chartNo':'55','logs':[lg(a,CEF)]}}}},open(D+'/trq.q','w'));run(0)
 check('지운 카드의 주사도 남음',set(cur('55'))=={lid(a)})
 # 이미 있던 퇴원 기록(처음 켤 때)
-os.remove(D+'/shot-history/.first-done2');json.dump({'id':'c6','chartNo':'66','logs':[lg(a,CEF)]},open(D+'/discharge/c6.json','w'));run(0)
+os.remove(D+'/shot-history/.first-done3');json.dump({'id':'c6','chartNo':'66','logs':[lg(a,CEF)]},open(D+'/discharge/c6.json','w'));run(0)
 check('처음 켤 때 이미 있던 퇴원 기록에서도 채움',set(cur('66'))=={lid(a)})
 # SC 를 안 적은 피하수액·조혈 주사 (12/28)
-YES=['피하수액 160','피하수액 160mL','피하 수액 (H/S) 160','💧 피하수액 160cc','SC 수액 160','다베포이에틴','다베','에포 0.2mL','Darbepoetin 5mcg','수액 SC 100']
+YES=['피하수액 160','피하수액 160mL','피하 수액 (H/S) 160','💧 피하수액 160cc','SC 수액 160','다베포이에틴','다베','에포 0.2mL','Darbepoetin 5mcg','에리스로포이에틴','어리스로포이에틴 0.3mL','Erythropoietin','EPO','Darbepoetin alfa inj 25mcg','Darbepoietin','Darbopoetin SC','Aranesp','Erythropoetin 4000IU/ml','Epoetin alfa','Epokine','수액 SC 100']
 NO=['💧 수액 확인','피하수액 확인','피하수액 교육','피하수액 세트 챙기기','수액 교체','세포독심 PO','💧 수액 5mL/hr']
 snap('2026-12-27_23',NOW-H,{'k':{'id':'c8','chartNo':'88','tasks':[{'id':f'y{i}','name':n,'h':[h(a+i,'y%d'%i)]} for i,n in enumerate(YES+NO)]}});run(9)
 G=cur('88');got={v['n'] for v in G.values()}
@@ -93,7 +93,7 @@ check('SC를 안 적은 피하수액·조혈 주사도 남고, 확인·교육·�
 check('피하수액은 경로가 비어도 SC로 적음',next(v for v in G.values() if v['n']=='피하수액 160')['rt']=='SC' and next(v for v in G.values() if v['n']=='다베포이에틴')['rt']=='')
 # 옛 규칙으로 이미 다 훑은 PC: 새 버전이 켜지면 백업을 처음부터 다시 읽어 빠진 것을 채움 · 있던 것은 두 번 안 적음
 keep=[x for x in rows('88') if x['n'] not in('피하수액 160','다베')];open(D+'/shot-history/88.jsonl','w',encoding='utf-8').write(''.join(json.dumps(x,ensure_ascii=False)+'\n' for x in keep))
-os.remove(D+'/shot-history/.first-done2');n0=len(rows('123'));run(9)
+os.remove(D+'/shot-history/.first-done3');n0=len(rows('123'));run(9)
 check('전에 훑은 백업도 한 번 다시 읽어 빠진 피하수액을 되찾음(있던 것은 그대로)',{v['n'] for v in cur('88').values()}==set(YES) and len(rows('88'))==len(YES) and len(rows('123'))==n0)
 for z in glob.glob(D+'/bk/*.zip'): os.remove(z)
 run(0);z=glob.glob(D+'/bk/*.zip');check('하루 백업 zip에 주사 이력이 들어감',z and any('shot-history/123.jsonl' in x.replace('\\','/') for x in zipfile.ZipFile(z[0]).namelist()))
