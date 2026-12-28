@@ -16,7 +16,8 @@ RAW={'ok':1,'no':'700',
   R('a2',160,[I('Telmisartan 40mg',2,1,1,30),FL(1)],30),
   R('b1',60,[I('Telmisartan 40mg',1.5,1,1,30),FL(150)],30,at=1),R('b2',60,[I('Telmisartan 40mg',2,1,1,30),FL(160)],30,at=2),   # 같은 날 다시 뽑음
   '{깨진 줄',{'done':'b2','at':1},
-  R('c1',10,[I('Prednisolone 5mg',1,1,1,7,u='mg/kg eod'),I('추가조제',1,1,1,1,'',u=''),FL(160)],14),R('c1',10,[FL(160)],14)]),
+  R('c1',10,[I('Prednisolone 5mg',1,1,1,7,u='mg/kg eod'),I('추가조제',1,1,1,1,'',u=''),FL(160)],14),R('c1',10,[FL(160)],14),
+  R('d1',100,[I('Cyclosporine 50mg',5,1,1,7),I('Cyclosporine 50mg',2.5,1,1,7),I('Famotidine 10mg','','','','',raw='mg/kg 1/2 - - 2'),I('Cefazolin mg/kg 1 18 3.6 1 3 PO Maropitant 16mg',1,1,1,1)],14)]),
  'shot':J([{'id':'s1','n':'피하수액 160','rt':'SC','t':MS(10)},{'id':'s2','n':'다베포이에틴 SC','rt':'SC','t':MS(40)},{'id':'s3','n':'다베포이에틴 SC','rt':'SC','t':MS(33)},{'id':'s3','undo':1},{'id':'s4','n':'피하수액 100ml','rt':'SC','t':MS(60)}]),
  'man':J([{'id':'m1','k':'bp','f':'x'},{'id':'m2xx','k':'home','f':D(90),'to':'','n':'2','q':'100','w':'','at':1},{'id':'m3xx','k':'lab','f':D(5),'to':'','n':'bp','q':'172','w':'','at':1},{'id':'m4xx','k':'lab','f':D(4),'to':'','n':'crea','q':'9','w':'','at':1},{'id':'m4xx','del':1,'at':2}]),
  'lab':json.dumps({**{f'CHEM@{MS(n)}':{'t':MS(n),'u':'CHEM','items':{'CRE-PS':str(c),'BUN-PS':str(b),'IP-P':'5.1'}} for n,c,b in((200,2.4,48),(150,2.9,61),(60,3.1,70),(10,2.7,55))},**{f'CBC@{MS(n)}':{'t':MS(n),'u':'CBC','items':{'HCT':str(h)}} for n,h in((200,31),(60,24),(10,29))},f'URINE@{MS(10)}':{'t':MS(10),'u':'URINE','items':{'GLU':'999','CRE':'99'}}}),
@@ -58,6 +59,9 @@ async def main():
         eod=next(x for x in B['R'] if x['n']=='프레드니솔론')['s'][0];check('이틀에 한 번은 하루 용량을 계산하지 않고 글자로',eod['v'] is None and '이틀에 한 번' in eod['lb'] and eod['days']==14,eod)
         check('혈액: 기계 이름이 달라도 같은 수치 · 소변은 안 섞임 · 검진보다 장비 값',M['crea'][D(60)]['v']==3.1 and M['crea'][D(10)]['v']==2.7 and M['phos'][D(10)]['v']==5.1,M['crea'])
         check('혈압은 검진과 손으로 넣은 것이 함께 · 지운 기록은 안 나옴',M['bp'][D(60)]['v']==150 and M['bp'][D(5)]['v']==172 and D(4) not in M['crea'],M['bp'])
+        two=next(x for x in B['R'] if x['n']=='사이클로스포린')['s'][0];check('한 처방전에 같은 약 두 줄(줄여 가는 처방)이면 둘 다 보여요',two['v'] is None and '5 mg/kg/일 7일치 + 2.5 mg/kg/일 7일치'==two['lb'] and two['days']==14,two)
+        fam=next(x for x in B['R'] if x['n']=='파모티딘')['s'][0];check('용량을 못 읽은 줄도 숨기지 않아요',fam['lb']=='용량 못 읽음' and B['X']==[D(100)],[fam,B['X']])
+        check('질환을 고르기 전(그 밖)에는 먹는 약이 다 보여요',await pg.evaluate("r=>cmBuild(r,false,['etc']).R.every(x=>x.on)",RAW))
         check('추가조제는 약으로 안 셈',not any('추가' in x['n'] for x in B['R']+B['J']),[x['n'] for x in B['R']])
         nm=await pg.evaluate("['(02) 피하수액 (SC)','SC 수액','다베 1','Darbepoetin inj','네스프','에포카인','Telmisartan 80mg','레날 어드밴스드 40g'].map(cmName)");check('이름이 조금 달라도 한 줄로',nm==['피하수액','피하수액','다베포이에틴','다베포이에틴','다베포이에틴','에포카인','텔미사르탄','레날 어드밴스드'],nm)
         z=await pg.evaluate("(()=>{const b=cmBuild({},true,['ckd']);return [b.d0,b.R.length,cmRef('la',true),cmRef('bp',false),!!cmRef('crea',true),cmBuild({lab:'깨짐',ck:'[1',rx:'x',shot:'{',man:'}'},false,['gi']).d0]})()");check('빈 기록·깨진 파일도 멈추지 않아요 · 고양이 심장·혈압은 기준을 지어내지 않아요',z==['',0,None,None,True,''],z)
@@ -65,10 +69,10 @@ async def main():
         await pg.evaluate("S.room='care';render();pMore('p1')");check('카드 ⋯ 메뉴에 만성 관리',await pg.locator('#pmM [data-act=cmopen]').count()==1)
         await pg.click('#pmM [data-act=cmopen]');await pg.wait_for_selector('#cmC svg');await pg.click('#cmS [data-act=cmdz][data-k=ckd]');await pg.wait_for_timeout(200)
         c=(DB['rooms']['songpa-baro-care'].get('chronic') or {}).get('700');check('방에는 번호·이름·종·질환만 저장',c and c['nm']=='초코' and c['dz']=='ckd' and set(c)<={'nm','sp','dz','t'},c)
-        t=await pg.evaluate(BODY);check('창: 수치·약·피하수액·앞뒤 비교·달마다 모아 보기',all(w in t for w in('크레아티닌','텔미사르탄','레날 어드밴스드','다베포이에틴','피하수액 주 합계','집 피하수액','약이 바뀐 날의 앞뒤 수치','달마다 모아 보기','160cc')),t)
+        t=await pg.evaluate(BODY);check('창: 수치·약·피하수액·앞뒤 비교·달마다 모아 보기',all(w in t for w in('크레아티닌','텔미사르탄','레날 어드밴스드','다베포이에틴','피하수액 주 합계','집 피하수액','약이 바뀐 날의 앞뒤 수치','달마다 모아 보기','160cc','약 줄을 못 읽은 처방전')),t)
         check('판단하는 말은 없어요',not re.search('효과가|악화|호전|부작용|때문에',t),t)
         bad=await pg.evaluate("[...document.querySelectorAll('#cmC svg')].filter(s=>/NaN|undefined|width=\"-/.test(s.innerHTML)).map(s=>s.id)");check('그래프에 깨진 숫자가 없어요',bad==[],bad)
-        await pg.click('#cmM_crea');tip=await pg.evaluate("document.querySelector('#cmTip').innerText");check('그래프를 누르면 그날 값이 모여요','먹는 약' in tip and '크레아티닌' in tip,tip)
+        await pg.click('#cmM_crea',position={'x':22,'y':30});tip=await pg.evaluate("document.querySelector('#cmTip').innerText");check('그래프를 누르면 그날 값이 모여요','먹는 약: 텔미사르탄 1 mg/kg/일' in tip and '크레아티닌' in tip,tip)
         if OUT: await pg.evaluate("document.querySelector('#cmS').style.maxHeight='none'");await pg.locator('#cmS').screenshot(path=OUT+'/pc.png');await pg.evaluate("document.querySelector('#cmS').style.maxHeight=''")
         # ③ 직접 넣기: 적던 글자가 방 신호에 안 지워짐 · 저장 · 고치기 · 지우기
         await pg.click('#cmE [data-act=cmk][data-k=epo]');await pg.fill('#cmE [data-cm=q]','0,5');await pg.evaluate("applyEv(ST.chronic,{path:'/700/t',data:1},false);softRender();render()");await pg.wait_for_timeout(400)
