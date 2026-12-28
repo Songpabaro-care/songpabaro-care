@@ -721,7 +721,7 @@ body.scrpin:not(.scron) #scrBack{display:block}
 #fchat.min:not(.pip) .fh{cursor:pointer;padding:6px 8px 6px 14px;border-radius:99px}#fchat.min:not(.pip) .fccall,#fchat.min:not(.pip) #fcIv,#fchat.min:not(.pip) #fcHome,#fchat.min:not(.pip) #fcPip{display:none}#fchat.min:not(.pip) .fh .sp{display:none}#fchat.min:not(.pip){min-width:0!important;min-height:0!important;resize:none}#fchat.min:not(.pip) .fh{gap:8px}
 #fchat.min.unread:not(.pip){animation:fcpulse 1.2s infinite;background:#f79009}#fchat.min.unread:not(.pip) .fh{background:#f79009;color:#fff}@keyframes fcpulse{50%{box-shadow:0 0 0 6px rgba(247,144,9,.35)}}
 #fchat.pip.min.unread .fh{background:#f79009!important;color:#fff;animation:fcpip 1s infinite alternate}@keyframes fcpip{to{background:#dc6803}}
-#fchat.flash{animation:fcfl .4s 3}@keyframes fcfl{50%{box-shadow:0 0 0 4px #f79009}}#fchat.pip.min .fh{height:100vh;box-sizing:border-box;justify-content:center;gap:5px;cursor:pointer;padding:0 4px}#fchat.pip.min .fh b{font-size:14px}#fchat.pip.min #fcMin{width:24px;height:22px}#fchat.pip.min .fccall,#fchat.pip.min #fcIv,#fchat.pip.min #fcHome,#fchat.pip.min #fcPip,#fchat.pip.min .sp{display:none}#fchat.min{width:auto!important;height:auto!important;min-height:0;resize:none}
+#fchat.flash{animation:fcfl .4s 3}@keyframes fcfl{50%{box-shadow:0 0 0 4px #f79009}}#fchat.pip.min .fh{height:100vh;box-sizing:border-box;justify-content:center;gap:5px;cursor:pointer;padding:0 4px}#fchat.pip.min .fh b{font-size:14px}#fchat.pip.min #fcMin{width:24px;height:22px}#fchat.pip.min .fbt,#fchat.pip.min #fcVh,#fchat.pip.min #fcRx,#fchat.pip.min #fcPl{display:none!important}#fchat.pip.min #fcCh{width:34px;height:26px}#fchat.pip.min{min-width:0}#fchat.pip.min .fccall,#fchat.pip.min #fcIv,#fchat.pip.min #fcHome,#fchat.pip.min #fcPip,#fchat.pip.min .sp{display:none}#fchat.min{width:auto!important;height:auto!important;min-height:0;resize:none}
 #fchat:not(.min):not(.pip)::after{content:"";position:absolute;right:3px;bottom:3px;width:10px;height:10px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);opacity:.5;pointer-events:none;border-radius:0 0 3px 0}
 #fchat.pip{position:static;width:auto!important;height:100vh!important;box-sizing:border-box;resize:none;max-width:none;max-height:none;border:0;border-radius:0;box-shadow:none;display:flex!important;flex-direction:column}#fchat.pip .fh{cursor:default}#fchat.pip .fb{flex:1;display:flex;flex-direction:column;min-height:0}#fchat.pip .fm{flex:1;height:auto}
 .tabn{font-style:normal;background:#4655c9;color:#fff;border-radius:99px;font-size:10px;font-weight:800;padding:0 5px;margin-left:3px;vertical-align:1px}.tabn:empty{display:none}.qwrap .qboard{padding:0;overflow:visible}
@@ -1419,7 +1419,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 19:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 20:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -1486,7 +1486,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <div class="row" style="justify-content:space-between;align-items:center"><h3 id="tkTitle">⏰ 처치 스케줄</h3><button class="ib" data-act="tkclose" aria-label="닫기">✕</button></div>
   <div id="tkBody"></div>
 </div></div>
-<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬 채팅</b><span id="fcU"></span><span class="sp"></span><button id="fcVh" title="📏 VHS·VLAS 측정 창 · 인투팍스에서 Win+Shift+S로 영상을 캡처한 뒤 누르세요">📏</button><button id="fcRx" hidden title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트의 새 기록을 바로 복사 (로그인한 사람 몫만) → 인투벳에 Ctrl+V" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
+<div id="fchat" style="display:none"><div class="fh" id="fcH"><b>💬<span class="fbt"> 채팅</span></b><span id="fcU"></span><span class="sp"></span><button id="fcVh" title="📏 VHS·VLAS 측정 창 · 인투팍스에서 Win+Shift+S로 영상을 캡처한 뒤 누르세요">📏</button><button id="fcRx" hidden title="💊 처방 용량 스캔 · SOAP 처방(Rx) 표만 읽어 기본 용량 벗어나면 경고">💊</button><button id="fcCh" title="🧾 지금 열린 인투벳 차트의 새 기록을 바로 복사 (로그인한 사람 몫만) → 인투벳에 Ctrl+V" style="display:none">🧾</button><button id="fcPl" title="📋 인투벳 Plan → 검사 의뢰" style="display:none">📋</button><button id="fcIv" title="인투벳 화면으로 (🏠로 다시 케어 노트)">🏥</button><button id="fcHome" title="케어 노트 창을 앞으로">🏠</button><button id="fcPip" title="다른 프로그램 위에 항상 띄우기">📌</button><button id="fcMin" title="접기">–</button></div>
  <div class="fb"><div class="fm" id="fcM"></div><button class="qnew" id="fcNew" hidden>↓ 새 메시지</button><div class="fq" id="fcQ" hidden></div><div class="fq" id="fcRxP" hidden></div><div class="fi"><textarea id="fcT" rows="1" autocomplete="off" autocorrect="off" spellcheck="false" writingsuggestions="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-lt-active="false" aria-label="메시지 입력" placeholder="메시지 입력"></textarea><button id="fcQB" class="fqb" type="button" title="자주 쓰는 문구">💬 문구</button><button id="fcS">보내기</button></div></div></div>
 <div id="scr"></div>
 <button id="scrBack" data-act="scrback">🧪 오더 화면으로</button>
@@ -2469,12 +2469,13 @@ async function chartGo(){if(!chartBtnOn())return;if(S.planMode==="chart"&&S.plan
  try{const v=await cb.readText();if(v&&!/^SB(PLAN|MODE):/.test(v))S.chartPrev=v}catch(e){}try{await cb.writeText("SBMODE:id"+(m==="ck"||ivFix()?"":"+u"+(qls("ivocr")==="1"?"+ocr":""))+(S.chW?"+copy":""))}catch(e){}return planGo(true)}
 /* 프로그램이 넘긴 결과 처리 · 넘겨받은 클립보드는 '붙여 넣을 글'로 바꾸거나, 복사할 것이 없으면 원래 내용으로 돌려놓음
    SBMODE:stay|원래 내용 · SBMODE:show|원래 내용 = 기다리는 프로그램에게 하는 답(창 그대로 두기 · 케어 노트 창 보여 주기) → 프로그램이 원래 내용을 되돌려 놓음, 못 했으면 앱이 한 번 더 */
-function chartBack(j,show){const v=S.chartPrev||"",put=t=>{try{return cbNow().writeText(t).catch(()=>{})}catch(e){}};if(!(j&&j.w)){put(v);return}
- put(`SBMODE:${show||!chPip()?"show":"stay"}|${v}`);setTimeout(async()=>{try{/* 위의 답이 그대로 남아 있을 때만 · 그 사이 🧾를 또 눌렀으면 새 요청(SBMODE:id…)이 들어 있으니 지우지 않음 */if(/^SBMODE:(show|stay)\|/.test(await cbNow().readText()))put(v)}catch(e){}},1500)}
+/* note="제목¶설명" = 새 프로그램(v3)이 인투벳 위 알림으로 보여 줌 → 큰 창을 앞으로 부르지 않아도 됨(접힌 채팅창 포함). 예전 프로그램이면 예전처럼 */
+function chartBack(j,show,note){const v=S.chartPrev||"",put=t=>{try{return cbNow().writeText(t).catch(()=>{})}catch(e){}};if(!(j&&j.w)){put(v);return}
+ const tell=note&&j.v>2&&FC.pip,nt=tell?";"+String(note).replace(/[|\r\n]+/g,"/").slice(0,160):"";put(`SBMODE:${show||!chPip()&&!tell?"show":"stay"+nt}|${v}`);setTimeout(async()=>{try{/* 위의 답이 그대로 남아 있을 때만 · 그 사이 🧾를 또 눌렀으면 새 요청(SBMODE:id…)이 들어 있으니 지우지 않음 */if(/^SBMODE:(show|stay)(;[^|]*)?\|/.test(await cbNow().readText()))put(v)}catch(e){}},1500)}
 /* 검진 탭을 보고 있거나 큰 창이 가려지면 입원 목록(S.p.care)은 그때 모습에 멈춰 있음 → 작은 채팅창에서 🧾를 눌러도 그 사이 들어온 기록이 빠지지 않게, 늘 실시간인 방 사본으로 먼저 맞춤 */
 const careFresh=()=>{const k=PK.care;if(!SUB[k]&&ST[k]&&ST[k].got)flush(k,onRoom("care"))};
 async function chartHandle(j){careFresh();j.w=!!(S.chW&&j.v>1&&j.id);/* w=프로그램이 답을 기다리는 중 */if(j.err==="novet"||j.err==="min"){chartBack();toast(j.err==="min"?"인투벳 창이 최소화돼 있어요 · 차트를 띄운 채로 다시 눌러 주세요":"인투벳 창을 못 찾았어요");return}
- let p=chartPt(j);if(!p){chartBack(j);toast(`🧾 ${j.pet?j.pet+" ":""}환축을 케어 노트에서 못 찾았어요 · 차트를 막 열었으면 몇 초 뒤 다시 눌러 주세요`);return}
+ let p=chartPt(j);if(!p){chartBack(j,0,`${j.pet?j.pet+" · ":""}케어 노트에서 못 찾았어요¶복사하지 않았어요 · 차트를 막 열었으면 몇 초 뒤 🧾를 다시 눌러 주세요`);toast(`🧾 ${j.pet?j.pet+" ":""}환축을 케어 노트에서 못 찾았어요 · 차트를 막 열었으면 몇 초 뒤 다시 눌러 주세요`);return}
  const m=chMode();if(m==="ck"){chartBack();chartGoto(p);return}
  /* 같은 환축이 입원·검진 두 곳에 있으면 복사할 기록이 있는 입원 카드 */const q=(S.p.care||[]).find(x=>ckKey(x)===ckKey(p)&&nz(x.name)===nz(p.name));p=q||ckOne(p);
  const L=ivFix()?{n:"",r:"",pick:[],raw:[],fix:1}:ivLogin(j);L.boe=j.boe||"";S.ivL=L;
@@ -2486,7 +2487,7 @@ async function chartHandle(j){careFresh();j.w=!!(S.chW&&j.v>1&&j.id);/* w=프로
   if(m==="copy"||!j.pet||!(j.v>1)||K&&(S.pcSc==="nurse"||!ckOn()||old)){if(!tap)chartBack(j,1);chartGoto(p);if(m==="auto"&&j.pet&&j.v>1&&old&&S.pcSc!=="nurse"&&ckOn())toast(`🧾 ${p.name} · 어제·오늘 적은 검진이 없어서 바로 복사하지 않고 검진 화면을 열었어요${pipHint()}`);if(m==="auto"&&!(j.v>1))toast(`🧾 ${p.name} 복사할 기록을 열었어요 · 다음번 🧾부터는 로그인한 사람 몫을 바로 복사해요${pipHint()}`);return}
   /* 채팅창에서 눌렀으면 뒤에 있는 큰 창은 쓰던 화면 그대로 (복사 보드를 보고 있을 때만 그 환축으로) */if(chPip()){S.chartPid=p.id;chartSw();if(q&&S.pc&&S.room==="care"&&!S.ckMode)pcPick(p.id)}else chartGoto(p,true);return q?chartCp(p,S.pcSc,{l,j,tap}):chartCk(p,{l,j,tap})};
  /* 이름은 찾았는데 구분을 모르거나, 이름이 여럿이면 한 번만 물어봄 */
- if(!L.fix&&(L.n?!L.r:L.pick.length)&&qls("ivask")!==todayStr()){if(m==="auto")chartBack(j);else{chartBack();chartGoto(p)}ivAsk(L,p,go);return}
+ if(!L.fix&&(L.n?!L.r:L.pick.length)&&qls("ivask")!==todayStr()){if(m==="auto")chartBack(j,!chPip(),"누가 로그인했는지 알려 주세요¶아직 복사하지 않았어요 · 작은 채팅창에서 골라 주세요");else{chartBack();chartGoto(p)}ivAsk(L,p,go);return}
  return go(L)}
 /* 새 기록을 복사하고 결과를 작은 카드로 보여 줌 · tap=사람이 버튼을 누른 것(이때는 앱이 직접 인투벳을 앞으로) */
 async function chartCp(p,sc,o){o=o||{};if(o.tap)careFresh();p=find("care",p.id)||p;const rows=careRows(p,"new",sc),F=cpF(p,"new",sc),X=S.chLast,by=o.l||S.ivL,who=ivFix()?"이 PC는 항상 "+PCS[ivFix()][0]:by&&by.n&&by.r?`${by.n}(${ROLEN[by.r]}) 로그인 기준`:"로그인한 사람을 몰라서 이 PC가 마지막에 고른 범위로 했어요",auto=!o.tap&&!!(o.j&&o.j.w);
@@ -2496,9 +2497,9 @@ async function chartCp(p,sc,o){o=o||{};if(o.tap)careFresh();p=find("care",p.id)|
  const say=(t,m,b)=>{if(!chPip()&&S.pc&&S.pcSel===p.id&&!(Q.view&&Q.temp)){chCard("");toast(t+(m?" · "+m:""))}else chCard(`<b>${esc(t)}</b><span>${esc(m||"")}</span>${key}<div>${b}${bd}</div>`)},UN='<button type="button" data-ch="undo">↩ 안 붙였어요</button>',HOW=()=>(cpCt(p)?"새로 생긴 것만 담았어요 · 앞에 붙인 글은 두고 그 아래에 Ctrl+V":"인투벳 차트 칸에 Ctrl+V")+(F.length&&ckRec(p).unk?" · ⚠ 전에 만든 검진 카드에 있던 S·A·P는 뺐어요":"");
  if(!rows.length&&!F.length){/* 방금 복사했는데 또 누름 = 아직 못 붙였을 수 있음 → 같은 내용을 다시 복사 */
   if(X&&X.id===p.id&&X.sc===sc&&Date.now()-X.t<15*6e4){const R=logSort((p.logs||[]).filter(l=>X.ids.includes(l.id)));if((R.length||X.ck.length)&&await copy(careChart(p,R,sc==="all"?"split":sc,false,cpCt(p),X.ck),"",auto)){say(`📋 ${p.name} · 방금 복사한 ${cpCnt(R.length,X.ck)}을 다시 복사했어요`,HOW(),oth()+UN);return true}}
-  if(!o.tap)chartBack(o.j);const t=cpWhen(p,sc);say(`${p.name} · ${nm}이 없어요`,t?`${fmtDT(t)}까지 복사했어요`:"아직 적은 기록이 없어요",oth()+(careRows(p,"today",sc).length?'<button type="button" data-ch="today">📋 오늘 기록 다시</button>':""));pcRender();return false}
+  const t=cpWhen(p,sc);if(!o.tap)chartBack(o.j,0,`${p.name} · ${nm}이 없어요¶${t?`${fmtDT(t)}까지 복사했어요`:"아직 적은 기록이 없어요"}`);say(`${p.name} · ${nm}이 없어요`,t?`${fmtDT(t)}까지 복사했어요`:"아직 적은 기록이 없어요",oth()+(careRows(p,"today",sc).length?'<button type="button" data-ch="today">📋 오늘 기록 다시</button>':""));pcRender();return false}
  const ids=rows.map(l=>l.id),ok=await copyCare(p,"new",sc,{nj:auto,quiet:1});
- if(!ok){if(!o.tap)chartBack(o.j);chCard(`<b>⚠ ${esc(p.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="cp" data-v="${sc}">📋 ${cpWhat(nm,rows.length,F)} 복사</button>${bd}</div>`,1);return false}
+ if(!ok){if(!o.tap)chartBack(o.j,0,`${p.name} · 복사하지 못했어요¶🧾를 다시 눌러 주세요`);chCard(`<b>⚠ ${esc(p.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="cp" data-v="${sc}">📋 ${cpWhat(nm,rows.length,F)} 복사</button>${bd}</div>`,1);return false}
  S.chLast={id:p.id,sc,ids,ck:F,t:Date.now()};S.pcDone={id:p.id,m:"new",sc,nm,n:rows.length,ids,ck:F};pcRender();
  const td=rows.filter(inToday).length;say(`✅ ${p.name} · ${cpWhat(nm,rows.length,F)} 복사했어요`,HOW(),(rows.length>30&&td&&td<rows.length?`<button type="button" data-ch="today">📋 오늘 것만 ${td}건</button>`:"")+oth()+UN);return true}
 /* 🔎 입원·외래 카드 없이 검진 카드만 있는 환축: 검진 기록을 바로 복사 (모양은 '수의 처치' 복사의 ■ 검진 기록과 같음)
@@ -2506,9 +2507,9 @@ async function chartCp(p,sc,o){o=o||{};if(o.tap)careFresh();p=find("care",p.id)|
    · 검진 카드에는 '옮긴 표시'를 안 남김 → 누를 때마다 그 전부를 담음. 이 PC에서 또 누른 것이면 앞 글을 지우고 붙이라고 안내 */
 async function chartCk(k,o){k=ckOne(k);const {F,old}=ckNow(k),X=S.chLast,ag=X&&(X.id===k.id||X.id===k.from)&&X.ck.length,auto=!o.tap&&!!(o.j&&o.j.w),/* 큰 창에서 눌렀으면 이미 그 환축 검진 화면 */bd=chPip()?'<button type="button" data-ch="board">📋 검진 화면</button>':"",
   say=(t,m)=>chCard(`<b>${esc(t)}</b><span>${esc(m||"")}</span>${bd&&`<div>${bd}</div>`}`);
- S.chP={id:k.id,l:o.l||S.ivL,ck:1};if(!F.length){if(!o.tap)chartBack(o.j);say(`${k.name} · 아직 적은 검진 기록이 없어요`);return false}
+ S.chP={id:k.id,l:o.l||S.ivL,ck:1};if(!F.length){if(!o.tap)chartBack(o.j,0,`${k.name} · 아직 적은 검진 기록이 없어요`);say(`${k.name} · 아직 적은 검진 기록이 없어요`);return false}
  const t=ckChart(k,F),at=Math.max(0,...F.filter(b=>!b.u).map(b=>b.at));
- if(!await copy(t,"",auto)){if(!o.tap)chartBack(o.j);chCard(`<b>⚠ ${esc(k.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="ck">📋 ${esc(ckNm(F))} 복사</button>${bd}</div>`,1);return false}
+ if(!await copy(t,"",auto)){if(!o.tap)chartBack(o.j,0,`${k.name} · 복사하지 못했어요¶🧾를 다시 눌러 주세요`);chCard(`<b>⚠ ${esc(k.name)} · 복사하지 못했어요</b><span>아래 버튼을 한 번 눌러 주세요</span><div><button type="button" class="m" data-ch="ck">📋 ${esc(ckNm(F))} 복사</button>${bd}</div>`,1);return false}
  ckArc(k,F);S.chLast={id:k.id,ids:[],ck:F,t:Date.now()};S.pcDone={id:k.id,m:"soap",nm:"",n:0,ck:F};pcRender();
  say(`✅ ${k.name} · ${ckNm(F)} 복사했어요`,(at?`${fmtDT(at)}에 적은 것 · `:"")+"인투벳 차트 칸에 Ctrl+V"+(ag?" · 앞서 붙인 검진 글이 있으면 지우고 붙여 주세요":"")+(old.length?` · ⚠ 예전에 적은 ${ckNm(old)}은 뺐어요 (전부는 검진 화면에서 복사)`:!ag&&F.some(ckSoap)?ckNuTx(k):""));return true}
 /* 작은 결과 카드: 항상 위 채팅창이 있으면 그 창에(인투벳을 보면서 읽음), 없으면 케어 노트 화면 위쪽에 · stay=1이면 저절로 안 닫힘 */

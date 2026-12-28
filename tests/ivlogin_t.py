@@ -42,10 +42,10 @@ FAKE="""(pip)=>{window.KB={v:'',log:[],win:'인투벳'};
  window.card=()=>{const c=document.getElementById('chCard')||(FC.pip&&FC.pip.document.getElementById('chCard'));return c?c.innerText.replace(/\\s+/g,' ').trim():''};
  window.tapc=s=>{const c=(document.getElementById('chCard')||FC.pip.document.getElementById('chCard')).querySelector(s);c.click()};
  /* 🧾 누르기 → 프로그램이 결과를 넣고 답을 기다림 */
- window.iv=async(o)=>{KB.v=o.prev==null?'원래 글':o.prev;KB.log=[];KB.win='?';const go=chartGo(),z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<50&&!KB.v.startsWith('SBMODE:id');i++)await z(20);const q=KB.v;await z(60);
+ window.iv=async(o)=>{KB.v=o.prev==null?'원래 글':o.prev;KB.log=[];KB.ans='';KB.win='?';const go=chartGo(),z=ms=>new Promise(r=>setTimeout(r,ms));for(let i=0;i<50&&!KB.v.startsWith('SBMODE:id');i++)await z(20);const q=KB.v;await z(60);
   const j={v:o.v||2,t:Date.now(),rows:[],err:o.err||'IDONLY',id:o.err?undefined:1,pet:o.pet,nums:o.nums};if(/\\+u/.test(q)&&j.v>1){j.bot=o.bot||[];j.bn=o.bo?o.bn:j.bot.length;if(o.bo)j.bo=1}KB.v='SBPLAN:'+JSON.stringify(j);
-  if(/\\+copy/.test(q)&&j.v>1&&j.id){for(let i=0;i<70;i++){await z(50);if(KB.v.startsWith('SBPLAN:'))continue;if(KB.v.startsWith('SBMODE:')){KB.win=KB.v.slice(7,11);KB.v=KB.v.slice(KB.v.indexOf('|')+1)}else KB.win='인투벳';break}}else KB.win='케어노트';
-  await go;await z(250);return {q,win:KB.win,clip:KB.v,card:card(),toast:document.getElementById('toast').textContent,pip:!!(FC.pip&&FC.pip.document.getElementById('chCard'))}}}"""
+  if(/\\+copy/.test(q)&&j.v>1&&j.id){for(let i=0;i<70;i++){await z(50);if(KB.v.startsWith('SBPLAN:'))continue;if(KB.v.startsWith('SBMODE:')){KB.ans=KB.v;KB.win=KB.v.slice(7,11);KB.v=KB.v.slice(KB.v.indexOf('|')+1)}else KB.win='인투벳';break}}else KB.win='케어노트';
+  await go;await z(250);return {q,ans:KB.ans,win:KB.win,clip:KB.v,card:card(),toast:document.getElementById('toast').textContent,pip:!!(FC.pip&&FC.pip.document.getElementById('chCard'))}}}"""
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')
@@ -110,6 +110,14 @@ async def main():
         r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});await pg.evaluate("()=>tapc('[data-ch=cp][data-v=vet]')");await pg.wait_for_timeout(400)
         ck('카드에서 한 번 더 누르면 상대 쪽(수의 처치)도 복사',(await pg.evaluate("()=>KB.v")).startswith('[IntoVet 입원/수의 처치') and await cnt(pg,'a')==[0,0,0],await cnt(pg,'a'))
         await pg.evaluate("()=>{S.chLast=null}");r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});ck('새 기록이 없으면 알려 주고 원래 클립보드 내용을 돌려놓음 · 창은 그대로',r['clip']=='원래 글' and r['win']=='stay' and '새 기록이 없어요' in r['card'],r)
+        # 🔔 인투벳 위 알림(12/28 · 새 프로그램 v3): 이유를 답에 붙여 보내고, 채팅창이 접혀 있어도 케어 노트 큰 창을 부르지 않음
+        ck('예전 프로그램(v2)에는 예전처럼 답함(알림 글 없음)',r['ans']=='SBMODE:stay|원래 글',r['ans'])
+        await pg.evaluate("()=>{S.chLast=null}");r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"],"v":3});ck('새 기록이 없으면 이유를 알림으로 · 원래 클립보드는 그대로',r['ans'].startswith('SBMODE:stay;구름 · 🩺 간호 기록 새 기록이 없어요¶') and '까지 복사했어요' in r['ans'] and r['ans'].endswith('|원래 글') and r['clip']=='원래 글',r)
+        r=await pg.evaluate("o=>iv(o)",{"pet":"없는아이","nums":["99999"],"bot":["박간호"],"v":3});ck('못 찾은 환축도 알림으로',r['ans'].startswith('SBMODE:stay;없는아이 · 케어 노트에서 못 찾았어요¶') and r['clip']=='원래 글',r)
+        await pg.evaluate("()=>{FC.pmin=true;S.chLast=null}");r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"],"v":3});ck('채팅창이 접혀 있어도 큰 창을 안 부름(새 프로그램)',r['win']=='stay',r)
+        r=await pg.evaluate("o=>iv(o)",{**P,"bot":["박간호"]});ck('접혀 있고 예전 프로그램이면 큰 창에서 알려 줌',r['win']=='show',r)
+        r=await pg.evaluate("o=>iv(o)",{"pet":"보리","nums":["20037"],"bot":["나처음"],"v":3});ck('접혀 있을 때 처음 보는 이름을 물어야 하면 큰 창을 보여 줌',r['win']=='show',r);await pg.evaluate("()=>{FC.pmin=false;chCard('')}")
+        x=await pg.evaluate("async()=>{await new Promise(r=>setTimeout(r,1700));/* 앞에서 누른 것의 뒷정리가 끝난 뒤 */S.chartPrev='원래';chartBack({w:1,v:3},0,'가|나\\n다¶라');const a=KB.v;await new Promise(r=>setTimeout(r,1800));return [a,KB.v]}");ck('프로그램이 답을 못 받아도 앱이 1.5초 뒤 원래 클립보드로 되돌림 · 알림 글의 구분 글자는 바꿈',x==['SBMODE:stay;가/나/다¶라|원래','원래'],x)
         print('── 수의사 로그인 · 처음 보는 이름')
         Q={"pet":"보리","nums":["20037"]}
         r=await pg.evaluate("o=>iv(o)",{**Q,"bot":["김수의","NUM"]});ck('수의사 로그인이면 수의 처치 2건만',r['clip'].startswith('[IntoVet 입원/수의 처치 - 보리') and r['clip'].count('- [')==2 and await cnt(pg,'b')==[0,5,5],r)
