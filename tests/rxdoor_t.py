@@ -9,7 +9,7 @@ def check(n,c):
 if not pw: print('SKIP pwsh 없음'); sys.exit(0)
 tmp=tempfile.mkdtemp(); shutil.rmtree('/tmp/sbhome2',ignore_errors=True)
 U='http://127.0.0.1:18444'
-pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','55','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','65','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 for _ in range(60):
     try: urllib.request.urlopen(U+'/ping',timeout=1);break
     except Exception: time.sleep(0.5)
@@ -115,8 +115,25 @@ r2=dict(rec,id='fix000fix000',days=7,items=[{'n':'약 "A"\\B','u':'mg/kg','q':1,
 rq('POST','/rx',json.dumps(r2,ensure_ascii=False).encode(),{'X-SB-Key':'SECRET1'});H=hist('9999')
 check('고쳐 다시 낸 처방은 따로 남고, 따옴표가 있어도 줄이 안 깨져요',len(H)==3 and H[2]['days']==7 and len(H[2]['items'])==2 and H[2]['items'][0]['uf']=='bid' and H[2]['items'][1]['raw']=='mg/kg 1,2 3')
 s,_=rq('POST','/rx',json.dumps(dict(rec,id='nono',no='')).encode(),{'X-SB-Key':'SECRET1'});check('번호 없는 처방도 화면에는 떠요(이력만 건너뜀)',s==200)
+# 📈 만성 관리(/chr): 승인 기기만 · 번호 앞 0이 있어도 같은 파일 · 직접 넣기·고치기·지우기는 덧붙이기만
+s,_=rq('GET','/chr?no=9999');check('만성 관리도 승인 안 된 기기는 401',s==401)
+s,_=rq('POST','/chr',b'{}');check('직접 넣기도 승인 안 된 기기는 401',s==401)
+s,_=rq('GET','/chr?no=../x',None,{'X-SB-Token':TOK});check('번호가 아니면 400',s==400)
+H2='/tmp/sbhome2';os.makedirs(H2+'/shot-history',exist_ok=True);os.makedirs(H2+'/data',exist_ok=True);os.makedirs(H2+'/checkup/700',exist_ok=True)
+W=lambda f,t:open(H2+'/'+f,'w',encoding='utf-8').write(t)
+W('rx-history/00700.jsonl','{"id":"r1","t":"2026-12-01 10:00","items":[{"n":"약 \\"A\\"\\\\B"}]}\r\n{깨진 줄\n');W('rx-history/1700.jsonl','{"id":"남의것"}\n');W('shot-history/700.jsonl','{"id":"s1","n":"피하수액 160"}\n');W('data/700.json','{"CHEM@1":{"t":1,"items":{"CRE":"2.1"}}}');W('checkup/700/index.json','{"2026-12-01":{"bp":150}}')
+s,b=rq('GET','/chr?no=0700',None,{'X-SB-Token':TOK});C=json.loads(b) if s==200 else {}
+check('처방(번호 앞 0 포함)·주사·혈액·검진을 한꺼번에, 글자가 안 깨져요',C.get('no')=='700' and json.loads(C['rx'].split('\n')[0])['items'][0]['n']=='약 "A"\\B' and '깨진 줄' in C['rx'] and '피하수액 160' in C['shot'] and json.loads(C['lab'])['CHEM@1']['items']['CRE']=='2.1' and json.loads(C['ck'])['2026-12-01']['bp']==150 and C['man'].strip()=='')
+check('끝자리만 같은 다른 번호는 안 섞여요','남의것' not in C.get('rx',''))
+man=lambda o:rq('POST','/chr',json.dumps(o,ensure_ascii=False).encode(),{'X-SB-Token':TOK})[0]
+check('직접 넣기 200',man({'no':'00700','id':'mabc1','k':'food','f':'2026-12-02','to':'','n':'','q':'','w':'신장 "처방식"\\\n둘'})==200)
+check('고치기·지우기 200',man({'no':'700','id':'mabc1','k':'food','f':'2026-12-03','w':'신장식'})==200 and man({'no':'700','id':'mabc1','del':1})==200)
+check('이상한 값은 400',man({'no':'700','id':'mabc2','k':'food','f':'어제'})==400 and man({'no':'700','id':'../x','k':'food','f':'2026-12-02'})==400 and man({'no':'','id':'mabc2','del':1})==400)
+C=json.loads(rq('GET','/chr?no=700',None,{'X-SB-Token':TOK})[1]);ML=[json.loads(x) for x in C['man'].split('\n') if x.strip()]
+check('처음 줄도 안 지우고 차례로 쌓여요(따옴표·줄바꿈은 빼고 적어요)',len(ML)==3 and ML[0]['f']=='2026-12-02' and ML[0]['w'].startswith('신장 처방식') and ML[1]['f']=='2026-12-03' and ML[2]['del']==1)
+s,b=rq('GET','/chr?no=123456',None,{'X-SB-Token':TOK});C=json.loads(b);check('기록이 없는 번호는 빈 글자로 200',s==200 and not any(C[k].strip() for k in('rx','shot','man','lab','ck')))
 shutil.rmtree(HD);open(HD,'w').write('x')
 s,_=rq('POST','/rx',json.dumps(dict(rec,id='failfail')).encode(),{'X-SB-Key':'SECRET1'});check('이력 저장이 실패해도 처방 받기는 200',s==200)
 os.remove(HD)
-pr.wait(timeout=60)
+pr.wait(timeout=90)
 print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
