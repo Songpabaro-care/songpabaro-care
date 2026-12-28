@@ -9,7 +9,7 @@ def check(n,c):
 if not pw: print('SKIP pwsh 없음'); sys.exit(0)
 tmp=tempfile.mkdtemp(); shutil.rmtree('/tmp/sbhome2',ignore_errors=True)
 U='http://127.0.0.1:18444'
-pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','40','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','55','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
 for _ in range(60):
     try: urllib.request.urlopen(U+'/ping',timeout=1);break
     except Exception: time.sleep(0.5)
@@ -98,5 +98,25 @@ s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});J=json.loads(b)
 check('done 에 알림이 생기고 짓는 중 표시는 사라져요',J['done'] and J['done'][-1]['by']=='김간호' and J['done'][-1]['no']=='9999' and 'abc123abc123:9999' not in J['st'])
 s,_=rq('POST','/rx/start',json.dumps({'k':'zz:1','by':'박'}).encode(),{'X-SB-Token':TOK});rq('POST','/rx/start',json.dumps({'k':'zz:1','cancel':1}).encode(),{'X-SB-Token':TOK})
 s,b=rq('GET','/rx',None,{'X-SB-Token':TOK});check('취소하면 짓는 중이 풀려요','zz:1' not in json.loads(b)['st'])
+# 📒 약 처방 이력: 화면에서 지워도 남고, 이름은 없고, 같은 처방은 한 번만
+HD='/tmp/sbhome2/rx-history'
+def hist(no):
+    p=HD+'/'+no+'.jsonl'
+    return [json.loads(x) for x in open(p,encoding='utf-8').read().splitlines()] if os.path.exists(p) else []
+H=hist('9999')
+check('두 번 보낸 같은 처방은 한 줄, 다 지었어요 한 줄(화면에서 지운 뒤에도 남아요)',len(H)==2 and H[0]['id']=='abc123abc123' and H[1].get('done')=='abc123abc123')
+check('약·용량·체중·처방 시각이 그대로예요',H and H[0]['items'][0]['n']=='Cephalexin 500mg' and H[0]['items'][0]['q']==20 and H[0]['items'][0]['ea']==0.4 and H[0]['bw']==5 and H[0]['t']=='2026-12-20 18:20')
+G=hist('7777')
+check('읽기 프로그램이 보낸 처방도 남아요',len(G)==1 and G[0]['t']=='2026-12-20T18:20:52' and G[0]['items'][0]['dy']==2 and G[0]['items'][0]['rt']=='PO')
+al=''.join(open(HD+'/'+f,encoding='utf-8').read() for f in os.listdir(HD)) if os.path.isdir(HD) else ''
+check('이력에는 동물 이름·보호자 이름이 없어요',al and not any(w in al for w in('가나다','초코','나비','○','"nm"','"ow"')))
+check('시험용 가짜 처방(90001·90002)은 이력에 안 남아요',not hist('90001') and not hist('90002'))
+r2=dict(rec,id='fix000fix000',days=7,items=[{'n':'약 "A"\\B','u':'mg/kg','q':1,'dy':2,'rt':'PO','uf':'bid'},{'n':'읽기의심','raw':'mg/kg 1,2 3'}])
+rq('POST','/rx',json.dumps(r2,ensure_ascii=False).encode(),{'X-SB-Key':'SECRET1'});H=hist('9999')
+check('고쳐 다시 낸 처방은 따로 남고, 따옴표가 있어도 줄이 안 깨져요',len(H)==3 and H[2]['days']==7 and len(H[2]['items'])==2 and H[2]['items'][0]['uf']=='bid' and H[2]['items'][1]['raw']=='mg/kg 1,2 3')
+s,_=rq('POST','/rx',json.dumps(dict(rec,id='nono',no='')).encode(),{'X-SB-Key':'SECRET1'});check('번호 없는 처방도 화면에는 떠요(이력만 건너뜀)',s==200)
+shutil.rmtree(HD);open(HD,'w').write('x')
+s,_=rq('POST','/rx',json.dumps(dict(rec,id='failfail')).encode(),{'X-SB-Key':'SECRET1'});check('이력 저장이 실패해도 처방 받기는 200',s==200)
+os.remove(HD)
 pr.wait(timeout=60)
 print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
