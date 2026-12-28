@@ -63,7 +63,7 @@ async def main():
         fam=next(x for x in B['R'] if x['n']=='파모티딘')['s'][0];check('용량을 못 읽은 줄도 숨기지 않아요',fam['lb']=='용량 못 읽음' and B['X']==[D(100)],[fam,B['X']])
         check('질환을 고르기 전(그 밖)에는 먹는 약이 다 보여요',await pg.evaluate("r=>cmBuild(r,false,['etc']).R.every(x=>x.on)",RAW))
         check('추가조제는 약으로 안 셈',not any('추가' in x['n'] for x in B['R']+B['J']),[x['n'] for x in B['R']])
-        nm=await pg.evaluate("['(02) 피하수액 (SC)','SC 수액','다베 1','Darbepoetin inj','네스프','에포카인','Telmisartan 80mg','레날 어드밴스드 40g'].map(cmName)");check('이름이 조금 달라도 한 줄로',nm==['피하수액','피하수액','다베포이에틴','다베포이에틴','다베포이에틴','에포카인','텔미사르탄','레날 어드밴스드'],nm)
+        nm=await pg.evaluate("['(02) 피하수액 (SC)','SC 수액','다베 1','Darbepoetin inj','네스프','에포카인','에리스로포이에틴 SC','어리스로포이에틴','Erythropoietin inj','EPO','에리스로마이신','Telmisartan 80mg','레날 어드밴스드 40g'].map(cmName)");check('이름이 조금 달라도 한 줄로',nm==['피하수액','피하수액','다베포이에틴','다베포이에틴','다베포이에틴',*['에리스로포이에틴']*5,'에리스로마이신','텔미사르탄','레날 어드밴스드'],nm)
         z=await pg.evaluate("(()=>{const b=cmBuild({},true,['ckd']);return [b.d0,b.R.length,cmRef('la',true),cmRef('bp',false),!!cmRef('crea',true),cmBuild({lab:'깨짐',ck:'[1',rx:'x',shot:'{',man:'}'},false,['gi']).d0]})()");check('빈 기록·깨진 파일도 멈추지 않아요 · 고양이 심장·혈압은 기준을 지어내지 않아요',z==['',0,None,None,True,''],z)
         # ② 카드 ⋯ → 창 → 질환 고르면 목록에 들어감
         await pg.evaluate("S.room='care';render();pMore('p1')");check('카드 ⋯ 메뉴에 만성 관리',await pg.locator('#pmM [data-act=cmopen]').count()==1)
@@ -75,7 +75,7 @@ async def main():
         await pg.click('#cmM_crea',position={'x':22,'y':30});tip=await pg.evaluate("document.querySelector('#cmTip').innerText");check('그래프를 누르면 그날 값이 모여요','먹는 약: 텔미사르탄 1 mg/kg/일' in tip and '크레아티닌' in tip,tip)
         if OUT: await pg.evaluate("document.querySelector('#cmS').style.maxHeight='none'");await pg.locator('#cmS').screenshot(path=OUT+'/pc.png');await pg.evaluate("document.querySelector('#cmS').style.maxHeight=''")
         # ③ 직접 넣기: 적던 글자가 방 신호에 안 지워짐 · 저장 · 고치기 · 지우기
-        await pg.click('#cmE [data-act=cmk][data-k=epo]');await pg.fill('#cmE [data-cm=q]','0,5');await pg.evaluate("applyEv(ST.chronic,{path:'/700/t',data:1},false);softRender();render()");await pg.wait_for_timeout(400)
+        await pg.click('#cmE [data-act=cmk][data-k=epo]');await pg.select_option('#cmE [data-cm=n]','에리스로포이에틴');await pg.fill('#cmE [data-cm=q]','100');u=await pg.evaluate("[cmTx({k:'epo',n:'에리스로포이에틴',q:'100'})(),cmTx({k:'epo',n:'다베포이에틴',q:'1'})(),cmBuild({man:JSON.stringify({id:'e1',k:'epo',f:todayStr(),n:'에리스로포이에틴',q:'100'})},false,['ckd']).J[0].ev[0].tx]");check('에리스로포이에틴은 IU/kg, 다베포이에틴은 mcg/kg',u==['에리스로포이에틴 100 IU/kg','다베포이에틴 1 mcg/kg','100 IU/kg'],u);await pg.select_option('#cmE [data-cm=n]','다베포이에틴');await pg.fill('#cmE [data-cm=q]','0,5');await pg.evaluate("applyEv(ST.chronic,{path:'/700/t',data:1},false);softRender();render()");await pg.wait_for_timeout(400)
         check('다른 기기 소식이 와도 적던 것은 그대로',await pg.input_value('#cmE [data-cm=q]')=='0,5')
         await pg.fill('#cmE [data-cm=f]',D(3));await pg.click('#cmE [data-act=cmsave]');await pg.wait_for_timeout(300);P=SV['post'][-1];check('조혈 주사 넣기(쉼표는 점으로)',P['no']=='700' and P['k']=='epo' and P['f']==D(3) and P['q']=='0.5' and 'by' not in P,P)
         t=await pg.evaluate(BODY);check('넣으면 바로 보여요','0.5 mcg/kg' in t and '넣었어요' in t,t[-900:])
