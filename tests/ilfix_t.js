@@ -62,5 +62,13 @@ chk('그 줄과 상관없는 외래 카드는 예전처럼 정리 대상',(o2.re
   o7=await run([Z(),mk('g','10','호텔',{auto:'ilfix',name:'호텔'})],[z]);chk('방 이름 카드는 저절로 빼지 않고 확인하라고 알림',o7.DB.care_patients.g&&o7.res.lines.some(l=>l.includes('누구인지 확인')));
   o7=await run([Z(),D('호텔')],[z]);chk('명단을 다 읽었는데 정말 없으면 예전처럼 퇴원 처리',!o7.DB.care_patients.d&&o7.DB.discharged_patients.d);
   o7=await run([Z(),D('호텔')],[],[],[],null,[],{err:['인투링크가 안 열려요 (연결 안 됨)'],down:true,items:[],unknown:[]});chk('인투링크가 안 열리면 카드는 그대로 두고 안 열린다고 알림 · 15분 간격은 그대로',stay(o7,'호텔')&&o7.res.down&&!o7.res.deny&&/안 열려요/.test(o7.res.err)&&!o7.res.lines.length&&o7.res.nextAt-o7.res.t===15*60000);
+  const Q={kind:'호텔',pet:'초코',psno:'',rec:true,dt:'12-24'};
+  o7=await run([Z(),D('외래')],[z],[Q]);chk('날수가 안 맞는 최근 호텔 줄: 저절로 안 바꾸고 물어봄',stay(o7,'외래')&&o7.res.ask.length===1&&o7.res.ask[0].id==='d'&&o7.res.ask[0].kind==='호텔');
+  o7=await run([Z(),{...D('외래'),name:'다른이름'}],[z],[{...Q,psno:'800'}]);chk('번호만 맞고 이름이 다르면 묻지 않고 카드도 안 뺌',!o7.res.ask.length&&!!o7.DB.care_patients.d);
+  o7=await run([Z(),{...D('외래'),catBy:'manual'}],[z],[Q]);chk('직접 외래로 둔 카드는 안 물음',!o7.res.ask.length&&stay(o7,'외래'));
+  o7=await run([Z(),D('호텔')],[z],[Q]);chk('이미 호텔이면 안 묻고 그대로',!o7.res.ask.length&&stay(o7,'호텔'));
+  o7=await run([Z(),D('외래'),{...D('외래','801'),id:'e'}],[z],[Q]);chk('같은 이름 카드가 둘이면 고르지 않고 알림',!o7.res.ask.length&&o7.res.lines.some(l=>l.includes('이름이 같은 카드가 2개')));
+  o7=await run([Z(),D('외래')],[z],[{kind:'호텔',pet:'초코'}]);chk('30일 넘은 옛 줄은 묻지 않음',!o7.res.ask.length&&stay(o7,'외래'));
+  o7=await run([Z()],[z],[Q]);chk('카드가 없으면 차트를 열라고 알림',o7.res.lines.some(l=>l.includes('카드가 없어요')&&l.includes('초코')));
   chk('결과에 확장 버전이 들어감',o7.res.v>=512);
   console.log('bad',bad);process.exit(bad?1:0)})();

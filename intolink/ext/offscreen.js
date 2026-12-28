@@ -60,9 +60,9 @@ function readInner(sec, kind) {
     if (sbRoomLike(pet) || /담당$|^\d{4}-\d{2}/.test(pet)) { owner = ''; pet = ''; }
     const dt = t.find(x => /^\d{4}-\d{2}-\d{2}/.test(x)) || '';
     const sp = t.find(x => /^(Canine|Feline|Exotic|Avian|Rabbit|Other)/i.test(x)) || '';
-    let old = false; const dm = dt.match(/^(\d{4})-(\d{2})-(\d{2}).*?\((\d+)\s*일\)/);
-    if (dm) { const since = Math.round((new Date(new Date().toDateString()) - new Date(+dm[1], dm[2] - 1, +dm[3])) / 864e5); old = Math.abs(since - +dm[4]) > 1; }
-    return { kind, owner, pet, first, dt, sp, room: t.find(x => !x.includes('/') && !SPR.test(x) && !/담당$|^\d{4}-\d{2}/.test(x) && x !== owner && x !== pet) || '', texts: t.length, old, cl: clues(it), full: nz(t.join('')) };
+    let old = false, days = null; const dm = dt.match(/^(\d{4})-(\d{2})-(\d{2}).*?\((\d+)\s*일\)/);
+    if (dm) { const since = days = Math.round((new Date(new Date().toDateString()) - new Date(+dm[1], dm[2] - 1, +dm[3])) / 864e5); old = Math.abs(since - +dm[4]) > 1; }
+    return { kind, owner, pet, first, dt, sp, room: t.find(x => !x.includes('/') && !SPR.test(x) && !/담당$|^\d{4}-\d{2}/.test(x) && x !== owner && x !== pet) || '', texts: t.length, old, days, cl: clues(it), full: nz(t.join('')) };
   });
 }
 // 이름으로 /plus/main 검색해서 동물번호 찾기
@@ -137,7 +137,6 @@ async function collectWait(q = {}) {
   const opdY = opdAll.filter(o => String(o.time || '').startsWith(ymd1)), opd = opdAll.filter(o => String(o.time || '').startsWith(ymd));
   const inpAll = [...readInner(w.getElementById('fixedWaitTab2Tab2'), '입원'), ...readInner(w.getElementById('fixedWaitTab2Tab3'), '호텔')];
   const inp = inpAll.filter(o => !o.old);
-  res.oldInp = inpAll.filter(o => o.old).map(o => ({ kind: o.kind, pet: String(o.pet || '').slice(0, 30) }));   // 입원일 계산이 안 맞아 빠진 줄: 이름만 남겨 외래 카드 정리에서 보호
   res.nOpd = opd.length; res.nInp = inp.length;
   const pets = q.pets || [], K = new Map(pets.map(p => [sbNo(p.psno), sbNm(p.pet)])), nn = sbNm;
   const byName = new Map(); pets.forEach(p => { const k = nn(p.pet); if (!k) return; if (!byName.has(k)) byName.set(k, new Set()); byName.get(k).add(sbNo(p.psno)); });
@@ -153,6 +152,8 @@ async function collectWait(q = {}) {
     return ['', '']; };
   // 찾은 번호가 케어 노트에서 다른 이름의 아이면 엉뚱한 숫자를 읽은 것일 수 있어 '번호 못 찾음'으로 (방 이름이 이름으로 들어간 옛 카드는 예외)
   const num = o => { const r = numOf(o), a = r[0] ? K.get(r[0]) : '', b = nn(o.pet); return a && b && !sbRoomLike(a) && !a.includes(b) && !b.includes(a) ? ['', ''] : r; };
+  // 입원일 계산이 안 맞아 빠진 줄: 이름만 남겨 외래 카드 정리에서 보호
+  res.oldInp = inpAll.filter(o => o.old).map(o => { const it = { kind: o.kind, pet: String(o.pet || '').slice(0, 30) }; if (o.days >= 0 && o.days <= 30) { it.rec = true; it.dt = o.dt.slice(5, 10); it.psno = num(o)[0] || ''; } return it; });   // rec: 30일 안에 들어온 줄 → 호텔 중인데 날수만 멈춘 아이일 수 있어 사람에게 물어봄 (12/28)
   res.oldOpd = opdY.map(o => ({ pet: String(o.pet || '').slice(0, 30), psno: num(o)[0] }));
   [...opd, ...inp].forEach(o => { const [ps, how] = num(o);
     const it = { kind: o.kind, pet: String(o.pet || '').slice(0, 30), sp: o.sp || '', room: o.kind === '외래' ? '' : String(o.room || '').slice(0, 30), hold: o.kind === '외래' ? sbSkipOf(o) : '' };

@@ -29,7 +29,7 @@ async function ilClaim(id) {
 }
 async function ilRun(req) {
   const now = Date.now(), td = today();
-  const res = { t: now, id: req.id, v: 512 /* 앱이 보는 확장 버전: 이보다 옛것은 카드를 빼는 반영을 앱이 막음 */, by: req.by || '', apply: false, lines: [], unknown: [], err: '', n: {} };
+  const res = { t: now, id: req.id, v: 514 /* 앱이 보는 확장 버전: 이보다 옛것은 카드를 빼는 반영을 앱이 막음 */, by: req.by || '', apply: false, lines: [], unknown: [], err: '', n: {} };
   const put = async () => { res.lines = res.lines.slice(0, 120); res.unknown = res.unknown.slice(0, 60); await fb('PUT', P('ilres'), res); await rsLog(`🔄 맞추기 (${res.by}) · ${res.err || (res.apply ? '반영 ' : '미리보기 ') + res.lines.length + '건'}`); };
   const GAP = 15 * 60000, last = (await rsGet('ilLast')) || 0, snap = await rsGet('ilSnap');
   // 미리보기 뒤 10분 안에 '이대로 반영'을 누르면 진료대기를 다시 받지 않고 그 미리보기 결과로 반영 (인투링크 요청 추가 없음)
@@ -117,6 +117,17 @@ async function ilRun(req) {
       else A.push([`🏥 ${nm(c)} · ${c.category || '외래'} → ${it.kind}`, patch(c, { category: it.kind, catBy: 'intolink', catAt: Date.now() })]);
     }
   }
+  // 날수가 안 맞지만 30일 안에 들어온 입원·호텔 줄: 저절로 바꾸지 않고 앱에서 아이마다 고르게 함 (res.ask)
+  res.ask = []; const askK = new Set(), oldNos = new Set();
+  for (const u of (d.oldInp || []).filter(u => u.rec)) {
+    const nk = sbRoomLike(u.pet) ? '' : sbNm(u.pet), k = sbNo(u.psno); if (k) oldNos.add(k); if (!nk) continue;
+    const by = k && cBy[k] && sbNm(cBy[k].name) === nk ? [cBy[k]] : cards.filter(c => sbNm(c.name) === nk);
+    if (by.length > 1) { res.lines.push(`⚠ 확인 · ${u.kind} · ${u.pet} · 이름이 같은 카드가 ${by.length}개라 직접 봐 주세요`); continue; }
+    const c = by[0];
+    if (!c) { res.lines.push(`ℹ 인투링크 ${u.kind}에 있지만 카드가 없어요 · ${u.pet} (${u.dt}부터 · 날수가 안 맞음) · 병원에 있으면 인투벳에서 차트를 한 번 열어 주세요`); continue; }
+    if (askK.has(c.id) || (c.category || '외래') !== '외래' || c.catBy === 'manual') continue;
+    askK.add(c.id); res.ask.push({ id: c.id, nm: nm(c), kind: u.kind, dt: u.dt });
+  }
   // 번호는 못 찾았지만 이름이 같은 외래 카드가 딱 하나면 → 같은 카드(기록 유지)를 호텔·입원으로 옮기자고 제안 (미리보기에서 확인 후 반영)
   const nmK = x => sbRoomLike(x) ? '' : sbNm(x);
   const moved = new Set();
@@ -144,6 +155,8 @@ async function ilRun(req) {
   for (const c of cards) {
     const k = digits(c.chartNo); if (!k || seenK.has(k)) continue;
     const cat = c.category || '외래';
+    if (askK.has(c.id)) continue;   // 앱에서 물어보는 아이
+    if (oldNos.has(k)) { res.lines.push(`⏳ 그대로 둠 · ${cat} · ${nm(c)} · 인투링크 입원·호텔에 있는데 날수가 안 맞아요`); continue; }
     if (cat === '외래') {
       if (!opdOK) { notIn++; continue; }
       if (oldONo.has(k) || oldONm.has(nmK(c.name))) { res.lines.push(`⏳ 그대로 둠 · ${nm(c)} · 어제 접수해 아직 대기에 있어요`); continue; }

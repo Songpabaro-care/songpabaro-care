@@ -22,9 +22,10 @@ async def main():
         for f in ('match.js','offscreen.js'): await g.add_script_tag(path=R+f)
         go=lambda h,pets=PETS,learn={}:g.evaluate("async([h,pets,learn])=>{window.fetch=async()=>({status:200,url:'https://x/plus/waitList',redirected:false,text:async()=>h});return collectWait({pets,learn})}",[h,pets,learn])
         for k in ('한 줄','칸 나눔','글자 섞임','감싼 칸 없음'):
-            r=await go(page(k,'없음'));check(f'이름을 바로 읽음({k})',[x['pet'] for x in r['unknown']]==['나비','초코'] and [x['room'] for x in r['unknown']]==['호텔(일반)2','호텔(일반)5'],r['unknown']);check(f'날짜가 안 맞는 줄도 진짜 이름으로 지킴({k})',[x['pet'] for x in r['oldInp']]==['까미'],r['oldInp'])
+            r=await go(page(k,'없음'));check(f'이름을 바로 읽음({k})',[x['pet'] for x in r['unknown']]==['나비','초코'] and [x['room'] for x in r['unknown']]==['호텔(일반)2','호텔(일반)5'],r['unknown']);check(f'날짜가 안 맞는 줄도 진짜 이름으로 지킴({k})',[x['pet'] for x in r['oldInp']]==['까미'] and r['oldInp'][0].get('rec') is True and r['oldInp'][0]['dt']==d(6)[5:],r['oldInp'])
             for n in ('칸','코드'):
                 r=await go(page(k,n));check(f'번호도 찾음({k}·{n})',[(x['pet'],x['psno']) for x in r['items']]==[('나비','701'),('초코','702')] and not r['unknown'],r)
+        r=await go(page('한 줄','칸').replace(d(6),d(900)));check('오래된 옛 줄은 묻지 않게 이름만 남김',r['oldInp']==[{'kind':'호텔','pet':'까미'}],r['oldInp'])
         r=await go('<div id="fixedWaitTab2Tab3"><div class="wait-inner"><p>호텔(일반)5</p><p>%s 14:51(3일)</p><p>아무개 담당</p></div></div>'%d(3));check('이름을 모르면 방 이름 대신 빈칸',r['unknown'][0]['pet']=='',r['unknown'])
         r=await go(page('한 줄','칸'),[{"psno":"701","pet":"보리"},{"psno":"702","pet":"초코"}]);check('찾은 번호가 다른 이름의 카드면 번호 못 찾음으로',[x['pet'] for x in r['unknown']]==['나비'] and [x['psno'] for x in r['items']]==['702'],r)
         r=await go(page('한 줄','코드'),[{"psno":"10","pet":"호텔"}]);check("이름이 '호텔'인 잘못된 카드의 번호를 다른 아이 번호로 쓰지 않음",not r['items'] and [x['pet'] for x in r['unknown']]==['나비','초코'],r)
