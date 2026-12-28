@@ -22,6 +22,10 @@ RAW={'ok':1,'no':'700',
  'man':J([{'id':'m1','k':'bp','f':'x'},{'id':'m2xx','k':'home','f':D(90),'to':'','n':'2','q':'100','w':'','at':1},{'id':'m3xx','k':'lab','f':D(5),'to':'','n':'bp','q':'172','w':'','at':1},{'id':'m4xx','k':'lab','f':D(4),'to':'','n':'crea','q':'9','w':'','at':1},{'id':'m4xx','del':1,'at':2}]),
  'lab':json.dumps({**{f'CHEM@{MS(n)}':{'t':MS(n),'u':'CHEM','items':{'CRE-PS':str(c),'BUN-PS':str(b),'IP-P':'5.1'}} for n,c,b in((200,2.4,48),(150,2.9,61),(60,3.1,70),(10,2.7,55))},**{f'CBC@{MS(n)}':{'t':MS(n),'u':'CBC','items':{'HCT':str(h)}} for n,h in((200,31),(60,24),(10,29))},f'URINE@{MS(10)}':{'t':MS(10),'u':'URINE','items':{'GLU':'999','CRE':'99'}}}),
  'ck':json.dumps({D(60):{'crea':3.0,'bp':150,'wt':4.1,'e_laao':1.7,'ccecai':5,'ccn':7}})}
+GI={'ok':1,'no':'701','shot':J([{'id':'w1','n':'세레니아 SC','rt':'SC','t':MS(90),'bw':10},{'id':'w2','n':'세레니아 SC','rt':'SC','t':MS(3),'bw':9.5}]),'rx':J([R('g1',2,[I('Prednisolone 5mg',1,1,2,14)],7,bw=12)]),'lab':json.dumps({f'CHEM@{MS(5)}':{'t':MS(5),'u':'CHEM','items':{'ALB':'1.95'}}}),
+ 'man':J([{'id':'cc01','k':'cc','f':D(60),'to':'','n':'','q':'12','w':'222211110','at':1},{'id':'cc02','k':'cc','f':D(40),'to':'','n':'','q':'4','w':'11-2-----','at':1}]),'ck':'{}'}
+EN={'ok':1,'no':'702','rx':J([R('e1',30,[I('Trilostane 30mg',2,1,2,60),I('Levothyroxine 0.1mg',20,1,2,60,u='mcg/kg'),I('Methimazole 5mg',2.5,1,2,60,u='mg/cat')],30)]),'man':'','shot':'','ck':json.dumps({D(9):{'hr':120,'sg':1.035}}),
+ 'lab':json.dumps({f'H@{MS(9)}':{'t':MS(9),'u':'H','items':{'CORT':'2.1','T4':'0.9','fT4':'0.8','cTSH':'0.7','Na+':'145','K+':'5.4'}},f'H@{MS(9)+3600000}':{'t':MS(9)+3600000,'u':'H','items':{'Cortisol':'8.4'}},f'H@{MS(30)}':{'t':MS(30),'u':'H','items':{'CORT':'<1.0'}}})}
 BODY="document.querySelector('#cmS').innerText"
 async def main():
     DB.clear();DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"간호폰","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"p1":{"id":"p1","name":"초코","chartNo":"00700","species":"dog","category":"외래","logs":[]}},"rechecks":{"rk-1":{"id":"rk-1","name":"초코","no":"00700","d":D(2),"why":"재검","src":"카드"}}}}})
@@ -41,7 +45,7 @@ async def main():
                 if r.method=='OPTIONS': return await route.fulfill(status=204,headers=H)
                 if SV['code']==0: return await route.abort()
                 if r.method=='POST': SV['post'].append(json.loads(r.post_data));return await route.fulfill(status=SV['pc'],json={'ok':1},headers=H)
-                await route.fulfill(status=SV['code'],json=RAW,headers=H)
+                await route.fulfill(status=SV['code'],json=GI if 'no=701' in r.url else EN if 'no=702' in r.url else RAW,headers=H)
             await pg.route(re.compile(r'https://photo\.baroah\.co\.kr:8443/.*'),chr)
             await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_function("typeof OKD!=='undefined'&&OKD&&S.p.care.length",timeout=20000)
             if dark: await pg.evaluate("document.documentElement.dataset.theme='dark'")
@@ -93,6 +97,50 @@ async def main():
         await pg.click('#cmS [data-act=cmx]');check('닫기',not await pg.evaluate("document.querySelector('#cmM').classList.contains('open')"))
         await pg.evaluate("S.room='ord';S.sel.ord=null;S.ordF='cm';render()");t=await pg.evaluate("document.querySelector('#list').innerText");OUT and await pg.screenshot(path=OUT+'/list.png');check('검사 화면 목록: 이름·질환·재검 지남',all(w in t for w in('초코','만성 신장병','재검','2일 지남')),t)
         await pg.evaluate("document.querySelector('#list [data-act=cmopen]').click()");await pg.wait_for_selector('#cmC svg');check('목록에서도 열려요',True);await pg.click('#cmS [data-act=cmx]')
+        # ④-2 CCECAI
+        A=lambda f,man='':pg.evaluate("([r,f,m])=>{const D=cmBuild({...r,man:m},false,['gi']),a=cmCcA(D,{f,v:{},base:''});return [a.ccb.s,a.ccw.s,a.ccw.t]}",[GI,f,man]);a=await A(D(0));check('자동: 알부민 1.95 → 1점, 체중 10→9.5(정확히 5%) → 2점 · 처방전 체중 12는 안 씀',a[:2]==['1','2'] and '10 → 9.5kg' in a[2],a)
+        LB=lambda n,k,v:json.dumps({'id':'x%d%s'%(n,k),'k':'lab','f':D(n),'to':'','n':k,'q':str(v),'w':''})
+        for v,w in((2.0,'0'),(1.5,'1'),(1.49,'2'),(1.2,'2'),(1.19,'3')): a=await A(D(0),LB(1,'alb',v));check(f'알부민 {v} → {w}점',a[0]==w,a)
+        for v,w in((10,'0'),(10.4,'0'),(9.6,'1'),(9.0,'2'),(8.9,'3')): a=await A(D(0),LB(1,'wt',v));check(f'체중 10 → {v} = {w}점',a[1]==w,a)
+        a=await pg.evaluate("r=>{const D=cmBuild({...r,man:''},false,['gi']);return [Object.values(cmCcA(D,{f:cmAdd(todayStr(),0),v:{}})).map(x=>x.s),cmCcA(cmBuild({lab:r.lab},false,['gi']),{f:todayStr(),v:{}}).ccw.s]}",GI);check('체중이 한 번뿐이거나 없으면 빈칸(0점이 아님)',a[1]=='',a)
+        old=await pg.evaluate("r=>{const D=cmBuild(r,false,['gi']);D.M.alb[0].d=cmAdd(todayStr(),-15);const a=cmCcA(D,{f:todayStr(),v:{}}).ccb;D.M.alb[0].d=cmAdd(todayStr(),-14);return [a.s,a.t,cmCcA(D,{f:todayStr(),v:{}}).ccb.s]}",GI);check('14일보다 오래된 값은 날짜만 알려 주고 안 채움',old[0]=='' and '15일 전' in old[1] and old[2]=='1',old)
+        k=await pg.evaluate("[CCK.map(k=>!!CMCC[k]),OSC.find(c=>c.t==='CCECAI').r.map(x=>x.k)]");check('항목 9개가 검진 화면과 같아요',all(k[0]) and len(k[1])==9 and set(k[1])==set(await pg.evaluate("CCK")),k)
+        ROOM=DB['rooms']['songpa-baro-care'].setdefault('chronic',{});ROOM['701']={'nm':'나비','sp':'dog','dz':'gi'};ROOM['702']={'nm':'구름','sp':'dog','dz':'cus,thy'}
+        await pg.evaluate("ST.chronic.v['701']={nm:'나비',sp:'dog',dz:'gi'};cmOpen('701')");await pg.wait_for_selector('#cmCc .cmcb');CT=lambda:pg.evaluate("document.querySelector('#cmCc').innerText")
+        t=await CT();check('처음엔 자동 2개만, 합계는 "지금까지" · 등급 없음','지금까지 3점' in t and '2/9 항목' in t and '다 채우면 등급' in t and '지난번(' in t,t)
+        await pg.click('#cmCc [data-act=cmccsave]');check('알부민·체중만으로는 저장 안 함','한 가지는 골라' in await CT())
+        for k,v in(('cca',1),('ccp',0),('ccv',2),('ccs',1),('ccf',0),('cce',0)): await pg.click(f'#cmCc [data-k={k}][data-v="{v}"]')
+        t=await CT();check('빈칸이 있으면 0점으로 세지 않고 남은 것을 알려 줘요','8/9 항목' in t and '남은 것: 가려움' in t,t)
+        await pg.click('#cmCc [data-k=ccr][data-v="0"]');t=await CT();check('다 채우면 합계와 등급','합계 7점' in t and '중등도' in t and '남은 것' not in t,t)
+        await pg.click('#cmCc [data-k=ccw][data-v="0"]');check('자동 점수도 누르면 바뀜','합계 5점' in await CT());await pg.click('#cmCc [data-k=ccw][data-v="0"]');check('고른 것을 다시 누르면 빈칸','8/9 항목' in await CT());await pg.click('#cmCc [data-k=ccw][data-v="2"]')
+        await pg.fill('#cmE [data-cm=q]','3.3');await pg.evaluate("render()")
+        if OUT: await pg.evaluate("document.querySelector('#cmS').style.maxHeight='none'");await pg.locator('#cmS').screenshot(path=OUT+'/gi.png');await pg.evaluate("document.querySelector('#cmS').style.maxHeight=''")
+        await pg.click('#cmCc [data-act=cmccsave]');await pg.wait_for_timeout(300);P=SV['post'][-1];check('점수 저장: 항목마다 남김',P['k']=='cc' and P['q']=='7' and len(P['w'])==9 and P['f']==D(0),P)
+        check('점수를 저장해도 아래에 적던 글자는 그대로',await pg.input_value('#cmE [data-cm=q]')=='3.3');t=await CT();check('저장 안내·다시 열면 고치기','저장했어요' in t and '고친 점수 저장' in t,t)
+        await pg.click('#cmCc [data-k=cca][data-v="2"]');await pg.click('#cmCc [data-act=cmccsave]');await pg.wait_for_timeout(300);check('같은 날 다시 저장하면 새로 안 만들고 고침',SV['post'][-1]['id']==P['id'] and SV['post'][-1]['q']=='8',SV['post'][-1])
+        c=await pg.evaluate("[CM.D.M.cc.map(z=>[z.v,cmPn(z)]),document.querySelectorAll('#cmM_cc .cmpt2.h').length]");check('그래프: 빈칸 있는 점수(3/9)는 빈 동그라미',c==[[[12,8],[4,3],[8,0]],2] or c==[[[12,0],[4,3],[8,0]],1],c)
+        await pg.fill('#cmCc [data-cc=f]',D(40));await pg.wait_for_timeout(100);t=await CT();check('저장한 날을 고르면 그 점수가 열림','지금까지 4점' in t and '3/9 항목' in t,t)
+        ROOM['701']['sp']='cat';await pg.evaluate("CM.dirty=false;cmClose();ST.chronic.v['701'].sp='cat';cmOpen('701')");await pg.wait_for_selector('#cmC svg');check('고양이는 CCECAI를 안 물어요(강아지용)',await CT()=='');await pg.evaluate("cmClose()");ROOM['701']['sp']='dog'
+        # ④-3 갑상선·쿠싱
+        b2=await pg.evaluate("r=>{const b=cmBuild(r,false,['cus','thy']);return {M:b.M,R:b.R}}",EN);M=b2['M'];r1={x['n']:x for x in b2['R']}
+        check('코르티솔은 하루에 잰 차례대로(첫 값·나중 값)',[x['v'] for x in M['cort']]==[1,2.1] and [x['v'] for x in M['cort2']]==[8.4] and '2.1 → 8.4' in M['cort'][1]['src'],M['cort'])
+        check('기계가 <1.0으로 준 값은 그 표시도 남김','<1.0' in M['cort'][0]['src'],M['cort'][0])
+        check('T4·fT4·TSH가 서로 안 섞임 · 심박·요비중은 검진에서',[M[k][0]['v'] for k in('t4','ft4','tsh','hr','sg')]==[.9,.8,.7,120,1.035],{k:M.get(k) for k in('t4','ft4','tsh')})
+        check('트릴로스탄 하루 4 · 레보티록신 mcg는 mg로 · mg/cat은 글자로',r1['트릴로스탄']['s'][0]['v']==4 and r1['레보티록신']['s'][0]['v']==.04 and '2.5 mg/cat' in r1['메티마졸']['s'][0]['lb'] and all(r1[n]['on'] for n in('트릴로스탄','레보티록신','메티마졸')),r1)
+        check('코르티솔은 참고범위를 안 그려요',await pg.evaluate("cmRef('cort',false)===null&&cmRef('cort2',false)===null&&!!cmRef('t4',true)"))
+        await pg.evaluate("ST.chronic.v['702']={nm:'구름',sp:'dog',dz:'cus,thy'};cmOpen('702')");await pg.wait_for_selector('#cmC svg');t=await pg.evaluate(BODY);check('쿠싱·갑상선 화면',all(w in t for w in('코르티솔 (그날 첫 값)','T4 (갑상선)','트릴로스탄','ACTH 자극 전·후','칼륨')) and 'T4 (갑상선) ·' in t,t)
+        if OUT: await pg.evaluate("document.querySelector('#cmS').style.maxHeight='none'");await pg.locator('#cmS').screenshot(path=OUT+'/cus.png');await pg.evaluate("document.querySelector('#cmS').style.maxHeight=''")
+        await pg.evaluate("cmClose()")
+        # ④-4 병원 기계의 실제 이름(12/28 인투벳 화면에서 확인) · 비율은 수치가 아님
+        nk=await pg.evaluate("['ALKP','ALP-PS','V-T4','v-T4','V-COR','v-COR','Na+','K+','GOT/AST','GOT_AST','GPT/ALT','Na/K','Na_K','BUN/CREA','BUN_CRE','BUN/CRE-PS','ALB/GLOB','ALB_GLB','GOT_GPT'].map(n=>labKey(n)||'')")
+        check('기계 이름 그대로 읽고, 비율(BUN/CRE·Na/K·ALB/GLB)은 수치로 안 읽음',nk==['alp','alp','t4','t4','cort','cort','na','k','ast','ast','alt']+['']*8,nk)
+        rt=await pg.evaluate("([t,l])=>{const M=cmBuild({lab:JSON.stringify({x:{t,items:l}})},false,['thy','cus']).M;return Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[0].v]))}",[MS(5),{'BUN-PS':'31.1','CRE-PS':'0.63','BUN_CRE':'49.4','Na+':'145','K+':'5.1','Na_K':'28.4','ALB-PS':'3.0','ALB_GLB':'0.9','ALKP':'601','V-COR':'1.2','V-T4':'0.6','VC-TSH':'0.4'}])
+        check('비율이 같이 와도 원래 수치가 안 바뀜',rt=={'bun':31.1,'crea':.63,'na':145,'k':5.1,'alb':3,'alp':601,'cort':1.2,'t4':.6,'tsh':.4},rt)
+        un=await pg.evaluate("t=>{const D=cmBuild({lab:JSON.stringify({x:{t,items:{'v-CORT2':'3.1','MCV':'70','BUN-PS':'20','<b>x':'1'}},y:{t:t-864e5*3,items:{'MCV':'60'}}})},false,['cus']);return [Object.keys(D.UN).sort(),D.UN.MCV.v,cmUnH(D)]}",MS(5))
+        check('못 알아본 기계 이름은 마지막 값과 함께 그대로 보여 줘요',un[0]==['<b>x','MCV','v-CORT2'] and un[1]=='70' and '&lt;b&gt;x' in un[2] and '이름 3' in un[2],un)
+        lo=await pg.evaluate("['v-COR','vc-COR','v-CORT','vc-TSH','cTSH','v-TSH','v-FT4','fT4'].map(n=>{const D=cmBuild({lab:JSON.stringify({x:{t:Date.now()-864e5,items:{[n]:'1.1'}}})},false,['cus']);return Object.keys(D.M).join()})")
+        check('인투벳과 다른 표기도 읽음',lo==['cort']*3+['tsh']*3+['ft4']*2,lo)
+        check('TSH 참고범위 0~0.5는 강아지만',await pg.evaluate("cmRef('tsh',false)[1]===.5&&cmRef('tsh',true)===null"))
         # ⑤ 못 받을 때
         for code,w in((404,'새 버전이 아니에요'),(401,'승인되지 않았어요'),(0,'병원 와이파이에서만')):
             SV['code']=code;await pg.evaluate("cmOpen('700')");await pg.wait_for_selector('.cmerr');t=await pg.evaluate(BODY);check(f'못 받을 때 안내({code or "연결 안 됨"})',w in t and '기록 없음' not in t,t);await pg.evaluate("cmClose()")
@@ -100,6 +148,7 @@ async def main():
         # ⑥ 폰·어두운 화면
         for w,h,dk in((390,844,False),(390,844,True),(820,1180,True)):
             pg=await op(w,h,dk);await pg.evaluate("cmOpen('700')");await pg.wait_for_selector('#cmC svg');o=await pg.evaluate("[document.documentElement.scrollWidth-innerWidth,(e=>e.scrollWidth-e.clientWidth)(document.querySelector('#cmS'))]");check(f'{w}px{" 어두운 화면" if dk else ""}: 옆으로 안 넘쳐요',max(o)<=0,o)
+            await pg.evaluate("CM.no='';cmOpen('701')");await pg.wait_for_selector('#cmCc .cmcb');o=await pg.evaluate("(e=>e.scrollWidth-e.clientWidth)(document.querySelector('#cmS'))");check(f'{w}px CCECAI도 옆으로 안 넘쳐요',o<=0,o)
             if OUT: await pg.evaluate("document.querySelector('#cmS').style.maxHeight='none'");await pg.locator('#cmS').screenshot(path=f'{OUT}/w{w}{"d" if dk else ""}.png')
             await pg.context.close()
         await b.close()
