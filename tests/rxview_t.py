@@ -58,7 +58,7 @@ async def main():
         await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv [data-rv=pt]')].find(x=>x.innerText.includes('20481')).click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('환자 카드 두 개(번호 20481, 19873)','20481' in t and '19873' in t)
-        check('같은 환자의 처방은 "처방 2종"으로 묶여요','처방 2종' in t)
+        check('같은 환자의 처방은 한 카드로 묶이고, 고치기 전 장은 이전 처방으로 세요','처방 1장 · 이전 1장' in t)
         check('종이 모양: 처 방 전 · 처방일 · 표 머리글','처 방 전' in t and '처방일 : 2026-12-20 18:20:52' in t and 'Qty_T' in t)
         check('가린 보호자 이름만 보여요','김○수' in t)
         check('최근 장(B)이 먼저: 경고 없음',await pg.evaluate("!document.querySelector('#rxv .alert')"))
@@ -75,8 +75,9 @@ async def main():
         # 이전 장(A) 탭: 같은 처방 2번 출력 · 경고 · 달라짐
         await pg.evaluate("(()=>{[...document.querySelectorAll('#rxv .rxv-tab')].find(x=>x.innerText.includes('18:17')).querySelector('.rxv-tl').click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
-        check('이전 장: 2번 출력됨','2번 출력됨' in t)
+        check('이전 장: 탭에 2번 출력, 처방전에 "이전 처방"','2번 출력' in t and '⏪ 이전 처방이에요 · 18:17:00' in t)
         check('이전 장: 달라짐 표시','달라짐' in t)
+        await pg.evaluate("document.querySelector('#rxv [data-rv=oldkeep]').click()");t=await pg.evaluate("document.querySelector('#rxv').innerText")   # 이것도 지어야 해요 (자세한 것은 rxold_t)
         check('이전 장: 용량 경고(처방전 체중 5.2kg 기준)',await pg.evaluate("!!document.querySelector('#rxv .rxv-warn')") and 'Famotidine' in t)   # 12/27부터 처방전 위의 큰 안내(.rxv-warn)
         check('체중은 처방전 값(5.2 KG)','5.2 KG' in t)
         # 케어 앱 체중과 상관없음: 같은 약 같은 용량이어도 처방전 체중이 다르면 판정이 달라져요
@@ -89,11 +90,10 @@ async def main():
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=undo]').click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('되돌리면 다시 나타나요',('Famotidine' in t) and S['del']==[])
-        # 다 지었어요 → 묶인 출력(q 2,3) 모두 지움 · 다른 장도 지울지 물어요 · 7초 뒤 서버 PC에서 지워요
+        # 다 지었어요 → 묶인 출력(q 2,3) 모두 지움 · 남은 새 장은 무엇이 달라졌는지 알려요 · 7초 뒤 서버 PC에서 지워요
         await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=done]').click();const y=document.querySelector('#rxv [data-rv=vcyes]');if(y)y.click();return 1})()")
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
-        check('다 지었어요 → 다른 장도 지울지 물어요','다른 장' in t and '같이 지우기' in t)
-        await pg.evaluate("(()=>{document.querySelector('#rxv [data-rv=askno]').click();return 1})()")
+        check('이전 장을 지으면 → 나중 장은 다시 뽑은 것이라고 알리고 그대로 남아요','이미 지은 18:17:00 처방' in t and '다시 뽑은 거예요' in t and '18:20:52' in t)
         await pg.wait_for_timeout(8500)
         check('7초 뒤 서버 PC에 "나간 약" 알림: 처방 키·약 이름·알 수',len(S['used'])==1 and S['used'][0]['k']=='idA:20481' and S['used'][0]['items'][0]=={'n':'Cephalexin 500mg','ea':1.04} and S['used'][0]['items'][1]['ea']==7.8)
         check('성공하면 서버 PC에 지우기 요청(같은 처방 2번 출력 = q 2,3)',S['del']==[[2,3]])
@@ -113,7 +113,7 @@ async def main():
         await pg.wait_for_timeout(8500)
         t=await pg.evaluate("document.querySelector('#rxv').innerText")
         check('시험 모드: 재고는 안 빠졌다고 알리고, 연결 안 된 약·낱개 아닌 약 수도 알려요','시험 모드' in t and '연결 안 된 약 1개' in t and '낱개로 안 세는 약 1개' in t)
-        # 고쳐서 다시 뽑은 처방: [같이 지우기]가 진짜로 옛 처방을 지우고(예전엔 눌러도 그대로), 재고는 새 처방 하나만 보내요 · 되돌리기 한 번에 둘 다 돌아와요
+        # 고쳐서 다시 뽑은 처방: [이전 처방 지우기]가 옛 처방을 지우고, 재고는 새 처방 하나만 보내요 · 되돌리기 한 번에 둘 다 돌아와요
         FN=lambda m:pg.evaluate("(()=>{const y=document.querySelector('#rxv [data-rv="+m+"]');if(y)y.click();return !!y})()")
         TX=lambda:pg.evaluate("document.querySelector('#rxv').innerText")
         async def fin():
@@ -121,16 +121,16 @@ async def main():
         await FN('noteok');OLD=R('idX','88001','2026-12-20T20:00:00',5.2,[CEPH]);NEW=R('idY','88001','2026-12-20T20:10:00',5.2,[dict(CEPH,qt=1040,ea=2.08)])
         S['list']=[{'q':41,'at':41,'r':OLD},{'q':42,'at':42,'r':NEW}];S['used'].clear();S['del'].clear();S['usedResp']={'ok':1,'dry':0,'n':1,'unk':0,'skip':0,'short':0,'same':0,'less':1,'shortN':[]}
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();t=await TX()
-        check('고친 처방: 다 지었어요 → 옛 처방도 지울지 물어요','같이 지우기' in t)
-        await FN('askyes');t=await TX();check('  [같이 지우기]: 옛 처방도 바로 사라져요','88001' not in t and '다른 장 1개도 지워요' in t and '되돌리기' in t)
+        check('고친 처방: 다 지었어요 → 옛 처방은 이전 처방이라고 알리고 지울지 물어요','이전 처방이에요' in t and '이전 처방 지우기' in t and '✅ 다 지었어요\n' not in t.replace('✅ 다 지었어요 · 7초',''))
+        await FN('olddel');t=await TX();check('  [이전 처방 지우기]: 옛 처방도 바로 사라져요','88001' not in t and '이전 처방 1장도 지워요' in t and '되돌리기' in t)
         await FN('undo');t=await TX();check('  되돌리기 한 번에 둘 다 돌아와요','88001' in t and await pg.evaluate("document.querySelectorAll('#rxv .rxv-tab').length")==2)
-        await fin();await FN('askyes');await pg.wait_for_timeout(8500);t=await TX()
+        await fin();await FN('olddel');await pg.wait_for_timeout(8500);t=await TX()
         check('  7초 뒤: 재고는 새 처방만 보내고 두 장 다 지워요',[u['k'] for u in S['used']]==['idY:88001'] and sorted(sum(S['del'],[]))==[41,42])
         check('  늘어난 만큼만 뺐다고 알려요','약장 앱 재고에서 뺐어요' in t and '늘어난 만큼만' in t);await FN('noteok')
         S['list']=[{'q':43,'at':43,'r':dict(OLD,no='88002')},{'q':44,'at':44,'r':dict(NEW,no='88002')}];S['used'].clear();S['del'].clear();S['usedResp']={'ok':1,'dry':0,'n':0,'unk':0,'skip':0,'short':0,'same':1,'less':0,'shortN':[]}
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();await pg.wait_for_timeout(8500);t=await TX()
-        check('같은 약이면 재고에서 더 안 뺐다고 알려요','재고에서 더 안 뺐어요' in t and '늘어난 만큼만' not in t);await FN('noteok');await FN('askyes');t=await TX()
-        check('7초가 지난 뒤에 [같이 지우기]를 눌러도 지워요','88002' not in t and '다른 장 1개를 지웠어요' in t);await pg.wait_for_timeout(7600);check('  재고는 안 건드리고 지우기만',len(S['used'])==1 and S['del'][-1]==[43])
+        check('같은 약이면 재고에서 더 안 뺐다고 알려요','재고에서 더 안 뺐어요' in t and '늘어난 만큼만' not in t);await FN('noteok');await FN('olddel');t=await TX()
+        check('7초가 지난 뒤에 [이전 처방 지우기]를 눌러도 지워요','88002' not in t and '이전 처방 1장을 지웠어요' in t);await pg.wait_for_timeout(7600);check('  재고는 안 건드리고 지우기만',len(S['used'])==1 and S['del'][-1]==[43])
         S['list']=[{'q':45,'at':45,'r':dict(NEW,no='88003')}];S['usedResp']={'ok':1,'dry':0,'n':1,'unk':0,'skip':0,'short':1,'same':0,'less':0,'shortN':['팔렉신캡슐 500']}
         await pg.evaluate("rxvPoll()");await pg.wait_for_timeout(500);await fin();await pg.wait_for_timeout(8500);t=await TX();check('재고가 모자란 약 이름을 알려요','모자란 약: 팔렉신캡슐 500' in t);await FN('noteok')
         # 검산: 숫자끼리 안 맞으면 읽기 의심 표시, 맞으면 안 떠요
