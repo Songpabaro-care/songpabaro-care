@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-24-a'
+$VER = '2026-12-28-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -193,7 +193,8 @@ function Handle-Video($ctx) {
   Send-Resp $ctx 200 '{"ok":1}'
 }
 # ---------- 처방전 받기 (/rx) · 진료실 PC의 처방 읽기 프로그램(rx/sb-rx.ps1)이 보낸 처방을 모아 두고, 승인된 기기(처방 화면)가 가져가요 ----------
-# 병원 안에서만 오가요(Firebase 안 거침). 메모리에만 두고 디스크에 안 써요 · 이 프로그램을 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
+# 병원 안에서만 오가요(Firebase 안 거침). 화면에 보여 줄 처방(이름 포함)은 메모리에만 둬요 · 이 프로그램을 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
+# 📒 약 처방 이력은 따로 계속 남겨요(rx-history\번호.jsonl · 동물 이름·보호자 이름 없음 · 2026-12-28 코드맨 결정). 아래 Rx-Hist 참고.
 # 보내는 쪽 비밀글자: recv.txt 의 rxkey=글자 (읽기 프로그램 send.txt 의 key= 와 같아야 해요). 비워 두면 /rx 는 아무도 못 보내요.
 $script:RXST = @{}                                       # 지금 짓는 중인 처방: k(처방 묶음 id:번호) → @{ by; at; nm; no }  (메모리만)
 $script:RXDONE = New-Object System.Collections.ArrayList   # 다 지은 알림(접수 데스크용): @{ at; k; nm; no; by }  (2시간만 · 메모리만)
@@ -204,6 +205,47 @@ function Rx-Clean { foreach ($k in @($script:RXST.Keys)) { if ($script:RXST[$k].
 function Read-Body($req, [int]$max) {
   if ($req.ContentLength64 -gt $max) { return $null }
   $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8); $t = $sr.ReadToEnd(); $sr.Close(); return $t
+}
+# ---------- 📒 약 처방 이력: rx-history\<동물번호>.jsonl 에 한 줄씩 덧붙여요 · 지우지 않아요 ----------
+#  처방 한 장: {"id","no","t"(처방 시각),"at"(받은 시각),"sp","bw","days","items":[{n,u,q,qt,ea,dy,tt,rt,uf,raw}],"v"}
+#  다 지었어요: {"done":"처방 id","at":시각}  → 고쳐서 다시 낸 처방 중 실제로 지은 것을 가려요
+#  남길 칸만 골라 적어요(동물 이름 nm·가린 보호자 이름 ow·성별·나이는 안 적어요). 같은 처방(id)을 다시 보내면 한 번만 적어요.
+#  90001·90002 는 시험용 가짜 처방(rx/fake-send.ps1)이라 안 적어요. 저장이 안 돼도 처방 화면은 그대로 돌아가요(로그만).
+$RXHD = Join-Path $HOME_DIR 'rx-history'
+function Rh-Num($v) { $s = "$v"; if ($s -match '^[0-9]+(\.[0-9]+)?$') { return $s }; return (Rh-Str $s 20) }
+function Rh-Str([string]$v, [int]$n) { return '"' + (Rx-Txt $v $n) + '"' }
+function Rh-Add([string]$no, [string]$dup, [string]$line) {
+  if (-not (Test-Path $RXHD)) { New-Item -ItemType Directory -Force -Path $RXHD | Out-Null }
+  $f = Join-Path $RXHD ($no + '.jsonl')
+  if ((Test-Path $f) -and [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8).Contains($dup)) { return $false }
+  [IO.File]::AppendAllText($f, $line + "`r`n", (New-Object Text.UTF8Encoding($false))); return $true
+}
+function Rx-Hist($o, [string]$raw) {
+  try {
+    $no = "$($o.no)" -replace '[^0-9]', ''; $id = "$($o.id)" -replace '[^\w-]', ''
+    if (-not $no) { Log '⚠ 처방에 동물 번호가 없어 약 처방 이력에 못 남겼어요'; return }
+    if ($no -eq '90001' -or $no -eq '90002') { return }
+    $t = ''; if ($raw -match '"t"\s*:\s*"([0-9T: .-]+)"') { $t = $Matches[1] }   # 글자에서 바로 꺼내요(PowerShell 버전에 따라 날짜로 바뀌는 것을 막으려고)
+    $its = @()
+    foreach ($i in @($o.items)) {
+      $x = '{"n":' + (Rh-Str $i.n 120) + ',"u":' + (Rh-Str $i.u 30)
+      foreach ($k in @('q', 'qt', 'ea', 'dy', 'tt')) { $x += ',"' + $k + '":' + (Rh-Num $i.$k) }
+      $x += ',"rt":' + (Rh-Str $i.rt 12)
+      if ($i.uf) { $x += ',"uf":' + (Rh-Str $i.uf 12) }
+      if ($i.raw) { $x += ',"raw":' + (Rh-Str $i.raw 120) }
+      $its += ($x + '}')
+    }
+    $l = '{"id":"' + $id + '","no":"' + $no + '","t":"' + $t + '","at":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + ',"sp":' + (Rh-Str $o.sp 20) + ',"bw":' + (Rh-Num $o.bw) + ',"days":' + (Rh-Num $o.days) + ',"items":[' + ($its -join ',') + '],"v":' + (Rh-Str $o.v 20) + '}'
+    if (Rh-Add $no ('"id":"' + $id + '"') $l) { Log "📒 약 처방 이력 저장 · #$no · 약 $($its.Count)개" }
+  } catch { Log "⚠ 약 처방 이력 저장 실패: $($_.Exception.Message)" }
+}
+function Rx-HistDone([string]$k) {
+  try {
+    if ($k -notmatch '^([\w-]+):([0-9]+)$') { return }
+    $id = $Matches[1]; $no = $Matches[2]
+    if (-not (Test-Path (Join-Path $RXHD ($no + '.jsonl')))) { return }
+    [void](Rh-Add $no ('"done":"' + $id + '"') ('{"done":"' + $id + '","at":' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() + '}'))
+  } catch { Log "⚠ 약 처방 이력(다 지음) 저장 실패: $($_.Exception.Message)" }
 }
 function Handle-RxPost($ctx) {
   $req = $ctx.Request
@@ -216,6 +258,7 @@ function Handle-RxPost($ctx) {
   $raw = ($t -replace '[\r\n]+', ' ').Trim()
   [void]$script:RXQ.Add(@{ q = $script:RXSEQ; at = (Get-Date); raw = $raw })
   while ($script:RXQ.Count -gt 300) { $script:RXQ.RemoveAt(0) }
+  Rx-Hist $o $raw
   Log "📄 처방 받음 · 약 $(@($o.items).Count)개 (대기 $($script:RXQ.Count)장)"
   Send-Resp $ctx 200 ('{"ok":1,"q":' + $script:RXSEQ + '}')
 }
@@ -255,7 +298,7 @@ function Handle-RxDone($ctx) {
   $t = Read-Body $ctx.Request 3000; $o = $null; try { $o = $t | ConvertFrom-Json } catch {}
   $k = if ($o) { ("$($o.k)" -replace '[^\w:-]', '') } else { '' }
   if (-not $k -or $k.Length -gt 40) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
-  Rx-Clean; $script:RXST.Remove($k)
+  Rx-Clean; $script:RXST.Remove($k); Rx-HistDone $k
   [void]$script:RXDONE.Add(@{ at = (Get-Date); k = $k; nm = (Rx-Txt $o.nm 20); no = (("$($o.no)") -replace '\D', ''); by = (Rx-Txt $o.by 25) })
   while ($script:RXDONE.Count -gt 50) { $script:RXDONE.RemoveAt(0) }
   Log "✅ 다 지었어요 알림 · #$((("$($o.no)") -replace '\D', '')) · $(Rx-Txt $o.by 25)"
