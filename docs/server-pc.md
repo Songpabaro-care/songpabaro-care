@@ -69,7 +69,11 @@
 
 ## 🧪 검사 시약·키트 재고 차감 (`lis/sb-lis.ps1`)
 - 장비가 LIS에 보낸 **원문 한 줄마다** 쓴 시약을 세어 재고 앱(`expiry-app`) DB에서 빼요. 케어 노트 DB·인투벳·LIS에는 안 써요. **동물번호를 안 넣은 결과도 세요**(시약은 썼으니까).
-- **켜는 법**: `%APPDATA%\songpabaro-lis\stock.json`에 `{"room":"재고 앱 병원 코드","dry":true}`. 파일이 없으면 꺼짐 · `dry`가 true면 실제로 안 빼고 `log.txt`에 "빼려던 것"만 남겨요. **실재고를 세어 앱에 넣은 뒤에** `dry`를 지워요.
+- **켜는 법**: `%APPDATA%\songpabaro-lis\stock.json`에 `{"room":"재고 앱 병원 코드","dry":true}`. 파일이 없으면 꺼짐 · `dry`가 true면 실제로 안 빼고 `log.txt`에 "빼려던 것"만 남겨요. **실재고를 세어 앱에 넣은 뒤에** `dry`를 `false`로 바꿔요. 1분 안에 저절로 바뀌고, 시험 모드 때 온 검사는 나중에 한꺼번에 빠지지 않아요.
+- **12/28 저녁부터 실제로 빼요.** 재고조사를 마친 뒤 서버 PC의 PowerShell(LIS 프로그램이 도는 그 윈도우 계정)에 아래 한 줄을 넣어 켰어요. 병원 코드는 화면에 안 나와요.
+  - 켜기: `$f="$env:APPDATA\songpabaro-lis\stock.json"; $t=Get-Content $f -Raw -Encoding UTF8; $t -replace '"dry"\s*:\s*"?true"?','"dry":false' | Set-Content $f -Encoding UTF8; if((Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json).dry -eq $true){'아직 시험 모드예요'}else{'이제 실제로 빼요'}`
+  - 시험 모드로 되돌리기: `$f="$env:APPDATA\songpabaro-lis\stock.json"; $t=Get-Content $f -Raw -Encoding UTF8; $t -replace '"dry"\s*:\s*"?false"?','"dry":true' | Set-Content $f -Encoding UTF8; if((Get-Content $f -Raw -Encoding UTF8 | ConvertFrom-Json).dry -eq $true){'시험 모드로 돌아갔어요'}else{'아직 실제로 빼요'}`
+- 재고 앱의 키트 하나에 검사 항목을 여러 개 연결할 수 있어요. SDMA는 개(`ANIKO|canine_SDMA`)·고양이(`ANIKO|feline_SDMA`)를 같은 키트로 하니 둘 다 한 키트에 연결해요(재고 앱 PR 21).
 - 세는 법(2026-12-06~23 실제 기록 723건으로 정규식 확인): NX700·AU10V는 `R,` 줄의 항목마다 1(BUN/CRE·GOT/GPT·ALB/GLB·GLOB 같은 계산값 제외, Na·K·Cl은 슬라이드 한 장이라 Na-PS 하나) · i-Smart는 `O|` 줄마다 실행 1회(`ISMART|run`) · BC-2800은 결과 한 줄이 1회(`BC2800|run`) · AniKo는 한 줄에 한 검사(`ANIKO|feline_fPL`). V200(SAA)은 풀 수 없는 형식이라 못 세요.
 - **i-Smart 카트리지**: `O|` 줄에 `260824-2-104-S32`처럼 카트리지 번호와 몇 번째 검사인지가 와요. 앞 번호와의 차이만큼 빼서 놓친 실행까지 맞추고, 처음 보는 카트리지의 앞 번호(1~10)가 오면 새 팩이 들어간 것으로 보고 앞 팩에 남은 것을 폐기로 적은 뒤 21일 계산을 시작해요(재고 앱에서 12시간 안에 '새 팩 열기'를 했으면 안 해요). ⚠ 번호의 뜻은 기록을 보고 짐작한 것이라 시험 모드 기록으로 확인이 필요해요.
 - 같은 원문은 24시간 동안 한 번만 세요(`stock-seen.json`, 원문이 아니라 해시만). 인터넷이 끊기면 `stock-queue.json`에 남겼다가 이어서 빼요(하루까지).
