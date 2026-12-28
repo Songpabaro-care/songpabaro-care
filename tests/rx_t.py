@@ -69,6 +69,10 @@ try:
     check('숫자를 못 읽은 줄은 버리거나 옆 약에 붙이지 않고, 읽은 글자 그대로 그 약에 남겨요',[i['n'] for i in O]==['Famotidine 10mg','Camostat mesilate 200mg','Carprofen 75mg','Omeprazole 20mg'] and O[0].get('raw')=='mg/kg 1/2 - - 2 6 PO' and O[0]['ea']=='' and O[3].get('raw')=='mg/kg 1~2 PO' and 'raw' not in O[1])
     B=G[4]['items'] if len(G)>4 else []
     check('이름에 숫자가 여러 개여도 값 줄로 헷갈리지 않아요',[i['n'] for i in B]==['Famotidine 10mg','넥카라 5호 Vitamin B 1 6 12 복합','Camostat mesilate 200mg'] and val(B[1])==['T',1,6,6,2,6,'PO'])
+    # 추가조제·주사 줄(12/28): 앱은 경로(rt)가 PO인 줄만 계산해 봐요 → 경로가 빈 줄은 빈 채로, SC는 SC로 전해져야 하고 옆 약에 안 붙어야 해요
+    FE=('추가조제','','1','1','1','1','1','');NJ=('Maropitant inj 10mg/ml','mg/kg','0','0','1','1','1','SC')
+    E=(go(P([FM,FE,NJ,CM,('추가조제(SID)','','1','-','-','1','1','')])) or [{}])[0].get('items',[])
+    check('추가조제·주사 줄도 따로 한 줄이고, 경로는 적힌 그대로예요(없으면 빈칸)',[(i['n'],i['rt']) for i in E]==[('Famotidine 10mg','PO'),('추가조제',''),('Maropitant inj 10mg/ml','SC'),('Camostat mesilate 200mg','PO'),('추가조제(SID)','')] and val(E[1])==['',1,1,1,1,1,''] and val(E[2])==['mg/kg',0,0,1,1,1,'SC'] and E[4].get('raw')=='1 - - 1 1')
     check('천 단위 쉼표가 있는 숫자도 숫자로 읽어요',len(O)>2 and O[2]['qt']==1020 and O[2]['ea']==13.6)
     check('원래 잘 읽던 처방은 묶음 id 까지 그대로예요',a['id']=='20b485688c33' and a['v'][:4].isdigit() and 'raw' not in a['items'][0] and 'uf' not in a['items'][0])
     # 처방전이 아닌 글자(영수증)는 무시

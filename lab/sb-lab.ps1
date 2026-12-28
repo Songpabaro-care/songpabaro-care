@@ -23,6 +23,7 @@ $NAME = '서버PC 검사 기록 보관소'
 $HOME_DIR = 'C:\songpabaro-lab'
 $DATA = Join-Path $HOME_DIR 'data'
 $BKD  = Join-Path $HOME_DIR 'data-backup'
+$RXHD = Join-Path $HOME_DIR 'rx-history'   # 📒 약 처방 이력(sb-recv.ps1 이 적음 · 여기서는 백업만)
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
 $TRD  = Join-Path $HOME_DIR 'trash'       # 🗑 앱 휴지통의 큰 항목(지운 환축 카드 등) 14일 보관
@@ -307,6 +308,106 @@ function Migrate-Ckh {
   if ($moved) { Log "🗂 방에 있던 옛 지난 검진 요약 $moved 마리를 보관소로 옮기고 방에서 지웠어요" }
 }
 
+# ---------- 💉 완료한 주사 이력: shot-history\번호.jsonl (한 줄에 하나 · 지우지 않음 · 동물·보호자·직원 이름 없음) ----------
+#  케어 앱에서 ✓ 완료한 주사(이름에 IV·SC·IM·SQ·IP 또는 '주사')만 날짜와 함께 남겨요. 맞다 틀리다는 따지지 않아요. 수액·CRI 확인(💧🧪)과 생략한 것은 빼요.
+#  어디서: ① LIS 프로그램이 2시간마다 받아 두는 방 백업(care-*.json · 이미 이 PC에 있어서 트래픽이 안 늘어요) ② 퇴원할 때 받는 전체 기록 ③ 지운 카드(휴지통)
+#  한 줄: {"id":완료 기록 번호,"c":카드,"n":처치 이름(용량 포함),"rt","t":준 시각,"bw","s":이 자료를 본 시각,"src":"care"}
+#  같은 id 가 또 나오면 아래 줄이 맞아요(시각을 고친 것). {"undo":1} 줄 = 앱에서 완료를 취소한 것
+$SHD = Join-Path $HOME_DIR 'shot-history'
+function Sh-Q([string]$v, [int]$n) { $t = ("$v" -replace '[\x00-\x1f"\\]', '').Trim(); if ($t.Length -gt $n) { $t = $t.Substring(0, $n) }; return '"' + $t + '"' }
+function Sh-Vals($x) { if ($x -is [System.Collections.IDictionary]) { return @($x.Values) }; return @($x) }   # Firebase 는 목록을 배열로도, 번호 붙은 묶음으로도 줘요
+function Sh-Is([string]$n) {
+  if ($n -match '^\s*(💧|🧪)' -or $n -match '확인|카테터|플러싱|라인|측정') { return $false }
+  return ($n -match '주사' -or $n -match '\S\s+(IV|SC|SQ|IM|IP)(?=\s|$|\()' )
+}
+# 카드 하나에서 완료한 주사 모으기: 처치 이력(h)이 먼저, 처치를 뺐으면 기록 글(logs)에서
+function Sh-Of($p) {
+  $o = @{}
+  foreach ($l in (Sh-Vals $p['logs'])) {
+    if (-not ($l -is [System.Collections.IDictionary]) -or "$($l['id'])" -notmatch '^l\d{13}' -or -not $l['at']) { continue }
+    if ("$($l['text'])" -notmatch '^✓ (.+?)(?: \((?:\d+/\d+ )?\d{1,2}:\d{2} (?:체크|실제)\))? · 처치: ') { continue }
+    $n = $Matches[1]; if (Sh-Is $n) { $o["$($l['id'])"] = @{ n = $n; t = [int64]$l['at']; lg = 1 } }
+  }
+  foreach ($t in (Sh-Vals $p['tasks'])) {
+    if (-not ($t -is [System.Collections.IDictionary]) -or -not (Sh-Is "$($t['name'])") -or $t['fl']) { continue }
+    foreach ($h in (Sh-Vals $t['h'])) {
+      if (-not ($h -is [System.Collections.IDictionary]) -or $h['skip'] -or "$($h['lid'])" -notmatch '^l\d{13}' -or -not $h['t']) { continue }
+      # 이름은 그때 기록 글에 적힌 것이 먼저(나중에 처치 용량을 고쳐도 지난 기록은 안 바뀌게), 시각은 처치 이력이 먼저(고친 시각)
+      $lid = "$($h['lid'])"; $n = if ($o.ContainsKey($lid)) { $o[$lid].n } else { "$($t['name'])" }
+      $o[$lid] = @{ n = $n; t = [int64]$h['t'] }
+    }
+  }
+  return $o
+}
+# 카드 하나를 이력에 합침 · $seen = 이 자료를 본 시각(ms) · 반환: 새로 적은 주사 수
+function Sh-Merge($p, [int64]$seen) {
+  if (-not ($p -is [System.Collections.IDictionary])) { return 0 }
+  $no = NoKey $p['chartNo']; if (-not $no) { return 0 }
+  $f = Join-Path $SHD ($no + '.jsonl'); $o = Sh-Of $p
+  if ($o.Count -eq 0 -and -not (Test-Path $f)) { return 0 }
+  $h = @{}
+  if (Test-Path $f) { foreach ($ln in [IO.File]::ReadAllLines($f, [Text.Encoding]::UTF8)) { if ($ln.Trim()) { try { $x = $JS.DeserializeObject($ln); $h["$($x['id'])"] = $x } catch {} } } }
+  $c = Sh-Q "$($p['id'])" 60; $w = @(); $new = 0
+  foreach ($k in @($o.Keys | Sort-Object { $o[$_].t })) {
+    $e = $o[$k]; $q = $h[$k]
+    if ($q -and $e.lg -and -not $q['undo']) { continue }   # 기록 글에는 누른 시각만 있어서, 이미 적어 둔(고친) 시각을 덮지 않아요
+    if ($q -and ([int64]$q['s'] -ge $seen -or (-not $q['undo'] -and [int64]$q['t'] -eq $e.t -and "$($q['n'])" -eq (Sh-Q $e.n 160).Trim('"')))) { continue }
+    $rt = if ($e.n -cmatch '\s(IV|SC|SQ|IM|IP)(?=\s|$|\()') { $Matches[1] } else { '' }
+    $bw = "$($p['bw'])"; if ($bw -notmatch '^\d+(\.\d+)?$') { $bw = '""' }
+    $w += '{"id":' + (Sh-Q $k 40) + ',"c":' + $c + ',"n":' + (Sh-Q $e.n 160) + ',"rt":"' + $rt + '","t":' + $e.t + ',"bw":' + $bw + ',"s":' + $seen + ',"src":"care"}'
+    if (-not $q) { $new++ }
+  }
+  # 앱에서 완료를 취소하면 처치 이력과 기록 글에서 모두 사라져요 → 취소 줄. 오래된 것(이틀 넘음)은 목록이 짧아져 빠졌을 수 있어 건드리지 않아요
+  foreach ($k in @($h.Keys)) {
+    $q = $h[$k]; if ($q['undo'] -or $o.ContainsKey($k) -or (Sh-Q "$($q['c'])" 60) -ne $c -or [int64]$q['s'] -ge $seen) { continue }
+    if ($k -notmatch '^l(\d{13})') { continue }
+    $made = [int64]$Matches[1]; if ($made -gt ($seen - 600000) -or $made -lt ($seen - 172800000)) { continue }
+    $w += '{"id":' + (Sh-Q $k 40) + ',"c":' + $c + ',"undo":1,"s":' + $seen + '}'
+  }
+  if ($w.Count) {
+    if (-not (Test-Path $SHD)) { New-Item -ItemType Directory -Force -Path $SHD | Out-Null }
+    [IO.File]::AppendAllText($f, (($w -join "`r`n") + "`r`n"), (New-Object Text.UTF8Encoding($false)))
+  }
+  return $new
+}
+function Sh-Card($p, [int64]$seen, [string]$why) {
+  try { $n = Sh-Merge $p $seen; if ($n -gt 0) { Log "💉 완료한 주사 $n건 이력에 저장 ($why)" } } catch { Log "⚠ 주사 이력 저장 실패 ($why): $($_.Exception.Message)" }
+}
+# 방 백업에서 모으기: 아직 안 본 파일을 오래된 것부터 한 번에 하나씩(처음엔 최근 30일치를 천천히 따라잡아요 · 사진·요청 처리가 안 멈추게)
+function Sh-Snap {
+  if (-not (Test-Path $LISBK)) { return }
+  $mk = Join-Path $SHD '.last'; $last = ''; if (Test-Path $mk) { $last = ([IO.File]::ReadAllText($mk)).Trim() }
+  $f = Get-ChildItem $LISBK -Filter 'care-*.json' | Where-Object { $_.Name -gt $last } | Sort-Object Name | Select-Object -First 1
+  if (-not $f) { return }
+  $n = 0; $seen = ([DateTimeOffset]$f.LastWriteTime).ToUnixTimeMilliseconds()
+  try {
+    $o = $JS.DeserializeObject([IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8))
+    foreach ($p in (Sh-Vals $o['care_patients'])) { try { $n += (Sh-Merge $p $seen) } catch { Log "⚠ 주사 이력 합치기 실패: $($_.Exception.Message)" } }
+  } catch { Log "⚠ 백업 $($f.Name) 읽기 실패 (주사 이력 건너뜀): $($_.Exception.Message)" }
+  if (-not (Test-Path $SHD)) { New-Item -ItemType Directory -Force -Path $SHD | Out-Null }
+  [IO.File]::WriteAllText($mk, $f.Name)
+  if ($n -gt 0) { Log "💉 완료한 주사 $n건 이력에 저장 (백업 $($f.Name))" }
+}
+# 처음 한 번: 이미 갖고 있는 퇴원 기록·지운 카드(14일치)에서도 채움
+function Sh-First {
+  $mk = Join-Path $SHD '.first-done'; if (Test-Path $mk) { return }
+  New-Item -ItemType Directory -Force -Path $SHD | Out-Null
+  foreach ($d in @($DISD, $TRD)) {
+    foreach ($f in @(Get-ChildItem $d -Filter '*.json' -ErrorAction SilentlyContinue)) {
+      try { $x = $JS.DeserializeObject([IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8)) } catch { continue }
+      $seen = ([DateTimeOffset]$f.LastWriteTime).ToUnixTimeMilliseconds()
+      if ($d -eq $TRD) { Sh-Trash $x $seen } else { Sh-Card $x $seen '지난 퇴원 기록' }
+    }
+  }
+  [IO.File]::WriteAllText($mk, (Get-Date -Format 'o'))
+}
+function Sh-Trash($x, [int64]$seen) {
+  if (-not ($x -is [System.Collections.IDictionary]) -or "$($x['kind'])" -ne 'patient') { return }
+  $d = $x['data']; if (-not ($d -is [System.Collections.IDictionary])) { return }
+  if ($d['chartNo']) { Sh-Card $d $seen '지운 카드'; return }
+  foreach ($v in @($d.Values)) { if ($v -is [System.Collections.IDictionary] -and $v['chartNo']) { Sh-Card $v $seen '지운 카드' } }
+}
+
 # ---------- 퇴원 기록 전체: rooms/방/disq/ID → discharge\ID.json (방에는 요약만 남김 · 복원 때 labreq dis-ID 로 올려 줌 · 14일 보관) ----------
 function SafeId([string]$v) { return ($v -replace '[^\w-]', '') }
 function Handle-Discharges {
@@ -317,6 +418,7 @@ function Handle-Discharges {
       $x = $q[$k]; $id = SafeId "$k"
       if (-not $id -or -not ($x -is [System.Collections.IDictionary])) { Send-J 'Delete' "rooms/$ROOM/disq/$k" '' | Out-Null; continue }
       Write-Atomic (Join-Path $DISD ($id + '.json')) ($JS.Serialize($x))
+      Sh-Card $x (NowMs) '퇴원'
       Send-J 'Delete' "rooms/$ROOM/disq/$k" '' | Out-Null
       Log "🏥 퇴원 기록 보관 · $($x['name']) ($id)"
     } catch { Log "⚠ 퇴원 기록 $k 보관 실패 (다음에 다시): $(ErrTxt $_)" }
@@ -335,6 +437,7 @@ function Handle-TrashQ {
       $x = $q[$k]; $id = SafeId "$k"
       if (-not $id -or -not ($x -is [System.Collections.IDictionary])) { Send-J 'Delete' "rooms/$ROOM/trq/$k" '' | Out-Null; continue }
       Write-Atomic (Join-Path $TRD ($id + '.json')) ($JS.Serialize($x))
+      try { Sh-Trash $x (NowMs) } catch { Log "⚠ 주사 이력(지운 카드) 실패: $($_.Exception.Message)" }
       Send-J 'Delete' "rooms/$ROOM/trq/$k" '' | Out-Null
       Log "🗑 휴지통 큰 항목 보관 ($id · $("$($x['kind'])"))"
     } catch { Log "⚠ 휴지통 항목 $k 보관 실패 (다음에 다시): $(ErrTxt $_)" }
@@ -719,11 +822,13 @@ function Daily-Backup {
   try {
     $fs = @(Get-ChildItem $DATA -Filter '*.json')
     $cs = @(Get-ChildItem $CKD -Directory -ErrorAction SilentlyContinue)
-    if ($fs.Count -eq 0 -and $cs.Count -eq 0) { return }
-    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }
+    $hs = @(Get-ChildItem $SHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
+    $rs = @(Get-ChildItem $RXHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
+    if ($fs.Count -eq 0 -and $cs.Count -eq 0 -and $rs.Count -eq 0 -and $hs.Count -eq 0) { return }
+    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }; if ($rs.Count) { $src += $RXHD }; if ($hs.Count) { $src += $SHD }
     Compress-Archive -Path $src -DestinationPath $z -Force
     Get-ChildItem $BKD -Filter 'lab-*.zip' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
-    Log "💾 보관소 백업 · $z (혈액 $($fs.Count) 마리 · 검진 $($cs.Count) 마리)"
+    Log "💾 보관소 백업 · $z (혈액 $($fs.Count) 마리 · 검진 $($cs.Count) 마리 · 약 처방 $($rs.Count) 마리 · 주사 $($hs.Count) 마리)"
   } catch { Log "⚠ 보관소 백업 실패: $($_.Exception.Message)" }
 }
 
@@ -753,6 +858,7 @@ try {
 } catch { Log "ℹ 예전에 올린 기록 정리 실패(규칙 확인 필요할 수 있음): $(ErrTxt $_)" }
 try { Backfill } catch { Log "⚠ 지난 기록 채우기 실패: $($_.Exception.Message)" }
 try { Migrate-Ckh } catch { Log "⚠ 옛 검진 요약 옮기기 실패: $(ErrTxt $_)" }
+try { Sh-First } catch { Log "⚠ 지난 주사 채우기 실패: $($_.Exception.Message)" }
 Clean-Photos; Clean-Rxt; Check-Watch
 Log "📚 학습 자료 폴더: $RTD · 보관 $(if ($RT_DAYS -gt 0) { "$RT_DAYS일" } else { '안 지움' })"
 
@@ -771,6 +877,7 @@ while ($true) {
     try { Handle-Discharges } catch { Log "⚠ 퇴원 기록 확인 실패: $(ErrTxt $_)" }
     try { Handle-TrashQ } catch { Log "⚠ 휴지통 확인 실패: $(ErrTxt $_)" }
     try { Handle-Checkups } catch { Log "⚠ 검진 기록 확인 실패: $(ErrTxt $_)" }
+    try { Sh-Snap } catch { Log "⚠ 주사 이력 확인 실패: $($_.Exception.Message)" }
     try {
       $ev = Get-J "rooms/$ROOM/lis/ev/t"
       # 결과가 막 들어오면 LIS 프로그램이 수치를 올리기까지 조금 걸려서 30초 뒤에 받음 (그동안 요청 처리는 계속)

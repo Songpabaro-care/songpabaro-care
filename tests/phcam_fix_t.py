@@ -23,7 +23,7 @@ async def low(b,check,errs):
     await pg.evaluate("window.__gum=[];window.__nofrN=1;phCamOpen()");await pg.wait_for_function("PHC.lv===1&&PHC.st&&$('#phCv').videoWidth>0",timeout=12000)
     check('화면이 안 들어오면 다음 화질로 · 안 된 것을 적어 둠',await pg.evaluate(W)=='2560,1920' and await pg.evaluate("(localStorage.camHi||'').startsWith('1 ')"));await pg.evaluate("phCamClose();phCamOpen()")
     await pg.wait_for_function("PHC.lv===0&&!localStorage.camHi",timeout=6000);check('다음에 높은 화질이 되면 적어 둔 것을 지움',True);await pg.evaluate("phCamClose()")
-    r=await pg.evaluate(SMOOTH);check('카드 사진도 200KB가 안 되면 화질을 올려 저장(%s)'%r,r[:2]==[1600,1200] and 200<=r[2]<600);await ctx.close()
+    r=await pg.evaluate(SMOOTH);check('카드 사진도 200KB가 안 되면 화질을 올려 저장 · 2048보다 작은 사진은 크기 그대로(%s)'%r,r[:2]==[1920,1440] and 200<=r[2]<600);await ctx.close()
 async def main():
     DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"폰","ok":True}},
       "rooms":{"songpa-baro-care":{"checkup_patients":{"c1":{"id":"c1","name":"초코","chartNo":"0012345","species":"dog","sex":"M"}},

@@ -3,7 +3,7 @@
 #  - 읽기만 해요: 인투벳이 쓰는 COM 포트(COM3)는 절대 열지 않아요. 엿보기용 변환기의 포트(예: COM4)만 열어요.
 #  - 보호자 이름은 읽자마자 가운데를 가려요(김철수→김○수). 전체 보호자 이름·고객 번호·담당의는 기록하지 않아요.
 #    남기는 것: 동물 번호(화면에서 환자를 찾는 용)·동물 이름(처방 화면 카드·사진 파일 이름용)·가린 보호자 이름·처방 시각·종·성별·나이·체중·처방 일수·약·같은 처방 묶음용 id.
-#    이 기록은 처방 화면에서 [다 지었어요]/삭제를 누르면 지우고, 안 눌러도 하루 뒤 지워요(앱 쪽 담당).
+#    화면에 뜨는 처방은 [다 지었어요]/삭제를 누르면 지우고, 안 눌러도 하루 뒤 지워요. 서버 PC에는 이름을 뺀 약 처방 이력이 따로 계속 남아요(rx-history).
 #  - 기록: %APPDATA%\songpabaro-rx\rx-log.jsonl (한 줄에 처방전 하나)
 # 쓰는 법:  powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1            (포트는 알아서 찾아요 · 못 찾으면 send.txt 에 port=COM4)
 #          powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
