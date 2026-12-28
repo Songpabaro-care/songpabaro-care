@@ -86,6 +86,10 @@ async def main():
             check(tag+'strip shown', await pg.evaluate("!!document.querySelector('.cstrip')"))
             await pg.click('[data-act=call]');await pg.wait_for_timeout(200)
             check(tag+'all list opens', await pg.evaluate("document.querySelectorAll('.cgrp [data-act=cchip]').length")==14)
+          # 🥗 다이어트 급여 계산기(병원 홈페이지 diet/)를 새 창으로 여는 버튼: 넓은 화면은 왼쪽 목록 맨 위, 폰은 ☰ 전체 계산기 옆
+          dl=await pg.evaluate("[...document.querySelectorAll('.cext')].map(a=>{const r=a.getBoundingClientRect();return [a.getAttribute('href'),a.target,a.rel,!!a.closest('.cside,.cstrip'),r.left>=0&&r.right<=innerWidth&&r.top+scrollY>=0&&r.bottom+scrollY<=innerHeight,Math.round(r.height)]})")
+          check(tag+'다이어트 버튼 1개 · 홈페이지 주소를 새 창으로', len(dl)==1 and dl[0][:2]==['https://www.baroah.co.kr/diet/','_blank'] and 'noopener' in dl[0][2], dl)
+          check(tag+'다이어트 버튼이 처음 화면에서 바로 보임 · 누르기 쉬운 높이', len(dl)==1 and dl[0][3] and dl[0][4] and dl[0][5]>=36, dl)
           # 최근 계산기 4개 + ☰ 전체 계산기 버튼이 옆으로 밀려나지 않고 줄바꿈 (폰)
           await pg.evaluate("localStorage.setItem('calcRecent',JSON.stringify(['mix','ins','fluid','cri']));S.ck='bic';S.cAll=false;render()");await pg.wait_for_timeout(200)
           if not wide:
