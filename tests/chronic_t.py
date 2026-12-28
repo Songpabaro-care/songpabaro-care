@@ -131,6 +131,16 @@ async def main():
         await pg.evaluate("ST.chronic.v['702']={nm:'구름',sp:'dog',dz:'cus,thy'};cmOpen('702')");await pg.wait_for_selector('#cmC svg');t=await pg.evaluate(BODY);check('쿠싱·갑상선 화면',all(w in t for w in('코르티솔 (그날 첫 값)','T4 (갑상선)','트릴로스탄','ACTH 자극 전·후','칼륨')) and 'T4 (갑상선) ·' in t,t)
         if OUT: await pg.evaluate("document.querySelector('#cmS').style.maxHeight='none'");await pg.locator('#cmS').screenshot(path=OUT+'/cus.png');await pg.evaluate("document.querySelector('#cmS').style.maxHeight=''")
         await pg.evaluate("cmClose()")
+        # ④-4 병원 기계의 실제 이름(12/28 인투벳 화면에서 확인) · 비율은 수치가 아님
+        nk=await pg.evaluate("['ALKP','ALP-PS','V-T4','v-T4','V-COR','v-COR','Na+','K+','GOT/AST','GOT_AST','GPT/ALT','Na/K','Na_K','BUN/CREA','BUN_CRE','BUN/CRE-PS','ALB/GLOB','ALB_GLB','GOT_GPT'].map(n=>labKey(n)||'')")
+        check('기계 이름 그대로 읽고, 비율(BUN/CRE·Na/K·ALB/GLB)은 수치로 안 읽음',nk==['alp','alp','t4','t4','cort','cort','na','k','ast','ast','alt']+['']*8,nk)
+        rt=await pg.evaluate("([t,l])=>{const M=cmBuild({lab:JSON.stringify({x:{t,items:l}})},false,['thy','cus']).M;return Object.fromEntries(Object.entries(M).map(([k,v])=>[k,v[0].v]))}",[MS(5),{'BUN-PS':'31.1','CRE-PS':'0.63','BUN_CRE':'49.4','Na+':'145','K+':'5.1','Na_K':'28.4','ALB-PS':'3.0','ALB_GLB':'0.9','ALKP':'601','V-COR':'1.2','V-T4':'0.6','VC-TSH':'0.4'}])
+        check('비율이 같이 와도 원래 수치가 안 바뀜',rt=={'bun':31.1,'crea':.63,'na':145,'k':5.1,'alb':3,'alp':601,'cort':1.2,'t4':.6,'tsh':.4},rt)
+        un=await pg.evaluate("t=>{const D=cmBuild({lab:JSON.stringify({x:{t,items:{'v-CORT2':'3.1','MCV':'70','BUN-PS':'20','<b>x':'1'}},y:{t:t-864e5*3,items:{'MCV':'60'}}})},false,['cus']);return [Object.keys(D.UN).sort(),D.UN.MCV.v,cmUnH(D)]}",MS(5))
+        check('못 알아본 기계 이름은 마지막 값과 함께 그대로 보여 줘요',un[0]==['<b>x','MCV','v-CORT2'] and un[1]=='70' and '&lt;b&gt;x' in un[2] and '이름 3' in un[2],un)
+        lo=await pg.evaluate("['v-COR','vc-COR','v-CORT','vc-TSH','cTSH','v-TSH','v-FT4','fT4'].map(n=>{const D=cmBuild({lab:JSON.stringify({x:{t:Date.now()-864e5,items:{[n]:'1.1'}}})},false,['cus']);return Object.keys(D.M).join()})")
+        check('인투벳과 다른 표기도 읽음',lo==['cort']*3+['tsh']*3+['ft4']*2,lo)
+        check('TSH 참고범위 0~0.5는 강아지만',await pg.evaluate("cmRef('tsh',false)[1]===.5&&cmRef('tsh',true)===null"))
         # ⑤ 못 받을 때
         for code,w in((404,'새 버전이 아니에요'),(401,'승인되지 않았어요'),(0,'병원 와이파이에서만')):
             SV['code']=code;await pg.evaluate("cmOpen('700')");await pg.wait_for_selector('.cmerr');t=await pg.evaluate(BODY);check(f'못 받을 때 안내({code or "연결 안 됨"})',w in t and '기록 없음' not in t,t);await pg.evaluate("cmClose()")

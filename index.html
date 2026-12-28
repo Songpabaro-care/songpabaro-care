@@ -1419,7 +1419,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 15:55</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/28 16:45</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3647,7 +3647,7 @@ const cmF=(k,v)=>String(+v.toFixed(CMM[k][2]));
 const cmPn=z=>{const m=/([1-8])\/9/.exec(z&&z.src||"");return m?+m[1]:0},cmV=(k,z)=>cmF(k,z.v)+(k==="cc"&&cmPn(z)?` (${cmPn(z)}/9만)`:"");
 /* 심장 수치 기준은 앱에 이미 있는 강아지 값만(고양이는 표시 안 함) */
 /* 코르티솔은 ACTH 자극 전·후, 약 먹은 뒤 시간에 따라 봐야 하는 범위가 달라서 참고범위를 안 그려요 */
-const cmRef=(k,cat)=>/^cort/.test(k)?null:LABR[k]?labRg(k,cat):cat?null:({la:[0,1.6,1],lvn:[0,1.7,1],vhs:[0,10.5]})[k]||null;
+const cmRef=(k,cat)=>/^cort/.test(k)?null:LABR[k]?labRg(k,cat):cat?null:({tsh:[0,.5],la:[0,1.6,1],lvn:[0,1.7,1],vhs:[0,10.5]})[k]||null;
 const cmOut=(r,v)=>!r?"":r[0]&&v<r[0]?"▼":v>r[1]||r[2]&&v>=r[1]?"▲":"";
 const cmIsFl=n=>/피하\s*(수액|주입)|(^|\s)(SC|SQ)\s*수액|수액\s*\(?(SC|SQ|피하)(?![a-z가-힣])/i.test(n),cmIsEo=n=>/[에어]리[스쓰]로포|erythropo|(?<![a-z])epo(?![a-z])|에포(?![가-힣])|에포(젠|카인|에틴)|epoi?etin|epogen|epokine/i.test(n)&&!/darb/i.test(n),cmIsEp=n=>cmIsEo(n)||/다베포|다베(?![가-힣])|darb[aeo]|aranesp|(?<![a-z])nesp(?![a-z])|네스프|조혈/i.test(n),cmEpU=n=>cmIsEo(n)?"IU/kg":"mcg/kg";/* 조혈 주사는 약마다 단위가 달라요 */
 /* 처방전의 조혈 주사 용량: 용량 칸 → 이름에 적힌 용량 → 개수 칸 · 적힌 그대로만(계산하지 않음) */
@@ -3657,10 +3657,10 @@ function cmName(n){const s=String(n||"").trim();if(cmIsFl(s))return"피하수액
 const cmLines=t=>{const o=[];String(t||"").split("\n").forEach(l=>{if(l.trim())try{const x=JSON.parse(l);if(x&&typeof x==="object")o.push(x)}catch(e){}});return o};
 const cmObj=t=>{try{const x=JSON.parse(t||"null");return x&&typeof x==="object"?x:{}}catch(e){return {}}};
 /* 서버 PC가 준 글자 → 화면용 자료 {M:수치, R:먹는 약, J:주사, F:띠, C:바뀐 날, man:손 기록, hid} */
-function cmBuild(raw,cat,dz){const today=todayStr(),M={},R={},J={},H=[],X=[],CO={},mm=new Map(),okD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today;
+function cmBuild(raw,cat,dz){const today=todayStr(),M={},R={},J={},H=[],X=[],CO={},UN={},mm=new Map(),okD=d=>/^\d{4}-\d{2}-\d{2}$/.test(d)&&d<=today;
  cmLines(raw.man).forEach(x=>{if(x.del)mm.delete(x.id);else mm.set(x.id,x)});const man=[...mm.values()].filter(x=>okD(x.f)),hid=new Set(man.filter(x=>x.k==="hide").map(x=>x.n+"|"+x.f));
  const put=(k,d,v,p,src,t)=>{if(!CMM[k]||v==null||!okD(d))return;const m=M[k]||(M[k]={}),q=m[d];if(!q||p>q.p||p===q.p&&(t||0)>=(q.t||0))m[d]={v,p,src,t}};
- Object.entries(cmObj(raw.lab)).forEach(([k,x])=>{if(!x||!x.items||typeof x.t!=="number"||String(k).split("@")[0]==="URINE")return;const d=cmDay(x.t);Object.entries(x.items).forEach(([n,v])=>{const c=labCands(n),q=c.some(z=>/^c?TSH$/i.test(z))?"tsh":c.some(z=>/^f-?T4$/i.test(z))?"ft4":labKey(n),w=cmNum(v);if(q==="cort"){if(w!=null)(CO[d]=CO[d]||[]).push([x.t,w,String(v).trim()]);return}if(q&&CMM[q])put(q,d,cmNum(v),3,"검사 장비"+(x.dil&&x.dil[n]?" · 희석해서 잰 값":"")+(/^\s*[<>]/.test(v)?" · 기계 표시 "+String(v).trim():""),x.t)})});
+ Object.entries(cmObj(raw.lab)).forEach(([k,x])=>{if(!x||!x.items||typeof x.t!=="number"||String(k).split("@")[0]==="URINE")return;const d=cmDay(x.t);Object.entries(x.items).forEach(([n,v])=>{const c=labCands(n),q=c.some(z=>/^c?TSH$/i.test(z))?"tsh":c.some(z=>/^f-?T4$/i.test(z))?"ft4":labKey(n),w=cmNum(v);if(!q&&w!=null&&!(UN[n]&&UN[n].t>x.t))UN[n]={v:String(v).trim(),t:x.t,d};if(q==="cort"){if(w!=null)(CO[d]=CO[d]||[]).push([x.t,w,String(v).trim()]);return}if(q&&CMM[q])put(q,d,cmNum(v),3,"검사 장비"+(x.dil&&x.dil[n]?" · 희석해서 잰 값":"")+(/^\s*[<>]/.test(v)?" · 기계 표시 "+String(v).trim():""),x.t)})});
  /* 코르티솔은 하루에 여러 번 재요(ACTH 0·1시간, LDDST 0·4·8시간). 어느 것이 자극 후인지 기계 기록으로는 알 수 없어 잰 차례대로만 나눠요 */
  Object.entries(CO).forEach(([d,a])=>{a=[...new Map(a.map(z=>[z[0],z])).values()].sort((x,y)=>x[0]-y[0]);const t="검사 장비"+(a.length>1?` · 그날 ${a.length}번 ${a.map(z=>z[2]).join(" → ")}`:/^[<>]/.test(a[0][2])?" · 기계 표시 "+a[0][2]:"");put("cort",d,a[0][1],3,t);if(a.length>1)put("cort2",d,a[a.length-1][1],3,t)});
  Object.entries(cmObj(raw.ck)).forEach(([d,x])=>{if(!x||!okD(d))return;Object.keys(CMM).forEach(k=>{const s={la:"e_laao",lvn:"e_lvn",cc:"ccecai"}[k]||k;if(x[s]!=null)put(k,d,cmNum(x[s]),2,k==="cc"&&x.ccn?`검진 · ${x.ccn}/9 입력`:"검진")})});
@@ -3690,7 +3690,7 @@ function cmBuild(raw,cat,dz){const today=todayStr(),M={},R={},J={},H=[],X=[],CO=
  const h0=[...H,...man.filter(x=>x.k==="drug").map(x=>x.f)].sort()[0]||"",ch={};RR.filter(r=>r.on).forEach(r=>r.s.forEach((x,i)=>{const p=r.s[i-1];if(p?p.lb===x.lb&&p.u===x.u:!h0||cmDf(h0,x.d)<=3)return;(ch[x.d]=ch[x.d]||[]).push(p?`${r.n} ${p.lb}→${x.lb}`:`${r.n} 시작 ${x.lb}`)}));
  const C=Object.keys(ch).sort().map((d,i)=>({d,i:i+1,t:ch[d]}));
  const D=[...Object.values(M).flatMap(m=>Object.keys(m)),...RR.flatMap(r=>r.s.map(x=>x.d)),...JJ.flatMap(j=>j.ev.map(e=>e.d)),...F.home.map(x=>x.d),...F.food.map(x=>x.d)].sort();
- const MM={};Object.entries(M).forEach(([k,m])=>MM[k]=Object.keys(m).sort().map(d=>({d,...m[d]})));return {M:MM,R:RR,J:JJ,F,C,X:[...new Set(X)],man,hid,d0:D[0]||""}}
+ const MM={};Object.entries(M).forEach(([k,m])=>MM[k]=Object.keys(m).sort().map(d=>({d,...m[d]})));return {M:MM,R:RR,J:JJ,F,C,X:[...new Set(X)],man,hid,UN,d0:D[0]||""}}
 /* ---- 목록 (검사 화면 → 📈 만성 관리) ---- */
 function cmListHtml(){const rk=rkAll().filter(x=>x.st!=="왔음"),L=cmAll().map(x=>{const h=labHist(x.no).filter(y=>y.uk!=="URINE")[0],r=rk.find(y=>cmNo(y.no)===x.no);return {...x,lt:h&&Date.now()-h.t<3*864e5?h.t:0,rc:r?r.d:""}}).sort((a,b)=>(b.lt-a.lt)||((a.rc||"9")<(b.rc||"9")?-1:1));
  return `<div class="cml"><div class="cmlh"><div class="meta">오래 관리하는 아이의 약·주사·검사 수치를 한 화면에서 봐요. 환축 카드 ⋯ 메뉴의 <b>📈 만성 관리</b>에서도 넣을 수 있어요.</div><button class="btn gh" data-act="cmadd">＋ 번호로 넣기</button></div>
@@ -3721,7 +3721,7 @@ function cmDraw(){const el=$("#cmS");if(!el||!CM.no)return;const p=cmPt(),cat=p.
   const tk=[...new Set([...cmKey3(),...ks])].filter(k=>D.M[k]).slice(0,4);
   h+=`<div class="cmtl">${tk.map(k=>{const L=D.M[k],z=L[L.length-1],y=L[L.length-2],r=cmRef(k,cat),o=cmOut(r,z.v),df=y?+(z.v-y.v).toFixed(CMM[k][2]):0;return `<div class="cmt"><small>${CMM[k][0]} · ${cmMd(z.d)}</small><b>${cmF(k,z.v)} <i>${CMM[k][1]}${k==="cc"&&cmPn(z)?` · ${cmPn(z)}/9만`:""}</i></b><small>${o?`<em class="cmo">${o} ${o==="▲"?"높음":"낮음"}</em> · `:""}${y?`지난번 ${cmV(k,y)}${k==="cc"&&(cmPn(z)||cmPn(y))?"":` (${df>0?"+":""}${df})`}`:"처음 기록"}</small></div>`}).join("")}</div>
   ${cmDzs().includes("cus")?'<div class="meta">코르티솔은 ACTH 자극 전·후와 약 먹은 시간에 따라 뜻이 달라요. 기계 기록으로는 구분할 수 없어 잰 차례대로 보여 줘요. 약 먹고 몇 시간 뒤인지는 📝 메모에 적어 주세요.</div>':""}<div class="cmsec"><div class="cmsh1"><b>약과 수치를 같은 날짜 줄에서 보기</b><span class="chips">${[["0","전체"],["365","1년"],["91","3개월"],["31","1개월"]].map(([v,t])=>`<button type="button" class="chip${CM.rg===v?" sel":""}" aria-pressed="${CM.rg===v}" data-act="cmrg" data-v="${v}">${t}</button>`).join("")}</span></div><div class="meta">번호는 약이 바뀐 날이에요 · 그래프를 누르면 그날 값이 아래에 모여요</div><div id="cmC"></div><div id="cmTip" aria-live="polite"></div>${D.X.length?`<div class="meta" style="margin-top:6px">⚠ 약 줄을 못 읽은 처방전: ${D.X.map(cmMd).join(", ")} · 그날 약이 빠져 있을 수 있어요</div>`:""}${(D.M.cc||[]).some(cmPn)&&ks.includes("cc")?'<div class="meta" style="margin-top:6px">CCECAI의 빈 동그라미는 9개를 다 안 채운 점수예요. 실제보다 낮을 수 있어요</div>':""}${no.length?`<div class="meta" style="margin-top:6px">아직 기록이 없는 수치: ${no.map(k=>CMM[k][0]).join(", ")}</div>`:""}</div>
-  <div id="cmCc">${cmCcH(D)}</div>${cmChg(D)}<div id="cmE">${cmEdit(D)}</div>${cmMonth(D)}${cmTable(D,ks,cat)}${reg?`<button class="btn gh" data-act="cmrm">만성 관리 목록에서 빼기 (기록은 남아요)</button>`:""}`}
+  <div id="cmCc">${cmCcH(D)}</div>${cmChg(D)}<div id="cmE">${cmEdit(D)}</div>${cmMonth(D)}${cmTable(D,ks,cat)}${cmUnH(D)}${reg?`<button class="btn gh" data-act="cmrm">만성 관리 목록에서 빼기 (기록은 남아요)</button>`:""}`}
  else CM.D=null;
  el.innerHTML=h;el.scrollTop=top;if(CM.D)cmChart()}
 /* 약이 바뀐 날의 앞뒤 수치 */
@@ -3730,6 +3730,8 @@ function cmChg(D){if(!D.C.length)return"";const K=cmKey3().filter(k=>D.M[k]);ret
 function cmMonth(D){const fl=D.J.find(j=>j.n==="피하수액"),ep=D.J.filter(j=>cmIsEp(j.n));if(!fl&&!ep.length)return"";const ms=[...new Set([...(fl?fl.ev:[]),...ep.flatMap(j=>j.ev)].map(e=>e.d.slice(0,7)))].sort().reverse().slice(0,24),lb=["crea","hct"].filter(k=>D.M[k]);
  return `<div class="cmsec"><b>달마다 모아 보기</b><div class="meta">병원에서 맞은 것만 더했어요 · 피하수액 양은 처방전 개수 칸의 cc예요${D.F.home.length?" · 집에서 놓은 것은 빠져 있어요":""}</div><div class="cmtw"><table><thead><tr><th>달</th>${fl?"<th>피하수액</th>":""}${ep.length?"<th>조혈 주사</th>":""}${lb.map(k=>`<th>${CMM[k][0]}</th>`).join("")}</tr></thead><tbody>${ms.map(m=>{const f=fl?fl.ev.filter(e=>e.d.startsWith(m)):[],e=ep.flatMap(j=>j.ev).filter(e=>e.d.startsWith(m)),n=a=>a.reduce((z,x)=>z+x.c,0),un=f.filter(x=>!x.cc).length;return `<tr><td>${m.slice(2).replace("-",".")}</td>${fl?`<td>${f.length?`${n(f)}회 · ${un===f.length?"양 모름":f.reduce((z,x)=>z+(x.cc||0),0).toLocaleString()+"cc"+(un?` <small>(양 모름 ${un}일)</small>`:"")}`:"기록 없음"}</td>`:""}${ep.length?`<td>${e.length?n(e)+"회":"기록 없음"}</td>`:""}${lb.map(k=>{const a=D.M[k].filter(x=>x.d.startsWith(m)).pop();return `<td>${a?cmF(k,a.v):"·"}</td>`}).join("")}</tr>`}).join("")}</tbody></table></div></div>`}
 function cmTable(D,ks,cat){const ds=[...new Set(ks.flatMap(k=>D.M[k].map(x=>x.d)))].sort().reverse().slice(0,120);return ds.length?`<details class="cmsec"><summary>전체 숫자를 표로 보기</summary><div class="cmtw"><table><thead><tr><th>날짜</th>${ks.map(k=>`<th>${CMM[k][0]}</th>`).join("")}</tr></thead><tbody>${ds.map(d=>`<tr><td>${d.slice(2).replace(/-/g,".")}</td>${ks.map(k=>{const x=D.M[k].find(y=>y.d===d),o=x&&cmOut(cmRef(k,cat),x.v);return `<td${x?` title="${esc(x.src)}"`:""}>${x?cmV(k,x)+(o?` <em class="cmo">${o}</em>`:""):"·"}</td>`}).join("")}</tr>`).join("")}</tbody></table></div></details>`:""}
+/* 기계가 보낸 이름은 인투벳 화면과 다를 수 있어요. 못 알아본 이름을 그대로 보여 줘서 빠진 수치를 찾게 해요 */
+function cmUnH(D){const a=Object.entries(D.UN||{}).sort((x,y)=>x[0].localeCompare(y[0]));return a.length?`<details class="cmsec"><summary>그래프에 안 넣은 기계 검사 이름 ${a.length}</summary><div class="meta">기계가 보낸 이름 그대로예요. 여기에 필요한 수치가 있으면 알려 주세요. 그래프에 넣을게요.</div><div class="cmtw"><table><thead><tr><th>기계 이름</th><th>마지막 값</th><th>날짜</th></tr></thead><tbody>${a.map(([n,x])=>`<tr><td>${esc(n)}</td><td>${esc(x.v)}</td><td>${x.d.slice(2).replace(/-/g,".")}</td></tr>`).join("")}</tbody></table></div></details>`:""}
 /* ---- 🧮 CCECAI 점수 매기기 (12/28 코드맨 · 강아지 만성 장염): 9개 중 알부민·체중 감소만 기록에서 채우고, 나머지 7개는 사람이 골라요 ----
    · 항목·점수 기준은 검진 화면(OSC CCECAI)과 같은 것 · 빈칸은 0점이 아니에요(몇 개를 채웠는지 같이 적고, 다 채워야 등급을 보여 줘요)
    · 처방전에 찍힌 체중은 옛 값일 수 있어 안 써요 · 자동은 고른 날부터 14일 안에 잰 값만(그보다 오래된 것은 날짜만 알려 줘요) */
@@ -9336,10 +9338,12 @@ function peAbn(c,p){const pe=p.pe||{},z=Object.assign({},c.nz||{},c.z||{});let n
  c.r.forEach(r=>{const ks=r.lr?[r.k+"_a",r.k+"_b"]:[r.k];ks.forEach(q=>{const v=pe[q];if(!v)return;
   if(r.o&&z[r.k]!==undefined){if((r.m?soapList(v):[v]).some(x=>!nrfEq(x,z[r.k])))n++}
   else if(!r.o&&r.n===undefined&&!r.dl&&!r.ta&&!["xlpl","xfet","lameloc"].includes(r.k)&&c.t!=="US")n++})});return n}
-const LABMAP={phos:/^(IP|PHOS|P|IP-P|IP-PS|IP-PIII|PHOS-P)$/i,ast:/^(AST|GOT|GOT-P|GOT-PS|GOT-PIII|AST-P|AST-PS)$/i,ggt:/^(GGT|GGT-P|GGT-PS|GGT-PIII|GGTP|γ-?GT)$/i,tbil:/^(TBIL|T-?BIL|TBIL-P|TBIL-PS|TBIL-PIII|TBILI)$/i,alb:/^(ALB|ALB-P|ALB-PS|ALB-PIII)$/i,tp:/^(TP|TP-P|TP-PS|TP-PIII)$/i,crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i,saa:/^(f?SAA|v-?f?SAA)$/i,glob:/^GLOB$/i,tcho:/^(TCHO|T-?CHO|CHOL)$/i,tg:/^(TG|TRIG)$/i,lip:/^(LIP|LIPA|v-?LIP)$/i,amyl:/^(AMYL|AMY)$/i,cpk:/^(CPK|CK)$/i,na:/^Na$/i,k:/^K$/i,cl:/^Cl$/i,ica:/^iCa$/i,ca:/^Ca$/i,hct:/^(HCT|PCV)$/i,hgb:/^(HGB|Hb)$/i,rbc:/^RBC$/i,wbc:/^WBC$/i,plt:/^PLT$/i,crp:/^(c?CRP|v-?c?CRP)$/i,cort:/^(CORT|Cortisol)$/i};
+const LABMAP={phos:/^(IP|PHOS|P|IP-P|IP-PS|IP-PIII|PHOS-P)$/i,ast:/^(AST|GOT|GOT-P|GOT-PS|GOT-PIII|AST-P|AST-PS)$/i,ggt:/^(GGT|GGT-P|GGT-PS|GGT-PIII|GGTP|γ-?GT)$/i,tbil:/^(TBIL|T-?BIL|TBIL-P|TBIL-PS|TBIL-PIII|TBILI)$/i,alb:/^(ALB|ALB-P|ALB-PS|ALB-PIII)$/i,tp:/^(TP|TP-P|TP-PS|TP-PIII)$/i,crea:/^(CRE|CREA|CRE-P|CRE-PS|CRE-PIII|Creatinine)$/i,sdma:/SDMA/i,bun:/^(BUN|BUN-P|BUN-PS|BUN-PIII|UN)$/i,alt:/^(ALT|GPT|GPT-P|GPT-PS|GPT-PIII|ALT-P|ALT-PS)$/i,alp:/^(ALP|ALKP|ALP-P|ALP-PS|ALP-PIII)$/i,glu:/^(GLU|GLU-P|GLU-PS|GLU-PIII|Glucose)$/i,t4:/^(T4|TT4|v-T4|vT4)$/i,saa:/^(f?SAA|v-?f?SAA)$/i,glob:/^GLOB$/i,tcho:/^(TCHO|T-?CHO|CHOL)$/i,tg:/^(TG|TRIG)$/i,lip:/^(LIP|LIPA|v-?LIP)$/i,amyl:/^(AMYL|AMY)$/i,cpk:/^(CPK|CK)$/i,na:/^Na$/i,k:/^K$/i,cl:/^Cl$/i,ica:/^iCa$/i,ca:/^Ca$/i,hct:/^(HCT|PCV)$/i,hgb:/^(HGB|Hb)$/i,rbc:/^RBC$/i,wbc:/^WBC$/i,plt:/^PLT$/i,crp:/^(c?CRP|v-?c?CRP)$/i,cort:/^(CORT?|Cortisol)$/i};
 /* 기계마다 이름이 달라도 같은 항목으로 (결과지와 같은 규칙): CRE-PS·GPT-P · v-LIP·vc-CRP · Na+·Cl-·HCO3- · GOT/AST(→GOT_AST) */
+const LABRT=/^(BUN[_\/]CREA?|Na\+?[_\/]K\+?|ALB[_\/]GLO?B|A[_\/]G|GOT[_\/]GPT|AST[_\/]ALT)$/i;
 function labCands(n){const a=String(n||"").trim().replace(/_$/,"#"),out=[a],add=x=>{x=String(x).trim();if(x&&!out.includes(x))out.push(x)};const b=a.replace(/[-_ ](PIIIS|PIII|PII|PS|P3|P)$/i,"").replace(/[-_]?PIII$/i,"");
- add(b);add(b.replace(/^vc?-?(?=[A-Za-z]{2})/,""));add(b.replace(/[+-]$/,""));b.split(/[_\/]/).forEach(x=>{add(x);add(x.replace(/[+-]$/,""))});return out}
+ if(LABRT.test(b))return[a];/* 계산한 비율: 쪼개면 BUN·Na·ALB 자리에 비율 값이 들어가요 */
+ add(b);add(b.replace(/^(vc?-?|VC?-)(?=[A-Za-z]{2}|T4)/,""));add(b.replace(/[+-]$/,""));b.split(/[_\/]/).forEach(x=>{add(x);add(x.replace(/[+-]$/,""))});return out}
 const labKey=n=>{for(const c of labCands(n)){const k=Object.keys(LABMAP).find(k=>LABMAP[k].test(c));if(k)return k}};
 /* 오늘 같은 번호로 여러 번 돌린 결과를 모두: 최신 먼저 · 같은 항목을 다시 재면 두 값 다 (빈칸 넣기는 최신 값) */
 function labItems(p){const k=ckKey(p);if(!k)return [];const day=new Date();day.setHours(0,0,0,0);const out=[];labHist(k).filter(x=>x.t>=day.getTime()).forEach(x=>Object.entries(x.items||{}).forEach(([n,v])=>{const o={uk:x.uk,n,v,t:x.t,d:x.dil&&x.dil[n]||""};if(x.rg&&x.rg[n])o.rg=x.rg[n];out.push(o)}));return out}
