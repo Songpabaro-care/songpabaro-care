@@ -14,7 +14,7 @@
 ## 한눈에 보는 구조
 | 무엇 | 어디 |
 |---|---|
-| 앱 본체 | `index.html` 한 파일(약 1.8MB, JS·CSS 모두 안에). GitHub Pages(`songpabaro-care.github.io/songpabaro-care/`)로 배포, `sw.js`가 앱 캐시 |
+| 앱 본체 | `index.html` 한 파일(약 2.3MB, JS·CSS 모두 안에). GitHub Pages(`songpabaro-care.github.io/songpabaro-care/`)로 배포, `sw.js`가 앱 캐시 |
 | 다른 화면 | `chat.html`, `munjin.html`(문진), `report.html`(보호자 결과지), `cam.html`(📸 케어 사진 가벼운 화면 · 따로 설치하는 `care-photo` 저장소가 띄움), `vhs.html`(📏 X-ray 측정 창) |
 | 데이터 | Firebase Realtime DB 한 방(`rooms/<방>`), REST + SSE로 접속(SDK 안 씀). 방 밖 임시 칸 `labx/<방>`도 씀(여기 쓰는 응답엔 자식 `n` 필수, 규칙 때문) |
 | 서버 PC 보관소 | `lab/sb-lab.ps1` (검사·검진·퇴원·휴지통 큰 항목·사진 보관). 설치는 `lab/install.bat`, 설명은 `lab/설명.txt` · 병원 와이파이로 사진·동영상·처방을 바로 받는 문은 따로 도는 `lab/sb-recv.ps1` |
