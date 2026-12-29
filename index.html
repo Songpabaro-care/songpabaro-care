@@ -4328,13 +4328,15 @@ const CMRL=[
  {t:"ech",dz:"hrt",sp:"cat",nx:"fur",every:[300,365],w:"B1기면 해마다",s:"hcm",q:"it is recommended that stage B1 cats be monitored annually for development of moderate to severe LA enlargement"},
  {t:"srr",dz:"hrt",sp:"dog",no:1,w:"평소보다 늘어나는지가 심부전을 가장 잘 미리 알려 준대요. 며칠마다인지는 적혀 있지 않아요",s:"mvd",q:"identification of increases in resting respiratory rate above normal baseline has the best predictive value for impending clinical decompensation"},
  {t:"srr",dz:"hrt",sp:"cat",no:1,w:"집에서 1분에 30회 아래로 지키는 것이 목표예요. 며칠마다인지는 적혀 있지 않아요",s:"hcm",q:"owners monitor the cat's resting or sleeping respiratory rate with the goal of maintaining the respiratory rate <30 breaths/min"},
- {t:"t4",dz:"thy",sp:"dog",rx:"lev",after:[25,35],w:"시작하거나 용량을 바꾼 뒤 4주쯤, 약 먹고 4~6시간 뒤",s:"aah",q:"blood sample obtained 4–6 hr after medication administration (“post-pill”)"},
+ {t:"t4",dz:"thy",sp:"dog",rx:"lev",after:[25,35],w:"시작하거나 용량을 바꾼 뒤 4주쯤, 약 먹고 4~6시간 뒤",s:"aah",q:"Assess a TT4 level 4–6 hr post morning pill 4 wk after starting medication …"},
  {t:"t4",dz:"thy",sp:"dog",rx:"lev",every:[182,365],w:"맞춰진 뒤 6~12달마다, 약 먹고 4~6시간 뒤",s:"aah",q:"TT4 monitoring performed every 6–12 mo."},
  {t:"t4,cbc,che,ua",dz:"thy",sp:"cat",rx:"mmi",after:[14,28],w:"시작하거나 용량을 바꾼 뒤 2~4주",s:"fht",q:"Initial follow-up testing after starting treatment is conducted at 2–4 weeks. Subsequent testing occurs 2–4 weeks after any change in dose."},
  {t:"t4,cbc,che,ua",dz:"thy",sp:"cat",rx:"mmi",every:[122,182],w:"안정된 뒤 4~6달마다",s:"fht",q:"monitored every 4–6 months via T4 assay, CBC, chemistry panel and urinalysis"},
- {t:"act,ion",dz:"cus",rx:"tri",after:[10,14],w:"시작하거나 용량을 바꾼 뒤 10~14일 (ACTH는 약 먹고 4~6시간 뒤)",s:"vus",q:"10-14 days after every dose alteration"},
- {t:"act,ion,kid",dz:"cus",rx:"tri",every:[75,91],w:"10일·4주·12주, 그 뒤 3달마다 (ACTH는 약 먹고 4~6시간 뒤)",s:"vet",q:"Samples should be taken for biochemistry (including electrolytes) and an ACTH stimulation test … at 10 days, 4 weeks, 12 weeks, and thereafter every 3 months"},
- {t:"act",dz:"cus",rx:"tri",every:[91,182],w:"2주, 1달 뒤, 그 뒤 3~6달마다 (약 먹고 3~5시간 뒤)",s:"aah",q:"Initial response is assessed at 2 wk, then 1 mo later, and then every 3–6 mo."}];
+ {t:"act,ion",dz:"cus",sp:"dog",rx:"tri",after:[10,14],w:"시작하거나 용량을 바꾼 뒤 10~14일 (ACTH는 약 먹고 4~6시간 뒤)",s:"vus",q:"10-14 days after every dose alteration"},
+ {t:"act,ion,kid",dz:"cus",sp:"dog",rx:"tri",every:[75,91],w:"10일·4주·12주, 그 뒤 3달마다 (ACTH는 약 먹고 4~6시간 뒤)",s:"vet",q:"Samples should be taken for biochemistry (including electrolytes) and an ACTH stimulation test … at 10 days, 4 weeks, 12 weeks, and thereafter every 3 months"},
+ {t:"act",dz:"cus",sp:"dog",rx:"tri",every:[91,182],w:"2주, 1달 뒤, 그 뒤 3~6달마다 (약 먹고 3~5시간 뒤)",s:"aah",q:"Initial response is assessed at 2 wk, then 1 mo later, and then every 3–6 mo."},
+ {t:"cbc,che,ua",dz:"cus",sp:"cat",rx:"tri",after:[7,14],st:1,w:"시작한 뒤 7~14일",s:"aah",q:"Laboratory monitoring with CBC, biochemical profiles, and urinalysis 7–14 days after starting trilostane and every 3–4 mo thereafter is recommended."},
+ {t:"cbc,che,ua",dz:"cus",sp:"cat",rx:"tri",every:[91,122],w:"그 뒤 3~4달마다. 고양이는 용량을 증상을 보고 정하라고 해요",s:"aah",q:"Laboratory monitoring with CBC, biochemical profiles, and urinalysis 7–14 days after starting trilostane and every 3–4 mo thereafter is recommended."}];
 /* 그래프에 없는 검사는 기계·엑셀 기록의 이름에서 마지막 날짜만 찾아요 */
 function cmSeen(re){const raw=CM.raw||{};let l="";const h=d=>{if(d>l&&d<=todayStr())l=d};Object.entries(cmObj(raw.lab)).forEach(([k,x])=>{if(!x||!x.items||typeof x.t!=="number")return;if(re==="URINE"?String(k).split("@")[0]==="URINE":Object.keys(x.items).some(n=>re.test(n)))h(cmDay(x.t))});if(re!=="URINE")xlMerge(raw).lab.forEach(x=>{if(x.a.some(r=>re.test(String(r[0]))))h(x.t.slice(0,10))});return l}
 /* 지금 먹는 약(처방 일수가 끝난 지 14일 안까지)의 이번에 시작한 날 st와 마지막으로 바뀐 날 c · 기록이 60일 넘게 비면 새로 시작한 것으로 · 이 앱의 약 기록이 시작된 날과 같으면 언제 시작했는지 모르는 것으로 */
