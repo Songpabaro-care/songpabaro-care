@@ -1428,7 +1428,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 03:10</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 05:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3980,7 +3980,7 @@ function lbIn(){const j=LB.j,q=LB.q.trim(),hit=d=>!q||(d.name||"").includes(q)||
  return `${LB.err?`<div class="cmerr">⚠ ${esc(LB.err)} 아래는 마지막으로 받은 목록이에요.</div>`:""}${(j.pend||[]).map(c=>`<div class="card lbp"><span>🛎 새 로비 태블릿이 승인을 기다려요 · 번호 <b>${esc(c)}</b></span><button class="btn" data-act="lbok" data-v="${esc(c)}">승인</button></div>`).join("")}
  <div id="lbL">${L.filter(hit).map(lbRow).join("")||`<div class="meta" style="padding:14px 0">${q&&L.length?"찾는 아이가 없어요":"기다리는 아이가 없어요"}</div>`}</div>
  ${D.length?`<details class="cmsec" data-lbd="done"${LB.dn?" open":""}><summary>차트로 옮긴 것 ${D.length} <small>(오늘 밤 12시에 지워져요)</small></summary>${D.filter(hit).map(lbRow).join("")}</details>`:""}
- <details class="cmsec" data-lbd="dev"${LB.dv||!(j.dev||[]).length?" open":""}><summary>로비 태블릿 ${(j.dev||[]).length}대</summary><div class="meta">태블릿을 병원 와이파이에 잇고 아래 주소를 연 뒤, 화면에 뜬 번호를 여기서 승인하세요. 케어 노트 기기 승인은 하지 마세요. 로비 태블릿은 접수를 보내는 것만 돼요.</div><button class="btn gh" data-act="lblink">로비 태블릿 주소 복사</button>${(j.dev||[]).map((x,i)=>`<div class="cmit"><span>태블릿 ${i+1} <small>${new Date(x.t).toLocaleDateString("ko-KR")} 승인</small></span><button class="btn gh" data-act="lbrm" data-v="${esc(x.h)}">빼기</button></div>`).join("")}</details>
+ <details class="cmsec" data-lbd="dev"${LB.dv||!(j.dev||[]).length?" open":""}><summary>로비 태블릿 ${(j.dev||[]).length}대</summary><div class="meta">태블릿을 병원 와이파이에 잇고 아래 주소를 연 뒤, 화면에 뜬 번호를 여기서 승인하세요. 케어 노트 기기 승인은 하지 마세요. 로비 태블릿은 접수를 보내는 것만 돼요.${j.nm?` 이름 자동 완성에 우리 병원 아이 이름 ${j.nm}개를 써요(이름만, 하루 한 번 새로 만듦).`:""}</div><button class="btn gh" data-act="lblink">로비 태블릿 주소 복사</button>${(j.dev||[]).map((x,i)=>`<div class="cmit"><span>태블릿 ${i+1} <small>${new Date(x.t).toLocaleDateString("ko-KR")} 승인</small></span><button class="btn gh" data-act="lbrm" data-v="${esc(x.h)}">빼기</button></div>`).join("")}</details>
  ${W.length?`<details class="cmsec" data-lbd="rt"${LB.rt?" open":""}><summary>알고 오신 길 <small>(이름 없이 횟수만)</small></summary>${W.map(([w,o])=>`<div class="cmit"><span><b>${+w.slice(4,6)}/${+w.slice(6)} 주</b> ${Object.entries(o).sort((a,b)=>b[1]-a[1]).map(([k,n])=>esc(k)+" "+n).join(" · ")}</span></div>`).join("")}</details>`:""}`}
 function lbHtml(){return `<div class="lb"><div class="row" style="gap:8px;align-items:center;flex-wrap:wrap"><h3 style="margin:0">🛎 진료 기다리는 아이</h3><span style="flex:1"></span><input class="in" id="lbQ" type="search" autocomplete="off" placeholder="이름이나 뒷자리" aria-label="이름이나 뒷자리로 찾기" value="${esc(LB.q)}" style="max-width:190px"></div><div class="meta">급한 아이가 맨 위에 와요. 옮긴 것은 그날 밤 12시, 안 옮긴 것은 받은 날부터 3일이면 지워져요.</div><div id="lbI">${lbIn()}</div></div>`}
 function lbDraw(){const e=$("#lbI");if(e){const h=lbIn();if(e._h!==h){e._h=h;e.innerHTML=h}}const n=lbLive().length,c=document.querySelector('[data-act="ordf"][data-k="lb"]');if(c)c.textContent="🛎 접수 "+(LB.j?n:"");lbBar()}
