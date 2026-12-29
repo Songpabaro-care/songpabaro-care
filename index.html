@@ -1424,7 +1424,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/29 21:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/29 22:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3708,19 +3708,20 @@ const XL={o:null,no:"",busy:"",err:"",msg:"",hd:null,b:null,ros:null,run:0};
 const xlS=v=>String(v??"").replace(/\s+/g," ").trim(),xlN=v=>{const s=xlS(v).replace(/,/g,"");return /^\d+(\.\d+)?$/.test(s)?s:""};
 const xlDate=v=>{const s=xlS(v);let m=/^(\d{4})[-.\/]\s?(\d{1,2})[-.\/]\s?(\d{1,2})/.exec(s),d="";if(m)d=`${m[1]}-${m[2].padStart(2,"0")}-${m[3].padStart(2,"0")}`;else if(/^\d{5}(\.\d+)?$/.test(s)&&+s>30000&&+s<80000)d=new Date(Math.round((Math.floor(+s)-25569)*864e5)).toISOString().slice(0,10);return d&&!isNaN(new Date(d+"T00:00:00"))&&d>="1990-01-01"&&d<=todayStr()?d:""};
 const xlTime=v=>{const s=xlS(v),m=/(\d{1,2}):(\d{2})(?::(\d{2}))?$/.exec(s);if(m)return`${m[1].padStart(2,"0")}:${m[2]}:${m[3]||"00"}`;if(/^0?\.\d+$/.test(s)){const t=Math.round(+s*86400)%86400;return[t/3600,t/60%60,t%60].map(x=>String(Math.floor(x)).padStart(2,"0")).join(":")}return"00:00:00"};
-/* xlsx = zip + xml. 라이브러리 없이 읽어요(한 해치면 xml이 수십 MB라 줄 단위로 훑어요) */
+/* xlsx = zip + xml. 라이브러리 없이 읽어요. 3년 치(30MB)는 풀면 수백 MB라 통째로 글자로 만들면 브라우저 한도(약 512MB)를 넘을 수 있어요 → 풀면서 줄이 끝나는 데까지 조금씩 읽어요 */
 async function xlXlsx(file){const u=new Uint8Array(await file.arrayBuffer()),V=new DataView(u.buffer);
  if(!(u[0]===0x50&&u[1]===0x4b))throw new Error(u[0]===0xd0&&u[1]===0xcf?"옛 엑셀(.xls) 파일이에요. 엑셀에서 열고 [다른 이름으로 저장] → 'Excel 통합 문서(.xlsx)'로 저장해서 넣어 주세요 (비밀번호가 걸린 파일도 이렇게 보여요)":"엑셀(.xlsx) 파일이 아니에요. 엑셀에서 열고 'Excel 통합 문서(.xlsx)'로 저장해서 넣어 주세요");
  if(typeof DecompressionStream==="undefined")throw new Error("이 브라우저는 엑셀을 못 풀어요. 병원 PC의 크롬에서 해 주세요");
  let e=u.length-22;while(e>=0&&V.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error("파일이 끝까지 저장되지 않았어요. 다시 저장해 주세요");
  const F={};let p=V.getUint32(e+16,true);for(let i=V.getUint16(e+10,true);i>0&&p+46<=u.length&&V.getUint32(p,true)===0x02014b50;i--){const n=V.getUint16(p+28,true);F[new TextDecoder().decode(u.subarray(p+46,p+46+n)).replace(/\\/g,"/")]={m:V.getUint16(p+10,true),z:V.getUint32(p+20,true),o:V.getUint32(p+42,true)};p+=46+n+V.getUint16(p+30,true)+V.getUint16(p+32,true)}
- const rd=async n=>{const f=F[n];if(!f)return"";const s=f.o+30+V.getUint16(f.o+26,true)+V.getUint16(f.o+28,true),b=u.subarray(s,s+f.z);return f.m===0?new TextDecoder().decode(b):await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};
+ const rd=async(n,tag,fn)=>{const f=F[n];if(!f)return;const s=f.o+30+V.getUint16(f.o+26,true)+V.getUint16(f.o+28,true);let st=new Blob([u.subarray(s,s+f.z)]).stream();if(f.m!==0)st=st.pipeThrough(new DecompressionStream("deflate-raw"));const r=st.getReader(),td=new TextDecoder(),en=new RegExp("^[\\s\\S]*</(?:\\w+:)?"+tag+">");let b="",A=[],z=0;
+  const go=l=>{b+=A.join("");A=[];z=0;const m=l?[b]:en.exec(b);if(m){fn(m[0]);b=b.slice(m[0].length)}};for(;;){const{done,value}=await r.read();if(done)break;const t=td.decode(value,{stream:true});A.push(t);z+=t.length;if(z>2e6)go()}A.push(td.decode());go(1)};
  const ue=s=>s.replace(/&(?:#x([0-9a-f]+)|#(\d+)|(lt|gt|amp|quot|apos));/gi,(m,x,d,n)=>n?{lt:"<",gt:">",amp:"&",quot:'"',apos:"'"}[n.toLowerCase()]:String.fromCodePoint(x?parseInt(x,16):+d)),tx=s=>{let o="";for(const m of s.replace(/<(?:\w+:)?rPh\b[\s\S]*?<\/(?:\w+:)?rPh>/g,"").matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([\s\S]*?)<\/(?:\w+:)?t>/g))o+=m[1];return ue(o)};
- const SS=[];for(const m of (await rd(Object.keys(F).find(n=>/^xl\/sharedStrings\.xml$/i.test(n))||"")).matchAll(/<(?:\w+:)?si\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?si>)/g))SS.push(tx(m[1]||""));
+ const SS=[];await rd(Object.keys(F).find(n=>/^xl\/sharedStrings\.xml$/i.test(n))||"","si",s=>{for(const m of s.matchAll(/<(?:\w+:)?si\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?si>)/g))SS.push(tx(m[1]||""))});
  const out=[];for(const n of Object.keys(F).filter(n=>/^xl\/worksheets\/[^\/]+\.xml$/i.test(n)).sort()){const R=[];
-  for(const r of (await rd(n)).matchAll(/<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)){const a=[];let i=0;
+  await rd(n,"row",s=>{for(const r of s.matchAll(/<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)){const a=[];let i=0;
    for(const c of (r[1]||"").matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)){const q=/\br="([A-Z]+)\d+"/.exec(c[1]),t=(/\bt="(\w+)"/.exec(c[1])||[])[1];if(q)i=[...q[1]].reduce((z,x)=>z*26+x.charCodeAt(0)-64,0)-1;const b=c[2]||"",v=(/<(?:\w+:)?v\b[^>]*>([\s\S]*?)<\/(?:\w+:)?v>/.exec(b)||[])[1];a[i++]=t==="inlineStr"?tx(b):v==null?"":t==="s"?SS[+v]||"":ue(v)}
-   R.push(Array.from(a,x=>x==null?"":x))}out.push(R)}
+   R.push(Array.from(a,x=>x==null?"":x))}});out.push(R)}
  return out}
 /* 어떤 엑셀인지: 칸 제목으로 */
 function xlKind(R){for(let i=0;i<Math.min(R.length,12);i++){const h=R[i].map(x=>xlS(x).replace(/\s/g,"")),c=n=>h.indexOf(n),all=(...a)=>a.every(n=>c(n)>=0);
