@@ -55,6 +55,13 @@ ROS=xlsx('ros.xlsx',ros());ROSOLD=xlsx('rosold.xlsx',ros(1))
 SER=(datetime.date.fromisoformat(D(50))-datetime.date(1899,12,30)).days
 NUM=xlsx('num.xlsx',[['차트검색'],[],[h for h in LH if h not in('고객번호','고객명','고객전화번호')],['False',700,'초코','9년','Male','Canine','푸들',SER,0.5,NX,'BUN',44.5,'mg/dL',9,29,'','정상']],mode='noref')
 BADF=xlsx('bad.xlsx',[['이름','전화','주소','메모'],['홍길동가짜','010','서울','1']]);NOH=xlsx('noh.xlsx',[['홍길동가짜','010-0','서울','1']])
+TH=['선택','고객번호','고객명','고객전화번호','동물번호','동물명','종','처치일자','처치시간','처치명','수량','Rt','금액','Sign','상태']
+def TT(d,n,ea='1',rt='',no='700',st='정상',tm='10:00:00'): return ['False','51',OWN,TEL,no,'초코','Canine',d,tm,n,ea,rt,'10000',VET,st]
+TXR=[TT(D(390),'피하수액','150'),TT(D(390),'피하수액','150'),TT(D(385),'피하수액-120cc'),TT(D(20),'Maropitant Inj.','1','SC'),TT(D(380),'다베포이에틴 주사'),TT(D(380),'피하주사료'),TT(D(380),'주사기 3cc'),TT(D(380),'덱사메타손 억제검사'),TT(D(380),'스케일링'),TT(D(380),'종합백신 주사'),TT(D(379),'푸로세미드 주사',st='취소'),TT(D(378),'푸로세미드 주사','-1'),TT(D(377),OWN+' 보호자 전화 '+TEL+' 상담'),TT('날짜아님','피하수액')]
+TXX=xlsx('tx.xlsx',[TH]+TXR);IH=['선택','고객번호','','','동물번호','동물명','나이','성별','종','품종','작성일자','작성시간','TX','Qty','Unit','Price/1','Total Price','Sign','상태']
+def IT(d,n,q='1'): return ['False','4','','','700','초코','10년8월','Castrated Male','Canine','푸들',d,'13:31:08',n,q,'회','9,000','7,200',VET,'정상']
+TXI=xlsx('txi.xlsx',[IH,IT(D(360),'진찰비(10kg~20kg)'),IT(D(360),'내복약-1일(10kg~20kg)','3'),IT(D(360),'주사-피하/근육주사(10kg~20kg)'),IT(D(360),'외용제-소독제,연고'),IT(D(360),'피하수액(~10kg)','12'),IT(D(359),'진찰비(~10kg)'),IT(D(358),'처치-피하수액'),IT(D(358),'처방-피하수액(자택)'),IT(D(358),'주사-항구토제(5~10kg)'),IT(D(358),'주사-진통소염제'),IT(D(358),'마취-주사'),IT(D(358),'고부가약-Cobalaplex(B12)-1T'),IT(D(358),'주사-Darbepoetin'),IT(D(358),'주사-면역조절주사(사이토포인트, 30ml, 9.2~13.6kg)')])
+TXB=xlsx('txb.xlsx',[['환축번호','일자','Treatment'],['700',D(370)+' 11:20','에포카인 주사']]);TXN=xlsx('txn.xlsx',[['동물번호','일자','수납항목','금액'],['700',D(3),'피하수액','1']])
 OLD=os.path.join(TMP,'old.xls');open(OLD,'wb').write(b'\xd0\xcf\x11\xe0'+b'0'*600)
 pw='/tmp/pwsh7/pwsh' if os.path.exists('/tmp/pwsh7/pwsh') else shutil.which('pwsh')
 HOMED='/tmp/sbhome_iv';U='http://127.0.0.1:18461'
@@ -148,6 +155,21 @@ async def run():
             n=await pg.locator('[data-act=xlundo]').count();await pg.locator('[data-act=xlundo]').first.click();await pg.wait_for_function(f"!XL.busy&&document.querySelectorAll('[data-act=xlundo]').length<{n}",timeout=15000)
         B5=await build(700);check('모두 되돌리면 원래 기록만 남아요',list(B5['M'])and D(400) not in {x['d'] for x in B5['M'].get('crea',[])} and {x['d'] for x in B5['M']['crea']}=={D(20)},B5['M'])
         await pick(LAB,RX);await go();check('되돌린 뒤 다시 넣어도 보여요',D(400) in {x['d'] for x in (await build(700))['M']['crea']})
+        # 처치내역
+        n0=len(SENT);await pick(TXX,TXX);t=await txt();tx=await pg.evaluate("[XL.o.tx1,XL.o.tx0,XL.o.can,XL.o.bad]")
+        check('처치내역: 주사·수액만 고르고 주사료·주사기·검사·백신·상담은 안 넣어요',set(tx[0])=={'피하수액','피하수액-120cc','Maropitant Inj.','다베포이에틴 주사'} and {'피하주사료','주사기 3cc','덱사메타손 억제검사','스케일링','종합백신 주사'}<=set(tx[1]) and tx[2]==4 and tx[3]==2,tx)
+        check('어느 칸을 읽었는지 보여 줘요','번호=동물번호 · 날짜=처치일자 · 처치=처치명 · 수량=수량 · 경로=Rt' in t,t)
+        if OUT: await pg.screenshot(path=OUT+'/ivxls_tx.png')
+        await go();body='\n'.join(x[0]+x[1] for x in SENT[n0:]);check('처치도 고객·동물·담당자와 안 넣는 줄은 안 보내요','tx\t700' in body and not any(w in body for w in(OWN,TEL,VET,'초코','스케일링','상담','10000')),body)
+        B6=await build(700);J={x['n']:{e['d']:e for e in x['ev']} for x in B6['J']};f=J['피하수액'];check('하루 두 번 한 수액은 2회 300cc · 같은 파일을 두 번 골라도 그대로 · 양은 지어내지 않아요',f[D(390)]['c']==2 and f[D(390)]['cc']==300 and f[D(385)]['cc'] is None and f[D(385)]['tx']=='양 모름',f)
+        mj=[v for k,v in J.items() if D(20) in v and k!='피하수액'];check('처방 엑셀에도 있는 주사는 한 번으로 세요',len(mj)==1 and mj[0][D(20)]['c']==1 and '인투벳 처치' in mj[0][D(20)]['src'] and '인투벳 엑셀' in mj[0][D(20)]['src'],mj)
+        check('조혈 주사도 들어와요',any(D(380) in v for k,v in J.items() if '다베' in k),J);check('넣은 기록에 처치 줄 수','처치 5줄' in await txt(),await txt())
+        await pick(TXB);await go();B7=await build(700);check('칸 이름이 달라도(환축번호·일자·Treatment) 읽어요',any(e['d']==D(370) for x in B7['J'] for e in x['ev']),B7['J'])
+        await pick(TXI);tx=await pg.evaluate("[XL.o.tx1,XL.o.tx0]");check('인투벳 모양(TX·Qty·Unit): 약 이름 없는 주사 항목은 비용이라 빼고 체중 구간은 떼요',tx==[{'피하수액':1,'처치-피하수액':1,'주사-Darbepoetin':1,'주사-면역조절주사(사이토포인트, 30ml, 9.2~13.6kg)':1},{'진찰비':2,'내복약-1일':1,'주사-피하/근육주사':1,'외용제-소독제,연고':1,'처방-피하수액(자택)':1,'주사-항구토제':1,'주사-진통소염제':1,'마취-주사':1,'고부가약-Cobalaplex(B12)-1T':1}],tx)
+        await go();B8=await build(700);e=[e for x in B8['J'] if x['n']=='피하수액' for e in x['ev'] if e['d']==D(360)];check('수량 단위가 회면 cc로 읽지 않아요',len(e)==1 and e[0]['cc'] is None and e[0]['tx']=='양 모름 · 수량 12회',e)
+        JN={x['n'] for x in B8['J'] if any(e['d']==D(358) for e in x['ev'])};check('앞의 분류 말을 떼고 같은 약으로 모아요',JN=={'피하수액','다베포이에틴','사이토포인트'},JN)
+        big=os.path.join(TMP,'big.xlsx');BR=[IH]+[IT(D(350),'진찰비(~10kg)')]*65533+[IT(D(350),'처치-피하수액')];await pick(xlsx('big.xlsx',BR,mode='inline'));t=await txt();check('6만 5천 줄에서 끝난 파일은 잘렸을 수 있다고 알려요','잘렸을 수 있어요' in t and 'big.xlsx' in t,t)
+        await pick(TXN);t=await txt();check('수납 엑셀은 처치로 안 봐요 · 칸 제목을 보여 줘요','수납항목' in t and '아무것도 넣지 않았어요' in t and await pg.locator('[data-act=xlgo]').count()==0,t)
         # 화면: 자동으로 들어온 약·주사에 출처
         await pg.evaluate("cmClose();ST.chronic={v:{'700':{nm:'초코',sp:'dog',dz:'ckd'}}};cmOpen('700')");await pg.wait_for_function("CM.D");check('자동 기록 목록에 인투벳 엑셀이라고 적혀요','인투벳 엑셀' in await pg.evaluate("document.querySelector('#cmE').textContent"))
         if OUT: await pg.screenshot(path=OUT+'/ivxls_chronic.png')

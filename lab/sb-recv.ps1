@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-29-a'
+$VER = '2026-12-29-b'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -361,7 +361,7 @@ function Handle-ChrPost($ctx) {
   Send-Resp $ctx 200 '{"ok":1}'
 }
 # ---------- 📥 인투벳 엑셀로 넣은 지난 기록 (/iv) · 승인된 기기만 · 병원 안에서만 ----------
-#  POST /iv?b=묶음 → 한 줄에 한 건(탭으로 나눔): lab|rx, 동물번호, 날짜, 시각, 장비 이름(rx는 셈한 체중), 항목들(| 로 나눔). iv-import\번호.jsonl 에 덧붙임
+#  POST /iv?b=묶음 → 한 줄에 한 건(탭으로 나눔): lab|rx|tx(처치), 동물번호, 날짜, 시각, 장비 이름(rx는 셈한 체중, tx는 빈칸), 항목들(| 로 나눔). iv-import\번호.jsonl 에 덧붙임
 #  POST /iv?b=묶음&act=done|undo → _batches.jsonl 에 한 줄. done 이 없는 묶음(넣다 멈춤)과 undo 한 묶음은 앱이 안 보여 줘요. 줄은 지우지 않아요
 #  고객·동물·담당자 이름은 앱이 안 보내고, 칸 수와 모양이 다르면 여기서도 안 받아요. 원래 기록(data·rx-history)은 건드리지 않아요
 $IVD = Join-Path $HOME_DIR 'iv-import'; $IVB = Join-Path $IVD '_batches.jsonl'
@@ -376,20 +376,20 @@ function Handle-IvPost($ctx) {
     if ($act) {
       if ($act -eq 'undo') { $l = '{"undo":"' + $b + '","at":' + $at + '}' }
       elseif ($act -eq 'done') {
-        $f = "$($qs['f'])"; $to = "$($qs['to'])"; $nl = "$($qs['lab'])"; $nr = "$($qs['rx'])"
-        if ($f -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $to -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $nl -notmatch '^[0-9]{1,8}$' -or $nr -notmatch '^[0-9]{1,8}$') { Send-Resp $ctx 400 '{"ok":0,"err":"done"}'; return }
-        $l = '{"done":"' + $b + '","lab":' + [int]$nl + ',"rx":' + [int]$nr + ',"f":"' + $f + '","to":"' + $to + '","at":' + $at + '}'
+        $f = "$($qs['f'])"; $to = "$($qs['to'])"; $nl = "$($qs['lab'])"; $nr = "$($qs['rx'])"; $nx = "$($qs['tx'])"; if (-not $nx) { $nx = '0' }
+        if ($f -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $to -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $nl -notmatch '^[0-9]{1,8}$' -or $nr -notmatch '^[0-9]{1,8}$' -or $nx -notmatch '^[0-9]{1,8}$') { Send-Resp $ctx 400 '{"ok":0,"err":"done"}'; return }
+        $l = '{"done":"' + $b + '","lab":' + [int]$nl + ',"rx":' + [int]$nr + ',"tx":' + [int]$nx + ',"f":"' + $f + '","to":"' + $to + '","at":' + $at + '}'
       } else { Send-Resp $ctx 400 '{"ok":0,"err":"act"}'; return }
       [IO.File]::AppendAllText($IVB, $l + "`r`n", $u8)
-      Log "📥 인투벳 엑셀 $(if ($act -eq 'undo') { '되돌림' } else { "넣기 끝 · 검사 $nl 줄 · 처방 $nr 줄 · $f ~ $to" }) · 묶음 $b"
+      Log "📥 인투벳 엑셀 $(if ($act -eq 'undo') { '되돌림' } else { "넣기 끝 · 검사 $nl 줄 · 처방 $nr 줄 · 처치 $nx 줄 · $f ~ $to" }) · 묶음 $b"
       Send-Resp $ctx 200 '{"ok":1}'; return
     }
     $by = @{}; $n = 0
     foreach ($ln in $t.Split("`n")) {
       $c = $ln.TrimEnd("`r").Split("`t"); if ($c.Length -lt 6) { continue }
       $k = $c[0]; $no = $c[1].TrimStart('0')
-      if (($k -cne 'lab' -and $k -cne 'rx') -or $no -notmatch '^[0-9]{1,12}$' -or $c[2] -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $c[3] -notmatch '^[0-9]{2}:[0-9]{2}:[0-9]{2}$') { continue }
-      $w = if ($k -ceq 'lab') { 5 } else { 8 }; $its = @(); $bad = $false
+      if (($k -cne 'lab' -and $k -cne 'rx' -and $k -cne 'tx') -or $no -notmatch '^[0-9]{1,12}$' -or $c[2] -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $c[3] -notmatch '^[0-9]{2}:[0-9]{2}:[0-9]{2}$') { continue }
+      $w = 8; if ($k -ceq 'lab') { $w = 5 } elseif ($k -ceq 'tx') { $w = 3 }; $its = @(); $bad = $false
       for ($i = 5; $i -lt $c.Length; $i++) {
         $p = $c[$i].Split('|'); if ($p.Length -ne $w) { $bad = $true; break }
         $x = @(); foreach ($v in $p) { $x += (Rh-Str $v 120) }; $its += ('[' + ($x -join ',') + ']')
