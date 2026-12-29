@@ -1,4 +1,4 @@
-﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기 · /chr 만성 관리 기록)
+﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기 · /chr 만성 관리 기록 · /iv 인투벳 엑셀 · /lob 로비 접수·문진)
 # 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
 # 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
 param([string]$Prefix = '', [string]$Origin = '', [string]$RxKey = '', [string]$StkDb = '', [string]$StkAuth = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-28-b'
+$VER = '2026-12-30-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -337,7 +337,7 @@ function Handle-ChrGet($ctx) {
   $no = ("$($ctx.Request.QueryString['no'])" -replace '[^0-9]', '').TrimStart('0')
   if (-not $no -or $no.Length -gt 12) { Send-Resp $ctx 400 '{"ok":0,"err":"no"}'; return }
   Send-Resp $ctx 200 ('{"ok":1,"no":"' + $no + '","rx":' + (Ch-Js (Ch-Lines $RXHD $no)) + ',"shot":' + (Ch-Js (Ch-Lines (Join-Path $HOME_DIR 'shot-history') $no)) + ',"man":' + (Ch-Js (Ch-Lines $CHD $no)) +
-    ',"lab":' + (Ch-Js (Ch-Read (Join-Path (Join-Path $HOME_DIR 'data') ($no + '.json')))) + ',"ck":' + (Ch-Js (Ch-Read (Join-Path (Join-Path (Join-Path $HOME_DIR 'checkup') $no) 'index.json'))) + '}')
+    ',"lab":' + (Ch-Js (Ch-Read (Join-Path (Join-Path $HOME_DIR 'data') ($no + '.json')))) + ',"ck":' + (Ch-Js (Ch-Read (Join-Path (Join-Path (Join-Path $HOME_DIR 'checkup') $no) 'index.json'))) + ',"iv":' + (Ch-Js (Ch-Read (Join-Path $IVD ($no + '.jsonl')))) + ',"ivb":' + (Ch-Js (Ch-Read $IVB)) + '}')
 }
 function Handle-ChrPost($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
@@ -359,6 +359,53 @@ function Handle-ChrPost($ctx) {
   } catch { Log "⚠ 만성 관리 기록 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
   Log "📈 만성 관리 기록 $(if ($o.del) { '지움' } else { '저장' }) · #$no"
   Send-Resp $ctx 200 '{"ok":1}'
+}
+# ---------- 📥 인투벳 엑셀로 넣은 지난 기록 (/iv) · 승인된 기기만 · 병원 안에서만 ----------
+#  POST /iv?b=묶음 → 한 줄에 한 건(탭으로 나눔): lab|rx|tx(처치), 동물번호, 날짜, 시각, 장비 이름(rx는 셈한 체중, tx는 빈칸), 항목들(| 로 나눔). iv-import\번호.jsonl 에 덧붙임
+#  POST /iv?b=묶음&act=done|undo → _batches.jsonl 에 한 줄. done 이 없는 묶음(넣다 멈춤)과 undo 한 묶음은 앱이 안 보여 줘요. 줄은 지우지 않아요
+#  고객·동물·담당자 이름은 앱이 안 보내고, 칸 수와 모양이 다르면 여기서도 안 받아요. 원래 기록(data·rx-history)은 건드리지 않아요
+$IVD = Join-Path $HOME_DIR 'iv-import'; $IVB = Join-Path $IVD '_batches.jsonl'
+function Handle-IvPost($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $qs = $ctx.Request.QueryString; $b = "$($qs['b'])"; $act = "$($qs['act'])"
+  $t = Read-Body $ctx.Request 200000
+  if ($b -notmatch '^[A-Za-z0-9_-]{4,40}$' -or -not $t) { Send-Resp $ctx 400 '{"ok":0,"err":"b"}'; return }
+  $u8 = New-Object Text.UTF8Encoding($false); $at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  try {
+    if (-not (Test-Path $IVD)) { New-Item -ItemType Directory -Force -Path $IVD | Out-Null }
+    if ($act) {
+      if ($act -eq 'undo') { $l = '{"undo":"' + $b + '","at":' + $at + '}' }
+      elseif ($act -eq 'done') {
+        $f = "$($qs['f'])"; $to = "$($qs['to'])"; $nl = "$($qs['lab'])"; $nr = "$($qs['rx'])"; $nx = "$($qs['tx'])"; if (-not $nx) { $nx = '0' }
+        if ($f -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $to -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $nl -notmatch '^[0-9]{1,8}$' -or $nr -notmatch '^[0-9]{1,8}$' -or $nx -notmatch '^[0-9]{1,8}$') { Send-Resp $ctx 400 '{"ok":0,"err":"done"}'; return }
+        $l = '{"done":"' + $b + '","lab":' + [int]$nl + ',"rx":' + [int]$nr + ',"tx":' + [int]$nx + ',"f":"' + $f + '","to":"' + $to + '","at":' + $at + '}'
+      } else { Send-Resp $ctx 400 '{"ok":0,"err":"act"}'; return }
+      [IO.File]::AppendAllText($IVB, $l + "`r`n", $u8)
+      Log "📥 인투벳 엑셀 $(if ($act -eq 'undo') { '되돌림' } else { "넣기 끝 · 검사 $nl 줄 · 처방 $nr 줄 · 처치 $nx 줄 · $f ~ $to" }) · 묶음 $b"
+      Send-Resp $ctx 200 '{"ok":1}'; return
+    }
+    $by = @{}; $n = 0
+    foreach ($ln in $t.Split("`n")) {
+      $c = $ln.TrimEnd("`r").Split("`t"); if ($c.Length -lt 6) { continue }
+      $k = $c[0]; $no = $c[1].TrimStart('0')
+      if (($k -cne 'lab' -and $k -cne 'rx' -and $k -cne 'tx') -or $no -notmatch '^[0-9]{1,12}$' -or $c[2] -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $c[3] -notmatch '^[0-9]{2}:[0-9]{2}:[0-9]{2}$') { continue }
+      $w = 8; if ($k -ceq 'lab') { $w = 5 } elseif ($k -ceq 'tx') { $w = 3 }; $its = @(); $bad = $false
+      for ($i = 5; $i -lt $c.Length; $i++) {
+        $p = $c[$i].Split('|'); if ($p.Length -ne $w) { $bad = $true; break }
+        $x = @(); foreach ($v in $p) { $x += (Rh-Str $v 120) }; $its += ('[' + ($x -join ',') + ']')
+      }
+      if ($bad) { continue }
+      $l = '{"b":"' + $b + '","k":"' + $k + '","t":"' + $c[2] + ' ' + $c[3] + '","h":' + (Rh-Str $c[4] 40) + ',"a":[' + ($its -join ',') + ']}'
+      if (-not $by.ContainsKey($no)) { $by[$no] = New-Object Text.StringBuilder }
+      [void]$by[$no].Append($l + "`r`n"); $n++
+    }
+    foreach ($no in @($by.Keys)) { [IO.File]::AppendAllText((Join-Path $IVD ($no + '.jsonl')), $by[$no].ToString(), $u8) }
+  } catch { Log "⚠ 인투벳 엑셀 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 ('{"ok":1,"n":' + $n + '}')
+}
+function Handle-IvGet($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  Send-Resp $ctx 200 ('{"ok":1,"b":' + (Ch-Js (Ch-Read $IVB)) + '}')
 }
 # ---------- 💊 나간 약 받아서 약장 앱 재고에서 빼기 (/rx/used) ----------
 # 처방 화면의 [✅ 다 지었어요](7초 되돌리기가 지난 뒤)가 "이 약이 이만큼 나갔어요"를 보내면, 약장 앱(expiry-app) 재고에서 빼요.
@@ -628,6 +675,126 @@ function Handle-RxUsed($ctx) {
   $sn = @(); foreach ($x in @($pl.short.ToArray() | Select-Object -First 5)) { $sn += (Rs-Js $x) }
   Send-Resp $ctx 200 ('{"ok":1,"dry":' + $(if ($c.dry) { 1 } else { 0 }) + ',"n":' + ($res.ok + $res.dry) + ',"unk":' + $res.unk + ',"skip":' + $res.skip + ',"short":' + $res.short + ',"same":' + $res.same + ',"less":' + $pl.less + ',"shortN":[' + ($sn -join ',') + ']}')
 }
+# ---------- 🛎 로비 태블릿 접수·문진 (/lob) · 병원 안에서만 · Firebase 안 거침 ----------
+#  로비 태블릿(lobby.html)은 케어 노트 승인 기기가 아니에요. 태블릿이 만든 긴 열쇠(X-SB-Key)의 지문만 lobby\devices.txt 에 두고, 접수를 보내는 것만 돼요(목록은 못 봐요)
+#   GET /lob/me → 승인됐는지, 아니면 화면에 띄울 6자리 번호 · POST /lob → 접수 한 건 저장(같은 id 는 덮어씀)·잘못 누른 급한 알림 취소(del)
+#  직원 기기(승인된 케어 노트, X-SB-Token): GET /lob 목록 · POST /lob/act 옮김(done)·되돌리기(undo)·태블릿 승인(ok)·빼기(rm)
+#  지우기: 차트로 옮긴 것은 그날 밤 12시, 안 옮긴 것은 받은 날부터 3일(LBDAY) · 로그에는 이름·뒷자리를 안 적어요
+#  "알고 오신 길"은 기록에 안 남기고 lobby\route.json 에 주(월요일 날짜)마다 횟수만 더해요
+$LBD = Join-Path $HOME_DIR 'lobby'; $LBR = Join-Path $LBD 'r'; $LBDV = Join-Path $LBD 'devices.txt'; $LBRT = Join-Path $LBD 'route.json'; $LBDAY = 3
+$script:LBP = @{}; $script:LBC = [datetime]::MinValue
+$LBROUTE = @('네이버 검색', '네이버 지도', '블로그', '지인 소개', '지나가다 보고', '인스타그램이나 유튜브', '카카오맵이나 구글 지도', '다른 병원 소개', '그 밖에')
+$LBSTR = @('name', 'sp', 'agen', 'ageu', 'br', 'sx', 'diff', 'took', 'since', 'today', 'rx', 'bite', 'hm', 'med', 'hx', 'pv', 'hw', 'etc'); $LBARR = @('why', 'sym', 'urg', 'touch'); $LBCND = @('식욕', '물 마시기', '활동성', '대변', '소변')
+function Lb-Now { return [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() }
+function Lb-Day([int64]$ms) { return [DateTimeOffset]::FromUnixTimeMilliseconds($ms).LocalDateTime.Date }
+function Lb-Write([string]$f, [string]$t) { New-Item -ItemType Directory -Force -Path (Split-Path $f) | Out-Null; $tmp = "$f.tmp"; [IO.File]::WriteAllText($tmp, $t, (New-Object Text.UTF8Encoding($false))); Move-Item -Path $tmp -Destination $f -Force }
+# 글자 한 칸: 길이를 자르고, 적힌 전화번호는 가려요
+function Lb-S($v, [int]$n) {
+  $t = "$v" -replace '[\x00-\x09\x0b-\x1f]', ' ' -replace '(?<!\d)0\d{1,2}[-. ]?\d{3,4}[-. ]?\d{4}(?!\d)', '(번호 가림)'
+  if ($t.Length -gt $n) { $t = $t.Substring(0, $n) }
+  return (Rs-Js $t).Replace("`n", '\n')
+}
+function Lb-Hash([string]$k) {
+  if ($k -notmatch '^[0-9a-f]{64}$') { return '' }
+  $h = [Security.Cryptography.SHA256]::Create(); try { return ([BitConverter]::ToString($h.ComputeHash([Text.Encoding]::ASCII.GetBytes($k))) -replace '-', '').ToLower() } finally { $h.Dispose() }
+}
+function Lb-Devs { if (Test-Path $LBDV) { [IO.File]::ReadAllText($LBDV, [Text.Encoding]::UTF8) -split "`r?`n" | Where-Object { $_ -match '^[0-9a-f]{64}\t' } } }
+function Lb-IsDev([string]$h) { if (-not $h) { return $false }; foreach ($l in @(Lb-Devs)) { if ($l.StartsWith($h)) { return $true } }; return $false }
+function Lb-Clean([switch]$Now) {
+  if (-not $Now -and (Get-Date) -lt $script:LBC.AddMinutes(10) -and (Get-Date).Date -eq $script:LBC.Date) { return }
+  $script:LBC = Get-Date; $n = 0; $td = (Get-Date).Date
+  foreach ($f in @(Get-ChildItem $LBR -File -ErrorAction SilentlyContinue)) {
+    try {
+      $del = $false
+      if ($f.Name -notmatch '^[\w-]+\.json$') { $del = $f.LastWriteTime -lt (Get-Date).AddMinutes(-10) }
+      else {
+        $o = Rs-Read $f.FullName
+        if (-not $o -or -not $o.at) { $del = $f.LastWriteTime.Date.AddDays($LBDAY) -le $td }
+        elseif ($o.done) { $del = (Lb-Day ([int64]$o.done)) -lt $td }
+        else { $del = (Lb-Day ([int64]$o.at)).AddDays($LBDAY) -le $td }
+      }
+      if ($del) { Remove-Item $f.FullName -Force; $n++ }
+    } catch { Log '⚠ 지난 접수 하나를 지우지 못했어요' }
+  }
+  if ($n) { Log "🧹 지난 접수·문진 $n건 지움" }
+}
+function Handle-LobMe($ctx) {
+  $h = Lb-Hash "$($ctx.Request.Headers['X-SB-Key'])"
+  if (-not $h) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  if (Lb-IsDev $h) { Send-Resp $ctx 200 '{"ok":1,"st":"ok"}'; return }
+  foreach ($k in @($script:LBP.Keys)) { if ($script:LBP[$k].t -lt (Get-Date).AddMinutes(-3)) { $script:LBP.Remove($k) } }
+  if (-not $script:LBP.ContainsKey($h)) {
+    if ($script:LBP.Count -ge 10) { Send-Resp $ctx 429 '{"ok":0,"err":"many"}'; return }
+    do { $c = "$(Get-Random -Minimum 100000 -Maximum 1000000)" } while (@($script:LBP.Values | Where-Object { $_.c -eq $c }).Count)
+    $script:LBP[$h] = @{ c = $c; t = (Get-Date) }
+  }
+  $script:LBP[$h].t = Get-Date
+  Send-Resp $ctx 200 ('{"ok":1,"st":"wait","code":"' + $script:LBP[$h].c + '"}')
+}
+function Handle-LobPost($ctx) {
+  if (-not (Lb-IsDev (Lb-Hash "$($ctx.Request.Headers['X-SB-Key'])"))) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  $o = $null; try { $o = (Read-Body $ctx.Request 40000) | ConvertFrom-Json } catch {}
+  $id = ''; if ($o) { $id = "$($o.id)" }
+  if ($id -notmatch '^[\w-]{12,40}$') { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  $f = Join-Path $LBR ($id + '.json'); $old = Rs-Read $f
+  if ($o.del) {
+    try { if ($old) { Remove-Item $f -Force; Log '↩ 로비에서 급한 알림을 취소했어요' } } catch { Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+    Send-Resp $ctx 200 '{"ok":1}'; return
+  }
+  $ty = "$($o.type)"; $nm = "$($o.name)".Trim(); $tel = "$($o.tel)"
+  if (@('new', 're', 'vac', 'care') -notcontains $ty -or -not $nm -or ($tel -and $tel -notmatch '^\d{4}$')) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
+  $at = Lb-Now; if ($old -and $old.at) { $at = [int64]$old.at }
+  $rc = [bool]($old -and $old.rc); $rt = "$($o.route)"; $cnt = (-not $rc -and $LBROUTE -contains $rt)
+  $p = @(('"id":"' + $id + '"'), ('"at":' + $at), ('"up":' + (Lb-Now)), ('"type":"' + $ty + '"'), ('"mode":"' + $(if ("$($o.mode)" -eq 'full') { 'full' } else { 'in' }) + '"'), ('"tel":"' + $tel + '"'))
+  if ($rc -or $cnt) { $p += '"rc":1' }; if ($o.part) { $p += '"part":1' }
+  foreach ($k in $LBSTR) { $v = $o.$k; if ("$v".Trim()) { $p += ('"' + $k + '":' + (Lb-S $v $(if ($k -eq 'name') { 20 } elseif (@('etc', 'med', 'hx') -contains $k) { 600 } else { 60 }))) } }
+  foreach ($k in $LBARR) { $a = @(); foreach ($x in @($o.$k | Select-Object -First 20)) { if ("$x") { $a += (Lb-S $x 40) } }; if ($a.Count) { $p += ('"' + $k + '":[' + ($a -join ',') + ']') } }
+  $c = @(); if ($o.c) { foreach ($k in $LBCND) { $v = $o.c.$k; if ("$v") { $c += ('"' + $k + '":' + (Lb-S $v 20)) } } }
+  $p += ('"c":{' + ($c -join ',') + '}')
+  try { Lb-Write $f ('{' + ($p -join ',') + '}') } catch { Log "⚠ 접수 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  if ($cnt) {
+    try {
+      $d = (Get-Date).Date; $wk = $d.AddDays(-((([int]$d.DayOfWeek) + 6) % 7)).ToString('yyyyMMdd'); $all = @{}; $r = Rs-Read $LBRT
+      if ($r) { foreach ($q in $r.PSObject.Properties) { $w = @{}; foreach ($z in $q.Value.PSObject.Properties) { $w[$z.Name] = [int]$z.Value }; $all[$q.Name] = $w } }
+      if (-not $all.ContainsKey($wk)) { $all[$wk] = @{} }; $all[$wk][$rt] = [int]$all[$wk][$rt] + 1
+      Lb-Write $LBRT ($all | ConvertTo-Json -Compress -Depth 4)
+    } catch { Log '⚠ 알고 오신 길 횟수를 더하지 못했어요' }
+  }
+  $ug = @($o.urg | Where-Object { $_ -and $_ -ne '없어요' }).Count -gt 0
+  Log "🛎 로비 접수$(if ($ug) { ' · 급함' })$(if ($old) { ' · 고침' })"; Send-Resp $ctx 200 '{"ok":1}'
+}
+function Handle-LobGet($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $a = @(); foreach ($f in @(Get-ChildItem $LBR -File -Filter *.json -ErrorAction SilentlyContinue)) { try { $t = [IO.File]::ReadAllText($f.FullName, [Text.Encoding]::UTF8); if ($t.StartsWith('{') -and $t.EndsWith('}')) { $a += $t } } catch {} }
+  $dv = @(); foreach ($l in @(Lb-Devs)) { $x = $l.Split("`t"); $dv += ('{"h":"' + $x[0].Substring(0, 12) + '","t":' + ($x[1] -replace '\D', '') + '}') }
+  $pd = @(); foreach ($k in @($script:LBP.Keys)) { if ($script:LBP[$k].t -gt (Get-Date).AddMinutes(-1)) { $pd += ('"' + $script:LBP[$k].c + '"') } }
+  $rt = '{}'; try { if (Test-Path $LBRT) { $rt = [IO.File]::ReadAllText($LBRT, [Text.Encoding]::UTF8) } } catch {}
+  Send-Resp $ctx 200 ('{"ok":1,"t":' + (Lb-Now) + ',"day":' + $LBDAY + ',"list":[' + ($a -join ',') + '],"dev":[' + ($dv -join ',') + '],"pend":[' + ($pd -join ',') + '],"route":' + $rt + '}')
+}
+function Handle-LobAct($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $o = $null; try { $o = (Read-Body $ctx.Request 2000) | ConvertFrom-Json } catch {}
+  $act = ''; if ($o) { $act = "$($o.act)" }
+  try {
+    if ($act -eq 'done' -or $act -eq 'undo') {
+      $id = "$($o.id)"; $f = Join-Path $LBR ($id + '.json')
+      if ($id -notmatch '^[\w-]{12,40}$' -or -not (Test-Path $f)) { Send-Resp $ctx 404 '{"ok":0,"err":"gone"}'; return }
+      $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8) -replace '^\{"done":\d+,', '{'
+      # 보고 있던 것보다 새 내용(기다리는 동안 한 문진)이 와 있으면 옮긴 것으로 안 쳐요
+      if ($act -eq 'done') { $x = $t | ConvertFrom-Json; if ("$($o.up)" -ne "$($x.up)") { Send-Resp $ctx 409 '{"ok":0,"err":"new"}'; return }; $t = '{"done":' + (Lb-Now) + ',' + $t.Substring(1) }
+      Lb-Write $f $t; Send-Resp $ctx 200 '{"ok":1}'; return
+    }
+    if ($act -eq 'ok') {
+      foreach ($k in @($script:LBP.Keys)) { if ($script:LBP[$k].c -eq "$($o.code)") {
+          $l = @(Lb-Devs) + @($k + "`t" + (Lb-Now)); Lb-Write $LBDV (($l -join "`r`n") + "`r`n"); $script:LBP.Remove($k); Log '🛎 로비 태블릿을 승인했어요'; Send-Resp $ctx 200 '{"ok":1}'; return } }
+      Send-Resp $ctx 404 '{"ok":0,"err":"gone"}'; return
+    }
+    if ($act -eq 'rm' -and "$($o.h)" -match '^[0-9a-f]{12}$') {
+      $l = @(Lb-Devs | Where-Object { -not $_.StartsWith("$($o.h)") }); Lb-Write $LBDV (($l -join "`r`n") + "`r`n"); Log '🛎 로비 태블릿 승인을 뺐어요'; Send-Resp $ctx 200 '{"ok":1}'; return
+    }
+  } catch { Log "⚠ 로비 접수 처리 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 400 '{"ok":0,"err":"act"}'
+}
 function Handle-Ctx($ctx) {
   $req = $ctx.Request; $path = $req.Url.AbsolutePath.TrimEnd('/')
   if ($req.HttpMethod -eq 'OPTIONS') { Send-Resp $ctx 204 ''; return }
@@ -645,7 +812,16 @@ function Handle-Ctx($ctx) {
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/done') { Handle-RxDone $ctx; return }
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/chr') { Handle-ChrGet $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/chr') { Handle-ChrPost $ctx; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/iv') { Handle-IvGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/iv') { Handle-IvPost $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
+  if ($path -eq '/lob' -or $path.StartsWith('/lob/')) {
+    Lb-Clean
+    if ($req.HttpMethod -eq 'GET' -and $path -eq '/lob/me') { Handle-LobMe $ctx; return }
+    if ($req.HttpMethod -eq 'POST' -and $path -eq '/lob') { Handle-LobPost $ctx; return }
+    if ($req.HttpMethod -eq 'GET' -and $path -eq '/lob') { Handle-LobGet $ctx; return }
+    if ($req.HttpMethod -eq 'POST' -and $path -eq '/lob/act') { Handle-LobAct $ctx; return }
+  }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }
 
@@ -663,6 +839,7 @@ while ($L.IsListening) {
     if (-not $pend) { $pend = $L.GetContextAsync() }
     if ($pend.Wait(2000)) { $ctx = $pend.Result; $pend = $null; try { Handle-Ctx $ctx } catch { Log "요청 처리 실패: $($_.Exception.Message)"; try { $ctx.Response.Abort() } catch {} } }
   } catch { Log "문 확인 실패: $($_.Exception.Message)"; $pend = $null; Start-Sleep -Seconds 1 }
+  try { Lb-Clean } catch {}
   if (-not $NoUpdate -and ((Get-Date) - $lastUp).TotalMinutes -ge 60) { $lastUp = Get-Date; Try-Update }
 }
 try { $L.Stop() } catch {}

@@ -1196,6 +1196,8 @@ if ($Reception) {
     if (-not $x.sex -and $g.sex) { $pt.sex = $g.sex }
     if (-not $x.bw -and $g.bw) { $pt.bw = $g.bw }
     if (-not $x.birth -and $g.birth) { $pt.birth = $g.birth }
+    # 고객번호(숫자만): 화면에는 안 보여 주고, 동물번호가 없는 입원/호텔 엑셀과 카드를 맞출 때만 씀 · 로그에도 번호는 안 적음 (12/29)
+    if ($g.cust -and ("" + $x.cust) -ne ("" + $g.cust)) { $pt.cust = "$($g.cust)" }
     if ($x.spUnk -and $g.sp) { $pt.species = $(if ($g.sp -eq 'Feline') { 'cat' } else { 'dog' }); $pt.spUnk = $null }
     if ((("" + $x.name) -match '^#\d+$') -and $g.name) { $pt.name = $g.name }
     if ($pt.Count) { try { Fb 'Patch' "rooms/$ROOM/care_patients/$($x.id)" $pt | Out-Null; Log "✏ 빈 정보 채움 · #$($g.no) $($g.name) ($($pt.Keys -join ', '))" } catch { Log "빈 정보 채우기 실패: $(ErrTxt $_)" } }
@@ -1211,6 +1213,7 @@ if ($Reception) {
     $sp = if ($g.sp -eq 'Feline') { 'cat' } else { 'dog' }
     $info = (@($g.sex, $(if ($g.bw) { "$($g.bw)kg" }), $g.birth) | Where-Object { $_ }) -join ' · '
     $p = [ordered]@{ id = $id; name = $(if ($g.name) { $g.name } else { "#$($g.no)" }); room = ''; chartNo = $g.no; species = $sp; breed = $g.breed; owner = ''; dx = ''; category = $c; adm = $today; auto = 'intovet'; sex = $g.sex; bw = $g.bw; birth = $g.birth }
+    if ($g.cust) { $p.cust = "$($g.cust)" }
     Fb 'Put' "rooms/$ROOM/care_patients/$id" $p | Out-Null
     $script:CI[$g.no] = $id; $script:DONE.Remove("$($g.no)|O")
     Log "✅ $c 등록 · #$($g.no) $($p.name) ($($g.breed), $info)"
@@ -1230,6 +1233,7 @@ if ($Reception) {
     $k = "$($g.no)|O"; if (Recent $k) { return }; $script:DONE[$k] = Get-Date
     $x = Find-Card $g.no 15
     if (-not $x) { return }
+    Fill-Missing $x $g
     if ($x.category -ne '외래') { Log "입원·호텔 환축이라 자동 정리 안 함 · #$($g.no)"; return }
     # 카드는 옮기지 않고 '수납 끝남' 표시만 (12/28: 호텔 중인데 카드가 외래로 남은 아이가 차트만 열어도 사라졌음) · 정리는 앱에서 사람이 눌러요
     # 직원이 [아직 진료 중]을 누른 카드는 3시간 동안 다시 묻지 않음
