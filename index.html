@@ -1426,7 +1426,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 00:40</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 01:10</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -3791,16 +3791,21 @@ async function xlGo(){const o=XL.o;if(!o||XL.busy||!o.g.size)return;const Z=[...
  XL.busy="";if(xlOn())xlList();else if(XL.err)toast("엑셀 넣기가 끝까지 안 됐어요 · 다시 넣어 주세요");else toast(XL.msg)}
 async function xlUndo(b){if(XL.busy||!confirm("이 엑셀로 넣은 기록을 모두 뺄까요?\n검사 장비·처방전·손으로 넣은 기록은 그대로 있어요."))return;XL.busy="되돌리는 중…";XL.err=XL.msg="";xlDraw();try{await cmReq(`?b=${b}&act=undo`,{method:"POST",body:"undo"},"/iv");XL.msg="↩ 되돌렸어요"}catch(e){XL.err=e.message}XL.busy="";xlList()}
 /* ---- 입원/호텔 명단과 카드 견주기: 다른 것만 · 바꾸는 건 사람이 누를 때만 · 퇴원·지우기는 안 해요 ---- */
-function xlCmp(o){const cards=S.p.care||[],used=new Set(),L=(o.ros||[]).map(r=>{const m=o.id[r.cn+"|"+r.nm]||{},ns=r.cn?Object.keys(m):[],no=ns.length===1?ns[0]:"",byNo=no&&cards.find(p=>cmNo(p.chartNo)===no),nmC=cards.filter(p=>xlS(p.name)===r.nm&&!(no&&cmNo(p.chartNo))),p=byNo||(nmC.length===1?nmC[0]:null);if(p)used.add(p.id);nmC.forEach(x=>used.add(x.id));return{...r,no,sp:m[no]||"",p,sure:!!byNo,many:!byNo&&nmC.length>1,dis:no&&(S.dis||[]).some(x=>cmNo(x.chartNo)===no)}});
+const xlNmLike=(a,b)=>{const f=s=>xlS(s).replace(/\([^)]*\)/g,"").replace(/[^0-9a-z가-힣]/gi,"").toLowerCase(),x=f(a),y=f(b);return !!x&&x===y};/* '초코' = '초코(2)' */
+function xlCmp(o){const cards=S.p.care||[],used=new Set(),L=(o.ros||[]).map(r=>{const m=o.id[r.cn+"|"+r.nm]||{},ns=r.cn?Object.keys(m):[],no=ns.length===1?ns[0]:"",byNo=no&&cards.find(p=>cmNo(p.chartNo)===no),nmC=cards.filter(p=>xlS(p.name)===r.nm&&!(no&&cmNo(p.chartNo))),
+  /* 고객번호(cust): 인투벳 차트를 열 때 병원 PC 프로그램이 카드에 적어 둔 숫자. 화면에는 안 보여 줘요. 고객번호와 이름이 둘 다 맞는 카드가 하나뿐일 때만 같은 아이 */
+  cn=cmNo(r.cn),twin=cn&&o.ros.filter(x=>cmNo(x.cn)===cn&&x.nm===r.nm).length>1,cu=x=>cmNo(x.cust),cC=cn?nmC.filter(x=>cu(x)===cn):[],byCu=!byNo&&!twin&&cC.length===1?cC[0]:null,
+  near=!byNo&&!nmC.length&&cn?cards.filter(x=>cu(x)===cn&&!(no&&cmNo(x.chartNo))&&xlNmLike(x.name,r.nm)&&!o.ros.some(y=>cmNo(y.cn)===cn&&y.nm===xlS(x.name))):[],
+  p=byNo||byCu||(nmC.length===1?nmC[0]:near.length===1?near[0]:null);if(p)used.add(p.id);if(!byCu)nmC.forEach(x=>used.add(x.id));near.forEach(x=>used.add(x.id));return{...r,no,sp:m[no]||"",p,sure:!!(byNo||byCu),diff:!byNo&&!!p&&!!cn&&!!cu(p)&&cu(p)!==cn,near:!!near.length,many:!byNo&&!byCu&&(nmC.length>1||near.length>1||!!twin&&!!p),dis:no&&(S.dis||[]).some(x=>cmNo(x.chartNo)===no)}});
  return{L,out:cards.filter(p=>cat(p)!=="외래"&&!used.has(p.id)),old:(o.ros||[]).some(r=>r.x&&r.x!==todayStr())||!(o.ros||[]).some(r=>r.x)}}
-function xlRos(o){const{L,out,old}=xlCmp(o),same=L.filter(r=>r.p&&cat(r.p)===r.q).length,df=L.map((r,i)=>({...r,i})).filter(r=>!(r.p&&cat(r.p)===r.q)),x=(o.ros.find(r=>r.x&&r.x!==todayStr())||{}).x;
+function xlRos(o){const{L,out,old}=xlCmp(o),ok=r=>r.p&&!r.diff&&!r.many&&cat(r.p)===r.q,same=L.filter(ok).length,df=L.map((r,i)=>({...r,i})).filter(r=>!ok(r)),x=(o.ros.find(r=>r.x&&r.x!==todayStr())||{}).x;
  return `<div class="cmsec" id="xlR"><b>입원/호텔 명단과 카드 견주기</b><div class="meta">인투벳 ${L.length}마리 · 카드와 같은 아이 ${same}마리. 다른 것만 보여 줘요. 저절로 바꾸지 않아요.</div>${old?`<div class="cmerr" style="margin-top:6px">⚠ ${x?`${cmMd(x)}에 저장한 명단이에요. 오늘 것이 아니라서`:"언제 저장한 명단인지 알 수 없어서"} 보기만 할 수 있어요</div>`:""}
- ${df.map(r=>{const s=r.many?"같은 이름 카드가 여러 개예요. 인투벳에서 번호를 확인해 주세요":r.p?`카드는 <b>${cat(r.p)}</b>${r.sure?"":" · 이름만 맞춰 봤어요. 같은 아이인지 확인해 주세요"}`:r.dis?"퇴원 명단에 있어요. 다시 왔으면 퇴원 명단에서 복원해 주세요":r.no?"카드가 없어요":"카드가 없어요. 번호는 LAB·RX 엑셀에 없어서 몰라요. 인투벳에서 확인해 직접 등록해 주세요";
-  return `<div class="cmit"><span><b>${esc(r.nm)}</b>${r.p&&r.p.chartNo?` <small>#${esc(r.p.chartNo)}</small>`:r.no?` <small>#${esc(r.no)}</small>`:""} 인투벳은 <b>${esc(r.q||"?")}</b> · ${s}</span>${old||!r.q?"":r.p&&!r.many?`<button class="btn-xs" data-act="xlcat" data-id="${esc(r.p.id)}" data-v="${esc(r.q)}">${esc(r.q)}${r.q==="입원"?"으로":"로"} 바꾸기</button>`:!r.p&&r.no&&!r.dis?`<button class="btn-xs" data-act="xladd" data-k="${r.i}">카드 만들기</button>`:""}</div>`}).join("")}
+ ${df.map(r=>{const s=r.many?"같은 이름이 여러 마리예요. 인투벳에서 번호를 확인해 주세요":r.p?`카드는 <b>${cat(r.p)}</b>${r.sure?" · ✓ 번호로 확인":r.diff?" · 이름은 같지만 고객번호가 달라요. 다른 아이일 수 있어서 바꾸기 버튼을 안 보여 줘요":r.near?` · 카드 이름은 "${esc(r.p.name)}"예요. 같은 아이인지 확인해 주세요`:" · 이름만 맞춰 봤어요. 같은 아이인지 확인해 주세요"}`:r.dis?"퇴원 명단에 있어요. 다시 왔으면 퇴원 명단에서 복원해 주세요":r.no?"카드가 없어요":"카드가 없어요. 번호는 LAB·RX 엑셀에 없어서 몰라요. 인투벳에서 확인해 직접 등록해 주세요";
+  return `<div class="cmit"><span><b>${esc(r.nm)}</b>${r.p&&r.p.chartNo?` <small>#${esc(r.p.chartNo)}</small>`:r.no?` <small>#${esc(r.no)}</small>`:""} 인투벳은 <b>${esc(r.q||"?")}</b> · ${s}</span>${old||!r.q||r.diff?"":r.p&&!r.many?`<button class="btn-xs" data-act="xlcat" data-id="${esc(r.p.id)}" data-v="${esc(r.q)}">${esc(r.q)}${r.q==="입원"?"으로":"로"} 바꾸기</button>`:!r.p&&r.no&&!r.dis?`<button class="btn-xs" data-act="xladd" data-k="${r.i}">카드 만들기</button>`:""}</div>`}).join("")}
  ${out.length?`<div class="meta" style="margin-top:8px">케어 노트에만 있어요 (퇴원했는지 확인해 주세요)</div>${out.map(p=>`<div class="cmit"><span><b>${esc(p.name)}</b> <small>#${esc(p.chartNo||"")}</small> 카드는 <b>${cat(p)}</b> · 인투벳 명단에 없어요</span></div>`).join("")}`:""}${!df.length&&!out.length?'<div class="meta">✅ 모두 같아요</div>':""}</div>`}
 function xlCat(id,v){if(!XL.o)return;const p=(S.p.care||[]).find(x=>x.id===id);if(!p||!confirm(`${p.name} (#${p.chartNo||"번호 없음"}) 카드를 ${cat(p)}에서 ${v}${v==="입원"?"으로":"로"} 바꿀까요?`))return;catSet(id,v);xlDraw()}
 function xlAdd(i){const o=XL.o,r=o&&xlCmp(o).L[+i];if(!r||!r.no||r.p||r.dis)return;if((S.p.care||[]).some(p=>cmNo(p.chartNo)===r.no)){toast("그 사이 같은 번호 카드가 생겼어요");xlDraw();return}if(!confirm(`${r.nm} (#${r.no}) ${r.q} 카드를 만들까요?`))return;
- S.p.care.unshift({id:`p-care-${Date.now()}`,name:r.nm,room:"",chartNo:r.no,species:r.sp||"dog",spUnk:!r.sp,breed:"",owner:"",dx:"",category:r.q,catBy:"manual",catAt:Date.now(),logs:[],adm:r.d||todayStr()});render();save("care");toast(`${r.nm} ${r.q} 카드를 만들었어요`);xlDraw()}
+ S.p.care.unshift({id:`p-care-${Date.now()}`,name:r.nm,room:"",chartNo:r.no,species:r.sp||"dog",spUnk:!r.sp,breed:"",owner:"",dx:"",category:r.q,catBy:"manual",catAt:Date.now(),logs:[],adm:r.d||todayStr(),...(cmNo(r.cn)?{cust:cmNo(r.cn)}:{})});render();save("care");toast(`${r.nm} ${r.q} 카드를 만들었어요`);xlDraw()}
 /* 파일 칸은 창 밖에 하나만: 고르는 동안 창을 다시 그려도 고른 파일이 안 사라지게 */
 function xlInp(){let i=$("#xlF");if(!i){i=document.createElement("input");i.type="file";i.id="xlF";i.accept=".xlsx,.xls";i.multiple=true;i.hidden=true;i.addEventListener("change",()=>{const f=[...i.files];i.value="";if(xlOn())xlPick(f)});document.body.appendChild(i)}return i}
 /* ---- 📄 전원 차트 정리 (12/29 코드맨): 다른 병원에서 온 PDF·엑셀·글을 날짜와 종류로 나눠 인투벳에 붙일 글로 ----
