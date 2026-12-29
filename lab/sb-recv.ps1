@@ -1,4 +1,4 @@
-﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기 · /chr 만성 관리 기록)
+﻿# [SB-RECV] 송파바로 서버 PC 직접 받기 문 (/ping 연결 시험 · /photo 환축 사진 받기 · /video 환축 동영상 받기 · /rx 처방전 받기 · /chr 만성 관리 기록 · /iv 인투벳 엑셀)
 # 폰이 Firebase를 거치지 않고 병원 안에서 서버 PC로 바로 보내는 길의 문이에요. sb-lab.ps1 과 따로 돌아요(한쪽이 멈춰도 서로 영향 없음).
 # 설정 파일 %APPDATA%\songpabaro-lab\recv.txt (없으면 기본값): prefix=https://+:8443/  origin=https://songpabaro-care.github.io
 param([string]$Prefix = '', [string]$Origin = '', [string]$RxKey = '', [string]$StkDb = '', [string]$StkAuth = '', [int]$MaxSec = 0, [switch]$NoUpdate, [string]$TestHome = '', [switch]$TestAuth)
@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-28-b'
+$VER = '2026-12-29-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -337,7 +337,7 @@ function Handle-ChrGet($ctx) {
   $no = ("$($ctx.Request.QueryString['no'])" -replace '[^0-9]', '').TrimStart('0')
   if (-not $no -or $no.Length -gt 12) { Send-Resp $ctx 400 '{"ok":0,"err":"no"}'; return }
   Send-Resp $ctx 200 ('{"ok":1,"no":"' + $no + '","rx":' + (Ch-Js (Ch-Lines $RXHD $no)) + ',"shot":' + (Ch-Js (Ch-Lines (Join-Path $HOME_DIR 'shot-history') $no)) + ',"man":' + (Ch-Js (Ch-Lines $CHD $no)) +
-    ',"lab":' + (Ch-Js (Ch-Read (Join-Path (Join-Path $HOME_DIR 'data') ($no + '.json')))) + ',"ck":' + (Ch-Js (Ch-Read (Join-Path (Join-Path (Join-Path $HOME_DIR 'checkup') $no) 'index.json'))) + '}')
+    ',"lab":' + (Ch-Js (Ch-Read (Join-Path (Join-Path $HOME_DIR 'data') ($no + '.json')))) + ',"ck":' + (Ch-Js (Ch-Read (Join-Path (Join-Path (Join-Path $HOME_DIR 'checkup') $no) 'index.json'))) + ',"iv":' + (Ch-Js (Ch-Read (Join-Path $IVD ($no + '.jsonl')))) + ',"ivb":' + (Ch-Js (Ch-Read $IVB)) + '}')
 }
 function Handle-ChrPost($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
@@ -359,6 +359,53 @@ function Handle-ChrPost($ctx) {
   } catch { Log "⚠ 만성 관리 기록 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
   Log "📈 만성 관리 기록 $(if ($o.del) { '지움' } else { '저장' }) · #$no"
   Send-Resp $ctx 200 '{"ok":1}'
+}
+# ---------- 📥 인투벳 엑셀로 넣은 지난 기록 (/iv) · 승인된 기기만 · 병원 안에서만 ----------
+#  POST /iv?b=묶음 → 한 줄에 한 건(탭으로 나눔): lab|rx, 동물번호, 날짜, 시각, 장비 이름(rx는 셈한 체중), 항목들(| 로 나눔). iv-import\번호.jsonl 에 덧붙임
+#  POST /iv?b=묶음&act=done|undo → _batches.jsonl 에 한 줄. done 이 없는 묶음(넣다 멈춤)과 undo 한 묶음은 앱이 안 보여 줘요. 줄은 지우지 않아요
+#  고객·동물·담당자 이름은 앱이 안 보내고, 칸 수와 모양이 다르면 여기서도 안 받아요. 원래 기록(data·rx-history)은 건드리지 않아요
+$IVD = Join-Path $HOME_DIR 'iv-import'; $IVB = Join-Path $IVD '_batches.jsonl'
+function Handle-IvPost($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  $qs = $ctx.Request.QueryString; $b = "$($qs['b'])"; $act = "$($qs['act'])"
+  $t = Read-Body $ctx.Request 200000
+  if ($b -notmatch '^[A-Za-z0-9_-]{4,40}$' -or -not $t) { Send-Resp $ctx 400 '{"ok":0,"err":"b"}'; return }
+  $u8 = New-Object Text.UTF8Encoding($false); $at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
+  try {
+    if (-not (Test-Path $IVD)) { New-Item -ItemType Directory -Force -Path $IVD | Out-Null }
+    if ($act) {
+      if ($act -eq 'undo') { $l = '{"undo":"' + $b + '","at":' + $at + '}' }
+      elseif ($act -eq 'done') {
+        $f = "$($qs['f'])"; $to = "$($qs['to'])"; $nl = "$($qs['lab'])"; $nr = "$($qs['rx'])"
+        if ($f -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $to -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $nl -notmatch '^[0-9]{1,8}$' -or $nr -notmatch '^[0-9]{1,8}$') { Send-Resp $ctx 400 '{"ok":0,"err":"done"}'; return }
+        $l = '{"done":"' + $b + '","lab":' + [int]$nl + ',"rx":' + [int]$nr + ',"f":"' + $f + '","to":"' + $to + '","at":' + $at + '}'
+      } else { Send-Resp $ctx 400 '{"ok":0,"err":"act"}'; return }
+      [IO.File]::AppendAllText($IVB, $l + "`r`n", $u8)
+      Log "📥 인투벳 엑셀 $(if ($act -eq 'undo') { '되돌림' } else { "넣기 끝 · 검사 $nl 줄 · 처방 $nr 줄 · $f ~ $to" }) · 묶음 $b"
+      Send-Resp $ctx 200 '{"ok":1}'; return
+    }
+    $by = @{}; $n = 0
+    foreach ($ln in $t.Split("`n")) {
+      $c = $ln.TrimEnd("`r").Split("`t"); if ($c.Length -lt 6) { continue }
+      $k = $c[0]; $no = $c[1].TrimStart('0')
+      if (($k -cne 'lab' -and $k -cne 'rx') -or $no -notmatch '^[0-9]{1,12}$' -or $c[2] -notmatch '^[0-9]{4}-[0-9]{2}-[0-9]{2}$' -or $c[3] -notmatch '^[0-9]{2}:[0-9]{2}:[0-9]{2}$') { continue }
+      $w = if ($k -ceq 'lab') { 5 } else { 8 }; $its = @(); $bad = $false
+      for ($i = 5; $i -lt $c.Length; $i++) {
+        $p = $c[$i].Split('|'); if ($p.Length -ne $w) { $bad = $true; break }
+        $x = @(); foreach ($v in $p) { $x += (Rh-Str $v 120) }; $its += ('[' + ($x -join ',') + ']')
+      }
+      if ($bad) { continue }
+      $l = '{"b":"' + $b + '","k":"' + $k + '","t":"' + $c[2] + ' ' + $c[3] + '","h":' + (Rh-Str $c[4] 40) + ',"a":[' + ($its -join ',') + ']}'
+      if (-not $by.ContainsKey($no)) { $by[$no] = New-Object Text.StringBuilder }
+      [void]$by[$no].Append($l + "`r`n"); $n++
+    }
+    foreach ($no in @($by.Keys)) { [IO.File]::AppendAllText((Join-Path $IVD ($no + '.jsonl')), $by[$no].ToString(), $u8) }
+  } catch { Log "⚠ 인투벳 엑셀 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Send-Resp $ctx 200 ('{"ok":1,"n":' + $n + '}')
+}
+function Handle-IvGet($ctx) {
+  if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  Send-Resp $ctx 200 ('{"ok":1,"b":' + (Ch-Js (Ch-Read $IVB)) + '}')
 }
 # ---------- 💊 나간 약 받아서 약장 앱 재고에서 빼기 (/rx/used) ----------
 # 처방 화면의 [✅ 다 지었어요](7초 되돌리기가 지난 뒤)가 "이 약이 이만큼 나갔어요"를 보내면, 약장 앱(expiry-app) 재고에서 빼요.
@@ -645,6 +692,8 @@ function Handle-Ctx($ctx) {
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/done') { Handle-RxDone $ctx; return }
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/chr') { Handle-ChrGet $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/chr') { Handle-ChrPost $ctx; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/iv') { Handle-IvGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/iv') { Handle-IvPost $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }
