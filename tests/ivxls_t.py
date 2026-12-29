@@ -183,6 +183,17 @@ async def run():
         await pg.click('#xlR [data-act=xlcat][data-id=p1]');await pg.wait_for_timeout(300);await pg.click('#xlR [data-act=xladd]');await pg.wait_for_timeout(600)
         C={x['name']:x for x in await pg.evaluate("S.p.care")};check('누르면 구분이 바뀌고 카드가 생겨요 · 다른 카드는 그대로',C['초코']['category']=='입원' and C['보리']['category']=='호텔' and C['보리']['chartNo']=='703' and C['두리']['category']=='외래' and '만두' in C and len(C)==5,C)
         await pick(ROSOLD,LAB,RX);t=await pg.inner_text('#xlR');check('어제 저장한 명단은 보기만','보기만' in t and await pg.locator('#xlR [data-act=xlcat],#xlR [data-act=xladd]').count()==0,t)
+        # 고객번호로 맞추기 (동물번호가 없는 명단만 있을 때)
+        cu=await pg.evaluate('''()=>{const K=S.p.care,T=todayStr(),c=(id,name,category,cust)=>({id,name,category,cust,chartNo:"9"+id.replace(/\\D/g,""),species:"dog",logs:[]});
+          S.p.care=[c("c1","초코","외래","11"),c("c2","초코","외래","22"),c("c3","보리","외래",""),c("c4","두리","외래","44"),c("c5","콩이(2)","외래","55"),c("c6","밤이","외래","66"),c("c7","별이","외래","77")];
+          const R=(cn,nm,q)=>({cn,nm,q,d:T,x:T}),o={id:{},ros:[R("0011","초코","입원"),R("33","보리","호텔"),R("99","두리","입원"),R("55","콩이","호텔"),R("66","달이","입원"),R("77","별이","외래x")],rosF:1},
+          L=xlCmp(o).L.map(r=>[r.nm,r.p?r.p.id:"",r.sure,!!r.diff,r.near,!!r.many]);o.ros=[R("77","별이","입원"),R("77","별이","호텔")];const tw=xlCmp(o).L.map(r=>[r.sure,r.many]);
+          o.ros=[R("11","초코","입원"),R("99","두리","외래")];const h=xlRos(o);S.p.care=K;return{L,tw,h}}''')
+        W={x[0]:x[1:] for x in cu['L']};check('이름이 같은 두 마리도 고객번호로 맞는 카드를 찾아요',W['초코']==['c1',True,False,False,False],W)
+        check('고객번호가 없으면 이름만 · 다르면 다른 아이일 수 있다고',W['보리']==['c3',False,False,False,False] and W['두리'][:3]==['c4',False,True],W)
+        check('이름이 조금 다르면 물어보고, 같은 고객의 다른 아이는 안 이어요',W['콩이']==['c5',False,False,True,False] and W['달이'][0]=='',W)
+        check('같은 고객·같은 이름이 두 줄이면 고르지 않아요',cu['tw']==[[False,True],[False,True]],cu['tw'])
+        check('화면에는 번호로 확인했다고만 · 고객번호가 다른 줄은 버튼 없음','✓ 번호로 확인' in cu['h'] and '고객번호가 달라요' in cu['h'] and cu['h'].count('data-act="xlcat"')==1,cu['h'])
         SV['old']=True;await pg.evaluate("xlOpen()");await pg.wait_for_function("XL.no");check('서버 PC가 옛 버전이면 알려요','새 버전이 아니에요' in await txt(),await txt());SV['old']=False
         m=await op(390,844,True);await m.evaluate("xlOpen()");await m.set_input_files('#xlF',[LAB,RX,ROS]);await m.wait_for_function("!XL.busy&&XL.o");w=await m.evaluate("[document.querySelector('#cmS').scrollWidth-document.querySelector('#cmS').clientWidth,document.documentElement.scrollWidth-innerWidth]");check('폰에서 옆으로 안 넘쳐요',max(w)<=1,w)
         if OUT: await m.screenshot(path=OUT+'/ivxls_phone.png')

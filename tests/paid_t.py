@@ -25,6 +25,9 @@ $o=@(
  (T 'hotel' '{"id":"c","category":"호텔"}' 'Opd-Out' '수납완료')
  (T 'none' '' 'Opd-Out' '수납완료')
  (T 're' "{`"id`":`"c`",`"category`":`"외래`",`"name`":`"초코`",`"paid`":{`"st`":`"수납완료`",`"t`":$now}}" 'Opd-Register' '접수')
+ (T 'cu' '{"id":"c","category":"외래","name":"초코"}' { param($g) $g | Add-Member cust '4321'; Opd-Register $g } '접수')
+ (T 'cusame' '{"id":"c","category":"외래","name":"초코","cust":"4321"}' { param($g) $g | Add-Member cust '4321'; Opd-Register $g } '접수')
+ (T 'cunew' '' { param($g) $g | Add-Member cust '4321'; Opd-Register $g } '접수')
  (T 'cat' '{"id":"c","category":"외래","name":"초코"}' { param($g) Opd-Cat $g '호텔' } '호텔')
 )
 ConvertTo-Json $o -Depth 8 -Compress
@@ -40,6 +43,7 @@ def lis():
     ok('이미 표시된 카드는 다시 안 씀',D['again']==[]);ok('[아직 진료 중]을 누른 지 3시간 안이면 다시 안 물음',D['ok']==[],D['ok']);ok('3시간이 지나면 다시 표시',len(D['okold'])==1)
     ok('호텔 카드·없는 카드는 안 건드림',D['hotel']==[] and D['none']==[])
     ok('다시 접수하면 표시를 지움',[w['b'] for w in D['re']]==[{'paid':None}],D['re']);ok('호텔로 바뀌면 표시도 지움',D['cat'][0]['b'].get('category')=='호텔' and D['cat'][0]['b'].get('paid',1) is None,D['cat'])
+    ok('차트를 열면 고객번호를 카드에 적음 · 같으면 다시 안 씀',[w['b'] for w in D['cu']]==[{'cust':'4321'}] and D['cusame']==[],[D['cu'],D['cusame']]);ok('새 카드에도 고객번호 숫자만',D['cunew'][0]['m']=='Put' and D['cunew'][0]['b'].get('cust')=='4321' and D['cunew'][0]['b'].get('owner')=='',D['cunew'])
 NOW=int(time.time()*1000)
 def card(i,name,no,cat='외래',**k): return {"id":i,"name":name,"species":"dog","chartNo":no,"category":cat,"adm":time.strftime('%Y-%m-%d'),"auto":"intovet",**k}
 P={"st":"수납완료","t":NOW-600000}
