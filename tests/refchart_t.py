@@ -3,7 +3,7 @@
 import asyncio,re,sys,json,datetime,os,zlib
 src=open('tests/ivxls_t.py',encoding='utf-8').read().split("\nOWN='홍길동가짜'")[0];exec(src)
 OUT=sys.argv[1] if len(sys.argv)>1 else ''
-def pdf(name,pages,img=(),enc=False):
+def pdf(name,pages,img=(),enc=False,rot=False,line=()):
     # 글꼴을 안 넣은 한글 PDF(KSCms-UHC-H): 한글 표(cmaps)가 없으면 못 읽어요
     O=[None,None];K=[]
     def add(b): O.append(b);return len(O)
@@ -12,10 +12,11 @@ def pdf(name,pages,img=(),enc=False):
     for n,ls in enumerate(pages):
         c=''
         for y,l in enumerate(ls):
-            for x,t in (l if isinstance(l,list) else [(40,l)]): c+=f'BT /F1 11 Tf {x} {780-y*18} Td <{t.encode("cp949").hex()}> Tj ET\n'
+            for x,t in (l if isinstance(l,list) else [(40,l)]): c+=(f'BT /F1 11 Tf 0 1 -1 0 {40+y*18} {x} Tm <' if rot else f'BT /F1 11 Tf {x} {780-y*18} Td <')+f'{t.encode("cp949").hex()}> Tj ET\n'
+        if n in line: c+='50 50 m 300 300 l S\n'
         if n in img: c+='q 400 0 0 500 50 50 cm /I1 Do Q\n'
         z=zlib.compress(c.encode());s=add(b'<</Filter/FlateDecode/Length %d>>stream\n'%len(z)+z+b'\nendstream')
-        K.append(add(b'<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 %d 0 R>>/XObject<</I1 %d 0 R>>>>/Contents %d 0 R>>'%(F,I,s)))
+        K.append(add(b'<</Type/Page/Parent 2 0 R'+(b'/Rotate 90' if rot else b'')+b'/MediaBox[0 0 595 842]/Resources<</Font<</F1 %d 0 R>>/XObject<</I1 %d 0 R>>>>/Contents %d 0 R>>'%(F,I,s)))
     O[0]=b'<</Type/Catalog/Pages 2 0 R>>';O[1]=b'<</Type/Pages/Count %d/Kids[%s]>>'%(len(K),b' '.join(b'%d 0 R'%k for k in K));T=b''
     if enc: T=b'/Encrypt %d 0 R/ID[<00><00>]'%add(b'<</Filter/Standard/V 1/R 2/Length 40/P -4/O<'+b'11'*32+b'>/U<'+b'22'*32+b'>>>')
     b=b'%PDF-1.4\n';X=[]
@@ -41,6 +42,13 @@ PASTE='''보호자: 어제부터 구토함
 활력 좋음
 다음 예정 2025-02-01
 알 수 없는 줄 @@'''
+REP=pdf('rep.pdf',[[FT,'동물명: 초코','페니실린 알러지',f'2025-0{i}-01','[처방]','Famotidine 10mg BID','단골 할인 대상'] for i in(1,2,3)])
+CUM=pdf('cum.pdf',[[[(40,'항목'),(200,'2024-01-02'),(320,'2024-05-06'),(440,'2024-09-10')],[(40,'BUN'),(200,'20'),(320,'30'),(440,'40')],[(40,'CREA'),(200,'1.1'),(440,'1.9')]]])
+ROT=pdf('rot.pdf',[[FT,'2025-05-05',[(40,'BUN'),(200,'45.2'),(300,'mg/dL')],'구토 있음 오늘']],rot=True)
+LINE=pdf('line.pdf',[[],['2025-01-01 구토 심하게 함 오늘 아침부터']],line=(0,),img=(1,))
+CX=xlsx('cx.xlsx',[['항목',45000,45100,45200],['BUN','20','','40']])
+VX=xlsx('vx.xlsx',[['접종일','생년월일','환자명','내용'],[45000,43000,'나비','광견병 접종']])
+CSV=os.path.join(TMP,'a.csv');open(CSV,'wb').write('검사일자,항목,결과\n2024-03-03,PLT,"1,250"\n'.encode('cp949'))
 ok=True
 def check(n,c,x=''):
     global ok
@@ -83,7 +91,18 @@ async def main():
         await pg.select_option('#jwFrom','2025-03-02');lab=await V('lab');check('고른 날부터만','BUN' in lab and 'ALT' not in lab,lab);await pg.evaluate("jwFrom('')")
         await pick(SCAN,ENC,BADF);t=await txt();check('스캔·비밀번호·사진은 까닭을 알려 줘요','파일 3 1쪽(사진' in t and '비밀번호' in t and '사진이라 아직' in t,t[:700])
         await pg.evaluate("jwClose()");check('복사 뒤 다시 바뀌면 닫을 때 물어봐요','사라져요' in pg.dlg[-1],pg.dlg[-1]);check('닫으면 기억에서 지워요',await pg.evaluate("!JW.raw&&!JW.R&&!JW.files.length"))
-        await pg.evaluate("jwOpen('p1')");await pick(XO);a=await pg.evaluate('JW.raw');check('엑셀의 고객명·전화·주소 칸은 통째로 빼고 알려 줘요','남궁' not in a and '어느집' not in a and '[2024-07-08]\n- 초코  기침 심함' in await V('cc') and '고객명 · 휴대폰번호 · 주소' in await txt(),a);await pg.evaluate('JW.done=true;jwClose()')
+        await pg.evaluate("jwOpen('p1')");await pick(XO);a=await pg.evaluate('JW.raw');check('엑셀의 고객명·전화·주소 칸은 통째로 빼고 알려 줘요','남궁' not in a and '어느집' not in a and '[2024-07-08]\n- 초코  기침 심함' in await V('cc') and '고객명 · 휴대폰번호 · 주소' in await txt(),a);check('표 제목을 이름으로 잘못 읽지 않아요','카드와 맞아요' in await txt(),await txt());await pg.evaluate('JW.done=true;jwClose()')
+        async def one(*f):
+            await pg.evaluate("jwWipe();jwOpen('p1')");await pick(*f);return await pg.evaluate("jwOut()")
+        a=await one(REP);await whole('되풀이');check('쪽마다 되풀이돼도 알러지·처방은 안 빼고, 병원 머리말만 한 번 남겨요',a.count('페니실린 알러지')==3 and a.count('Famotidine')==3 and a.count('행복한미래동물병원 진료기록부')==1 and 'Famotidine' in await V('rx'),a)
+        a=await one(CUM);v=await V('lab');check('누적 검사표(PDF): 제목과 값을 함께, 빈칸은 알려 줘요','[여러 날]\n- 항목 | 2024-01-02 | 2024-05-06 | 2024-09-10\n- BUN | 20 | 30 | 40\n- CREA | 1.1 | 1.9 (빈칸 있음' in v,v)
+        a=await one(CX);v=await V('lab');check('누적 검사표(엑셀): 날짜 번호와 빈칸','항목 | 2023-03-15 | 2023-06-23 | 2023-10-01\n- BUN | 20 | - | 40' in v,v)
+        a=await one(ROT);check('돌려 둔 PDF도 줄이 안 섞여요','[2025-05-05]\n- BUN  45.2  mg/dL' in await V('lab'),await pg.evaluate('JW.raw'))
+        a=await one(LINE);check('글자 없이 그림·선만 있는 쪽과 큰 사진 쪽을 모두 알려요','1쪽(글자가 거의 없음)' in a and '2쪽(사진이 같이 있음)' in a,a)
+        a=await one(KP,VX);check('두 번째 파일이 다른 아이면 파일을 짚어 경고해요','파일 2 차트의 이름은 "나비"' in await pg.inner_text('#jwDf'),await txt());v=await V('vac');check('접종일 번호는 날짜로, 생일은 날짜로 안 써요','[2023-03-15]' in v and '생년월일 2017-09-22' in v and '[2017-09-22]' not in v,v)
+        a=await one(CSV);check('CSV의 쉼표 든 숫자','PLT  1,250' in a,a)
+        a=await one(KP,XL);await pg.evaluate("jwFrom('2025-03-02')");check('기간을 골라도 알러지는 남아요','알러지' in await V('warn') and not await V('vac'))
+        await pg.evaluate("jwWipe();jwOpen('p1')");await pg.fill('#jwRaw','2025-01-02 구토\n13.1-20.5\n설사 함\n12.0-18.0\n기침 함\n=== 파일 9 ===\n가려움 심함');await run();v=await V('cc');check('참고 범위는 날짜가 아니에요 · 파일이 바뀌면 날짜를 안 이어요','2013' not in v and v.startswith('[2025-01-02]\n- 구토\n') and '- 기침 함' in v and '[날짜 모름]\n- 가려움' in v,v);await pg.evaluate('JW.done=true;jwClose()')
         # 붙여넣기
         await pg.evaluate("jwOpen('p1')");await pg.fill('#jwRaw',PASTE);await run();await whole('붙여넣기');t=await txt();a=await pg.evaluate("jwOut()")
         check('다른 아이면 경고','나비' in await pg.inner_text('#jwDf'))
