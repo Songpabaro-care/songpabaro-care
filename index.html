@@ -1424,7 +1424,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/29 11:48</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/29 15:29</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -7838,11 +7838,11 @@ async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
   const g=await LENS.open(lv0,()=>my===PHC.n),st=g.st,den=g.den;if(st)PHC.lv=g.lv;
   if(!st){if(my===PHC.n)toast(den?"카메라를 켜지 못했어요 · 브라우저에서 카메라를 허용해 주세요":"카메라를 켜지 못했어요 · 다른 앱이 카메라를 쓰고 있지 않은지 확인해 주세요");return}
   if(my!==PHC.n){try{st.getTracks().forEach(t=>t.stop())}catch(e){}return}
-  phCamStop();PHC.st=st;let c=$("#phC");
+  phCamStop();PHC.st=st;PHC.vsz=false;try{const q=st.getVideoTracks()[0].getConstraints()||{};PHC.pc={};["width","height"].forEach(k=>{if(q[k])PHC.pc[k]=q[k]})}catch(e){PHC.pc={}}let c=$("#phC");
   if(!c){c=document.createElement("div");c.id="phC";c.style.cssText="position:fixed;inset:0;z-index:9000;background:#000;display:flex;flex-direction:column";document.body.appendChild(c)}
   c.style.display="flex";document.body.classList.add("phcam");
   c.innerHTML=`<div id="phCw" style="flex:1;min-height:0;width:100%;overflow:hidden;display:flex;background:#000;touch-action:none"><video id="phCv" autoplay playsinline muted style="flex:1;min-width:0;width:100%;height:100%;object-fit:contain;background:#000"></video></div>
-  <div id="phCrec" style="display:none;position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;font-weight:800;border-radius:99px;padding:5px 14px;font-size:15px"></div>
+  <div id="phCrec" style="display:none;position:absolute;top:calc(12px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#d92d20;color:#fff;font-weight:800;border-radius:99px;padding:5px 14px;font-size:15px;white-space:nowrap"></div>
   <div id="phCb">
    <div id="phCm" style="display:flex;flex-wrap:wrap;justify-content:center;gap:6px"><button type="button" data-act="phcmode" data-v="photo" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">📷 사진</button><button type="button" data-act="phcmode" data-v="video" style="border-radius:99px;border:0;padding:7px 16px;font-size:14px;font-weight:800">🎥 동영상</button></div>
    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
@@ -7852,8 +7852,19 @@ async function phCamOpen(lv0,keep){const p=phCurP();if(!p)return;
   /* 화면이 한 장도 안 들어오면 play()가 끝나지 않아요 → 1.5초만 기다리고 아래 phCamWatch가 이어서 봐요 */
   const v=$("#phCv");v.srcObject=st;await Promise.race([v.play().catch(()=>{}),new Promise(r=>setTimeout(r,1500))]);if(my!==PHC.n)return;
   phCamFocus(st,v);phCamZoomInit(st,v);phCamLens(my);
-  phCamStat();phCamUi();phCamWatch(my)}
+  if(PHC.mode==="video")phCamSize();phCamStat();phCamUi();phCamWatch(my)}
  finally{PHC.busy=false}}
+/* 🎥 동영상은 720p · 초당 30장 · 초당 8메가비트 (12/29 코드맨 결정). 전에는 사진용 큰 화면을 크롬 기본값 2.5메가비트로 담아 움직이면 뭉개졌어요.
+   동영상으로 바꾸면 720p, 사진으로 돌아오면 사진 크기로 카메라를 다시 맞춰요 · 폰이 안 받아 주면 그 폰이 되는 크기로 그냥 찍어요(실제 크기는 녹화 중 화면에 보임) */
+const PHVQ={size:{width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},bps:8e6,abps:128e3};
+function phCamSize(){const st=PHC.st,vid=PHC.mode==="video";if(!st||PHC.vsz===vid)return PHC.szP||Promise.resolve();PHC.vsz=vid;const before=PHC.szP,my=PHC.szB=(PHC.szB||0)+1;
+ return PHC.szP=(async()=>{try{try{await before}catch(e){}if(PHC.st!==st)return;const tr=st.getVideoTracks()[0],v=$("#phCv");
+  try{await Promise.race([tr.applyConstraints(vid?PHVQ.size:PHC.pc||{}),new Promise(r=>setTimeout(r,2500))]);
+   /* 화면에 새 크기가 들어올 때까지 잠깐(최대 1초) 기다려요 → 바꾸자마자 찍어도 크기가 맞게 */
+   const g=tr.getSettings();for(let i=0;i<20&&v&&g.width&&Math.max(v.videoWidth,v.videoHeight)!==Math.max(g.width,g.height);i++)await new Promise(r=>setTimeout(r,50))}catch(e){}
+  /* 크기를 바꾸면 풀릴 수 있는 것들을 다시: 자동초점 · 확대 · 플래시 */
+  if(PHC.st!==st)return;const ap=c=>tr.applyConstraints({advanced:[c]}).catch(()=>{});
+  try{if((LENS.cap(st).focusMode||[]).includes("continuous"))await ap({focusMode:"continuous"});if(PHC.zi&&PHC.zi.hw&&PHC.dz>1)phCamZoomSet(PHC.dz);const f=$("#phCfl");if(f&&f.dataset.on)await ap({torch:true})}catch(e){}}finally{if(PHC.szB===my)PHC.szB=0}})()}
 function phCamStop(){clearTimeout(PHC.tm);if(PHC.st){try{PHC.st.getTracks().forEach(t=>t.stop())}catch(e){}PHC.st=null}}
 function phCamClose(){document.body.classList.remove("phcam");PHC.n++;if(PHC.rec){try{PHC.rec.stop()}catch(e){}}phCamStop();const c=$("#phC");if(c)c.style.display="none";phDraw()}
 /* 🔍 초점: 카메라가 지원할 때만 연속 자동초점을 켜고, 화면을 누르면 그 자리에 초점을 맞춰요 · 지원 안 하거나 실패해도 아무 일 없이 지금처럼 찍혀요(전부 try 안에서만) */
@@ -7907,16 +7918,21 @@ function phCamStat(){const e=$("#phCs");if(!e)return;const p=phCurP();if(!p)retu
 function phCamUi(){const m=PHC.mode==="video",r=!!PHC.rec;
  document.querySelectorAll("#phCm [data-act=phcmode]").forEach(b=>{const on=b.dataset.v===PHC.mode;b.style.background=on?"#fff":"#2b2f36";b.style.color=on?"#111":"#fff";b.disabled=r});
  const sh=$("#phCsh");if(sh){sh.style.background=m?(r?"#fff":"#d92d20"):"#e5e7eb";sh.style.borderRadius=r?"18px":"50%";sh.setAttribute("aria-label",m?(r?"녹화 끝내기":"녹화 시작"):"찰칵")}
- const rc=$("#phCrec");if(rc){rc.style.display=r?"block":"none";if(r){const t=Math.floor((Date.now()-PHC.t0)/1000);rc.textContent=`● 녹화 중 ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}`}}}
+ const rc=$("#phCrec");if(rc){rc.style.display=r?"block":"none";if(r){const t=Math.floor((Date.now()-PHC.t0)/1000);rc.textContent=`● 녹화 중 ${Math.floor(t/60)}:${String(t%60).padStart(2,"0")}${phVidNow()}`}}}
+/* 지금 실제로 찍히는 크기와 초당 장수(2초 뒤부터) · 어두우면 폰이 장수를 줄이기도 해요 */
+const phVidFr=()=>{try{return $("#phCv").getVideoPlaybackQuality().totalVideoFrames}catch(e){return 0}};
+function phVidNow(){const v=$("#phCv"),s=(Date.now()-PHC.t0)/1000;if(!v||!v.videoWidth)return"";const n=phVidFr()-PHC.f0;return` · ${Math.min(v.videoWidth,v.videoHeight)}p${s>=2&&n>0?` · 초당 ${Math.round(n/s)}장`:""}`}
 async function phVidToggle(){const p=phCurP();if(!p)return;
  if(PHC.rec){try{PHC.rec.stop()}catch(e){}return}
  if(!PHC.st||!window.MediaRecorder){toast("이 기기에서는 동영상을 찍을 수 없어요 · 사진만 쓸 수 있어요");return}
+ if(PHC.vst)return;PHC.vst=true;try{await phCamSize();if(!PHC.st||PHC.mode!=="video")return;
  const tr=[...PHC.st.getVideoTracks()];PHC.aud=null;
  try{const a=await navigator.mediaDevices.getUserMedia({audio:true});PHC.aud=a;tr.push(...a.getAudioTracks())}catch(e){}
+ if(!PHC.st){/* 그사이 카메라를 닫음 */if(PHC.aud)PHC.aud.getTracks().forEach(t=>t.stop());PHC.aud=null;return}
  const mt=["video/mp4","video/webm;codecs=vp9,opus","video/webm"].find(t=>{try{return MediaRecorder.isTypeSupported(t)}catch(e){return false}})||"";let r;
- try{r=new MediaRecorder(new MediaStream(tr),mt?{mimeType:mt}:undefined)}catch(e){toast("동영상을 시작하지 못했어요");return}
+ const ms=new MediaStream(tr),o=mt?{mimeType:mt}:{};try{r=new MediaRecorder(ms,{...o,videoBitsPerSecond:PHVQ.bps,audioBitsPerSecond:PHVQ.abps})}catch(e){try{r=new MediaRecorder(ms,o)}catch(x){toast("동영상을 시작하지 못했어요");return}}
  PHC.chunks=[];r.ondataavailable=e=>{if(e.data&&e.data.size)PHC.chunks.push(e.data)};r.onstop=()=>phVidDone(p,r.mimeType||mt);
- PHC.rec=r;PHC.t0=Date.now();r.start(1000);clearInterval(PHC.vt);PHC.vt=setInterval(()=>{phCamUi();if(Date.now()-PHC.t0>PHVSEC*1e3)phVidToggle()},500);phCamUi()}
+ PHC.rec=r;PHC.t0=Date.now();PHC.f0=phVidFr();r.start(1000);clearInterval(PHC.vt);PHC.vt=setInterval(()=>{phCamUi();if(Date.now()-PHC.t0>PHVSEC*1e3)phVidToggle()},500);phCamUi()}finally{PHC.vst=false}}
 /* 🎥 동영상은 병원 안에서 서버 PC로 바로 보낼 수 있을 때만 (Firebase로는 안 보내요 · 최대 60초 · 150MB) · 안 되면 엔박스 안내 */
 const PHVMAX=157286400,PHVSEC=60,PHVNO="동영상은 병원 와이파이에서 서버 PC로 바로 보낼 때만 쓸 수 있어요";
 /* ---------- 💊 처방 화면: 진료실 PC가 읽은 처방전을 서버 PC(/rx)에서 받아 종이 처방전 모양으로 보여 줘요 ----------
@@ -8419,7 +8435,7 @@ async function phVidDone(p,mt){clearInterval(PHC.vt);const ch=PHC.chunks;PHC.chu
  const ok=await phVidSend(p,b,ext);PHC.vs--;
  if(ok){PHC.vn++;phCamStat();toast(`🎥 동영상 ${mb}MB를 서버 PC로 보냈어요 (24시간 보관)`)}
  else{phVidSave(p,b,ext);phCamStat();toast("⚠ 동영상을 서버 PC로 못 보냈어요 · 이 기기에 파일로 저장했어요 · 엔박스에 올려 주세요")}}
-async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(PHC.mode==="video"){phVidToggle();return}if(!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");if(!PHC.busy&&!PHC.st)phCamOpen();return}
+async function phCamShot(){const p=phCurP(),v=$("#phCv");if(!p||!v)return;if(PHC.mode==="video"){phVidToggle();return}if(PHC.szB){/* 방금 동영상에서 돌아옴 → 사진 크기로 바뀐 뒤 찍어요 */await PHC.szP;if(!PHC.st||PHC.mode==="video")return}if(!v.videoWidth){toast("카메라 준비 중이에요 · 잠시 뒤 다시 눌러 주세요");if(!PHC.busy&&!PHC.st)phCamOpen();return}
  if(phList(p).length>=PHMAX){toast(`사진은 한 환축에 ${PHMAX}장까지예요`);return}
  const c=document.createElement("canvas"),dz=(PHC.zi&&!PHC.zi.hw&&PHC.dz>1)?PHC.dz:1;
  if(dz>1){const sw=Math.round(v.videoWidth/dz),sh=Math.round(v.videoHeight/dz);c.width=sw;c.height=sh;c.getContext("2d").drawImage(v,Math.round((v.videoWidth-sw)/2),Math.round((v.videoHeight-sh)/2),sw,sh,0,0,sw,sh)}else{c.width=v.videoWidth;c.height=v.videoHeight;c.getContext("2d").drawImage(v,0,0)}
@@ -10379,7 +10395,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-act]");if(
  note:()=>commitDraft(id),
  discharge:()=>dnOpen(id),ioopen:()=>ioOpen(id,d.v),ioclose:ioClose,iosave:ioSave,iok:()=>{if(S.io){S.io.k=d.v==="소변"?"uo":"in";ioRender()}},iosrc:()=>{if(S.io){S.io.src=d.v;ioRender()}},ioik:()=>{if(S.io){S.io.ik=d.v;ioRender()}},rkset:()=>{const m=$("#pmM");if(m)m.classList.remove("open");rkSetOpen(id)},rksx:()=>{const m=$("#rkM");if(m)m.classList.remove("open")},rksd:()=>{if(S.rks){S.rks.d=d.v;S.rks.why=(($("#rkW")||{}).value||S.rks.why);rkSetRender()}},rksok:rkSetOk,
  rkst:()=>rkPatch(d.k,{st:d.v||"",stAt:Date.now(),stBy:whoBy()}),rkdel:()=>{const x=(ST.rechecks&&ST.rechecks.v||{})[d.k];if(x&&confirm(`${x.name} 재검(${x.d})을 목록에서 지울까요?`))rkDel(d.k)},rkall:()=>{S.ordF="rk";render()},cmopen:()=>{const p=id&&find(S.room,id);p?cmOpen(ckKey(p),p):cmOpen(d.k)},cmx:cmClose,cmref:()=>{if(cmDty()&&!confirm("적던 기록이 있어요. 지우고 새로 받을까요?"))return;CM.dirty=false;CM.cc=null;CM.raw=null;CM.err="";cmDraw();cmLoad()},cmdz:()=>cmDzSet(d.k),cmrg:()=>{CM.rg=d.v;document.querySelectorAll("#cmS [data-act=cmrg]").forEach(b=>{const o=b.dataset.v===d.v;b.classList.toggle("sel",o);b.setAttribute("aria-pressed",o)});cmChart()},cmoth:()=>{CM.oth=!CM.oth;cmChart()},cmk:()=>{CM.kd=d.k;CM.ed=null;CM.dirty=false;$("#cmE").innerHTML=cmEdit(CM.D)},cmcc:()=>cmCcTap(d.k,d.v),cmccsave:()=>cmCcSave(),cmccx:()=>{CM.cc=null;cmCcR()},cmed:()=>{const c=CM.D.man.find(x=>x.id===d.k);if(c&&c.k==="cc"){if(CM.cc&&CM.cc.tch&&!confirm("고르던 점수가 있어요. 지우고 이 기록을 열까요?"))return;CM.cc=cmCcNew(CM.D,c.f);cmCcR();$("#cmCc").scrollIntoView({block:"nearest"});return}CM.ed=d.k;CM.dirty=false;$("#cmE").innerHTML=cmEdit(CM.D);$("#cmE").scrollIntoView({block:"nearest"})},cmsave:()=>cmSave(document.querySelector("#cmE [data-act=cmsave]")),cmdel:()=>{if(d.v||confirm("이 기록을 지울까요?"))cmSend({id:d.k,del:1})},cmhide:()=>cmSend({id:cmId(),k:"hide",f:d.v,n:d.k}),cmadd:cmAddUi,cmaddok:cmAddOk,cmrm:async()=>{if(confirm("만성 관리 목록에서 뺄까요? 쌓인 기록은 그대로 남아요.")&&await cmPut(CM.no,null))cmClose()},dnclose:dnClose,dnok:dnConfirm,dncopy:dnCopy,dnsave:dnSave,dntxt:dnTxt,dnskip:()=>dnGo(1),dngo:()=>dnGo(0),
- dnmt:()=>dnAct("mt",d),dnme:()=>dnAct("me",d),dnmm:()=>dnAct("mm",d),dnmdel:()=>dnAct("mdel",d),dnmadd:()=>dnAct("madd",d),dnw:()=>dnAct("w",d),dnrc:()=>dnAct("rc",d),rptopen:()=>rptOpen(id),labcalc:()=>labCalcOpen(id),rptclose:rptClose,pmore:()=>pMore(id),phopen:()=>{const m=$("#pmM");if(m)m.classList.remove("open");phOpen(S.room,id)},phx:()=>{const m=$("#phM");if(m)m.classList.remove("open");phCamStop()},phcam:()=>phCamOpen(),phqto:()=>phqAssign(d.room,id),phcshot:()=>phCamShot(),phcmode:async()=>{if(PHC.rec)return;if(d.v==="video"){const p=phCurP();if(!p)return;toast("🎥 서버 PC 연결 확인 중…");if(!await phVidOk(p))return;PHC.mode="video"}else PHC.mode="photo";phCamUi()},phcx:phCamClose,phpull:()=>{const p=phCurP();if(p)phPull(p)},phone:()=>{const p=phCurP();if(p)phOne(p,d.pid)},phnext:()=>{const p=phCurP();if(p)phNext(p)},phall:()=>{const p=phCurP();if(!p)return;const L=phList(p),on=L.every(x=>x.use);L.forEach(x=>{x.use=!on;x.cp=false});phDraw()},phsavedl:()=>{const p=phCurP();if(p)phSaveSel(p,false)},phsavedir:()=>{const p=phCurP();if(p)phSaveSel(p,true)},phuse:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x){x.use=!x.use;phDraw()}},phdel:()=>{const p=phCurP();if(p)phDel(p,d.pid,PH.cur.room)},phretry:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x)phSend(p,x,PH.cur.room)},
+ dnmt:()=>dnAct("mt",d),dnme:()=>dnAct("me",d),dnmm:()=>dnAct("mm",d),dnmdel:()=>dnAct("mdel",d),dnmadd:()=>dnAct("madd",d),dnw:()=>dnAct("w",d),dnrc:()=>dnAct("rc",d),rptopen:()=>rptOpen(id),labcalc:()=>labCalcOpen(id),rptclose:rptClose,pmore:()=>pMore(id),phopen:()=>{const m=$("#pmM");if(m)m.classList.remove("open");phOpen(S.room,id)},phx:()=>{const m=$("#phM");if(m)m.classList.remove("open");phCamStop()},phcam:()=>phCamOpen(),phqto:()=>phqAssign(d.room,id),phcshot:()=>phCamShot(),phcmode:async()=>{if(PHC.rec)return;if(d.v==="video"){const p=phCurP();if(!p)return;toast("🎥 서버 PC 연결 확인 중…");if(!await phVidOk(p))return;PHC.mode="video"}else PHC.mode="photo";phCamUi();phCamSize()},phcx:phCamClose,phpull:()=>{const p=phCurP();if(p)phPull(p)},phone:()=>{const p=phCurP();if(p)phOne(p,d.pid)},phnext:()=>{const p=phCurP();if(p)phNext(p)},phall:()=>{const p=phCurP();if(!p)return;const L=phList(p),on=L.every(x=>x.use);L.forEach(x=>{x.use=!on;x.cp=false});phDraw()},phsavedl:()=>{const p=phCurP();if(p)phSaveSel(p,false)},phsavedir:()=>{const p=phCurP();if(p)phSaveSel(p,true)},phuse:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x){x.use=!x.use;phDraw()}},phdel:()=>{const p=phCurP();if(p)phDel(p,d.pid,PH.cur.room)},phretry:()=>{const p=phCurP(),x=p&&phList(p).find(y=>y.id===d.pid);if(x)phSend(p,x,PH.cur.room)},
  tkundolog:()=>{const p=find("care",id);if(!p)return;if((p.tasks||[]).reduce((n,t)=>n+(t.h||[]).filter(y=>y.lid===d.lid).length,0)>1){vsUndo(p,d.lid);return}for(const t of (p.tasks||[])){const h=(t.h||[]).find(y=>y.lid===d.lid);if(h){tUndo(p,t,h.due,h);return}}
   const l=(p.logs||[]).find(x=>x.id===d.lid);if(!l||!confirm(`이 기록을 지울까요?\n\n${l.time} ${l.text}`))return;p.logs=p.logs.filter(x=>x.id!==d.lid);save("care");render();tkRender()},
  feopen:()=>feOpen(id),feclose:()=>{const m=$("#feM");if(m)m.classList.remove("open")},fenpo:()=>{S.fd.npo=!S.fd.npo;feDraw()},fenw:()=>{S.fd.nw=d.v==="1";feDraw()},fenu:()=>{S.fd.nu=d.v;const t=$("#feNt");if(t)t.value="";feDraw()},feon:feNpoOn,feoff:feNpoOff,fefood:()=>{S.fd.food=d.v;feDraw()},feamt:()=>{S.fd.amt=d.v;feDraw()},fem:()=>{S.fd.m=d.v;feDraw()},fegive:feGive,feusual:()=>feUsual(d.v),feundo:feUndo,feur:()=>{S.fd.ur=d.v;feDraw()},feusave:()=>feUseSave(d.v),fece:()=>{S.fd.ce=d.v==="later"?"":d.v;feDraw()},feefo:()=>{S.fd.efo=!S.fd.efo;feDraw()},feef:()=>{const p=find("care",S.fd.id);if(!p)return;if(d.v==="auto")delete p.ef;else p.ef=+d.v;feSave(p,d.v==="auto"?"계수를 자동으로 돌렸어요":"계수를 RER×"+d.v+"로 고쳤어요")},fedm:()=>feDmTap(d.v),fedmo:()=>feDmOpen(d.v),fedmx:()=>{S.fd.dv=null;feDraw()},fedmn:()=>{S.fd.dmn=d.v;feDraw();feDmRes()},fedmf:()=>{S.fd.dmf=+d.v;feDraw();feDmRes()},fedmsave:()=>feDmSave(false),fedmgive:()=>feDmSave(true),fefold:()=>{S.fd.op=S.fd.op||{};S.fd.op[d.v]=!S.fd.op[d.v];feDraw()},femode:()=>{const p=find("care",S.fd.id);if(!p)return;p.fmode=d.v==="care"?"care":"usual";save("care");render();feDraw()},feuv:()=>{S.fd.uv=!S.fd.uv;feDraw()},femeals:()=>{const p=find("care",S.fd.id);if(!p)return;p.meals=+d.v;feSave(p);if(S.fd.dv)feDmRes()},feusug:()=>feUseSug(d.v,d.g),fekapply:feKApply,fekreset:feKReset,fecty:()=>{S.fd.cty=d.v;feDraw()},fesp:()=>{const a=S.fd.sp||[],i=a.indexOf(d.v);i>=0?a.splice(i,1):a.push(d.v);S.fd.sp=a;feDraw()},fesetg:()=>{S.fd.u="g";S.fd.q=+d.g;feDraw()},chsw:()=>{qls("chartMode2",d.v);const p=((S.p.care||[]).concat(S.p.checkup||[])).find(x=>x.id===S.chartPid);if(!p){chartSw();return}const cp=d.v==="auto"&&isCareP(p.id);chartGoto(p,cp);if(cp)chartCp(p,PCS[S.pcSc]?S.pcSc:"all",{tap:1,l:S.ivL})},chsx:()=>{S.chartPid=null;chartSw();chCard("")},cpundo:()=>cpUndo(id),lgset:ivSetOpen,lgclose:()=>{const m=$("#lgM");if(m)m.classList.remove("open")},lgfix:()=>{qls("ivfix",d.v||null);const u=ivUse();if(d.v)S.pcSc=d.v;else if(u)S.pcSc=ROLESC[u.r];qls("pcsc",S.pcSc);ivSetDraw();pcRender();toast(d.v?`이 PC는 항상 ${PCS[d.v][0]}${d.v==="vet"?"만":d.v==="nurse"?"만":""} 복사해요`:"인투벳에 로그인한 사람에 따라 골라요")},lgnot:async()=>{qls("ivu",null);await stfPut("role",d.n,null);await stfPut("not",d.n,1);ivSetDraw();pcRender();toast(`‘${d.n}’ 글자는 이제 로그인 이름으로 안 봐요 · 🧾를 다시 눌러 주세요`)},lgrole:()=>{stfPut("role",d.n,d.v);qls("ivu",JSON.stringify({n:d.n,r:d.v,t:(ivUse()||{}).t||Date.now()}));if(S.ivL&&S.ivL.n===d.n)S.ivL.r=d.v;if(!ivFix()){S.pcSc=ROLESC[d.v];qls("pcsc",S.pcSc)}ivSetDraw();pcRender();toast(`${d.n} 님은 ${ROLEN[d.v]} · 모든 PC가 기억해요`)},
