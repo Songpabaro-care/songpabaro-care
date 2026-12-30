@@ -1474,7 +1474,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 09:00</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 09:20</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -4318,7 +4318,7 @@ function cmCopy(){if(!CM.D)return;const e=$("#cmTx");copy(CM.txd&&e?e.value:cmTe
 /* ---- 🧪 추천 검사 (12/30 코드맨): 질환과 지금 먹는 약마다 지침에 적힌 검사와 간격을 근거와 함께 보여 주고, 이 앱의 마지막 기록과 견줘요 ----
    · 간격과 문장은 2026-12-30에 원문에서 확인한 것만 적었어요. 지침에 숫자가 없으면 "간격이 적혀 있지 않아요"라고 말해요(지어내지 않아요)
    · 초안이에요(원장님 확인 전). 할지 말지는 수의사가 정하고, 이 앱에 기록이 없다는 말은 안 했다는 뜻이 아니에요 */
-const CMSR={id:["IRIS 신장병 치료 권고 · 강아지 (2026)","https://www.iris-kidney.com/s/IRIS-DOG-Treatment_Recommendations_may-2026.pdf"],ic:["IRIS 신장병 치료 권고 · 고양이 (2023판)","https://ca.idexx.com/files/iris-cat-treatment-recommendations-2023-en.pdf"],is:["IRIS 신장병 단계 나누기 (2026)","https://www.iris-kidney.com/s/IRIS_staging_guidelines-2026.pdf"],ip:["IRIS 신장병 휴대용 안내서","https://al.idexx.com/files/iris-pocket-guide-2.pdf"],gn:["IRIS 사구체병 합의문 · 강아지 (2013)","https://doi.org/10.1111/jvim.12230"],ica:["iCatCare 고양이 만성 신장병 합의 지침 (2026)","https://doi.org/10.1177/1098612X261466553"],bp:["ACVIM 고혈압 지침 (2018)","https://doi.org/10.1111/jvim.15331"],esa:["신장성 빈혈 종설 · 고양이 중심 (JFMS 2011)","https://doi.org/10.1016/j.jfms.2011.07.016"],dar:["강아지 다베포이에틴 연구 (JVIM 2017)","https://doi.org/10.1111/jvim.14681"],
+const CMSR={id:["IRIS 신장병 치료 권고 · 강아지 (2026)","https://www.iris-kidney.com/s/IRIS-DOG-Treatment_Recommendations_may-2026.pdf"],ic:["IRIS 신장병 치료 권고 · 고양이 (2023판)","https://ca.idexx.com/files/iris-cat-treatment-recommendations-2023-en.pdf"],is:["IRIS 신장병 단계 나누기 (2026)","https://www.iris-kidney.com/s/IRIS_staging_guidelines-2026.pdf"],ip:["IRIS 신장병 휴대용 안내서","https://al.idexx.com/files/iris-pocket-guide-2.pdf"],gn:["IRIS 사구체병 합의문 · 강아지 (2013)","https://doi.org/10.1111/jvim.12230"],ica:["iCatCare 고양이 만성 신장병 합의 지침 (2026)","https://doi.org/10.1177/1098612X261466553"],bp:["ACVIM 고혈압 지침 (2018)","https://doi.org/10.1111/jvim.15331"],cbp:["쿠싱 강아지 혈압 연구 (JVIM 2021)","https://doi.org/10.1111/jvim.15978"],esa:["신장성 빈혈 종설 · 고양이 중심 (JFMS 2011)","https://doi.org/10.1016/j.jfms.2011.07.016"],dar:["강아지 다베포이에틴 연구 (JVIM 2017)","https://doi.org/10.1111/jvim.14681"],
  mvd:["ACVIM 강아지 판막질환 지침 (2019)","https://doi.org/10.1111/jvim.15488"],hcm:["ACVIM 고양이 심근병증 지침 (2020)","https://doi.org/10.1111/jvim.15745"],tvp:["심장 전문의 순서도 · 강아지 심부전 (TVP 2024)","https://todaysveterinarypractice.com/wp-content/uploads/sites/4/2024/08/TVP-2024-0910_Chronic-CHF-Algorithm-1.pdf"],cie:["강아지 만성 장염 합의문 (2026 · ACVIM 인증)","https://doi.org/10.1093/jvimsj/aalaf017"],imh:["ACVIM 강아지 면역매개 빈혈 치료 지침 (2019)","https://doi.org/10.1111/jvim.15463"],itp:["ACVIM 면역매개 혈소판감소증 지침 (2024)","https://doi.org/10.1111/jvim.17079"],
  aah:["AAHA 내분비 지침 (2023)","https://jaaha.kglmeridian.com/view/journals/aaha/59/3/article-p113.xml"],vet:["베토릴 설명서 (영국 VMD)","https://www.vmd.defra.gov.uk/ProductinformationDatabase/files/QRD_Documents/QRD-Auth_2852903.PDF"],vus:["베토릴 설명서 (미국 DailyMed)","https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=22a5e838-c9a3-40d2-84cd-15df6ada913b"],fht:["AAFP 고양이 갑상선기능항진증 지침 (2016)","https://doi.org/10.1177/1098612X16643252"]};
 /* 검사: 이름 · 이 앱에서 볼 수치(그중 가장 최근 날) · 그래프에 없는 것은 기계·엑셀 이름으로 찾기 */
@@ -4339,6 +4339,7 @@ const CMRL=[
  {t:"bp",dz:"ckd",rx:"hbp",every:[75,91],w:"혈압약을 쓰면 안정된 뒤에도 적어도 3달마다",s:"id",sc:"ic",q:"After stabilization, monitoring should occur at least every 3 months."},
  {t:"bp",dz:"ckd,thy",sp:"cat",rx:"hbp",after:[7,14],w:"혈압약을 시작하거나 바꾼 뒤 1~2주",s:"ica",q:"Efficacy should be reassessed after 1–2 weeks of starting or adjusting therapy."},
  {t:"bp",dz:"ckd",every:[150,182],w:"신장병 2기 이상이면 6달마다",s:"bp",q:"… may benefit from systemic wellness and BP evaluations every 6 months"},
+ {t:"bp",dz:"cus",sp:"dog",vis:1,w:"오실 때마다 재요 (쿠싱이 잘 잡혀 있거나 처음 혈압이 높지 않았어도)",s:"cbp",q:"In dogs with PDH, SBP should be measured at every visit, regardless of disease control or SBP at diagnosis."},
  {t:"bp",dz:"cus",every:[150,182],w:"쿠싱이면 6달마다",s:"bp",q:"systemic diseases associated with development of systemic hypertension (eg, hyperthyroidism and hyperadrenocorticism) may benefit from systemic wellness and BP evaluations every 6 months"},
  {t:"bp",dz:"thy",sp:"cat",vis:1,w:"오실 때마다 재는 것이 가장 좋아요",s:"fht",q:"Monitoring blood pressure in suspect and diagnosed cats at every visit is optimal."},
  {t:"upc",dz:"ckd",no:1,w:"단계를 나눌 때 재고, 경계값이 이어지면 2달 안에 다시",s:"is",q:"Canine and feline patients that are persistently borderline proteinuric should be re-evaluated within 2 months"},
