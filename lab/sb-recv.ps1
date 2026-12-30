@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-30-a'
+$VER = '2026-12-30-b'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -718,6 +718,74 @@ function Lb-Clean([switch]$Now) {
   }
   if ($n) { Log "🧹 지난 접수·문진 $n건 지움" }
 }
+# 🐾 이름 자동 완성: 서버 PC에 이미 있는 케어 노트 백업(최근 30일, LIS 프로그램이 만듦)과 검진 기록에서 아이 이름만 뽑아 lobby\names.txt 에 '이름<탭>마릿수'로만 적어요
+#  동물번호는 같은 아이를 두 번 세지 않으려고 셀 때만 쓰고 어디에도 안 적어요 · 보호자·전화번호는 안 읽어요 · 하루 한 번 새로 만들어요(더하지 않고 바꿔 씀)
+#  백업이 커서 따로 도는 작업(Start-Job)으로 세요 → 그동안에도 접수·사진 받기가 안 멈춰요
+$LBN = Join-Path $LBD 'names.txt'; $LBBK = Join-Path $env:APPDATA 'songpabaro-lis\backup'; $script:LBJ = $null; $script:LBJT = [datetime]::MinValue; $script:LBNC = $null; $script:LBNT = $null
+$LBJOB = {
+  param([string]$bk, [string]$ck, [string]$out)
+  $v7 = $PSVersionTable.PSVersion.Major -ge 6; $js = $null
+  if (-not $v7) { Add-Type -AssemblyName System.Web.Extensions; $js = New-Object System.Web.Script.Serialization.JavaScriptSerializer; $js.MaxJsonLength = [int]::MaxValue; $js.RecursionLimit = 1000 }
+  try { (Get-Process -Id $PID).PriorityClass = 'BelowNormal' } catch {}
+  # ⚠ 짧은 이름(Rd 등)을 쓰면 안 돼요: rd 는 파일 지우기 명령(Remove-Item)의 별명이라 백업이 지워져요
+  function Read-LbJson([string]$f) { $t = [IO.File]::ReadAllText($f, [Text.Encoding]::UTF8); if ($v7) { return ($t | ConvertFrom-Json -AsHashtable) }; return $js.DeserializeObject($t) }
+  $pet = @{}; $days = 0; $bad = 0
+  # 검진 기록: 번호 폴더의 index.json 마지막 날 이름
+  foreach ($d in @(Get-ChildItem $ck -Directory -ErrorAction SilentlyContinue)) {
+    try { $f = Join-Path $d.FullName 'index.json'; if (Test-Path $f) { $o = Read-LbJson $f; foreach ($k in @($o.Keys | Sort-Object)) { $n = "$($o[$k]['nm'])"; if ($n) { $pet["n$($d.Name)"] = $n } } } } catch { $bad++ }
+  }
+  # 백업: 하루에 마지막 것 하나씩, 옛날 것부터(이름을 고쳤으면 새 이름)
+  $by = @{}; foreach ($f in @(Get-ChildItem $bk -File -Filter 'care-*.json' -ErrorAction SilentlyContinue | Sort-Object Name)) { if ($f.Name -match '^care-(\d{4}-\d{2}-\d{2})') { $by[$Matches[1]] = $f.FullName } }
+  foreach ($dk in @($by.Keys | Sort-Object)) {
+    try {
+      $o = Read-LbJson $by[$dk]; $days++
+      foreach ($seg in @('care_patients', 'checkup_patients', 'lab_fluid_patients', 'discharged_patients')) {
+        $g = $o[$seg]; if (-not ($g -is [System.Collections.IDictionary])) { continue }
+        foreach ($id in @($g.Keys)) { $p = $g[$id]; if (-not ($p -is [System.Collections.IDictionary])) { continue }; $n = "$($p['name'])"; if (-not $n) { continue }; $no = "$($p['chartNo'])" -replace '[^0-9A-Za-z-]', ''; if ($no) { $pet["n$no"] = $n } else { $pet["i$id"] = $n } }
+      }
+      $o = $null
+    } catch { $bad++ }
+  }
+  # 이름만: 괄호 안은 버리고, 띄어쓰기·숫자·기호가 섞인 것(보호자 이름·메모가 붙었을 수 있음)은 통째로 안 써요
+  $cnt = @{}
+  foreach ($n in $pet.Values) { $n = ($n.Normalize() -replace '[\(\[（].*$', '').Trim(); if ($n -match '^([가-힣]{1,6}|[A-Za-z]{2,12})$' -and $n -notmatch '^(테스트|연습|이름|환자|미등록|무명|test|none|null)') { $cnt[$n] = 1 + [int]$cnt[$n] } }
+  if ($cnt.Count) {
+    $l = @($cnt.GetEnumerator() | Sort-Object @{ e = { $_.Value }; Descending = $true }, @{ e = { $_.Key } } | ForEach-Object { $_.Key + "`t" + $_.Value })
+    New-Item -ItemType Directory -Force -Path (Split-Path $out) | Out-Null; [IO.File]::WriteAllText("$out.tmp", ($l -join "`n"), (New-Object Text.UTF8Encoding($false))); Move-Item "$out.tmp" $out -Force
+  }
+  return "$($cnt.Count)|$days|$bad"
+}
+function Lb-NamesTick {
+  if ($script:LBJ) {
+    if ($script:LBJ.State -eq 'Running' -or $script:LBJ.State -eq 'NotStarted') { return }
+    $r = ''; try { $r = "$(@(Receive-Job $script:LBJ -ErrorAction Stop)[-1])" } catch { $r = '' }
+    try { Remove-Job $script:LBJ -Force } catch {}; $script:LBJ = $null
+    if ($r -match '^(\d+)\|(\d+)\|(\d+)$') { Log "🐾 로비 이름 목록 $($Matches[1])개 · 백업 $($Matches[2])일치$(if ($Matches[3] -ne '0') { ' · 못 읽은 파일 ' + $Matches[3] + '개' })" } else { Log '⚠ 로비 이름 목록을 만들지 못했어요(흔한 이름만 보여요)' }
+    return
+  }
+  if ((Get-Date) -lt $script:LBJT.AddHours(1)) { return }
+  if ((Test-Path $LBN) -and (Get-Item $LBN).LastWriteTime -gt (Get-Date).AddHours(-20)) { return }
+  if (-not (Lb-Devs)) { return }   # 승인한 로비 태블릿이 있을 때만 만들어요
+  $script:LBJT = Get-Date; $script:LBJ = Start-Job -ScriptBlock $LBJOB -ArgumentList $LBBK, (Join-Path $HOME_DIR 'checkup'), $LBN
+}
+# 첫 글자(초성 0~18 또는 영문 한 글자)가 같은 이름만 줘요. 첫 글자 없이는 아무것도 안 줘요 · 쌍자음은 홑자음과 같이
+$LBSOFT = @{ 1 = 0; 4 = 3; 8 = 7; 10 = 9; 13 = 12 }
+function Lb-First([string]$n) { $c = [int][char]$n[0] - 44032; if ($c -ge 0 -and $c -lt 11172) { $i = [int][Math]::Floor($c / 588); if ($LBSOFT.ContainsKey($i)) { $i = $LBSOFT[$i] }; return "$i" }; return $n.Substring(0, 1).ToLowerInvariant() }
+function Lb-Names {
+  if (-not (Test-Path $LBN)) { return @{} }
+  $t = (Get-Item $LBN).LastWriteTimeUtc
+  if ($null -eq $script:LBNC -or $script:LBNT -ne $t) {
+    $h = @{}; foreach ($l in ([IO.File]::ReadAllText($LBN, [Text.Encoding]::UTF8) -split "`n")) { $n = $l.Split("`t")[0]; if ($n) { $k = Lb-First $n; if (-not $h.ContainsKey($k)) { $h[$k] = New-Object System.Collections.ArrayList }; [void]$h[$k].Add($n) } }
+    $script:LBNC = $h; $script:LBNT = $t
+  }
+  return $script:LBNC
+}
+function Handle-LobAc($ctx) {
+  if (-not (Lb-IsDev (Lb-Hash "$($ctx.Request.Headers['X-SB-Key'])"))) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
+  $k = "$($ctx.Request.QueryString['k'])"; if ($k -cnotmatch '^(\d{1,2}|[a-z])$') { Send-Resp $ctx 400 '{"ok":0,"err":"k"}'; return }
+  $a = @(); try { $h = Lb-Names; if ($h.ContainsKey($k)) { foreach ($n in @($h[$k] | Select-Object -First 300)) { $a += '"' + $n + '"' } } } catch {}
+  Send-Resp $ctx 200 ('{"ok":1,"l":[' + ($a -join ',') + ']}')
+}
 function Handle-LobMe($ctx) {
   $h = Lb-Hash "$($ctx.Request.Headers['X-SB-Key'])"
   if (-not $h) { Send-Resp $ctx 401 '{"ok":0,"err":"key"}'; return }
@@ -769,7 +837,8 @@ function Handle-LobGet($ctx) {
   $dv = @(); foreach ($l in @(Lb-Devs)) { $x = $l.Split("`t"); $dv += ('{"h":"' + $x[0].Substring(0, 12) + '","t":' + ($x[1] -replace '\D', '') + '}') }
   $pd = @(); foreach ($k in @($script:LBP.Keys)) { if ($script:LBP[$k].t -gt (Get-Date).AddMinutes(-1)) { $pd += ('"' + $script:LBP[$k].c + '"') } }
   $rt = '{}'; try { if (Test-Path $LBRT) { $rt = [IO.File]::ReadAllText($LBRT, [Text.Encoding]::UTF8) } } catch {}
-  Send-Resp $ctx 200 ('{"ok":1,"t":' + (Lb-Now) + ',"day":' + $LBDAY + ',"list":[' + ($a -join ',') + '],"dev":[' + ($dv -join ',') + '],"pend":[' + ($pd -join ',') + '],"route":' + $rt + '}')
+  $nm = 0; try { foreach ($v in (Lb-Names).Values) { $nm += $v.Count } } catch {}
+  Send-Resp $ctx 200 ('{"ok":1,"t":' + (Lb-Now) + ',"nm":' + $nm + ',"day":' + $LBDAY + ',"list":[' + ($a -join ',') + '],"dev":[' + ($dv -join ',') + '],"pend":[' + ($pd -join ',') + '],"route":' + $rt + '}')
 }
 function Handle-LobAct($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
@@ -818,6 +887,7 @@ function Handle-Ctx($ctx) {
   if ($path -eq '/lob' -or $path.StartsWith('/lob/')) {
     Lb-Clean
     if ($req.HttpMethod -eq 'GET' -and $path -eq '/lob/me') { Handle-LobMe $ctx; return }
+    if ($req.HttpMethod -eq 'GET' -and $path -eq '/lob/ac') { Handle-LobAc $ctx; return }
     if ($req.HttpMethod -eq 'POST' -and $path -eq '/lob') { Handle-LobPost $ctx; return }
     if ($req.HttpMethod -eq 'GET' -and $path -eq '/lob') { Handle-LobGet $ctx; return }
     if ($req.HttpMethod -eq 'POST' -and $path -eq '/lob/act') { Handle-LobAct $ctx; return }
@@ -840,6 +910,7 @@ while ($L.IsListening) {
     if ($pend.Wait(2000)) { $ctx = $pend.Result; $pend = $null; try { Handle-Ctx $ctx } catch { Log "요청 처리 실패: $($_.Exception.Message)"; try { $ctx.Response.Abort() } catch {} } }
   } catch { Log "문 확인 실패: $($_.Exception.Message)"; $pend = $null; Start-Sleep -Seconds 1 }
   try { Lb-Clean } catch {}
+  try { Lb-NamesTick } catch {}
   if (-not $NoUpdate -and ((Get-Date) - $lastUp).TotalMinutes -ge 60) { $lastUp = Get-Date; Try-Update }
 }
 try { $L.Stop() } catch {}

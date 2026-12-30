@@ -27,6 +27,15 @@ def call(path,o=None,key='',tok=''):
     except urllib.error.HTTPError as e: return e.code,{}
 G=lambda:call('/lob',tok=TOK)[1]
 async def main():
+    # 2단계: 서버 PC에 있는 가짜 백업·검진 기록에서 이름만 모아요 (같은 번호는 한 마리)
+    bk=os.path.join(APPD,'songpabaro-lis\\backup' if os.name=='nt' else 'songpabaro-lis/backup');os.makedirs(bk);C=lambda n,no='',**k:{'name':n,'chartNo':no,'phone':'010-9999-8888','owner':'김가짜',**k}
+    day=lambda d:(datetime.date.today()-datetime.timedelta(days=d)).isoformat()
+    J=lambda f,o:(os.makedirs(os.path.dirname(f),exist_ok=True),open(f,'w',encoding='utf-8').write(json.dumps(o,ensure_ascii=False)))
+    J(f'{bk}/care-{day(3)}_10.json',{'care_patients':{'a':C('도비옛','901'),'b':C('두북','902')}})
+    J(f'{bk}/care-{day(1)}_10.json',{'care_patients':{'zz':C('안쓰는백업','999')}})
+    J(f'{bk}/care-{day(1)}_20.json',{'care_patients':{'a':C('도비','901'),'c':C('덕배','903'),'e':C('동배(박가짜 보호자)','905'),'f':C('박가짜 두부','906'),'g':C('두부2','907')},'discharged_patients':{'d':C('덕배','904'),'a2':C('도비','901')},'checkup_patients':{'h':C('Dobby','908')}})
+    J(f'{HD}/checkup/910/index.json',{'2026-01-02':{'nm':'덕배'}});J(f'{HD}/checkup/903/index.json',{'2026-01-02':{'nm':'덕배'}})
+    snap=lambda:{os.path.join(r,x):open(os.path.join(r,x),'rb').read() for t in (bk,HD+'/checkup') for r,_,fs in os.walk(t) for x in fs};orig=snap()
     pr=boot();errs=[];fb=[]
     DB.clear();DB.update({"admins":{"UIDtest99ZZ":True},"devices":{"UIDtest99ZZ":{"name":"진료실","ok":True}},"rooms":{"songpa-baro-care":{"care_patients":{"p1":{"id":"p1","name":"초코","chartNo":"700","species":"dog","category":"외래","logs":[]}}}}})
     try:
@@ -54,11 +63,18 @@ async def main():
             if tel: await L.fill('#i_tel',tel)
             else: await c('번호 없이 접수')
         go=lambda t:L.locator('#app h1',has_text=t).wait_for(timeout=6000)
+        for _ in range(60):
+            if G().get('nm'): break
+            await asyncio.sleep(.5)
+        nt=open(LD+'/names.txt',encoding='utf-8').read();check('이름과 마릿수만 · 같은 아이는 한 번 · 고친 이름은 새 이름 · 보호자가 붙은 이름은 안 씀',nt.split('\n')[0]=='덕배\t3' and set(nt.split('\n'))=={'덕배\t3','도비\t1','동배\t1','두북\t1','Dobby\t1'},nt)
+        check('첫 글자 없이는 이름을 안 줘요 · 승인 안 된 기기도 못 받아요',(call('/lob/ac',key=K)[0],call('/lob/ac?k=',key=K)[0],call('/lob/ac?k=3')[0],call('/lob/ac?k=3',tok=TOK)[0])==(400,400,401,401) and call('/lob/ac?k=3',key=K)[1]['l']==['덕배','도비','동배','두북'] and call('/lob/ac?k=0',key=K)[1]['l']==[],call('/lob/ac?k=3',key=K))
+        check('백업과 검진 원본은 읽기만 하고 그대로예요',snap()==orig and len(orig)==5,sorted(set(orig)-set(snap())))
         # ① 처음 온 아이, 문진까지
         if OUTD: await L.screenshot(path=OUTD+'/lob1.png')
-        await c('처음 왔어요');await L.click('#i_name')
-        for k in 'ㄷㅂ': await L.locator('#keys button',has_text=re.compile('^'+k+'$')).click()
-        s=await L.inner_text('#ac_name');check('초성 자판: ㄷㅂ → 두부, 흔한 이름만 나와요','두부' in s and '초코' not in s,s)
+        await c('처음 왔어요');await L.click('#i_name');check('누르기 전에는 이름이 안 보여요',await L.inner_text('#ac_name')=='')
+        await L.locator('#keys button',has_text=re.compile('^ㄷ$')).click();await L.wait_for_function("document.querySelector('#ac_name').innerText.startsWith('덕배')",timeout=4000)
+        for k in 'ㅂ': await L.locator('#keys button',has_text=re.compile('^'+k+'$')).click()
+        s=await L.inner_text('#ac_name');check('초성 자판: ㄷㅂ → 두부','두부' in s and '초코' not in s,s);check('우리 병원 이름이 많이 쓰인 순으로 먼저',s.split()[:4]==['덕배','도비','동배','두북'],s)
         if OUTD: await L.screenshot(path=OUTD+'/lob2.png')
         await L.locator('#ac_name button',has_text='두부').first.click();await L.wait_for_timeout(100)
         for k in '1234': await L.locator('#keys button',has_text=re.compile('^'+k+'$')).click()
@@ -107,7 +123,7 @@ async def main():
         now=int(time.time()*1000);DAY=864e5;R=lambda i,**k:open(f'{LD}/r/{i}.json','w',encoding='utf-8').write(json.dumps({**({'done':int(k['done'])} if 'done' in k else {}),'id':i,'at':int(k['at']),'up':1,'type':'re','mode':'in','tel':'','name':i,'c':{}}))
         R('olddone-000001',done=now-DAY,at=now-DAY);R('newdone-000001',done=now,at=now-2*DAY);R('threeday-00001',at=now-3*DAY);R('twoday-0000001',at=now-2*DAY)
         pr=boot();I={x['id'] for x in G()['list']};check('옮긴 것은 다음 날, 안 옮긴 것은 3일 뒤 지워요',not I&{'olddone-000001','threeday-00001'} and I>={'newdone-000001','twoday-0000001'} and not os.path.exists(LD+'/r/threeday-00001.json'),I)
-        await go('안녕하세요');check('서버 PC가 켜지면 저절로 첫 화면 · 승인도 그대로',True)
+        await go('안녕하세요');check('첫 화면으로 가면 받은 이름을 지워요',await L.evaluate("document.body.innerText.includes('덕배')")==False);check('서버 PC가 켜지면 저절로 첫 화면 · 승인도 그대로',True)
         check('이상한 요청은 안 받아요',[call('/lob',o,key=K)[0] for o in ({**N,'id':'../x'},{**N,'tel':'01012345678'},{**N,'name':''},{**N,'type':'zz'})]==[400]*4)
         check('모르는 값은 "알고 오신 길" 횟수에 안 들어가요',call('/lob',{**N,'route':'홍길동가짜 소개'},key=K)[0]==200 and '홍길동' not in open(LD+'/route.json',encoding='utf-8').read())
         lg=open(APPD+'/songpabaro-lab/recv-log.txt',encoding='utf-8-sig').read();check('서버 PC 기록 글에 이름·뒷자리가 없어요','로비 접수' in lg and not re.search('두부|나비|구름|1234|5678',lg),lg[-600:])
