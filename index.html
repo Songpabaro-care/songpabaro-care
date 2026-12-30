@@ -1474,7 +1474,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 09:45</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 10:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -5666,7 +5666,7 @@ fcInit();
    체중은 이름 칸이 아니라 Rx 표의 총량 칸으로 거꾸로 계산 (총량 = 용량 × 체중 × 횟수 × 일수 ÷ 함량) ---- */
 /* 병원 기본 범위(한 번 투여량 mg/kg) · 일반 문헌 기준 · 병원 프로토콜이 우선 · hi2=고양이 상한 · day=하루 최대 · po=경구일 때 범위 */
 const RXS=[
- /* [이름, 별칭들, 한 번 투여 하한, 상한(mg/kg), {cat:[하한,상한] 고양이 · po:[..] 경구 · day:하루 최대 · catNo:고양이 금기 · hi2:통상 상한을 넘어도 문헌상 가능한 최대(2단계 경고: 통상 위 ⚠ · 최대 초과 ⛔) · dayRg:[하한,상한] 하루 총량 mg/kg(나누어 처방해도 하루 합으로 비교) · catMg:[하한,상한] 고양이 한 마리당 mg 한 번 용량 · catMgDay:[..] 고양이 한 마리당 mg 하루 총량 · catDays:N 고양이에게 N일치 이상이면 용량과 상관없이 ⚠}] · 일반 문헌 기준 · 병원 ⚙ 약물 설정에서 고친 범위가 있으면 그게 우선 */
+ /* [이름, 별칭들, 한 번 투여 하한, 상한(mg/kg), {cat:[하한,상한] 고양이 · po:[..] 경구 · day:하루 최대 · catNo:고양이 금기 · hi2:통상 상한을 넘어도 문헌상 가능한 최대(2단계 경고: 통상 위 ⚠ · 최대 초과 ⛔) · dayRg:[하한,상한] 하루 총량 mg/kg(나누어 처방해도 하루 합으로 비교) · catDayRg:[..] 고양이의 하루 총량이 다를 때 · catMg:[하한,상한] 고양이 한 마리당 mg 한 번 용량 · catMgDay:[..] 고양이 한 마리당 mg 하루 총량 · catDays:N 고양이에게 N일치 이상이면 용량과 상관없이 ⚠}] · 일반 문헌 기준 · 병원 ⚙ 약물 설정에서 고친 범위가 있으면 그게 우선 */
  ["세파졸린",["cefazolin","세파졸린"],20,30],["세팔렉신",["cephalexin","cefalexin","세팔렉신","세파렉신"],10,30],["세파드록실",["cefadroxil","세파드록실"],20,30],["세프포독심",["cefpodoxime","세프포독심"],5,10],
  ["세포탁심",["cefotaxime","세포탁심"],20,40],["세프트리악손",["ceftriaxone","세프트리악손"],25,50],["세폭시틴",["cefoxitin","세폭시틴"],20,30],["세프타지딤",["ceftazidime","세프타지딤"],20,30],["세포베신(콘베니아)",["cefovecin","convenia","세포베신","콘베니아"],7,8],
  ["아목시실린",["amoxicillin","아목시실린","amoxil"],10,20],["아목시실린·클라불란산",["amoxicillinclavulan","amoxiclav","augmentin","clavamox","아목시실린클라불란","클라불란","오구멘틴","오그멘틴","클라박스"],12.5,25],
@@ -5677,7 +5677,8 @@ const RXS=[
  ["메트로니다졸",["metronidazole","메트로니다졸","flagyl","후라지"],10,15,{day:60}],["아지트로마이신",["azithromycin","아지트로마이신"],5,10],["클래리트로마이신",["clarithromycin","클래리트로마이신"],7.5,7.5],["타일로신",["tylosin","타일로신"],10,20],
  ["젠타마이신",["gentamicin","gentamycin","젠타마이신"],5,9,{day:9}],["아미카신",["amikacin","아미카신"],10,30,{day:30}],["클로람페니콜",["chloramphenicol","클로람페니콜"],12.5,50,{cat:[12.5,20]}],["리팜핀",["rifampin","rifampicin","리팜핀"],5,10],
  ["설파메톡사졸·트리메토프림",["sulfamethoxazole","trimethoprim","sulfatrim","tmpsmx","박트림","설파트림"],15,30],
- /* ⚠ 잠정값(Plumb's 대조 전 · 원장님 확인 필요): 트릴로스탄 hi2=17(하루 최대 mg/kg, 통상 상한은 3 · 코드맨 지정) · 클로피도그렐 dayRg=[1,4] mg/kg/일 · catMgDay=[18.75,18.75] mg/cat/일(병원은 편의상 BID로 나눠 처방해도 하루 합으로 비교) · 아테놀롤 catMg=[6.25,12.5] mg/cat 한 번 용량 */
+ /* ⚠ 잠정값(Plumb's 대조 전 · 원장님 확인 필요): 트릴로스탄 hi2=17(하루 최대 mg/kg, 통상 상한은 3 · 코드맨 지정) · 클로피도그렐 dayRg=[1,4] mg/kg/일 · catMgDay=[18.75,18.75] mg/cat/일(병원은 편의상 BID로 나눠 처방해도 하루 합으로 비교) · 아테놀롤 catMg=[6.25,12.5] mg/cat 한 번 용량
+    토르세미드 dayRg=[.1,.6] mg/kg/일(12/30 · 병원은 푸로세미드 2~3 BID에 반응이 적을 때 0.2~0.3 BID로 시작 · 강아지 상한 0.6 = ACVIM 2019 지침 10.1111/jvim.15488 · 고양이 catDayRg=[.1,.3]: ACVIM 2020 지침 10.1111/jvim.15745은 0.1~0.2 SID로 시작해 올리라고만 적음 → 0.3은 확인용 잠정값) */
  /* 항진균·구충 */
  ["플루코나졸",["fluconazole","플루코나졸"],5,10],["이트라코나졸",["itraconazole","이트라코나졸"],5,10],["케토코나졸",["ketoconazole","케토코나졸"],5,10],["테르비나핀",["terbinafine","테르비나핀"],5,10],
  ["펜벤다졸",["fenbendazole","펜벤다졸","panacur"],50,50],["프라지콴텔",["praziquantel","프라지콴텔"],5,10],["피란텔",["pyrantel","피란텔"],5,10],["톨트라주릴",["toltrazuril","톨트라주릴"],15,30],
@@ -5700,7 +5701,7 @@ const RXS=[
  ["덱사메타손",["dexamethasone","덱사메타손","dexa"],.05,.2],["프레드니솔론",["prednisolone","prednisone","프레드니솔론","프레드니손","pds"],.25,2],["메틸프레드니솔론",["methylprednisolone","medrol","메틸프레드니솔론","메드롤"],.25,2],
  ["플루드로코르티손",["fludrocortisone","플루드로코르티손"],.01,.02],
  /* 심장·호흡·비뇨 */
- ["피모벤단",["pimobendan","피모벤단","vetmedin","베트메딘"],.15,.35],["푸로세미드",["furosemide","lasix","푸로세미드","푸로세마이드","라식스"],1,4,{cat:[.5,4]}],["토르세미드",["torsemide","torasemide","토르세미드","토라세미드"],.1,.3],
+ ["피모벤단",["pimobendan","피모벤단","vetmedin","베트메딘"],.15,.35],["푸로세미드",["furosemide","lasix","푸로세미드","푸로세마이드","라식스"],1,4,{cat:[.5,4]}],["토르세미드",["torsemide","torasemide","토르세미드","토라세미드"],.1,.3,{dayRg:[.1,.6],catDayRg:[.1,.3]}],
  ["스피로노락톤",["spironolactone","스피로노락톤"],1,2],["에날라프릴",["enalapril","에날라프릴"],.25,.5],["베나제프릴",["benazepril","베나제프릴"],.25,.5],["라미프릴",["ramipril","라미프릴"],.125,.25],
  ["텔미사르탄",["telmisartan","텔미사르탄","semintra"],.5,2],["암로디핀",["amlodipine","암로디핀","노바스크"],.05,.25,{cat:[.1,.25]}],["아테놀롤",["atenolol","아테놀롤"],.25,1,{cat:[.5,2],catMg:[6.25,12.5]}],
  ["딜티아젬",["diltiazem","딜티아젬"],.5,2.5],["실데나필",["sildenafil","실데나필"],1,2],["클로피도그렐",["clopidogrel","clopidogrel","클로피도그렐","plavix"],1,5,{dayRg:[1,4],catMgDay:[18.75,18.75]}],["디곡신",["digoxin","디곡신"],.002,.006],
@@ -5795,10 +5796,15 @@ function rxsJudge0(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:
  if(cat&&RXS_CATNO.test(r.name)){o.lv=2;o.ban=1;o.msg="고양이 금기약이에요";return o}
  const AMB=r.ambD?` · 용량·총량 칸 점이 둘 다 안 읽혀 ${r.ambD[0]} 또는 ${r.ambD[1]} mg/kg 둘 다 맞아요 · 인투벳 화면에서 확인`:"";o.amb=!!AMB;if(!R){o.msg+=AMB;return o}
  const X=R[4]||{};if(cat&&X.catNo){o.lv=2;o.ban=1;o.msg="고양이는 쓰면 안 되는 약이에요";return o}
- /* 하루 총량 기준(dayRg=[하한,상한] mg/kg/일): 병원이 나누어 처방해도(예: BID) 하루 총량으로 비교 */
- if(X.dayRg){const dv=d*(r.fq||1),lo2=X.dayRg[0],hi2=X.dayRg[1];o.dd=+d.toPrecision(3);o.dday=+dv.toPrecision(3);o.rg=`하루 ${lo2}~${hi2} mg/kg`;
+ /* 점을 놓쳤을 수 있는데 총량 칸으로도 확인 못 했으면: 범위 밖일 때 점을 넣은 값이 한 번 용량 범위(a~b) 안이면 알려 줌 */
+ const dots=(a,b)=>{if(o.amb&&o.lv>=0)o.lv=Math.max(o.lv,1);
+  if(o.lv>0&&r.dq&&!/\./.test(r.dq)&&!o.amb){const al=rxsDots(r.dq).filter(x=>x.e&&x.v>=a*.999&&x.v<=b*1.001);if(al.length){o.lv=Math.max(o.lv,1);o.msg+=` · 점이 빠졌을 수도 있어요 (읽은 값 ${r.dq} → ${al.map(x=>x.v).join(" 또는 ")}?) 읽은 글자를 확인하세요`}}
+  if(o.uns&&r.dq)o.msg+=" · 총량 칸으로 소수점을 확인 못 했어요"};
+ /* 하루 총량 기준(dayRg=[하한,상한] mg/kg/일 · 고양이가 다르면 catDayRg): 병원이 나누어 처방해도(예: BID) 하루 총량으로 비교 · 하루 몇 번인지 못 읽었고 한 번 용량 상한이 더 낮으면(토르세미드) 아래의 한 번 용량으로 봄 */
+ const DR=cat&&X.catDayRg||X.dayRg;
+ if(DR&&(r.fq||R[3]>=DR[1])){const f=r.fq||1,dv=d*f,lo2=DR[0],hi2=DR[1];o.dd=+d.toPrecision(3);o.dday=+dv.toPrecision(3);o.rg=`하루 ${lo2}~${hi2} mg/kg`;
   if(dv>hi2*2){o.lv=2;o.msg=`하루 총량 ${o.dday} mg/kg · 기준 상한의 ${+(dv/hi2).toFixed(1)}배예요 · 소수점·단위 확인`}else if(dv>hi2*1.001){o.lv=1;o.msg=`하루 총량 ${o.dday} mg/kg · 기준 ${o.rg}보다 많아요`}else if(dv<lo2/2){o.lv=1;o.msg=`하루 총량 ${o.dday} mg/kg · 기준 ${o.rg}보다 많이 적어요 · 소수점 확인`}else{o.lv=0;o.msg=`하루 총량 ${o.dday} mg/kg · 기준 ${o.rg} 안`}
-  if(r.fixD)o.fix=r.fixD;return o}
+  if(r.fixD)o.fix=r.fixD;dots(lo2/f,hi2/f);o.msg+=AMB;return o}
  let lo=R[2],hi=R[3],src="";const hr=rxsHospRg(R,/PO/i.test(r.route||""),!!cat);if(hr){lo=hr[0];hi=hr[1];src=" (병원 설정)"}
  else{if(X.po&&/PO/i.test(r.route)){lo=X.po[0];hi=X.po[1]}if(cat&&X.cat){lo=X.cat[0];hi=X.cat[1]}}
  o.rg=`${lo}~${hi} mg/kg${src}`;const day=r.fq?d*r.fq:0,I=RX_INFO[R[0]];
@@ -5806,10 +5812,7 @@ function rxsJudge0(r,bw,cat){const R=rxsFind(r.name),o={r,name:R?R[0]:r.name,lv:
  else if(d>hi*2){o.lv=2;o.msg=`기준 상한의 ${+(d/hi).toFixed(1)}배예요 · 소수점·단위 확인`}else if(d>hi*1.001){o.lv=1;o.msg=`기준 ${o.rg}보다 많아요`}
  else if(d<lo/2){o.lv=1;o.msg=`기준 ${o.rg}보다 많이 적어요 · 소수점 확인`}else{o.lv=0;o.msg=d<lo*.999?`기준 ${o.rg}보다 약간 적어요`:`기준 ${o.rg} 안`}
  if(X.day&&day>X.day){o.lv=2;o.msg=`하루 ${+day.toFixed(1)} mg/kg · 하루 최대 ${X.day}`}
- /* 점을 놓쳤을 수 있는데 총량 칸으로도 확인 못 했으면: 범위 밖일 때 점을 넣은 값이 범위 안이면 알려 줌 */
- if(o.amb&&o.lv>=0)o.lv=Math.max(o.lv,1);
- if(o.lv>0&&r.dq&&!/\./.test(r.dq)&&!o.amb){const al=rxsDots(r.dq).filter(a=>a.e&&a.v>=lo*.999&&a.v<=hi*1.001);if(al.length){o.lv=Math.max(o.lv,1);o.msg+=` · 점이 빠졌을 수도 있어요 (읽은 값 ${r.dq} → ${al.map(a=>a.v).join(" 또는 ")}?) 읽은 글자를 확인하세요`}}
- if(o.uns&&r.dq)o.msg+=" · 총량 칸으로 소수점을 확인 못 했어요";
+ dots(lo,hi);
  if(cat&&I&&I.catMax&&day>I.catMax){o.lv=Math.max(o.lv,1);o.msg=`고양이 하루 최대 ${I.catMax} mg/kg · 지금 하루 ${+day.toFixed(2)}`}
  o.msg+=AMB;return o}
 const RXSC={bw:0,cat:false,rows:[],txt:"",img:null,sel:null,sc:1};

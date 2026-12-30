@@ -62,6 +62,15 @@ async def main():
         ok('클로피도그렐 고양이: 9.375 mg/cat BID = 18.75/일은 정상, 18.75 BID(37.5/일)는 ⚠, 37.5 BID(75/일)는 ⛔',r['cc']['lv']==0 and r['cc2']['lv']==1 and r['cc3']['lv']==2,[r['cc']['msg'],r['cc2']['msg'],r['cc3']['msg']])
         ok('아테놀롤 고양이 마리당 한 번 용량 6.25~12.5 정상, 25는 ⚠',r['a1']['lv']==0 and r['a2']['lv']==0 and r['a3']['lv']==1,[r['a1']['msg'],r['a3']['msg']])
         ok('아테놀롤 개 mg/kg 기준은 그대로',r['ad']['lv']==0)
+        # ---- 3-2-2) 토르세미드(12/30): 병원은 푸로세미드에 반응이 적을 때 0.2~0.3 BID로 시작 → 하루 합(강아지 0.6 · 고양이 0.3 mg/kg/일)으로 비교
+        r=await pg.evaluate("""()=>{const J=(d,fq,cat,x)=>rxsJudge({name:"Torsemide 5mg",line:"",unit:"mg/kg",d,st:5,fq,days:7,tot:1,dq:String(d),tq:"1",route:"PO",...x},5,!!cat);
+          return {b2:J(.2,2),b25:J(.25,2),b3:J(.3,2),t2:J(.2,3),s4:J(.4,1),s6:J(.6,1),t3:J(.3,3),b4:J(.4,2),b7:J(.7,2),lo:J(.04,1),c1:J(.2,1,true),c3:J(.3,1,true),cb:J(.2,2,true),cb4:J(.4,2,true),n3:J(.3,0),n5:J(.5,0),dot:J(3,2),amb:J(1.9,2,false,{dq:"19",ambD:[1.9,19]}),uns:J(.3,2,false,{unsure:1})}}""")
+        print(json.dumps({k:[v.get('lv'),v.get('msg')] for k,v in r.items()},ensure_ascii=False))
+        ok('토르세미드 강아지: 병원 용량 0.2~0.3 BID와 하루 합 0.6까지는 경고 없음(0.2 TID · 0.4 SID · 0.6 SID)',all(r[k]['lv']==0 for k in ('b2','b25','b3','t2','s4','s6')),{k:r[k]['msg'] for k in ('b3','t2','s6')})
+        ok('토르세미드 강아지: 하루 합이 0.6을 넘으면 ⚠(0.3 TID · 0.4 BID), 두 배를 넘으면 ⛔(0.7 BID), 너무 적어도 ⚠',r['t3']['lv']==1 and r['b4']['lv']==1 and r['b7']['lv']==2 and r['lo']['lv']==1 and '하루 총량 0.9' in r['t3']['msg'],[r['t3']['msg'],r['b7']['msg'],r['lo']['msg']])
+        ok('토르세미드 고양이: 하루 합 0.3까지 정상(0.2 SID · 0.3 SID), 넘으면 ⚠(0.2 BID), 두 배를 넘으면 ⛔(0.4 BID)',r['c1']['lv']==0 and r['c3']['lv']==0 and r['cb']['lv']==1 and r['cb4']['lv']==2,[r['cb']['msg'],r['cb4']['msg']])
+        ok('토르세미드: 하루 몇 번인지 못 읽었으면 한 번 용량(0.1~0.3)으로 봄',r['n3']['lv']==0 and r['n5']['lv']==1 and '하루' not in r['n5']['msg'],[r['n3']['msg'],r['n5']['msg']])
+        ok('토르세미드: 소수점이 빠져 읽힌 줄(3 → 0.3?)·둘 다 맞는 줄·총량으로 못 확인한 줄의 안내가 하루 합 기준에서도 그대로',r['dot']['lv']==2 and '0.3?' in r['dot']['msg'] and r['amb']['lv']>=1 and '1.9 또는 19' in r['amb']['msg'] and '확인 못 했어요' in r['uns']['msg'],[r['dot']['msg'],r['amb']['msg'],r['uns']['msg']])
         # ---- 3-3) mg/cat 줄 총량 검증 (체중 없이 용량/함량×횟수×일수 = 총량)
         r=await pg.evaluate("""()=>{const R=rxsParse('Clopidogrel 75mg mg/cat 9.375 15 60 2 120 PO 0 0\\nAtenolol 50mg mg/cat 6.25 15 60 2 120 PO 0 0\\nAtenolol 50mg mg/cat 6.25 99 60 2 120 PO 0 0');return R.map(r=>[r.unit,r.chk||0])}""")
         ok('mg/cat 줄도 총량으로 검증(맞으면 ✓, 안 맞으면 ⚠)',r==[['mg/cat',1],['mg/cat',1],['mg/cat',0]],r)
