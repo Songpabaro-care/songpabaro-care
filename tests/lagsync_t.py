@@ -229,11 +229,49 @@ async def 합치기(b):
      return {체크와용량:a.pk&&a.name==='약 2mL (BID)'&&a.rx.d===40,처방칸은한묶음:c.name==='약 1mL (TID)'&&c.every===8&&c.rx.f==='TID',완료둘다:d.h.length===2&&d.due===D+12&&d.last.by==='김수의',중단과체크:e.off===true&&!!e.pk,끔과용량:!f.pk&&f.name==='약 2mL (BID)',모르는처치:g.h.length===1&&g.due===D+12&&!!g.pk,모르는처치의용량:M({...b,name:'약 2mL (BID)',rx:{d:40,f:'BID'}},{...b,pk},[]).rx.d===40,완료와용량:i.h.length===1&&i.name==='약 2mL (BID)'&&i.due===D+12,내취소와용량:!j.h&&!j.last&&j.due===D&&j.rx.d===40,남의취소와용량:!k.h&&k.due===D&&k.rx.d===40,취소해도중단은그대로:l.off===true&&!l.h,기록값고침과완료:q.h.length===2&&(q.h[0].v||{}).t===39&&q.due===D+24,기록60개:(r.h||[]).length===60&&r.h[59].lid==='l2'&&r.name==='약 2mL (BID)',배열칸:JSON.stringify(o.x.a)==='{"0":1,"1":9,"2":3}'}}""")
     for k,v in r.items(): ok('합치기 규칙 · '+k,v is True or bool(v),r)
     await fin(w)
+# 1/1 전체 점검에서 나온 것들
+SLOW="()=>S.cached&&S.cached.care"
+async def 켤때누름(b,끄고=False):
+    """처음 받는 데 4초가 넘어 저장해 둔 옛 목록이 뜬 동안 누른 완료"""
+    w=World(b);A,=await w.open(1);await A.wait_for_timeout(600);q=asyncio.Event();ini=w.esinit
+    async def slow(src,u): await q.wait();return ini(src,u)
+    nm='옛 목록'+('에서 누르고 앱을 껐다 켬' if 끄고 else '에서 누름')
+    old=await A.context.storage_state();await A.context.close();ctx2=await b.new_context(viewport={"width":800,"height":1280},storage_state=old);await ctx2.add_init_script(INIT);await ctx2.expose_binding('__esInit',slow)
+    async def op():
+        pg=await ctx2.new_page();pg.on('pageerror',lambda e:w.errs.append(str(e)));pg.on('dialog',lambda d:asyncio.ensure_future(d.accept()));await pg.route(re.compile(r'^https://'),lambda rt:w.handle(rt,0));await pg.goto(APP,wait_until='domcontentloaded');await pg.wait_for_function(SLOW,timeout=20000);return pg
+    w.setp(C1+'/tasks/1/name','트라마돌 IV 0.3mL (3mg/kg BID)');w.setp(C1+'/dx','다른 기기가 고침')   # 그 사이 다른 기기가 고친 것
+    P=await op();await P.evaluate("()=>{tDone(find('care','h1'),'ta')}");await P.wait_for_timeout(300);m=await P.evaluate("()=>[document.querySelector('#toast').textContent,document.querySelector('#syncTxt').textContent]")
+    ok(nm+': 저장됐다고 하지 않고 적어 뒀다고 알려요','적어 뒀다가' in m[0] and '보기 전용' not in m[1],m)
+    await P.evaluate("()=>discharge('h2',true)");await P.wait_for_timeout(400);m=await P.evaluate("()=>[document.querySelector('#toast').textContent,!!find('care','h2'),S.dis.length]");ok(nm+': 퇴원은 막고 카드가 그대로',m[1] and m[2]==0 and '퇴원' in m[0],m)
+    if 끄고:
+        await P.close();P=await op();ok(nm+': 옛 목록에도 완료가 보임',await P.evaluate("()=>find('care','h1').tasks[0].h.length")==1);await P.evaluate("()=>{tDone(find('care','h1'),'tc')}");await P.wait_for_timeout(300)
+    q.set();await P.wait_for_timeout(4500);t=w.T('ta');ok(nm+': 연결되면 완료가 서버에 1건',len(t.get('h') or [])==1 and len([l for l in w.get(C1+'/logs') if l and '세파졸린' in l['text']])==1,t)
+    if 끄고: ok(nm+': 앞뒤로 누른 것이 모두 감',len(w.T('tc').get('h') or [])==1)
+    ok(nm+': 그사이 다른 기기가 고친 것도 남음','3mg/kg' in w.T('tb')['name'] and w.get(C1+'/dx')=='다른 기기가 고침' and not (w.T('tb').get('h')) and w.get(C2) is not None,w.get(C1))
+    ok(nm+': 남겨 둔 것이 정리됨',await P.evaluate("()=>!localStorage.getItem('pend:songpa-baro-care:care')&&find('care','h1').tasks[0].h.length===1&&!S.cached.care"));await ctx2.close();w.pg=[];await fin(w)
+ADD="([k,v])=>{const p=find('care','h1');p[k]=[...(Array.isArray(p[k])?p[k]:[]),v];save('care');render()}"
+async def 함께적기(b,etag=True):
+    w=World(b,etag);A,B=await w.open(2);w.lag={0:2,1:2};nm='' if etag else '(조건부 저장 없음)'
+    for k,x,y in (('io',{'id':'io1','t':1,'k':'uo','ml':30},{'id':'io2','t':2,'k':'uo','ml':50}),('feed',{'id':'f1','t':1,'amt':'30g'},{'id':'f2','t':2,'amt':'1캔'}),('alerts','약 알레르기','NPO (금식)')):
+        await A.evaluate(ADD,[k,x]);await A.wait_for_timeout(700 if not etag else 250);await B.evaluate(ADD,[k,y]);await A.wait_for_timeout(5500);v=w.get(C1+'/'+k);g=[await z.evaluate("(k)=>find('care','h1')[k]",k) for z in (A,B)]
+        ok(f'두 기기가 함께 적음{nm} · {k}: 서버와 두 화면에 둘 다',v is not None and len(v)==2 and x in v and y in v and all(len(z)==2 for z in g),[v,g])
+    # 지운 것은 지워지고, 다른 기기 것은 남고 · 끊긴 동안 적은 것도 합쳐짐
+    await A.evaluate("()=>{const p=find('care','h1');p.feed=p.feed.filter(f=>f.id!=='f1');save('care')}");await A.wait_for_timeout(200);await B.evaluate(ADD,['feed',{'id':'f3','t':3,'amt':'10g'}]);await A.wait_for_timeout(5500);v=[f['id'] for f in w.get(C1+'/feed')];ok(f'한쪽이 지우고 한쪽이 더함{nm}',v==['f2','f3'],v)
+    if etag:
+        await A.evaluate(ADD,['anes',{'id':'a1','start':5,'bw':5,'rows':[],'drugs':[]}]);await A.wait_for_timeout(3500);w.down.add(0);await A.evaluate("()=>{const x=find('care','h1').anes[0];x.rows=[{t:10,hr:100}];save('care')}");await A.wait_for_timeout(500);await B.evaluate("()=>{const x=find('care','h1').anes[0];x.drugs=[{t:11,name:'가짜약'}];x.end=12;save('care')}");await B.wait_for_timeout(1200);w.down.discard(0)
+        await A.wait_for_timeout(9500);v=w.get(C1+'/anes')[0];ok('끊겼던 기기의 모니터링과 다른 기기의 약·종료가 모두 남음',len(v.get('rows') or [])==1 and len(v.get('drugs') or [])==1 and v.get('end')==12,v)
+    await fin(w)
+async def 늦은완료(b):
+    w=World(b);A,=await w.open(1)
+    r=await A.evaluate("""async()=>{const H=36e5,out={};const run=async(ev,ago,mode,pick)=>{const p=find('care','h1'),t=p.tasks[0],now=Date.now();t.every=ev;t.h=[];t.due=now-ago*H;const d0=t.due;tDone(p,t.id,{quiet:true});await new Promise(r=>setTimeout(r,350));const a=(t.due-now)/H;if(mode)lateFix(mode,pick?hhmm(now-pick*H):'');await new Promise(r=>setTimeout(r,120));return [+a.toFixed(1),+((t.due-now)/H).toFixed(1),document.querySelector('#toast').textContent]};
+      out.due=await run(8,9.5,'due');out.now=await run(8,9.5,'now');out.pick=await run(8,9.5,'pick',9);out.pick2=await run(8,9.5,'pick',.3);out.q24=await run(24,30,'due');return out}""")
+    ok('늦게 누르고 "제시간에": 놓친 회차가 빨갛게 남고 알려 줌',r['due'][:2]==[6.5,-1.5] and '아직 남아' in r['due'][2],r);ok('"방금 했어요": 예전처럼 다음 회차로',r['now'][:2]==[6.5,6.5],r);ok('"이 시각": 그 시각부터 다시 셈',r['pick'][:2]==[6.5,-1.5] and r['pick2'][:2]==[6.5,6.5],r);ok('하루 한 번 약도',r['q24'][1]==-6,r)
+    await A.evaluate("()=>{const p=find('care','h1'),t=p.tasks[0];t.every=12;t.h=[];const s=bidSlots(Date.now()).filter(x=>x<Date.now()-7e6);t.due=s[s.length-2];window.__d=s;tDone(p,t.id,{quiet:true})}");await A.wait_for_timeout(350);await A.evaluate("()=>lateFix('due')");ok('하루 두 번 약(09:30·20:30)도 바로 다음 회차가 남음',await A.evaluate("()=>find('care','h1').tasks[0].due===__d[__d.length-1]"));await fin(w)
 async def fin(w):
     if w.errs: OUT.append('FAIL 화면 오류 '+str(w.errs[:2]))
     await w.close()
 async def main():
-    CASES=[('연달아',(3,900)),('연달아',(8,2500)),('연달아',(0,700)),('연달아',(3,1300,False)),('완료',()),('끄기',(0,)),('끄기',(3,)),('끄기',(8,)),('다시연결',()),('용량',()),('되돌아감',()),('나눠서',()),('되돌린카드',()),('새것',()),('지움',()),('새카드',()),('퇴원',()),('만들고지움',()),('취소',()),('다른기기',()),('답없음',(0,)),('답없음',(6,)),('답없음뒤체크',()),('기록고침',()),('끊긴뒤',(True,)),('끊긴뒤',(False,)),('막힌망',('전부',)),('막힌망',('쓰기만',)),('검진',()),('포기',()),('합치기',())]
+    CASES=[('켤때누름',()),('켤때누름',(True,)),('함께적기',()),('함께적기',(False,)),('늦은완료',()),('연달아',(3,900)),('연달아',(8,2500)),('연달아',(0,700)),('연달아',(3,1300,False)),('완료',()),('끄기',(0,)),('끄기',(3,)),('끄기',(8,)),('다시연결',()),('용량',()),('되돌아감',()),('나눠서',()),('되돌린카드',()),('새것',()),('지움',()),('새카드',()),('퇴원',()),('만들고지움',()),('취소',()),('다른기기',()),('답없음',(0,)),('답없음',(6,)),('답없음뒤체크',()),('기록고침',()),('끊긴뒤',(True,)),('끊긴뒤',(False,)),('막힌망',('전부',)),('막힌망',('쓰기만',)),('검진',()),('포기',()),('합치기',())]
     pick=[a for a in sys.argv[1:]];CASES=[c for c in CASES if not pick or c[0] in pick];sem=asyncio.Semaphore(int(os.environ.get('N','7')))
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path='/usr/bin/google-chrome')

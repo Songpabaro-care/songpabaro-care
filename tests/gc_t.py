@@ -37,7 +37,7 @@ async def handle(route):
     if r.method=='GET':
         if r.headers.get('accept')=='text/event-stream':
             return await route.fulfill(status=200,headers={"Content-Type":"text/event-stream"},body="event: put\ndata: "+json.dumps({"path":"/","data":get(path)})+"\n\n")
-        return await route.fulfill(json=get(path))
+        return await route.fulfill(content_type='application/json',body=json.dumps(get(path)))
     body=r.post_data
     if r.method=='POST':
         import random,string
