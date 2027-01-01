@@ -9,8 +9,8 @@
 #          powershell -NoProfile -ExecutionPolicy Bypass -File sb-rx.ps1 -Port COM4
 # 시험(파일에서 읽기):  ... -File sb-rx.ps1 -File 샘플.bin -Out 결과.jsonl
 param([string]$Port = '', [int]$Baud = 9600, [string]$File = '', [string]$Out = '', [string]$Send = '', [string]$Key = '', [switch]$NoUpdate)
-$ErrorActionPreference = 'Stop'
-$VER = '2026-12-26-a'
+$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+$VER = '2027-01-02-a'
 $SELF = $MyInvocation.MyCommand.Path
 $UPURL = 'https://songpabaro-care.github.io/songpabaro-care/rx/sb-rx.ps1'
 try { [Text.Encoding]::RegisterProvider([Text.CodePagesEncodingProvider]::Instance) } catch {}
@@ -154,9 +154,7 @@ function Flush-Up {
   foreach ($e in @($script:UPQ.ToArray())) {
     if (((Get-Date) - $e.at).TotalMinutes -gt 10) { [void]$script:UPQ.Remove($e); Log '⚠️ 서버 PC로 못 보낸 처방전 1장을 버렸어요(10분 넘게 실패)'; continue }
     try {
-      $wc = New-Object Net.WebClient
-      $wc.Headers['Content-Type'] = 'application/json; charset=utf-8'; $wc.Headers['X-SB-Key'] = $Key
-      [void]$wc.UploadData($Send, 'POST', [Text.Encoding]::UTF8.GetBytes($e.r))
+      [void](Invoke-WebRequest -UseBasicParsing -Method Post -Uri $Send -Headers @{ 'X-SB-Key' = $Key } -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($e.r)) -TimeoutSec 30)
       [void]$script:UPQ.Remove($e); Log '📤 서버 PC로 보냈어요'
     } catch { $e.tries++; if ($e.tries -le 1) { Log ('⚠️ 서버 PC로 못 보냈어요 · 다시 시도해요: ' + $_.Exception.Message) }; break }
   }
@@ -179,18 +177,19 @@ $script:PORTST = 'noport'
 function Send-Hb {
   if (-not $Send) { return }
   try {
-    $wc = New-Object Net.WebClient
-    $wc.Headers['Content-Type'] = 'application/json; charset=utf-8'; $wc.Headers['X-SB-Key'] = $Key
-    [void]$wc.UploadData(($Send.TrimEnd('/') + '/hb'), 'POST', [Text.Encoding]::UTF8.GetBytes('{"st":"' + $script:PORTST + '","v":"' + $VER + '"}'))
+    [void](Invoke-WebRequest -UseBasicParsing -Method Post -Uri ($Send.TrimEnd('/') + '/hb') -Headers @{ 'X-SB-Key' = $Key } -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes('{"st":"' + $script:PORTST + '","v":"' + $VER + '"}')) -TimeoutSec 10)
   } catch {}
 }
 function Restart-Self {
+  try { (Get-Item $SELF).LastWriteTime = Get-Date } catch {}   # 새로 켜진 쪽이 '방금 받은 새 버전'인 걸 알게
   try { $script:MTX.ReleaseMutex() } catch {}
   try { Start-Process powershell -ArgumentList @('-WindowStyle', 'Hidden', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', ('"' + $SELF + '"')) } catch {}
   exit
 }
-# 자동 업데이트(서버 PC 프로그램과 같은 방식 · 문법 오류면 건너뜀)
-function Try-Update {
+# 자동 업데이트(서버 PC 프로그램과 같은 방식 · 문법 오류면 건너뜀). -Later: 새 파일로 바꿔만 두고, 다시 켜기는 처방이 안 오는 때에 해요
+$script:NEWVER = $false; $script:NEWAT = Get-Date
+function Try-Update([switch]$Later) {
+  if ($script:NEWVER) { return }
   try {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) 'sb-rx.new.ps1'
     Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) -OutFile $tmp -TimeoutSec 30
@@ -200,7 +199,9 @@ function Try-Update {
     $perr = $null; $ptok = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr)
     if ($perr -and $perr.Count -gt 0) { Log ('⚠️ 새 버전에 문법 오류가 있어 업데이트를 건너뛰어요: ' + $perr[0].Message); return }
-    Copy-Item $tmp $SELF -Force; Log '새 버전을 받았어요 · 다시 시작합니다'; Restart-Self
+    Copy-Item $tmp $SELF -Force
+    if ($Later) { $script:NEWVER = $true; $script:NEWAT = Get-Date; Log '새 버전을 받았어요 · 처방이 안 오는 때에 다시 시작해요'; return }
+    Log '새 버전을 받았어요 · 다시 시작합니다'; Restart-Self
   } catch { Log ('업데이트 확인 실패: ' + $_.Exception.Message) }
 }
 # 엿보기용 변환기 포트 찾기: COM3(인투벳)을 뺀 나머지가 딱 하나면 그걸 써요. 여러 개면 send.txt 에 port=COM4 처럼 적어야 해요.
@@ -222,7 +223,9 @@ $script:MTX = New-Object System.Threading.Mutex($false, 'Global\SongpaBaroRX')
 $got = $false
 try { $got = $script:MTX.WaitOne(0) } catch [System.Threading.AbandonedMutexException] { $got = $true }
 if (-not $got) { Write-Host '이미 실행 중이에요.'; exit }
-if (-not $NoUpdate) { Try-Update }
+# 방금 새 버전을 받고 다시 켜진 것이면 또 확인하지 않고 바로 포트를 열어요(그 사이 나온 처방을 안 놓치게)
+$fresh = $false; try { $fresh = ((Get-Date) - (Get-Item $SELF).LastWriteTime).TotalMinutes -lt 5 } catch {}
+if (-not $NoUpdate -and -not $fresh) { Try-Update }
 $script:LASTUP = Get-Date; $script:LASTHB = [datetime]::MinValue; $script:LASTUPD = Get-Date; $script:WARNMULTI = $false
 # 선이 빠지거나 변환기가 뽑혀도 죽지 않고 5초마다 다시 찾아요
 while ($true) {
@@ -231,6 +234,7 @@ while ($true) {
     $script:PORTST = 'noport'
     if (((Get-Date) - $script:LASTHB).TotalSeconds -gt 30) { $script:LASTHB = Get-Date; Send-Hb }
     if ($script:UPQ.Count -gt 0) { Flush-Up }
+    if ($script:NEWVER -and $script:UPQ.Count -eq 0) { Restart-Self }
     if (-not $NoUpdate -and ((Get-Date) - $script:LASTUPD).TotalMinutes -ge 60) { $script:LASTUPD = Get-Date; Try-Update }
     Start-Sleep -Seconds 5; continue
   }
@@ -238,6 +242,7 @@ while ($true) {
   try {
     $sp = New-Object IO.Ports.SerialPort $pn, $Baud, 'None', 8, 'One'
     $sp.DtrEnable = $false; $sp.RtsEnable = $false
+    $sp.ReadBufferSize = 65536   # 보내거나 업데이트를 확인하는 동안 온 글자를 윈도우가 넉넉히 모아 두게 (기본 4096은 처방 한두 장이면 넘침)
     $sp.Open()
     $script:PORTST = 'ok'; Send-Hb; $script:LASTHB = Get-Date
     Log ('📡 ' + $pn + ' 듣는 중 (' + $Baud + ') · 읽기만 해요')
@@ -253,7 +258,9 @@ while ($true) {
         $script:LASTUP = Get-Date; Flush-Up
       }
       if (((Get-Date) - $script:LASTHB).TotalSeconds -gt 30) { $script:LASTHB = Get-Date; Send-Hb }
-      if (-not $NoUpdate -and $buf.Length -eq 0 -and ((Get-Date) - $script:LASTUPD).TotalMinutes -ge 60) { $script:LASTUPD = Get-Date; try { $sp.Close() } catch {}; Try-Update; $sp.Open() }
+      if (-not $NoUpdate -and $buf.Length -eq 0 -and ((Get-Date) - $script:LASTUPD).TotalMinutes -ge 60) { $script:LASTUPD = Get-Date; Try-Update -Later }   # 포트는 열어 둔 채로 확인해요 (1/2, 예전엔 닫고 확인해서 그 사이 나온 처방을 놓쳤음)
+      # 새 버전으로 다시 켜기: 20초 동안 아무것도 안 오고 못 보낸 처방도 없을 때 (못 보낸 처방이 30분 넘게 남으면 그냥 켜요)
+      if ($script:NEWVER -and $buf.Length -eq 0 -and $sp.BytesToRead -eq 0 -and ((Get-Date) - $last).TotalSeconds -gt 20 -and ($script:UPQ.Count -eq 0 -or ((Get-Date) - $script:NEWAT).TotalMinutes -gt 30)) { Log '다시 시작합니다'; try { $sp.Close() } catch {}; Restart-Self }
       Start-Sleep -Milliseconds 50
     }
   } catch {

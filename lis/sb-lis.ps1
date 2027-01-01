@@ -171,7 +171,7 @@ function Try-Update {
   try { if ((Test-Path $LOGF) -and (Get-Item $LOGF).Length -gt 1MB) { Move-Item $LOGF (Join-Path $DIR 'log.old.txt') -Force } } catch {}
   try {
     $tmp = Join-Path $env:TEMP 'sb-lis.new.ps1'
-    Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + (NowMs)) -OutFile $tmp
+    Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + (NowMs)) -OutFile $tmp -TimeoutSec 30
     $len = (Get-Item $tmp).Length
     if ($len -lt 3000) { return }
     $txt = [IO.File]::ReadAllText($tmp, [Text.Encoding]::UTF8)
@@ -227,19 +227,19 @@ function Get-Tok {
   $script:STEP = '로그인 갱신'
   if ($script:A) {
     $r = $null
-    try { $r = Invoke-RestMethod -Method Post -Uri "https://securetoken.googleapis.com/v1/token?key=$KEY" -ContentType 'application/x-www-form-urlencoded' -Body ("grant_type=refresh_token&refresh_token=" + [uri]::EscapeDataString("$($script:A.rt)")) }
+    try { $r = Invoke-RestMethod -Method Post -Uri "https://securetoken.googleapis.com/v1/token?key=$KEY" -ContentType 'application/x-www-form-urlencoded' -Body ("grant_type=refresh_token&refresh_token=" + [uri]::EscapeDataString("$($script:A.rt)")) -TimeoutSec 20 }
     catch {
       # 실패 이유(서버 응답)를 기록하고, 저장된 로그인 파일을 다시 읽어 한 번 더 시도
       $why = ''; try { $sr = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); $why = $sr.ReadToEnd() -replace '\s+', ' ' } catch {}
       Log "로그인 갱신 실패 · 저장된 로그인으로 다시 시도 · $($why.Substring(0, [Math]::Min(160, $why.Length)))"
       $script:A = $null; if (Test-Path $AUTHF) { $script:A = Get-Content $AUTHF -Raw -Encoding UTF8 | ConvertFrom-Json }
       if (-not $script:A) { throw }
-      $r = Invoke-RestMethod -Method Post -Uri "https://securetoken.googleapis.com/v1/token?key=$KEY" -ContentType 'application/x-www-form-urlencoded' -Body ("grant_type=refresh_token&refresh_token=" + [uri]::EscapeDataString("$($script:A.rt)"))
+      $r = Invoke-RestMethod -Method Post -Uri "https://securetoken.googleapis.com/v1/token?key=$KEY" -ContentType 'application/x-www-form-urlencoded' -Body ("grant_type=refresh_token&refresh_token=" + [uri]::EscapeDataString("$($script:A.rt)")) -TimeoutSec 20
     }
     if (-not $r.refresh_token -or -not $r.id_token) { throw '로그인 갱신 응답이 비어 있어요' }
     $script:A.rt = $r.refresh_token; $script:tok = $r.id_token; $script:exp = (Get-Date).AddSeconds([int]$r.expires_in - 120)
   } else {
-    $r = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$KEY" -ContentType 'application/json' -Body '{"returnSecureToken":true}'
+    $r = Invoke-RestMethod -Method Post -Uri "https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=$KEY" -ContentType 'application/json' -Body '{"returnSecureToken":true}' -TimeoutSec 20
     $script:A = [pscustomobject]@{ uid = $r.localId; rt = $r.refreshToken }
     $script:tok = $r.idToken; $script:exp = (Get-Date).AddSeconds([int]$r.expiresIn - 120)
   }
@@ -248,12 +248,12 @@ function Get-Tok {
 }
 function Fb([string]$method, [string]$path, $body) {
   $u = "$DB/$path.json?auth=$(Get-Tok)"
-  $script:STEP = "$method $path"
+  $script:STEP = "$method $path"   # 시간 제한(-TimeoutSec): 답이 안 오면 20초 뒤 포기하고 다시 시도 (1/2, 예전엔 그 자리에서 오래 멈출 수 있었음)
   if ($null -ne $body) {
     $j = if ($body -is [string]) { $body } else { $body | ConvertTo-Json -Depth 8 -Compress }
-    return Invoke-RestMethod -Method $method -Uri $u -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($j))
+    return Invoke-RestMethod -Method $method -Uri $u -ContentType 'application/json; charset=utf-8' -Body ([Text.Encoding]::UTF8.GetBytes($j)) -TimeoutSec 20
   }
-  return Invoke-RestMethod -Method $method -Uri $u
+  return Invoke-RestMethod -Method $method -Uri $u -TimeoutSec 20
 }
 function ErrTxt($er) {
   $m = "$($er.Exception.Message)"
@@ -275,7 +275,7 @@ function Try-Backup {
     $lastF = Get-ChildItem $bd -Filter 'care-*.json' -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
     if ($lastF -and ((Get-Date) - $lastF.LastWriteTime).TotalMinutes -lt 115) { return }
     $tmp = "$f.part"
-    Invoke-WebRequest -UseBasicParsing -Uri "$DB/rooms/$ROOM.json?auth=$(Get-Tok)" -OutFile $tmp
+    Invoke-WebRequest -UseBasicParsing -Uri "$DB/rooms/$ROOM.json?auth=$(Get-Tok)" -OutFile $tmp -TimeoutSec 180
     if ((Get-Item $tmp).Length -lt 100) { Remove-Item $tmp -Force; return }
     Move-Item $tmp $f -Force
     $d7 = (Get-Date).Date.AddDays(-7); $d30 = (Get-Date).Date.AddDays(-30); $keep = @{}
@@ -421,14 +421,41 @@ function Ev([string]$kind, [string]$title, [string]$body) {
   try { Fb 'Put' "rooms/$ROOM/lis/ev" (@{ t = @{ '.sv' = 'timestamp' }; kind = $kind; title = $title; body = $body }) | Out-Null } catch { Log "알림 전송 실패: $($_.Exception.Message)" }
 }
 function NoKey([string]$v) { $d = ($v -replace '\D', '').TrimStart('0'); return $d }
+# 번호로 이름 찾기: 그 번호 카드만 찾아보고(색인), 없을 때만 전체 목록을 봐요 · 찾은 이름은 10분, 못 찾은 번호는 1분 기억(방금 만든 카드를 바로 찾게) (1/2, 예전엔 결과 하나에 입원·검진 목록 전체를 두세 번씩 받았음)
+$script:PNM = @{}; $script:PNI = @{}; $script:PNL = @{}
 function PetName([string]$id) {
+  $n = NoKey $id; if (-not $n) { return $null }
+  if (-not $script:PNM) { $script:PNM = @{}; $script:PNI = @{}; $script:PNL = @{} }
+  if ($script:PNM.ContainsKey($n) -and ((Get-Date) - $script:PNM[$n].at).TotalMinutes -lt $(if ($script:PNM[$n].nm) { 10 } else { 1 })) { return $script:PNM[$n].nm }
+  $nm = $null; $bad = $false
   foreach ($r in 'care_patients', 'checkup_patients') {
-    try {
-      $ps = Fb 'Get' "rooms/$ROOM/$r" $null
-      if ($ps) { foreach ($p in $ps.PSObject.Properties) { $v = $p.Value; if ($v -and (NoKey ("" + $v.chartNo)) -and (NoKey ("" + $v.chartNo)) -eq (NoKey $id)) { return $v.name } } }
-    } catch {}
+    if (-not $script:PNI.ContainsKey($r)) {
+      try {
+        $q = Invoke-RestMethod -Method Get -Uri "$DB/rooms/$ROOM/$r.json?orderBy=%22chartNo%22&equalTo=%22$n%22&auth=$(Get-Tok)" -TimeoutSec 20
+        if ($q) { foreach ($p in $q.PSObject.Properties) { $v = $p.Value; if ($v -and $v.name -and (NoKey ("" + $v.chartNo)) -eq $n) { $nm = $v.name; break } } }
+      } catch {
+        $why = "$($_.ErrorDetails.Message)"; if (-not $why) { try { $sr = New-Object IO.StreamReader($_.Exception.Response.GetResponseStream()); $why = $sr.ReadToEnd() } catch {} }
+        if ($why -match 'Index not defined|indexOn') { $script:PNI[$r] = 1 } else { $bad = $true }
+      }
+      if ($nm) { break }; if ($bad) { break }
+    }
   }
-  return $null
+  # 앞자리 0이 붙었거나 숫자로 저장된 번호일 수 있어 전체 목록도 봄 (목록은 2분에 한 번만 받음)
+  if (-not $nm -and -not $bad) {
+    foreach ($r in 'care_patients', 'checkup_patients') {
+      try {
+        $l = $script:PNL[$r]
+        if (-not $l -or ((Get-Date) - $l.at).TotalMinutes -ge 2) {
+          $m = @{}; $ps = Fb 'Get' "rooms/$ROOM/$r" $null
+          if ($ps) { foreach ($p in $ps.PSObject.Properties) { $v = $p.Value; if ($v) { $k = NoKey ("" + $v.chartNo); if ($k -and $v.name -and -not $m.ContainsKey($k)) { $m[$k] = $v.name } } } }
+          $l = @{ at = (Get-Date); m = $m }; $script:PNL[$r] = $l
+        }
+        if ($l.m.ContainsKey($n)) { $nm = $l.m[$n]; break }
+      } catch { $bad = $true; break }
+    }
+  }
+  if (-not $bad) { $script:PNM[$n] = @{ at = (Get-Date); nm = $nm } }
+  return $nm
 }
 $UN = @{ NX700 = 'NX700 혈청화학'; BC2800 = 'BC-2800 CBC'; AU10V = 'AU10V 면역'; ISMART = 'i-Smart 전해질·가스'; ANIKO = 'AniKo 키트'; URINE = 'fluidlab 요검사'; SAA = 'V200·KOIN SAA' }
 # LIS 목록에서 "기계 · 날짜 · 시간 · ID[번호]" 줄 찾기
@@ -855,6 +882,8 @@ function Tail-Logs([switch]$init) {
   foreach ($p in (LogFiles)) {
     try {
       $len = (Get-Item $p).Length
+      # 날짜가 바뀌어 방금 새로 생긴 기록 파일은 처음부터 읽음 (1/2, 예전엔 그날 첫 결과를 건너뛸 수 있었음) · 오래된 파일이 이제야 보인 것이면 지금처럼 끝부터
+      if (-not $init -and -not $script:LPOS.ContainsKey($p) -and [Math]::Abs(((Get-Date) - (Get-Item $p).CreationTime).TotalMinutes) -lt 10) { $script:LPOS[$p] = 0 }
       if ($init -or -not $script:LPOS.ContainsKey($p)) {
         $script:LPOS[$p] = $len
         if ($Diag -and $false) {
@@ -1059,7 +1088,8 @@ function Handle([string]$unit, [string]$id, [string]$tm = '') {
   if ($script:RECENT.ContainsKey($rk) -and ((Get-Date) - $script:RECENT[$rk]).TotalSeconds -lt 180) { return }
   $script:RECENT[$rk] = Get-Date
   if (-not $uk) { Log "알 수 없는 기계 $unit · ID $id"; $nm0 = PetName $id; Ev "done" "✅ 검사 완료 · $(if ($nm0) { "$nm0 " })#$id" "$unit 결과 도착"; return }
-  $ords = Fb 'Get' "rooms/$ROOM/orders" $null
+  # 오더를 못 받으면 아직 아무것도 안 적은 것이라 줄에 남겨 두고 다시 해요(Hq-Run)
+  try { $ords = Fb 'Get' "rooms/$ROOM/orders" $null } catch { $script:RECENT.Remove($rk); $script:HAGAIN = $true; throw }
   $hit = 0; $now = NowMs
   if (-not $ords) { $ords = [pscustomobject]@{} }
   # 번호 비교: 숫자만 남기고 앞자리 0 무시 (기계에 0003420 / 3420 어느 쪽으로 넣어도 같은 환축)
@@ -1107,6 +1137,29 @@ function Handle([string]$unit, [string]$id, [string]$tm = '') {
     # 오더를 못 찾은 결과는 케어 노트 검사실 화면에 모아 두고, 한 번 눌러 오더에 붙일 수 있게
     try { Fb 'Post' "rooms/$ROOM/lis/un" (@{ t = @{ '.sv' = 'timestamp' }; uk = $uk; id = $id; nm = $(if ($nm) { $nm } else { '' }) }) | Out-Null } catch {}
   }
+}
+
+# ---------- 처리할 결과 줄 세우기 (1/2): 인터넷이 잠깐 끊긴 사이 온 결과도 안 잃어버리게. 예전엔 실패한 결과가 다시 안 왔음 ----------
+#  줄은 파일(hq.txt)에도 적어 둬서 프로그램이 스스로 다시 켜져도 이어서 해요 · 2시간 지난 것은 버려요
+$HQF = Join-Path $DIR 'hq.txt'; $script:HQ = New-Object System.Collections.ArrayList; $script:HAGAIN = $false; $script:QUIET = @{}
+function Hq-Save { try { if ($script:HQ.Count -eq 0) { if (Test-Path $HQF) { Remove-Item $HQF -Force } } else { [IO.File]::WriteAllText($HQF, (@($script:HQ.ToArray() | ForEach-Object { "$($_.t)`t$($_.u)`t$($_.id)`t$($_.tm)" }) -join "`n"), (New-Object Text.UTF8Encoding($false))) } } catch {} }
+function Hq-Load { try { if (Test-Path $HQF) { foreach ($l in ([IO.File]::ReadAllText($HQF, [Text.Encoding]::UTF8) -split "`r?`n")) { $a = $l -split "`t"; if ($a.Count -ge 4 -and $a[0] -match '^\d+$') { [void]$script:HQ.Add(@{ t = [int64]$a[0]; u = $a[1]; id = $a[2]; tm = $a[3] }) } } } } catch {} }
+function Hq-Add([string]$u, [string]$id, [string]$tm) { [void]$script:HQ.Add(@{ t = [int64](NowMs); u = $u; id = $id; tm = $tm }); Hq-Save }
+function Hq-Run {
+  while ($script:HQ.Count -gt 0) {
+    $e = $script:HQ[0]
+    if ((NowMs) - $e.t -gt 7200000) { Log "⚠ 2시간 동안 못 보낸 결과 알림을 버려요 · $($e.u) #$($e.id)"; $script:HQ.RemoveAt(0); Hq-Save; continue }
+    $script:HAGAIN = $false
+    try { Handle $e.u $e.id $e.tm } catch { if (-not $script:HAGAIN) { $script:HQ.RemoveAt(0); Hq-Save }; throw }
+    $script:HQ.RemoveAt(0); Hq-Save
+  }
+}
+# 장비 원문에는 시각이 없어서, 예전엔 같은 아이·같은 기계의 재검이 프로그램을 다시 켤 때까지 무시됐음 → 20분 동안 조용했다가 다시 오면 새 결과로 봐요
+function Is-New([string]$u, [string]$d, [string]$tm, [string]$id) {
+  $k = "$u|$d|$tm|$id"
+  if ($tm) { if ($seen.ContainsKey($k)) { return $false }; $seen[$k] = 1; return $true }
+  $was = $script:QUIET[$k]; $script:QUIET[$k] = Get-Date
+  return (-not $was -or ((Get-Date) - $was).TotalMinutes -ge 20)
 }
 
 Try-Update
@@ -1169,13 +1222,13 @@ if ($Reception) {
       try {
         $script:STEP = "GET 동물번호 $no 찾기"
         $u = "$DB/rooms/$ROOM/care_patients.json?orderBy=%22chartNo%22&equalTo=%22$no%22&auth=$(Get-Tok)"
-        $q = Invoke-RestMethod -Method Get -Uri $u
+        $q = Invoke-RestMethod -Method Get -Uri $u -TimeoutSec 20
         $hit = $null
         if ($q) { foreach ($pp in $q.PSObject.Properties) { if ($pp.Value -and $pp.Value.id) { $hit = $pp.Value; break } } }
         if ($hit) { $script:CI[$no] = $hit.id; return $hit }
         # 색인 검색에서 못 찾으면, 숫자로 저장된 번호일 수 있어 한 번 더
         $u2 = "$DB/rooms/$ROOM/care_patients.json?orderBy=%22chartNo%22&equalTo=$([int64]$no)&auth=$(Get-Tok)"
-        try { $q2 = Invoke-RestMethod -Method Get -Uri $u2; if ($q2) { foreach ($pp in $q2.PSObject.Properties) { if ($pp.Value -and $pp.Value.id) { $script:CI[$no] = $pp.Value.id; return $pp.Value } } } } catch {}
+        try { $q2 = Invoke-RestMethod -Method Get -Uri $u2 -TimeoutSec 20; if ($q2) { foreach ($pp in $q2.PSObject.Properties) { if ($pp.Value -and $pp.Value.id) { $script:CI[$no] = $pp.Value.id; return $pp.Value } } } } catch {}
         $script:CI.Remove($no) | Out-Null
         return $null
       } catch {
@@ -1327,6 +1380,7 @@ if ($Reception) {
 if ($script:startToast) { Toast "송파바로 LIS 연동 시작" "검사 결과가 들어오면 이 자리에 알림이 떠요" }
 $script:lastScan = [datetime]::MinValue; $script:dumped = $false
 Tail-Logs -init | Out-Null
+Hq-Load; if ($script:HQ.Count) { Log "📥 다시 켜기 전에 못 보낸 결과 $($script:HQ.Count)건을 이어서 보내요" }
 $script:lastUia = [datetime]::MinValue
 $seen = @{}; $first = $true; $lastHb = [datetime]::MinValue; $st = 'nolis'; $lastTxt = ''
 while ($true) {
@@ -1335,12 +1389,8 @@ while ($true) {
     # 1순위: LIS 기록 파일
     try { Lab-Tick } catch {}
     try { Urine-Scan } catch { Log "🧫 요검사 확인 실패: $($_.Exception.Message)" }
-    foreach ($r in (Tail-Logs)) {
-      $evKey = "$($r.u)|$($r.d)|$($r.tm)|$($r.id)"
-      if ($seen.ContainsKey($evKey)) { continue }
-      $seen[$evKey] = 1
-      Handle $r.u $r.id $r.tm
-    }
+    foreach ($r in (Tail-Logs)) { if (Is-New $r.u $r.d $r.tm $r.id) { Hq-Add $r.u $r.id $r.tm } }
+    $hqe = $null; try { Hq-Run } catch { $hqe = $_ }   # 못 보냈어도 LIS 창은 계속 봐서, 끊긴 동안 지나가는 글자도 줄에 세움
     if (((Get-Date) - $script:lastUia).TotalSeconds -ge 8) {
     $script:lastUia = Get-Date
     $w = Find-Lis
@@ -1356,7 +1406,7 @@ while ($true) {
         if ($seen.ContainsKey($evKey)) { continue }
         $seen[$evKey] = 1
         if ($first) { continue }   # 시작 전에 이미 떠 있던 줄은 처리하지 않음
-        Handle $m.Groups['u'].Value $m.Groups['id'].Value $m.Groups['tm'].Value
+        Hq-Add $m.Groups['u'].Value $m.Groups['id'].Value $m.Groups['tm'].Value
       }
       # 상태줄에 번호가 안 나오는 경우: 목록에서 기계·시간·ID 줄을 찾아 처리
       if (-not ([regex]::IsMatch($txt, $RX)) -and ($chg -or $first -or ((Get-Date) - $script:lastScan).TotalSeconds -ge 15)) {
@@ -1370,12 +1420,14 @@ while ($true) {
           if ($seen.ContainsKey($evKey)) { continue }
           $seen[$evKey] = 1
           if ($first) { continue }
-          Handle $r.u $r.id $r.tm
+          Hq-Add $r.u $r.id $r.tm
         }
       }
       $first = $false
     }
+    if (-not $hqe) { Hq-Run }
     }
+    if ($hqe) { throw $hqe }
     if (((Get-Date) - $lastUp).TotalMinutes -ge 60) { $lastUp = Get-Date; Try-Update }
     if (((Get-Date) - $script:lastBk).TotalMinutes -ge 5) { $script:lastBk = Get-Date; Try-Backup }
     if (((Get-Date) - $lastHb).TotalSeconds -ge 60) {
