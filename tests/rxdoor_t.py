@@ -9,10 +9,13 @@ def check(n,c):
 if not pw: print('SKIP pwsh 없음'); sys.exit(0)
 tmp=tempfile.mkdtemp(); shutil.rmtree('/tmp/sbhome2',ignore_errors=True)
 U='http://127.0.0.1:18444'
-pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec','65','-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-for _ in range(60):
-    try: urllib.request.urlopen(U+'/ping',timeout=1);break
-    except Exception: time.sleep(0.5)
+def start(sec): return wait_up(subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix',U+'/','-Origin','https://songpabaro-care.github.io','-RxKey','SECRET1','-MaxSec',sec,'-NoUpdate','-TestHome','/tmp/sbhome2','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL))
+def wait_up(p):
+    for _ in range(60):
+        try: urllib.request.urlopen(U+'/ping',timeout=1);break
+        except Exception: time.sleep(0.5)
+    return p
+pr=start('90')
 def jwt(uid):
     e=lambda d:base64.urlsafe_b64encode(json.dumps(d).encode()).decode().rstrip('=')
     return e({'alg':'none'})+'.'+e({'user_id':uid})+'.'+'x'*60+'TESTOK'
@@ -132,6 +135,16 @@ check('이상한 값은 400',man({'no':'700','id':'mabc2','k':'food','f':'어제
 C=json.loads(rq('GET','/chr?no=700',None,{'X-SB-Token':TOK})[1]);ML=[json.loads(x) for x in C['man'].split('\n') if x.strip()]
 check('처음 줄도 안 지우고 차례로 쌓여요(따옴표·줄바꿈은 빼고 적어요)',len(ML)==3 and ML[0]['f']=='2026-12-02' and ML[0]['w'].startswith('신장 처방식') and ML[1]['f']=='2026-12-03' and ML[2]['del']==1)
 s,b=rq('GET','/chr?no=123456',None,{'X-SB-Token':TOK});C=json.loads(b);check('기록이 없는 번호는 빈 글자로 200',s==200 and not any(C[k].strip() for k in('rx','shot','man','lab','ck')))
+# 🔁 새 버전으로 다시 켜도 대기 처방·짓는 중·알림이 남아요 (1/2)
+rq('POST','/rx/start',json.dumps({'k':'keep1:9999','by':'김간호','nm':'초코','no':'9999'},ensure_ascii=False).encode(),{'X-SB-Token':TOK})
+b0=json.loads(rq('GET','/rx',None,{'X-SB-Token':TOK})[1]);KP='/tmp/sbhome2/rx-keep.txt'
+open('/tmp/sbhome2/restart-now','w').close();pr.wait(timeout=20);check('다시 켜기 바로 전에만 파일이 생겨요',os.path.exists(KP))
+open(KP,'a',encoding='utf-8').write('\nQ\t깨진줄\nQ\t7\t%d\t{"id":"old","items":[]}'%(int(time.time()*1000)-25*3600*1000))
+pr=start('15');b1=json.loads(rq('GET','/rx',None,{'X-SB-Token':TOK})[1])
+check('대기 처방이 번호·받은 시각·내용까지 그대로예요',len(b0['list'])>=4 and b1['list']==b0['list'])
+check('짓는 중과 다 지은 알림도 그대로예요',b0['st'] and b0['done'] and b1['st']==b0['st'] and b1['done']==b0['done'] and b1['hb']['st']==b0['hb']['st'])
+check('읽고 나면 파일을 바로 지워요',not os.path.exists(KP))
+s,b=rq('POST','/rx',json.dumps(dict(rec,id='after1',no='')).encode(),{'X-SB-Key':'SECRET1'});check('새 처방은 이어지는 번호를 받아요',json.loads(b)['q']==max(x['q'] for x in b0['list'])+1)
 shutil.rmtree(HD);open(HD,'w').write('x')
 s,_=rq('POST','/rx',json.dumps(dict(rec,id='failfail')).encode(),{'X-SB-Key':'SECRET1'});check('이력 저장이 실패해도 처방 받기는 200',s==200)
 os.remove(HD)

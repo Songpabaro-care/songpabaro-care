@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2027-01-01-a'
+$VER = '2027-01-02-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -40,7 +40,7 @@ function Restart-Self {
   exit
 }
 # 자동 업데이트 (sb-lab.ps1 과 같은 방식 · 문법 오류면 건너뜀)
-function Try-Update {
+function Try-Update([switch]$Live) {
   try {
     $tmp = Join-Path ([IO.Path]::GetTempPath()) 'sb-recv.new.ps1'
     Invoke-WebRequest -UseBasicParsing -Uri ($UPURL + '?v=' + [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()) -OutFile $tmp -TimeoutSec 30
@@ -50,8 +50,9 @@ function Try-Update {
     $perr = $null; $ptok = $null
     [void][System.Management.Automation.Language.Parser]::ParseFile($tmp, [ref]$ptok, [ref]$perr)
     if ($perr -and $perr.Count -gt 0) { Log "⚠ 새 버전에 문법 오류가 있어 업데이트를 건너뛰어요: $($perr[0].Message)"; return }
+    if ($Live) { if (-not (Rx-Keep)) { Log '⚠ 대기 처방을 옮겨 적지 못해 새 버전은 다음에 받아요'; return } }
     Copy-Item $tmp $SELF -Force; Log '새 버전을 받았어요 · 다시 시작합니다'; Restart-Self
-  } catch { Log "업데이트 확인 실패: $($_.Exception.Message)" }
+  } catch { Log "업데이트 확인 실패: $($_.Exception.Message)"; if ($Live -and (Test-Path $RXKP)) { Remove-Item $RXKP -Force -ErrorAction SilentlyContinue } }
 }
 if (-not $NoUpdate) { Try-Update }
 
@@ -80,6 +81,52 @@ function Send-Resp($ctx, [int]$code, [string]$body) {
 # ---------- 환축 사진 받기 (/photo) ----------
 function SafeId([string]$v) { return ($v -replace '[^\w-]', '') }
 function PhName([string]$v) { $t = ("$v" -replace '[\\/:*?"<>|_\s\.]', ''); if ($t.Length -gt 20) { $t = $t.Substring(0, 20) }; return $t }
+# ---------- 큰 것 받기: 사진·동영상이 천천히 들어오는 동안에도 처방·접수 같은 다른 요청을 받아요 (1/2, 예전엔 동영상 하나를 다 받을 때까지 모두 기다렸음) ----------
+#  받는 일은 Windows 에 맡겨 두고(CopyToAsync) 큰 고리가 다 받은 것만 마무리해요(Rv-Tick). 60초 동안 한 글자도 안 들어오거나 10분이 넘으면 끊어요
+$script:RV = New-Object System.Collections.ArrayList   # 받는 중: @{ kind; ctx; task; out; len; m; x; tmp; t0; pos; at; cut }
+$RVIDLE = 60; if ($TestHome) { $RVIDLE = 3 }
+function Rv-Start([string]$kind, $ctx, $out, $m, [string]$x, [string]$tmp) {
+  $e = @{ kind = $kind; ctx = $ctx; out = $out; len = $ctx.Request.ContentLength64; m = $m; x = $x; tmp = $tmp; t0 = (Get-Date); pos = [int64]0; at = (Get-Date); cut = $false }
+  try { $e.task = $ctx.Request.InputStream.CopyToAsync($out) } catch { $out.Dispose(); if ($tmp) { Remove-Item $tmp -Force -ErrorAction SilentlyContinue }; throw }
+  [void]$script:RV.Add($e)
+}
+function Rv-Tick {
+  foreach ($e in @($script:RV.ToArray())) {
+    if (-not $e.task.IsCompleted) {
+      $p = $e.pos; try { $p = $e.out.Position } catch {}
+      if ($p -ne $e.pos) { $e.pos = $p; $e.at = (Get-Date) }
+      if (-not $e.cut -and (((Get-Date) - $e.at).TotalSeconds -gt $RVIDLE -or ((Get-Date) - $e.t0).TotalMinutes -gt 10)) { $e.cut = $true; Log '⚠ 보내던 기기가 멈춰서 받기를 끊었어요'; try { $e.ctx.Response.Abort() } catch {} }
+      continue
+    }
+    [void]$script:RV.Remove($e)
+    try {
+      $n = [int64]0; $b = $null; if ($e.kind -eq 'video') { $n = $e.out.Length } else { $b = $e.out.ToArray(); $n = $b.Length }
+      $e.out.Dispose()
+      if ($e.cut) { continue }
+      if ("$($e.task.Status)" -ne 'RanToCompletion' -or $n -ne $e.len) { Log "⚠ 받다가 끊겼어요 ($([int]($n / 1024))KB / $([int]($e.len / 1024))KB)"; try { $e.ctx.Response.Abort() } catch {}; continue }
+      if ($e.kind -eq 'photo') { Photo-Fin $e.ctx $b $e.m } elseif ($e.kind -eq 'rxpic') { RxPic-Fin $e.ctx $b $e.m $e.x } else { Video-Fin $e.ctx $e.tmp $e.m $e.x }
+    } catch { Log "⚠ 받은 것 마무리 실패: $($_.Exception.Message)"; try { $e.ctx.Response.Abort() } catch {} }
+    finally { if ($e.tmp) { Remove-Item $e.tmp -Force -ErrorAction SilentlyContinue } }
+  }
+}
+# 백업(X:)·공용 폴더 복사는 따로 한 줄로 서서 해요: 그 드라이브가 느리거나 꺼져 있어도 다른 요청이 안 기다리게. 사진은 이미 서버 PC에 저장된 뒤예요(백업이 빠진 것은 sb-lab.ps1 이 지우기 전에 다시 복사)
+$script:BKQ = New-Object System.Collections.ArrayList; $script:BKPS = $null; $script:BKJ = $null; $script:BKN = ''; $script:BKT = Get-Date
+function Bk-Add([string]$f, [string]$d, [string]$n, [string]$w) { [void]$script:BKQ.Add(@{ f = $f; d = $d; n = $n; w = $w }) }
+function Bk-Tick {
+  if ($script:BKPS) {
+    if (-not $script:BKJ.IsCompleted) { return }
+    $r = ''; try { $r = "$($script:BKPS.EndInvoke($script:BKJ))".Trim() } catch { $r = $_.Exception.Message }
+    if ($r) { Log "⚠ $($script:BKN) 실패: $r" }
+    try { $script:BKPS.Dispose() } catch {}; $script:BKPS = $null
+  }
+  if ($script:BKQ.Count -eq 0) { return }
+  $j = $script:BKQ[0]; $script:BKQ.RemoveAt(0); $script:BKN = $j.w; $script:BKT = Get-Date
+  $script:BKPS = [PowerShell]::Create()
+  [void]$script:BKPS.AddScript('param($f, $d, $n) $ErrorActionPreference = "Stop"; try { if (-not (Test-Path -LiteralPath $d)) { [void](New-Item -ItemType Directory -Force -Path $d) }; Copy-Item -LiteralPath $f -Destination (Join-Path $d $n) -Force } catch { $_.Exception.Message }').AddArgument($j.f).AddArgument($j.d).AddArgument($j.n)
+  $script:BKJ = $script:BKPS.BeginInvoke()
+}
+# 받는 중이거나 복사 중이면 다시 켜기를 미뤄요(복사가 30분 넘게 멈춰 있으면 그냥 다시 켜요)
+function Is-Busy { $n = 0; foreach ($e in $script:RV.ToArray()) { if (-not $e.cut) { $n++ } }; return ($n -gt 0 -or (($script:BKPS -or $script:BKQ.Count -gt 0) -and ((Get-Date) - $script:BKT).TotalMinutes -lt 30)) }
 $script:OKTOK = @{}
 # 보낸 기기가 승인된 기기인지: 폰이 보낸 로그인 토큰으로 Firebase 의 devices/<uid> 를 읽어 ok 인지 확인 (토큰이 가짜면 Firebase 가 거절) · 5분 기억
 function Dev-Ok([string]$tok) {
@@ -107,8 +154,8 @@ function Save-Photo([byte[]]$b, $m) {
   $sq = 0; try { $sq = [int]$m.s } catch {}
   $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg'); $tmp = "$f.tmp"
   [IO.File]::WriteAllBytes($tmp, $b); Move-Item -Path $tmp -Destination $f -Force
-  if ($PH_ARCH) { try { $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force } catch { Log "⚠ 사진 백업 복사 실패 ($PH_ARCH): $($_.Exception.Message)" } }
-  if ($PH_SHARE) { try { New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null; Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg')) -Force } catch { Log "⚠ 공용 폴더에 사진 복사 실패 ($PH_SHARE): $($_.Exception.Message)" } }
+  if ($PH_ARCH) { Bk-Add $f "$($PH_ARCH.TrimEnd('\'))\$($tt.ToString('yyyyMMdd'))" ($dn + '_' + (Split-Path $f -Leaf)) "사진 백업 복사" }
+  if ($PH_SHARE) { Bk-Add $f $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.jpg') '공용 폴더에 사진 복사' }
   Log "📷 #$no 사진 보관 ($([int]($b.Length / 1024))KB · 직접)"
 }
 function Handle-Photo($ctx) {
@@ -117,7 +164,9 @@ function Handle-Photo($ctx) {
   if ($req.ContentLength64 -le 0 -or $req.ContentLength64 -gt 6000000) { Send-Resp $ctx 413 '{"ok":0,"err":"size"}'; return }
   $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
   if (-not $m) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
-  $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
+  Rv-Start 'photo' $ctx (New-Object IO.MemoryStream) $m '' ''
+}
+function Photo-Fin($ctx, [byte[]]$b, $m) {
   if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
   try { Save-Photo $b $m } catch { Log "⚠ 사진 보관 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
   Send-Resp $ctx 200 '{"ok":1}'
@@ -132,7 +181,7 @@ function RxPic-Clean {
     foreach ($f in @(Get-ChildItem $RXP_DIR -Recurse -File -Filter *.jpg -ErrorAction SilentlyContinue)) { if ($f.LastWriteTime -lt $lim) { Remove-Item $f.FullName -Force -ErrorAction SilentlyContinue; $n++ } }
     foreach ($d in @(Get-ChildItem $RXP_DIR -Directory -ErrorAction SilentlyContinue)) { if (-not (Get-ChildItem $d.FullName -Force -ErrorAction SilentlyContinue)) { Remove-Item $d.FullName -Force -ErrorAction SilentlyContinue } }
   } catch {}
-  if ($n -gt 0) { Log "🧹 처방 확인 사진 $n장 정리 ($RXP_DAYS일 지남)" }
+  if ($n -gt 0) { Log "🧹 처방 확인 사진 $($n)장 정리 ($($RXP_DAYS)일 지남)" }
 }
 function Handle-RxPic($ctx) {
   $req = $ctx.Request
@@ -141,7 +190,9 @@ function Handle-RxPic($ctx) {
   $m = $null; try { $m = [uri]::UnescapeDataString($req.Headers['X-SB-Meta']) | ConvertFrom-Json } catch {}
   $no = ''; if ($m) { $no = ("$($m.no)" -replace '\D', '').TrimStart('0') }
   if (-not $m -or -not $no) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
-  $ms = New-Object IO.MemoryStream; $req.InputStream.CopyTo($ms); $b = $ms.ToArray()
+  Rv-Start 'rxpic' $ctx (New-Object IO.MemoryStream) $m $no ''
+}
+function RxPic-Fin($ctx, [byte[]]$b, $m, [string]$no) {
   if ($b.Length -lt 4 -or $b[0] -ne 0xFF -or $b[1] -ne 0xD8) { Send-Resp $ctx 415 '{"ok":0,"err":"jpeg"}'; return }
   try {
     $nm = PhName "$($m.nm)"; $by = PhName "$($m.by)"; if (-not $nm) { $nm = '이름없음' }; if (-not $by) { $by = '미상' }
@@ -167,8 +218,8 @@ function Save-Video([string]$tmp, $m, [string]$ext) {
   $sq = 0; try { $sq = [int]$m.s } catch {}
   $f = Join-Path $d ($tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext)
   Move-Item -Path $tmp -Destination $f -Force
-  if ($PH_ARCH) { try { $ad = Join-Path $PH_ARCH $tt.ToString('yyyyMMdd'); New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $f -Destination (Join-Path $ad ($dn + '_' + (Split-Path $f -Leaf))) -Force } catch { Log "⚠ 동영상 백업 복사 실패: $($_.Exception.Message)" } }
-  if ($PH_SHARE) { try { New-Item -ItemType Directory -Force -Path $PH_SHARE | Out-Null; Copy-Item -Path $f -Destination (Join-Path $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext)) -Force } catch { Log "⚠ 공용 폴더에 동영상 복사 실패: $($_.Exception.Message)" } }
+  if ($PH_ARCH) { Bk-Add $f "$($PH_ARCH.TrimEnd('\'))\$($tt.ToString('yyyyMMdd'))" ($dn + '_' + (Split-Path $f -Leaf)) '동영상 백업 복사' }
+  if ($PH_SHARE) { Bk-Add $f $PH_SHARE ($dn + '_' + $tt.ToString('yyyyMMdd_HHmmss') + '_' + $sq.ToString('00') + '_' + $id + '.' + $ext) '공용 폴더에 동영상 복사' }
   Log "🎥 #$no 동영상 보관 ($([int]((Get-Item $f).Length / 1MB))MB · 직접)"
 }
 function Handle-Video($ctx) {
@@ -182,8 +233,10 @@ function Handle-Video($ctx) {
   if (-not $m) { Send-Resp $ctx 400 '{"ok":0,"err":"meta"}'; return }
   New-Item -ItemType Directory -Force -Path $PHD | Out-Null
   $tmp = Join-Path $PHD ('vid_' + [guid]::NewGuid().ToString('N') + '.tmp')
+  Rv-Start 'video' $ctx ([IO.File]::Create($tmp)) $m $ext $tmp
+}
+function Video-Fin($ctx, [string]$tmp, $m, [string]$ext) {
   try {
-    $fs = [IO.File]::Create($tmp); try { $req.InputStream.CopyTo($fs) } finally { $fs.Close() }
     $h = New-Object byte[] 12; $rs = [IO.File]::OpenRead($tmp); try { [void]$rs.Read($h, 0, 12) } finally { $rs.Close() }
     $isMp4 = ($h[4] -eq 0x66 -and $h[5] -eq 0x74 -and $h[6] -eq 0x79 -and $h[7] -eq 0x70)   # 'ftyp'
     $isWebm = ($h[0] -eq 0x1A -and $h[1] -eq 0x45 -and $h[2] -eq 0xDF -and $h[3] -eq 0xA3)
@@ -193,7 +246,7 @@ function Handle-Video($ctx) {
   Send-Resp $ctx 200 '{"ok":1}'
 }
 # ---------- 처방전 받기 (/rx) · 진료실 PC의 처방 읽기 프로그램(rx/sb-rx.ps1)이 보낸 처방을 모아 두고, 승인된 기기(처방 화면)가 가져가요 ----------
-# 병원 안에서만 오가요(Firebase 안 거침). 화면에 보여 줄 처방(이름 포함)은 메모리에만 둬요 · 이 프로그램을 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
+# 병원 안에서만 오가요(Firebase 안 거침). 화면에 보여 줄 처방(이름 포함)은 메모리에만 둬요 · 새 버전으로 스스로 다시 켤 때만 파일(rx-keep.txt)에 잠깐 옮겨 적고 켜지자마자 읽고 지워요 · PC를 껐다 켜면 비어요 · 24시간 지나면 자동으로 지워요.
 # 📒 약 처방 이력은 따로 계속 남겨요(rx-history\번호.jsonl · 동물 이름·보호자 이름 없음 · 2026-12-28 코드맨 결정). 아래 Rx-Hist 참고.
 # 보내는 쪽 비밀글자: recv.txt 의 rxkey=글자 (읽기 프로그램 send.txt 의 key= 와 같아야 해요). 비워 두면 /rx 는 아무도 못 보내요.
 $script:RXST = @{}                                       # 지금 짓는 중인 처방: k(처방 묶음 id:번호) → @{ by; at; nm; no }  (메모리만)
@@ -202,6 +255,37 @@ $script:RXQ = New-Object System.Collections.ArrayList   # 항목: @{ q = 번호;
 $script:RXSEQ = 0
 $script:RXHB = $null   # 진료실 읽기 프로그램의 마지막 "살아 있어요" 신호: @{ at = 시각; st = ok|noport }
 function Rx-Clean { foreach ($k in @($script:RXST.Keys)) { if ($script:RXST[$k].at -lt (Get-Date).AddHours(-24)) { $script:RXST.Remove($k) } }; foreach ($e in @($script:RXDONE.ToArray())) { if ($e.at -lt (Get-Date).AddHours(-2)) { [void]$script:RXDONE.Remove($e) } }; $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
+# 새 버전으로 다시 켜도 대기 처방·짓는 중·다 지은 알림이 남게 (1/2, 예전엔 모두 사라졌음): 끄기 바로 전에 적고, 새로 켜지면 읽고 바로 지워요
+$RXKP = Join-Path $DIR 'rx-keep.txt'; if ($TestHome) { $RXKP = Join-Path $TestHome 'rx-keep.txt' }
+function Rx-Ms($d) { return ([DateTimeOffset]$d).ToUnixTimeMilliseconds() }
+function Rx-Keep {
+  try {
+    Rx-Clean; $l = New-Object System.Collections.ArrayList; $hb = "-`t-"; if ($script:RXHB) { $hb = "$(Rx-Ms $script:RXHB.at)`t$($script:RXHB.st)" }
+    [void]$l.Add("S`t$($script:RXSEQ)`t$hb")
+    foreach ($e in $script:RXQ.ToArray()) { [void]$l.Add("Q`t$($e.q)`t$(Rx-Ms $e.at)`t$($e.raw)") }
+    foreach ($k in @($script:RXST.Keys)) { $v = $script:RXST[$k]; [void]$l.Add("T`t$k`t$(Rx-Ms $v.at)`t$($v.by)`t$($v.nm)`t$($v.no)") }
+    foreach ($e in $script:RXDONE.ToArray()) { [void]$l.Add("D`t$($e.k)`t$(Rx-Ms $e.at)`t$($e.by)`t$($e.nm)`t$($e.no)") }
+    [IO.File]::WriteAllText($RXKP, ($l -join "`n"), (New-Object Text.UTF8Encoding($false))); return $true
+  } catch { Log "⚠ 대기 처방 옮겨 적기 실패: $($_.Exception.Message)"; return $false }
+}
+function Rx-Back {
+  if (-not (Test-Path $RXKP)) { return }
+  try {
+    foreach ($ln in ([IO.File]::ReadAllText($RXKP, [Text.Encoding]::UTF8) -split "`n")) {
+      try {
+        $c = $ln -split "`t", 4; if ($c.Count -lt 3) { continue }
+        if ($c[0] -eq 'S') { $script:RXSEQ = [int]$c[1]; if ($c.Count -eq 4 -and $c[2] -match '^\d+$') { $script:RXHB = @{ at = [DateTimeOffset]::FromUnixTimeMilliseconds([int64]$c[2]).LocalDateTime; st = $c[3] } }; continue }
+        $at = [DateTimeOffset]::FromUnixTimeMilliseconds([int64]$c[2]).LocalDateTime
+        if ($c[0] -eq 'Q') { [void]$script:RXQ.Add(@{ q = [int]$c[1]; at = $at; raw = $c[3] }); continue }
+        $w = $c[3] -split "`t"; if ($w.Count -lt 3) { continue }
+        if ($c[0] -eq 'T') { $script:RXST[$c[1]] = @{ by = $w[0]; at = $at; nm = $w[1]; no = $w[2] } }
+        if ($c[0] -eq 'D') { [void]$script:RXDONE.Add(@{ at = $at; k = $c[1]; nm = $w[1]; no = $w[2]; by = $w[0] }) }
+      } catch {}
+    }
+    Rx-Clean; if ($script:RXQ.Count -gt 0) { Log "📄 다시 켜기 전 대기 처방 $($script:RXQ.Count)장을 이어받았어요" }
+  } catch { Log "⚠ 대기 처방 이어받기 실패: $($_.Exception.Message)" }
+  try { Remove-Item $RXKP -Force } catch { Log "⚠ rx-keep.txt 를 지우지 못했어요: $($_.Exception.Message)" }
+}
 # 관리자 기기인지(admins/<uid>): Dev-Ok 를 통과한 토큰만 물어봐요
 function Dev-Adm([string]$tok) {
   try {
@@ -320,7 +404,7 @@ function Handle-RxDel($ctx) {
   if (-not $o -or -not $o.q) { Send-Resp $ctx 400 '{"ok":0,"err":"json"}'; return }
   $del = @{}; foreach ($x in @($o.q)) { $del["$x"] = 1 }
   $n = 0; foreach ($e in @($script:RXQ.ToArray())) { if ($del.ContainsKey("$($e.q)")) { [void]$script:RXQ.Remove($e); $n++ } }
-  Log "🗑 처방 $n장 지움 (대기 $($script:RXQ.Count)장)"
+  Log "🗑 처방 $($n)장 지움 (대기 $($script:RXQ.Count)장)"
   Send-Resp $ctx 200 ('{"ok":1,"n":' + $n + '}')
 }
 # ---------- 📈 만성 관리 (/chr) · 승인된 기기만 · 병원 안에서만(Firebase 안 거침) ----------
@@ -775,7 +859,7 @@ function Lb-Clean([switch]$Now) {
       if ($del) { Remove-Item $f.FullName -Force; $n++ }
     } catch { Log '⚠ 지난 접수 하나를 지우지 못했어요' }
   }
-  if ($n) { Log "🧹 지난 접수·문진 $n건 지움" }
+  if ($n) { Log "🧹 지난 접수·문진 $($n)건 지움" }
 }
 # 🐾 이름 자동 완성: 서버 PC에 이미 있는 케어 노트 백업(최근 30일, LIS 프로그램이 만듦)과 검진 기록에서 아이 이름만 뽑아 lobby\names.txt 에 '이름<탭>마릿수'로만 적어요
 #  동물번호는 같은 아이를 두 번 세지 않으려고 셀 때만 쓰고 어디에도 안 적어요 · 보호자·전화번호는 안 읽어요 · 하루 한 번 새로 만들어요(더하지 않고 바꿔 씀)
@@ -956,23 +1040,34 @@ function Handle-Ctx($ctx) {
   Send-Resp $ctx 404 '{"ok":0,"err":"not found"}'
 }
 
-$L = New-Object System.Net.HttpListener
-$L.Prefixes.Add($cfg.prefix)
-try { $L.Start() } catch {
-  Log "⚠ 문을 열지 못했어요 ($($cfg.prefix)): $($_.Exception.Message) · recv-setup.bat 을 관리자 권한으로 실행했는지 확인하세요"
+# 다시 켤 때 앞 프로그램이 아직 문을 잡고 있을 수 있어 몇 번 더 해 봐요
+$lerr = $null
+for ($i = 0; $i -lt 10; $i++) {
+  $L = New-Object System.Net.HttpListener; $L.Prefixes.Add($cfg.prefix)
+  try { $L.Start(); $lerr = $null; break } catch { $lerr = $_; try { $L.Close() } catch {}; Start-Sleep -Seconds 1 }
+}
+if ($lerr) {
+  Log "⚠ 문을 열지 못했어요 ($($cfg.prefix)): $($lerr.Exception.Message) · recv-setup.bat 을 관리자 권한으로 실행했는지 확인하세요"
   try { $script:MTX.ReleaseMutex() } catch {}; exit 1
 }
 Log "📡 직접 받기 문 열림 $($cfg.prefix) · 허용 출처 $($cfg.origin) · $VER"
+Rx-Back
 $t0 = Get-Date; $lastUp = Get-Date; $pend = $null
 while ($L.IsListening) {
   if ($MaxSec -gt 0 -and ((Get-Date) - $t0).TotalSeconds -ge $MaxSec) { break }
   try {
     if (-not $pend) { $pend = $L.GetContextAsync() }
-    if ($pend.Wait(2000)) { $ctx = $pend.Result; $pend = $null; try { Handle-Ctx $ctx } catch { Log "요청 처리 실패: $($_.Exception.Message)"; try { $ctx.Response.Abort() } catch {} } }
+    $ws = @($pend); foreach ($e in $script:RV.ToArray()) { $ws += $e.task }
+    $ms = 2000; if ($script:BKPS -or $script:BKQ.Count -gt 0) { $ms = 200 }
+    [void][Threading.Tasks.Task]::WaitAny([Threading.Tasks.Task[]]$ws, [int]$ms)
+    if ($pend.IsCompleted) { $ctx = $pend.Result; $pend = $null; try { Handle-Ctx $ctx } catch { Log "요청 처리 실패: $($_.Exception.Message)"; try { $ctx.Response.Abort() } catch {} } }
   } catch { Log "문 확인 실패: $($_.Exception.Message)"; $pend = $null; Start-Sleep -Seconds 1 }
+  try { Rv-Tick } catch { Log "받기 확인 실패: $($_.Exception.Message)" }
+  try { Bk-Tick } catch { Log "복사 확인 실패: $($_.Exception.Message)" }
   try { Lb-Clean } catch {}
   try { Lb-NamesTick } catch {}
-  if (-not $NoUpdate -and ((Get-Date) - $lastUp).TotalMinutes -ge 60) { $lastUp = Get-Date; Try-Update }
+  if (-not $NoUpdate -and ((Get-Date) - $lastUp).TotalMinutes -ge 60 -and -not (Is-Busy)) { $lastUp = Get-Date; Try-Update -Live }
+  if ($TestHome -and (Test-Path (Join-Path $TestHome 'restart-now'))) { Remove-Item (Join-Path $TestHome 'restart-now') -Force; [void](Rx-Keep); break }   # 시험용: 새 버전 받고 다시 켜기 흉내
 }
 try { $L.Stop() } catch {}
 Log '직접 받기 문 닫힘'
