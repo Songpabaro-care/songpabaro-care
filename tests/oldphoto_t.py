@@ -25,10 +25,12 @@ $ROOM = 'test'; $PH_ARCH = ''; $PHD = Join-Path $Dir 'photo'; $PH_SHARE = Join-P
 $src = [IO.File]::ReadAllText($Lab)
 if ($src -match '(?m)^\$PH_HOURS\s*=\s*(\d+)') { $PH_HOURS = [int]$Matches[1] } else { throw 'PH_HOURS 없음' }
 . ([scriptblock]::Create((Take $Lab @('NoKey', 'SafeId', 'PhName', 'PhDirs', 'PhId', 'Arch-Ready', 'Handle-Photos', 'Clean-Photos'))))
-. ([scriptblock]::Create((Take $Recv @('Save-Photo'))))
+. ([scriptblock]::Create((Take $Recv @('Save-Photo', 'Bk-Add', 'Bk-Tick'))))
+$script:BKQ = New-Object System.Collections.ArrayList; $script:BKPS = $null; $script:BKJ = $null; $script:BKN = ''
 $jpg = [byte[]]@(0xFF, 0xD8, 0xFF, 0xE0) + [byte[]](1..200); $ms = { param($h) [DateTimeOffset]::UtcNow.AddHours(-$h).ToUnixTimeMilliseconds() }
 # ① 직접 길: 23시간 전 · 70시간 전에 찍은 사진
 foreach ($h in 23, 70) { Save-Photo $jpg ([pscustomobject]@{ no = '00123'; nm = '초코'; id = "direct$h"; t = (& $ms $h); s = 1 }) }
+for ($i = 0; $i -lt 200 -and ($script:BKPS -or $script:BKQ.Count); $i++) { Bk-Tick; Start-Sleep -Milliseconds 50 }   # 공용 폴더 복사는 뒤에서 한 줄로
 # ② 예비 길(Firebase 임시 칸)
 $script:Q = @{}; foreach ($h in 23, 70) { $script:Q["spare$h"] = @{ no = '00123'; nm = '초코'; id = "spare$h"; t = (& $ms $h); s = 2; j = [Convert]::ToBase64String($jpg) } }
 Handle-Photos
@@ -53,6 +55,11 @@ Get-ChildItem $Dir -Recurse -File | Where-Object { $_.Name -like '*direct*' } | 
 Clean-Photos
 $n = @(Names $PHD) + @(Names $PH_SHARE)
 Check '도착한 지 24시간이 지난 것만 지워짐' ((@($n | Where-Object { $_ -like '*direct*' }).Count -eq 0) -and (@($n | Where-Object { $_ -like '*spare*' }).Count -eq 4))
+# ⑤ 백업 드라이브가 꺼져 있으면 동영상도 안 지우고, 켜지면 복사한 뒤에 지움 (1/2)
+$vd = Join-Path $PHD '초코_123'; $v = Join-Path $vd '20260101_010101_01_vid1.mp4'; [IO.File]::WriteAllBytes($v, $jpg); (Get-Item $v).LastWriteTime = (Get-Date).AddHours(-$PH_HOURS - 1)
+$PH_ARCH = Join-Path $Dir 'arch'; $AR = $false; function Arch-Ready { return $AR }
+Clean-Photos; Check '백업이 없으면 하루 지난 동영상도 안 지움' (Test-Path $v)
+$AR = $true; Clean-Photos; Check '백업에 복사한 뒤에 지움' ((-not (Test-Path $v)) -and @(Names $PH_ARCH | Where-Object { $_ -like '*vid1.mp4' }).Count -eq 1)
 if ($script:LOGS -match '⚠') { Write-Output "FAIL 경고 로그: $($script:LOGS)"; $script:BAD++ }
 exit $script:BAD
 '''
@@ -61,6 +68,6 @@ try:
     f=os.path.join(d,'t.ps1');open(f,'w',encoding='utf-8-sig').write(PS)
     r=subprocess.run([pw,'-NoProfile','-File',f,'-Lab',os.path.abspath('lab/sb-lab.ps1'),'-Recv',os.path.abspath('lab/sb-recv.ps1'),'-Dir',d],capture_output=True,text=True,timeout=90)
 finally: shutil.rmtree(d,ignore_errors=True)
-print(r.stdout.strip());good=r.returncode==0 and r.stdout.count('PASS ')==8
+print(r.stdout.strip());good=r.returncode==0 and r.stdout.count('PASS ')==10
 if not good: print(r.stderr.strip()[:900])
 print('ALL PASS' if good else 'SOME FAILED');sys.exit(0 if good else 1)

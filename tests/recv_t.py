@@ -50,7 +50,7 @@ async def main():
     if pw:
         import os,shutil as sh,base64,urllib.parse as up
         sh.rmtree('/tmp/sbhome',ignore_errors=True)
-        pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix','http://127.0.0.1:18443/','-Origin','https://songpabaro-care.github.io','-MaxSec','20','-NoUpdate','-TestHome','/tmp/sbhome','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(4)
+        pr=subprocess.Popen([pw,'-NoProfile','-File','lab/sb-recv.ps1','-Prefix','http://127.0.0.1:18443/','-Origin','https://songpabaro-care.github.io','-MaxSec','40','-NoUpdate','-TestHome','/tmp/sbhome','-TestAuth'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(4)
         def rq(m,path,o=None):
             r=urllib.request.Request('http://127.0.0.1:18443'+path,method=m,headers=({'Origin':o} if o else {}))
             try: x=urllib.request.urlopen(r,timeout=5);return x.status,dict(x.headers),x.read()
@@ -74,7 +74,14 @@ async def main():
         s,h=post('/photo',J,jwt('UID1234567890'),M);check('사진 받기 200',s==200)
         fs=[os.path.join(d,f) for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl]
         check('사진 폴더 이름_번호/날짜_시각_순번_ID.jpg',len(fs)==1 and fs[0].split('/')[-2]=='초코_123' and fs[0].endswith('_03_abc123.jpg') and open(fs[0],'rb').read()==J)
-        ar=[os.path.join(d,f) for d,_,fl in os.walk('/tmp/sbhome/arch') for f in fl]
+        import time as T
+        def arch(ext,n):
+            for _ in range(40):
+                a=[os.path.join(d,f) for d,_,fl in os.walk('/tmp/sbhome/arch') for f in fl if f.endswith(ext)]
+                if len(a)>=n: break
+                T.sleep(.1)
+            return a
+        ar=arch('.jpg',1)
         check('백업 폴더에도 복사',len(ar)==1 and ar[0].split('/')[-1].startswith('초코_123_'))
         s,h=post('/photo',J,None,M);check('토큰 없으면 401',s==401)
         s,h=post('/photo',J,'a.b.c',M);check('가짜 토큰 401',s==401)
@@ -99,7 +106,7 @@ async def main():
         vf=sorted(f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith(('.mp4','.webm')))
         check('같은 환축 폴더에 날짜_시각_순번_ID.mp4/.webm',len(vf)==2 and vf[0].endswith('_01_vid111.mp4') and vf[1].endswith('_01_vid222.webm'))
         check('임시 파일(.tmp) 안 남음',not [f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith('.tmp')])
-        va=[f for d,_,fl in os.walk('/tmp/sbhome/arch') for f in fl if f.endswith(('.mp4','.webm'))]
+        va=arch(('.mp4','.webm'),2)
         check('동영상도 백업 폴더에 복사',len(va)==2)
         s,h=postv(V,None,MV,'mp4');check('토큰 없으면 401',s==401)
         s,h=postv(W,jwt('UID1234567890'),MV,'mp4');check('확장자와 내용이 다르면 415',s==415)
@@ -108,7 +115,18 @@ async def main():
         s,h=postv(V,jwt('UID1234567890'),None,'mp4');check('메타 없으면 400',s==400)
         s,h=postv(V,jwt('UID1234567890'),{'nm':'x'},'mp4');check('번호·ID 없으면 500(저장 안 함)',s==500 and not [f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith('.tmp')])
         s,h=postv(V,jwt('UID1234567890'),MV,'mp4',o='https://evil.example');check('다른 출처엔 CORS 허용 안 줌(받긴 함)',('Access-Control-Allow-Origin' not in h))
-        pr.wait(timeout=30)
+        # ---- 큰 동영상이 천천히 들어오는 동안에도 다른 요청을 받아요 (1/2)
+        import socket
+        def raw(body,ln,mt):
+            k=socket.create_connection(('127.0.0.1',18443),timeout=12);k.sendall(('POST /video HTTP/1.1\r\nHost: 127.0.0.1:18443\r\nContent-Type: video/mp4\r\nX-SB-Token: %s\r\nX-SB-Ext: mp4\r\nX-SB-Meta: %s\r\nContent-Length: %d\r\n\r\n'%(jwt('UID1234567890'),up.quote(json.dumps(mt,ensure_ascii=False),safe=''),ln)).encode()+body);return k
+        big=V+b'1'*300000;k=raw(big[:100000],len(big),dict(MV,id='slow1'));T.sleep(.5);t0=T.time();s,_,_=rq('GET','/ping');s2,_=post('/photo',J,jwt('UID1234567890'),dict(M,id='mid1'));dt=T.time()-t0
+        check('동영상이 들어오는 중에도 다른 요청과 사진을 바로 받아요',s==200 and s2==200 and dt<2.5)
+        k.sendall(big[100000:200000]);T.sleep(1.5);k.sendall(big[200000:]);a=k.recv(300);k.close()
+        sf=[os.path.join(d,f) for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if 'slow1' in f]
+        check('천천히 온 동영상도 온전히 저장돼요',b' 200 ' in a and len(sf)==1 and open(sf[0],'rb').read()==big)
+        k=raw(big[:50000],len(big),dict(MV,id='stop1'));T.sleep(7);s,_,_=rq('GET','/ping');left=[f for d,_,fl in os.walk('/tmp/sbhome/photo') for f in fl if f.endswith('.tmp') or 'stop1' in f]
+        check('보내다 멈춘 동영상은 끊고 조각을 안 남겨요',s==200 and not left);k.close()
+        pr.wait(timeout=60)
     else: print('SKIP 서버 쪽 시험(pwsh 없음)')
     print('ALL OK' if ok else 'SOME FAIL');sys.exit(0 if ok else 1)
 asyncio.run(main())

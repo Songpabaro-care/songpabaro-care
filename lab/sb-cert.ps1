@@ -15,9 +15,21 @@ function Bound-Hash { try { $o = (netsh http show sslcert ipport=$IPPORT | Out-S
 function Bind([string]$thumb) {
   $t = $thumb.ToLower()
   if ((Bound-Hash) -eq $t) { Log "이미 이 인증서가 묶여 있어요 ($t)"; return }
+  # 새 인증서를 정말 쓸 수 있는지 먼저 보고 바꿔요 (1/2, 예전엔 옛 것을 먼저 지워서 새 것에 문제가 있으면 사진·처방이 모두 안 됐음)
+  $c = Get-Item "Cert:\LocalMachine\My\$t" -ErrorAction SilentlyContinue
+  if (-not $c) { throw '새 인증서가 이 PC 저장소에 없어요 · 지금 쓰던 인증서는 그대로 뒀어요' }
+  if (-not $c.HasPrivateKey) { throw '새 인증서에 개인 키가 없어요 · 지금 쓰던 인증서는 그대로 뒀어요' }
+  if ($c.NotAfter -lt (Get-Date).AddDays(1) -or $c.NotBefore -gt (Get-Date)) { throw "새 인증서 날짜가 맞지 않아요 (만료 $($c.NotAfter)) · 지금 쓰던 인증서는 그대로 뒀어요" }
+  $old = Bound-Hash
   netsh http delete sslcert ipport=$IPPORT | Out-Null
   $r = (netsh http add sslcert ipport=$IPPORT certhash=$t appid=$APPID | Out-String)
-  if ((Bound-Hash) -eq $t) { Log "✔ 8443에 인증서를 묶었어요 ($t)" } else { throw "묶기 실패: $r" }
+  if ((Bound-Hash) -eq $t) { Log "✔ 8443에 인증서를 묶었어요 ($t)"; return }
+  if ($old) {
+    netsh http delete sslcert ipport=$IPPORT | Out-Null
+    netsh http add sslcert ipport=$IPPORT certhash=$old appid=$APPID | Out-Null
+    if ((Bound-Hash) -eq $old) { Log '↩ 새 인증서를 묶지 못해 쓰던 인증서로 되돌렸어요' } else { Log '⚠ 쓰던 인증서로도 되돌리지 못했어요 · cert-setup.bat 을 다시 실행해 주세요' }
+  }
+  throw "묶기 실패: $r"
 }
 try {
   $adm = ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)

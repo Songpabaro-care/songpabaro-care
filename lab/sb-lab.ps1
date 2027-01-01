@@ -572,9 +572,9 @@ function Clean-Photos {
     $ArchOk = Arch-Ready
     Get-ChildItem $PHD -Directory -ErrorAction SilentlyContinue | ForEach-Object { $dd = $_; Get-ChildItem $dd.FullName -File -ErrorAction SilentlyContinue | Where-Object { ($_.Extension -eq '.jpg' -or $_.Extension -eq '.tmp' -or $_.Extension -eq '.mp4' -or $_.Extension -eq '.webm') -and $_.LastWriteTime -lt (Get-Date).AddHours(-$PH_HOURS) } | ForEach-Object {
       $ok = $true
-      if ($PH_ARCH -and $_.Extension -eq '.jpg') {
+      if ($PH_ARCH -and $_.Extension -ne '.tmp') {
         $ok = $false
-        if ($ArchOk) { try { $dk = if ($_.Name -match '^(\d{8})_') { $Matches[1] } else { $_.LastWriteTime.ToString('yyyyMMdd') }; $ad = Join-Path $PH_ARCH $dk; $af = Join-Path $ad ($dd.Name + '_' + $_.Name); if (-not (Test-Path $af)) { New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $_.FullName -Destination $af -Force }; $ok = $true } catch {} }
+        if ($ArchOk) { try { $dk = if ($_.Name -match '^(\d{8})_') { $Matches[1] } else { $_.LastWriteTime.ToString('yyyyMMdd') }; $ad = Join-Path $PH_ARCH $dk; $af = Join-Path $ad ($dd.Name + '_' + $_.Name); if (-not (Test-Path $af)) { New-Item -ItemType Directory -Force -Path $ad | Out-Null; Copy-Item -Path $_.FullName -Destination $af -Force -ErrorAction Stop }; $ok = $true } catch {} }
       }
       if ($ok) { Remove-Item $_.FullName -Force -ErrorAction SilentlyContinue }
     } }
