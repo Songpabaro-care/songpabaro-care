@@ -9,7 +9,7 @@ $HOME_DIR = if ($TestHome) { $TestHome } else { 'C:\songpabaro-lab' }
 $PHD = Join-Path $HOME_DIR 'photo'
 $PH_SHARE = '\\192.168.0.200\Public\환축사진'; $PH_ARCH = 'X:\환축사진백업'   # sb-lab.ps1 과 같은 값(둘 다 같이 바꿔야 해요)
 if ($TestHome) { $PH_SHARE = ''; $PH_ARCH = Join-Path $TestHome 'arch' }
-$VER = '2026-12-30-b'
+$VER = '2027-01-01-a'
 $SELF = $MyInvocation.MyCommand.Path
 $DIR = if ($env:APPDATA) { Join-Path $env:APPDATA 'songpabaro-lab' } else { Join-Path $HOME '.songpabaro-lab' }
 New-Item -ItemType Directory -Force -Path $DIR | Out-Null
@@ -202,6 +202,16 @@ $script:RXQ = New-Object System.Collections.ArrayList   # 항목: @{ q = 번호;
 $script:RXSEQ = 0
 $script:RXHB = $null   # 진료실 읽기 프로그램의 마지막 "살아 있어요" 신호: @{ at = 시각; st = ok|noport }
 function Rx-Clean { foreach ($k in @($script:RXST.Keys)) { if ($script:RXST[$k].at -lt (Get-Date).AddHours(-24)) { $script:RXST.Remove($k) } }; foreach ($e in @($script:RXDONE.ToArray())) { if ($e.at -lt (Get-Date).AddHours(-2)) { [void]$script:RXDONE.Remove($e) } }; $lim = (Get-Date).AddHours(-24); foreach ($e in @($script:RXQ.ToArray())) { if ($e.at -lt $lim) { [void]$script:RXQ.Remove($e) } } }
+# 관리자 기기인지(admins/<uid>): Dev-Ok 를 통과한 토큰만 물어봐요
+function Dev-Adm([string]$tok) {
+  try {
+    $pl = $tok.Split('.')[1].Replace('-', '+').Replace('_', '/'); while ($pl.Length % 4) { $pl += '=' }
+    $uid = ([Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($pl)) | ConvertFrom-Json).user_id
+    if (-not $uid -or $uid -notmatch '^[\w-]{10,60}$') { return $false }
+    if ($TestAuth) { return ($uid -cnotmatch '^NOADM') }
+    return ((Invoke-RestMethod -Uri ($DBU + '/admins/' + $uid + '.json?auth=' + [uri]::EscapeDataString($tok)) -TimeoutSec 10) -eq $true)
+  } catch { return $false }
+}
 function Read-Body($req, [int]$max) {
   if ($req.ContentLength64 -gt $max) { return $null }
   $sr = New-Object IO.StreamReader($req.InputStream, [Text.Encoding]::UTF8); $t = $sr.ReadToEnd(); $sr.Close(); return $t
@@ -406,6 +416,55 @@ function Handle-IvPost($ctx) {
 function Handle-IvGet($ctx) {
   if (-not (Dev-Ok ($ctx.Request.Headers['X-SB-Token']))) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
   Send-Resp $ctx 200 ('{"ok":1,"b":' + (Ch-Js (Ch-Read $IVB)) + '}')
+}
+# ---------- 💰 수가표 (/fee) · 보기는 승인된 기기, 바꾸기는 관리자 기기만 · 병원 안에서만(Firebase 안 거침) ----------
+#  원장님이 [확인]을 누른 금액만 와요. fee\fee.jsonl 에 한 줄씩 덧붙이고 지우지 않아서 예전 금액도 남아요(같은 항목은 마지막 줄이 지금 금액)
+#  POST 본문 한 줄(탭으로 나눔): p 항목 체중구간 금액 | d 항목 체중구간(빼기) | g 묶음이름 항목|개수 …(항목이 없으면 지우기). 한 줄이라도 모양이 다르면 아무것도 안 적어요
+#  환자·고객 정보 칸은 없고, 긴 숫자(전화·번호)가 든 이름은 안 받아요. 로그에는 개수만 적어요
+$FED = Join-Path $HOME_DIR 'fee'; $FEF = Join-Path $FED 'fee.jsonl'
+function Fe-Name([string]$v, [int]$n) { $t = Rx-Txt $v $n; if ($t -ne $v -or -not $t -or $t.Contains('|') -or $t -match '\d{5,}|\d{2,4}[-. ]\d{3,4}[-. ]\d{4}') { return '' }; return $t }
+function Fe-Out($ctx, [bool]$adm) { $a = 'false'; if ($adm) { $a = 'true' }; Send-Resp $ctx 200 ('{"ok":1,"adm":' + $a + ',"v":' + (Ch-Js (Ch-Read $FEF)) + '}') }
+function Handle-FeeGet($ctx) {
+  $tok = $ctx.Request.Headers['X-SB-Token']
+  if (-not (Dev-Ok $tok)) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  Fe-Out $ctx (Dev-Adm $tok)
+}
+function Handle-FeePost($ctx) {
+  $tok = $ctx.Request.Headers['X-SB-Token']
+  if (-not (Dev-Ok $tok)) { Send-Resp $ctx 401 '{"ok":0,"err":"auth"}'; return }
+  if (-not (Dev-Adm $tok)) { Send-Resp $ctx 403 '{"ok":0,"err":"adm"}'; return }
+  $t = Read-Body $ctx.Request 400000
+  if (-not $t) { Send-Resp $ctx 400 '{"ok":0,"err":"body"}'; return }
+  $at = NowMs; $sb = New-Object Text.StringBuilder; $n = 0
+  foreach ($ln in $t.Split("`n")) {
+    $c = $ln.TrimEnd("`r").Split("`t"); $k = $c[0]; $l = ''
+    if ($k -ceq 'p' -or $k -ceq 'd') {
+      $w = 3; if ($k -ceq 'p') { $w = 4 }
+      if ($c.Length -eq $w) {
+        $nm = Fe-Name $c[1] 100
+        if ($nm -and $c[2] -match '^$|^[0-9]{1,3}(\.[0-9]{1,2})?~([0-9]{1,3}(\.[0-9]{1,2})?)?$|^~[0-9]{1,3}(\.[0-9]{1,2})?$') {
+          $l = '{"k":"' + $k + '","n":"' + $nm + '","w":"' + $c[2] + '"'
+          if ($k -ceq 'p') { if ($c[3] -match '^[1-9][0-9]{0,7}$') { $l += ',"p":' + $c[3] } else { $l = '' } }
+        }
+      }
+    } elseif ($k -ceq 'g' -and $c.Length -ge 2 -and $c.Length -le 42) {
+      $nm = Fe-Name $c[1] 40; $a = @(); $bad = (-not $nm)
+      for ($i = 2; $i -lt $c.Length; $i++) {
+        $p = $c[$i].Split('|'); $m = ''; if ($p.Length -eq 2 -and $p[1] -match '^[1-9][0-9]?$') { $m = Fe-Name $p[0] 100 }
+        if (-not $m) { $bad = $true; break }
+        $a += ('["' + $m + '",' + $p[1] + ']')
+      }
+      if (-not $bad) { $l = '{"k":"g","n":"' + $nm + '","a":[' + ($a -join ',') + ']' }
+    }
+    if (-not $l) { Send-Resp $ctx 400 '{"ok":0,"err":"line"}'; return }
+    [void]$sb.Append($l + ',"at":' + $at + "}`r`n"); $n++
+  }
+  try {
+    if (-not (Test-Path $FED)) { New-Item -ItemType Directory -Force -Path $FED | Out-Null }
+    [IO.File]::AppendAllText($FEF, $sb.ToString(), (New-Object Text.UTF8Encoding($false)))
+  } catch { Log "⚠ 수가표 저장 실패: $($_.Exception.Message)"; Send-Resp $ctx 500 '{"ok":0,"err":"save"}'; return }
+  Log "💰 수가표 $n 줄 저장"
+  Fe-Out $ctx $true
 }
 # ---------- 💊 나간 약 받아서 약장 앱 재고에서 빼기 (/rx/used) ----------
 # 처방 화면의 [✅ 다 지었어요](7초 되돌리기가 지난 뒤)가 "이 약이 이만큼 나갔어요"를 보내면, 약장 앱(expiry-app) 재고에서 빼요.
@@ -883,6 +942,8 @@ function Handle-Ctx($ctx) {
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/chr') { Handle-ChrPost $ctx; return }
   if ($req.HttpMethod -eq 'GET' -and $path -eq '/iv') { Handle-IvGet $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/iv') { Handle-IvPost $ctx; return }
+  if ($req.HttpMethod -eq 'GET' -and $path -eq '/fee') { Handle-FeeGet $ctx; return }
+  if ($req.HttpMethod -eq 'POST' -and $path -eq '/fee') { Handle-FeePost $ctx; return }
   if ($req.HttpMethod -eq 'POST' -and $path -eq '/rx/used') { Handle-RxUsed $ctx; return }
   if ($path -eq '/lob' -or $path.StartsWith('/lob/')) {
     Lb-Clean

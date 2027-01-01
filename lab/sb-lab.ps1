@@ -26,6 +26,7 @@ $BKD  = Join-Path $HOME_DIR 'data-backup'
 $RXHD = Join-Path $HOME_DIR 'rx-history'   # 📒 약 처방 이력(sb-recv.ps1 이 적음 · 여기서는 백업만)
 $CHD  = Join-Path $HOME_DIR 'chronic'      # 📈 만성 관리에 손으로 넣은 기록(sb-recv.ps1 이 적음 · 여기서는 백업만)
 $IVD  = Join-Path $HOME_DIR 'iv-import'   # 📥 인투벳 엑셀로 넣은 지난 기록(sb-recv.ps1 이 적음 · 여기서는 백업만)
+$FED  = Join-Path $HOME_DIR 'fee'         # 💰 원장님이 확인한 수가표(sb-recv.ps1 이 적음 · 여기서는 백업만)
 $CKD  = Join-Path $HOME_DIR 'checkup'
 $DISD = Join-Path $HOME_DIR 'discharge'
 $TRD  = Join-Path $HOME_DIR 'trash'       # 🗑 앱 휴지통의 큰 항목(지운 환축 카드 등) 14일 보관
@@ -833,8 +834,9 @@ function Daily-Backup {
     $rs = @(Get-ChildItem $RXHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
     $ms = @(Get-ChildItem $CHD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
     $vs = @(Get-ChildItem $IVD -Filter '*.jsonl' -ErrorAction SilentlyContinue)
-    if ($fs.Count -eq 0 -and $cs.Count -eq 0 -and $rs.Count -eq 0 -and $hs.Count -eq 0 -and $ms.Count -eq 0 -and $vs.Count -eq 0) { return }
-    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }; if ($rs.Count) { $src += $RXHD }; if ($hs.Count) { $src += $SHD }; if ($ms.Count) { $src += $CHD }; if ($vs.Count) { $src += $IVD }
+    $es = @(Get-ChildItem $FED -Filter '*.jsonl' -ErrorAction SilentlyContinue)
+    if ($fs.Count -eq 0 -and $es.Count -eq 0 -and $cs.Count -eq 0 -and $rs.Count -eq 0 -and $hs.Count -eq 0 -and $ms.Count -eq 0 -and $vs.Count -eq 0) { return }
+    $src = @(); if ($fs.Count) { $src += (Join-Path $DATA '*.json') }; if ($cs.Count) { $src += $CKD }; if ($rs.Count) { $src += $RXHD }; if ($hs.Count) { $src += $SHD }; if ($ms.Count) { $src += $CHD }; if ($vs.Count) { $src += $IVD }; if ($es.Count) { $src += $FED }
     Compress-Archive -Path $src -DestinationPath $z -Force
     Get-ChildItem $BKD -Filter 'lab-*.zip' | Where-Object { $_.LastWriteTime -lt (Get-Date).AddDays(-30) } | Remove-Item -Force -ErrorAction SilentlyContinue
     Log "💾 보관소 백업 · $z (혈액 $($fs.Count) 마리 · 검진 $($cs.Count) 마리 · 약 처방 $($rs.Count) 마리 · 주사 $($hs.Count) 마리 · 만성 관리 $($ms.Count) 마리 · 인투벳 엑셀 $($vs.Count) 개)"
