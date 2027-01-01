@@ -30,6 +30,7 @@ class SV:
             i=q.split('/')[2]
             if r.method=='PATCH': s.patch.append(json.loads(r.post_data));s.dev.setdefault(i,{}).update(s.patch[-1]);return await J({})
             if s.read=='abort': return await route.abort()
+            if s.read=='old': return await (J({"error":"x"},401) if s.tk<2 else J(s.dev.get(i)))  # 낡은 로그인 표만 거절
             if s.read: return await J({"error":"x"},s.read)
             return await J(s.dev.get(i))
         if q.startswith('/admins'): return await (J(None) if 'UID' in q else J({"error":"Permission denied"},401))
@@ -100,9 +101,23 @@ async def main():
         async def appr(g):
             await g.wait_for_function("typeof $==='function'&&$('#gate')&&$('#gate').classList.contains('open')");await g.fill('#gName','박간호 폰');await g.click('[data-act=gatereq]');await g.wait_for_function("$('#gateBody').textContent.includes('이름으로')");g.sv.dev['UIDtest99ZZ']['ok']=True
         async def full(g):
-            await g.wait_for_function("typeof track==='function'&&track()&&track().readyState==='live'");await g.click('#shot');await g.wait_for_function("Q.length===1&&!CAM.busy");await g.click('#done');await g.wait_for_function("PT.st==='auth'");g.sv.lst='';await g.click('[data-a=full]')
+            await g.wait_for_function("typeof track==='function'&&track()&&track().readyState==='live'&&$('#v').videoWidth>0");await g.click('#shot');await g.wait_for_function("Q.length===1&&!CAM.busy");await g.click('#done');await g.wait_for_function("PT.st==='auth'&&!PT.p");g.sv.lst=g.sv.read='';await g.click('[data-a=full]')
+        async def deny():
+            sv=SV(lst=401);g=await op(sv,LOGIN,'cam.html');await g.wait_for_function("typeof track==='function'&&track()&&track().readyState==='live'&&$('#v').videoWidth>0");await g.click('#shot');await g.wait_for_function("Q.length===1&&!CAM.busy");await g.click('#done');await g.wait_for_function("PT.st==='deny'&&!PT.p");t=await g.inner_text('#pk')
+            n=await g.locator('[data-a=full]').count();sv.lst='';await g.click('[data-a=reload]');await g.wait_for_function("PT.st==='ok'");ok('📸 승인은 됐는데 목록만 막힌 폰: 승인 문제라고 안 하고 정확히 알려 줌 · 풀리면 [다시]로 바로 됨 · 사진 그대로','승인은 그대로인데' in t and n==0 and await g.evaluate("Q.length")==1 and len(g.nav)==1,(t,n,g.nav))
+            sv.lst=401;sv.dev['UIDtest99ZZ']['ok']=False;await g.evaluate("load(true)");await g.wait_for_function("PT.st!=='ok'");ok('📸 정말 승인이 풀린 폰은 예전처럼 승인 확인으로',await g.evaluate("PT.st")=='auth' and await g.locator('[data-a=full]').count()==1);await g.context.close()
+        async def oldtok():
+            sv=SV(read='old');g=await op(sv,LOGIN,'index.html');await seen(g);ok('낡은 로그인 표 때문에 거절되면 새로 받아 한 번 더 물어봄 (승인 화면 안 뜸)',await gate(g)=='' and sv.tk==2 and await ls(g,'sbok')=='1',(await gate(g),sv.tk));await g.context.close()
+        async def whyt():
+            sv=SV(tok='bad',dev={});g=await op(sv,LOGIN,'index.html');await seen(g);t=await g.inner_text('#gWhy');ok('승인 화면에 까닭과 전에 쓰던 번호: 서버가 로그인을 안 받음','ST99ZZ' in t and 'TOKEN_EXPIRED' in t,t)
+            await g.reload();await seen(g);ok('새로고침해도 까닭이 남고 번호는 그대로','ST99ZZ' in await g.inner_text('#gWhy') and sv.up==1,sv.up);sv.dev['UIDnew0001']={'name':'김간호 폰','ok':True};await g.click('[data-act=gatecheck]');await g.wait_for_function("OKD&&!$('#gate').classList.contains('open')");ok('승인되면 까닭 기록을 지움',await ls(g,'sbwhy') is None);await g.context.close()
+            sv=SV(dev={});g=await op(sv,"localStorage.setItem('sbok','1');",'index.html');await seen(g);t=await g.inner_text('#gWhy');ok('까닭: 로그인 기억만 없어짐','로그인 기억만 없어졌어요' in t,t);await g.context.close()
+            sv=SV(dev={});g=await op(sv,'','index.html');await seen(g);t=await g.inner_text('#gWhy');ok('까닭: 처음 열었거나 다른 앱·기록 삭제','로그인 기억이 없었어요' in t,t);await g.context.close()
+        async def nosave():
+            sv=SV(dev={});g=await op(sv,"Storage.prototype.setItem=()=>{throw new DOMException('x','QuotaExceededError')};",'index.html');await seen(g);t=await gate(g);ok('저장이 막힌 브라우저: 번호를 새로 만들지 않고 알려 줌','저장이 막혀 있어요' in t and '승인 요청' not in t and sv.up==0,(t,sv.up));await g.context.close()
+            sv=SV(dev={});g=await op(sv,"{let k=1e6,i=0;while(k>1)try{localStorage.setItem('cc:x'+i++,'x'.repeat(k))}catch(e){k=k/2|0}}",'index.html');await seen(g);t=await gate(g);ok('목록 기억으로 꽉 찬 것이면 비우고 그대로 진행','승인된 기기만' in t and json.loads(await ls(g,'sbauth'))['uid']=='UIDnew0001',t);await g.context.close()
         async def camcut():
-            s5=SV(tok='cut');g=await op(s5,LOGIN,'cam.html');await g.wait_for_function("typeof showPick==='function'");await g.evaluate("showPick()");await g.wait_for_function("PT.st==='err'||PT.st==='auth'");x=json.loads(await ls(g,'sbauth')).get('rt');ok('📸 로그인 답이 잘려도 사진 앱이 승인 정보를 안 지움',x=='R' and g.url.endswith('cam.html') and s5.up==0,(x,g.url));await g.context.close()
+            s5=SV(tok='cut');g=await op(s5,LOGIN,'cam.html');await g.wait_for_function("typeof showPick==='function'");await g.evaluate("showPick()");await g.wait_for_function("PT.st==='err'||PT.st==='auth'&&!PT.p");x=json.loads(await ls(g,'sbauth')).get('rt');ok('📸 로그인 답이 잘려도 사진 앱이 승인 정보를 안 지움',x=='R' and g.url.endswith('cam.html') and s5.up==0,(x,g.url));await g.context.close()
         async def camedu():
             s6=SV();g=await op(s6,LOGIN+"localStorage.setItem('roomCode','songpa-baro-care-edu');",'cam.html');await seen(g);await g.wait_for_timeout(700);ok('📸 연습 방에서는 케어 노트에 머묾 (두 화면이 서로 떠넘기지 않고, 나중에 새로고침해도 사진 화면으로 튀지 않음)',g.url.endswith('/index.html') and len(g.nav)<=2,(g.url,g.nav));await g.context.close()
         async def mj():
@@ -115,7 +130,7 @@ async def main():
             sv=SV(read='abort');g=await op(sv,LOGIN,'munjin.html?staff=1');await g.wait_for_function("$('#app').textContent.trim().length>5");t=await g.evaluate("$('#app').textContent");ok('문진 접수 창: 못 읽었으면 "승인을 받아 달라"가 아니라 "인터넷을 확인해 달라"','인터넷 연결을 확인' in t and '승인을 받은 뒤' not in t,t);await g.context.close()
         async def bad():
             sv=SV(tok='bad',dev={});g=await op(sv,LOGIN,'index.html');await seen(g);t=await gate(g);ok('로그인이 정말 못 쓰게 된 것(서버가 만료라고 답함)은 새 코드로 승인 요청','승인된 기기만' in t and sv.up==1,(t,sv.up));await g.context.close()
-        J=[lost('승인 기록 읽다가 끊김',read='abort'),lost('서버가 잠깐 바쁨(503)',read=503),lost('로그인 답이 잘림',tok='cut'),first(),using(),cut('서버가 연결을 끊는 순간 인터넷까지 안 됨: 돌아오면 다시 확인하고 실시간도 다시 이어짐',True),cut('서버가 연결을 끊는 순간 인터넷까지 안 됨: 승인이 풀린 기기면 돌아오는 대로 막음',False),revoked('승인이 풀린 기기',dev={"UIDtest99ZZ":{"name":"김간호 폰","ok":False}}),revoked('기기 목록에서 지운 기기',dev={}),denied(),fresh(),two(),cam('📸 승인 기억만 없어진 폰: 확인하고 사진 화면으로 바로 돌아옴 (방 전체를 안 읽음)',NOOK,SV()),cam('📸 처음 쓰는 폰: 승인되면 저절로 사진 화면으로',NOOK,SV(dev={}),appr),cam('📸 사진 앱에서 승인을 확인하지 못해 [승인 확인하기]를 눌러도 되돌아오고 찍은 사진도 그대로',LOGIN,SV(lst=401),full,1),camcut(),camedu(),mj(),mjcut(),bad()]
+        J=[deny(),oldtok(),whyt(),nosave(),lost('승인 기록 읽다가 끊김',read='abort'),lost('서버가 잠깐 바쁨(503)',read=503),lost('로그인 답이 잘림',tok='cut'),first(),using(),cut('서버가 연결을 끊는 순간 인터넷까지 안 됨: 돌아오면 다시 확인하고 실시간도 다시 이어짐',True),cut('서버가 연결을 끊는 순간 인터넷까지 안 됨: 승인이 풀린 기기면 돌아오는 대로 막음',False),revoked('승인이 풀린 기기',dev={"UIDtest99ZZ":{"name":"김간호 폰","ok":False}}),revoked('기기 목록에서 지운 기기',dev={}),denied(),fresh(),two(),cam('📸 승인 기억만 없어진 폰: 확인하고 사진 화면으로 바로 돌아옴 (방 전체를 안 읽음)',NOOK,SV()),cam('📸 처음 쓰는 폰: 승인되면 저절로 사진 화면으로',NOOK,SV(dev={}),appr),cam('📸 사진 앱에서 승인을 확인하지 못해 [승인 확인하기]를 눌러도 되돌아오고 찍은 사진도 그대로',LOGIN,SV(lst=401,read=401),full,1),camcut(),camedu(),mj(),mjcut(),bad()]
         async def one(f):
             try: await f
             except Exception as e: ok('시험이 중간에 멈춤',False,(f.__qualname__.split('.')[-1],repr(e)[:300]))
