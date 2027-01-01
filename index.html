@@ -1474,7 +1474,7 @@ try{if(location.hash==="#phq")phqCover()}catch(e){}
   <section id="list" style="display:grid;gap:12px"></section>
   <section id="dis" style="display:grid;gap:8px"></section>
 </main>
-<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 12/30 10:30</span></footer>
+<footer class="copy">© 문석준 원장 · 송파바로동물병원 케어 노트 · <span id="appv">버전 1/1 12:00</span></footer>
 
 <button class="fab" data-act="addopen" aria-label="환축 등록"><span style="font-size:20px">＋</span><em class="fabt">환축 등록</em></button>
 
@@ -2021,20 +2021,29 @@ async function auFetch(){
   if(r.ok){if(!j.refresh_token||!j.id_token)throw new Error("auth:cut");auSet({uid:j.user_id,rt:j.refresh_token});AU.uid=j.user_id;AU.tok=j.id_token;AU.exp=Date.now()+(+j.expires_in||3600)*1000;return AU.tok}
   const m=(j.error&&j.error.message)||"";
   if(!/TOKEN_EXPIRED|INVALID_REFRESH_TOKEN|USER_NOT_FOUND|USER_DISABLED/.test(m))throw new Error("auth:"+(m||r.status));
+  j=m.match(/[A-Z_]+/)[0];
  }
+ const why={t:Date.now(),w:a&&a.rt?j:"none",c:a&&a.uid?devCode(a.uid):"",k:qls("sbok")==="1"?1:0};/* 새 번호를 만드는 까닭 → 승인 화면에 보여 줌(승인과는 상관없는 안내) */
+ /* 저장이 안 되는 브라우저에서 새로 로그인하면 열 때마다 번호가 바뀌어 승인이 영영 안 남음 → 번호를 만들지 않고 알려 줌(목록 기억 때문에 꽉 찬 것이면 비우고 다시) */
+ if(!lsOk()){clearCache();if(!lsOk())throw new Error("nosave")}
  r=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+FBK,{method:"POST",headers:{"Content-Type":"application/json"},body:'{"returnSecureToken":true}'});
  j=await r.json().catch(()=>({}));if(!r.ok||!j.refreshToken)throw new Error("auth:"+((j.error&&j.error.message)||r.status));
  /* 그사이 다른 창(케어 노트·케어 사진 앱)이 먼저 새로 로그인했으면 그것을 같이 씀: 창마다 코드가 다르면, 하나를 승인받은 뒤에도 다음에 열 때 또 물어보게 됨 */
  {const b=auGet();if(b&&b.rt&&!(a&&a.rt===b.rt))return auFetch()}
- auSet({uid:j.localId,rt:j.refreshToken});AU.uid=j.localId;AU.tok=j.idToken;AU.exp=Date.now()+(+j.expiresIn||3600)*1000;return AU.tok}
+ auSet({uid:j.localId,rt:j.refreshToken});qls("sbwhy",JSON.stringify(why));AU.uid=j.localId;AU.tok=j.idToken;AU.exp=Date.now()+(+j.expiresIn||3600)*1000;return AU.tok}
+const lsOk=()=>{try{const v="x".repeat(1500);localStorage.setItem("sbtest",v);const k=localStorage.getItem("sbtest")===v;localStorage.removeItem("sbtest");return k}catch(e){return false}};
+const loginOk=()=>{const a=auGet();return !!(a&&a.rt)};/* cam.html의 loginOk와 똑같아야 해요 */
 const devCode=uid=>String(uid||"").slice(-6).toUpperCase();
 /* DB 주소로 가는 요청에는 자동으로 로그인 토큰을 붙입니다 */
 const _fetch=window.fetch.bind(window);
 window.fetch=async(u,o)=>{if(isDbUrl(u)&&window.AUTH_ON!==false){let t=null;try{t=await auTok()}catch(e){}u=withAuth(u,t)}return _fetch(u,o)};
 /* 이 기기의 승인 상태: {ok, adm, hasAdm, dev} */
-async function devState(){
+async function devState(re){
  await auTok();const uid=AU.uid,g=async p=>{const r=await fetch(`${DBH}/${p}.json`);if(!r.ok)return {__denied:r.status};return r.json()};
- const dev=await g(`devices/${uid}`).catch(()=>({__denied:-1})),adm=(await g(`admins/${uid}`).catch(()=>null))===true;
+ let dev=await g(`devices/${uid}`).catch(()=>({__denied:-1}));
+ /* 승인됐던 기기인데 서버가 "권한 없음"이라고 하면 로그인 표를 새로 받아 한 번만 더 물어봄(낡은 표 때문에 승인 화면이 뜨지 않게). 그래도 같으면 예전처럼 막음 */
+ if(dev&&(dev.__denied===401||dev.__denied===403)&&qls("sbok")==="1"&&!re){AU.tok=null;AU.exp=0;return devState(1)}
+ const adm=(await g(`admins/${uid}`).catch(()=>null))===true;
  let hasAdm=true;if(!adm){const x=await g("admins").catch(()=>null);hasAdm=!!(x&&!x.__denied&&Object.keys(x).length)||!!(x&&x.__denied)}
  /* sure: 승인 기록을 실제로 읽어 봤는지 · lost: 서버의 답을 못 받음(인터넷이 끊김·서버가 바쁨) — 승인이 안 된 것과 다름 */
  const dn=dev&&dev.__denied;return {ok:!!(dev&&dev.ok===true),sure:!dn,lost:!!dn&&dn!==401&&dn!==403,adm,hasAdm,dev:dev&&!dn?dev:null}}
@@ -11417,11 +11426,14 @@ let OKD=false,GPOLL=0,MJI;const gStop=()=>{clearInterval(GPOLL);GPOLL=0},gPoll=m
 function clearCache(){try{Object.keys(localStorage).filter(k=>k.startsWith("cc:")).forEach(k=>localStorage.removeItem(k))}catch(e){}}
 /* 📸 케어 사진 앱(cam.html)이 이 기기에 보관한 "안 보낸 사진" 비우기 · 칸 이름·버전·모양은 cam.html의 kopen()과 똑같아야 해요 */
 function camKeepClear(){try{const q=indexedDB.open("sbcam",1);q.onupgradeneeded=()=>q.result.createObjectStore("p",{keyPath:"id"});q.onsuccess=()=>{const d=q.result;try{const t=d.transaction("p","readwrite");t.objectStore("p").clear();t.oncomplete=t.onerror=t.onabort=()=>d.close()}catch(e){d.close()}}}catch(e){}}
+/* 왜 또 물어보는지: 화면 사진 한 장으로 까닭을 알 수 있게(앱 문제 · 다른 앱으로 엶 · 서버가 로그인을 지움) */
+function whyHtml(st){if(!st.sure)return `<div class="meta gwhy" id="gWhy">ℹ️ 번호는 그대로인데 승인 기록을 읽을 수 없어요. 잠시 뒤 저절로 다시 확인해요.</div>`;let w=null;try{w=JSON.parse(qls("sbwhy")||"null")}catch(e){}if(!w||!w.t)return st.dev&&st.dev.ok===false?`<div class="meta gwhy" id="gWhy">ℹ️ 이 번호의 승인이 꺼져 있어요.</div>`:"";const d=new Date(w.t),z=n=>String(n).padStart(2,"0");
+ return `<div class="meta gwhy" id="gWhy">ℹ️ ${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}에 새 번호가 됐어요${w.c?` · 전에 쓰던 번호 <b>${esc(w.c)}</b>`:""}<br>까닭: ${w.w!=="none"?`서버가 예전 로그인을 더 받아 주지 않았어요 (${esc(w.w)})`:w.k?"승인 기억은 있는데 로그인 기억만 없어졌어요":"이 앱에 로그인 기억이 없었어요 (처음 열었거나, 다른 앱으로 열었거나, 인터넷 사용 기록을 지웠을 때)"}</div>`}
 function gateView(st){const c=devCode(AU.uid),req=st.dev&&st.dev.name;
  return `<div style="font-size:44px">🔐</div><h2 style="margin:0">승인된 기기만 사용할 수 있어요</h2>
  <div class="meta">${req?`'<b>${esc(st.dev.name)}</b>' 이름으로 승인을 요청했어요. 관리자(원장님)가 승인하면 자동으로 열립니다.`:"기기 이름을 적고 승인을 요청해 주세요. 관리자(원장님)에게 아래 기기 코드를 알려 주세요."}</div>
- <div class="code">${c}</div>
- <div class="meta gwhy">한 번 승인되면 다시 안 물어봐요. 다만 같은 폰이라도 <b>크롬 · 삼성 인터넷 · 카카오톡 안에서 연 화면</b>은 서로 다른 기기로 봐요(아이폰은 홈 화면 앱마다). 이미 승인받은 앱이 있으면 거기서 열어 주세요.</div>
+ <div class="code">${c}</div>${whyHtml(st)}
+ <div class="meta gwhy">한 번 승인되면 다시 안 물어봐요. 다만 같은 폰이라도 <b>크롬 · 삼성 인터넷 · 카카오톡 안에서 연 화면</b>은 서로 다른 기기로 봐요(아이폰은 홈 화면 앱마다). <b>시크릿 모드</b>는 닫으면 승인도 사라져요. 이미 승인받은 앱이 있으면 거기서 열어 주세요.</div>
  <input class="in" id="gName" maxlength="30" placeholder="예: 1진료실 PC, 입원실 태블릿, 김OO 간호사 폰" value="${esc(req||"")}">
  <button class="btn" data-act="gatereq">${req?"이름 바꿔서 다시 요청":"승인 요청"}</button>
  <button class="btn gh" data-act="gatecheck">승인됐는지 확인</button>
@@ -11429,16 +11441,17 @@ function gateView(st){const c=devCode(AU.uid),req=st.dev&&st.dev.name;
 /* 📸 케어 사진 앱(cam.html)이 승인을 확인하러 잠깐 보낸 것(?cam=1)이면, 확인되는 대로 사진 화면으로 돌려보냄(방 전체를 안 읽음).
    cam.html의 GO와 똑같은 조건일 때만 → 두 화면이 서로 끝없이 떠넘기지 않게 */
 const camQ=()=>/[?&]cam=1/.test(location.search)&&!/-edu$/.test(qls("roomCode")||"");
-function camBack(){if(!camQ()||qls("sbok")!=="1"||!/"rt"/.test(qls("sbauth")||""))return false;location.replace("cam.html");return true}
+function camBack(){if(!camQ()||qls("sbok")!=="1"||!loginOk())return false;location.replace("cam.html");return true}
 async function startGate(){
  gStop();let st;
  try{st=await devState();if(st.lost)throw new Error("lost")}catch(e){
   /* 승인 기록을 못 읽은 것(인터넷이 잠깐 끊김)은 승인이 풀린 것이 아님 → 승인 요청 화면을 띄우거나 승인 기억(sbok)을 지우지 않고, 10초마다 다시 물어봄.
      예전에는 이 순간을 '승인 안 됨'으로 봐서, 승인된 기기에도 승인 요청 화면이 떠서 손으로 누를 때까지 남아 있었음 */
   gPoll(1e4);
+  if(e&&e.message==="nosave"){$("#gateBody").innerHTML=`<div style="font-size:44px">💾</div><h2 style="margin:0">이 브라우저는 저장이 막혀 있어요</h2><div class="meta">지금 승인받아도 다음에 열면 또 물어보게 돼요. <b>시크릿 모드</b>라면 보통 창으로 열고, 폰 <b>저장 공간</b>이 꽉 찼으면 비운 뒤 다시 눌러 주세요. 브라우저 설정에서 쿠키를 막아 두었다면 풀어 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
   if(OKD||localStorage.getItem("sbok")==="1"){if(!camBack())openApp(false);return}
   $("#gateBody").innerHTML=`<div style="font-size:44px">📡</div><h2 style="margin:0">연결할 수 없어요</h2><div class="meta">인터넷 연결을 확인한 뒤 다시 시도해 주세요.</div><button class="btn" data-act="gatecheck">다시 시도</button>`;$("#gate").classList.add("open");return}
- if(st.ok){const late=OKD&&!S.devName;S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});try{if(matchMedia("(pointer:coarse)").matches)navigator.storage.persist().catch(()=>{})}catch(e){}/* 폰·태블릿: 용량이 모자랄 때 승인 정보까지 지우지 말라고 브라우저에 부탁 */
+ if(st.ok){const late=OKD&&!S.devName;S.adm=st.adm;S.vet=!!(st.dev&&st.dev.vet===true);S.devShared=st.dev&&typeof st.dev.shared==="boolean"?st.dev.shared:null;S.devName=(st.dev&&st.dev.name)||"";try{localStorage.setItem("sbok","1");localStorage.removeItem("sbwhy")}catch(e){}devPatch({t:Date.now()}).catch(()=>{});try{if(matchMedia("(pointer:coarse)").matches)navigator.storage.persist().catch(()=>{})}catch(e){}/* 폰·태블릿: 용량이 모자랄 때 승인 정보까지 지우지 말라고 브라우저에 부탁 */
   if(camBack())return;if(OKD)rsOpen();/* 서버가 끊어 둔 실시간 연결을 다시 이음(이어져 있으면 그대로) */openApp(true);if(late){try{qsRender();render()}catch(e){}}return}
  OKD=false;stopAll();clearCache();if(st.sure)camKeepClear();try{localStorage.removeItem("sbok")}catch(e){}
  {const b=$("#gateBody"),h=gateView(st);if(b._h!==h||!b.querySelector("#gName")){b.innerHTML=h;b._h=h}/* 바뀐 것이 없으면 그대로 둠(쓰던 이름이 안 지워지게) */}$("#gate").classList.add("open");
