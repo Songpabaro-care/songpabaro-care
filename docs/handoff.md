@@ -441,7 +441,7 @@
 
 - 코드맨 요청: 원을 찍고 키우는 방식을 지금 그리기와 같이 쓰고, 신생혈관도 표현하기. 도구는 기기마다 기억(`localStorage.eytl`), 시험 `eyetool_t`.
 - **⭕ 동그라미**는 예전 앱도 읽는 점 16개 다각형으로 `pe.eyd_a/b`에 그대로 저장하고, 읽을 때 `eyCir`가 동그라미인지 알아봐요.
-- **🩸 신생혈관**은 `pe.eyv_a/b`(선 하나 = 혈관 하나)와 칸 `neov`·`neodp`(superficial/deep)·`neoclk`·`neoln`. 길이는 가장 깊이 들어온 혈관이 각막 반지름의 몇 %인지예요. 병변(궤양 등)과 따로라 같이 있을 수 있어요. 차트에는 `Corneal neovascularization OS: + (…)` 한 줄.
+- **🩸 신생혈관**은 `pe.eyv_a/b`(선 하나 = 혈관 가지 하나, 점 16개 동그라미 = 혈관 섬 하나)와 칸 `neov`·`neodp`(superficial/deep)·`neoclk`·`neoln`(가지), `neois`(섬의 자리·각막 지름 대비 크기). 길이는 가장 깊이 들어온 혈관이 각막 반지름의 몇 %인지예요. 병변(궤양 등)과 따로라 같이 있을 수 있어요. 차트에는 `Corneal neovascularization OS: + (…)` 한 줄.
 - 보호자 설명 글 `neov:+`는 초안이라 코드맨이 보고 고칠 수 있어요.
 
 ### 6-3. 이어갈 일 (추천 순서)

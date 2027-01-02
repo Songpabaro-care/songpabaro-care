@@ -1,4 +1,4 @@
-# 👁 눈 그림 도구: ⭕ 동그라미(끌어서 키우기·옮기기·크기 단추)와 🩸 신생혈관(가장자리에서 안쪽으로 · 시계 방향·길이 자동), 지금 그리기와 섞어 쓰기
+# 👁 눈 그림 도구: ⭕ 동그라미(끌어서 키우기·옮기기·크기 단추)와 🩸 신생혈관(가지·섬 · 시계 방향·길이 자동), 지금 그리기와 섞어 쓰기
 # 실행: 저장소 폴더에서 python3 -m http.server 8123 후 python3 tests/eyetool_t.py · 이름·번호는 모두 가짜
 import re,asyncio,sys
 from playwright.async_api import async_playwright
@@ -12,7 +12,7 @@ async def main():
         ctx=await b.new_context(viewport={'width':1180,'height':1500},device_scale_factor=2);pg=await ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.route(re.compile(r'^https://'),lambda r:r.abort())
         async def boot():
-            await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.wait_for_timeout(1200)
+            await pg.goto('http://127.0.0.1:8123/index.html',wait_until='domcontentloaded');await pg.add_style_tag(content='#gate{display:none!important}');await pg.wait_for_timeout(1200)
             await pg.evaluate("()=>{S.p.checkup=[{id:'e1',name:'눈이',chartNo:'31',species:'dog',category:'검진'}];S.live={checkup:true};S.cached={};setRoom('checkup');S.sel.checkup='e1';S.oCat='Eye';S.pqOpen=null;find('checkup','e1').pq=['Eye'];render();const g=document.getElementById('gate');if(g)g.classList.remove('open')}");await pg.wait_for_timeout(400)
         await boot();pe=lambda:pg.evaluate("find('checkup','e1').pe||{}")
         async def drag(s,P):
@@ -42,15 +42,22 @@ async def main():
         chk('11·12·1시는 이어서 적음',await pg.evaluate("eyVStat([[[31,17],[40,30]],[[50,12],[50,30]],[[69,17],[60,30]]]).clk")=='11~1시')
         chk('병변 칸은 혈관 때문에 바뀌지 않음',v['ulcer_a']=='+' and len(await cir())==3)
         await pg.click('#eyp [data-k=neodp][data-v=superficial]');await pg.wait_for_timeout(200);await pg.screenshot(path='/tmp/eyetool.png')
-        n1=await pg.evaluate("document.querySelectorAll('.eysvg[data-s=a] polyline').length");await pg.click('#eyp [data-k=neodp][data-v=deep]');await pg.wait_for_timeout(200);n2=await pg.evaluate("document.querySelectorAll('.eysvg[data-s=a] polyline').length");chk('표층은 가지 모양, 심층은 곧은 모양',n1>n2==3,(n1,n2))
+        n1=await pg.evaluate("document.querySelectorAll('.eysvg[data-s=a] polyline').length");await pg.click('#eyp [data-k=neodp][data-v=deep]');await pg.wait_for_timeout(200);n2=await pg.evaluate("document.querySelectorAll('.eysvg[data-s=a] polyline').length");chk('표층은 잔가지가 있고 심층은 곧은 선',n1>n2==3,(n1,n2))
         t=await pg.evaluate("(()=>{const p=find('checkup','e1');return lnGroups({t:'Eye',s:['OS','OD']},p).at})()");chk('차트 글에 혈관 한 줄',len(t['neov'])==1 and t['neov'][0].startswith("- Corneal neovascularization OS: + (deep, 2-3, 12 o'clock, reaching ~") and t['ulcer'][0].startswith('- Corneal ulcer OS: +'),t)
         await pg.evaluate("document.querySelector('[data-act=eyundo][data-s=a]').click()");await pg.wait_for_timeout(200);chk('혈관 도구에서 한 획 취소는 혈관만',len(await pg.evaluate("eyVP(find('checkup','e1').pe.eyv_a)"))==2 and len(await cir())==3)
         await pg.evaluate("eyPopClose()");await drag('b',[(14,50),(30,50)]);v=await pe();t=await pg.inner_text('#eyp');chk('혈관만 그린 눈은 궤양이 안 켜지고 병변 칸도 안 보임',v.get('neov_b')=='+' and not v.get('ulcer_b') and v['neoclk_b']=='9시' and '병변 종류' not in t and '혈관 깊이' in t,(v,t))
+        # 혈관 섬
+        await tool('isl');await drag('b',[(60,60),(69,60)]);v=await pe();V=await pg.evaluate("eyVP(find('checkup','e1').pe.eyv_b)");q=await pg.evaluate("eyCir(eyVP(find('checkup','e1').pe.eyv_b)[1])")
+        chk('섬: 끌면 커지고 자리·크기 자동, 가지 값은 그대로',len(V)==2 and near(q['r'],9) and re.match(r'(4|5)시 ~2[2-6]%$',v.get('neois_b','')) and v['neoclk_b']=='9시' and not v.get('ulcer_b'),(v,q))
+        await drag('b',[(60,60),(50,52)]);v=await pe();chk('섬 안쪽을 끌면 옮겨지고 중심으로 적힘',v['neois_b'].startswith('중심 ~') and v['neoclk_b']=='9시',v)
+        await pg.click('#eyp [data-act=eyrz][data-k=v][data-v="1.5"]');await pg.wait_for_timeout(200);q2=await pg.evaluate("eyCir(eyVP(find('checkup','e1').pe.eyv_b)[1])");chk('섬도 크게 단추',near(q2['r'],q['r']+1.5,.3),q2)
+        t=await pg.evaluate("lnGroups({t:'Eye',s:['OS','OD']},find('checkup','e1')).at.neov");chk('차트 글에 섬',any("island: central ~" in x and "% of corneal diameter" in x and "9 o'clock" in x for x in t),t)
+        await pg.evaluate("document.querySelector('.eytl').scrollIntoView({block:'center'})");await pg.wait_for_timeout(300);await pg.screenshot(path='/tmp/eyeisl.png')
         svg=await pg.evaluate("(()=>{let o='';const f=svgOut;svgOut=s=>{o=s};eyePng(find('checkup','e1'),false);svgOut=f;return o})()");chk('눈 그림 저장에도 동그라미·혈관·글이 들어감','<circle fill="rgba(47' in svg and '<polyline' in svg and '신생혈관 있음 · 9시' in svg,svg[:200])
         await pg.click('#eyp [data-act=eycancel]');await pg.wait_for_timeout(200);v=await pe();chk('취소하면 혈관도 되돌아감',not any(k.endswith('_b') and v[k] for k in v),v)
         for _ in range(2): await pg.evaluate("document.querySelector('[data-act=eyclr][data-s=a]').click()")
         v=await pe();chk('지우기는 혈관까지',not any(k.endswith('_a') and v[k] for k in v),v)
-        await boot();chk('고른 도구를 이 기기가 기억',await pg.evaluate("eyTool()")=='ves')
+        await boot();chk('고른 도구를 이 기기가 기억',await pg.evaluate("eyTool()")=='isl')
         # 말로 쓰기
         q=lambda x:pg.evaluate("x=>{const r=vwParseEye(x);return[r.items.map(i=>i.k+'='+i.v).sort(),r.warn]}",x)
         r=await q('왼눈 신생혈관 심층 2시');chk('말로: 신생혈관 심층 2시',r[0]==['neoclk_a=2시','neodp_a=deep','neov_a=+'],r)
